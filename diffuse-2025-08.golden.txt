@@ -62,14 +62,14 @@
   60  {38;5;231}  row is checked and {0}{38;5;114}`cargo build`{0}{38;5;231} is clean.{0}
   61  {38;5;231}- {0}{1}{38;5;214}**If a behavior looks wrong, do not "fix" it.**{0}{22}{38;5;231} Check the reference{0}
   62  {38;5;231}  implementation first. If the reference does the same thing, the{0}
-  54 -{48;5;52}{38;5;167}A later phase (PLAN.md Phase 4) will redesign the engine in idiomatic{0}{48;5;52}
-  55 -{48;5;52}{38;5;167}Rust. That phase is explicitly deferred: first the port must prove itself{0}{48;5;52}
-  56 -{48;5;52}{38;5;167}identical to the reference, then the redesign may change internals — but{0}{48;5;52}
   63  {38;5;231}  behavior is intended — the golden encodes it. If the Rust port deviates{0}
   64  {38;5;231}  from the reference, the port is wrong; fix the port.{0}
   65  
+  54 -{48;5;52}{38;5;167}A later phase (PLAN.md Phase 4) will redesign the engine in idiomatic{0}{48;5;52}
   66 +{48;5;28}{38;5;231}The Rust-y redesign (PLAN.md Phase 5) is explicitly deferred: first the{0}{48;5;28}{48;5;22}
+  55 -{48;5;52}{38;5;167}Rust. That phase is explicitly deferred: first the port must prove itself{0}{48;5;52}
   67 +{48;5;28}{38;5;231}port must prove itself identical to the reference (Phase 3's acceptance +{0}{48;5;28}{48;5;22}
+  56 -{48;5;52}{38;5;167}identical to the reference, then the redesign may change internals — but{0}{48;5;52}
   68 +{48;5;28}{38;5;231}Phase 4's byte-identical golden), then the redesign may change internals —{0}{48;5;28}{48;5;22}
   69 +{48;5;28}{38;5;231}but never the golden without explicit human sign-off.{0}{48;5;28}{48;5;22}
   70  
@@ -77,10 +77,10 @@
   72  
   73  {38;5;114}`tests/golden/mirage-2025-08.golden.txt`{0}{38;5;231} is the locked ideal output of{0}
   74  {38;5;231}the engine over the frozen corpus. It encodes the hand-tuned preferences:{0}
-  66 -{48;5;52}{38;5;167}The acceptance test (`tests/golden.rs`) walks it twice:{0}{48;5;52}
   75  {38;5;231}the exact strike/fill minimums, which anchor pairings win, how moved{0}
   76  {38;5;231}blocks read, the reverse-stretch shape.{0}
   77  
+  66 -{48;5;52}{38;5;167}The acceptance test (`tests/golden.rs`) walks it twice:{0}{48;5;52}
   78 +{48;5;28}{38;5;231}The golden is a {0}{48;5;28}{48;5;28}{1}{38;5;214}**rendered**{0}{22}{48;5;28}{48;5;28}{38;5;231} output — the TUI's colored scrolldown — so{0}{48;5;28}{48;5;22}
   79 +{48;5;28}{38;5;231}it lives where the renderer lives: the extension's{0}{48;5;28}{48;5;22}
   80 +{48;5;28}{38;5;114}`test/golden.test.ts`{0}{48;5;28}{48;5;28}{38;5;231} (at {0}{48;5;28}{48;5;28}{38;5;114}`extension/pi/test/`{0}{48;5;28}{48;5;28}{38;5;231}). Its rust leg (Phase 4's{0}{48;5;28}{48;5;22}
@@ -113,17 +113,17 @@
       {48;5;28}{38;5;231}  upstream: `{0}{48;5;28}{48;5;236}{38;5;231}~/lab/pi-review/review.ts`{0}{48;5;236}{48;5;28}{38;5;231} — read-only){0}{48;5;28}{48;5;236}{38;5;231}.{0}{48;5;236}{48;5;236}
       {48;5;28}{38;5;231}- The reference's own tests: {0}{48;5;28}{48;5;28}{38;5;114}`extension/pi/test/review.test.ts`{0}{48;5;28}{48;5;28}{38;5;231} (unit{0}{48;5;28}{48;5;236}
   84 -{48;5;52}{38;5;167}- The reference's own tests: `~/lab/pi-review/test/review.test.ts` (unit{0}{48;5;52}
-  85 -{48;5;52}{38;5;167}  blocks — Phase 2 ports each block to a `#[test]` with the same inputs{0}{48;5;52}
  107  {38;5;231}  upstream: {0}{38;5;114}`~/lab/pi-review/review.ts`{0}{38;5;231} — read-only).{0}
+  85 -{48;5;52}{38;5;167}  blocks — Phase 2 ports each block to a `#[test]` with the same inputs{0}{48;5;52}
  108  {38;5;231}- The reference's own tests: {0}{38;5;114}`extension/pi/test/review.test.ts`{0}{38;5;231} (unit{0}
  109 +{48;5;28}{38;5;231}  blocks — Phase 3 ports each ENGINE-side block to a {0}{48;5;28}{48;5;28}{38;5;114}`#[test]`{0}{48;5;28}{48;5;28}{38;5;231} with the{0}{48;5;28}{48;5;22}
  110 ~{48;5;236}{38;5;231}  {0}{48;5;236}{48;5;28}{38;5;231}same inputs {0}{48;5;28}{48;5;236}{38;5;231}and {0}{48;5;236}{48;5;52}{9}{38;5;167}).{0}{29}{48;5;236}{38;5;231}expectations{0}{48;5;236}{48;5;28}{38;5;231}; the renderer-side blocks stay in TS and{0}{48;5;28}{48;5;236}
  111 +{48;5;28}{38;5;231}  run with the extension).{0}{48;5;28}{48;5;22}
+  89 -{48;5;52}{38;5;167}- The corpus here is a frozen copy of the reference's fixture + golden.{0}{48;5;52}
  112 ~{48;5;236}{38;5;231}- The reference's golden walk: `{0}{48;5;236}{48;5;52}{9}{38;5;167}~/lab{0}{29}{48;5;28}{38;5;231}extension{0}{48;5;28}{48;5;236}{38;5;231}/pi/test/golden.test.ts`{0}{48;5;236}{48;5;52}{9}{38;5;167}-review{0}{29}{48;5;236}{38;5;231} —{0}{48;5;236}{48;5;28}{38;5;231} th{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}e{0}{48;5;28}{48;5;236}
- 113 ~{48;5;236}{38;5;231}  {0}{48;5;236}{48;5;52}{9}{38;5;167}the{0}{29}{48;5;28}{38;5;231}rendered{0}{48;5;28}{48;5;236}{38;5;231} acceptance walk{0}{48;5;236}{48;5;28}{38;5;231};{0}{48;5;28}{48;5;52}{9}{38;5;167}port{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}its{0}{29}{48;5;28}{38;5;231}its rust leg {0}{48;5;28}{48;5;236}{38;5;231}is {0}{48;5;236}{48;5;28}{38;5;231}Phase{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}4's equivalence gate{0}{48;5;28}{48;5;236}{38;5;231}.{0}{48;5;236}{48;5;236}
-  89 -{48;5;52}{38;5;167}- The corpus here is a frozen copy of the reference's fixture + golden.{0}{48;5;52}
   90 -{48;5;52}{38;5;167}  Regenerate from the reference only when the corpus is deliberately{0}{48;5;52}
+ 113 ~{48;5;236}{38;5;231}  {0}{48;5;236}{48;5;52}{9}{38;5;167}the{0}{29}{48;5;28}{38;5;231}rendered{0}{48;5;28}{48;5;236}{38;5;231} acceptance walk{0}{48;5;236}{48;5;28}{38;5;231};{0}{48;5;28}{48;5;52}{9}{38;5;167}port{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}its{0}{29}{48;5;28}{38;5;231}its rust leg {0}{48;5;28}{48;5;236}{38;5;231}is {0}{48;5;236}{48;5;28}{38;5;231}Phase{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}4's equivalence gate{0}{48;5;28}{48;5;236}{38;5;231}.{0}{48;5;236}{48;5;236}
  114 +{48;5;28}{38;5;231}- The corpus: {0}{48;5;28}{48;5;28}{38;5;114}`tests/golden/`{0}{48;5;28}{48;5;28}{38;5;231} — the single canonical copy, shared by the{0}{48;5;28}{48;5;22}
  115 +{48;5;28}{38;5;231}  Rust acceptance and the extension's walk. Regenerate only when the{0}{48;5;28}{48;5;22}
  116 +{48;5;28}{38;5;231}  corpus is deliberately changed (rare, and only with human sign-off).{0}{48;5;28}{48;5;22}
@@ -165,13 +165,13 @@
   24  {38;5;231}│  parseDiff → markMoves → collapseHunkRows →      │{0}
   25  {38;5;231}│  merged runs/tokens (semantic colors)            │{0}
   26  {38;5;231}└─────────────────────────────────────────────────┘{0}
-  30 -{48;5;52}{38;5;167}│  renderer (pi extension TS today, Rust TUI       │{0}{48;5;52}
-  31 -{48;5;52}{38;5;167}│  later) — row assembly, theme application,       │{0}{48;5;52}
   27  {38;5;231}        │  token-stream JSON (the wire contract, §2){0}
   28  {38;5;231}        ▼{0}
   29  {38;5;231}┌─────────────────────────────────────────────────┐{0}
+  30 -{48;5;52}{38;5;167}│  renderer (pi extension TS today, Rust TUI       │{0}{48;5;52}
   30 ~{48;5;52}{9}{38;5;167}**Out (the renderer, stays in TS for now):**{0}{29}{48;5;28}{38;5;231}│  renderer (the pi extension's TS TUI{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231} today, a    │{0}{48;5;28}{48;5;236}
+  31 -{48;5;52}{38;5;167}│  later) — row assembly, theme application,       │{0}{48;5;52}
   31 +{48;5;28}{38;5;231}│  Rust TUI later) — row assembly, theme           │{0}{48;5;28}{48;5;22}
   32 ~{48;5;236}{38;5;231}│  {0}{48;5;236}{48;5;28}{38;5;231}application, {0}{48;5;28}{48;5;236}{38;5;231}syntax → theme{0}{48;5;236}{48;5;52}{9}{38;5;167} component           {0}{29}{48;5;236}{38;5;231} mapping, the{0}{48;5;236}{48;5;28}{38;5;231}        {0}{48;5;28}{48;5;236}{38;5;231}│{0}{48;5;236}{48;5;236}
   33 +{48;5;28}{38;5;231}│  component                                       │{0}{48;5;28}{48;5;22}
@@ -260,12 +260,12 @@
  108  
  109  {38;5;231}- {0}{38;5;114}`runs`{0}{38;5;231} are the merged token stream — the semantic colors only{0}
  110  {38;5;231}  ({0}{38;5;114}`syntaxKeyword`{0}{38;5;231}, {0}{38;5;114}`syntaxString`{0}{38;5;231}, …), never theme values.{0}
- 113 -{48;5;52}{38;5;167}- `--golden` switches the output to the golden-walk format (the acceptance{0}{48;5;52}
- 114 -{48;5;52}{38;5;167}  test, §5).{0}{48;5;52}
  111  {38;5;231}- A {0}{38;5;114}`del`{0}{38;5;231}/{0}{38;5;114}`add`{0}{38;5;231} run carries no color field (the strike/fill is the{0}
  112  {38;5;231}  renderer's business); the semantic color rides the {0}{38;5;114}`common`{0}{38;5;231} runs and the{0}
  113  {38;5;231}  merged tokens' syntax classification.{0}
+ 113 -{48;5;52}{38;5;167}- `--golden` switches the output to the golden-walk format (the acceptance{0}{48;5;52}
  114 +{48;5;28}{38;5;231}- {0}{48;5;28}{48;5;28}{38;5;114}`tail`{0}{48;5;28}{48;5;28}{38;5;231} is a mod row's absorbed section lines (the renderer draws them as{0}{48;5;28}{48;5;22}
+ 114 -{48;5;52}{38;5;167}  test, §5).{0}{48;5;52}
  115 +{48;5;28}{38;5;231}  pure context: {0}{48;5;28}{48;5;28}{38;5;114}`newLine`{0}{48;5;28}{48;5;28}{38;5;231} + {0}{48;5;28}{48;5;28}{38;5;114}`text`{0}{48;5;28}{48;5;28}{38;5;231}, no tint) — added at Phase 3/4 when the{0}{48;5;28}{48;5;22}
  116 +{48;5;28}{38;5;231}  acceptance walk and the renderer began consuming the contract (a mod's{0}{48;5;28}{48;5;22}
  117 +{48;5;28}{38;5;231}  visual block needs its absorbed lines; the header counts count them).{0}{48;5;28}{48;5;22}
@@ -296,43 +296,41 @@
       {48;5;28}{38;5;231}- [x] The frozen corpus in {0}{48;5;28}{48;5;28}{38;5;114}`tests/golden/`{0}{48;5;28}{48;5;28}{38;5;231}.{0}{48;5;28}{48;5;236}
       {48;5;236}
  161  {38;5;231}      code (the {0}{38;5;114}`tail`{0}{38;5;231} field lands at Phase 4 when the renderer consumes it).{0}
+ 156 -{48;5;52}{38;5;167}- [ ] Port the fixture: copy `mirage-2025-08.json` into `tests/golden/`.{0}{48;5;52}
  162  {38;5;231}- [x] The frozen corpus in {0}{38;5;114}`tests/golden/`{0}{38;5;231}.{0}
  163  
  164 ~{48;5;236}{38;5;244}### {0}{48;5;236}{48;5;236}{1}{38;5;214}Phase {0}{22}{48;5;236}{48;5;52}{9}{38;5;167}3{0}{29}{48;5;28}{38;5;231}1{0}{48;5;28}{48;5;236}{38;5;231} — the{0}{48;5;236}{48;5;52}{9}{38;5;167}TS{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}integration{0}{29}{48;5;28}{38;5;231}one-for-one{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}port ✅{0}{48;5;28}{48;5;236}
- 191 -{48;5;52}{38;5;167}- The extension spawns the bin (or loads the WASM build) with the review{0}{48;5;52}
  165 ~{48;5;236}{38;5;231}- {0}{48;5;236}{48;5;28}{38;5;231}[x] {0}{48;5;28}{48;5;236}{38;5;231}Port every function in the map, in dependency order (parse → lcs →{0}{48;5;236}{48;5;236}
  166  {38;5;231}      similarity → moves → tail → collapse → merge → counts → syntax).{0}
  167 ~{48;5;236}{38;5;231}- {0}{48;5;236}{48;5;52}{9}{38;5;167}**{0}{29}{48;5;28}{38;5;231}[x] {0}{48;5;28}{48;5;236}{38;5;231}100% fidelity{0}{48;5;236}{48;5;28}{38;5;231}:{0}{48;5;28}{48;5;52}{9}{38;5;167}**:{0}{29}{48;5;236}{38;5;231} same names, same branches, same thresholds, same{0}{48;5;236}{48;5;236}
  162 -{48;5;52}{38;5;167}  fallbacks — the TypeScript is the spec. Rust idioms are FORBIDDEN here{0}{48;5;52}
- 163 -{48;5;52}{38;5;167}  (no iterator chains that change control flow, no enum-shaped rewrites).{0}{48;5;52}
  168 +{48;5;28}{38;5;231}      fallbacks — the TypeScript is the spec. Rust idioms are FORBIDDEN{0}{48;5;28}{48;5;22}
+ 163 -{48;5;52}{38;5;167}  (no iterator chains that change control flow, no enum-shaped rewrites).{0}{48;5;52}
  169 +{48;5;28}{38;5;231}      (no iterator chains that change control flow, no enum-shaped{0}{48;5;28}{48;5;22}
  170 ~{48;5;52}{9}{38;5;167}  {0}{29}{48;5;28}{38;5;231}      rewrites). {0}{48;5;28}{48;5;236}{38;5;231}Break only for syntax (no {0}{48;5;236}{48;5;236}{38;5;114}`undefined`{0}{48;5;236}{48;5;236}{38;5;231}, no{0}{48;5;236}{48;5;52}{9}{38;5;167} and naming{0}{29}{48;5;236}{38;5;231} dynamic ty{0}{48;5;236}{48;5;236}
       {48;5;236}{38;5;231}ping){0}{48;5;236}{48;5;236}
- 166 -{48;5;52}{38;5;167}- The comments come over too — they carry the *why* of every odd rule{0}{48;5;52}
- 167 -{48;5;52}{38;5;167}  (the tie-break ladder, the artifact-filter position check, the reflow{0}{48;5;52}
- 168 -{48;5;52}{38;5;167}  gates).{0}{48;5;52}
  171 +{48;5;28}{38;5;231}      and naming ({0}{48;5;28}{48;5;28}{38;5;114}`camelCase`{0}{48;5;28}{48;5;28}{38;5;231} → {0}{48;5;28}{48;5;28}{38;5;114}`snake_case`{0}{48;5;28}{48;5;28}{38;5;231}).{0}{48;5;28}{48;5;22}
+ 166 -{48;5;52}{38;5;167}- The comments come over too — they carry the *why* of every odd rule{0}{48;5;52}
  172 +{48;5;28}{38;5;231}- [x] The comments came over — they carry the {0}{48;5;28}{48;5;28}{3}{38;5;244}*why*{0}{23}{48;5;28}{48;5;28}{38;5;231} of every odd rule.{0}{48;5;28}{48;5;22}
+ 167 -{48;5;52}{38;5;167}  (the tie-break ladder, the artifact-filter position check, the reflow{0}{48;5;52}
  173 ~{48;5;236}{38;5;231}- {0}{48;5;236}{48;5;28}{38;5;231}[x] {0}{48;5;28}{48;5;236}{38;5;231}The {0}{48;5;236}{48;5;236}{38;5;114}`.map`{0}{48;5;236}{48;5;236}{38;5;231}/{0}{48;5;236}{48;5;236}{38;5;114}`Map<number,number>`{0}{48;5;236}{48;5;236}{38;5;231} → {0}{48;5;236}{48;5;236}{38;5;114}`HashMap`{0}{48;5;236}{48;5;236}{38;5;231}/{0}{48;5;236}{48;5;236}{38;5;114}`BTreeMap`{0}{48;5;236}{48;5;236}{38;5;231} conversions are{0}{48;5;236}{48;5;236}
- 170 -{48;5;52}{38;5;167}  fidelity-neutral as long as iteration order is preserved where it matters{0}{48;5;52}
+ 168 -{48;5;52}{38;5;167}  gates).{0}{48;5;52}
  174 +{48;5;28}{38;5;231}      fidelity-neutral, iteration order preserved where it matters.{0}{48;5;28}{48;5;22}
  175 ~{48;5;236}
+ 170 -{48;5;52}{38;5;167}  fidelity-neutral as long as iteration order is preserved where it matters{0}{48;5;52}
  176 ~{48;5;236}{38;5;244}### {0}{48;5;236}{48;5;236}{1}{38;5;214}Phase {0}{22}{48;5;236}{48;5;52}{9}{38;5;167}4{0}{29}{48;5;28}{38;5;231}2{0}{48;5;28}{48;5;236}{38;5;231} — the extension moves into the workspace{0}{48;5;236}{48;5;28}{38;5;231} ✅ ✅{0}{48;5;28}{48;5;236}
  177 ~{48;5;236}{38;5;231}The pi-review extension stops being a separate repo {0}{48;5;236}{48;5;52}{9}{38;5;167}(`~/lab/pi-review`) {0}{29}{48;5;236}{38;5;231}and{0}{48;5;236}{48;5;28}{38;5;231} become{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}s a{0}{48;5;28}{48;5;236}
- 203 -{48;5;52}{38;5;167}becomes a **workspace member of diffuse** — a sub-project that builds the{0}{48;5;52}
  178 +{48;5;28}{38;5;231}sub-project of diffuse — {0}{48;5;28}{48;5;28}{1}{38;5;214}**co-located before the tests and the integration**{0}{22}{48;5;28}{48;5;28}{38;5;231},{0}{48;5;28}{48;5;22}
  179 ~{48;5;52}{9}{38;5;167}  {0}{29}{48;5;28}{38;5;231}so {0}{48;5;28}{48;5;236}{38;5;231}the engine and its consumer change together{0}{48;5;236}{48;5;52}{9}{38;5;167}.{0}{29}{48;5;28}{38;5;231}:{0}{48;5;28}{48;5;236}
- 223 -{48;5;52}{38;5;167}- The extension's own test suite (the `test/review.test.ts` unit blocks{0}{48;5;52}
- 224 -{48;5;52}{38;5;167}  and the golden walk) comes along — but the golden walk now runs against{0}{48;5;52}
- 225 -{48;5;52}{38;5;167}  the diffuse backend (the Phase 3 equivalence proof becomes the{0}{48;5;52}
- 226 -{48;5;52}{38;5;167}  extension's acceptance test).{0}{48;5;52}
+ 174 -{48;5;52}{38;5;167}- Port every assertion in `test/review.test.ts` (1789 lines) into{0}{48;5;52}
  180  
  181  {38;5;244}```{0}
  182 ~{48;5;52}{9}{38;5;167}├── src{0}{29}{48;5;28}{38;5;231}diffuse{0}{48;5;28}{48;5;236}{38;5;231}/                    {0}{48;5;236}{48;5;28}{38;5;231}({0}{48;5;28}{48;5;236}{38;5;231}the{0}{48;5;236}{48;5;52}{9}{38;5;167}(this {0}{29}{48;5;236}{38;5;231} engine{0}{48;5;236}{48;5;52}{9}{38;5;167}){0}{29}{48;5;236}{38;5;231} crate{0}{48;5;236}{48;5;28}{38;5;231} at the root; the exten{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}sion{0}{48;5;28}{48;5;236}
+ 177 -{48;5;52}{38;5;167}  legs**:{0}{48;5;52}
  183 +{48;5;28}{38;5;231}├── src/                    is a sub-project, not a Cargo member — it is{0}{48;5;28}{48;5;22}
+ 178 -{48;5;52}{38;5;167}  1. **lib leg** — embed the lib, run the full pipeline on the frozen{0}{48;5;52}
  184 ~{48;5;52}{9}{38;5;167}- The workspace shares the frozen corpus (`tests/golden/` here); the{0}{29}{48;5;28}{38;5;231}│   └── …     {0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}              TypeScript, loaded by pi as-is){0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}├── tests/golden/           the SHARED frozen corpus (fixture + golden) —{0}{48;5;28}{48;5;236}
@@ -346,7 +344,6 @@
  210  {38;5;231}- The reference paths in this doc and AGENTS.md now point at{0}
  211  {38;5;231}  {0}{38;5;114}`extension/pi/review.ts`{0}{38;5;231}.{0}
  214  {38;5;231}Port the engine-side assertions in {0}{38;5;114}`test/review.test.ts`{0}{38;5;231} (1789 lines) into{0}
- 228 -{48;5;52}{38;5;167}  extension's golden file is generated FROM the diffuse engine's output.{0}{48;5;52}
  185  {38;5;231}├── tests/golden/           the SHARED frozen corpus (fixture + golden) —{0}
  186 ~{48;5;52}{9}{38;5;167}├── extension/              the Pi extension — the TS renderer + TUI{0}{29}{48;5;28}{38;5;231}│             {0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}              the single canonical copy, read by both the{0}{48;5;28}{48;5;236}
@@ -355,11 +352,13 @@
       {48;5;28}{38;5;231}│   └── pi/                 the Pi review extension — the TS renderer + TUI{0}{48;5;28}{48;5;236}
  187  {38;5;231}│                           Rust acceptance and the extension's golden walk{0}
  188  {38;5;231}├── extension/              the extensions home — one subdir per agent{0}
+ 183 -{48;5;52}{38;5;167}     assert the same golden — this pins the wire contract (§2) to the{0}{48;5;52}
  189  {38;5;231}│   └── pi/                 the Pi review extension — the TS renderer + TUI{0}
  190 +{48;5;28}{38;5;231}│       ├── review.ts       the whole extension (single file, pi loads it){0}{48;5;28}{48;5;22}
+ 185 -{48;5;52}{38;5;167}  Both legs walk the full scrolldown: the width invariant, every flat row{0}{48;5;52}
  191 ~{48;5;52}{9}{38;5;167}│                           running against the diffuse backend{0}{29}{48;5;28}{38;5;231}│       ├── bin/dif{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}fuse     the BUNDLED diffuse binary (build-bin.sh — the{0}{48;5;28}{48;5;236}
- 219 -{48;5;52}{38;5;167}- The extension's TS renderer is already Phase 3-integrated (it spawns the{0}{48;5;52}
+ 186 -{48;5;52}{38;5;167}  reachable, the byte-exact golden rows.{0}{48;5;52}
  192 ~{48;5;52}{9}{38;5;167}Pi {0}{29}{48;5;28}{38;5;231}│       │                   {0}{48;5;28}{48;5;52}{9}{38;5;167}and{0}{29}{48;5;52}{9}{38;5;167}uses{0}{29}{48;5;52}{9}{38;5;167}diffuse {0}{29}{48;5;52}{9}{38;5;167}for{0}{29}{48;5;52}{9}{38;5;167}tokenization:{0}{29}{48;5;236}{38;5;231}extension {0}{48;5;236}{48;5;28}{38;5;231}ships{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}with{0}{48;5;28}{48;5;236}
       {48;5;236}{38;5;231} the engine {0}{48;5;236}{48;5;28}{38;5;231}it{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}was tested{0}{48;5;28}{48;5;236}
  193 +{48;5;28}{38;5;231}│       │                   against; review.ts resolves it next to itself){0}{48;5;28}{48;5;22}
@@ -367,6 +366,7 @@
  195 +{48;5;28}{38;5;231}│       ├── scripts/        check/test/golden/build-bin/install{0}{48;5;28}{48;5;22}
  196 ~{48;5;52}{9}{38;5;167}     fixture, walk the output and compare against{0}{29}{48;5;28}{38;5;231}│       └── test/           the u{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}nit + golden suites — running against the{0}{48;5;28}{48;5;236}
+ 191 -{48;5;52}{38;5;167}- The extension spawns the bin (or loads the WASM build) with the review{0}{48;5;52}
  197 ~{48;5;28}{38;5;231}│                           diffuse backend from Phase 4 on{0}{48;5;28}{48;5;52}{9}{38;5;167}diffuse/               {0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}     (a Cargo workspace){0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}│   │                       editor, the markdown rendering){0}{29}{48;5;236}
@@ -374,11 +374,12 @@
       {48;5;52}{9}{38;5;167}└── ...{0}{29}{48;5;236}
  198 ~{48;5;52}{9}{38;5;167}     golden as well as the engine.{0}{29}{48;5;28}{38;5;231}└── Cargo.toml              the engine (lib + bi{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}n){0}{48;5;28}{48;5;236}
- 185 -{48;5;52}{38;5;167}  Both legs walk the full scrolldown: the width invariant, every flat row{0}{48;5;52}
- 186 -{48;5;52}{38;5;167}  reachable, the byte-exact golden rows.{0}{48;5;52}
  199  {38;5;244}```{0}
+ 194 -{48;5;52}{38;5;167}  spans).{0}{48;5;52}
  200  
+ 195 -{48;5;52}{38;5;167}- `REVIEW_BACKEND=rust|ts` (or a `/review` flag) keeps the TS engine as a{0}{48;5;52}
  201  {38;5;231}- [x] The extension's files moved in (review.ts, package.json, scripts,{0}
+ 196 -{48;5;52}{38;5;167}  fallback during the transition — A/B the two backends on the same input.{0}{48;5;52}
  202  {38;5;231}      tests, docs) — {0}{38;5;114}`~/lab/pi-review`{0}{38;5;231} remains as the pristine upstream{0}
  203  {38;5;231}      reference until the workspace copy is proven identical.{0}
  204  {38;5;231}- [x] The extension's golden test reads the shared corpus at{0}
@@ -387,8 +388,8 @@
  206  {38;5;231}- [x] The extension's own test suite still passes in place ({0}{38;5;114}`npm test`{0}{38;5;231}).{0}
  207 ~{48;5;52}{9}{38;5;167}  diffuse binary / loads the WASM build and renders the token-stream JSON).{0}{29}{48;5;28}{38;5;231}- [x] T{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}he diffuse binary is BUNDLED with the extension ({0}{48;5;28}{48;5;28}{38;5;114}`bin/diffuse`{0}{48;5;28}{48;5;28}{38;5;231}),{0}{48;5;28}{48;5;236}
- 221 -{48;5;52}{38;5;167}  Phase 5 is the *home*: the renderer and its tests move into this repo so{0}{48;5;52}
  208  {38;5;231}      and {0}{38;5;114}`scripts/install.sh`{0}{38;5;231} syncs review.ts + the binary into Pi's{0}
+ 203 -{48;5;52}{38;5;167}becomes a **workspace member of diffuse** — a sub-project that builds the{0}{48;5;52}
  209  {38;5;231}      extensions dir — the installed copy needs no env to find the engine.{0}
  210  {38;5;231}- The reference paths in this doc and AGENTS.md now point at{0}
  211  {38;5;231}  {0}{38;5;114}`extension/pi/review.ts`{0}{38;5;231}.{0}
@@ -405,19 +406,24 @@
  222 ~{48;5;236}
  223 +{48;5;28}{38;5;231}- [x] Every engine-side block in the corpus has a Rust counterpart (the{0}{48;5;28}{48;5;22}
  224 +{48;5;28}{38;5;231}      checklist in {0}{48;5;28}{48;5;28}{38;5;114}`tests/`{0}{48;5;28}{48;5;28}{38;5;231} and the per-module {0}{48;5;28}{48;5;28}{38;5;114}`tests.rs`{0}{48;5;28}{48;5;28}{38;5;231} files).{0}{48;5;28}{48;5;22}
+ 219 -{48;5;52}{38;5;167}- The extension's TS renderer is already Phase 3-integrated (it spawns the{0}{48;5;52}
  225 +{48;5;28}{38;5;231}- [x] The golden acceptance ({0}{48;5;28}{48;5;28}{38;5;114}`tests/golden.rs`{0}{48;5;28}{48;5;28}{38;5;231}) — TWO legs over the frozen{0}{48;5;28}{48;5;22}
  226 +{48;5;28}{38;5;231}      corpus, both must match byte-for-byte:{0}{48;5;28}{48;5;22}
+ 221 -{48;5;52}{38;5;167}  Phase 5 is the *home*: the renderer and its tests move into this repo so{0}{48;5;52}
  227 ~{48;5;52}{9}{38;5;167}      `parse.rs`/`lib.rs` so the schema IS the code.{0}{29}{48;5;28}{38;5;231}  1. {0}{48;5;28}{48;5;28}{1}{38;5;214}**lib leg**{0}{22}{48;5;28}{48;5;28}{38;5;231} — embed the e{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}ngine, run the full pipeline, walk the output.{0}{48;5;28}{48;5;236}
- 156 -{48;5;52}{38;5;167}- [ ] Port the fixture: copy `mirage-2025-08.json` into `tests/golden/`.{0}{48;5;52}
  228  {38;5;231}  2. {0}{1}{38;5;214}**bin leg**{0}{22}{38;5;231} — spawn the built {0}{38;5;114}`diffuse`{0}{38;5;231} binary, feed it the same{0}
+ 223 -{48;5;52}{38;5;167}- The extension's own test suite (the `test/review.test.ts` unit blocks{0}{48;5;52}
  229 ~{48;5;236}{38;5;231}     input, decode the token-stream JSON, run the SAME walk{0}{48;5;236}{48;5;52}{9}{38;5;167} over it, and{0}{29}{48;5;28}{38;5;231}.{0}{48;5;28}{48;5;236}
- 183 -{48;5;52}{38;5;167}     assert the same golden — this pins the wire contract (§2) to the{0}{48;5;52}
+ 224 -{48;5;52}{38;5;167}  and the golden walk) comes along — but the golden walk now runs against{0}{48;5;52}
  230 +{48;5;28}{38;5;231}  The walk asserts the wire contract is self-consistent over the real{0}{48;5;28}{48;5;22}
+ 225 -{48;5;52}{38;5;167}  the diffuse backend (the Phase 3 equivalence proof becomes the{0}{48;5;52}
  231 ~{48;5;52}{9}{38;5;167}│   │                       row assembly, the theme application, the notes{0}{29}{48;5;28}{38;5;231}  corpus{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}: the row-kind/line-number rules, the spans in bounds, the runs{0}{48;5;28}{48;5;236}
+ 226 -{48;5;52}{38;5;167}  extension's acceptance test).{0}{48;5;52}
  232 +{48;5;28}{38;5;231}  concatenating to the display text, the header counts matching a walk of{0}{48;5;28}{48;5;22}
  233 +{48;5;28}{38;5;231}  the rows, and the two legs byte-identical.{0}{48;5;28}{48;5;22}
+ 228 -{48;5;52}{38;5;167}  extension's golden file is generated FROM the diffuse engine's output.{0}{48;5;52}
  234 +{48;5;28}{38;5;231}- [x] The wire contract gained the mods' {0}{48;5;28}{48;5;28}{38;5;114}`tail`{0}{48;5;28}{48;5;28}{38;5;231} (the absorbed section{0}{48;5;28}{48;5;22}
  235 ~{48;5;52}{9}{38;5;167}- **The equivalence proof**: the TS renderer fed the Rust backend's JSON{0}{29}{48;5;28}{38;5;231}      line{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}s) — the renderer needs them, and the counts walk needs them.{0}{48;5;28}{48;5;236}
@@ -429,15 +435,11 @@
  241  {38;5;231}  port bug — fix the port, do not change the expectation.{0}
  242 ~{48;5;236}
  243 ~{48;5;236}{38;5;244}### {0}{48;5;236}{48;5;236}{1}{38;5;214}Phase {0}{22}{48;5;236}{48;5;52}{9}{38;5;167}2{0}{29}{48;5;28}{38;5;231}4{0}{48;5;28}{48;5;236}{38;5;231} — the{0}{48;5;236}{48;5;52}{9}{38;5;167}tests{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}in{0}{29}{48;5;28}{38;5;231}TS{0}{48;5;28}{48;5;52}{9}{38;5;167}Rust{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}integration{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}✅{0}{48;5;28}{48;5;236}
- 174 -{48;5;52}{38;5;167}- Port every assertion in `test/review.test.ts` (1789 lines) into{0}{48;5;52}
  244 +{48;5;28}{38;5;231}- [x] The extension spawns the bin with the review input ({0}{48;5;28}{48;5;28}{38;5;114}`REVIEW_BACKEND=rust`{0}{48;5;28}{48;5;28}{38;5;231},{0}{48;5;28}{48;5;22}
  245 ~{48;5;52}{9}{38;5;167}  input{0}{29}{48;5;28}{38;5;231}      {0}{48;5;28}{48;5;28}{38;5;114}`REVIEW_DIFFUSE_BIN`{0}{48;5;28}{48;5;28}{38;5;231} override){0}{48;5;28}{48;5;236}{38;5;231},{0}{48;5;236}{48;5;52}{9}{38;5;167} renders it with the existing{0}{29}{48;5;236}{38;5;231} receives{0}{48;5;236}{48;5;236}
       {48;5;236}{38;5;231} the token-stream JSON, and{0}{48;5;236}{48;5;236}
  246 ~{48;5;52}{9}{38;5;167}  component (the `runs` replace `mergedRuns`, `spans` replace the baked{0}{29}{48;5;28}{38;5;231}      rende{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}rs it with the existing component: {0}{48;5;28}{48;5;28}{38;5;114}`filesFromWire`{0}{48;5;28}{48;5;28}{38;5;231} converts the{0}{48;5;28}{48;5;236}
- 194 -{48;5;52}{38;5;167}  spans).{0}{48;5;52}
- 195 -{48;5;52}{38;5;167}- `REVIEW_BACKEND=rust|ts` (or a `/review` flag) keeps the TS engine as a{0}{48;5;52}
- 196 -{48;5;52}{38;5;167}  fallback during the transition — A/B the two backends on the same input.{0}{48;5;52}
  247 +{48;5;28}{38;5;231}      wire output into the {0}{48;5;28}{48;5;28}{38;5;114}`DiffFile`{0}{48;5;28}{48;5;28}{38;5;231}/{0}{48;5;28}{48;5;28}{38;5;114}`Row`{0}{48;5;28}{48;5;28}{38;5;231} shapes (the content arrays stay{0}{48;5;28}{48;5;22}
  248 ~{48;5;52}{9}{38;5;167}│   ├── src/                {0}{29}{48;5;28}{38;5;231}      {0}{48;5;28}{48;5;236}{38;5;231}the extension's{0}{48;5;236}{48;5;52}{9}{38;5;167}({0}{29}{48;5;52}{9}{38;5;167}ReviewComponent,{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}TS{0}{29}{48;5;28}{38;5;231}own{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}— buildVi{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}sible reads them; {0}{48;5;28}{48;5;236}{38;5;231}the {0}{48;5;236}{48;5;28}{38;5;231}rows{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}carry {0}{48;5;28}{48;5;236}{38;5;231}the{0}{48;5;236}{48;5;236}
@@ -462,8 +464,6 @@
  266 +{48;5;28}{38;5;231}      extensions dir — the installed copy finds its engine with no env.{0}{48;5;28}{48;5;22}
  267 ~{48;5;52}{9}{38;5;167}- Port the golden walk as a **`tests/` e2e/acceptance test with two{0}{29}{48;5;28}{38;5;231}- [x] {0}{48;5;28}{48;5;28}{1}{38;5;214}**The equ{0}{22}{48;5;28}{48;5;236}
       {48;5;28}{1}{38;5;214}ivalence proof passed**{0}{22}{48;5;28}{48;5;28}{38;5;231}: the extension's golden walk with{0}{48;5;28}{48;5;236}
- 177 -{48;5;52}{38;5;167}  legs**:{0}{48;5;52}
- 178 -{48;5;52}{38;5;167}  1. **lib leg** — embed the lib, run the full pipeline on the frozen{0}{48;5;52}
  268 ~{48;5;52}{9}{38;5;167}  must{0}{29}{48;5;28}{38;5;231}      the{0}{48;5;28}{48;5;52}{9}{38;5;167}produce{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}rust{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}backend produces {0}{48;5;28}{48;5;52}{9}{38;5;167}.{0}{29}{48;5;52}{9}{38;5;167}That{0}{29}{48;5;52}{9}{38;5;167}is the integration gate.{0}{29}{48;5;236}{38;5;231}the byte{0}{48;5;236}{48;5;236}
       {48;5;236}{38;5;231}-identical golden {0}{48;5;236}{48;5;28}{38;5;231}—{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}same{0}{48;5;28}{48;5;236}
  269 +{48;5;28}{38;5;231}      scrolldown, same width invariant, every flat row reachable. The{0}{48;5;28}{48;5;22}
@@ -493,10 +493,10 @@
  331  {38;5;231}  golden walk already asserts the render; the apply-oracle adds the{0}
  332  {38;5;231}  semantic half: every fixture's old file + original diff, and old file +{0}
  333  {38;5;231}  transformed diff, must produce the same new file — which is also the{0}
- 283 -{48;5;52}{38;5;167}2's golden), integrated (Phase 3), co-located (Phase 4), and idiomatic{0}{48;5;52}
  334  {38;5;231}  actual checked-in file.{0}
  335  
  336  {38;5;231}Phase 6 is deliberately last: it presupposes the port is faithful (Phase{0}
+ 283 -{48;5;52}{38;5;167}2's golden), integrated (Phase 3), co-located (Phase 4), and idiomatic{0}{48;5;52}
  337 +{48;5;28}{38;5;231}3's acceptance), integrated (Phase 4), and co-located (Phase 2) — then the{0}{48;5;28}{48;5;22}
  338 ~{48;5;52}{9}{38;5;167}(Phase 4's redesign) — then the {0}{29}{48;5;236}{38;5;231}refactoring structure is a rewrite of the {0}{48;5;236}{48;5;236}{3}{38;5;244}*archite{0}{23}{48;5;236}{48;5;236}
       {48;5;236}{3}{38;5;244}cture*{0}{23}{48;5;236}{48;5;236}{38;5;231}, not the behavior.{0}{48;5;236}{48;5;236}
@@ -505,22 +505,22 @@
  341  
  342  {38;5;244}## {0}{1}{38;5;214}5. Acceptance gates{0}{22}
  343  
- 294 -{48;5;52}{38;5;167}| Phase 2 | all unit tests pass; the golden walk — **lib leg and bin leg** — match{0}{48;5;52}
-      {48;5;52}{38;5;167}es `mirage-2025-08.golden.txt` on the frozen fixture (§2 contract pinned to the go{0}{48;5;52}
-      {48;5;52}{38;5;167}lden) |{0}{48;5;52}
  344  {38;5;231}| Gate | What proves it |{0}
  345  {38;5;231}|---|---|{0}
  346  {38;5;231}| Phase 1 | every port-map row is checked; {0}{38;5;114}`cargo build`{0}{38;5;231} clean |{0}
+ 294 -{48;5;52}{38;5;167}| Phase 2 | all unit tests pass; the golden walk — **lib leg and bin leg** — match{0}{48;5;52}
+      {48;5;52}{38;5;167}es `mirage-2025-08.golden.txt` on the frozen fixture (§2 contract pinned to the go{0}{48;5;52}
+      {48;5;52}{38;5;167}lden) |{0}{48;5;52}
  347 +{48;5;28}{38;5;231}| Phase 2 | the extension lives in the workspace, its suite passes in place, and i{0}{48;5;28}{48;5;22}
       {48;5;28}{38;5;231}t reads the shared corpus |{0}{48;5;28}{48;5;22}
  348 +{48;5;28}{38;5;231}| Phase 3 | all unit tests pass; the golden acceptance — {0}{48;5;28}{48;5;28}{1}{38;5;214}**lib leg and bin leg**{0}{22}{48;5;28}{48;5;28}{38;5;231} —{0}{48;5;28}{48;5;22}
       {48;5;28}{38;5;231} walks the frozen corpus byte-identically with the wire-contract invariants (§2 co{0}{48;5;28}{48;5;22}
       {48;5;28}{38;5;231}ntract pinned to the engine) |{0}{48;5;28}{48;5;22}
+ 296 -{48;5;52}{38;5;167}| Phase 4 | the extension lives in the workspace; its unit + golden tests run agai{0}{48;5;52}
+      {48;5;52}{38;5;167}nst the diffuse backend |{0}{48;5;52}
  349 ~{48;5;236}{38;5;231}| Phase {0}{48;5;236}{48;5;52}{9}{38;5;167}3{0}{29}{48;5;28}{38;5;231}4{0}{48;5;28}{48;5;236}{38;5;231} | {0}{48;5;236}{48;5;236}{38;5;114}`REVIEW_BACKEND=rust`{0}{48;5;236}{48;5;236}{38;5;231} renders the identical golden{0}{48;5;236}{48;5;28}{38;5;231} (the extension's g{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}olden walk's rust leg — ✅ passed){0}{48;5;28}{48;5;236}{38;5;231}; A/B on the real repo{0}{48;5;236}{48;5;28}{38;5;231};{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}the TS backend is dropped{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231} only after the user's manual sign-off {0}{48;5;28}{48;5;236}{38;5;231}|{0}{48;5;236}{48;5;236}
- 296 -{48;5;52}{38;5;167}| Phase 4 | the extension lives in the workspace; its unit + golden tests run agai{0}{48;5;52}
-      {48;5;52}{38;5;167}nst the diffuse backend |{0}{48;5;52}
  350  {38;5;231}| Phase 5 | the redesign passes the golden unchanged; the extension builds from th{0}
       {38;5;231}e workspace and passes its tests against the diffuse backend; clippy {0}{38;5;114}`-D warnings`{0}
       {38;5;231}; the docs updated |{0}
@@ -566,17 +566,17 @@
  428  {38;5;231}- {0}{38;5;214}**The golden walk's home**{0}{38;5;231}: it needs the renderer, so it lives in the{0}
  429  {38;5;231}  extension's TS suite; the Rust acceptance proves the engine + contract.{0}
  430  {38;5;231}  If a Rust TUI materializes (Phase 5+), the walk moves into it.{0}
- 362 -{48;5;52}{38;5;167}- **The golden corpus in the repo**: the fixture is ~300KB; keep it under{0}{48;5;52}
- 363 -{48;5;52}{38;5;167}  `tests/golden/` as the frozen corpus, generated from the same mirage{0}{48;5;52}
- 364 -{48;5;52}{38;5;167}  snapshot.{0}{48;5;52}
  422  {38;5;231}- {0}{1}{38;5;214}**Syntax highlighting**{0}{22}{38;5;231}: {0}{38;5;114}`classifyTokens`{0}{38;5;231}' semantic output is{0}
  423  {38;5;231}  engine-side; the fence-state tracking for {0}{38;5;114}`.md`{0}{38;5;231} rows is a renderer{0}
  424  {38;5;231}  concern (it spans visual rows). Keep the fence state in TS.{0}
  425  {38;5;231}- {0}{1}{38;5;214}**WASM vs spawn**{0}{22}{38;5;231} for the TS integration: spawn is simpler (the bin IS{0}
  426  {38;5;231}  the contract); WASM is one build away if spawn latency matters. Start{0}
  427  {38;5;231}  with spawn.{0}
+ 362 -{48;5;52}{38;5;167}- **The golden corpus in the repo**: the fixture is ~300KB; keep it under{0}{48;5;52}
  428  {38;5;231}- {0}{1}{38;5;214}**The golden walk's home**{0}{22}{38;5;231}: it needs the renderer, so it lives in the{0}
+ 363 -{48;5;52}{38;5;167}  `tests/golden/` as the frozen corpus, generated from the same mirage{0}{48;5;52}
  429  {38;5;231}  extension's TS suite; the Rust acceptance proves the engine + contract.{0}
+ 364 -{48;5;52}{38;5;167}  snapshot.{0}{48;5;52}
  430  {38;5;231}  If a Rust TUI materializes (Phase 5+), the walk moves into it.{0}
  431  
  432  {38;5;231}---{0}
@@ -594,10 +594,10 @@
  442 +{48;5;28}{38;5;231}  byte-identically.{0}{48;5;28}{48;5;22}
  443 ~{48;5;236}{38;5;231}- The pi extension {0}{48;5;236}{48;5;28}{38;5;231}(in-workspace) {0}{48;5;28}{48;5;236}{38;5;231}renders from the Rust{0}{48;5;236}{48;5;52}{9}{38;5;167} byte-identical{0}{29}{48;5;236}{38;5;231} backend wit{0}{48;5;236}{48;5;236}
       {48;5;236}{38;5;231}h a{0}{48;5;236}{48;5;236}
- 379 -{48;5;52}{38;5;167}- The extension lives in the workspace and passes its suite against the{0}{48;5;52}
- 380 -{48;5;52}{38;5;167}  diffuse backend.{0}{48;5;52}
  444 +{48;5;28}{38;5;231}  byte-identical golden, and {0}{48;5;28}{48;5;28}{38;5;114}`REVIEW_BACKEND`{0}{48;5;28}{48;5;28}{38;5;231} is a relic (defaulted to{0}{48;5;28}{48;5;22}
+ 379 -{48;5;52}{38;5;167}- The extension lives in the workspace and passes its suite against the{0}{48;5;52}
  445 +{48;5;28}{38;5;231}  rust) after the user's manual sign-off.{0}{48;5;28}{48;5;22}
+ 380 -{48;5;52}{38;5;167}  diffuse backend.{0}{48;5;52}
  446  {38;5;231}- Phase 5's redesign is done, the golden still passes, and the docs{0}
  447  {38;5;231}  (this file, README, AGENTS) describe the Rust-y shape.{0}
  448  {38;5;231}- Phase 6's refactoring pipeline is done: each pass is a pure diff → diff{0}
@@ -655,10 +655,10 @@
   91  {38;5;244}### {0}{1}{38;5;214}The golden acceptance test{0}{22}
   92  
   93  {38;5;114}`tests/golden/mirage-2025-08.golden.txt`{0}{38;5;231} is a locked snapshot of the{0}
-  91 -{48;5;52}{38;5;167}pairings win, how moved blocks read. The acceptance test walks the golden{0}{48;5;52}
   94  {38;5;231}engine's {0}{3}{38;5;244}*ideal*{0}{23}{38;5;231} output over a real captured diff{0}
   95  {38;5;231}({0}{38;5;114}`tests/golden/mirage-2025-08.json`{0}{38;5;231}). It encodes dozens of hand-tuned{0}
   96  {38;5;231}rendering behaviors — the exact strike/fill minimums, which anchor{0}
+  91 -{48;5;52}{38;5;167}pairings win, how moved blocks read. The acceptance test walks the golden{0}{48;5;52}
   97 +{48;5;28}{38;5;231}pairings win, how moved blocks read. The corpus is the SINGLE canonical{0}{48;5;28}{48;5;22}
   98 +{48;5;28}{38;5;231}copy: the extension's golden walk reads the same files.{0}{48;5;28}{48;5;22}
   99  
@@ -1093,10 +1093,10 @@
   64  {38;5;231}        {0}{38;5;173}RowKind{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;173}Mod{0}{38;5;231} {0}{38;5;110}={0}{38;5;110}>{0}{38;5;231} {0}{38;5;114}"mod"{0}{38;5;110},{0}
   65  {38;5;231}    {0}{38;5;110}}{0}
   66  {38;5;110}}{0}
-  48 -{48;5;52}{38;5;167}/// non-mod row is a single whole-line run of its kind (an add classifies{0}{48;5;52}
   67  
   68  {38;5;243}/// The merged runs with the semantic syntax colors on the common/add runs{0}
   69  {38;5;243}/// (the del runs stay plain — the strike is the renderer's business). A{0}
+  48 -{48;5;52}{38;5;167}/// non-mod row is a single whole-line run of its kind (an add classifies{0}{48;5;52}
   70 +{48;5;28}{38;5;243}/// mod row — or a moved row whose delText differs (the movedDiff inline{0}{48;5;28}{48;5;22}
   71 +{48;5;28}{38;5;243}/// subword — an indentation reflow, say) — gets the merged runs; anything{0}{48;5;28}{48;5;22}
   72 +{48;5;28}{38;5;243}/// else is a single whole-line run of its kind (an add classifies its{0}{48;5;28}{48;5;22}
@@ -1233,10 +1233,10 @@
  266  {38;5;231}            {0}{38;5;141}let{0}{38;5;231} {0}{38;5;231}_b{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;231}best{0}{38;5;110}.{0}{38;5;117}unwrap{0}{38;5;110}({0}{38;5;110}){0}{38;5;110};{0}
  267  {38;5;231}            {0}{38;5;243}// The stretch wins: the whole run is a better "same line" than{0}
  268  {38;5;231}            {0}{38;5;243}// any single add. The mod's text is the run's concatenation;{0}
- 272 -{48;5;52}{38;5;167}                pending_adds.retain(|&x| x != aid);{0}{48;5;52}
  269  {38;5;231}            {0}{38;5;243}// the run's adds are consumed (not emitted as + rows).{0}
  270  {38;5;231}            {0}{38;5;231}stretch_of{0}{38;5;110}.{0}{38;5;117}insert{0}{38;5;110}({0}{38;5;231}ri{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}br{0}{38;5;110}.{0}{38;5;117}clone{0}{38;5;110}({0}{38;5;110}){0}{38;5;110}){0}{38;5;110};{0}
  271  {38;5;231}            {0}{38;5;141}for{0}{38;5;231} {0}{38;5;110}&{0}{38;5;231}aid{0}{38;5;231} {0}{38;5;141}in{0}{38;5;231} {0}{38;5;110}&{0}{38;5;231}br{0}{38;5;231} {0}{38;5;110}{{0}
+ 272 -{48;5;52}{38;5;167}                pending_adds.retain(|&x| x != aid);{0}{48;5;52}
  272 +{48;5;28}{38;5;231}                {0}{48;5;28}{48;5;28}{38;5;243}// The TS consumes each stretch add with{0}{48;5;28}{48;5;22}
  273 +{48;5;28}{38;5;231}                {0}{48;5;28}{48;5;28}{38;5;243}// `pendingAdds.splice(pendingAdds.indexOf(a), 1)` — when an{0}{48;5;28}{48;5;22}
  274 +{48;5;28}{38;5;231}                {0}{48;5;28}{48;5;28}{38;5;243}// add was ALREADY consumed by an earlier pair, `indexOf` is{0}{48;5;28}{48;5;22}
@@ -1997,28 +1997,28 @@
   13  
   14 ~{48;5;236}{38;5;243}/// Slice `s` by char offsets (the port's span convention).{0}{48;5;236}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}The{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}JS{0}{48;5;28}{48;5;236}
   15 +{48;5;28}{38;5;243}/// `String.slice(start, end)` clamps out-of-range indices and returns an{0}{48;5;28}{48;5;22}
+  16 -{48;5;52}{38;5;167}    let mut it = s.char_indices();{0}{48;5;52}
   16 +{48;5;28}{38;5;243}/// empty slice for `start >= end` — the port must be total too: a{0}{48;5;28}{48;5;22}
   17 +{48;5;28}{38;5;243}/// whole-line gate or an empty del/add line yields empty spans `(0,0)`,{0}{48;5;28}{48;5;22}
   18 +{48;5;28}{38;5;243}/// and `wholesalePair` slices them (an empty del line is a valid row).{0}{48;5;28}{48;5;22}
-  16 -{48;5;52}{38;5;167}    let mut it = s.char_indices();{0}{48;5;52}
+  19 -{48;5;52}{38;5;167}        // A 1-char span: the char at `start` was consumed by `nth(start)`;{0}{48;5;52}
   19  {38;5;141}pub{0}{38;5;231} {0}{38;5;141}fn{0}{38;5;231} {0}{38;5;117}char_slice{0}{38;5;110}({0}{38;5;231}s{0}{38;5;110}:{0}{38;5;231} {0}{38;5;110}&{0}{38;5;231}str{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}start{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}usize{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}end{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}usize{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}-{0}{38;5;110}>{0}{38;5;231} {0}{38;5;110}&{0}{38;5;231}str{0}{38;5;231} {0}{38;5;110}{{0}
   20 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}let{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}len{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}s{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}chars{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}count{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
+  21 -{48;5;52}{38;5;167}        let c = s[start_byte..].chars().next().unwrap_or('\0');{0}{48;5;52}
   21 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}let{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}start{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}start{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}min{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}len{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
   22 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}let{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}end{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}end{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}min{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}len{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}max{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}start{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
   23 ~{48;5;236}{38;5;231}    {0}{48;5;236}{48;5;236}{38;5;141}let{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}start_byte{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;110}={0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}s{0}{48;5;28}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;52}{9}{38;5;167}it{0}{29}{48;5;28}{38;5;117}char_indices{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;236}{38;5;117}nth{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;231}start{0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}{38;5;117}map_or{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;231}s{0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}{38;5;117}len{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;110}|{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;231}i{0}{48;5;236}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}_{0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;110}|{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}i{0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;110};{0}{48;5;236}{48;5;236}
-  24 ~{48;5;236}{38;5;231}    {0}{48;5;236}{48;5;236}{38;5;141}if{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}end{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}<={0}{29}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}start{0}{48;5;236}{48;5;52}{9}{38;5;167}+ 1 {0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;110}{{0}{48;5;236}{48;5;236}
-  19 -{48;5;52}{38;5;167}        // A 1-char span: the char at `start` was consumed by `nth(start)`;{0}{48;5;52}
-  25 ~{48;5;236}{38;5;231}        {0}{48;5;236}{48;5;236}{38;5;141}return{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;110}&{0}{48;5;236}{48;5;236}{38;5;231}s{0}{48;5;236}{48;5;236}{38;5;110}[{0}{48;5;236}{48;5;236}{38;5;231}start_byte{0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}{38;5;231}start_byte{0}{48;5;236}{48;5;52}{9}{38;5;167} + c.len_utf8(){0}{29}{48;5;236}{38;5;110}]{0}{48;5;236}{48;5;236}{38;5;110};{0}{48;5;236}{48;5;236}
   24 -{48;5;52}{38;5;167}    // After `nth(start)` the iterator is at index `start + 1`; `nth(k)`{0}{48;5;52}
+  24 ~{48;5;236}{38;5;231}    {0}{48;5;236}{48;5;236}{38;5;141}if{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}end{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}<={0}{29}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}start{0}{48;5;236}{48;5;52}{9}{38;5;167}+ 1 {0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;110}{{0}{48;5;236}{48;5;236}
   25 -{48;5;52}{38;5;167}    // yields index `start + 1 + k` — want `end - 1`, so k = end - start - 2.{0}{48;5;52}
+  25 ~{48;5;236}{38;5;231}        {0}{48;5;236}{48;5;236}{38;5;141}return{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;110}&{0}{48;5;236}{48;5;236}{38;5;231}s{0}{48;5;236}{48;5;236}{38;5;110}[{0}{48;5;236}{48;5;236}{38;5;231}start_byte{0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}{38;5;231}start_byte{0}{48;5;236}{48;5;52}{9}{38;5;167} + c.len_utf8(){0}{29}{48;5;236}{38;5;110}]{0}{48;5;236}{48;5;236}{38;5;110};{0}{48;5;236}{48;5;236}
   26 -{48;5;52}{38;5;167}    // The end byte is the char's START byte plus its UTF-8 length (a{0}{48;5;52}
   26  {38;5;231}    {0}{38;5;110}}{0}
   27 ~{48;5;52}{9}{38;5;167}        // its UTF-8 length ends the slice.{0}{29}{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}// The end byte is the char at `end{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;243} - 1`'s START byte plus its UTF-8{0}{48;5;28}{48;5;236}
-  21 -{48;5;52}{38;5;167}        let c = s[start_byte..].chars().next().unwrap_or('\0');{0}{48;5;52}
+  28 -{48;5;52}{38;5;167}    let end_byte = match it.nth(end - start - 2) {{0}{48;5;52}
   28 ~{48;5;236}{38;5;231}    {0}{48;5;236}{48;5;236}{38;5;243}// {0}{48;5;236}{48;5;28}{38;5;231}length{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}a{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;236}{38;5;231}multi{0}{48;5;236}{48;5;236}{38;5;110}-{0}{48;5;236}{48;5;236}{38;5;231}byte{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}char{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}must{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}not{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}leave{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}a{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}non{0}{48;5;236}{48;5;236}{38;5;110}-{0}{48;5;236}{48;5;236}{38;5;231}boundary{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}end{0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}
   29  {38;5;231}    {0}{38;5;141}let{0}{38;5;231} {0}{38;5;231}end_byte{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;141}match{0}{38;5;231} {0}{38;5;231}s{0}{38;5;110}.{0}{38;5;117}char_indices{0}{38;5;110}({0}{38;5;110}){0}{38;5;110}.{0}{38;5;117}nth{0}{38;5;110}({0}{38;5;231}end{0}{38;5;231} {0}{38;5;110}-{0}{38;5;231} {0}{38;5;179}1{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}{{0}
-  28 -{48;5;52}{38;5;167}    let end_byte = match it.nth(end - start - 2) {{0}{48;5;52}
   29  {38;5;231}    {0}{38;5;141}let{0}{38;5;231} {0}{38;5;231}end_byte{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;141}match{0}{38;5;231} {0}{38;5;231}s{0}{38;5;110}.{0}{38;5;117}char_indices{0}{38;5;110}({0}{38;5;110}){0}{38;5;110}.{0}{38;5;117}nth{0}{38;5;110}({0}{38;5;231}end{0}{38;5;231} {0}{38;5;110}-{0}{38;5;231} {0}{38;5;179}1{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}{{0}
   30  {38;5;231}        {0}{38;5;173}Some{0}{38;5;110}({0}{38;5;110}({0}{38;5;231}i{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}c{0}{38;5;110}){0}{38;5;110}){0}{38;5;231} {0}{38;5;110}={0}{38;5;110}>{0}{38;5;231} {0}{38;5;231}i{0}{38;5;231} {0}{38;5;110}+{0}{38;5;231} {0}{38;5;231}c{0}{38;5;110}.{0}{38;5;117}len_utf8{0}{38;5;110}({0}{38;5;110}){0}{38;5;110},{0}
   31  {38;5;231}        {0}{38;5;173}None{0}{38;5;231} {0}{38;5;110}={0}{38;5;110}>{0}{38;5;231} {0}{38;5;231}s{0}{38;5;110}.{0}{38;5;117}len{0}{38;5;110}({0}{38;5;110}){0}{38;5;110},{0}
@@ -2246,6 +2246,7 @@
   45  {38;5;231}            {0}{38;5;243}// skip{0}
   46  {38;5;231}        {0}{38;5;110}}{0}{38;5;231} {0}{38;5;141}else{0}{38;5;231} {0}{38;5;141}if{0}{38;5;231} {0}{38;5;141}let{0}{38;5;231} {0}{38;5;173}Some{0}{38;5;110}({0}{38;5;231}rest{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;231}line{0}{38;5;110}.{0}{38;5;117}strip_prefix{0}{38;5;110}({0}{38;5;114}' '{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}{{0}
   47 +{48;5;28}{38;5;231}            {0}{48;5;28}{48;5;28}{38;5;243}// A context line (one prefix space + the content) — written only{0}{48;5;28}{48;5;22}
+  44 -{48;5;52}{38;5;167}                out[oi - 1] = rest.to_string();{0}{48;5;52}
   48 +{48;5;28}{38;5;231}            {0}{48;5;28}{48;5;28}{38;5;243}// when the slot is past the array's end (the TS's{0}{48;5;28}{48;5;22}
   49 +{48;5;28}{38;5;231}            {0}{48;5;28}{48;5;28}{38;5;243}// `out[oi - 1] === undefined`): a hunk's first context lines may{0}{48;5;28}{48;5;22}
   50 +{48;5;28}{38;5;231}            {0}{48;5;28}{48;5;28}{38;5;243}// repeat old lines already seen, and the second occurrence must{0}{48;5;28}{48;5;22}
@@ -2255,7 +2256,6 @@
       {48;5;28}{38;5;231}                {0}{48;5;28}{48;5;52}{9}{38;5;167}oi - 1){0}{29}{48;5;52}{9}{38;5;167}is{0}{29}{48;5;52}{9}{38;5;167}none{0}{29}{48;5;52}{9}{38;5;167} {{0}{29}{48;5;236}{38;5;231}out{0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;28}{38;5;231}push{0}{48;5;28}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;28}{38;5;231}rest{0}{48;5;28}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;28}{38;5;231}to{0}{48;5;28}{48;5;236}{38;5;231}_{0}{48;5;236}{48;5;28}{38;5;231}string{0}{48;5;28}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;236}
   53 ~{48;5;236}{38;5;231}            {0}{48;5;236}{48;5;236}{38;5;141}if{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}out{0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}{38;5;117}len{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}>={0}{29}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}oi{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}get{0}{29}{48;5;28}{38;5;110}-{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}&&{0}{29}{48;5;28}{38;5;179}1{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}{{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}                {0}{48;5;28}{48;5;52}{9}{38;5;167}oi - 1){0}{29}{48;5;52}{9}{38;5;167}is{0}{29}{48;5;52}{9}{38;5;167}none{0}{29}{48;5;52}{9}{38;5;167} {{0}{29}{48;5;236}{38;5;231}out{0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;28}{38;5;231}push{0}{48;5;28}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;28}{38;5;231}rest{0}{48;5;28}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;28}{38;5;231}to{0}{48;5;28}{48;5;236}{38;5;231}_{0}{48;5;236}{48;5;28}{38;5;231}string{0}{48;5;28}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;236}
-  44 -{48;5;52}{38;5;167}                out[oi - 1] = rest.to_string();{0}{48;5;52}
   54  {38;5;231}                {0}{38;5;231}out{0}{38;5;110}.{0}{38;5;117}push{0}{38;5;110}({0}{38;5;231}rest{0}{38;5;110}.{0}{38;5;117}to_string{0}{38;5;110}({0}{38;5;110}){0}{38;5;110}){0}{38;5;110};{0}
   55  {38;5;231}            {0}{38;5;110}}{0}
   56  {38;5;231}            {0}{38;5;231}oi{0}{38;5;231} {0}{38;5;110}+{0}{38;5;110}={0}{38;5;231} {0}{38;5;179}1{0}{38;5;110};{0}
@@ -2473,42 +2473,43 @@
       {48;5;52}{9}{38;5;167}//! `mirage-2025-08.golden.txt`:{0}{29}{48;5;236}
    2 +{48;5;28}{38;5;243}//! (`tests/golden/mirage-2025-08.json`), both walking the wire-contract{0}{48;5;28}{48;5;22}
    3 ~{48;5;52}{9}{38;5;167}    // (PLAN.md Phase 1).{0}{29}{48;5;28}{38;5;243}//! output (PLAN.md §2) and asserting its invariants:{0}{48;5;28}{48;5;236}
-  26 -{48;5;52}{38;5;167}    // Phase 2: spawn the built `diffuse` binary, feed it the fixture input,{0}{48;5;52}
    4  {38;5;243}//!{0}
    5 ~{48;5;236}{38;5;243}//!   1. **lib leg** — embed the {0}{48;5;236}{48;5;28}{38;5;231}engine{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}run{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}the{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}full{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}pipeline{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}directly{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;52}{9}{38;5;167}diffuse li{0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}b, run the pipeline directly.{0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}//!      token-stream JSON, run the same walk over it.{0}{29}{48;5;236}
    6 ~{48;5;236}{38;5;243}//!   2. **bin leg** — spawn the built `diffuse` binary, {0}{48;5;236}{48;5;52}{9}{38;5;167}decode{0}{29}{48;5;28}{38;5;231}feed{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}its{0}{29}{48;5;28}{38;5;231}it{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}the{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}same{0}{48;5;28}{48;5;236}
    7 +{48;5;28}{38;5;243}//!      input, decode its token-stream JSON, run the SAME walk.{0}{48;5;28}{48;5;22}
-   9 -{48;5;52}{38;5;167}//! The bin leg pins the wire contract (PLAN.md §2) to the golden, not{0}{48;5;52}
    8  {38;5;243}//!{0}
+   9 -{48;5;52}{38;5;167}//! The bin leg pins the wire contract (PLAN.md §2) to the golden, not{0}{48;5;52}
    9 ~{48;5;236}{38;5;243}//! {0}{48;5;236}{48;5;52}{9}{38;5;167}just the engine internals. {0}{29}{48;5;236}{38;5;173}Both{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}legs{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}must{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;141}match{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}byte{0}{48;5;236}{48;5;236}{38;5;110}-{0}{48;5;236}{48;5;236}{38;5;141}for{0}{48;5;236}{48;5;236}{38;5;110}-{0}{48;5;236}{48;5;236}{38;5;231}byte{0}{48;5;236}{48;5;52}{9}{38;5;167}.{0}{29}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}—{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}the{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}bin{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}leg{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}p{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}ins{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}the{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}wire{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}contract{0}{48;5;28}{48;5;236}
   10 +{48;5;28}{38;5;243}//! to the engine (a schema change breaks the bin leg even if the engine's{0}{48;5;28}{48;5;22}
   11 +{48;5;28}{38;5;243}//! semantics are unchanged).{0}{48;5;28}{48;5;22}
   12 -{48;5;52}{38;5;167}//! Phase 2 work — the walk (the width invariant, every flat row{0}{48;5;52}
-  13 -{48;5;52}{38;5;167}//! reachable, the row comparison) is the port of the golden walk from{0}{48;5;52}
-  14 -{48;5;52}{38;5;167}//! `test/golden.test.ts` in the pi-review repo.{0}{48;5;52}
-  18 -{48;5;52}{38;5;167}    // Phase 2: embed the lib, run parse → moves → collapse → merge on the{0}{48;5;52}
-  19 -{48;5;52}{38;5;167}    // frozen fixture, walk the visible rows, compare to the golden.{0}{48;5;52}
-  20 -{48;5;52}{38;5;167}    // This test currently FAILS by design — the engine is not yet ported{0}{48;5;52}
   12  {38;5;243}//!{0}
+  13 -{48;5;52}{38;5;167}//! reachable, the row comparison) is the port of the golden walk from{0}{48;5;52}
   13 +{48;5;28}{38;5;243}//! The walk asserts the contract is self-consistent over the real corpus:{0}{48;5;28}{48;5;22}
+  14 -{48;5;52}{38;5;167}//! `test/golden.test.ts` in the pi-review repo.{0}{48;5;52}
   14 +{48;5;28}{38;5;243}//! the row-kind/line-number rules, the spans in bounds, the runs{0}{48;5;28}{48;5;22}
   15 +{48;5;28}{38;5;243}//! concatenating to the display text, the header counts matching a walk of{0}{48;5;28}{48;5;22}
   16 +{48;5;28}{38;5;243}//! the rows (incl. the mods' absorbed tails), and the two legs'{0}{48;5;28}{48;5;22}
   17 +{48;5;28}{38;5;243}//! byte-identical canonical JSON.{0}{48;5;28}{48;5;22}
+  18 -{48;5;52}{38;5;167}    // Phase 2: embed the lib, run parse → moves → collapse → merge on the{0}{48;5;52}
   18  {38;5;243}//!{0}
+  19 -{48;5;52}{38;5;167}    // frozen fixture, walk the visible rows, compare to the golden.{0}{48;5;52}
   19 +{48;5;28}{38;5;243}//! The RENDERED golden (the TUI's colored scrolldown) is walked by the{0}{48;5;28}{48;5;22}
+  20 -{48;5;52}{38;5;167}    // This test currently FAILS by design — the engine is not yet ported{0}{48;5;52}
   20 +{48;5;28}{38;5;243}//! extension's `test/golden.test.ts` — it needs the renderer, which stays{0}{48;5;28}{48;5;22}
   21 +{48;5;28}{38;5;243}//! in TS. This test proves the engine + the contract; the extension proves{0}{48;5;28}{48;5;22}
   22 +{48;5;28}{38;5;243}//! the render; they meet at Phase 4's equivalence gate{0}{48;5;28}{48;5;22}
   23 +{48;5;28}{38;5;243}//! (`REVIEW_BACKEND=rust` renders the byte-identical golden).{0}{48;5;28}{48;5;22}
   24 +{48;5;22}
   25 +{48;5;28}{38;5;141}use{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}diffuse{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231}bin_pipeline{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}{{0}{48;5;28}{48;5;28}{38;5;173}OutputRow{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}PipelineOutput{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}run_pipeline{0}{48;5;28}{48;5;28}{38;5;110}}{0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
+  26 -{48;5;52}{38;5;167}    // Phase 2: spawn the built `diffuse` binary, feed it the fixture input,{0}{48;5;52}
   26 +{48;5;28}{38;5;141}use{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}diffuse{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231}lcs{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231}char_len{0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
   27 +{48;5;28}{38;5;141}use{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}diffuse{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231}merge{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231}display_text{0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
   28 +{48;5;28}{38;5;141}use{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}diffuse{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231}parse{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}{{0}{48;5;28}{48;5;28}{38;5;173}Row{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}RowKind{0}{48;5;28}{48;5;28}{38;5;110}}{0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
+  29 -{48;5;52}{38;5;167}    // This test currently FAILS by design — see PLAN.md Phase 1/2.{0}{48;5;52}
   29 +{48;5;28}{38;5;141}use{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}serde{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;173}Deserialize{0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
   30 +{48;5;28}{38;5;141}use{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}std{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231}collections{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;173}HashMap{0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
   31 +{48;5;28}{38;5;141}use{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}std{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231}process{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;173}Command{0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
@@ -2720,7 +2721,6 @@
  230 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}// token-stream JSON, run the SAME walk — and assert the two legs are{0}{48;5;28}{48;5;22}
  231 ~{48;5;236}{38;5;231}    {0}{48;5;236}{48;5;236}{38;5;243}// {0}{48;5;236}{48;5;52}{9}{38;5;167}golden{0}{29}{48;5;28}{38;5;231}byte{0}{48;5;28}{48;5;28}{38;5;110}-{0}{48;5;28}{48;5;28}{38;5;231}identical{0}{48;5;28}{48;5;52}{9}{38;5;167}— pins {0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;236}{38;5;231}the{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}wire{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}contract{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}golden{0}{29}{48;5;28}{38;5;231}is{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}pinned{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;236}{38;5;231}to{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}the{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}engin{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}e{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}
-  29 -{48;5;52}{38;5;167}    // This test currently FAILS by design — see PLAN.md Phase 1/2.{0}{48;5;52}
  232 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}let{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}fixture{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;117}load_fixture{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
  233 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}let{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}input{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}serde_json{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;117}to_string{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}&{0}{48;5;28}{48;5;28}{38;5;231}fixture{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}expect{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;114}"fixture JSON"{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
  234 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}let{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;141}mut{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}child{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Command{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;117}new{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}env{0}{48;5;28}{48;5;28}{38;5;110}!{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;114}"CARGO_BIN_EXE_diffuse"{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;22}
