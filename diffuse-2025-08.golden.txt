@@ -7,6 +7,9 @@
   12  {38;5;231}The engine is renderer-agnostic — it never touches a terminal. Renderers{0}
   13  {38;5;231}(a review TUI, a CLI pretty-printer, anything) consume the token stream{0}
   14  {38;5;231}over a frozen JSON contract (PLAN.md §2). The crate ships as a library{0}
+  15  {38;5;231}(embed the pipeline) and a binary (a CLI that reads a diff and emits the{0}
+  16  {38;5;231}token-stream JSON).{0}
+  17  
   18 +{48;5;28}{38;5;231}The workspace also holds the engine's first consumer: {0}{48;5;28}{48;5;28}{1}{38;5;214}**`extension/pi/`**{0}{22}{48;5;28}{48;5;28}{38;5;231} —{0}{48;5;28}{48;5;22}
   19 +{48;5;28}{38;5;231}the pi review extension (TypeScript), moved in at PLAN.md Phase 2 so the{0}{48;5;28}{48;5;22}
   20 +{48;5;28}{38;5;231}engine and its renderer change together. The extension runs the **rust{0}{48;5;28}{48;5;22}
@@ -21,19 +24,28 @@
   29  {38;5;231}The engine did not start here. It grew organically inside another{0}
   30  {38;5;231}project: a terminal review tool whose diff machinery accumulated hundreds{0}
   31  {38;5;231}of hand-tuned edge-case rules. Those rules are the project's real{0}
+  32  {38;5;231}specification, captured two ways:{0}
+  33  
+  34  {38;5;231}1. {0}{1}{38;5;214}**The reference implementation**{0}{22}{38;5;231} — the original engine, written in{0}
   35 ~{48;5;236}{38;5;231}   TypeScript. It lives at `{0}{48;5;236}{48;5;52}{9}{38;5;167}~/lab{0}{29}{48;5;28}{38;5;231}extension{0}{48;5;28}{48;5;236}{38;5;231}/pi/review.ts`{0}{48;5;236}{48;5;52}{9}{38;5;167}-review{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}in this workspace {0}{48;5;28}{48;5;236}
       {48;5;236}{38;5;231}(the{0}{48;5;236}{48;5;52}{9}{38;5;167} {0}{29}{48;5;236}
       {48;5;28}{38;5;231}   {0}{48;5;28}{48;5;236}{38;5;231}functions{0}{48;5;236}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;114}`parseDiff`{0}{48;5;28}{48;5;28}{38;5;231}, {0}{48;5;28}{48;5;28}{38;5;114}`markMoves`{0}{48;5;28}{48;5;28}{38;5;231}, {0}{48;5;28}{48;5;28}{38;5;114}`collapseHunkRows`{0}{48;5;28}{48;5;28}{38;5;231}, the merge{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}   machinery, the LCS, the similarity scoring). The pristine upstream{0}{48;5;28}{48;5;236}
   27 -{48;5;52}{38;5;167}   `parseDiff`, `markMoves`, `collapseHunkRows`, the merge machinery, the{0}{48;5;52}
+  36  {38;5;231}   functions {0}{38;5;114}`parseDiff`{0}{38;5;231}, {0}{38;5;114}`markMoves`{0}{38;5;231}, {0}{38;5;114}`collapseHunkRows`{0}{38;5;231}, the merge{0}
+  37  {38;5;231}   machinery, the LCS, the similarity scoring). The pristine upstream{0}
   38 +{48;5;28}{38;5;231}   copy still exists at {0}{48;5;28}{48;5;28}{38;5;114}`~/lab/pi-review`{0}{48;5;28}{48;5;28}{38;5;231} — do not edit it; the workspace{0}{48;5;28}{48;5;22}
   39 ~{48;5;236}{38;5;231}   {0}{48;5;236}{48;5;52}{9}{38;5;167}LCS,{0}{29}{48;5;28}{38;5;231}copy{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}similarity scoring){0}{29}{48;5;28}{38;5;231}is {0}{48;5;28}{48;5;236}{38;5;231}the {0}{48;5;236}{48;5;28}{38;5;231}spec{0}{48;5;28}{48;5;236}{38;5;231}. You do not need to know TypeScript or{0}{48;5;236}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}the host tool{0}{48;5;28}{48;5;236}
   40 ~{48;5;236}{38;5;231}   {0}{48;5;236}{48;5;52}{9}{38;5;167}the host tool {0}{29}{48;5;236}{38;5;231}to work here — you need to be able to {0}{48;5;236}{48;5;236}{3}{38;5;244}*read*{0}{23}{48;5;236}{48;5;236}{38;5;231} that file{0}{48;5;236}{48;5;28}{38;5;231} as the spe{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}c,{0}{48;5;28}{48;5;236}
   41 ~{48;5;236}{38;5;231}   {0}{48;5;236}{48;5;52}{9}{38;5;167}as the spec, {0}{29}{48;5;236}{38;5;231}line by line.{0}{48;5;236}{48;5;236}
+  42  {38;5;231}2. {0}{1}{38;5;214}**The golden corpus**{0}{22}{38;5;231} — {0}{38;5;114}`tests/golden/mirage-2025-08.{json,golden.txt}`{0}{38;5;231}:{0}
+  43  {38;5;231}   a real captured diff and the locked {0}{3}{38;5;244}*ideal*{0}{23}{38;5;231} output of the engine over{0}
+  44  {38;5;231}   it, exercising dozens of the edge cases. The golden is the ground{0}
   45 +{48;5;28}{38;5;231}   truth. It is the SINGLE canonical copy — the extension's golden walk{0}{48;5;28}{48;5;22}
   46 +{48;5;28}{38;5;231}   reads it from here too; never fork a second fixture/golden pair.{0}{48;5;28}{48;5;22}
+  47  
   48 ~{48;5;236}{38;5;231}**Phase 1 ({0}{48;5;236}{48;5;52}{9}{38;5;167}the current phase{0}{29}{48;5;28}{38;5;231}done{0}{48;5;28}{48;5;236}{38;5;231}) {0}{48;5;236}{48;5;52}{9}{38;5;167}is{0}{29}{48;5;28}{38;5;231}was{0}{48;5;28}{48;5;236}{38;5;231} a behavior-identical port.** While {0}{48;5;236}{48;5;52}{9}{38;5;167}it{0}{29}{48;5;28}{38;5;231}a{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}por{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}t {0}{48;5;28}{48;5;236}{38;5;231}is{0}{48;5;236}{48;5;28}{38;5;231} open,{0}{48;5;28}{48;5;236}
   49 ~{48;5;52}{9}{38;5;167}open, {0}{29}{48;5;236}{38;5;231}the TypeScript file is the spec, and the port discipline is:{0}{48;5;236}{48;5;236}
@@ -53,6 +65,9 @@
   54 -{48;5;52}{38;5;167}A later phase (PLAN.md Phase 4) will redesign the engine in idiomatic{0}{48;5;52}
   55 -{48;5;52}{38;5;167}Rust. That phase is explicitly deferred: first the port must prove itself{0}{48;5;52}
   56 -{48;5;52}{38;5;167}identical to the reference, then the redesign may change internals — but{0}{48;5;52}
+  63  {38;5;231}  behavior is intended — the golden encodes it. If the Rust port deviates{0}
+  64  {38;5;231}  from the reference, the port is wrong; fix the port.{0}
+  65  
   66 +{48;5;28}{38;5;231}The Rust-y redesign (PLAN.md Phase 5) is explicitly deferred: first the{0}{48;5;28}{48;5;22}
   67 +{48;5;28}{38;5;231}port must prove itself identical to the reference (Phase 3's acceptance +{0}{48;5;28}{48;5;22}
   68 +{48;5;28}{38;5;231}Phase 4's byte-identical golden), then the redesign may change internals —{0}{48;5;28}{48;5;22}
@@ -63,6 +78,9 @@
   73  {38;5;114}`tests/golden/mirage-2025-08.golden.txt`{0}{38;5;231} is the locked ideal output of{0}
   74  {38;5;231}the engine over the frozen corpus. It encodes the hand-tuned preferences:{0}
   66 -{48;5;52}{38;5;167}The acceptance test (`tests/golden.rs`) walks it twice:{0}{48;5;52}
+  75  {38;5;231}the exact strike/fill minimums, which anchor pairings win, how moved{0}
+  76  {38;5;231}blocks read, the reverse-stretch shape.{0}
+  77  
   78 +{48;5;28}{38;5;231}The golden is a {0}{48;5;28}{48;5;28}{1}{38;5;214}**rendered**{0}{22}{48;5;28}{48;5;28}{38;5;231} output — the TUI's colored scrolldown — so{0}{48;5;28}{48;5;22}
   79 +{48;5;28}{38;5;231}it lives where the renderer lives: the extension's{0}{48;5;28}{48;5;22}
   80 +{48;5;28}{38;5;114}`test/golden.test.ts`{0}{48;5;28}{48;5;28}{38;5;231} (at {0}{48;5;28}{48;5;28}{38;5;114}`extension/pi/test/`{0}{48;5;28}{48;5;28}{38;5;231}). Its rust leg (Phase 4's{0}{48;5;28}{48;5;22}
@@ -75,6 +93,7 @@
   87 +{48;5;22}
   88 +{48;5;28}{38;5;231}The Rust acceptance ({0}{48;5;28}{48;5;28}{38;5;114}`tests/golden.rs`{0}{48;5;28}{48;5;28}{38;5;231}) proves the engine + the wire{0}{48;5;28}{48;5;22}
   89 +{48;5;28}{38;5;231}contract over the same corpus, twice:{0}{48;5;28}{48;5;22}
+  90  
   91 ~{48;5;236}{38;5;231}1. {0}{48;5;236}{48;5;236}{1}{38;5;214}**lib leg**{0}{22}{48;5;236}{48;5;236}{38;5;231} — embed the engine, run the full pipeline, {0}{48;5;236}{48;5;52}{9}{38;5;167}compare{0}{29}{48;5;28}{38;5;231}walk the output{0}{48;5;28}{48;5;236}{38;5;231}.{0}{48;5;236}{48;5;236}
   92  {38;5;231}2. {0}{1}{38;5;214}**bin leg**{0}{22}{38;5;231} — spawn the built binary, feed it the same input, decode{0}
   93  {38;5;231}   its JSON, run the same walk, compare.{0}
@@ -87,11 +106,16 @@
  100  {38;5;231}changed** — by a human, after review. Never regenerate it to make a test{0}
  101  {38;5;231}pass. A failing golden means the port deviates from the reference; find{0}
  102  {38;5;231}the deviation.{0}
+ 103  
+ 104  {38;5;244}## {0}{1}{38;5;214}Working with the reference{0}{22}
+ 105  
  106 ~{48;5;236}{38;5;231}- The spec (the original engine): `{0}{48;5;236}{48;5;28}{38;5;231}extension/pi/review.ts` (pristine{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}  upstream: `{0}{48;5;28}{48;5;236}{38;5;231}~/lab/pi-review/review.ts`{0}{48;5;236}{48;5;28}{38;5;231} — read-only){0}{48;5;28}{48;5;236}{38;5;231}.{0}{48;5;236}{48;5;236}
       {48;5;28}{38;5;231}- The reference's own tests: {0}{48;5;28}{48;5;28}{38;5;114}`extension/pi/test/review.test.ts`{0}{48;5;28}{48;5;28}{38;5;231} (unit{0}{48;5;28}{48;5;236}
   84 -{48;5;52}{38;5;167}- The reference's own tests: `~/lab/pi-review/test/review.test.ts` (unit{0}{48;5;52}
   85 -{48;5;52}{38;5;167}  blocks — Phase 2 ports each block to a `#[test]` with the same inputs{0}{48;5;52}
+ 107  {38;5;231}  upstream: {0}{38;5;114}`~/lab/pi-review/review.ts`{0}{38;5;231} — read-only).{0}
+ 108  {38;5;231}- The reference's own tests: {0}{38;5;114}`extension/pi/test/review.test.ts`{0}{38;5;231} (unit{0}
  109 +{48;5;28}{38;5;231}  blocks — Phase 3 ports each ENGINE-side block to a {0}{48;5;28}{48;5;28}{38;5;114}`#[test]`{0}{48;5;28}{48;5;28}{38;5;231} with the{0}{48;5;28}{48;5;22}
  110 ~{48;5;236}{38;5;231}  {0}{48;5;236}{48;5;28}{38;5;231}same inputs {0}{48;5;28}{48;5;236}{38;5;231}and {0}{48;5;236}{48;5;52}{9}{38;5;167}).{0}{29}{48;5;236}{38;5;231}expectations{0}{48;5;236}{48;5;28}{38;5;231}; the renderer-side blocks stay in TS and{0}{48;5;28}{48;5;236}
  111 +{48;5;28}{38;5;231}  run with the extension).{0}{48;5;28}{48;5;22}
@@ -107,6 +131,9 @@
  118  {38;5;244}## {0}{1}{38;5;214}Conventions{0}{22}
  119  
  120  {38;5;231}- Rust edition 2024; the toolchain is pinned in {0}{38;5;114}`rust-toolchain.toml`{0}
+ 121  {38;5;231}  (same pin as the broader workspace it was born from).{0}
+ 122  {38;5;231}- {0}{38;5;114}`cargo clippy -- -D warnings`{0}{38;5;231} and {0}{38;5;114}`cargo fmt --all -- --check`{0}{38;5;231} must be{0}
+ 123  {38;5;231}  clean after every change.{0}
  124 +{48;5;28}{38;5;231}- {0}{48;5;28}{48;5;28}{38;5;114}`target/`{0}{48;5;28}{48;5;28}{38;5;231}, {0}{48;5;28}{48;5;28}{38;5;114}`extension/*/node_modules/`{0}{48;5;28}{48;5;28}{38;5;231}, and {0}{48;5;28}{48;5;28}{38;5;114}`extension/pi/bin/`{0}{48;5;28}{48;5;28}{38;5;231} are{0}{48;5;28}{48;5;22}
  125 +{48;5;28}{38;5;231}  gitignored (build artifacts).{0}{48;5;28}{48;5;22}
  126 +{48;5;28}{38;5;231}- The extension's TS suite runs with {0}{48;5;28}{48;5;28}{38;5;114}`npm test`{0}{48;5;28}{48;5;28}{38;5;231} in {0}{48;5;28}{48;5;28}{38;5;114}`extension/pi/`{0}{48;5;28}{48;5;28}{38;5;231} (both{0}{48;5;28}{48;5;22}
@@ -119,6 +146,8 @@
  133  {38;5;231}  changed) and this file if the conventions changed.{0}
  134  
 {38;5;214} PLAN.md  (modified)  ·  +103 −37 ~63{0}{38;5;240}────────────────────────────────────────────────────{0}
+   1  {38;5;244}# {0}{1}{38;5;214}diffuse — the rewrite plan{0}{22}
+   2  
    3 ~{48;5;236}{38;5;231}The diff-engine, in Rust. The pi review extension's {0}{48;5;236}{48;5;236}{38;5;114}`review.ts`{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}currently{0}{29}{48;5;28}{38;5;231}used to d{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}o{0}{48;5;28}{48;5;236}
    4 ~{48;5;52}{9}{38;5;167}does {0}{29}{48;5;236}{38;5;231}everything: parse the git diff, mark moved lines, collapse pairs into{0}{48;5;236}{48;5;28}{38;5;231} mods,{0}{48;5;28}{48;5;236}
@@ -138,12 +167,21 @@
   26  {38;5;231}└─────────────────────────────────────────────────┘{0}
   30 -{48;5;52}{38;5;167}│  renderer (pi extension TS today, Rust TUI       │{0}{48;5;52}
   31 -{48;5;52}{38;5;167}│  later) — row assembly, theme application,       │{0}{48;5;52}
+  27  {38;5;231}        │  token-stream JSON (the wire contract, §2){0}
+  28  {38;5;231}        ▼{0}
+  29  {38;5;231}┌─────────────────────────────────────────────────┐{0}
   30 ~{48;5;52}{9}{38;5;167}**Out (the renderer, stays in TS for now):**{0}{29}{48;5;28}{38;5;231}│  renderer (the pi extension's TS TUI{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231} today, a    │{0}{48;5;28}{48;5;236}
   31 +{48;5;28}{38;5;231}│  Rust TUI later) — row assembly, theme           │{0}{48;5;28}{48;5;22}
   32 ~{48;5;236}{38;5;231}│  {0}{48;5;236}{48;5;28}{38;5;231}application, {0}{48;5;28}{48;5;236}{38;5;231}syntax → theme{0}{48;5;236}{48;5;52}{9}{38;5;167} component           {0}{29}{48;5;236}{38;5;231} mapping, the{0}{48;5;236}{48;5;28}{38;5;231}        {0}{48;5;28}{48;5;236}{38;5;231}│{0}{48;5;236}{48;5;236}
   33 +{48;5;28}{38;5;231}│  component                                       │{0}{48;5;28}{48;5;22}
+  34  {38;5;231}└─────────────────────────────────────────────────┘{0}
+  35  {38;5;244}```{0}
+  36  
+  37  {1}{38;5;214}**In (the engine, ported to Rust):**{0}{22}
+  38  
   39 ~{48;5;236}{38;5;231}| TS source ({0}{48;5;236}{48;5;28}{38;5;231}extension/{0}{48;5;28}{48;5;236}{38;5;231}review.ts) | Role |{0}{48;5;236}{48;5;236}
+  40  {38;5;231}|---|---|{0}
   41 ~{48;5;236}{38;5;231}| {0}{48;5;236}{48;5;236}{38;5;114}`hunkPath`{0}{48;5;236}{48;5;236}{38;5;231}, {0}{48;5;236}{48;5;236}{38;5;114}`unquoteGitPath`{0}{48;5;236}{48;5;236}{38;5;231}, {0}{48;5;236}{48;5;236}{38;5;114}`parseDiff`{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}| diff → hunks/rows, the fixture shape{0}{48;5;236}{48;5;236}
       {48;5;236}{38;5;231} |{0}{48;5;236}{48;5;52}{9}{38;5;167}(579) | diff → hunks/rows, the fixture shape |{0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}| `lineSimilarity` (1230), `lineSimilarityParts` (1239) | pairing scores |{0}{29}{48;5;236}
@@ -154,16 +192,24 @@
       {48;5;236}{38;5;231}the word-level LCS |{0}{48;5;236}{48;5;236}
       {48;5;28}{38;5;231}| {0}{48;5;28}{48;5;28}{38;5;114}`lineSimilarity`{0}{48;5;28}{48;5;28}{38;5;231}, {0}{48;5;28}{48;5;28}{38;5;114}`lineSimilarityParts`{0}{48;5;28}{48;5;28}{38;5;231} | pairing scores |{0}{48;5;28}{48;5;236}
   42 ~{48;5;236}{38;5;231}| {0}{48;5;236}{48;5;236}{38;5;114}`addCount`{0}{48;5;236}{48;5;52}{9}{38;5;167} (237), {0}{29}{48;5;28}{38;5;231}/{0}{48;5;28}{48;5;236}{38;5;114}`delCount`{0}{48;5;236}{48;5;52}{9}{38;5;167}(261) {0}{29}{48;5;236}{38;5;231} | hunk new/old side extents |{0}{48;5;236}{48;5;236}
+  43  {38;5;231}| {0}{38;5;114}`tokenizeLine`{0}{38;5;231}, {0}{38;5;114}`lcsPairs`{0}{38;5;231}, {0}{38;5;114}`spansFrom`{0}{38;5;231}, {0}{38;5;114}`wordSpans`{0}{38;5;231} | the word-level LCS |{0}
+  44  {38;5;231}| {0}{38;5;114}`lineSimilarity`{0}{38;5;231}, {0}{38;5;114}`lineSimilarityParts`{0}{38;5;231} | pairing scores |{0}
   45 ~{48;5;236}{38;5;231}| {0}{48;5;236}{48;5;236}{38;5;114}`markMoves`{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}(1150) {0}{29}{48;5;236}{38;5;231}| exact-content relocation + the block-move rule |{0}{48;5;236}{48;5;236}
   46 ~{48;5;236}{38;5;231}| {0}{48;5;236}{48;5;236}{38;5;114}`collapseHunkRows`{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}(1303) {0}{29}{48;5;236}{38;5;231}| pairing, stretch, reverse-stretch, reflow, the order{0}{48;5;236}{48;5;236}
       {48;5;236}{38;5;231}ed walk — {0}{48;5;236}{48;5;236}{1}{38;5;214}**the big one**{0}{22}{48;5;236}{48;5;236}{38;5;231} |{0}{48;5;236}{48;5;236}
+  47  {38;5;231}| {0}{38;5;114}`isTailBeforeClosing`{0}{38;5;231}, {0}{38;5;114}`fnOf`{0}{38;5;231} (inside collapse) | the brace-anchor |{0}
   48 ~{48;5;236}{38;5;231}| {0}{48;5;236}{48;5;236}{38;5;114}`wholesalePair`{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}(1052) {0}{29}{48;5;236}{38;5;231}| the split-word/garble gate |{0}{48;5;236}{48;5;236}
+  49  {38;5;231}| the component's merge methods | {0}{38;5;114}`mergedRuns`{0}{38;5;231}, {0}{38;5;114}`delPairing`{0}{38;5;231}, {0}{38;5;114}`delSpansToShow`{0}{38;5;231}, {0}{38;5;114}`i{0}
+      {38;5;114}sWholesaleMod`{0}{38;5;231}, {0}{38;5;114}`isPureDeletionMod`{0}{38;5;231}, {0}{38;5;114}`displayText`{0}{38;5;231} |{0}
   50 ~{48;5;236}{38;5;231}| {0}{48;5;236}{48;5;236}{38;5;114}`fileCounts`{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}| the header counts |{0}{48;5;236}{48;5;52}{9}{38;5;167}(1694) | the header counts |{0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}| `langProfile` (1848), `tokenReFor` (1902), `classifyTokens` (1927) | the *semant{0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}ic* token colors (keyword/string/comment/…) — the renderer maps these to theme col{0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}ors |{0}{29}{48;5;236}
   51  {38;5;231}| {0}{38;5;114}`langProfile`{0}{38;5;231}, {0}{38;5;114}`tokenReFor`{0}{38;5;231}, {0}{38;5;114}`classifyTokens`{0}{38;5;231} | the {0}{38;5;244}*semantic*{0}{38;5;231} token colors (key{0}
   51  {38;5;231}word/string/comment/…) — the renderer maps these to theme colors |{0}
+  51  {38;5;231}| {0}{38;5;114}`langProfile`{0}{38;5;231}, {0}{38;5;114}`tokenReFor`{0}{38;5;231}, {0}{38;5;114}`classifyTokens`{0}{38;5;231} | the {0}{3}{38;5;244}*semantic*{0}{23}{38;5;231} token colors (key{0}
+      {38;5;231}word/string/comment/…) — the renderer maps these to theme colors |{0}
+  52  
   53 +{48;5;28}{1}{38;5;214}**Out (the renderer, stays in TS):**{0}{22}{48;5;28}{48;5;22}
   54  
   55  {38;5;231}| TS source | Role |{0}
@@ -178,9 +224,14 @@
   62  
   63  {38;5;231}---{0}
   64  
+  65  {38;5;244}## {0}{1}{38;5;214}2. The wire contract (frozen early, changes only deliberately){0}{22}
+  66  
+  67  {38;5;231}The bin's JSON output is the integration contract — the TS renderer and the{0}
   68 ~{48;5;236}{38;5;231}future Rust TUI both consume it. Freeze the schema{0}{48;5;236}{48;5;52}{9}{38;5;167} at Phase 0{0}{29}{48;5;236}{38;5;231}; the engine{0}{48;5;236}{48;5;28}{38;5;231} internal{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}s may{0}{48;5;28}{48;5;236}
   69 ~{48;5;52}{9}{38;5;167}internals may {0}{29}{48;5;236}{38;5;231}change in Phase {0}{48;5;236}{48;5;52}{9}{38;5;167}4{0}{29}{48;5;28}{38;5;231}5{0}{48;5;28}{48;5;236}{38;5;231}, the contract does not.{0}{48;5;236}{48;5;236}
+  70  
+  71  {1}{38;5;214}**Input**{0}{22}{38;5;231} (stdin, or {0}{38;5;114}`--diff <file>`{0}{38;5;231}; contents keyed by path — the exact{0}
   72 ~{48;5;236}{38;5;231}shape of `{0}{48;5;236}{48;5;52}{9}{38;5;167}fixtures{0}{29}{48;5;28}{38;5;231}tests{0}{48;5;28}{48;5;236}{38;5;231}/{0}{48;5;236}{48;5;28}{38;5;231}golden{0}{48;5;28}{48;5;236}{38;5;231}/mirage-2025-08.json`):{0}{48;5;236}{48;5;236}
   73  
   74  {38;5;244}```json{0}
@@ -195,6 +246,10 @@
   95  {38;5;231}        {0}{38;5;114}"kind"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;114}"mod"{0}{38;5;110},{0}{38;5;231} {0}{38;5;114}"newLine"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;179}155{0}{38;5;110},{0}{38;5;231} {0}{38;5;114}"oldLine"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;179}113{0}{38;5;110},{0}
   96  {38;5;231}        {0}{38;5;114}"text"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;114}"        Some(result)"{0}{38;5;110},{0}
   97  {38;5;231}        {0}{38;5;114}"delText"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;114}"        None"{0}{38;5;110},{0}
+  98  {38;5;231}        {0}{38;5;114}"spans"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;110}{{0}{38;5;231} {0}{38;5;114}"del"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;110}[{0}{38;5;110}[{0}{38;5;179}0{0}{38;5;110},{0}{38;5;179}12{0}{38;5;110}]{0}{38;5;110}]{0}{38;5;110},{0}{38;5;231} {0}{38;5;114}"add"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;110}[{0}{38;5;110}]{0}{38;5;231} {0}{38;5;110}}{0}{38;5;110},{0}
+  99  {38;5;231}        {0}{38;5;114}"runs"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;110}[{0}{38;5;231} {0}{38;5;110}{{0}{38;5;231} {0}{38;5;114}"kind"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;114}"common"{0}{38;5;110},{0}{38;5;231} {0}{38;5;114}"text"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;114}"…"{0}{38;5;110},{0}{38;5;231} {0}{38;5;114}"color"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;114}"syntaxKeyword"{0}{38;5;231} {0}{38;5;110}}{0}{38;5;110},{0}
+ 100  {38;5;231}                  {0}{38;5;110}{{0}{38;5;231} {0}{38;5;114}"kind"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;114}"del"{0}{38;5;110},{0}{38;5;231} {0}{38;5;114}"text"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;114}"…"{0}{38;5;231} {0}{38;5;110}}{0}{38;5;110},{0}{38;5;231} {0}{38;5;110}{{0}{38;5;231} {0}{38;5;114}"kind"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;114}"add"{0}{38;5;110},{0}{38;5;231} {0}{38;5;114}"text"{0}{38;5;110}:{0}{38;5;231} {0}{38;5;114}"…"{0}{38;5;231} {0}{38;5;110}}{0}{38;5;231} {0}{38;5;110}]{0}
+      {38;5;110},{0}
  101 ~{48;5;236}{38;5;231}        {0}{48;5;236}{48;5;236}{38;5;114}"tail"{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}null{0}{29}{48;5;28}{38;5;110}[{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}{{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;114}"newLine"{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;179}156{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;114}"text"{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;114}"    }"{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}}{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}]{0}{48;5;28}{48;5;236}
  102  {38;5;231}      {0}{38;5;110}}{0}{38;5;110}]{0}
  103  {38;5;231}    {0}{38;5;110}}{0}{38;5;110}]{0}
@@ -207,6 +262,9 @@
  110  {38;5;231}  ({0}{38;5;114}`syntaxKeyword`{0}{38;5;231}, {0}{38;5;114}`syntaxString`{0}{38;5;231}, …), never theme values.{0}
  113 -{48;5;52}{38;5;167}- `--golden` switches the output to the golden-walk format (the acceptance{0}{48;5;52}
  114 -{48;5;52}{38;5;167}  test, §5).{0}{48;5;52}
+ 111  {38;5;231}- A {0}{38;5;114}`del`{0}{38;5;231}/{0}{38;5;114}`add`{0}{38;5;231} run carries no color field (the strike/fill is the{0}
+ 112  {38;5;231}  renderer's business); the semantic color rides the {0}{38;5;114}`common`{0}{38;5;231} runs and the{0}
+ 113  {38;5;231}  merged tokens' syntax classification.{0}
  114 +{48;5;28}{38;5;231}- {0}{48;5;28}{48;5;28}{38;5;114}`tail`{0}{48;5;28}{48;5;28}{38;5;231} is a mod row's absorbed section lines (the renderer draws them as{0}{48;5;28}{48;5;22}
  115 +{48;5;28}{38;5;231}  pure context: {0}{48;5;28}{48;5;28}{38;5;114}`newLine`{0}{48;5;28}{48;5;28}{38;5;231} + {0}{48;5;28}{48;5;28}{38;5;114}`text`{0}{48;5;28}{48;5;28}{38;5;231}, no tint) — added at Phase 3/4 when the{0}{48;5;28}{48;5;22}
  116 +{48;5;28}{38;5;231}  acceptance walk and the renderer began consuming the contract (a mod's{0}{48;5;28}{48;5;22}
@@ -227,15 +285,23 @@
  152  {38;5;114}`color: "syntax…"`{0}{38;5;231} per token) is engine-side (the {0}{38;5;114}`runs`{0}{38;5;231} in the contract).{0}
  153  
  154  {38;5;231}---{0}
+ 155  
+ 156  {38;5;244}## {0}{1}{38;5;214}4. The phases{0}{22}
+ 157  
  158 ~{48;5;236}{38;5;244}### {0}{48;5;236}{48;5;236}{1}{38;5;214}Phase 0 — the frame{0}{22}{48;5;236}{48;5;28}{38;5;231} ✅{0}{48;5;28}{48;5;236}
+ 159  {38;5;231}- [x] Project skeleton (bin + lib, Clap, serde, this file).{0}
  160 ~{48;5;52}{9}{38;5;167}- [ ] Freeze the wire contract (§2) — write it as the serde types in{0}{29}{48;5;28}{38;5;231}- [x] Freeze t{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}he wire contract (§2) as the serde types — the schema IS the{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}      code (the {0}{48;5;28}{48;5;28}{38;5;114}`tail`{0}{48;5;28}{48;5;28}{38;5;231} field lands at Phase 4 when the renderer consumes it).{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}- [x] The frozen corpus in {0}{48;5;28}{48;5;28}{38;5;114}`tests/golden/`{0}{48;5;28}{48;5;28}{38;5;231}.{0}{48;5;28}{48;5;236}
       {48;5;236}
+ 161  {38;5;231}      code (the {0}{38;5;114}`tail`{0}{38;5;231} field lands at Phase 4 when the renderer consumes it).{0}
+ 162  {38;5;231}- [x] The frozen corpus in {0}{38;5;114}`tests/golden/`{0}{38;5;231}.{0}
+ 163  
  164 ~{48;5;236}{38;5;244}### {0}{48;5;236}{48;5;236}{1}{38;5;214}Phase {0}{22}{48;5;236}{48;5;52}{9}{38;5;167}3{0}{29}{48;5;28}{38;5;231}1{0}{48;5;28}{48;5;236}{38;5;231} — the{0}{48;5;236}{48;5;52}{9}{38;5;167}TS{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}integration{0}{29}{48;5;28}{38;5;231}one-for-one{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}port ✅{0}{48;5;28}{48;5;236}
  191 -{48;5;52}{38;5;167}- The extension spawns the bin (or loads the WASM build) with the review{0}{48;5;52}
  165 ~{48;5;236}{38;5;231}- {0}{48;5;236}{48;5;28}{38;5;231}[x] {0}{48;5;28}{48;5;236}{38;5;231}Port every function in the map, in dependency order (parse → lcs →{0}{48;5;236}{48;5;236}
+ 166  {38;5;231}      similarity → moves → tail → collapse → merge → counts → syntax).{0}
  167 ~{48;5;236}{38;5;231}- {0}{48;5;236}{48;5;52}{9}{38;5;167}**{0}{29}{48;5;28}{38;5;231}[x] {0}{48;5;28}{48;5;236}{38;5;231}100% fidelity{0}{48;5;236}{48;5;28}{38;5;231}:{0}{48;5;28}{48;5;52}{9}{38;5;167}**:{0}{29}{48;5;236}{38;5;231} same names, same branches, same thresholds, same{0}{48;5;236}{48;5;236}
  162 -{48;5;52}{38;5;167}  fallbacks — the TypeScript is the spec. Rust idioms are FORBIDDEN here{0}{48;5;52}
  163 -{48;5;52}{38;5;167}  (no iterator chains that change control flow, no enum-shaped rewrites).{0}{48;5;52}
@@ -262,6 +328,8 @@
  224 -{48;5;52}{38;5;167}  and the golden walk) comes along — but the golden walk now runs against{0}{48;5;52}
  225 -{48;5;52}{38;5;167}  the diffuse backend (the Phase 3 equivalence proof becomes the{0}{48;5;52}
  226 -{48;5;52}{38;5;167}  extension's acceptance test).{0}{48;5;52}
+ 180  
+ 181  {38;5;244}```{0}
  182 ~{48;5;52}{9}{38;5;167}├── src{0}{29}{48;5;28}{38;5;231}diffuse{0}{48;5;28}{48;5;236}{38;5;231}/                    {0}{48;5;236}{48;5;28}{38;5;231}({0}{48;5;28}{48;5;236}{38;5;231}the{0}{48;5;236}{48;5;52}{9}{38;5;167}(this {0}{29}{48;5;236}{38;5;231} engine{0}{48;5;236}{48;5;52}{9}{38;5;167}){0}{29}{48;5;236}{38;5;231} crate{0}{48;5;236}{48;5;28}{38;5;231} at the root; the exten{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}sion{0}{48;5;28}{48;5;236}
  183 +{48;5;28}{38;5;231}├── src/                    is a sub-project, not a Cargo member — it is{0}{48;5;28}{48;5;22}
@@ -279,11 +347,15 @@
  211  {38;5;231}  {0}{38;5;114}`extension/pi/review.ts`{0}{38;5;231}.{0}
  214  {38;5;231}Port the engine-side assertions in {0}{38;5;114}`test/review.test.ts`{0}{38;5;231} (1789 lines) into{0}
  228 -{48;5;52}{38;5;167}  extension's golden file is generated FROM the diffuse engine's output.{0}{48;5;52}
+ 185  {38;5;231}├── tests/golden/           the SHARED frozen corpus (fixture + golden) —{0}
  186 ~{48;5;52}{9}{38;5;167}├── extension/              the Pi extension — the TS renderer + TUI{0}{29}{48;5;28}{38;5;231}│             {0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}              the single canonical copy, read by both the{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}│                           Rust acceptance and the extension's golden walk{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}├── extension/              the extensions home — one subdir per agent{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}│   └── pi/                 the Pi review extension — the TS renderer + TUI{0}{48;5;28}{48;5;236}
+ 187  {38;5;231}│                           Rust acceptance and the extension's golden walk{0}
+ 188  {38;5;231}├── extension/              the extensions home — one subdir per agent{0}
+ 189  {38;5;231}│   └── pi/                 the Pi review extension — the TS renderer + TUI{0}
  190 +{48;5;28}{38;5;231}│       ├── review.ts       the whole extension (single file, pi loads it){0}{48;5;28}{48;5;22}
  191 ~{48;5;52}{9}{38;5;167}│                           running against the diffuse backend{0}{29}{48;5;28}{38;5;231}│       ├── bin/dif{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}fuse     the BUNDLED diffuse binary (build-bin.sh — the{0}{48;5;28}{48;5;236}
@@ -304,13 +376,25 @@
       {48;5;28}{38;5;231}n){0}{48;5;28}{48;5;236}
  185 -{48;5;52}{38;5;167}  Both legs walk the full scrolldown: the width invariant, every flat row{0}{48;5;52}
  186 -{48;5;52}{38;5;167}  reachable, the byte-exact golden rows.{0}{48;5;52}
+ 199  {38;5;244}```{0}
+ 200  
+ 201  {38;5;231}- [x] The extension's files moved in (review.ts, package.json, scripts,{0}
+ 202  {38;5;231}      tests, docs) — {0}{38;5;114}`~/lab/pi-review`{0}{38;5;231} remains as the pristine upstream{0}
+ 203  {38;5;231}      reference until the workspace copy is proven identical.{0}
+ 204  {38;5;231}- [x] The extension's golden test reads the shared corpus at{0}
  205 ~{48;5;52}{9}{38;5;167}     `mirage-2025-08.golden.txt`.{0}{29}{48;5;28}{38;5;231}      {0}{48;5;28}{48;5;28}{38;5;114}`tests/golden/`{0}{48;5;28}{48;5;28}{38;5;231} — no forked fixture/golden {0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}pair.{0}{48;5;28}{48;5;236}
+ 206  {38;5;231}- [x] The extension's own test suite still passes in place ({0}{38;5;114}`npm test`{0}{38;5;231}).{0}
  207 ~{48;5;52}{9}{38;5;167}  diffuse binary / loads the WASM build and renders the token-stream JSON).{0}{29}{48;5;28}{38;5;231}- [x] T{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}he diffuse binary is BUNDLED with the extension ({0}{48;5;28}{48;5;28}{38;5;114}`bin/diffuse`{0}{48;5;28}{48;5;28}{38;5;231}),{0}{48;5;28}{48;5;236}
  221 -{48;5;52}{38;5;167}  Phase 5 is the *home*: the renderer and its tests move into this repo so{0}{48;5;52}
+ 208  {38;5;231}      and {0}{38;5;114}`scripts/install.sh`{0}{38;5;231} syncs review.ts + the binary into Pi's{0}
+ 209  {38;5;231}      extensions dir — the installed copy needs no env to find the engine.{0}
+ 210  {38;5;231}- The reference paths in this doc and AGENTS.md now point at{0}
+ 211  {38;5;231}  {0}{38;5;114}`extension/pi/review.ts`{0}{38;5;231}.{0}
  212 ~{48;5;236}
  213 ~{48;5;236}{38;5;244}### {0}{48;5;236}{48;5;236}{1}{38;5;214}Phase {0}{22}{48;5;236}{48;5;52}{9}{38;5;167}1{0}{29}{48;5;28}{38;5;231}3{0}{48;5;28}{48;5;236}{38;5;231} — the{0}{48;5;236}{48;5;52}{9}{38;5;167}one-for-one{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}tests{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}port{0}{29}{48;5;28}{38;5;231}in Rust ✅{0}{48;5;28}{48;5;236}
+ 214  {38;5;231}Port the engine-side assertions in {0}{38;5;114}`test/review.test.ts`{0}{38;5;231} (1789 lines) into{0}
  215 ~{48;5;52}{9}{38;5;167}  {0}{29}{48;5;236}{38;5;114}`#[test]`{0}{48;5;236}{48;5;236}{38;5;231}s, one block per source block, same inputs, same expectations{0}{48;5;236}{48;5;52}{9}{38;5;167}.{0}{29}{48;5;28}{38;5;231} —{0}{48;5;28}{48;5;236}
  216 +{48;5;28}{1}{38;5;214}**the renderer-side blocks stay in TS**{0}{22}{48;5;28}{48;5;28}{38;5;231} (they test {0}{48;5;28}{48;5;28}{38;5;114}`ReviewComponent`{0}{48;5;28}{48;5;28}{38;5;231},{0}{48;5;28}{48;5;22}
  217 +{48;5;28}{38;5;114}`buildVisible`{0}{48;5;28}{48;5;28}{38;5;231}, notes, markdown, movement — the renderer, which stays in{0}{48;5;28}{48;5;22}
@@ -326,6 +410,7 @@
  227 ~{48;5;52}{9}{38;5;167}      `parse.rs`/`lib.rs` so the schema IS the code.{0}{29}{48;5;28}{38;5;231}  1. {0}{48;5;28}{48;5;28}{1}{38;5;214}**lib leg**{0}{22}{48;5;28}{48;5;28}{38;5;231} — embed the e{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}ngine, run the full pipeline, walk the output.{0}{48;5;28}{48;5;236}
  156 -{48;5;52}{38;5;167}- [ ] Port the fixture: copy `mirage-2025-08.json` into `tests/golden/`.{0}{48;5;52}
+ 228  {38;5;231}  2. {0}{1}{38;5;214}**bin leg**{0}{22}{38;5;231} — spawn the built {0}{38;5;114}`diffuse`{0}{38;5;231} binary, feed it the same{0}
  229 ~{48;5;236}{38;5;231}     input, decode the token-stream JSON, run the SAME walk{0}{48;5;236}{48;5;52}{9}{38;5;167} over it, and{0}{29}{48;5;28}{38;5;231}.{0}{48;5;28}{48;5;236}
  183 -{48;5;52}{38;5;167}     assert the same golden — this pins the wire contract (§2) to the{0}{48;5;52}
  230 +{48;5;28}{38;5;231}  The walk asserts the wire contract is self-consistent over the real{0}{48;5;28}{48;5;22}
@@ -341,6 +426,7 @@
  238 +{48;5;28}{38;5;231}  side proves the engine + the contract; the extension proves the render.{0}{48;5;28}{48;5;22}
  239 +{48;5;28}{38;5;231}  The two meet at Phase 4's equivalence gate.{0}{48;5;28}{48;5;22}
  240 ~{48;5;236}{38;5;231}- **The gate: everything passes, 100%, before Phase {0}{48;5;236}{48;5;52}{9}{38;5;167}3{0}{29}{48;5;28}{38;5;231}4{0}{48;5;28}{48;5;236}{38;5;231}.** Any failure is a{0}{48;5;236}{48;5;236}
+ 241  {38;5;231}  port bug — fix the port, do not change the expectation.{0}
  242 ~{48;5;236}
  243 ~{48;5;236}{38;5;244}### {0}{48;5;236}{48;5;236}{1}{38;5;214}Phase {0}{22}{48;5;236}{48;5;52}{9}{38;5;167}2{0}{29}{48;5;28}{38;5;231}4{0}{48;5;28}{48;5;236}{38;5;231} — the{0}{48;5;236}{48;5;52}{9}{38;5;167}tests{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}in{0}{29}{48;5;28}{38;5;231}TS{0}{48;5;28}{48;5;52}{9}{38;5;167}Rust{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}integration{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}✅{0}{48;5;28}{48;5;236}
  174 -{48;5;52}{38;5;167}- Port every assertion in `test/review.test.ts` (1789 lines) into{0}{48;5;52}
@@ -356,6 +442,7 @@
  248 ~{48;5;52}{9}{38;5;167}│   ├── src/                {0}{29}{48;5;28}{38;5;231}      {0}{48;5;28}{48;5;236}{38;5;231}the extension's{0}{48;5;236}{48;5;52}{9}{38;5;167}({0}{29}{48;5;52}{9}{38;5;167}ReviewComponent,{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}TS{0}{29}{48;5;28}{38;5;231}own{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}— buildVi{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}sible reads them; {0}{48;5;28}{48;5;236}{38;5;231}the {0}{48;5;236}{48;5;28}{38;5;231}rows{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}carry {0}{48;5;28}{48;5;236}{38;5;231}the{0}{48;5;236}{48;5;236}
       {48;5;28}{38;5;231}      engine's {0}{48;5;28}{48;5;28}{38;5;114}`runs`{0}{48;5;28}{48;5;28}{38;5;231}).{0}{48;5;28}{48;5;236}
+ 249  {38;5;231}      engine's {0}{38;5;114}`runs`{0}{38;5;231}).{0}
  250 +{48;5;28}{38;5;231}- [x] The renderer seam: {0}{48;5;28}{48;5;28}{38;5;114}`rustTokens`{0}{48;5;28}{48;5;28}{38;5;231} supplies the token stream for the rows{0}{48;5;28}{48;5;22}
  251 +{48;5;28}{38;5;231}      the TS would merge (non-wholesale mods + moved-diff rows), from the{0}{48;5;28}{48;5;22}
  252 +{48;5;28}{38;5;231}      wire runs. {0}{48;5;28}{48;5;28}{1}{38;5;214}**The golden encodes the renderer's OWN classification**{0}{22}{48;5;28}{48;5;22}
@@ -407,6 +494,9 @@
  332  {38;5;231}  semantic half: every fixture's old file + original diff, and old file +{0}
  333  {38;5;231}  transformed diff, must produce the same new file — which is also the{0}
  283 -{48;5;52}{38;5;167}2's golden), integrated (Phase 3), co-located (Phase 4), and idiomatic{0}{48;5;52}
+ 334  {38;5;231}  actual checked-in file.{0}
+ 335  
+ 336  {38;5;231}Phase 6 is deliberately last: it presupposes the port is faithful (Phase{0}
  337 +{48;5;28}{38;5;231}3's acceptance), integrated (Phase 4), and co-located (Phase 2) — then the{0}{48;5;28}{48;5;22}
  338 ~{48;5;52}{9}{38;5;167}(Phase 4's redesign) — then the {0}{29}{48;5;236}{38;5;231}refactoring structure is a rewrite of the {0}{48;5;236}{48;5;236}{3}{38;5;244}*archite{0}{23}{48;5;236}{48;5;236}
       {48;5;236}{3}{38;5;244}cture*{0}{23}{48;5;236}{48;5;236}{38;5;231}, not the behavior.{0}{48;5;236}{48;5;236}
@@ -418,6 +508,9 @@
  294 -{48;5;52}{38;5;167}| Phase 2 | all unit tests pass; the golden walk — **lib leg and bin leg** — match{0}{48;5;52}
       {48;5;52}{38;5;167}es `mirage-2025-08.golden.txt` on the frozen fixture (§2 contract pinned to the go{0}{48;5;52}
       {48;5;52}{38;5;167}lden) |{0}{48;5;52}
+ 344  {38;5;231}| Gate | What proves it |{0}
+ 345  {38;5;231}|---|---|{0}
+ 346  {38;5;231}| Phase 1 | every port-map row is checked; {0}{38;5;114}`cargo build`{0}{38;5;231} clean |{0}
  347 +{48;5;28}{38;5;231}| Phase 2 | the extension lives in the workspace, its suite passes in place, and i{0}{48;5;28}{48;5;22}
       {48;5;28}{38;5;231}t reads the shared corpus |{0}{48;5;28}{48;5;22}
  348 +{48;5;28}{38;5;231}| Phase 3 | all unit tests pass; the golden acceptance — {0}{48;5;28}{48;5;28}{1}{38;5;214}**lib leg and bin leg**{0}{22}{48;5;28}{48;5;28}{38;5;231} —{0}{48;5;28}{48;5;22}
@@ -445,6 +538,9 @@
  394  {38;5;231}    anchor-based keys, the comment-chain absorption, {0}{38;5;114}`[last, 2.5]`{0}{38;5;231} vs{0}
  395  {38;5;231}    {0}{38;5;114}`[newLine, 1|2]`{0}{38;5;231} — the flat row order is load-bearing.{0}
  396  {38;5;231}11. {0}{1}{38;5;214}**The whitespace-pair minimum**{0}{22}{38;5;231}: the shared prefix is the ACTUAL{0}
+ 397  {38;5;231}    matching chars — a type change (tab vs spaces) shares nothing and{0}
+ 398  {38;5;231}    both subword; pairs apply regardless of the position gap.{0}
+ 399  {38;5;231}12. {0}{1}{38;5;214}**The counts**{0}{22}{38;5;231}: moves are neither added nor removed; mods are one row.{0}
  400 +{48;5;28}{38;5;231}13. {0}{48;5;28}{48;5;28}{1}{38;5;214}**The stretch-consumption splice quirk**{0}{22}{48;5;28}{48;5;28}{38;5;231}: the TS consumes a stretch's{0}{48;5;28}{48;5;22}
  401 +{48;5;28}{38;5;231}    adds with {0}{48;5;28}{48;5;28}{38;5;114}`pendingAdds.splice(indexOf(a), 1)`{0}{48;5;28}{48;5;28}{38;5;231} — an add ALREADY{0}{48;5;28}{48;5;22}
  402 +{48;5;28}{38;5;231}    consumed by an earlier pair has {0}{48;5;28}{48;5;28}{38;5;114}`indexOf`{0}{48;5;28}{48;5;28}{38;5;231} -1, and {0}{48;5;28}{48;5;28}{38;5;114}`splice(-1, 1)`{0}{48;5;28}{48;5;22}
@@ -462,6 +558,9 @@
  414  {38;5;231}---{0}
  415  
  416  {38;5;244}## {0}{1}{38;5;214}7. Open questions{0}{22}
+ 417  
+ 418  {38;5;231}- {0}{1}{38;5;214}**`buildVisible`/context allocation**{0}{22}{38;5;231}: engine or renderer? The context{0}
+ 419  {38;5;231}  rows are presentation, but the {0}{38;5;114}`absorbLeading/ClosingContext`{0}{38;5;231} shifts{0}
  420 ~{48;5;236}{38;5;231}  read the hunk rows. Default: keep in TS for Phase 1-{0}{48;5;236}{48;5;52}{9}{38;5;167}3{0}{29}{48;5;28}{38;5;231}4{0}{48;5;28}{48;5;236}{38;5;231}; revisit at{0}{48;5;236}{48;5;236}
  421 ~{48;5;236}{38;5;231}  Phase {0}{48;5;236}{48;5;52}{9}{38;5;167}4{0}{29}{48;5;28}{38;5;231}5{0}{48;5;28}{48;5;236}{38;5;231}.{0}{48;5;236}{48;5;236}
  428  {38;5;231}- {0}{38;5;214}**The golden walk's home**{0}{38;5;231}: it needs the renderer, so it lives in the{0}
@@ -470,12 +569,24 @@
  362 -{48;5;52}{38;5;167}- **The golden corpus in the repo**: the fixture is ~300KB; keep it under{0}{48;5;52}
  363 -{48;5;52}{38;5;167}  `tests/golden/` as the frozen corpus, generated from the same mirage{0}{48;5;52}
  364 -{48;5;52}{38;5;167}  snapshot.{0}{48;5;52}
+ 422  {38;5;231}- {0}{1}{38;5;214}**Syntax highlighting**{0}{22}{38;5;231}: {0}{38;5;114}`classifyTokens`{0}{38;5;231}' semantic output is{0}
+ 423  {38;5;231}  engine-side; the fence-state tracking for {0}{38;5;114}`.md`{0}{38;5;231} rows is a renderer{0}
+ 424  {38;5;231}  concern (it spans visual rows). Keep the fence state in TS.{0}
+ 425  {38;5;231}- {0}{1}{38;5;214}**WASM vs spawn**{0}{22}{38;5;231} for the TS integration: spawn is simpler (the bin IS{0}
+ 426  {38;5;231}  the contract); WASM is one build away if spawn latency matters. Start{0}
+ 427  {38;5;231}  with spawn.{0}
+ 428  {38;5;231}- {0}{1}{38;5;214}**The golden walk's home**{0}{22}{38;5;231}: it needs the renderer, so it lives in the{0}
+ 429  {38;5;231}  extension's TS suite; the Rust acceptance proves the engine + contract.{0}
+ 430  {38;5;231}  If a Rust TUI materializes (Phase 5+), the walk moves into it.{0}
  431  
  432  {38;5;231}---{0}
  433  
  434  {38;5;244}## {0}{1}{38;5;214}8. Definition of done{0}{22}
  435  
  436  {38;5;231}The project is done when:{0}
+ 437  
+ 438  {38;5;231}- {0}{38;5;114}`diffuse`{0}{38;5;231} (lib) is the complete engine, {0}{38;5;114}`diffuse`{0}{38;5;231} (bin) speaks the{0}
+ 439  {38;5;231}  frozen contract.{0}
  440 ~{48;5;236}{38;5;231}- Every {0}{48;5;236}{48;5;28}{38;5;231}engine-side test from {0}{48;5;28}{48;5;28}{38;5;114}`test/review.test.ts`{0}{48;5;28}{48;5;28}{38;5;231} passes in Rust, and{0}{48;5;28}{48;5;52}{9}{38;5;167}test from `{0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}test/review.test.ts` + the golden walk passes in Rust.{0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}  golden, and `REVIEW_BACKEND` is a relic (defaulted to rust).{0}{29}{48;5;236}
@@ -500,6 +611,9 @@
   52  {38;5;231}the internals, so a new renderer (or a redesigned engine) doesn't break{0}
   53  {38;5;231}the other side.{0}
   54  
+  55  {38;5;244}## {0}{1}{38;5;214}Layout{0}{22}
+  56  
+  57  {38;5;244}```{0}
   58 ~{48;5;52}{9}{38;5;167}src/{0}{29}{48;5;28}{38;5;231}src/              the engine (lib + bin){0}{48;5;28}{48;5;236}
   59  {38;5;231}  lib.rs        the engine API (module tree){0}
   60  {38;5;231}  main.rs       the binary: a CLI that reads a diff and emits the token{0}
@@ -511,8 +625,17 @@
   66  {38;5;231}  tail.rs       the brace-anchor helpers{0}
   67  {38;5;231}  collapse.rs   the pairing: stretch, reverse-stretch, reflow, ordering{0}
   68  {38;5;231}  merge.rs      the token-stream merge per row{0}
+  69  {38;5;231}  counts.rs     the add/del/mod/moved counts{0}
+  70  {38;5;231}  syntax.rs     the semantic token classification (keyword, string, …){0}
+  71  {38;5;231}tests/{0}
   72 ~{48;5;236}{38;5;231}  golden.rs     the acceptance test{0}{48;5;236}{48;5;52}{9}{38;5;167}:{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}a golden walk {0}{29}{48;5;236}{38;5;231}(two legs){0}{48;5;236}{48;5;236}
   73 ~{48;5;236}{38;5;231}  golden/       {0}{48;5;236}{48;5;28}{38;5;231}the{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}a{0}{29}{48;5;28}{38;5;231}SHARED {0}{48;5;28}{48;5;236}{38;5;231}frozen diff corpus + its locked expected output{0}{48;5;236}{48;5;236}
+  74  {38;5;231}                (the extension's golden walk reads it from here too){0}
+  75  {38;5;231}extension/        the extensions home — one subdir per agent{0}
+  76  {38;5;231}  pi/             the pi review extension — the engine's first renderer (TS){0}
+  77  {38;5;231}    review.ts     the whole extension (single file, pi loads it as-is){0}
+  78  {38;5;231}    bin/diffuse   the BUNDLED diffuse binary (scripts/build-bin.sh){0}
+  79  {38;5;231}    test/         the unit + golden suites (npm test; npm run test:rust){0}
   74  {38;5;231}                (the extension's golden walk reads it from here too){0}
   75  {38;5;231}extension/        the extensions home — one subdir per agent{0}
   76  {38;5;231}  pi/             the pi review extension — the engine's first renderer (TS){0}
@@ -533,18 +656,29 @@
   92  
   93  {38;5;114}`tests/golden/mirage-2025-08.golden.txt`{0}{38;5;231} is a locked snapshot of the{0}
   91 -{48;5;52}{38;5;167}pairings win, how moved blocks read. The acceptance test walks the golden{0}{48;5;52}
+  94  {38;5;231}engine's {0}{3}{38;5;244}*ideal*{0}{23}{38;5;231} output over a real captured diff{0}
+  95  {38;5;231}({0}{38;5;114}`tests/golden/mirage-2025-08.json`{0}{38;5;231}). It encodes dozens of hand-tuned{0}
+  96  {38;5;231}rendering behaviors — the exact strike/fill minimums, which anchor{0}
   97 +{48;5;28}{38;5;231}pairings win, how moved blocks read. The corpus is the SINGLE canonical{0}{48;5;28}{48;5;22}
   98 +{48;5;28}{38;5;231}copy: the extension's golden walk reads the same files.{0}{48;5;28}{48;5;22}
+  99  
  100 +{48;5;28}{38;5;231}The rendered golden is a TUI output, so the byte-exact walk against it{0}{48;5;28}{48;5;22}
  101 +{48;5;28}{38;5;231}lives with the renderer (the extension's {0}{48;5;28}{48;5;28}{38;5;114}`test/golden.test.ts`{0}{48;5;28}{48;5;28}{38;5;231}). The{0}{48;5;28}{48;5;22}
  102 +{48;5;28}{38;5;231}Rust acceptance test ({0}{48;5;28}{48;5;28}{38;5;114}`tests/golden.rs`{0}{48;5;28}{48;5;28}{38;5;231}) proves the engine + the wire{0}{48;5;28}{48;5;22}
  103 +{48;5;28}{38;5;231}contract over the corpus in two ways:{0}{48;5;28}{48;5;22}
+ 104  
  105 ~{48;5;236}{38;5;231}1. {0}{48;5;236}{48;5;236}{1}{38;5;214}**lib leg**{0}{22}{48;5;236}{48;5;236}{38;5;231} — embed the engine, run the pipeline, {0}{48;5;236}{48;5;52}{9}{38;5;167}compare{0}{29}{48;5;28}{38;5;231}walk the output{0}{48;5;28}{48;5;236}{38;5;231}.{0}{48;5;236}{48;5;236}
  106 ~{48;5;236}{38;5;231}2. {0}{48;5;236}{48;5;236}{1}{38;5;214}**bin leg**{0}{22}{48;5;236}{48;5;236}{38;5;231} — spawn the binary, decode its JSON output, {0}{48;5;236}{48;5;52}{9}{38;5;167}compare.{0}{29}{48;5;28}{38;5;231}walk it the{0}{48;5;28}{48;5;236}
  107 +{48;5;28}{38;5;231}   same way.{0}{48;5;28}{48;5;22}
  108 +{48;5;22}
  109 ~{48;5;236}{38;5;231}Both must match {0}{48;5;236}{48;5;52}{9}{38;5;167}the golden {0}{29}{48;5;236}{38;5;231}byte-for-byte. The golden changes only when a{0}{48;5;236}{48;5;28}{38;5;231} rendering{0}{48;5;28}{48;5;236}
  110 ~{48;5;52}{9}{38;5;167}rendering {0}{29}{48;5;236}{38;5;231}preference is deliberately changed — never to make a test pass.{0}{48;5;236}{48;5;236}
+ 111  
+ 112  {38;5;244}## {0}{1}{38;5;214}The story so far{0}{22}
+ 113  
+ 114  {38;5;231}diffuse is a faithful {0}{1}{38;5;214}**port**{0}{22}{38;5;231} of an existing, battle-tested diff engine{0}
+ 115  {38;5;231}that grew organically inside a terminal review tool. That engine has{0}
+ 116  {38;5;231}hundreds of edge-case rules, each tuned against the golden corpus. This{0}
  117 ~{48;5;236}{38;5;231}crate is being rebuilt from it in {0}{48;5;236}{48;5;28}{38;5;231}phases (PLAN.md): a one-for-one port{0}{48;5;28}{48;5;52}{9}{38;5;167}four phases {0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}(PLAN.md): a one-for-one{0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}ported to Rust, the original tool switched over to this backend, and{0}{29}{48;5;236}
@@ -900,21 +1034,33 @@
    6  {38;5;141}use{0}{38;5;231} {0}{38;5;141}crate{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}counts{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}file_counts{0}{38;5;110};{0}
    7  {38;5;141}use{0}{38;5;231} {0}{38;5;141}crate{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}merge{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;110}{{0}{38;5;173}RunKind{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}merged_runs{0}{38;5;110}}{0}{38;5;110};{0}
    8  {38;5;141}use{0}{38;5;231} {0}{38;5;141}crate{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}moves{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}mark_moves{0}{38;5;110};{0}
+   9  {38;5;141}use{0}{38;5;231} {0}{38;5;141}crate{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}old_content{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}old_content_from_diff{0}{38;5;110};{0}
+  10  {38;5;141}use{0}{38;5;231} {0}{38;5;141}crate{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}parse{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;110}{{0}{38;5;173}RowKind{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}parse_diff{0}{38;5;110}}{0}{38;5;110};{0}
+  11  {38;5;141}use{0}{38;5;231} {0}{38;5;141}crate{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}syntax{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;110}{{0}{38;5;231}classify_tokens{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}lang_profile{0}{38;5;110}}{0}{38;5;110};{0}
   12 ~{48;5;236}{38;5;141}use{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}serde{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;28}{38;5;110}{{0}{48;5;28}{48;5;28}{38;5;173}Deserialize{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;236}{38;5;173}Serialize{0}{48;5;236}{48;5;28}{38;5;110}}{0}{48;5;28}{48;5;236}{38;5;110};{0}{48;5;236}{48;5;236}
+  13  
+  14  {38;5;243}/// A row in the wire-contract output: the collapse row + its merged runs.{0}
   15 ~{48;5;236}{38;5;110}#{0}{48;5;236}{48;5;236}{38;5;110}[{0}{48;5;236}{48;5;236}{38;5;117}derive{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;173}Serialize{0}{48;5;236}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Deserialize{0}{48;5;28}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;110}]{0}{48;5;236}{48;5;236}
   16  {38;5;110}#{0}{38;5;110}[{0}{38;5;117}serde{0}{38;5;110}({0}{38;5;231}rename_all{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;114}"camelCase"{0}{38;5;110}){0}{38;5;110}]{0}
+  16  {38;5;110}#{0}{38;5;110}[{0}{38;5;117}serde{0}{38;5;110}({0}{38;5;231}rename_all{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;114}"camelCase"{0}{38;5;110}){0}{38;5;110}]{0}
+  17  {38;5;141}pub{0}{38;5;231} {0}{38;5;141}struct{0}{38;5;231} {0}{38;5;173}OutputRow{0}{38;5;231} {0}{38;5;110}{{0}
   18 ~{48;5;236}{38;5;231}    {0}{48;5;236}{48;5;236}{38;5;141}pub{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}kind{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}&'static str{0}{29}{48;5;28}{38;5;173}String{0}{48;5;28}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}
   19  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}new_line{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Option{0}{38;5;110}<{0}{38;5;231}u32{0}{38;5;110}>{0}{38;5;110},{0}
   20  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}old_line{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Option{0}{38;5;110}<{0}{38;5;231}u32{0}{38;5;110}>{0}{38;5;110},{0}
   21  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}text{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}String{0}{38;5;110},{0}
   22  {38;5;231}    {0}{38;5;110}#{0}{38;5;110}[{0}{38;5;117}serde{0}{38;5;110}({0}{38;5;231}skip_serializing_if{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;114}"Option::is_none"{0}{38;5;110}){0}{38;5;110}]{0}
   23  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}del_text{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Option{0}{38;5;110}<{0}{38;5;173}String{0}{38;5;110}>{0}{38;5;110},{0}
+  24  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}spans{0}{38;5;110}:{0}{38;5;231} {0}{38;5;141}crate{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}parse{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;173}Spans{0}{38;5;110},{0}
+  25  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}runs{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Vec{0}{38;5;110}<{0}{38;5;173}OutputRun{0}{38;5;110}>{0}{38;5;110},{0}
+  26  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}moved{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}bool{0}{38;5;110},{0}
   27 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}/// The mod's absorbed section lines — the renderer draws them as pure{0}{48;5;28}{48;5;22}
   28 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}/// context (newLine + text, no tint). Added when the renderer began{0}{48;5;28}{48;5;22}
   29 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}/// consuming the contract (PLAN.md §4); also lets the acceptance walk{0}{48;5;28}{48;5;22}
   30 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}/// verify the header counts (tail rows count as adds/moves).{0}{48;5;28}{48;5;22}
   31 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;110}#{0}{48;5;28}{48;5;28}{38;5;110}[{0}{48;5;28}{48;5;28}{38;5;117}serde{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}default{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}skip_serializing_if{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;114}"Vec::is_empty"{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}]{0}{48;5;28}{48;5;22}
   32 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}pub{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}tail{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Vec{0}{48;5;28}{48;5;28}{38;5;110}<{0}{48;5;28}{48;5;28}{38;5;173}OutputTailRow{0}{48;5;28}{48;5;28}{38;5;110}>{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;22}
+  33  {38;5;110}}{0}
+  34  
   35 +{48;5;28}{38;5;243}/// One absorbed line of a mod's tail.{0}{48;5;28}{48;5;22}
   36 ~{48;5;236}{38;5;110}#{0}{48;5;236}{48;5;236}{38;5;110}[{0}{48;5;236}{48;5;236}{38;5;117}derive{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;173}Serialize{0}{48;5;236}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Deserialize{0}{48;5;28}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;110}]{0}{48;5;236}{48;5;236}
   37 +{48;5;28}{38;5;110}#{0}{48;5;28}{48;5;28}{38;5;110}[{0}{48;5;28}{48;5;28}{38;5;117}serde{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}rename_all{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;114}"camelCase"{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}]{0}{48;5;28}{48;5;22}
@@ -930,7 +1076,9 @@
   47 +{48;5;22}
   48 +{48;5;28}{38;5;110}#{0}{48;5;28}{48;5;28}{38;5;110}[{0}{48;5;28}{48;5;28}{38;5;117}derive{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;173}Serialize{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Deserialize{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}]{0}{48;5;28}{48;5;22}
   49 +{48;5;28}{38;5;110}#{0}{48;5;28}{48;5;28}{38;5;110}[{0}{48;5;28}{48;5;28}{38;5;117}serde{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}rename_all{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;114}"camelCase"{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}]{0}{48;5;28}{48;5;22}
+  50  {38;5;141}pub{0}{38;5;231} {0}{38;5;141}struct{0}{38;5;231} {0}{38;5;173}OutputRun{0}{38;5;231} {0}{38;5;110}{{0}
   51 ~{48;5;236}{38;5;231}    {0}{48;5;236}{48;5;236}{38;5;141}pub{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}kind{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}&'static str{0}{29}{48;5;28}{38;5;173}String{0}{48;5;28}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}
+  52  {38;5;231}    {0}{38;5;110}#{0}{38;5;110}[{0}{38;5;117}serde{0}{38;5;110}({0}{38;5;231}skip_serializing_if{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;114}"Option::is_none"{0}{38;5;110}){0}{38;5;110}]{0}
   52  {38;5;231}    {0}{38;5;110}#{0}{38;5;110}[{0}{38;5;117}serde{0}{38;5;110}({0}{38;5;231}skip_serializing_if{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;114}"Option::is_none"{0}{38;5;110}){0}{38;5;110}]{0}
   53  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}color{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Option{0}{38;5;110}<{0}{38;5;173}String{0}{38;5;110}>{0}{38;5;110},{0}
   54  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}text{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}String{0}{38;5;110},{0}
@@ -946,10 +1094,18 @@
   65  {38;5;231}    {0}{38;5;110}}{0}
   66  {38;5;110}}{0}
   48 -{48;5;52}{38;5;167}/// non-mod row is a single whole-line run of its kind (an add classifies{0}{48;5;52}
+  67  
+  68  {38;5;243}/// The merged runs with the semantic syntax colors on the common/add runs{0}
+  69  {38;5;243}/// (the del runs stay plain — the strike is the renderer's business). A{0}
   70 +{48;5;28}{38;5;243}/// mod row — or a moved row whose delText differs (the movedDiff inline{0}{48;5;28}{48;5;22}
   71 +{48;5;28}{38;5;243}/// subword — an indentation reflow, say) — gets the merged runs; anything{0}{48;5;28}{48;5;22}
   72 +{48;5;28}{38;5;243}/// else is a single whole-line run of its kind (an add classifies its{0}{48;5;28}{48;5;22}
   73 ~{48;5;236}{38;5;243}/// {0}{48;5;236}{48;5;52}{9}{38;5;167}its {0}{29}{48;5;236}{38;5;231}syntax{0}{48;5;236}{48;5;236}{38;5;110};{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}a{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}del{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}stays{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}plain{0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}
+  74  {38;5;141}pub{0}{38;5;231} {0}{38;5;141}fn{0}{38;5;231} {0}{38;5;117}colored_runs{0}{38;5;110}({0}
+  75  {38;5;231}    {0}{38;5;231}r{0}{38;5;110}:{0}{38;5;231} {0}{38;5;110}&{0}{38;5;141}crate{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}parse{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;173}Row{0}{38;5;110},{0}
+  76  {38;5;231}    {0}{38;5;231}profile{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Option{0}{38;5;110}<{0}{38;5;110}&{0}{38;5;141}crate{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}syntax{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;173}LangProfile{0}{38;5;110}>{0}{38;5;110},{0}
+  77  {38;5;110}){0}{38;5;231} {0}{38;5;110}-{0}{38;5;110}>{0}{38;5;231} {0}{38;5;173}Vec{0}{38;5;110}<{0}{38;5;173}OutputRun{0}{38;5;110}>{0}{38;5;231} {0}{38;5;110}{{0}
+  78  {38;5;231}    {0}{38;5;141}let{0}{38;5;231} {0}{38;5;141}mut{0}{38;5;231} {0}{38;5;231}out{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;173}Vec{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;117}new{0}{38;5;110}({0}{38;5;110}){0}{38;5;110};{0}
   79 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}// The renderer's token source (mergedTokens in review.ts): a mod row,{0}{48;5;28}{48;5;22}
   80 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}// or a moved row whose delText differs from its text, merges; a{0}{48;5;28}{48;5;22}
   81 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}// wholesale mod's del block is styled directly by the renderer.{0}{48;5;28}{48;5;22}
@@ -957,7 +1113,16 @@
   83 +{48;5;28}{38;5;231}        {0}{48;5;28}{48;5;28}{38;5;110}|{0}{48;5;28}{48;5;28}{38;5;110}|{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}r{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;231}moved{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}&{0}{48;5;28}{48;5;28}{38;5;110}&{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}r{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;231}del_text{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}as_deref{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}!{0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Some{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}r{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;231}text{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}as_str{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;22}
   84 +{48;5;28}{38;5;231}        {0}{48;5;28}{48;5;28}{38;5;110}&{0}{48;5;28}{48;5;28}{38;5;110}&{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}r{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;231}del_text{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}is_some{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
   85 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}if{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}!{0}{48;5;28}{48;5;28}{38;5;231}use_merged{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}{{0}{48;5;28}{48;5;22}
+  86  {38;5;231}        {0}{38;5;141}if{0}{38;5;231} {0}{38;5;231}r{0}{38;5;110}.{0}{38;5;231}kind{0}{38;5;231} {0}{38;5;110}={0}{38;5;110}={0}{38;5;231} {0}{38;5;173}RowKind{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;173}Add{0}{38;5;231} {0}{38;5;110}{{0}
+  87  {38;5;231}            {0}{38;5;141}for{0}{38;5;231} {0}{38;5;231}t{0}{38;5;231} {0}{38;5;141}in{0}{38;5;231} {0}{38;5;117}classify_tokens{0}{38;5;110}({0}{38;5;110}&{0}{38;5;231}r{0}{38;5;110}.{0}{38;5;231}text{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}profile{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}{{0}
+  88  {38;5;231}                {0}{38;5;231}out{0}{38;5;110}.{0}{38;5;117}push{0}{38;5;110}({0}{38;5;173}OutputRun{0}{38;5;231} {0}{38;5;110}{{0}
   89 ~{48;5;236}{38;5;231}                    {0}{48;5;236}{48;5;236}{38;5;231}kind{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;114}"add"{0}{48;5;236}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}to_string{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}
+  90  {38;5;231}                    {0}{38;5;231}color{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Some{0}{38;5;110}({0}{38;5;231}t{0}{38;5;110}.{0}{38;5;231}color{0}{38;5;110}){0}{38;5;110},{0}
+  91  {38;5;231}                    {0}{38;5;231}text{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}t{0}{38;5;110}.{0}{38;5;231}text{0}{38;5;110},{0}
+  92  {38;5;231}                {0}{38;5;110}}{0}{38;5;110}){0}{38;5;110};{0}
+  93  {38;5;231}            {0}{38;5;110}}{0}
+  94  {38;5;231}        {0}{38;5;110}}{0}{38;5;231} {0}{38;5;141}else{0}{38;5;231} {0}{38;5;110}{{0}
+  95  {38;5;231}            {0}{38;5;231}out{0}{38;5;110}.{0}{38;5;117}push{0}{38;5;110}({0}{38;5;173}OutputRun{0}{38;5;231} {0}{38;5;110}{{0}
   96 ~{48;5;236}{38;5;231}                {0}{48;5;236}{48;5;236}{38;5;231}kind{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;117}row_kind_name{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;231}r{0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}{38;5;231}kind{0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}to_string{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}
   97  {38;5;231}                {0}{38;5;231}color{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}None{0}{38;5;110},{0}
   98  {38;5;231}                {0}{38;5;231}text{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}r{0}{38;5;110}.{0}{38;5;231}text{0}{38;5;110}.{0}{38;5;117}clone{0}{38;5;110}({0}{38;5;110}){0}{38;5;110},{0}
@@ -965,12 +1130,19 @@
  100  {38;5;231}        {0}{38;5;110}}{0}
  101  {38;5;231}        {0}{38;5;141}return{0}{38;5;231} {0}{38;5;231}out{0}{38;5;110};{0}
  102  {38;5;231}    {0}{38;5;110}}{0}
+ 103  {38;5;231}    {0}{38;5;141}for{0}{38;5;231} {0}{38;5;231}run{0}{38;5;231} {0}{38;5;141}in{0}{38;5;231} {0}{38;5;117}merged_runs{0}{38;5;110}({0}{38;5;231}r{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}{{0}
+ 104  {38;5;231}        {0}{38;5;141}if{0}{38;5;231} {0}{38;5;231}run{0}{38;5;110}.{0}{38;5;231}kind{0}{38;5;231} {0}{38;5;110}={0}{38;5;110}={0}{38;5;231} {0}{38;5;173}RunKind{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;173}Del{0}{38;5;231} {0}{38;5;110}{{0}
+ 105  {38;5;231}            {0}{38;5;231}out{0}{38;5;110}.{0}{38;5;117}push{0}{38;5;110}({0}{38;5;173}OutputRun{0}{38;5;231} {0}{38;5;110}{{0}
  106 ~{48;5;236}{38;5;231}                {0}{48;5;236}{48;5;236}{38;5;231}kind{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;114}"del"{0}{48;5;236}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}to_string{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}
  107  {38;5;231}                {0}{38;5;231}color{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}None{0}{38;5;110},{0}
  108  {38;5;231}                {0}{38;5;231}text{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}run{0}{38;5;110}.{0}{38;5;231}text{0}{38;5;110},{0}
  109  {38;5;231}            {0}{38;5;110}}{0}{38;5;110}){0}{38;5;110};{0}
  110  {38;5;231}        {0}{38;5;110}}{0}{38;5;231} {0}{38;5;141}else{0}{38;5;231} {0}{38;5;110}{{0}
+ 111  {38;5;231}            {0}{38;5;141}for{0}{38;5;231} {0}{38;5;231}t{0}{38;5;231} {0}{38;5;141}in{0}{38;5;231} {0}{38;5;117}classify_tokens{0}{38;5;110}({0}{38;5;110}&{0}{38;5;231}run{0}{38;5;110}.{0}{38;5;231}text{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}profile{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}{{0}
+ 112  {38;5;231}                {0}{38;5;231}out{0}{38;5;110}.{0}{38;5;117}push{0}{38;5;110}({0}{38;5;173}OutputRun{0}{38;5;231} {0}{38;5;110}{{0}
+ 113  {38;5;231}                    {0}{38;5;231}kind{0}{38;5;110}:{0}{38;5;231} {0}{38;5;141}if{0}{38;5;231} {0}{38;5;231}run{0}{38;5;110}.{0}{38;5;231}kind{0}{38;5;231} {0}{38;5;110}={0}{38;5;110}={0}{38;5;231} {0}{38;5;173}RunKind{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;173}Common{0}{38;5;231} {0}{38;5;110}{{0}
  114 ~{48;5;236}{38;5;231}                        {0}{48;5;236}{48;5;236}{38;5;114}"common"{0}{48;5;236}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}to_string{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;236}
+ 115  {38;5;231}                    {0}{38;5;110}}{0}{38;5;231} {0}{38;5;141}else{0}{38;5;231} {0}{38;5;110}{{0}
  116 ~{48;5;236}{38;5;231}                        {0}{48;5;236}{48;5;236}{38;5;114}"add"{0}{48;5;236}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}to_string{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;236}
  117  {38;5;231}                    {0}{38;5;110}}{0}{38;5;110},{0}
  118  {38;5;231}                    {0}{38;5;231}color{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Some{0}{38;5;110}({0}{38;5;231}t{0}{38;5;110}.{0}{38;5;231}color{0}{38;5;110}){0}{38;5;110},{0}
@@ -986,11 +1158,17 @@
  154  {38;5;231}        {0}{38;5;141}let{0}{38;5;231} {0}{38;5;231}counts{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;117}file_counts{0}{38;5;110}({0}{38;5;231}f{0}{38;5;110}){0}{38;5;110};{0}
  155  {38;5;231}        {0}{38;5;141}let{0}{38;5;231} {0}{38;5;141}mut{0}{38;5;231} {0}{38;5;231}hunks_out{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;173}Vec{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;117}new{0}{38;5;110}({0}{38;5;110}){0}{38;5;110};{0}
  156  {38;5;231}        {0}{38;5;141}for{0}{38;5;231} {0}{38;5;231}h{0}{38;5;231} {0}{38;5;141}in{0}{38;5;231} {0}{38;5;110}&{0}{38;5;231}f{0}{38;5;110}.{0}{38;5;231}hunks{0}{38;5;231} {0}{38;5;110}{{0}
+ 157  {38;5;231}            {0}{38;5;141}let{0}{38;5;231} {0}{38;5;141}mut{0}{38;5;231} {0}{38;5;231}rows_out{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;173}Vec{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;117}new{0}{38;5;110}({0}{38;5;110}){0}{38;5;110};{0}
+ 158  {38;5;231}            {0}{38;5;141}for{0}{38;5;231} {0}{38;5;231}r{0}{38;5;231} {0}{38;5;141}in{0}{38;5;231} {0}{38;5;110}&{0}{38;5;231}h{0}{38;5;110}.{0}{38;5;231}rows{0}{38;5;231} {0}{38;5;110}{{0}
+ 159  {38;5;231}                {0}{38;5;231}rows_out{0}{38;5;110}.{0}{38;5;117}push{0}{38;5;110}({0}{38;5;173}OutputRow{0}{38;5;231} {0}{38;5;110}{{0}
  160 ~{48;5;236}{38;5;231}                    {0}{48;5;236}{48;5;236}{38;5;231}kind{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;117}row_kind_name{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;231}r{0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}{38;5;231}kind{0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}to_string{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}
  161  {38;5;231}                    {0}{38;5;231}new_line{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}r{0}{38;5;110}.{0}{38;5;231}new_line{0}{38;5;110},{0}
  162  {38;5;231}                    {0}{38;5;231}old_line{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}r{0}{38;5;110}.{0}{38;5;231}old_line{0}{38;5;110},{0}
  163  {38;5;231}                    {0}{38;5;231}text{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}r{0}{38;5;110}.{0}{38;5;231}text{0}{38;5;110}.{0}{38;5;117}clone{0}{38;5;110}({0}{38;5;110}){0}{38;5;110},{0}
  164  {38;5;231}                    {0}{38;5;231}del_text{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}r{0}{38;5;110}.{0}{38;5;231}del_text{0}{38;5;110}.{0}{38;5;117}clone{0}{38;5;110}({0}{38;5;110}){0}{38;5;110},{0}
+ 165  {38;5;231}                    {0}{38;5;231}spans{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}r{0}{38;5;110}.{0}{38;5;231}spans{0}{38;5;110}.{0}{38;5;117}clone{0}{38;5;110}({0}{38;5;110}){0}{38;5;110}.{0}{38;5;117}unwrap_or_default{0}{38;5;110}({0}{38;5;110}){0}{38;5;110},{0}
+ 166  {38;5;231}                    {0}{38;5;231}runs{0}{38;5;110}:{0}{38;5;231} {0}{38;5;117}colored_runs{0}{38;5;110}({0}{38;5;231}r{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}profile{0}{38;5;110}.{0}{38;5;117}as_ref{0}{38;5;110}({0}{38;5;110}){0}{38;5;110}){0}{38;5;110},{0}
+ 167  {38;5;231}                    {0}{38;5;231}moved{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}r{0}{38;5;110}.{0}{38;5;231}moved{0}{38;5;110},{0}
  168 +{48;5;28}{38;5;231}                    {0}{48;5;28}{48;5;28}{38;5;231}tail{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}r{0}{48;5;28}{48;5;22}
  169 +{48;5;28}{38;5;231}                        {0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;231}tail{0}{48;5;28}{48;5;22}
  170 +{48;5;28}{38;5;231}                        {0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}iter{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;22}
@@ -1014,14 +1192,22 @@
  194  {38;5;231}            {0}{38;5;231}counts{0}{38;5;110},{0}
  195  {38;5;231}        {0}{38;5;110}}{0}{38;5;110}){0}{38;5;110};{0}
  196  {38;5;231}    {0}{38;5;110}}{0}
+ 197  {38;5;231}    {0}{38;5;173}PipelineOutput{0}{38;5;231} {0}{38;5;110}{{0}{38;5;231} {0}{38;5;231}files{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}out_files{0}{38;5;231} {0}{38;5;110}}{0}
+ 198  {38;5;110}}{0}
+ 199  
  200 ~{48;5;236}{38;5;110}#{0}{48;5;236}{48;5;236}{38;5;110}[{0}{48;5;236}{48;5;236}{38;5;117}derive{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;173}Serialize{0}{48;5;236}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Deserialize{0}{48;5;28}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;110}]{0}{48;5;236}{48;5;236}
+ 201  {38;5;110}#{0}{38;5;110}[{0}{38;5;117}serde{0}{38;5;110}({0}{38;5;231}rename_all{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;114}"camelCase"{0}{38;5;110}){0}{38;5;110}]{0}
  201  {38;5;110}#{0}{38;5;110}[{0}{38;5;117}serde{0}{38;5;110}({0}{38;5;231}rename_all{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;114}"camelCase"{0}{38;5;110}){0}{38;5;110}]{0}
  202  {38;5;141}pub{0}{38;5;231} {0}{38;5;141}struct{0}{38;5;231} {0}{38;5;173}OutputHunk{0}{38;5;231} {0}{38;5;110}{{0}
  203  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}old_start{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}u32{0}{38;5;110},{0}
  204  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}old_count{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}u32{0}{38;5;110},{0}
  205  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}new_start{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}u32{0}{38;5;110},{0}
  206  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}new_count{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}u32{0}{38;5;110},{0}
+ 207  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}rows{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Vec{0}{38;5;110}<{0}{38;5;173}OutputRow{0}{38;5;110}>{0}{38;5;110},{0}
+ 208  {38;5;110}}{0}
+ 209  
  210 ~{48;5;236}{38;5;110}#{0}{48;5;236}{48;5;236}{38;5;110}[{0}{48;5;236}{48;5;236}{38;5;117}derive{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;173}Serialize{0}{48;5;236}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Deserialize{0}{48;5;28}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;110}]{0}{48;5;236}{48;5;236}
+ 211  {38;5;110}#{0}{38;5;110}[{0}{38;5;117}serde{0}{38;5;110}({0}{38;5;231}rename_all{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;114}"camelCase"{0}{38;5;110}){0}{38;5;110}]{0}
  211  {38;5;110}#{0}{38;5;110}[{0}{38;5;117}serde{0}{38;5;110}({0}{38;5;231}rename_all{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;114}"camelCase"{0}{38;5;110}){0}{38;5;110}]{0}
  212  {38;5;141}pub{0}{38;5;231} {0}{38;5;141}struct{0}{38;5;231} {0}{38;5;173}OutputFile{0}{38;5;231} {0}{38;5;110}{{0}
  213  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}path{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}String{0}{38;5;110},{0}
@@ -1029,7 +1215,11 @@
  215  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}new_line_count{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}usize{0}{38;5;110},{0}
  216  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}old_line_count{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}usize{0}{38;5;110},{0}
  217  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}hunks{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Vec{0}{38;5;110}<{0}{38;5;173}OutputHunk{0}{38;5;110}>{0}{38;5;110},{0}
+ 218  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}counts{0}{38;5;110}:{0}{38;5;231} {0}{38;5;141}crate{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}counts{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;173}FileCounts{0}{38;5;110},{0}
+ 219  {38;5;110}}{0}
+ 220  
  221 ~{48;5;236}{38;5;110}#{0}{48;5;236}{48;5;236}{38;5;110}[{0}{48;5;236}{48;5;236}{38;5;117}derive{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;173}Serialize{0}{48;5;236}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Deserialize{0}{48;5;28}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;110}]{0}{48;5;236}{48;5;236}
+ 222  {38;5;110}#{0}{38;5;110}[{0}{38;5;117}serde{0}{38;5;110}({0}{38;5;231}rename_all{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;114}"camelCase"{0}{38;5;110}){0}{38;5;110}]{0}
  222  {38;5;110}#{0}{38;5;110}[{0}{38;5;117}serde{0}{38;5;110}({0}{38;5;231}rename_all{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;114}"camelCase"{0}{38;5;110}){0}{38;5;110}]{0}
  223  {38;5;141}pub{0}{38;5;231} {0}{38;5;141}struct{0}{38;5;231} {0}{38;5;173}PipelineOutput{0}{38;5;231} {0}{38;5;110}{{0}
  224  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}files{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Vec{0}{38;5;110}<{0}{38;5;173}OutputFile{0}{38;5;110}>{0}{38;5;110},{0}
@@ -1044,6 +1234,9 @@
  267  {38;5;231}            {0}{38;5;243}// The stretch wins: the whole run is a better "same line" than{0}
  268  {38;5;231}            {0}{38;5;243}// any single add. The mod's text is the run's concatenation;{0}
  272 -{48;5;52}{38;5;167}                pending_adds.retain(|&x| x != aid);{0}{48;5;52}
+ 269  {38;5;231}            {0}{38;5;243}// the run's adds are consumed (not emitted as + rows).{0}
+ 270  {38;5;231}            {0}{38;5;231}stretch_of{0}{38;5;110}.{0}{38;5;117}insert{0}{38;5;110}({0}{38;5;231}ri{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}br{0}{38;5;110}.{0}{38;5;117}clone{0}{38;5;110}({0}{38;5;110}){0}{38;5;110}){0}{38;5;110};{0}
+ 271  {38;5;231}            {0}{38;5;141}for{0}{38;5;231} {0}{38;5;110}&{0}{38;5;231}aid{0}{38;5;231} {0}{38;5;141}in{0}{38;5;231} {0}{38;5;110}&{0}{38;5;231}br{0}{38;5;231} {0}{38;5;110}{{0}
  272 +{48;5;28}{38;5;231}                {0}{48;5;28}{48;5;28}{38;5;243}// The TS consumes each stretch add with{0}{48;5;28}{48;5;22}
  273 +{48;5;28}{38;5;231}                {0}{48;5;28}{48;5;28}{38;5;243}// `pendingAdds.splice(pendingAdds.indexOf(a), 1)` — when an{0}{48;5;28}{48;5;22}
  274 +{48;5;28}{38;5;231}                {0}{48;5;28}{48;5;28}{38;5;243}// add was ALREADY consumed by an earlier pair, `indexOf` is{0}{48;5;28}{48;5;22}
@@ -1055,6 +1248,7 @@
  280 +{48;5;28}{38;5;231}                {0}{48;5;28}{48;5;28}{38;5;110}}{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;141}else{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;141}if{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}!{0}{48;5;28}{48;5;28}{38;5;231}pending_adds{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}is_empty{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}{{0}{48;5;28}{48;5;22}
  281 +{48;5;28}{38;5;231}                    {0}{48;5;28}{48;5;28}{38;5;231}pending_adds{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}pop{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
  282 +{48;5;28}{38;5;231}                {0}{48;5;28}{48;5;28}{38;5;110}}{0}{48;5;28}{48;5;22}
+ 283  {38;5;231}            {0}{38;5;110}}{0}
  284 +{48;5;28}{38;5;231}            {0}{48;5;28}{48;5;28}{38;5;243}// The TS keeps `bestRun` itself in the window list (its adds are{0}{48;5;28}{48;5;22}
  285 +{48;5;28}{38;5;231}            {0}{48;5;28}{48;5;28}{38;5;243}// consumed, but a later del may still re-stretch over the stale{0}{48;5;28}{48;5;22}
  286 +{48;5;28}{38;5;231}            {0}{48;5;28}{48;5;28}{38;5;243}// window); every OTHER window that shares an add is emptied.{0}{48;5;28}{48;5;22}
@@ -1076,8 +1270,17 @@
 {38;5;214} src/collapse/tests.rs  (modified)  ·  +521 ~1{0}{38;5;240}───────────────────────────────────────────{0}
    1  {38;5;243}//! Ports of the collapse tests from test/review.test.ts: the similarity{0}
    2  {38;5;243}//! pairing + the declaration section-stop, the `None` ↔ `Some(result)`{0}
+   3  {38;5;243}//! brace-anchor, the reflow pairing, the reverse stretch.{0}
+   4  
+   5  {38;5;141}use{0}{38;5;231} {0}{38;5;141}crate{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}collapse{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}collapse_hunk_rows{0}{38;5;110};{0}
    6 +{48;5;28}{38;5;141}use{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;141}crate{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231}moves{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231}mark_moves{0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
    7 ~{48;5;236}{38;5;141}use{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;141}crate{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;231}parse{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;110}{{0}{48;5;236}{48;5;28}{38;5;173}DiffFile{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}FileStatus{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;236}{38;5;173}Hunk{0}{48;5;236}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;173}Row{0}{48;5;236}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;173}RowKind{0}{48;5;236}{48;5;236}{38;5;110}}{0}{48;5;236}{48;5;236}{38;5;110};{0}{48;5;236}{48;5;236}
+   8  
+   9  {38;5;141}fn{0}{38;5;231} {0}{38;5;117}row{0}{38;5;110}({0}{38;5;231}kind{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}RowKind{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}text{0}{38;5;110}:{0}{38;5;231} {0}{38;5;110}&{0}{38;5;231}str{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}new_line{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Option{0}{38;5;110}<{0}{38;5;231}u32{0}{38;5;110}>{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}old_line{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Option{0}{38;5;110}<{0}{38;5;231}u32{0}{38;5;110}>{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}-{0}{38;5;110}>{0}
+      {38;5;231} {0}{38;5;173}Row{0}{38;5;231} {0}{38;5;110}{{0}
+  10  {38;5;231}    {0}{38;5;173}Row{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;117}new{0}{38;5;110}({0}{38;5;231}kind{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}text{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}new_line{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}old_line{0}{38;5;110}){0}
+  11  {38;5;110}}{0}
+  12  
   13 +{48;5;28}{38;5;141}fn{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;117}moved_row{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}kind{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}RowKind{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}text{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}&{0}{48;5;28}{48;5;28}{38;5;231}str{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}new_line{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Option{0}{48;5;28}{48;5;28}{38;5;110}<{0}{48;5;28}{48;5;28}{38;5;231}u32{0}{48;5;28}{48;5;28}{38;5;110}>{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}old_line{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Option{0}{48;5;28}{48;5;28}{38;5;110}<{0}{48;5;28}{48;5;28}{38;5;231}u3{0}{48;5;28}{48;5;22}
       {48;5;28}{38;5;231}2{0}{48;5;28}{48;5;28}{38;5;110}>{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}-{0}{48;5;28}{48;5;28}{38;5;110}>{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Row{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}{{0}{48;5;28}{48;5;22}
   14 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}let{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;141}mut{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}r{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Row{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;117}new{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}kind{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}text{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}new_line{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}old_line{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
@@ -1095,6 +1298,9 @@
   26  {38;5;231}        {0}{38;5;231}rows{0}{38;5;110},{0}
   27  {38;5;231}        {0}{38;5;231}above_ctx{0}{38;5;110}:{0}{38;5;231} {0}{38;5;179}0{0}{38;5;110},{0}
   28  {38;5;231}        {0}{38;5;231}below_ctx{0}{38;5;110}:{0}{38;5;231} {0}{38;5;179}0{0}{38;5;110},{0}
+  29  {38;5;231}    {0}{38;5;110}}{0}
+  30  {38;5;110}}{0}
+  31  
   32 +{48;5;28}{38;5;141}fn{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;117}file{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}hunks{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Vec{0}{48;5;28}{48;5;28}{38;5;110}<{0}{48;5;28}{48;5;28}{38;5;173}Hunk{0}{48;5;28}{48;5;28}{38;5;110}>{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}-{0}{48;5;28}{48;5;28}{38;5;110}>{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}DiffFile{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}{{0}{48;5;28}{48;5;22}
   33 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;173}DiffFile{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}{{0}{48;5;28}{48;5;22}
   34 +{48;5;28}{38;5;231}        {0}{48;5;28}{48;5;28}{38;5;231}path{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;114}"f.rs"{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}into{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;22}
@@ -1122,6 +1328,9 @@
  210  {38;5;231}    {0}{38;5;141}let{0}{38;5;231} {0}{38;5;231}spans{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;231}m{0}{38;5;110}.{0}{38;5;231}spans{0}{38;5;110}.{0}{38;5;117}as_ref{0}{38;5;110}({0}{38;5;110}){0}{38;5;110}.{0}{38;5;117}expect{0}{38;5;110}({0}{38;5;114}"spans"{0}{38;5;110}){0}{38;5;110};{0}
  211  {38;5;231}    {0}{38;5;231}assert_eq{0}{38;5;110}!{0}{38;5;110}({0}{38;5;231}spans{0}{38;5;110}.{0}{38;5;231}del{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}vec{0}{38;5;110}!{0}{38;5;110}[{0}{38;5;110}({0}{38;5;179}13{0}{38;5;110},{0}{38;5;231} {0}{38;5;179}22{0}{38;5;110}){0}{38;5;110}]{0}{38;5;110},{0}{38;5;231} {0}{38;5;114}"the resolved_ strike only"{0}{38;5;110}){0}{38;5;110};{0}
  212  {38;5;231}    {0}{38;5;231}assert{0}{38;5;110}!{0}{38;5;110}({0}
+ 213  {38;5;231}        {0}{38;5;231}spans{0}{38;5;110}.{0}{38;5;231}add{0}{38;5;110}.{0}{38;5;117}is_empty{0}{38;5;110}({0}{38;5;110}){0}{38;5;110},{0}
+ 214  {38;5;231}        {0}{38;5;114}"the reflowed .iter().any(…) is common"{0}
+ 215  {38;5;231}    {0}{38;5;110}){0}{38;5;110};{0}
  216 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}// The `let up` one-liner's reflowed tail: the `.find(…)` content of the{0}{48;5;28}{48;5;22}
  217 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}// dropped del feeds back as common, so the `?;` reads common, not added.{0}{48;5;28}{48;5;22}
  218 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}let{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}h2{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;117}hunk{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}vec{0}{48;5;28}{48;5;28}{38;5;110}!{0}{48;5;28}{48;5;28}{38;5;110}[{0}{48;5;28}{48;5;22}
@@ -1650,6 +1859,9 @@
   34  {38;5;231}        {0}{38;5;231}dels{0}{38;5;110},{0}
   35  {38;5;231}        {0}{38;5;231}mods{0}{38;5;110},{0}
   36  {38;5;231}        {0}{38;5;231}moved{0}{38;5;110},{0}
+  37  {38;5;231}    {0}{38;5;110}}{0}
+  38  {38;5;110}}{0}
+  39  
   40 ~{48;5;236}{38;5;110}#{0}{48;5;236}{48;5;236}{38;5;110}[{0}{48;5;236}{48;5;236}{38;5;117}derive{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;173}Clone{0}{48;5;236}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;173}Copy{0}{48;5;236}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;173}Debug{0}{48;5;236}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;173}Default{0}{48;5;236}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;173}PartialEq{0}{48;5;236}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;173}Eq{0}{48;5;236}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}serde{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;173}Serialize{0}{48;5;236}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}serde{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;173}Dese{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;173}rialize{0}{48;5;28}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;110}]{0}{48;5;236}{48;5;236}
   41  {38;5;141}pub{0}{38;5;231} {0}{38;5;141}struct{0}{38;5;231} {0}{38;5;173}FileCounts{0}{38;5;231} {0}{38;5;110}{{0}
@@ -1780,12 +1992,16 @@
    8  {38;5;243}//! renderer receives, so behavior is identical; only the raw offset{0}
    9  {38;5;243}//! values differ for non-ASCII lines.{0}
   10  
+  11  {38;5;141}use{0}{38;5;231} {0}{38;5;231}regex{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;173}Regex{0}{38;5;110};{0}
+  12  {38;5;141}use{0}{38;5;231} {0}{38;5;231}std{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;231}sync{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;173}OnceLock{0}{38;5;110};{0}
+  13  
   14 ~{48;5;236}{38;5;243}/// Slice `s` by char offsets (the port's span convention).{0}{48;5;236}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}The{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}JS{0}{48;5;28}{48;5;236}
   15 +{48;5;28}{38;5;243}/// `String.slice(start, end)` clamps out-of-range indices and returns an{0}{48;5;28}{48;5;22}
   16 +{48;5;28}{38;5;243}/// empty slice for `start >= end` — the port must be total too: a{0}{48;5;28}{48;5;22}
   17 +{48;5;28}{38;5;243}/// whole-line gate or an empty del/add line yields empty spans `(0,0)`,{0}{48;5;28}{48;5;22}
   18 +{48;5;28}{38;5;243}/// and `wholesalePair` slices them (an empty del line is a valid row).{0}{48;5;28}{48;5;22}
   16 -{48;5;52}{38;5;167}    let mut it = s.char_indices();{0}{48;5;52}
+  19  {38;5;141}pub{0}{38;5;231} {0}{38;5;141}fn{0}{38;5;231} {0}{38;5;117}char_slice{0}{38;5;110}({0}{38;5;231}s{0}{38;5;110}:{0}{38;5;231} {0}{38;5;110}&{0}{38;5;231}str{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}start{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}usize{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}end{0}{38;5;110}:{0}{38;5;231} {0}{38;5;231}usize{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}-{0}{38;5;110}>{0}{38;5;231} {0}{38;5;110}&{0}{38;5;231}str{0}{38;5;231} {0}{38;5;110}{{0}
   20 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}let{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}len{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}s{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}chars{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}count{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
   21 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}let{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}start{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}start{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}min{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}len{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
   22 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}let{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}end{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}end{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}min{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}len{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}max{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}start{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
@@ -1796,12 +2012,14 @@
   24 -{48;5;52}{38;5;167}    // After `nth(start)` the iterator is at index `start + 1`; `nth(k)`{0}{48;5;52}
   25 -{48;5;52}{38;5;167}    // yields index `start + 1 + k` — want `end - 1`, so k = end - start - 2.{0}{48;5;52}
   26 -{48;5;52}{38;5;167}    // The end byte is the char's START byte plus its UTF-8 length (a{0}{48;5;52}
+  26  {38;5;231}    {0}{38;5;110}}{0}
   27 ~{48;5;52}{9}{38;5;167}        // its UTF-8 length ends the slice.{0}{29}{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}// The end byte is the char at `end{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;243} - 1`'s START byte plus its UTF-8{0}{48;5;28}{48;5;236}
   21 -{48;5;52}{38;5;167}        let c = s[start_byte..].chars().next().unwrap_or('\0');{0}{48;5;52}
   28 ~{48;5;236}{38;5;231}    {0}{48;5;236}{48;5;236}{38;5;243}// {0}{48;5;236}{48;5;28}{38;5;231}length{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}a{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;236}{38;5;231}multi{0}{48;5;236}{48;5;236}{38;5;110}-{0}{48;5;236}{48;5;236}{38;5;231}byte{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}char{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}must{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}not{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}leave{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}a{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}non{0}{48;5;236}{48;5;236}{38;5;110}-{0}{48;5;236}{48;5;236}{38;5;231}boundary{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}end{0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}
   29  {38;5;231}    {0}{38;5;141}let{0}{38;5;231} {0}{38;5;231}end_byte{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;141}match{0}{38;5;231} {0}{38;5;231}s{0}{38;5;110}.{0}{38;5;117}char_indices{0}{38;5;110}({0}{38;5;110}){0}{38;5;110}.{0}{38;5;117}nth{0}{38;5;110}({0}{38;5;231}end{0}{38;5;231} {0}{38;5;110}-{0}{38;5;231} {0}{38;5;179}1{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}{{0}
   28 -{48;5;52}{38;5;167}    let end_byte = match it.nth(end - start - 2) {{0}{48;5;52}
+  29  {38;5;231}    {0}{38;5;141}let{0}{38;5;231} {0}{38;5;231}end_byte{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;141}match{0}{38;5;231} {0}{38;5;231}s{0}{38;5;110}.{0}{38;5;117}char_indices{0}{38;5;110}({0}{38;5;110}){0}{38;5;110}.{0}{38;5;117}nth{0}{38;5;110}({0}{38;5;231}end{0}{38;5;231} {0}{38;5;110}-{0}{38;5;231} {0}{38;5;179}1{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}{{0}
   30  {38;5;231}        {0}{38;5;173}Some{0}{38;5;110}({0}{38;5;110}({0}{38;5;231}i{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}c{0}{38;5;110}){0}{38;5;110}){0}{38;5;231} {0}{38;5;110}={0}{38;5;110}>{0}{38;5;231} {0}{38;5;231}i{0}{38;5;231} {0}{38;5;110}+{0}{38;5;231} {0}{38;5;231}c{0}{38;5;110}.{0}{38;5;117}len_utf8{0}{38;5;110}({0}{38;5;110}){0}{38;5;110},{0}
   31  {38;5;231}        {0}{38;5;173}None{0}{38;5;231} {0}{38;5;110}={0}{38;5;110}>{0}{38;5;231} {0}{38;5;231}s{0}{38;5;110}.{0}{38;5;117}len{0}{38;5;110}({0}{38;5;110}){0}{38;5;110},{0}
   32  {38;5;231}    {0}{38;5;110}}{0}{38;5;110};{0}
@@ -1815,6 +2033,9 @@
   50  {38;5;231}    {0}{38;5;231}assert_eq{0}{38;5;110}!{0}{38;5;110}({0}
   51  {38;5;231}        {0}{38;5;117}char_slice{0}{38;5;110}({0}{38;5;231}op_text{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}op{0}{38;5;110}.{0}{38;5;231}add{0}{38;5;110}[{0}{38;5;179}0{0}{38;5;110}]{0}{38;5;110}.{0}{38;5;179}0{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}op{0}{38;5;110}.{0}{38;5;231}add{0}{38;5;110}[{0}{38;5;179}0{0}{38;5;110}]{0}{38;5;110}.{0}{38;5;179}1{0}{38;5;110}){0}{38;5;110},{0}
   52  {38;5;231}        {0}{38;5;114}"=>"{0}{38;5;110},{0}
+  53  {38;5;231}        {0}{38;5;114}"operator token span"{0}
+  54  {38;5;231}    {0}{38;5;110}){0}{38;5;110};{0}
+  55  {38;5;110}}{0}
   56 +{48;5;22}
   57 +{48;5;28}{38;5;243}// Backticks split from identifiers (markdown code markers): with{0}{48;5;28}{48;5;22}
   58 +{48;5;28}{38;5;243}// `` `resolved`` + `layers`` as tokens the shared `layers` can never match{0}{48;5;28}{48;5;22}
@@ -1931,6 +2152,9 @@
  161  {38;5;231}    {0}{38;5;243}// The add spans index the ADD text (char offsets, non-ASCII safe —{0}
  162  {38;5;231}    {0}{38;5;243}// the é is two UTF-8 bytes but one char).{0}
  163  {38;5;231}    {0}{38;5;141}let{0}{38;5;231} {0}{38;5;231}add{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;114}"fn café(x: u64) -> u64 {"{0}{38;5;110};{0}
+ 164  {38;5;231}    {0}{38;5;141}let{0}{38;5;231} {0}{38;5;231}ws{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;117}word_spans{0}{38;5;110}({0}{38;5;114}"fn café(x: u32) -> u32 {"{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}add{0}{38;5;110}){0}{38;5;110};{0}
+ 165  {38;5;231}    {0}{38;5;231}assert_eq{0}{38;5;110}!{0}{38;5;110}({0}{38;5;117}char_slice{0}{38;5;110}({0}{38;5;231}add{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}ws{0}{38;5;110}.{0}{38;5;231}add{0}{38;5;110}[{0}{38;5;179}0{0}{38;5;110}]{0}{38;5;110}.{0}{38;5;179}0{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}ws{0}{38;5;110}.{0}{38;5;231}add{0}{38;5;110}[{0}{38;5;179}0{0}{38;5;110}]{0}{38;5;110}.{0}{38;5;179}1{0}{38;5;110}){0}{38;5;110},{0}{38;5;231} {0}{38;5;114}"u64"{0}{38;5;110}){0}{38;5;110};{0}
+ 166  {38;5;231}    {0}{38;5;231}assert_eq{0}{38;5;110}!{0}{38;5;110}({0}{38;5;117}char_slice{0}{38;5;110}({0}{38;5;231}add{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}ws{0}{38;5;110}.{0}{38;5;231}add{0}{38;5;110}[{0}{38;5;179}1{0}{38;5;110}]{0}{38;5;110}.{0}{38;5;179}0{0}{38;5;110},{0}{38;5;231} {0}{38;5;231}ws{0}{38;5;110}.{0}{38;5;231}add{0}{38;5;110}[{0}{38;5;179}1{0}{38;5;110}]{0}{38;5;110}.{0}{38;5;179}1{0}{38;5;110}){0}{38;5;110},{0}{38;5;231} {0}{38;5;114}"u64"{0}{38;5;110}){0}{38;5;110};{0}
  167 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}// Multi-byte 1-char span: the é ends the slice at its full UTF-8{0}{48;5;28}{48;5;22}
  168 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}// length, never a non-boundary byte.{0}{48;5;28}{48;5;22}
  169 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;231}assert_eq{0}{48;5;28}{48;5;28}{38;5;110}!{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;117}char_slice{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;114}"é"{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;179}0{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;179}1{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;114}"é"{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
@@ -2001,9 +2225,14 @@
   26  {38;5;231}                {0}{38;5;110}.{0}{38;5;117}and_then{0}{38;5;110}({0}{38;5;110}|{0}{38;5;231}s{0}{38;5;110}|{0}{38;5;231} {0}{38;5;231}s{0}{38;5;110}.{0}{38;5;231}parse{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;110}<{0}{38;5;231}usize{0}{38;5;110}>{0}{38;5;110}({0}{38;5;110}){0}{38;5;110}.{0}{38;5;117}ok{0}{38;5;110}({0}{38;5;110}){0}{38;5;110}){0}{38;5;110};{0}
   27  {38;5;231}            {0}{38;5;231}oi{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;231}m{0}{38;5;110}.{0}{38;5;117}unwrap_or{0}{38;5;110}({0}{38;5;179}1{0}{38;5;110}){0}{38;5;110};{0}
   28  {38;5;231}            {0}{38;5;141}while{0}{38;5;231} {0}{38;5;231}out{0}{38;5;110}.{0}{38;5;117}len{0}{38;5;110}({0}{38;5;110}){0}{38;5;231} {0}{38;5;110}<{0}{38;5;231} {0}{38;5;231}oi{0}{38;5;231} {0}{38;5;110}-{0}{38;5;231} {0}{38;5;179}1{0}{38;5;231} {0}{38;5;110}{{0}
+  29  {38;5;231}                {0}{38;5;231}out{0}{38;5;110}.{0}{38;5;117}push{0}{38;5;110}({0}{38;5;173}String{0}{38;5;110}:{0}{38;5;110}:{0}{38;5;117}new{0}{38;5;110}({0}{38;5;110}){0}{38;5;110}){0}{38;5;110};{0}
+  30  {38;5;231}            {0}{38;5;110}}{0}
+  31  {38;5;231}        {0}{38;5;110}}{0}{38;5;231} {0}{38;5;141}else{0}{38;5;231} {0}{38;5;141}if{0}{38;5;231} {0}{38;5;141}let{0}{38;5;231} {0}{38;5;173}Some{0}{38;5;110}({0}{38;5;231}rest{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;231}line{0}{38;5;110}.{0}{38;5;117}strip_prefix{0}{38;5;110}({0}{38;5;114}'-'{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}{{0}
   32 ~{48;5;236}{38;5;231}            {0}{48;5;236}{48;5;236}{38;5;141}if{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}rest{0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}{38;5;117}starts_with{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;28}{38;5;114}"--"{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}{{0}{48;5;28}{48;5;52}{9}{38;5;167}'-') {{0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}                continue; // the `--- a/file` header{0}{29}{48;5;236}
   33  {38;5;231}                {0}{38;5;141}continue{0}{38;5;110};{0}{38;5;231} {0}{38;5;243}// the `--- a/file` header (three dashes){0}
+  33  {38;5;231}                {0}{38;5;141}continue{0}{38;5;110};{0}{38;5;231} {0}{38;5;243}// the `--- a/file` header (three dashes){0}
+  34  {38;5;231}            {0}{38;5;110}}{0}
   35 +{48;5;28}{38;5;231}            {0}{48;5;28}{48;5;28}{38;5;243}// NOTE: a del whose CONTENT starts with a dash (`-- item`, a{0}{48;5;28}{48;5;22}
   36 +{48;5;28}{38;5;231}            {0}{48;5;28}{48;5;28}{38;5;243}// markdown list bullet `- item`) is a real del — only the{0}{48;5;28}{48;5;22}
   37 +{48;5;28}{38;5;231}            {0}{48;5;28}{48;5;28}{38;5;243}// three-dash header is skipped. A single `rest.starts_with('-')`{0}{48;5;28}{48;5;22}
@@ -2013,6 +2242,9 @@
   41  {38;5;231}            {0}{38;5;110}}{0}
   42  {38;5;231}            {0}{38;5;231}out{0}{38;5;110}[{0}{38;5;231}oi{0}{38;5;231} {0}{38;5;110}-{0}{38;5;231} {0}{38;5;179}1{0}{38;5;110}]{0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;231}rest{0}{38;5;110}.{0}{38;5;117}to_string{0}{38;5;110}({0}{38;5;110}){0}{38;5;110};{0}
   43  {38;5;231}            {0}{38;5;231}oi{0}{38;5;231} {0}{38;5;110}+{0}{38;5;110}={0}{38;5;231} {0}{38;5;179}1{0}{38;5;110};{0}
+  44  {38;5;231}        {0}{38;5;110}}{0}{38;5;231} {0}{38;5;141}else{0}{38;5;231} {0}{38;5;141}if{0}{38;5;231} {0}{38;5;231}line{0}{38;5;110}.{0}{38;5;117}starts_with{0}{38;5;110}({0}{38;5;114}'+'{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}{{0}
+  45  {38;5;231}            {0}{38;5;243}// skip{0}
+  46  {38;5;231}        {0}{38;5;110}}{0}{38;5;231} {0}{38;5;141}else{0}{38;5;231} {0}{38;5;141}if{0}{38;5;231} {0}{38;5;141}let{0}{38;5;231} {0}{38;5;173}Some{0}{38;5;110}({0}{38;5;231}rest{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}={0}{38;5;231} {0}{38;5;231}line{0}{38;5;110}.{0}{38;5;117}strip_prefix{0}{38;5;110}({0}{38;5;114}' '{0}{38;5;110}){0}{38;5;231} {0}{38;5;110}{{0}
   47 +{48;5;28}{38;5;231}            {0}{48;5;28}{48;5;28}{38;5;243}// A context line (one prefix space + the content) — written only{0}{48;5;28}{48;5;22}
   48 +{48;5;28}{38;5;231}            {0}{48;5;28}{48;5;28}{38;5;243}// when the slot is past the array's end (the TS's{0}{48;5;28}{48;5;22}
   49 +{48;5;28}{38;5;231}            {0}{48;5;28}{48;5;28}{38;5;243}// `out[oi - 1] === undefined`): a hunk's first context lines may{0}{48;5;28}{48;5;22}
@@ -2024,8 +2256,18 @@
   53 ~{48;5;236}{38;5;231}            {0}{48;5;236}{48;5;236}{38;5;141}if{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}out{0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;236}{38;5;117}len{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}>={0}{29}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}oi{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}get{0}{29}{48;5;28}{38;5;110}-{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}&&{0}{29}{48;5;28}{38;5;179}1{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}{{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}                {0}{48;5;28}{48;5;52}{9}{38;5;167}oi - 1){0}{29}{48;5;52}{9}{38;5;167}is{0}{29}{48;5;52}{9}{38;5;167}none{0}{29}{48;5;52}{9}{38;5;167} {{0}{29}{48;5;236}{38;5;231}out{0}{48;5;236}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;28}{38;5;231}push{0}{48;5;28}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;28}{38;5;231}rest{0}{48;5;28}{48;5;236}{38;5;110}.{0}{48;5;236}{48;5;28}{38;5;231}to{0}{48;5;28}{48;5;236}{38;5;231}_{0}{48;5;236}{48;5;28}{38;5;231}string{0}{48;5;28}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;236}
   44 -{48;5;52}{38;5;167}                out[oi - 1] = rest.to_string();{0}{48;5;52}
+  54  {38;5;231}                {0}{38;5;231}out{0}{38;5;110}.{0}{38;5;117}push{0}{38;5;110}({0}{38;5;231}rest{0}{38;5;110}.{0}{38;5;117}to_string{0}{38;5;110}({0}{38;5;110}){0}{38;5;110}){0}{38;5;110};{0}
+  55  {38;5;231}            {0}{38;5;110}}{0}
+  56  {38;5;231}            {0}{38;5;231}oi{0}{38;5;231} {0}{38;5;110}+{0}{38;5;110}={0}{38;5;231} {0}{38;5;179}1{0}{38;5;110};{0}
+  57  {38;5;231}        {0}{38;5;110}}{0}{38;5;231} {0}{38;5;141}else{0}{38;5;231} {0}{38;5;141}if{0}{38;5;231} {0}{38;5;231}line{0}{38;5;110}.{0}{38;5;117}is_empty{0}{38;5;110}({0}{38;5;110}){0}{38;5;231} {0}{38;5;110}{{0}
   58 +{48;5;28}{38;5;231}            {0}{48;5;28}{48;5;28}{38;5;141}if{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}out{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}len{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}oi{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}-{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;179}1{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}{{0}{48;5;28}{48;5;22}
   59 ~{48;5;236}{38;5;231}                {0}{48;5;236}{48;5;236}{38;5;231}out{0}{48;5;236}{48;5;52}{9}{38;5;167}[oi - 1] = {0}{29}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}push{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;236}{38;5;173}String{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;117}new{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;236}{38;5;110};{0}{48;5;236}{48;5;236}
+  60  {38;5;231}            {0}{38;5;110}}{0}
+  61  {38;5;231}            {0}{38;5;231}oi{0}{38;5;231} {0}{38;5;110}+{0}{38;5;110}={0}{38;5;231} {0}{38;5;179}1{0}{38;5;110};{0}
+  62  {38;5;231}        {0}{38;5;110}}{0}
+  63  {38;5;231}    {0}{38;5;110}}{0}
+  64  {38;5;231}    {0}{38;5;231}out{0}
+  65  {38;5;110}}{0}
   66 +{48;5;22}
   67 +{48;5;28}{38;5;110}#{0}{48;5;28}{48;5;28}{38;5;110}[{0}{48;5;28}{48;5;28}{38;5;117}cfg{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;231}test{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}]{0}{48;5;28}{48;5;22}
   68 +{48;5;28}{38;5;141}mod{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}tests{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}{{0}{48;5;28}{48;5;22}
@@ -2070,6 +2312,9 @@
   32  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}del_text{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Option{0}{38;5;110}<{0}{38;5;173}String{0}{38;5;110}>{0}{38;5;110},{0}
   33  {38;5;231}    {0}{38;5;243}/// Pure-add lines absorbed into a mod row's section (until the next blank).{0}
   34  {38;5;231}    {0}{38;5;141}pub{0}{38;5;231} {0}{38;5;231}tail{0}{38;5;110}:{0}{38;5;231} {0}{38;5;173}Vec{0}{38;5;110}<{0}{38;5;173}Row{0}{38;5;110}>{0}{38;5;110},{0}
+  35  {38;5;110}}{0}
+  36  
+  37  {38;5;243}/// Word-level change spans: char-offset ranges into the del/add text.{0}
   38 ~{48;5;236}{38;5;110}#{0}{48;5;236}{48;5;236}{38;5;110}[{0}{48;5;236}{48;5;236}{38;5;117}derive{0}{48;5;236}{48;5;236}{38;5;110}({0}{48;5;236}{48;5;236}{38;5;173}Clone{0}{48;5;236}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;173}Debug{0}{48;5;236}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;173}Default{0}{48;5;236}{48;5;236}{38;5;110},{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;173}PartialEq{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;173}Eq{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;236}{38;5;231}serde{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;110}:{0}{48;5;236}{48;5;236}{38;5;173}Serialize{0}{48;5;236}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}serde{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;173}Deserializ{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;173}e{0}{48;5;28}{48;5;236}{38;5;110}){0}{48;5;236}{48;5;236}{38;5;110}]{0}{48;5;236}{48;5;236}
   39  {38;5;141}pub{0}{38;5;231} {0}{38;5;141}struct{0}{38;5;231} {0}{38;5;173}Spans{0}{38;5;231} {0}{38;5;110}{{0}
@@ -2229,12 +2474,14 @@
    2 +{48;5;28}{38;5;243}//! (`tests/golden/mirage-2025-08.json`), both walking the wire-contract{0}{48;5;28}{48;5;22}
    3 ~{48;5;52}{9}{38;5;167}    // (PLAN.md Phase 1).{0}{29}{48;5;28}{38;5;243}//! output (PLAN.md §2) and asserting its invariants:{0}{48;5;28}{48;5;236}
   26 -{48;5;52}{38;5;167}    // Phase 2: spawn the built `diffuse` binary, feed it the fixture input,{0}{48;5;52}
+   4  {38;5;243}//!{0}
    5 ~{48;5;236}{38;5;243}//!   1. **lib leg** — embed the {0}{48;5;236}{48;5;28}{38;5;231}engine{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}run{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}the{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}full{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}pipeline{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}directly{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;52}{9}{38;5;167}diffuse li{0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}b, run the pipeline directly.{0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167}//!      token-stream JSON, run the same walk over it.{0}{29}{48;5;236}
    6 ~{48;5;236}{38;5;243}//!   2. **bin leg** — spawn the built `diffuse` binary, {0}{48;5;236}{48;5;52}{9}{38;5;167}decode{0}{29}{48;5;28}{38;5;231}feed{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}its{0}{29}{48;5;28}{38;5;231}it{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}the{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}same{0}{48;5;28}{48;5;236}
    7 +{48;5;28}{38;5;243}//!      input, decode its token-stream JSON, run the SAME walk.{0}{48;5;28}{48;5;22}
    9 -{48;5;52}{38;5;167}//! The bin leg pins the wire contract (PLAN.md §2) to the golden, not{0}{48;5;52}
+   8  {38;5;243}//!{0}
    9 ~{48;5;236}{38;5;243}//! {0}{48;5;236}{48;5;52}{9}{38;5;167}just the engine internals. {0}{29}{48;5;236}{38;5;173}Both{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}legs{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}must{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;141}match{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}byte{0}{48;5;236}{48;5;236}{38;5;110}-{0}{48;5;236}{48;5;236}{38;5;141}for{0}{48;5;236}{48;5;236}{38;5;110}-{0}{48;5;236}{48;5;236}{38;5;231}byte{0}{48;5;236}{48;5;52}{9}{38;5;167}.{0}{29}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}—{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}the{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}bin{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}leg{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}p{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}ins{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}the{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}wire{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}contract{0}{48;5;28}{48;5;236}
   10 +{48;5;28}{38;5;243}//! to the engine (a schema change breaks the bin leg even if the engine's{0}{48;5;28}{48;5;22}
@@ -2245,11 +2492,13 @@
   18 -{48;5;52}{38;5;167}    // Phase 2: embed the lib, run parse → moves → collapse → merge on the{0}{48;5;52}
   19 -{48;5;52}{38;5;167}    // frozen fixture, walk the visible rows, compare to the golden.{0}{48;5;52}
   20 -{48;5;52}{38;5;167}    // This test currently FAILS by design — the engine is not yet ported{0}{48;5;52}
+  12  {38;5;243}//!{0}
   13 +{48;5;28}{38;5;243}//! The walk asserts the contract is self-consistent over the real corpus:{0}{48;5;28}{48;5;22}
   14 +{48;5;28}{38;5;243}//! the row-kind/line-number rules, the spans in bounds, the runs{0}{48;5;28}{48;5;22}
   15 +{48;5;28}{38;5;243}//! concatenating to the display text, the header counts matching a walk of{0}{48;5;28}{48;5;22}
   16 +{48;5;28}{38;5;243}//! the rows (incl. the mods' absorbed tails), and the two legs'{0}{48;5;28}{48;5;22}
   17 +{48;5;28}{38;5;243}//! byte-identical canonical JSON.{0}{48;5;28}{48;5;22}
+  18  {38;5;243}//!{0}
   19 +{48;5;28}{38;5;243}//! The RENDERED golden (the TUI's colored scrolldown) is walked by the{0}{48;5;28}{48;5;22}
   20 +{48;5;28}{38;5;243}//! extension's `test/golden.test.ts` — it needs the renderer, which stays{0}{48;5;28}{48;5;22}
   21 +{48;5;28}{38;5;243}//! in TS. This test proves the engine + the contract; the extension proves{0}{48;5;28}{48;5;22}
@@ -2456,10 +2705,17 @@
  216 +{48;5;28}{38;5;231}        {0}{48;5;28}{48;5;28}{38;5;231}serde_json{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;117}to_string{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}&{0}{48;5;28}{48;5;28}{38;5;231}output{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}expect{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;114}"canonical JSON"{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;22}
  217 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;110}}{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;22}
  218 +{48;5;28}{38;5;110}}{0}{48;5;28}{48;5;22}
+ 219  
+ 220  {38;5;110}#{0}{38;5;110}[{0}{38;5;231}test{0}{38;5;110}]{0}
+ 221  {38;5;141}fn{0}{38;5;231} {0}{38;5;117}lib_leg_golden_walk{0}{38;5;110}({0}{38;5;110}){0}{38;5;231} {0}{38;5;110}{{0}
  222 ~{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}//{0}{48;5;28}{48;5;52}{9}{38;5;167}scrolldown{0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}//!{0}{29}{48;5;28}{38;5;173}Embed{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}the{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}engine{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}run{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}the{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}full{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}pipeline{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;52}{9}{38;5;167}and compare against{0}{29}{48;5;236}{38;5;231}ove{0}{48;5;236}{48;5;236}
       {48;5;236}{38;5;231}r{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}the{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}frozen{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}corpus{0}{48;5;236}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}walk{0}{48;5;28}{48;5;236}
  223 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}// the wire-contract output (invariants + canonical JSON).{0}{48;5;28}{48;5;22}
  224 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}let{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}_{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;117}lib_canonical{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
+ 225  {38;5;110}}{0}
+ 226  
+ 227  {38;5;110}#{0}{38;5;110}[{0}{38;5;231}test{0}{38;5;110}]{0}
+ 228  {38;5;141}fn{0}{38;5;231} {0}{38;5;117}bin_leg_golden_walk{0}{38;5;110}({0}{38;5;110}){0}{38;5;231} {0}{38;5;110}{{0}
  229 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}// Spawn the built binary, feed it the same fixture, decode its{0}{48;5;28}{48;5;22}
  230 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;243}// token-stream JSON, run the SAME walk — and assert the two legs are{0}{48;5;28}{48;5;22}
  231 ~{48;5;236}{38;5;231}    {0}{48;5;236}{48;5;236}{38;5;243}// {0}{48;5;236}{48;5;52}{9}{38;5;167}golden{0}{29}{48;5;28}{38;5;231}byte{0}{48;5;28}{48;5;28}{38;5;110}-{0}{48;5;28}{48;5;28}{38;5;231}identical{0}{48;5;28}{48;5;52}{9}{38;5;167}— pins {0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;236}{38;5;231}the{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}wire{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}contract{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;52}{9}{38;5;167}golden{0}{29}{48;5;28}{38;5;231}is{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}pinned{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;236}{38;5;231}to{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}the{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}engin{0}{48;5;28}{48;5;236}
@@ -2491,6 +2747,7 @@
  255 ~{48;5;52}{9}{38;5;167}    // {0}{29}{48;5;28}{38;5;231}        {0}{48;5;28}{48;5;28}{38;5;231}serde_json{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;117}from_slice{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}&{0}{48;5;28}{48;5;28}{38;5;231}out{0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;231}stdout{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}expect{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;114}"{0}{48;5;28}{48;5;52}{9}{38;5;167}, compare to the{0}{29}{48;5;236}{38;5;231}decode{0}{48;5;236}{48;5;52}{9}{38;5;167},{0}{29}{48;5;236}
       {48;5;52}{9}{38;5;167} run the same {0}{29}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;231}the{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;28}{38;5;231}bin{0}{48;5;28}{48;5;28}{38;5;114}'{0}{48;5;28}{48;5;28}{38;5;231}s{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;236}{38;5;231}token{0}{48;5;236}{48;5;236}{38;5;110}-{0}{48;5;236}{48;5;236}{38;5;231}stream{0}{48;5;236}{48;5;236}{38;5;231} {0}{48;5;236}{48;5;236}{38;5;173}JSON{0}{48;5;236}{48;5;28}{38;5;114}"{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;236}
       {48;5;28}{38;5;231}    {0}{48;5;28}{48;5;236}{38;5;231}walk{0}{48;5;236}{48;5;28}{38;5;117}_and_assert{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}&{0}{48;5;28}{48;5;28}{38;5;231}decoded{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;236}
+ 256  {38;5;231}    {0}{38;5;117}walk_and_assert{0}{38;5;110}({0}{38;5;110}&{0}{38;5;231}decoded{0}{38;5;110}){0}{38;5;110};{0}
  257 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;141}let{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}canonical{0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;110}={0}{48;5;28}{48;5;28}{38;5;231} {0}{48;5;28}{48;5;28}{38;5;231}serde_json{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;110}:{0}{48;5;28}{48;5;28}{38;5;117}to_string{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;110}&{0}{48;5;28}{48;5;28}{38;5;231}decoded{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110}.{0}{48;5;28}{48;5;28}{38;5;117}expect{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;28}{38;5;114}"canonical JSON"{0}{48;5;28}{48;5;28}{38;5;110}){0}{48;5;28}{48;5;28}{38;5;110};{0}{48;5;28}{48;5;22}
  258 +{48;5;28}{38;5;231}    {0}{48;5;28}{48;5;28}{38;5;231}assert_eq{0}{48;5;28}{48;5;28}{38;5;110}!{0}{48;5;28}{48;5;28}{38;5;110}({0}{48;5;28}{48;5;22}
  259 +{48;5;28}{38;5;231}        {0}{48;5;28}{48;5;28}{38;5;231}canonical{0}{48;5;28}{48;5;28}{38;5;110},{0}{48;5;28}{48;5;22}
