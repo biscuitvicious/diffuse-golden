@@ -241309,24 +241309,30 @@
               "moved": false
             },
             {
-              "kind": "add",
+              "kind": "mod",
               "newLine": 15,
-              "oldLine": null,
+              "oldLine": 25,
               "text": "/// `String.slice(start, end)` clamps out-of-range indices and returns an",
+              "delText": "    // yields index `start + 1 + k` — want `end - 1`, so k = end - start - 2.",
               "spans": {
-                "del": [],
-                "add": []
+                "del": [
+                  [
+                    0,
+                    77
+                  ]
+                ],
+                "add": [
+                  [
+                    0,
+                    73
+                  ]
+                ]
               },
               "runs": [
                 {
                   "kind": "add",
                   "color": "syntaxComment",
-                  "text": "///"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxComment",
-                  "text": " "
+                  "text": "/// "
                 },
                 {
                   "kind": "add",
@@ -241366,12 +241372,7 @@
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": " "
-                },
-                {
-                  "kind": "add",
-                  "color": "text",
-                  "text": "end"
+                  "text": " end"
                 },
                 {
                   "kind": "add",
@@ -241387,29 +241388,87 @@
                   "kind": "add",
                   "color": "syntaxComment",
                   "text": " clamps out-of-range indices and returns an"
+                },
+                {
+                  "kind": "del",
+                  "text": "    // yields index `start + 1 + k` — want `end - 1`, so k = end - start - 2."
                 }
               ],
               "moved": false
             },
             {
-              "kind": "add",
-              "newLine": 16,
-              "oldLine": null,
-              "text": "/// empty slice for `start >= end` — the port must be total too: a",
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 26,
+              "text": "    // The end byte is the char's START byte plus its UTF-8 length (a",
+              "delText": "    // The end byte is the char's START byte plus its UTF-8 length (a",
               "spans": {
                 "del": [],
                 "add": []
               },
               "runs": [
                 {
-                  "kind": "add",
-                  "color": "syntaxComment",
-                  "text": "///"
+                  "kind": "del",
+                  "text": "    // The end byte is the char's START byte plus its UTF-8 length (a"
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 27,
+              "text": "    // multi-byte char must not leave a non-boundary end).",
+              "delText": "    // multi-byte char must not leave a non-boundary end).",
+              "spans": {
+                "del": [],
+                "add": []
+              },
+              "runs": [
+                {
+                  "kind": "del",
+                  "text": "    // multi-byte char must not leave a non-boundary end)."
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "mod",
+              "newLine": 16,
+              "oldLine": 24,
+              "text": "/// empty slice for `start >= end` — the port must be total too: a",
+              "delText": "    // After `nth(start)` the iterator is at index `start + 1`; `nth(k)`",
+              "spans": {
+                "del": [
+                  [
+                    0,
+                    26
+                  ],
+                  [
+                    30,
+                    72
+                  ]
+                ],
+                "add": [
+                  [
+                    0,
+                    37
+                  ],
+                  [
+                    41,
+                    66
+                  ]
+                ]
+              },
+              "runs": [
+                {
+                  "kind": "del",
+                  "text": "    // After `nth(start)` "
                 },
                 {
                   "kind": "add",
                   "color": "syntaxComment",
-                  "text": " empty slice for "
+                  "text": "/// empty slice for "
                 },
                 {
                   "kind": "add",
@@ -241419,32 +241478,17 @@
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": "start"
-                },
-                {
-                  "kind": "add",
-                  "color": "text",
-                  "text": " "
+                  "text": "start "
                 },
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": ">"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": "="
+                  "text": ">="
                 },
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": " "
-                },
-                {
-                  "kind": "add",
-                  "color": "text",
-                  "text": "end"
+                  "text": " end"
                 },
                 {
                   "kind": "add",
@@ -241454,7 +241498,21 @@
                 {
                   "kind": "add",
                   "color": "syntaxComment",
-                  "text": " — the port must be total too: a"
+                  "text": " — "
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxComment",
+                  "text": "the "
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxComment",
+                  "text": "port must be total too: a"
+                },
+                {
+                  "kind": "del",
+                  "text": "iterator is at index `start + 1`; `nth(k)`"
                 }
               ],
               "moved": false
@@ -241582,14 +241640,6 @@
                     13
                   ],
                   [
-                    17,
-                    31
-                  ],
-                  [
-                    40,
-                    56
-                  ],
-                  [
                     57,
                     61
                   ]
@@ -241654,10 +241704,6 @@
                   "text": " s"
                 },
                 {
-                  "kind": "del",
-                  "text": "[start_byte..]"
-                },
-                {
                   "kind": "common",
                   "color": "syntaxOperator",
                   "text": "."
@@ -241674,12 +241720,114 @@
                 },
                 {
                   "kind": "del",
-                  "text": "next().unwrap_or"
+                  "text": "'\\0'"
                 },
                 {
                   "kind": "add",
                   "color": "syntaxFunction",
                   "text": "count"
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxOperator",
+                  "text": "();"
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "add",
+              "newLine": 21,
+              "oldLine": null,
+              "text": "    let start = start.min(len);",
+              "delText": "        let c = s[start_byte..].chars().next().unwrap_or('\\0');",
+              "spans": {
+                "del": [
+                  [
+                    0,
+                    8
+                  ],
+                  [
+                    23,
+                    31
+                  ],
+                  [
+                    57,
+                    61
+                  ]
+                ],
+                "add": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    8,
+                    13
+                  ],
+                  [
+                    22,
+                    25
+                  ],
+                  [
+                    26,
+                    29
+                  ]
+                ]
+              },
+              "runs": [
+                {
+                  "kind": "common",
+                  "color": "text",
+                  "text": "    "
+                },
+                {
+                  "kind": "del",
+                  "text": "    "
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxKeyword",
+                  "text": "let"
+                },
+                {
+                  "kind": "common",
+                  "color": "text",
+                  "text": " "
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": "start"
+                },
+                {
+                  "kind": "common",
+                  "color": "text",
+                  "text": " "
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxOperator",
+                  "text": "="
+                },
+                {
+                  "kind": "common",
+                  "color": "text",
+                  "text": " start"
+                },
+                {
+                  "kind": "del",
+                  "text": "_byte..]"
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxOperator",
+                  "text": "."
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxFunction",
+                  "text": "min"
                 },
                 {
                   "kind": "common",
@@ -241691,6 +241839,11 @@
                   "text": "'\\0'"
                 },
                 {
+                  "kind": "add",
+                  "color": "text",
+                  "text": "len"
+                },
+                {
                   "kind": "common",
                   "color": "syntaxOperator",
                   "text": ");"
@@ -241700,186 +241853,48 @@
             },
             {
               "kind": "mod",
-              "newLine": 21,
-              "oldLine": 24,
-              "text": "    let start = start.min(len);",
-              "delText": "    // After `nth(start)` the iterator is at index `start + 1`; `nth(k)`",
+              "newLine": 22,
+              "oldLine": 28,
+              "text": "    let end = end.min(len).max(start);",
+              "delText": "    let end_byte = match it.nth(end - start - 2) {",
               "spans": {
                 "del": [
                   [
-                    4,
-                    18
-                  ],
-                  [
-                    23,
-                    52
-                  ],
-                  [
-                    57,
-                    68
-                  ],
-                  [
-                    69,
-                    70
-                  ],
-                  [
-                    71,
-                    72
-                  ]
-                ],
-                "add": [
-                  [
-                    4,
-                    8
-                  ],
-                  [
-                    14,
+                    11,
                     16
                   ],
                   [
-                    21,
-                    25
+                    19,
+                    27
                   ],
                   [
-                    26,
-                    29
-                  ],
-                  [
-                    30,
+                    28,
                     31
-                  ]
-                ]
-              },
-              "runs": [
-                {
-                  "kind": "common",
-                  "color": "text",
-                  "text": "    "
-                },
-                {
-                  "kind": "del",
-                  "text": "// After `nth("
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxKeyword",
-                  "text": "let"
-                },
-                {
-                  "kind": "add",
-                  "color": "text",
-                  "text": " "
-                },
-                {
-                  "kind": "common",
-                  "color": "text",
-                  "text": "start"
-                },
-                {
-                  "kind": "del",
-                  "text": ")` the iterator is at index `"
-                },
-                {
-                  "kind": "common",
-                  "color": "text",
-                  "text": " "
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": "="
-                },
-                {
-                  "kind": "add",
-                  "color": "text",
-                  "text": " "
-                },
-                {
-                  "kind": "common",
-                  "color": "text",
-                  "text": "start"
-                },
-                {
-                  "kind": "del",
-                  "text": " + 1`; `nth"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": "."
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxFunction",
-                  "text": "min"
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxOperator",
-                  "text": "("
-                },
-                {
-                  "kind": "del",
-                  "text": "k"
-                },
-                {
-                  "kind": "add",
-                  "color": "text",
-                  "text": "len"
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxOperator",
-                  "text": ")"
-                },
-                {
-                  "kind": "del",
-                  "text": "`"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ";"
-                }
-              ],
-              "moved": false
-            },
-            {
-              "kind": "mod",
-              "newLine": 22,
-              "oldLine": 25,
-              "text": "    let end = end.min(len).max(start);",
-              "delText": "    // yields index `start + 1 + k` — want `end - 1`, so k = end - start - 2.",
-              "spans": {
-                "del": [
+                  ],
                   [
-                    4,
-                    44
+                    32,
+                    38
+                  ],
+                  [
+                    43,
+                    47
                   ],
                   [
                     48,
-                    59
-                  ],
-                  [
-                    64,
-                    67
-                  ],
-                  [
-                    72,
-                    77
+                    50
                   ]
                 ],
                 "add": [
                   [
-                    4,
-                    8
+                    14,
+                    26
                   ],
                   [
-                    17,
-                    31
+                    27,
+                    30
                   ],
                   [
-                    36,
+                    37,
                     38
                   ]
                 ]
@@ -241891,27 +241906,23 @@
                   "text": "    "
                 },
                 {
-                  "kind": "del",
-                  "text": "// yields index `start + 1 + k` — want `"
-                },
-                {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxKeyword",
                   "text": "let"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
-                  "text": " "
+                  "text": " end"
+                },
+                {
+                  "kind": "del",
+                  "text": "_byte"
                 },
                 {
                   "kind": "common",
                   "color": "text",
-                  "text": "end "
-                },
-                {
-                  "kind": "del",
-                  "text": "- 1`, so k "
+                  "text": " "
                 },
                 {
                   "kind": "common",
@@ -241921,11 +241932,16 @@
                 {
                   "kind": "common",
                   "color": "text",
-                  "text": " end"
+                  "text": " "
                 },
                 {
                   "kind": "del",
-                  "text": " - "
+                  "text": "match it"
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": "end"
                 },
                 {
                   "kind": "add",
@@ -241950,7 +241966,16 @@
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": ")."
+                  "text": ")"
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxOperator",
+                  "text": "."
+                },
+                {
+                  "kind": "del",
+                  "text": "nth"
                 },
                 {
                   "kind": "add",
@@ -241958,9 +241983,13 @@
                   "text": "max"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "("
+                },
+                {
+                  "kind": "del",
+                  "text": "end - "
                 },
                 {
                   "kind": "common",
@@ -241969,66 +241998,21 @@
                 },
                 {
                   "kind": "del",
-                  "text": " - 2."
+                  "text": " - 2"
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxOperator",
+                  "text": ")"
+                },
+                {
+                  "kind": "del",
+                  "text": " {"
                 },
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": ");"
-                }
-              ],
-              "moved": false
-            },
-            {
-              "kind": "del",
-              "newLine": null,
-              "oldLine": 26,
-              "text": "    // The end byte is the char's START byte plus its UTF-8 length (a",
-              "delText": "    // The end byte is the char's START byte plus its UTF-8 length (a",
-              "spans": {
-                "del": [],
-                "add": []
-              },
-              "runs": [
-                {
-                  "kind": "del",
-                  "text": "    // The end byte is the char's START byte plus its UTF-8 length (a"
-                }
-              ],
-              "moved": false
-            },
-            {
-              "kind": "del",
-              "newLine": null,
-              "oldLine": 27,
-              "text": "    // multi-byte char must not leave a non-boundary end).",
-              "delText": "    // multi-byte char must not leave a non-boundary end).",
-              "spans": {
-                "del": [],
-                "add": []
-              },
-              "runs": [
-                {
-                  "kind": "del",
-                  "text": "    // multi-byte char must not leave a non-boundary end)."
-                }
-              ],
-              "moved": false
-            },
-            {
-              "kind": "del",
-              "newLine": null,
-              "oldLine": 28,
-              "text": "    let end_byte = match it.nth(end - start - 2) {",
-              "delText": "    let end_byte = match it.nth(end - start - 2) {",
-              "spans": {
-                "del": [],
-                "add": []
-              },
-              "runs": [
-                {
-                  "kind": "del",
-                  "text": "    let end_byte = match it.nth(end - start - 2) {"
+                  "text": ";"
                 }
               ],
               "moved": false
@@ -242686,9 +242670,9 @@
         }
       ],
       "counts": {
-        "adds": 4,
-        "dels": 3,
-        "mods": 10,
+        "adds": 3,
+        "dels": 2,
+        "mods": 11,
         "movs": 0
       },
       "contentRuns": [
@@ -256906,24 +256890,30 @@
           "moved": false
         },
         {
-          "kind": "add",
+          "kind": "mod",
           "newLine": 15,
-          "oldLine": null,
+          "oldLine": 25,
           "text": "/// `String.slice(start, end)` clamps out-of-range indices and returns an",
+          "delText": "    // yields index `start + 1 + k` — want `end - 1`, so k = end - start - 2.",
           "spans": {
-            "del": [],
-            "add": []
+            "del": [
+              [
+                0,
+                77
+              ]
+            ],
+            "add": [
+              [
+                0,
+                73
+              ]
+            ]
           },
           "runs": [
             {
               "kind": "add",
               "color": "syntaxComment",
-              "text": "///"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxComment",
-              "text": " "
+              "text": "/// "
             },
             {
               "kind": "add",
@@ -256963,12 +256953,7 @@
             {
               "kind": "add",
               "color": "text",
-              "text": " "
-            },
-            {
-              "kind": "add",
-              "color": "text",
-              "text": "end"
+              "text": " end"
             },
             {
               "kind": "add",
@@ -256984,29 +256969,87 @@
               "kind": "add",
               "color": "syntaxComment",
               "text": " clamps out-of-range indices and returns an"
+            },
+            {
+              "kind": "del",
+              "text": "    // yields index `start + 1 + k` — want `end - 1`, so k = end - start - 2."
             }
           ],
           "moved": false
         },
         {
-          "kind": "add",
-          "newLine": 16,
-          "oldLine": null,
-          "text": "/// empty slice for `start >= end` — the port must be total too: a",
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 26,
+          "text": "    // The end byte is the char's START byte plus its UTF-8 length (a",
+          "delText": "    // The end byte is the char's START byte plus its UTF-8 length (a",
           "spans": {
             "del": [],
             "add": []
           },
           "runs": [
             {
-              "kind": "add",
-              "color": "syntaxComment",
-              "text": "///"
+              "kind": "del",
+              "text": "    // The end byte is the char's START byte plus its UTF-8 length (a"
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 27,
+          "text": "    // multi-byte char must not leave a non-boundary end).",
+          "delText": "    // multi-byte char must not leave a non-boundary end).",
+          "spans": {
+            "del": [],
+            "add": []
+          },
+          "runs": [
+            {
+              "kind": "del",
+              "text": "    // multi-byte char must not leave a non-boundary end)."
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "mod",
+          "newLine": 16,
+          "oldLine": 24,
+          "text": "/// empty slice for `start >= end` — the port must be total too: a",
+          "delText": "    // After `nth(start)` the iterator is at index `start + 1`; `nth(k)`",
+          "spans": {
+            "del": [
+              [
+                0,
+                26
+              ],
+              [
+                30,
+                72
+              ]
+            ],
+            "add": [
+              [
+                0,
+                37
+              ],
+              [
+                41,
+                66
+              ]
+            ]
+          },
+          "runs": [
+            {
+              "kind": "del",
+              "text": "    // After `nth(start)` "
             },
             {
               "kind": "add",
               "color": "syntaxComment",
-              "text": " empty slice for "
+              "text": "/// empty slice for "
             },
             {
               "kind": "add",
@@ -257016,32 +257059,17 @@
             {
               "kind": "add",
               "color": "text",
-              "text": "start"
-            },
-            {
-              "kind": "add",
-              "color": "text",
-              "text": " "
+              "text": "start "
             },
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": ">"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": "="
+              "text": ">="
             },
             {
               "kind": "add",
               "color": "text",
-              "text": " "
-            },
-            {
-              "kind": "add",
-              "color": "text",
-              "text": "end"
+              "text": " end"
             },
             {
               "kind": "add",
@@ -257051,7 +257079,21 @@
             {
               "kind": "add",
               "color": "syntaxComment",
-              "text": " — the port must be total too: a"
+              "text": " — "
+            },
+            {
+              "kind": "common",
+              "color": "syntaxComment",
+              "text": "the "
+            },
+            {
+              "kind": "add",
+              "color": "syntaxComment",
+              "text": "port must be total too: a"
+            },
+            {
+              "kind": "del",
+              "text": "iterator is at index `start + 1`; `nth(k)`"
             }
           ],
           "moved": false
@@ -257353,14 +257395,6 @@
                 13
               ],
               [
-                17,
-                31
-              ],
-              [
-                40,
-                56
-              ],
-              [
                 57,
                 61
               ]
@@ -257425,10 +257459,6 @@
               "text": " s"
             },
             {
-              "kind": "del",
-              "text": "[start_byte..]"
-            },
-            {
               "kind": "common",
               "color": "syntaxOperator",
               "text": "."
@@ -257445,12 +257475,114 @@
             },
             {
               "kind": "del",
-              "text": "next().unwrap_or"
+              "text": "'\\0'"
             },
             {
               "kind": "add",
               "color": "syntaxFunction",
               "text": "count"
+            },
+            {
+              "kind": "common",
+              "color": "syntaxOperator",
+              "text": "();"
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "add",
+          "newLine": 21,
+          "oldLine": null,
+          "text": "    let start = start.min(len);",
+          "delText": "        let c = s[start_byte..].chars().next().unwrap_or('\\0');",
+          "spans": {
+            "del": [
+              [
+                0,
+                8
+              ],
+              [
+                23,
+                31
+              ],
+              [
+                57,
+                61
+              ]
+            ],
+            "add": [
+              [
+                0,
+                4
+              ],
+              [
+                8,
+                13
+              ],
+              [
+                22,
+                25
+              ],
+              [
+                26,
+                29
+              ]
+            ]
+          },
+          "runs": [
+            {
+              "kind": "common",
+              "color": "text",
+              "text": "    "
+            },
+            {
+              "kind": "del",
+              "text": "    "
+            },
+            {
+              "kind": "common",
+              "color": "syntaxKeyword",
+              "text": "let"
+            },
+            {
+              "kind": "common",
+              "color": "text",
+              "text": " "
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": "start"
+            },
+            {
+              "kind": "common",
+              "color": "text",
+              "text": " "
+            },
+            {
+              "kind": "common",
+              "color": "syntaxOperator",
+              "text": "="
+            },
+            {
+              "kind": "common",
+              "color": "text",
+              "text": " start"
+            },
+            {
+              "kind": "del",
+              "text": "_byte..]"
+            },
+            {
+              "kind": "common",
+              "color": "syntaxOperator",
+              "text": "."
+            },
+            {
+              "kind": "add",
+              "color": "syntaxFunction",
+              "text": "min"
             },
             {
               "kind": "common",
@@ -257462,6 +257594,11 @@
               "text": "'\\0'"
             },
             {
+              "kind": "add",
+              "color": "text",
+              "text": "len"
+            },
+            {
               "kind": "common",
               "color": "syntaxOperator",
               "text": ");"
@@ -257471,186 +257608,48 @@
         },
         {
           "kind": "mod",
-          "newLine": 21,
-          "oldLine": 24,
-          "text": "    let start = start.min(len);",
-          "delText": "    // After `nth(start)` the iterator is at index `start + 1`; `nth(k)`",
+          "newLine": 22,
+          "oldLine": 28,
+          "text": "    let end = end.min(len).max(start);",
+          "delText": "    let end_byte = match it.nth(end - start - 2) {",
           "spans": {
             "del": [
               [
-                4,
-                18
-              ],
-              [
-                23,
-                52
-              ],
-              [
-                57,
-                68
-              ],
-              [
-                69,
-                70
-              ],
-              [
-                71,
-                72
-              ]
-            ],
-            "add": [
-              [
-                4,
-                8
-              ],
-              [
-                14,
+                11,
                 16
               ],
               [
-                21,
-                25
+                19,
+                27
               ],
               [
-                26,
-                29
-              ],
-              [
-                30,
+                28,
                 31
-              ]
-            ]
-          },
-          "runs": [
-            {
-              "kind": "common",
-              "color": "text",
-              "text": "    "
-            },
-            {
-              "kind": "del",
-              "text": "// After `nth("
-            },
-            {
-              "kind": "add",
-              "color": "syntaxKeyword",
-              "text": "let"
-            },
-            {
-              "kind": "add",
-              "color": "text",
-              "text": " "
-            },
-            {
-              "kind": "common",
-              "color": "text",
-              "text": "start"
-            },
-            {
-              "kind": "del",
-              "text": ")` the iterator is at index `"
-            },
-            {
-              "kind": "common",
-              "color": "text",
-              "text": " "
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": "="
-            },
-            {
-              "kind": "add",
-              "color": "text",
-              "text": " "
-            },
-            {
-              "kind": "common",
-              "color": "text",
-              "text": "start"
-            },
-            {
-              "kind": "del",
-              "text": " + 1`; `nth"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": "."
-            },
-            {
-              "kind": "add",
-              "color": "syntaxFunction",
-              "text": "min"
-            },
-            {
-              "kind": "common",
-              "color": "syntaxOperator",
-              "text": "("
-            },
-            {
-              "kind": "del",
-              "text": "k"
-            },
-            {
-              "kind": "add",
-              "color": "text",
-              "text": "len"
-            },
-            {
-              "kind": "common",
-              "color": "syntaxOperator",
-              "text": ")"
-            },
-            {
-              "kind": "del",
-              "text": "`"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": ";"
-            }
-          ],
-          "moved": false
-        },
-        {
-          "kind": "mod",
-          "newLine": 22,
-          "oldLine": 25,
-          "text": "    let end = end.min(len).max(start);",
-          "delText": "    // yields index `start + 1 + k` — want `end - 1`, so k = end - start - 2.",
-          "spans": {
-            "del": [
+              ],
               [
-                4,
-                44
+                32,
+                38
+              ],
+              [
+                43,
+                47
               ],
               [
                 48,
-                59
-              ],
-              [
-                64,
-                67
-              ],
-              [
-                72,
-                77
+                50
               ]
             ],
             "add": [
               [
-                4,
-                8
+                14,
+                26
               ],
               [
-                17,
-                31
+                27,
+                30
               ],
               [
-                36,
+                37,
                 38
               ]
             ]
@@ -257662,27 +257661,23 @@
               "text": "    "
             },
             {
-              "kind": "del",
-              "text": "// yields index `start + 1 + k` — want `"
-            },
-            {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxKeyword",
               "text": "let"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
-              "text": " "
+              "text": " end"
+            },
+            {
+              "kind": "del",
+              "text": "_byte"
             },
             {
               "kind": "common",
               "color": "text",
-              "text": "end "
-            },
-            {
-              "kind": "del",
-              "text": "- 1`, so k "
+              "text": " "
             },
             {
               "kind": "common",
@@ -257692,11 +257687,16 @@
             {
               "kind": "common",
               "color": "text",
-              "text": " end"
+              "text": " "
             },
             {
               "kind": "del",
-              "text": " - "
+              "text": "match it"
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": "end"
             },
             {
               "kind": "add",
@@ -257721,7 +257721,16 @@
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": ")."
+              "text": ")"
+            },
+            {
+              "kind": "common",
+              "color": "syntaxOperator",
+              "text": "."
+            },
+            {
+              "kind": "del",
+              "text": "nth"
             },
             {
               "kind": "add",
@@ -257729,9 +257738,13 @@
               "text": "max"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxOperator",
               "text": "("
+            },
+            {
+              "kind": "del",
+              "text": "end - "
             },
             {
               "kind": "common",
@@ -257740,66 +257753,21 @@
             },
             {
               "kind": "del",
-              "text": " - 2."
+              "text": " - 2"
+            },
+            {
+              "kind": "common",
+              "color": "syntaxOperator",
+              "text": ")"
+            },
+            {
+              "kind": "del",
+              "text": " {"
             },
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": ");"
-            }
-          ],
-          "moved": false
-        },
-        {
-          "kind": "del",
-          "newLine": null,
-          "oldLine": 26,
-          "text": "    // The end byte is the char's START byte plus its UTF-8 length (a",
-          "delText": "    // The end byte is the char's START byte plus its UTF-8 length (a",
-          "spans": {
-            "del": [],
-            "add": []
-          },
-          "runs": [
-            {
-              "kind": "del",
-              "text": "    // The end byte is the char's START byte plus its UTF-8 length (a"
-            }
-          ],
-          "moved": false
-        },
-        {
-          "kind": "del",
-          "newLine": null,
-          "oldLine": 27,
-          "text": "    // multi-byte char must not leave a non-boundary end).",
-          "delText": "    // multi-byte char must not leave a non-boundary end).",
-          "spans": {
-            "del": [],
-            "add": []
-          },
-          "runs": [
-            {
-              "kind": "del",
-              "text": "    // multi-byte char must not leave a non-boundary end)."
-            }
-          ],
-          "moved": false
-        },
-        {
-          "kind": "del",
-          "newLine": null,
-          "oldLine": 28,
-          "text": "    let end_byte = match it.nth(end - start - 2) {",
-          "delText": "    let end_byte = match it.nth(end - start - 2) {",
-          "spans": {
-            "del": [],
-            "add": []
-          },
-          "runs": [
-            {
-              "kind": "del",
-              "text": "    let end_byte = match it.nth(end - start - 2) {"
+              "text": ";"
             }
           ],
           "moved": false
@@ -295432,15 +295400,46 @@
               "moved": false
             },
             {
-              "kind": "add",
+              "kind": "mod",
               "newLine": 53,
-              "oldLine": null,
+              "oldLine": 49,
               "text": "            if out.len() == oi - 1 {",
+              "delText": "                out[oi - 1] = String::new();",
               "spans": {
-                "del": [],
-                "add": []
+                "del": [
+                  [
+                    0,
+                    16
+                  ],
+                  [
+                    19,
+                    20
+                  ],
+                  [
+                    26,
+                    44
+                  ]
+                ],
+                "add": [
+                  [
+                    0,
+                    15
+                  ],
+                  [
+                    18,
+                    28
+                  ],
+                  [
+                    35,
+                    36
+                  ]
+                ]
               },
               "runs": [
+                {
+                  "kind": "del",
+                  "text": "                "
+                },
                 {
                   "kind": "add",
                   "color": "text",
@@ -295457,9 +295456,13 @@
                   "text": " "
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": "out"
+                },
+                {
+                  "kind": "del",
+                  "text": "["
                 },
                 {
                   "kind": "add",
@@ -295474,12 +295477,7 @@
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": "("
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ")"
+                  "text": "()"
                 },
                 {
                   "kind": "add",
@@ -295489,12 +295487,7 @@
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": "="
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": "="
+                  "text": "=="
                 },
                 {
                   "kind": "add",
@@ -295502,34 +295495,33 @@
                   "text": " "
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
-                  "text": "oi"
+                  "text": "oi "
                 },
                 {
-                  "kind": "add",
-                  "color": "text",
-                  "text": " "
-                },
-                {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "-"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": " "
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxNumber",
                   "text": "1"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": " "
+                },
+                {
+                  "kind": "del",
+                  "text": "] = String::new();"
                 },
                 {
                   "kind": "add",
@@ -295542,7 +295534,7 @@
             {
               "kind": "mod",
               "newLine": 54,
-              "oldLine": 48,
+              "oldLine": 43,
               "text": "                out.push(rest.to_string());",
               "delText": "            if out.len() >= oi && out.get(oi - 1).is_none() {",
               "spans": {
@@ -295603,6 +295595,24 @@
                 {
                   "kind": "del",
                   "text": "            if out.len() >= oi && out.get(oi - 1).is_none() {"
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 44,
+              "text": "                out[oi - 1] = rest.to_string();",
+              "delText": "                out[oi - 1] = rest.to_string();",
+              "spans": {
+                "del": [],
+                "add": []
+              },
+              "runs": [
+                {
+                  "kind": "del",
+                  "text": "                out[oi - 1] = rest.to_string();"
                 }
               ],
               "moved": false
@@ -295718,36 +295728,28 @@
             {
               "kind": "mod",
               "newLine": 59,
-              "oldLine": 49,
+              "oldLine": 48,
               "text": "                out.push(String::new());",
-              "delText": "                out[oi - 1] = String::new();",
+              "delText": "            if out.len() >= oi && out.get(oi - 1).is_none() {",
               "spans": {
                 "del": [
                   [
-                    19,
-                    30
+                    0,
+                    61
                   ]
                 ],
                 "add": [
                   [
-                    19,
-                    25
-                  ],
-                  [
-                    38,
-                    39
+                    0,
+                    40
                   ]
                 ]
               },
               "runs": [
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": "                out"
-                },
-                {
-                  "kind": "del",
-                  "text": "[oi - 1] = "
                 },
                 {
                   "kind": "add",
@@ -295765,34 +295767,28 @@
                   "text": "("
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxType",
                   "text": "String"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "::"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxFunction",
                   "text": "new"
                 },
                 {
-                  "kind": "common",
-                  "color": "syntaxOperator",
-                  "text": "()"
-                },
-                {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": ")"
+                  "text": "());"
                 },
                 {
-                  "kind": "common",
-                  "color": "syntaxOperator",
-                  "text": ";"
+                  "kind": "del",
+                  "text": "            if out.len() >= oi && out.get(oi - 1).is_none() {"
                 }
               ],
               "moved": false
@@ -296973,54 +296969,15 @@
               "moved": false
             },
             {
-              "kind": "mod",
+              "kind": "add",
               "newLine": 91,
-              "oldLine": 43,
+              "oldLine": null,
               "text": "    // (the TS's `out[oi - 1] === undefined`).",
-              "delText": "            if out.len() >= oi && out.get(oi - 1).is_none() {",
               "spans": {
-                "del": [
-                  [
-                    0,
-                    22
-                  ],
-                  [
-                    23,
-                    34
-                  ],
-                  [
-                    37,
-                    42
-                  ],
-                  [
-                    50,
-                    61
-                  ]
-                ],
-                "add": [
-                  [
-                    0,
-                    7
-                  ],
-                  [
-                    8,
-                    18
-                  ],
-                  [
-                    21,
-                    22
-                  ],
-                  [
-                    28,
-                    44
-                  ]
-                ]
+                "del": [],
+                "add": []
               },
               "runs": [
-                {
-                  "kind": "del",
-                  "text": "            if out.len"
-                },
                 {
                   "kind": "add",
                   "color": "text",
@@ -297029,21 +296986,12 @@
                 {
                   "kind": "add",
                   "color": "syntaxComment",
-                  "text": "// "
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxComment",
-                  "text": "("
-                },
-                {
-                  "kind": "del",
-                  "text": ") >= oi && "
+                  "text": "//"
                 },
                 {
                   "kind": "add",
                   "color": "syntaxComment",
-                  "text": "the TS's "
+                  "text": " (the TS's "
                 },
                 {
                   "kind": "add",
@@ -297051,13 +296999,9 @@
                   "text": "`"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": "out"
-                },
-                {
-                  "kind": "del",
-                  "text": ".get("
                 },
                 {
                   "kind": "add",
@@ -297065,22 +297009,27 @@
                   "text": "["
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
-                  "text": "oi "
+                  "text": "oi"
                 },
                 {
-                  "kind": "common",
-                  "color": "syntaxOperator",
-                  "text": "-"
-                },
-                {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": "-"
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": " "
+                },
+                {
+                  "kind": "add",
                   "color": "syntaxNumber",
                   "text": "1"
                 },
@@ -297097,12 +297046,27 @@
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": "==="
+                  "text": "="
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": "="
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": "="
                 },
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": " undefined"
+                  "text": " "
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": "undefined"
                 },
                 {
                   "kind": "add",
@@ -297110,31 +297074,9 @@
                   "text": "`"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxComment",
                   "text": ")."
-                },
-                {
-                  "kind": "del",
-                  "text": "is_none() {"
-                }
-              ],
-              "moved": false
-            },
-            {
-              "kind": "del",
-              "newLine": null,
-              "oldLine": 44,
-              "text": "                out[oi - 1] = rest.to_string();",
-              "delText": "                out[oi - 1] = rest.to_string();",
-              "spans": {
-                "del": [],
-                "add": []
-              },
-              "runs": [
-                {
-                  "kind": "del",
-                  "text": "                out[oi - 1] = rest.to_string();"
                 }
               ],
               "moved": false
@@ -304348,15 +304290,46 @@
           "moved": false
         },
         {
-          "kind": "add",
+          "kind": "mod",
           "newLine": 53,
-          "oldLine": null,
+          "oldLine": 49,
           "text": "            if out.len() == oi - 1 {",
+          "delText": "                out[oi - 1] = String::new();",
           "spans": {
-            "del": [],
-            "add": []
+            "del": [
+              [
+                0,
+                16
+              ],
+              [
+                19,
+                20
+              ],
+              [
+                26,
+                44
+              ]
+            ],
+            "add": [
+              [
+                0,
+                15
+              ],
+              [
+                18,
+                28
+              ],
+              [
+                35,
+                36
+              ]
+            ]
           },
           "runs": [
+            {
+              "kind": "del",
+              "text": "                "
+            },
             {
               "kind": "add",
               "color": "text",
@@ -304373,9 +304346,13 @@
               "text": " "
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": "out"
+            },
+            {
+              "kind": "del",
+              "text": "["
             },
             {
               "kind": "add",
@@ -304390,12 +304367,7 @@
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": "("
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": ")"
+              "text": "()"
             },
             {
               "kind": "add",
@@ -304405,12 +304377,7 @@
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": "="
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": "="
+              "text": "=="
             },
             {
               "kind": "add",
@@ -304418,34 +304385,33 @@
               "text": " "
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
-              "text": "oi"
+              "text": "oi "
             },
             {
-              "kind": "add",
-              "color": "text",
-              "text": " "
-            },
-            {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxOperator",
               "text": "-"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": " "
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxNumber",
               "text": "1"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": " "
+            },
+            {
+              "kind": "del",
+              "text": "] = String::new();"
             },
             {
               "kind": "add",
@@ -304458,7 +304424,7 @@
         {
           "kind": "mod",
           "newLine": 54,
-          "oldLine": 48,
+          "oldLine": 43,
           "text": "                out.push(rest.to_string());",
           "delText": "            if out.len() >= oi && out.get(oi - 1).is_none() {",
           "spans": {
@@ -304519,6 +304485,24 @@
             {
               "kind": "del",
               "text": "            if out.len() >= oi && out.get(oi - 1).is_none() {"
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 44,
+          "text": "                out[oi - 1] = rest.to_string();",
+          "delText": "                out[oi - 1] = rest.to_string();",
+          "spans": {
+            "del": [],
+            "add": []
+          },
+          "runs": [
+            {
+              "kind": "del",
+              "text": "                out[oi - 1] = rest.to_string();"
             }
           ],
           "moved": false
@@ -304796,36 +304780,28 @@
         {
           "kind": "mod",
           "newLine": 59,
-          "oldLine": 49,
+          "oldLine": 48,
           "text": "                out.push(String::new());",
-          "delText": "                out[oi - 1] = String::new();",
+          "delText": "            if out.len() >= oi && out.get(oi - 1).is_none() {",
           "spans": {
             "del": [
               [
-                19,
-                30
+                0,
+                61
               ]
             ],
             "add": [
               [
-                19,
-                25
-              ],
-              [
-                38,
-                39
+                0,
+                40
               ]
             ]
           },
           "runs": [
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": "                out"
-            },
-            {
-              "kind": "del",
-              "text": "[oi - 1] = "
             },
             {
               "kind": "add",
@@ -304843,34 +304819,28 @@
               "text": "("
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxType",
               "text": "String"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "::"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxFunction",
               "text": "new"
             },
             {
-              "kind": "common",
-              "color": "syntaxOperator",
-              "text": "()"
-            },
-            {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": ")"
+              "text": "());"
             },
             {
-              "kind": "common",
-              "color": "syntaxOperator",
-              "text": ";"
+              "kind": "del",
+              "text": "            if out.len() >= oi && out.get(oi - 1).is_none() {"
             }
           ],
           "moved": false
@@ -306220,54 +306190,15 @@
           "moved": false
         },
         {
-          "kind": "mod",
+          "kind": "add",
           "newLine": 91,
-          "oldLine": 43,
+          "oldLine": null,
           "text": "    // (the TS's `out[oi - 1] === undefined`).",
-          "delText": "            if out.len() >= oi && out.get(oi - 1).is_none() {",
           "spans": {
-            "del": [
-              [
-                0,
-                22
-              ],
-              [
-                23,
-                34
-              ],
-              [
-                37,
-                42
-              ],
-              [
-                50,
-                61
-              ]
-            ],
-            "add": [
-              [
-                0,
-                7
-              ],
-              [
-                8,
-                18
-              ],
-              [
-                21,
-                22
-              ],
-              [
-                28,
-                44
-              ]
-            ]
+            "del": [],
+            "add": []
           },
           "runs": [
-            {
-              "kind": "del",
-              "text": "            if out.len"
-            },
             {
               "kind": "add",
               "color": "text",
@@ -306276,21 +306207,12 @@
             {
               "kind": "add",
               "color": "syntaxComment",
-              "text": "// "
-            },
-            {
-              "kind": "common",
-              "color": "syntaxComment",
-              "text": "("
-            },
-            {
-              "kind": "del",
-              "text": ") >= oi && "
+              "text": "//"
             },
             {
               "kind": "add",
               "color": "syntaxComment",
-              "text": "the TS's "
+              "text": " (the TS's "
             },
             {
               "kind": "add",
@@ -306298,13 +306220,9 @@
               "text": "`"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": "out"
-            },
-            {
-              "kind": "del",
-              "text": ".get("
             },
             {
               "kind": "add",
@@ -306312,22 +306230,27 @@
               "text": "["
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
-              "text": "oi "
+              "text": "oi"
             },
             {
-              "kind": "common",
-              "color": "syntaxOperator",
-              "text": "-"
-            },
-            {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
             {
-              "kind": "common",
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": "-"
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": " "
+            },
+            {
+              "kind": "add",
               "color": "syntaxNumber",
               "text": "1"
             },
@@ -306344,12 +306267,27 @@
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": "==="
+              "text": "="
+            },
+            {
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": "="
+            },
+            {
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": "="
             },
             {
               "kind": "add",
               "color": "text",
-              "text": " undefined"
+              "text": " "
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": "undefined"
             },
             {
               "kind": "add",
@@ -306357,31 +306295,9 @@
               "text": "`"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxComment",
               "text": ")."
-            },
-            {
-              "kind": "del",
-              "text": "is_none() {"
-            }
-          ],
-          "moved": false
-        },
-        {
-          "kind": "del",
-          "newLine": null,
-          "oldLine": 44,
-          "text": "                out[oi - 1] = rest.to_string();",
-          "delText": "                out[oi - 1] = rest.to_string();",
-          "spans": {
-            "del": [],
-            "add": []
-          },
-          "runs": [
-            {
-              "kind": "del",
-              "text": "                out[oi - 1] = rest.to_string();"
             }
           ],
           "moved": false
@@ -331378,6 +331294,42 @@
           "newCount": 73,
           "rows": [
             {
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 1,
+              "text": "//! Tests for the one-for-one port — Phase 2 (currently empty; the",
+              "delText": "//! Tests for the one-for-one port — Phase 2 (currently empty; the",
+              "spans": {
+                "del": [],
+                "add": []
+              },
+              "runs": [
+                {
+                  "kind": "del",
+                  "text": "//! Tests for the one-for-one port — Phase 2 (currently empty; the"
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 2,
+              "text": "//! unit blocks from the reference are ported here as the port lands).",
+              "delText": "//! unit blocks from the reference are ported here as the port lands).",
+              "spans": {
+                "del": [],
+                "add": []
+              },
+              "runs": [
+                {
+                  "kind": "del",
+                  "text": "//! unit blocks from the reference are ported here as the port lands)."
+                }
+              ],
+              "moved": false
+            },
+            {
               "kind": "add",
               "newLine": 1,
               "oldLine": null,
@@ -334816,24 +334768,13 @@
               "moved": false
             },
             {
-              "kind": "mod",
+              "kind": "add",
               "newLine": 62,
-              "oldLine": 1,
+              "oldLine": null,
               "text": "        \"the nearest preceding fn, not the one at the line itself\"",
-              "delText": "//! Tests for the one-for-one port — Phase 2 (currently empty; the",
               "spans": {
-                "del": [
-                  [
-                    0,
-                    66
-                  ]
-                ],
-                "add": [
-                  [
-                    0,
-                    66
-                  ]
-                ]
+                "del": [],
+                "add": []
               },
               "runs": [
                 {
@@ -334845,28 +334786,6 @@
                   "kind": "add",
                   "color": "syntaxString",
                   "text": "\"the nearest preceding fn, not the one at the line itself\""
-                },
-                {
-                  "kind": "del",
-                  "text": "//! Tests for the one-for-one port — Phase 2 (currently empty; the"
-                }
-              ],
-              "moved": false
-            },
-            {
-              "kind": "del",
-              "newLine": null,
-              "oldLine": 2,
-              "text": "//! unit blocks from the reference are ported here as the port lands).",
-              "delText": "//! unit blocks from the reference are ported here as the port lands).",
-              "spans": {
-                "del": [],
-                "add": []
-              },
-              "runs": [
-                {
-                  "kind": "del",
-                  "text": "//! unit blocks from the reference are ported here as the port lands)."
                 }
               ],
               "moved": false
@@ -335723,9 +335642,9 @@
         }
       ],
       "counts": {
-        "adds": 72,
-        "dels": 1,
-        "mods": 1,
+        "adds": 73,
+        "dels": 2,
+        "mods": 0,
         "movs": 0
       },
       "contentRuns": [
@@ -339245,6 +339164,42 @@
       ],
       "rows": [
         {
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 1,
+          "text": "//! Tests for the one-for-one port — Phase 2 (currently empty; the",
+          "delText": "//! Tests for the one-for-one port — Phase 2 (currently empty; the",
+          "spans": {
+            "del": [],
+            "add": []
+          },
+          "runs": [
+            {
+              "kind": "del",
+              "text": "//! Tests for the one-for-one port — Phase 2 (currently empty; the"
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 2,
+          "text": "//! unit blocks from the reference are ported here as the port lands).",
+          "delText": "//! unit blocks from the reference are ported here as the port lands).",
+          "spans": {
+            "del": [],
+            "add": []
+          },
+          "runs": [
+            {
+              "kind": "del",
+              "text": "//! unit blocks from the reference are ported here as the port lands)."
+            }
+          ],
+          "moved": false
+        },
+        {
           "kind": "add",
           "newLine": 1,
           "oldLine": null,
@@ -342683,24 +342638,13 @@
           "moved": false
         },
         {
-          "kind": "mod",
+          "kind": "add",
           "newLine": 62,
-          "oldLine": 1,
+          "oldLine": null,
           "text": "        \"the nearest preceding fn, not the one at the line itself\"",
-          "delText": "//! Tests for the one-for-one port — Phase 2 (currently empty; the",
           "spans": {
-            "del": [
-              [
-                0,
-                66
-              ]
-            ],
-            "add": [
-              [
-                0,
-                66
-              ]
-            ]
+            "del": [],
+            "add": []
           },
           "runs": [
             {
@@ -342712,28 +342656,6 @@
               "kind": "add",
               "color": "syntaxString",
               "text": "\"the nearest preceding fn, not the one at the line itself\""
-            },
-            {
-              "kind": "del",
-              "text": "//! Tests for the one-for-one port — Phase 2 (currently empty; the"
-            }
-          ],
-          "moved": false
-        },
-        {
-          "kind": "del",
-          "newLine": null,
-          "oldLine": 2,
-          "text": "//! unit blocks from the reference are ported here as the port lands).",
-          "delText": "//! unit blocks from the reference are ported here as the port lands).",
-          "spans": {
-            "del": [],
-            "add": []
-          },
-          "runs": [
-            {
-              "kind": "del",
-              "text": "//! unit blocks from the reference are ported here as the port lands)."
             }
           ],
           "moved": false
@@ -344010,27 +343932,54 @@
               "moved": false
             },
             {
-              "kind": "add",
+              "kind": "mod",
               "newLine": 2,
-              "oldLine": null,
+              "oldLine": 3,
               "text": "//! (`tests/golden/mirage-2025-08.json`), both walking the wire-contract",
+              "delText": "//! `mirage-2025-08.golden.txt`:",
               "spans": {
-                "del": [],
-                "add": []
+                "del": [
+                  [
+                    20,
+                    30
+                  ],
+                  [
+                    31,
+                    32
+                  ]
+                ],
+                "add": [
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    6,
+                    19
+                  ],
+                  [
+                    34,
+                    38
+                  ],
+                  [
+                    39,
+                    72
+                  ]
+                ]
               },
               "runs": [
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxComment",
-                  "text": "//!"
+                  "text": "//! "
                 },
                 {
                   "kind": "add",
                   "color": "syntaxComment",
-                  "text": " ("
+                  "text": "("
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "accent",
                   "text": "`"
                 },
@@ -344055,34 +344004,38 @@
                   "text": "/"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": "mirage"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "-"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxNumber",
                   "text": "2025"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "-"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxNumber",
                   "text": "08"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "."
+                },
+                {
+                  "kind": "del",
+                  "text": "golden.txt"
                 },
                 {
                   "kind": "add",
@@ -344090,7 +344043,7 @@
                   "text": "json"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "accent",
                   "text": "`"
                 },
@@ -344098,6 +344051,10 @@
                   "kind": "add",
                   "color": "syntaxComment",
                   "text": "), both walking the wire-contract"
+                },
+                {
+                  "kind": "del",
+                  "text": ":"
                 }
               ],
               "moved": false
@@ -345724,38 +345681,15 @@
               "moved": false
             },
             {
-              "kind": "mod",
+              "kind": "add",
               "newLine": 36,
-              "oldLine": 3,
+              "oldLine": null,
               "text": "    \"/tests/golden/mirage-2025-08.json\"",
-              "delText": "//! `mirage-2025-08.golden.txt`:",
               "spans": {
-                "del": [
-                  [
-                    0,
-                    5
-                  ],
-                  [
-                    20,
-                    32
-                  ]
-                ],
-                "add": [
-                  [
-                    0,
-                    19
-                  ],
-                  [
-                    34,
-                    39
-                  ]
-                ]
+                "del": [],
+                "add": []
               },
               "runs": [
-                {
-                  "kind": "del",
-                  "text": "//! `"
-                },
                 {
                   "kind": "add",
                   "color": "text",
@@ -345764,21 +345698,7 @@
                 {
                   "kind": "add",
                   "color": "syntaxString",
-                  "text": "\"/tests/golden/"
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxString",
-                  "text": "mirage-2025-08."
-                },
-                {
-                  "kind": "del",
-                  "text": "golden.txt`:"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxString",
-                  "text": "json\""
+                  "text": "\"/tests/golden/mirage-2025-08.json\""
                 }
               ],
               "moved": false
@@ -367726,27 +367646,54 @@
           "moved": false
         },
         {
-          "kind": "add",
+          "kind": "mod",
           "newLine": 2,
-          "oldLine": null,
+          "oldLine": 3,
           "text": "//! (`tests/golden/mirage-2025-08.json`), both walking the wire-contract",
+          "delText": "//! `mirage-2025-08.golden.txt`:",
           "spans": {
-            "del": [],
-            "add": []
+            "del": [
+              [
+                20,
+                30
+              ],
+              [
+                31,
+                32
+              ]
+            ],
+            "add": [
+              [
+                4,
+                5
+              ],
+              [
+                6,
+                19
+              ],
+              [
+                34,
+                38
+              ],
+              [
+                39,
+                72
+              ]
+            ]
           },
           "runs": [
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxComment",
-              "text": "//!"
+              "text": "//! "
             },
             {
               "kind": "add",
               "color": "syntaxComment",
-              "text": " ("
+              "text": "("
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "accent",
               "text": "`"
             },
@@ -367771,34 +367718,38 @@
               "text": "/"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": "mirage"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxOperator",
               "text": "-"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxNumber",
               "text": "2025"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxOperator",
               "text": "-"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxNumber",
               "text": "08"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxOperator",
               "text": "."
+            },
+            {
+              "kind": "del",
+              "text": "golden.txt"
             },
             {
               "kind": "add",
@@ -367806,7 +367757,7 @@
               "text": "json"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "accent",
               "text": "`"
             },
@@ -367814,6 +367765,10 @@
               "kind": "add",
               "color": "syntaxComment",
               "text": "), both walking the wire-contract"
+            },
+            {
+              "kind": "del",
+              "text": ":"
             }
           ],
           "moved": false
@@ -369497,38 +369452,15 @@
           "moved": false
         },
         {
-          "kind": "mod",
+          "kind": "add",
           "newLine": 36,
-          "oldLine": 3,
+          "oldLine": null,
           "text": "    \"/tests/golden/mirage-2025-08.json\"",
-          "delText": "//! `mirage-2025-08.golden.txt`:",
           "spans": {
-            "del": [
-              [
-                0,
-                5
-              ],
-              [
-                20,
-                32
-              ]
-            ],
-            "add": [
-              [
-                0,
-                19
-              ],
-              [
-                34,
-                39
-              ]
-            ]
+            "del": [],
+            "add": []
           },
           "runs": [
-            {
-              "kind": "del",
-              "text": "//! `"
-            },
             {
               "kind": "add",
               "color": "text",
@@ -369537,21 +369469,7 @@
             {
               "kind": "add",
               "color": "syntaxString",
-              "text": "\"/tests/golden/"
-            },
-            {
-              "kind": "common",
-              "color": "syntaxString",
-              "text": "mirage-2025-08."
-            },
-            {
-              "kind": "del",
-              "text": "golden.txt`:"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxString",
-              "text": "json\""
+              "text": "\"/tests/golden/mirage-2025-08.json\""
             }
           ],
           "moved": false
