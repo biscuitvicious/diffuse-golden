@@ -4132,80 +4132,57 @@
           "newCount": 10,
           "rows": [
             {
-              "kind": "add",
+              "kind": "mod",
               "newLine": 14,
-              "oldLine": null,
+              "oldLine": 14,
               "text": "use crate::similarity::{",
+              "delText": "use crate::similarity::{content_char_len, is_comment_line, line_similarity_parts};",
               "spans": {
                 "del": [],
                 "add": []
               },
               "runs": [
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxKeyword",
                   "text": "use"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": " "
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxKeyword",
                   "text": "crate"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxOperator",
-                  "text": ":"
+                  "text": "::"
                 },
                 {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ":"
-                },
-                {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": "similarity"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxOperator",
-                  "text": ":"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ":"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": "{"
+                  "text": "::{"
                 }
               ],
               "moved": false
             },
             {
-              "kind": "mod",
+              "kind": "add",
               "newLine": 15,
-              "oldLine": 14,
+              "oldLine": null,
               "text": "    LineTokens, TokenInterner, content_char_len, is_comment_line, line_similarity_parts_tokens,",
               "delText": "use crate::similarity::{content_char_len, is_comment_line, line_similarity_parts};",
               "spans": {
-                "del": [
-                  [
-                    0,
-                    24
-                  ],
-                  [
-                    80,
-                    82
-                  ]
-                ],
+                "del": [],
                 "add": [
                   [
                     0,
@@ -4218,10 +4195,6 @@
                 ]
               },
               "runs": [
-                {
-                  "kind": "del",
-                  "text": "use crate::similarity::{"
-                },
                 {
                   "kind": "add",
                   "color": "text",
@@ -4281,10 +4254,6 @@
                   "kind": "common",
                   "color": "text",
                   "text": " line_similarity_parts"
-                },
-                {
-                  "kind": "del",
-                  "text": "};"
                 },
                 {
                   "kind": "add",
@@ -7119,6 +7088,14 @@
                     20
                   ],
                   [
+                    23,
+                    31
+                  ],
+                  [
+                    32,
+                    38
+                  ],
+                  [
                     39,
                     43
                   ]
@@ -7187,6 +7164,10 @@
                   "text": " "
                 },
                 {
+                  "kind": "del",
+                  "text": "*content"
+                },
+                {
                   "kind": "add",
                   "color": "text",
                   "text": "add"
@@ -7195,6 +7176,10 @@
                   "kind": "common",
                   "color": "text",
                   "text": "_"
+                },
+                {
+                  "kind": "del",
+                  "text": "prefix"
                 },
                 {
                   "kind": "add",
@@ -7249,47 +7234,41 @@
               "moved": false
             },
             {
-              "kind": "add",
+              "kind": "mod",
               "newLine": 145,
-              "oldLine": null,
+              "oldLine": 103,
               "text": "            content_prefix",
-              "delText": "            let last = *content_prefix.last().unwrap();",
+              "delText": "            content_prefix.push(last + content_char_len(&h.rows[ai].text));",
               "spans": {
-                "del": [],
-                "add": [
+                "del": [
                   [
-                    12,
-                    26
+                    26,
+                    27
                   ]
-                ]
+                ],
+                "add": []
               },
               "runs": [
                 {
                   "kind": "common",
                   "color": "text",
-                  "text": "            "
+                  "text": "            content_prefix"
                 },
                 {
-                  "kind": "add",
-                  "color": "text",
-                  "text": "content_prefix"
+                  "kind": "del",
+                  "text": "."
                 }
               ],
               "moved": false
             },
             {
-              "kind": "mod",
+              "kind": "add",
               "newLine": 146,
-              "oldLine": 103,
+              "oldLine": null,
               "text": "                .push(*content_prefix.last().unwrap() + content_char_len(&h.rows[ai].text));",
               "delText": "            content_prefix.push(last + content_char_len(&h.rows[ai].text));",
               "spans": {
-                "del": [
-                  [
-                    0,
-                    26
-                  ]
-                ],
+                "del": [],
                 "add": [
                   [
                     0,
@@ -7306,10 +7285,6 @@
                 ]
               },
               "runs": [
-                {
-                  "kind": "del",
-                  "text": "            content_prefix"
-                },
                 {
                   "kind": "add",
                   "color": "text",
@@ -7438,33 +7413,60 @@
               "newLine": 147,
               "oldLine": null,
               "text": "            chars_prefix.push(*chars_prefix.last().unwrap() + at.chars);",
+              "delText": "            content_prefix.push(last + content_char_len(&h.rows[ai].text));",
               "spans": {
                 "del": [],
-                "add": []
+                "add": [
+                  [
+                    12,
+                    17
+                  ],
+                  [
+                    30,
+                    44
+                  ],
+                  [
+                    48,
+                    59
+                  ],
+                  [
+                    62,
+                    64
+                  ],
+                  [
+                    65,
+                    70
+                  ]
+                ]
               },
               "runs": [
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": "            "
                 },
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": "chars_prefix"
+                  "text": "chars"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
+                  "color": "text",
+                  "text": "_prefix"
+                },
+                {
+                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "."
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxFunction",
                   "text": "push"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "("
                 },
@@ -7484,24 +7486,14 @@
                   "text": "."
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxFunction",
                   "text": "last"
                 },
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": "("
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ")"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": "."
+                  "text": "()."
                 },
                 {
                   "kind": "add",
@@ -7511,25 +7503,20 @@
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": "("
+                  "text": "()"
                 },
                 {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ")"
-                },
-                {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": " "
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "+"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": " "
                 },
@@ -7539,7 +7526,7 @@
                   "text": "at"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "."
                 },
@@ -7549,14 +7536,9 @@
                   "text": "chars"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxOperator",
-                  "text": ")"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ";"
+                  "text": ");"
                 }
               ],
               "moved": false
@@ -8958,106 +8940,24 @@
           "newCount": 68,
           "rows": [
             {
-              "kind": "mod",
+              "kind": "add",
               "newLine": 245,
-              "oldLine": 220,
+              "oldLine": null,
               "text": "            // The bonuses are computed BEFORE the LCS: the sim's upper bound",
-              "delText": "            // The tail's fn must match the del's fn — the blank line between",
-              "spans": {
-                "del": [
-                  [
-                    19,
-                    40
-                  ],
-                  [
-                    44,
-                    55
-                  ],
-                  [
-                    59,
-                    77
-                  ]
-                ],
-                "add": [
-                  [
-                    19,
-                    47
-                  ],
-                  [
-                    51,
-                    56
-                  ],
-                  [
-                    60,
-                    77
-                  ]
-                ]
-              },
-              "runs": [
-                {
-                  "kind": "common",
-                  "color": "text",
-                  "text": "            "
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxComment",
-                  "text": "// The "
-                },
-                {
-                  "kind": "del",
-                  "text": "tail's fn must match "
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxComment",
-                  "text": "bonuses are computed BEFORE "
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxComment",
-                  "text": "the "
-                },
-                {
-                  "kind": "del",
-                  "text": "del's fn — "
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxComment",
-                  "text": "LCS: "
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxComment",
-                  "text": "the "
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxComment",
-                  "text": "sim's upper bound"
-                },
-                {
-                  "kind": "del",
-                  "text": "blank line between"
-                }
-              ],
-              "moved": false
-            },
-            {
-              "kind": "del",
-              "newLine": null,
-              "oldLine": 221,
-              "text": "            // fn bodies is the section boundary (`Some(result)` is in",
-              "delText": "            // fn bodies is the section boundary (`Some(result)` is in",
               "spans": {
                 "del": [],
                 "add": []
               },
               "runs": [
                 {
-                  "kind": "del",
-                  "text": "            // fn bodies is the section boundary (`Some(result)` is in"
+                  "kind": "add",
+                  "color": "text",
+                  "text": "            "
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxComment",
+                  "text": "// The bonuses are computed BEFORE the LCS: the sim's upper bound"
                 }
               ],
               "moved": false
@@ -9086,97 +8986,24 @@
               "moved": false
             },
             {
-              "kind": "mod",
+              "kind": "add",
               "newLine": 247,
-              "oldLine": 222,
+              "oldLine": null,
               "text": "            // decides whether the LCS can beat the current best at all — the",
-              "delText": "            // `lookup`, the same fn as the old `None`; the `epoch` fn's",
-              "spans": {
-                "del": [
-                  [
-                    15,
-                    24
-                  ],
-                  [
-                    29,
-                    40
-                  ],
-                  [
-                    43,
-                    72
-                  ]
-                ],
-                "add": [
-                  [
-                    15,
-                    30
-                  ],
-                  [
-                    35,
-                    74
-                  ]
-                ]
-              },
-              "runs": [
-                {
-                  "kind": "common",
-                  "color": "text",
-                  "text": "            "
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxComment",
-                  "text": "// "
-                },
-                {
-                  "kind": "del",
-                  "text": "`lookup`,"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxComment",
-                  "text": "decides whether"
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxComment",
-                  "text": " the "
-                },
-                {
-                  "kind": "del",
-                  "text": "same fn as "
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxComment",
-                  "text": "LCS can beat the current best at all — "
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxComment",
-                  "text": "the"
-                },
-                {
-                  "kind": "del",
-                  "text": " old `None`; the `epoch` fn's"
-                }
-              ],
-              "moved": false
-            },
-            {
-              "kind": "del",
-              "newLine": null,
-              "oldLine": 223,
-              "text": "            // tail is a different fn).",
-              "delText": "            // tail is a different fn).",
               "spans": {
                 "del": [],
                 "add": []
               },
               "runs": [
                 {
-                  "kind": "del",
-                  "text": "            // tail is a different fn)."
+                  "kind": "add",
+                  "color": "text",
+                  "text": "            "
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxComment",
+                  "text": "// decides whether the LCS can beat the current best at all — the"
                 }
               ],
               "moved": false
@@ -9228,142 +9055,49 @@
               "moved": false
             },
             {
-              "kind": "mod",
+              "kind": "add",
               "newLine": 250,
-              "oldLine": 224,
+              "oldLine": null,
               "text": "            let return_bonus = if r.text.trim_start().starts_with(\"return \")",
-              "delText": "            let same_fn = fn_of(old_content, r.old_line) == fn_of(new_content, a.new_line);",
               "spans": {
-                "del": [
-                  [
-                    16,
-                    20
-                  ],
-                  [
-                    21,
-                    23
-                  ],
-                  [
-                    26,
-                    44
-                  ],
-                  [
-                    47,
-                    50
-                  ],
-                  [
-                    51,
-                    55
-                  ],
-                  [
-                    56,
-                    62
-                  ],
-                  [
-                    63,
-                    65
-                  ],
-                  [
-                    66,
-                    89
-                  ],
-                  [
-                    90,
-                    91
-                  ]
-                ],
-                "add": [
-                  [
-                    16,
-                    22
-                  ],
-                  [
-                    23,
-                    28
-                  ],
-                  [
-                    31,
-                    33
-                  ],
-                  [
-                    36,
-                    45
-                  ],
-                  [
-                    46,
-                    52
-                  ],
-                  [
-                    53,
-                    60
-                  ],
-                  [
-                    61,
-                    65
-                  ],
-                  [
-                    66,
-                    75
-                  ]
-                ]
+                "del": [],
+                "add": []
               },
               "runs": [
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": "            "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxKeyword",
                   "text": "let"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
                 {
-                  "kind": "del",
-                  "text": "same"
+                  "kind": "add",
+                  "color": "text",
+                  "text": "return_bonus"
                 },
                 {
                   "kind": "add",
-                  "color": "text",
-                  "text": "return"
-                },
-                {
-                  "kind": "common",
-                  "color": "text",
-                  "text": "_"
-                },
-                {
-                  "kind": "del",
-                  "text": "fn"
-                },
-                {
-                  "kind": "add",
-                  "color": "text",
-                  "text": "bonus"
-                },
-                {
-                  "kind": "common",
                   "color": "text",
                   "text": " "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "="
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
-                },
-                {
-                  "kind": "del",
-                  "text": "fn_of(old_content,"
                 },
                 {
                   "kind": "add",
@@ -9371,18 +9105,19 @@
                   "text": "if"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
-                  "text": " r"
+                  "text": " "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
+                  "color": "text",
+                  "text": "r"
+                },
+                {
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "."
-                },
-                {
-                  "kind": "del",
-                  "text": "old"
                 },
                 {
                   "kind": "add",
@@ -9397,21 +9132,7 @@
                 {
                   "kind": "add",
                   "color": "syntaxFunction",
-                  "text": "trim"
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxFunction",
-                  "text": "_"
-                },
-                {
-                  "kind": "del",
-                  "text": "line"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxFunction",
-                  "text": "start"
+                  "text": "trim_start"
                 },
                 {
                   "kind": "add",
@@ -9419,13 +9140,9 @@
                   "text": "("
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": ")"
-                },
-                {
-                  "kind": "del",
-                  "text": " == fn"
                 },
                 {
                   "kind": "add",
@@ -9435,30 +9152,12 @@
                 {
                   "kind": "add",
                   "color": "syntaxFunction",
-                  "text": "starts"
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxFunction",
-                  "text": "_"
-                },
-                {
-                  "kind": "del",
-                  "text": "of"
+                  "text": "starts_with"
                 },
                 {
                   "kind": "add",
-                  "color": "syntaxFunction",
-                  "text": "with"
-                },
-                {
-                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "("
-                },
-                {
-                  "kind": "del",
-                  "text": "new_content, a.new_line"
                 },
                 {
                   "kind": "add",
@@ -9466,13 +9165,9 @@
                   "text": "\"return \""
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": ")"
-                },
-                {
-                  "kind": "del",
-                  "text": ";"
                 }
               ],
               "moved": false
@@ -9678,24 +9373,11 @@
               "text": "            let brace_bonus = if del_is_tail",
               "delText": "            let brace_tail = is_tail_before_closing(r.old_line, true, old_content, new_content)",
               "spans": {
-                "del": [
-                  [
-                    22,
-                    26
-                  ],
-                  [
-                    36,
-                    95
-                  ]
-                ],
+                "del": [],
                 "add": [
                   [
                     22,
-                    27
-                  ],
-                  [
-                    30,
-                    37
+                    44
                   ]
                 ]
               },
@@ -9716,26 +9398,17 @@
                   "text": " brace_"
                 },
                 {
-                  "kind": "del",
-                  "text": "tail"
+                  "kind": "add",
+                  "color": "text",
+                  "text": "bonus "
                 },
                 {
                   "kind": "add",
-                  "color": "text",
-                  "text": "bonus"
-                },
-                {
-                  "kind": "common",
-                  "color": "text",
-                  "text": " "
-                },
-                {
-                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "="
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
@@ -9747,48 +9420,60 @@
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": " del_"
-                },
-                {
-                  "kind": "common",
-                  "color": "text",
-                  "text": "is_tail"
-                },
-                {
-                  "kind": "del",
-                  "text": "_before_closing(r.old_line, true, old_content, new_content)"
+                  "text": " del_is_tail"
                 }
               ],
               "moved": false
             },
             {
-              "kind": "mod",
+              "kind": "add",
               "newLine": 260,
-              "oldLine": 219,
+              "oldLine": null,
               "text": "                && is_tail_before_closing(a.new_line, false, old_content, new_content)",
-              "delText": "                && is_tail_before_closing(a.new_line, false, old_content, new_content);",
+              "delText": "            let brace_tail = is_tail_before_closing(r.old_line, true, old_content, new_content)",
               "spans": {
                 "del": [
                   [
-                    86,
-                    87
+                    54,
+                    57
+                  ],
+                  [
+                    64,
+                    68
                   ]
                 ],
-                "add": []
+                "add": [
+                  [
+                    0,
+                    19
+                  ],
+                  [
+                    42,
+                    43
+                  ],
+                  [
+                    44,
+                    47
+                  ],
+                  [
+                    54,
+                    59
+                  ]
+                ]
               },
               "runs": [
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": "                "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "&&"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
@@ -9803,7 +9488,7 @@
                   "text": "("
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": "a"
                 },
@@ -9813,9 +9498,18 @@
                   "text": "."
                 },
                 {
+                  "kind": "del",
+                  "text": "old"
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": "new"
+                },
+                {
                   "kind": "common",
                   "color": "text",
-                  "text": "new_line"
+                  "text": "_line"
                 },
                 {
                   "kind": "common",
@@ -9825,7 +9519,16 @@
                 {
                   "kind": "common",
                   "color": "text",
-                  "text": " false"
+                  "text": " "
+                },
+                {
+                  "kind": "del",
+                  "text": "true"
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": "false"
                 },
                 {
                   "kind": "common",
@@ -9851,63 +9554,101 @@
                   "kind": "common",
                   "color": "syntaxOperator",
                   "text": ")"
-                },
-                {
-                  "kind": "del",
-                  "text": ";"
                 }
               ],
               "moved": false
             },
             {
-              "kind": "add",
+              "kind": "mod",
               "newLine": 261,
-              "oldLine": null,
+              "oldLine": 219,
               "text": "                && del_fn == fn_of(new_content, a.new_line)",
+              "delText": "                && is_tail_before_closing(a.new_line, false, old_content, new_content);",
               "spans": {
-                "del": [],
-                "add": []
+                "del": [
+                  [
+                    19,
+                    26
+                  ],
+                  [
+                    27,
+                    33
+                  ],
+                  [
+                    34,
+                    41
+                  ],
+                  [
+                    52,
+                    85
+                  ],
+                  [
+                    86,
+                    87
+                  ]
+                ],
+                "add": [
+                  [
+                    19,
+                    22
+                  ],
+                  [
+                    23,
+                    31
+                  ],
+                  [
+                    32,
+                    34
+                  ],
+                  [
+                    35,
+                    48
+                  ]
+                ]
               },
               "runs": [
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": "                "
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxOperator",
-                  "text": "&"
+                  "text": "&&"
                 },
                 {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": "&"
-                },
-                {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": " "
                 },
                 {
-                  "kind": "add",
-                  "color": "text",
-                  "text": "del_fn"
+                  "kind": "del",
+                  "text": "is_tail"
                 },
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": " "
+                  "text": "del"
+                },
+                {
+                  "kind": "common",
+                  "color": "text",
+                  "text": "_"
+                },
+                {
+                  "kind": "del",
+                  "text": "before"
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": "fn "
                 },
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": "="
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": "="
+                  "text": "=="
                 },
                 {
                   "kind": "add",
@@ -9917,10 +9658,24 @@
                 {
                   "kind": "add",
                   "color": "syntaxFunction",
-                  "text": "fn_of"
+                  "text": "fn"
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxFunction",
+                  "text": "_"
+                },
+                {
+                  "kind": "del",
+                  "text": "closing"
                 },
                 {
                   "kind": "add",
+                  "color": "syntaxFunction",
+                  "text": "of"
+                },
+                {
+                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "("
                 },
@@ -9940,24 +9695,140 @@
                   "text": " "
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": "a"
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "."
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": "new_line"
                 },
                 {
-                  "kind": "add",
+                  "kind": "del",
+                  "text": ", false, old_content, new_content"
+                },
+                {
+                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": ")"
+                },
+                {
+                  "kind": "del",
+                  "text": ";"
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 220,
+              "text": "            // The tail's fn must match the del's fn — the blank line between",
+              "delText": "            // The tail's fn must match the del's fn — the blank line between",
+              "spans": {
+                "del": [],
+                "add": []
+              },
+              "runs": [
+                {
+                  "kind": "del",
+                  "text": "            // The tail's fn must match the del's fn — the blank line between"
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 221,
+              "text": "            // fn bodies is the section boundary (`Some(result)` is in",
+              "delText": "            // fn bodies is the section boundary (`Some(result)` is in",
+              "spans": {
+                "del": [],
+                "add": []
+              },
+              "runs": [
+                {
+                  "kind": "del",
+                  "text": "            // fn bodies is the section boundary (`Some(result)` is in"
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 222,
+              "text": "            // `lookup`, the same fn as the old `None`; the `epoch` fn's",
+              "delText": "            // `lookup`, the same fn as the old `None`; the `epoch` fn's",
+              "spans": {
+                "del": [],
+                "add": []
+              },
+              "runs": [
+                {
+                  "kind": "del",
+                  "text": "            // `lookup`, the same fn as the old `None`; the `epoch` fn's"
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 223,
+              "text": "            // tail is a different fn).",
+              "delText": "            // tail is a different fn).",
+              "spans": {
+                "del": [],
+                "add": []
+              },
+              "runs": [
+                {
+                  "kind": "del",
+                  "text": "            // tail is a different fn)."
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 224,
+              "text": "            let same_fn = fn_of(old_content, r.old_line) == fn_of(new_content, a.new_line);",
+              "delText": "            let same_fn = fn_of(old_content, r.old_line) == fn_of(new_content, a.new_line);",
+              "spans": {
+                "del": [],
+                "add": []
+              },
+              "runs": [
+                {
+                  "kind": "del",
+                  "text": "            let same_fn = fn_of(old_content, r.old_line) == fn_of(new_content, a.new_line);"
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 225,
+              "text": "            let score = if r.text.trim_start().starts_with(\"return \")",
+              "delText": "            let score = if r.text.trim_start().starts_with(\"return \")",
+              "spans": {
+                "del": [],
+                "add": []
+              },
+              "runs": [
+                {
+                  "kind": "del",
+                  "text": "            let score = if r.text.trim_start().starts_with(\"return \")"
                 }
               ],
               "moved": false
@@ -9967,9 +9838,15 @@
               "newLine": 262,
               "oldLine": null,
               "text": "            {",
+              "delText": "                && is_tail_before_closing(a.new_line, false, old_content, new_content);",
               "spans": {
                 "del": [],
-                "add": []
+                "add": [
+                  [
+                    0,
+                    13
+                  ]
+                ]
               },
               "runs": [
                 {
@@ -9986,24 +9863,47 @@
               "moved": false
             },
             {
-              "kind": "add",
+              "kind": "mod",
               "newLine": 263,
-              "oldLine": null,
+              "oldLine": 231,
               "text": "                1.0",
+              "delText": "            } + if brace_tail && same_fn { 1.0 } else { 0.0 }",
               "spans": {
-                "del": [],
-                "add": []
+                "del": [
+                  [
+                    0,
+                    43
+                  ],
+                  [
+                    46,
+                    49
+                  ]
+                ],
+                "add": [
+                  [
+                    0,
+                    16
+                  ]
+                ]
               },
               "runs": [
+                {
+                  "kind": "del",
+                  "text": "            } + if brace_tail && same_fn { "
+                },
                 {
                   "kind": "add",
                   "color": "text",
                   "text": "                "
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxNumber",
                   "text": "1.0"
+                },
+                {
+                  "kind": "del",
+                  "text": " } "
                 }
               ],
               "moved": false
@@ -10013,9 +9913,15 @@
               "newLine": 264,
               "oldLine": null,
               "text": "            } else {",
+              "delText": "            } + if brace_tail && same_fn { 1.0 } else { 0.0 }",
               "spans": {
                 "del": [],
-                "add": []
+                "add": [
+                  [
+                    0,
+                    20
+                  ]
+                ]
               },
               "runs": [
                 {
@@ -10056,9 +9962,15 @@
               "newLine": 265,
               "oldLine": null,
               "text": "                0.0",
+              "delText": "            } + if brace_tail && same_fn { 1.0 } else { 0.0 }",
               "spans": {
                 "del": [],
-                "add": []
+                "add": [
+                  [
+                    0,
+                    19
+                  ]
+                ]
               },
               "runs": [
                 {
@@ -10079,6 +9991,40 @@
               "newLine": 266,
               "oldLine": null,
               "text": "            };",
+              "delText": "            } + if brace_tail && same_fn { 1.0 } else { 0.0 }",
+              "spans": {
+                "del": [],
+                "add": [
+                  [
+                    13,
+                    14
+                  ]
+                ]
+              },
+              "runs": [
+                {
+                  "kind": "common",
+                  "color": "text",
+                  "text": "            "
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxOperator",
+                  "text": "}"
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": ";"
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "add",
+              "newLine": 267,
+              "oldLine": null,
+              "text": "            let bonus = return_bonus + brace_bonus;",
               "spans": {
                 "del": [],
                 "add": []
@@ -10091,97 +10037,13 @@
                 },
                 {
                   "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": "}"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ";"
-                }
-              ],
-              "moved": false
-            },
-            {
-              "kind": "mod",
-              "newLine": 267,
-              "oldLine": 231,
-              "text": "            let bonus = return_bonus + brace_bonus;",
-              "delText": "            } + if brace_tail && same_fn { 1.0 } else { 0.0 }",
-              "spans": {
-                "del": [
-                  [
-                    12,
-                    13
-                  ],
-                  [
-                    16,
-                    19
-                  ],
-                  [
-                    25,
-                    61
-                  ]
-                ],
-                "add": [
-                  [
-                    12,
-                    36
-                  ],
-                  [
-                    45,
-                    51
-                  ]
-                ]
-              },
-              "runs": [
-                {
-                  "kind": "common",
-                  "color": "text",
-                  "text": "            "
-                },
-                {
-                  "kind": "del",
-                  "text": "}"
-                },
-                {
-                  "kind": "add",
                   "color": "syntaxKeyword",
                   "text": "let"
                 },
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": " bonus "
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": "="
-                },
-                {
-                  "kind": "add",
-                  "color": "text",
-                  "text": " return_bonus"
-                },
-                {
-                  "kind": "common",
-                  "color": "text",
                   "text": " "
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxOperator",
-                  "text": "+"
-                },
-                {
-                  "kind": "common",
-                  "color": "text",
-                  "text": " brace_"
-                },
-                {
-                  "kind": "del",
-                  "text": "if "
                 },
                 {
                   "kind": "add",
@@ -10190,115 +10052,76 @@
                 },
                 {
                   "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ";"
+                  "color": "text",
+                  "text": " "
                 },
                 {
-                  "kind": "del",
-                  "text": "tail && same_fn { 1.0 } else { 0.0 }"
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": "="
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": " "
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": "return_bonus"
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": " "
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": "+"
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": " "
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": "brace_bonus"
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": ";"
                 }
               ],
               "moved": false
             },
             {
-              "kind": "mod",
+              "kind": "add",
               "newLine": 268,
-              "oldLine": 225,
+              "oldLine": null,
               "text": "            let sim_max = if dt.tokens.is_empty() && at.tokens.is_empty() {",
-              "delText": "            let score = if r.text.trim_start().starts_with(\"return \")",
               "spans": {
-                "del": [
-                  [
-                    16,
-                    21
-                  ],
-                  [
-                    27,
-                    28
-                  ],
-                  [
-                    29,
-                    33
-                  ],
-                  [
-                    34,
-                    38
-                  ],
-                  [
-                    39,
-                    44
-                  ],
-                  [
-                    47,
-                    53
-                  ],
-                  [
-                    54,
-                    58
-                  ],
-                  [
-                    59,
-                    69
-                  ]
-                ],
-                "add": [
-                  [
-                    16,
-                    23
-                  ],
-                  [
-                    29,
-                    31
-                  ],
-                  [
-                    32,
-                    38
-                  ],
-                  [
-                    39,
-                    41
-                  ],
-                  [
-                    42,
-                    47
-                  ],
-                  [
-                    49,
-                    62
-                  ],
-                  [
-                    63,
-                    65
-                  ],
-                  [
-                    66,
-                    71
-                  ],
-                  [
-                    72,
-                    75
-                  ]
-                ]
+                "del": [],
+                "add": []
               },
               "runs": [
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": "            "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxKeyword",
                   "text": "let"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
-                },
-                {
-                  "kind": "del",
-                  "text": "score"
                 },
                 {
                   "kind": "add",
@@ -10306,33 +10129,29 @@
                   "text": "sim_max"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "="
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxKeyword",
                   "text": "if"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
-                },
-                {
-                  "kind": "del",
-                  "text": "r"
                 },
                 {
                   "kind": "add",
@@ -10340,13 +10159,9 @@
                   "text": "dt"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "."
-                },
-                {
-                  "kind": "del",
-                  "text": "text"
                 },
                 {
                   "kind": "add",
@@ -10354,37 +10169,24 @@
                   "text": "tokens"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "."
                 },
                 {
-                  "kind": "del",
-                  "text": "trim"
+                  "kind": "add",
+                  "color": "syntaxFunction",
+                  "text": "is_empty"
                 },
                 {
                   "kind": "add",
-                  "color": "syntaxFunction",
-                  "text": "is"
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxFunction",
-                  "text": "_"
-                },
-                {
-                  "kind": "del",
-                  "text": "start"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxFunction",
-                  "text": "empty"
-                },
-                {
-                  "kind": "common",
                   "color": "syntaxOperator",
-                  "text": "()"
+                  "text": "("
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": ")"
                 },
                 {
                   "kind": "add",
@@ -10394,12 +10196,22 @@
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": "&&"
+                  "text": "&"
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": "&"
                 },
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": " at"
+                  "text": " "
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": "at"
                 },
                 {
                   "kind": "add",
@@ -10412,41 +10224,19 @@
                   "text": "tokens"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "."
                 },
                 {
-                  "kind": "del",
-                  "text": "starts"
+                  "kind": "add",
+                  "color": "syntaxFunction",
+                  "text": "is_empty"
                 },
                 {
                   "kind": "add",
-                  "color": "syntaxFunction",
-                  "text": "is"
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxFunction",
-                  "text": "_"
-                },
-                {
-                  "kind": "del",
-                  "text": "with"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxFunction",
-                  "text": "empty"
-                },
-                {
-                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "("
-                },
-                {
-                  "kind": "del",
-                  "text": "\"return \")"
                 },
                 {
                   "kind": "add",
@@ -10658,24 +10448,61 @@
               "moved": false
             },
             {
-              "kind": "add",
+              "kind": "mod",
               "newLine": 271,
-              "oldLine": null,
+              "oldLine": 232,
               "text": "                0.0",
+              "delText": "                + parts.sim;",
               "spans": {
-                "del": [],
-                "add": []
+                "del": [
+                  [
+                    16,
+                    23
+                  ],
+                  [
+                    24,
+                    28
+                  ]
+                ],
+                "add": [
+                  [
+                    16,
+                    17
+                  ],
+                  [
+                    18,
+                    19
+                  ]
+                ]
               },
               "runs": [
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": "                "
                 },
                 {
+                  "kind": "del",
+                  "text": "+ parts"
+                },
+                {
                   "kind": "add",
                   "color": "syntaxNumber",
-                  "text": "0.0"
+                  "text": "0"
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxNumber",
+                  "text": "."
+                },
+                {
+                  "kind": "del",
+                  "text": "sim;"
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxNumber",
+                  "text": "0"
                 }
               ],
               "moved": false
@@ -12593,60 +12420,47 @@
               "moved": false
             },
             {
-              "kind": "mod",
+              "kind": "add",
               "newLine": 301,
-              "oldLine": 232,
+              "oldLine": null,
               "text": "                && parts.sim < 0.5",
-              "delText": "                + parts.sim;",
               "spans": {
-                "del": [
-                  [
-                    16,
-                    17
-                  ],
-                  [
-                    27,
-                    28
-                  ]
-                ],
-                "add": [
-                  [
-                    16,
-                    18
-                  ],
-                  [
-                    28,
-                    34
-                  ]
-                ]
+                "del": [],
+                "add": []
               },
               "runs": [
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": "                "
                 },
                 {
-                  "kind": "del",
-                  "text": "+"
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": "&"
                 },
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": "&&"
+                  "text": "&"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
-                  "text": " parts"
+                  "text": " "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
+                  "color": "text",
+                  "text": "parts"
+                },
+                {
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "."
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": "sim"
                 },
@@ -12669,10 +12483,6 @@
                   "kind": "add",
                   "color": "syntaxNumber",
                   "text": "0.5"
-                },
-                {
-                  "kind": "del",
-                  "text": ";"
                 }
               ],
               "moved": false
@@ -12945,6 +12755,24 @@
           "newStart": 348,
           "newCount": 45,
           "rows": [
+            {
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 277,
+              "text": "                    let text = win",
+              "delText": "                    let text = win",
+              "spans": {
+                "del": [],
+                "add": []
+              },
+              "runs": [
+                {
+                  "kind": "del",
+                  "text": "                    let text = win"
+                }
+              ],
+              "moved": false
+            },
             {
               "kind": "add",
               "newLine": 351,
@@ -13419,64 +13247,29 @@
               "moved": false
             },
             {
-              "kind": "mod",
+              "kind": "add",
               "newLine": 362,
-              "oldLine": 282,
+              "oldLine": null,
               "text": "                    let nt_tok_chars = &sr.tok_chars[tok_lo..tok_hi];",
-              "delText": "                    let sim = line_similarity_parts(&r.text, &text).sim;",
               "spans": {
-                "del": [
-                  [
-                    24,
-                    27
-                  ],
-                  [
-                    30,
-                    34
-                  ],
-                  [
-                    35,
-                    45
-                  ]
-                ],
-                "add": [
-                  [
-                    24,
-                    36
-                  ],
-                  [
-                    39,
-                    56
-                  ],
-                  [
-                    57,
-                    64
-                  ],
-                  [
-                    65,
-                    68
-                  ]
-                ]
+                "del": [],
+                "add": []
               },
               "runs": [
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": "                    "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxKeyword",
                   "text": "let"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
-                },
-                {
-                  "kind": "del",
-                  "text": "sim"
                 },
                 {
                   "kind": "add",
@@ -13484,23 +13277,19 @@
                   "text": "nt_tok_chars"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "="
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
-                },
-                {
-                  "kind": "del",
-                  "text": "line"
                 },
                 {
                   "kind": "add",
@@ -13530,41 +13319,22 @@
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": "tok"
-                },
-                {
-                  "kind": "common",
-                  "color": "text",
-                  "text": "_"
-                },
-                {
-                  "kind": "del",
-                  "text": "similarity"
-                },
-                {
-                  "kind": "add",
-                  "color": "text",
-                  "text": "lo"
+                  "text": "tok_lo"
                 },
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": ".."
+                  "text": "."
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": "."
                 },
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": "tok"
-                },
-                {
-                  "kind": "common",
-                  "color": "text",
-                  "text": "_"
-                },
-                {
-                  "kind": "add",
-                  "color": "text",
-                  "text": "hi"
+                  "text": "tok_hi"
                 },
                 {
                   "kind": "add",
@@ -13572,7 +13342,7 @@
                   "text": "]"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": ";"
                 }
@@ -13584,56 +13354,25 @@
               "newLine": 363,
               "oldLine": null,
               "text": "                    let nt_chars = sr.chars_prefix[k + w] - sr.chars_prefix[k];",
-              "delText": "                    let sim = line_similarity_parts(&r.text, &text).sim;",
               "spans": {
-                "del": [
-                  [
-                    24,
-                    27
-                  ],
-                  [
-                    68,
-                    71
-                  ]
-                ],
-                "add": [
-                  [
-                    24,
-                    32
-                  ],
-                  [
-                    35,
-                    37
-                  ],
-                  [
-                    38,
-                    62
-                  ],
-                  [
-                    63,
-                    78
-                  ]
-                ]
+                "del": [],
+                "add": []
               },
               "runs": [
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": "                    "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxKeyword",
                   "text": "let"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
-                },
-                {
-                  "kind": "del",
-                  "text": "sim"
                 },
                 {
                   "kind": "add",
@@ -13641,17 +13380,17 @@
                   "text": "nt_chars"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "="
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
@@ -13661,7 +13400,7 @@
                   "text": "sr"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "."
                 },
@@ -13678,7 +13417,12 @@
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": "k "
+                  "text": "k"
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": " "
                 },
                 {
                   "kind": "add",
@@ -13688,7 +13432,12 @@
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": " w"
+                  "text": " "
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": "w"
                 },
                 {
                   "kind": "add",
@@ -13708,16 +13457,17 @@
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": " sr"
+                  "text": " "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
+                  "color": "text",
+                  "text": "sr"
+                },
+                {
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "."
-                },
-                {
-                  "kind": "del",
-                  "text": "sim"
                 },
                 {
                   "kind": "add",
@@ -13740,7 +13490,7 @@
                   "text": "]"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": ";"
                 }
@@ -14037,39 +13787,68 @@
               "moved": false
             },
             {
-              "kind": "add",
+              "kind": "mod",
               "newLine": 372,
-              "oldLine": null,
+              "oldLine": 278,
               "text": "                            .iter()",
+              "delText": "                        .iter()",
+              "spans": {
+                "del": [
+                  [
+                    0,
+                    24
+                  ]
+                ],
+                "add": [
+                  [
+                    0,
+                    28
+                  ]
+                ]
+              },
+              "runs": [
+                {
+                  "kind": "common",
+                  "color": "text",
+                  "text": "                        "
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": "    "
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxOperator",
+                  "text": "."
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxFunction",
+                  "text": "iter"
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxOperator",
+                  "text": "()"
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 279,
+              "text": "                        .map(|&ai| h.rows[ai].text.as_str())",
+              "delText": "                        .map(|&ai| h.rows[ai].text.as_str())",
               "spans": {
                 "del": [],
                 "add": []
               },
               "runs": [
                 {
-                  "kind": "add",
-                  "color": "text",
-                  "text": "                            "
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": "."
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxFunction",
-                  "text": "iter"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": "("
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ")"
+                  "kind": "del",
+                  "text": "                        .map(|&ai| h.rows[ai].text.as_str())"
                 }
               ],
               "moved": false
@@ -14198,6 +13977,111 @@
               "moved": false
             },
             {
+              "kind": "mod",
+              "newLine": 374,
+              "oldLine": 280,
+              "text": "                            .collect::<Vec<_>>()",
+              "delText": "                        .collect::<Vec<_>>()",
+              "spans": {
+                "del": [
+                  [
+                    0,
+                    24
+                  ]
+                ],
+                "add": [
+                  [
+                    0,
+                    28
+                  ]
+                ]
+              },
+              "runs": [
+                {
+                  "kind": "common",
+                  "color": "text",
+                  "text": "                        "
+                },
+                {
+                  "kind": "add",
+                  "color": "text",
+                  "text": "    "
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxOperator",
+                  "text": "."
+                },
+                {
+                  "kind": "common",
+                  "color": "text",
+                  "text": "collect"
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxOperator",
+                  "text": "::<"
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxType",
+                  "text": "Vec"
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxOperator",
+                  "text": "<"
+                },
+                {
+                  "kind": "common",
+                  "color": "text",
+                  "text": "_"
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxOperator",
+                  "text": ">>()"
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 281,
+              "text": "                        .join(\"\\n\");",
+              "delText": "                        .join(\"\\n\");",
+              "spans": {
+                "del": [],
+                "add": []
+              },
+              "runs": [
+                {
+                  "kind": "del",
+                  "text": "                        .join(\"\\n\");"
+                }
+              ],
+              "moved": false
+            },
+            {
+              "kind": "del",
+              "newLine": null,
+              "oldLine": 282,
+              "text": "                    let sim = line_similarity_parts(&r.text, &text).sim;",
+              "delText": "                    let sim = line_similarity_parts(&r.text, &text).sim;",
+              "spans": {
+                "del": [],
+                "add": []
+              },
+              "runs": [
+                {
+                  "kind": "del",
+                  "text": "                    let sim = line_similarity_parts(&r.text, &text).sim;"
+                }
+              ],
+              "moved": false
+            },
+            {
               "kind": "add",
               "newLine": 375,
               "oldLine": null,
@@ -14241,24 +14125,13 @@
               "moved": false
             },
             {
-              "kind": "mod",
+              "kind": "add",
               "newLine": 376,
-              "oldLine": 278,
+              "oldLine": null,
               "text": "                            .trim()",
-              "delText": "                        .iter()",
               "spans": {
-                "del": [
-                  [
-                    0,
-                    31
-                  ]
-                ],
-                "add": [
-                  [
-                    0,
-                    35
-                  ]
-                ]
+                "del": [],
+                "add": []
               },
               "runs": [
                 {
@@ -14279,47 +14152,12 @@
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": "()"
+                  "text": "("
                 },
                 {
-                  "kind": "del",
-                  "text": "                        .iter()"
-                }
-              ],
-              "moved": false
-            },
-            {
-              "kind": "del",
-              "newLine": null,
-              "oldLine": 279,
-              "text": "                        .map(|&ai| h.rows[ai].text.as_str())",
-              "delText": "                        .map(|&ai| h.rows[ai].text.as_str())",
-              "spans": {
-                "del": [],
-                "add": []
-              },
-              "runs": [
-                {
-                  "kind": "del",
-                  "text": "                        .map(|&ai| h.rows[ai].text.as_str())"
-                }
-              ],
-              "moved": false
-            },
-            {
-              "kind": "del",
-              "newLine": null,
-              "oldLine": 281,
-              "text": "                        .join(\"\\n\");",
-              "delText": "                        .join(\"\\n\");",
-              "spans": {
-                "del": [],
-                "add": []
-              },
-              "runs": [
-                {
-                  "kind": "del",
-                  "text": "                        .join(\"\\n\");"
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": ")"
                 }
               ],
               "moved": false
@@ -14482,52 +14320,29 @@
               "moved": false
             },
             {
-              "kind": "mod",
+              "kind": "add",
               "newLine": 381,
-              "oldLine": 277,
+              "oldLine": null,
               "text": "                    let sim = sim_window(",
-              "delText": "                    let text = win",
               "spans": {
-                "del": [
-                  [
-                    24,
-                    28
-                  ],
-                  [
-                    31,
-                    34
-                  ]
-                ],
-                "add": [
-                  [
-                    24,
-                    27
-                  ],
-                  [
-                    30,
-                    41
-                  ]
-                ]
+                "del": [],
+                "add": []
               },
               "runs": [
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": "                    "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxKeyword",
                   "text": "let"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
-                },
-                {
-                  "kind": "del",
-                  "text": "text"
                 },
                 {
                   "kind": "add",
@@ -14535,17 +14350,17 @@
                   "text": "sim"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "="
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
@@ -14558,10 +14373,6 @@
                   "kind": "add",
                   "color": "syntaxOperator",
                   "text": "("
-                },
-                {
-                  "kind": "del",
-                  "text": "win"
                 }
               ],
               "moved": false
@@ -14854,9 +14665,9 @@
         }
       ],
       "counts": {
-        "adds": 135,
-        "dels": 34,
-        "mods": 15,
+        "adds": 141,
+        "dels": 40,
+        "mods": 10,
         "movs": 6
       },
       "contentRuns": [
@@ -54369,80 +54180,57 @@
           "moved": false
         },
         {
-          "kind": "add",
+          "kind": "mod",
           "newLine": 14,
-          "oldLine": null,
+          "oldLine": 14,
           "text": "use crate::similarity::{",
+          "delText": "use crate::similarity::{content_char_len, is_comment_line, line_similarity_parts};",
           "spans": {
             "del": [],
             "add": []
           },
           "runs": [
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxKeyword",
               "text": "use"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": " "
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxKeyword",
               "text": "crate"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxOperator",
-              "text": ":"
+              "text": "::"
             },
             {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": ":"
-            },
-            {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": "similarity"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxOperator",
-              "text": ":"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": ":"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": "{"
+              "text": "::{"
             }
           ],
           "moved": false
         },
         {
-          "kind": "mod",
+          "kind": "add",
           "newLine": 15,
-          "oldLine": 14,
+          "oldLine": null,
           "text": "    LineTokens, TokenInterner, content_char_len, is_comment_line, line_similarity_parts_tokens,",
           "delText": "use crate::similarity::{content_char_len, is_comment_line, line_similarity_parts};",
           "spans": {
-            "del": [
-              [
-                0,
-                24
-              ],
-              [
-                80,
-                82
-              ]
-            ],
+            "del": [],
             "add": [
               [
                 0,
@@ -54455,10 +54243,6 @@
             ]
           },
           "runs": [
-            {
-              "kind": "del",
-              "text": "use crate::similarity::{"
-            },
             {
               "kind": "add",
               "color": "text",
@@ -54518,10 +54302,6 @@
               "kind": "common",
               "color": "text",
               "text": " line_similarity_parts"
-            },
-            {
-              "kind": "del",
-              "text": "};"
             },
             {
               "kind": "add",
@@ -58979,6 +58759,14 @@
                 20
               ],
               [
+                23,
+                31
+              ],
+              [
+                32,
+                38
+              ],
+              [
                 39,
                 43
               ]
@@ -59047,6 +58835,10 @@
               "text": " "
             },
             {
+              "kind": "del",
+              "text": "*content"
+            },
+            {
               "kind": "add",
               "color": "text",
               "text": "add"
@@ -59055,6 +58847,10 @@
               "kind": "common",
               "color": "text",
               "text": "_"
+            },
+            {
+              "kind": "del",
+              "text": "prefix"
             },
             {
               "kind": "add",
@@ -59109,47 +58905,41 @@
           "moved": false
         },
         {
-          "kind": "add",
+          "kind": "mod",
           "newLine": 145,
-          "oldLine": null,
+          "oldLine": 103,
           "text": "            content_prefix",
-          "delText": "            let last = *content_prefix.last().unwrap();",
+          "delText": "            content_prefix.push(last + content_char_len(&h.rows[ai].text));",
           "spans": {
-            "del": [],
-            "add": [
+            "del": [
               [
-                12,
-                26
+                26,
+                27
               ]
-            ]
+            ],
+            "add": []
           },
           "runs": [
             {
               "kind": "common",
               "color": "text",
-              "text": "            "
+              "text": "            content_prefix"
             },
             {
-              "kind": "add",
-              "color": "text",
-              "text": "content_prefix"
+              "kind": "del",
+              "text": "."
             }
           ],
           "moved": false
         },
         {
-          "kind": "mod",
+          "kind": "add",
           "newLine": 146,
-          "oldLine": 103,
+          "oldLine": null,
           "text": "                .push(*content_prefix.last().unwrap() + content_char_len(&h.rows[ai].text));",
           "delText": "            content_prefix.push(last + content_char_len(&h.rows[ai].text));",
           "spans": {
-            "del": [
-              [
-                0,
-                26
-              ]
-            ],
+            "del": [],
             "add": [
               [
                 0,
@@ -59166,10 +58956,6 @@
             ]
           },
           "runs": [
-            {
-              "kind": "del",
-              "text": "            content_prefix"
-            },
             {
               "kind": "add",
               "color": "text",
@@ -59298,33 +59084,60 @@
           "newLine": 147,
           "oldLine": null,
           "text": "            chars_prefix.push(*chars_prefix.last().unwrap() + at.chars);",
+          "delText": "            content_prefix.push(last + content_char_len(&h.rows[ai].text));",
           "spans": {
             "del": [],
-            "add": []
+            "add": [
+              [
+                12,
+                17
+              ],
+              [
+                30,
+                44
+              ],
+              [
+                48,
+                59
+              ],
+              [
+                62,
+                64
+              ],
+              [
+                65,
+                70
+              ]
+            ]
           },
           "runs": [
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": "            "
             },
             {
               "kind": "add",
               "color": "text",
-              "text": "chars_prefix"
+              "text": "chars"
             },
             {
-              "kind": "add",
+              "kind": "common",
+              "color": "text",
+              "text": "_prefix"
+            },
+            {
+              "kind": "common",
               "color": "syntaxOperator",
               "text": "."
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxFunction",
               "text": "push"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxOperator",
               "text": "("
             },
@@ -59344,24 +59157,14 @@
               "text": "."
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxFunction",
               "text": "last"
             },
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": "("
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": ")"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": "."
+              "text": "()."
             },
             {
               "kind": "add",
@@ -59371,25 +59174,20 @@
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": "("
+              "text": "()"
             },
             {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": ")"
-            },
-            {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": " "
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxOperator",
               "text": "+"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": " "
             },
@@ -59399,7 +59197,7 @@
               "text": "at"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxOperator",
               "text": "."
             },
@@ -59409,14 +59207,9 @@
               "text": "chars"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxOperator",
-              "text": ")"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": ";"
+              "text": ");"
             }
           ],
           "moved": false
@@ -64039,106 +63832,24 @@
           "moved": false
         },
         {
-          "kind": "mod",
+          "kind": "add",
           "newLine": 245,
-          "oldLine": 220,
+          "oldLine": null,
           "text": "            // The bonuses are computed BEFORE the LCS: the sim's upper bound",
-          "delText": "            // The tail's fn must match the del's fn — the blank line between",
-          "spans": {
-            "del": [
-              [
-                19,
-                40
-              ],
-              [
-                44,
-                55
-              ],
-              [
-                59,
-                77
-              ]
-            ],
-            "add": [
-              [
-                19,
-                47
-              ],
-              [
-                51,
-                56
-              ],
-              [
-                60,
-                77
-              ]
-            ]
-          },
-          "runs": [
-            {
-              "kind": "common",
-              "color": "text",
-              "text": "            "
-            },
-            {
-              "kind": "common",
-              "color": "syntaxComment",
-              "text": "// The "
-            },
-            {
-              "kind": "del",
-              "text": "tail's fn must match "
-            },
-            {
-              "kind": "add",
-              "color": "syntaxComment",
-              "text": "bonuses are computed BEFORE "
-            },
-            {
-              "kind": "common",
-              "color": "syntaxComment",
-              "text": "the "
-            },
-            {
-              "kind": "del",
-              "text": "del's fn — "
-            },
-            {
-              "kind": "add",
-              "color": "syntaxComment",
-              "text": "LCS: "
-            },
-            {
-              "kind": "common",
-              "color": "syntaxComment",
-              "text": "the "
-            },
-            {
-              "kind": "add",
-              "color": "syntaxComment",
-              "text": "sim's upper bound"
-            },
-            {
-              "kind": "del",
-              "text": "blank line between"
-            }
-          ],
-          "moved": false
-        },
-        {
-          "kind": "del",
-          "newLine": null,
-          "oldLine": 221,
-          "text": "            // fn bodies is the section boundary (`Some(result)` is in",
-          "delText": "            // fn bodies is the section boundary (`Some(result)` is in",
           "spans": {
             "del": [],
             "add": []
           },
           "runs": [
             {
-              "kind": "del",
-              "text": "            // fn bodies is the section boundary (`Some(result)` is in"
+              "kind": "add",
+              "color": "text",
+              "text": "            "
+            },
+            {
+              "kind": "add",
+              "color": "syntaxComment",
+              "text": "// The bonuses are computed BEFORE the LCS: the sim's upper bound"
             }
           ],
           "moved": false
@@ -64167,97 +63878,24 @@
           "moved": false
         },
         {
-          "kind": "mod",
+          "kind": "add",
           "newLine": 247,
-          "oldLine": 222,
+          "oldLine": null,
           "text": "            // decides whether the LCS can beat the current best at all — the",
-          "delText": "            // `lookup`, the same fn as the old `None`; the `epoch` fn's",
-          "spans": {
-            "del": [
-              [
-                15,
-                24
-              ],
-              [
-                29,
-                40
-              ],
-              [
-                43,
-                72
-              ]
-            ],
-            "add": [
-              [
-                15,
-                30
-              ],
-              [
-                35,
-                74
-              ]
-            ]
-          },
-          "runs": [
-            {
-              "kind": "common",
-              "color": "text",
-              "text": "            "
-            },
-            {
-              "kind": "common",
-              "color": "syntaxComment",
-              "text": "// "
-            },
-            {
-              "kind": "del",
-              "text": "`lookup`,"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxComment",
-              "text": "decides whether"
-            },
-            {
-              "kind": "common",
-              "color": "syntaxComment",
-              "text": " the "
-            },
-            {
-              "kind": "del",
-              "text": "same fn as "
-            },
-            {
-              "kind": "add",
-              "color": "syntaxComment",
-              "text": "LCS can beat the current best at all — "
-            },
-            {
-              "kind": "common",
-              "color": "syntaxComment",
-              "text": "the"
-            },
-            {
-              "kind": "del",
-              "text": " old `None`; the `epoch` fn's"
-            }
-          ],
-          "moved": false
-        },
-        {
-          "kind": "del",
-          "newLine": null,
-          "oldLine": 223,
-          "text": "            // tail is a different fn).",
-          "delText": "            // tail is a different fn).",
           "spans": {
             "del": [],
             "add": []
           },
           "runs": [
             {
-              "kind": "del",
-              "text": "            // tail is a different fn)."
+              "kind": "add",
+              "color": "text",
+              "text": "            "
+            },
+            {
+              "kind": "add",
+              "color": "syntaxComment",
+              "text": "// decides whether the LCS can beat the current best at all — the"
             }
           ],
           "moved": false
@@ -64309,142 +63947,49 @@
           "moved": false
         },
         {
-          "kind": "mod",
+          "kind": "add",
           "newLine": 250,
-          "oldLine": 224,
+          "oldLine": null,
           "text": "            let return_bonus = if r.text.trim_start().starts_with(\"return \")",
-          "delText": "            let same_fn = fn_of(old_content, r.old_line) == fn_of(new_content, a.new_line);",
           "spans": {
-            "del": [
-              [
-                16,
-                20
-              ],
-              [
-                21,
-                23
-              ],
-              [
-                26,
-                44
-              ],
-              [
-                47,
-                50
-              ],
-              [
-                51,
-                55
-              ],
-              [
-                56,
-                62
-              ],
-              [
-                63,
-                65
-              ],
-              [
-                66,
-                89
-              ],
-              [
-                90,
-                91
-              ]
-            ],
-            "add": [
-              [
-                16,
-                22
-              ],
-              [
-                23,
-                28
-              ],
-              [
-                31,
-                33
-              ],
-              [
-                36,
-                45
-              ],
-              [
-                46,
-                52
-              ],
-              [
-                53,
-                60
-              ],
-              [
-                61,
-                65
-              ],
-              [
-                66,
-                75
-              ]
-            ]
+            "del": [],
+            "add": []
           },
           "runs": [
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": "            "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxKeyword",
               "text": "let"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
             {
-              "kind": "del",
-              "text": "same"
+              "kind": "add",
+              "color": "text",
+              "text": "return_bonus"
             },
             {
               "kind": "add",
-              "color": "text",
-              "text": "return"
-            },
-            {
-              "kind": "common",
-              "color": "text",
-              "text": "_"
-            },
-            {
-              "kind": "del",
-              "text": "fn"
-            },
-            {
-              "kind": "add",
-              "color": "text",
-              "text": "bonus"
-            },
-            {
-              "kind": "common",
               "color": "text",
               "text": " "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "="
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
-            },
-            {
-              "kind": "del",
-              "text": "fn_of(old_content,"
             },
             {
               "kind": "add",
@@ -64452,18 +63997,19 @@
               "text": "if"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
-              "text": " r"
+              "text": " "
             },
             {
-              "kind": "common",
+              "kind": "add",
+              "color": "text",
+              "text": "r"
+            },
+            {
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "."
-            },
-            {
-              "kind": "del",
-              "text": "old"
             },
             {
               "kind": "add",
@@ -64478,21 +64024,7 @@
             {
               "kind": "add",
               "color": "syntaxFunction",
-              "text": "trim"
-            },
-            {
-              "kind": "common",
-              "color": "syntaxFunction",
-              "text": "_"
-            },
-            {
-              "kind": "del",
-              "text": "line"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxFunction",
-              "text": "start"
+              "text": "trim_start"
             },
             {
               "kind": "add",
@@ -64500,13 +64032,9 @@
               "text": "("
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": ")"
-            },
-            {
-              "kind": "del",
-              "text": " == fn"
             },
             {
               "kind": "add",
@@ -64516,30 +64044,12 @@
             {
               "kind": "add",
               "color": "syntaxFunction",
-              "text": "starts"
-            },
-            {
-              "kind": "common",
-              "color": "syntaxFunction",
-              "text": "_"
-            },
-            {
-              "kind": "del",
-              "text": "of"
+              "text": "starts_with"
             },
             {
               "kind": "add",
-              "color": "syntaxFunction",
-              "text": "with"
-            },
-            {
-              "kind": "common",
               "color": "syntaxOperator",
               "text": "("
-            },
-            {
-              "kind": "del",
-              "text": "new_content, a.new_line"
             },
             {
               "kind": "add",
@@ -64547,13 +64057,9 @@
               "text": "\"return \""
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": ")"
-            },
-            {
-              "kind": "del",
-              "text": ";"
             }
           ],
           "moved": false
@@ -64969,24 +64475,11 @@
           "text": "            let brace_bonus = if del_is_tail",
           "delText": "            let brace_tail = is_tail_before_closing(r.old_line, true, old_content, new_content)",
           "spans": {
-            "del": [
-              [
-                22,
-                26
-              ],
-              [
-                36,
-                95
-              ]
-            ],
+            "del": [],
             "add": [
               [
                 22,
-                27
-              ],
-              [
-                30,
-                37
+                44
               ]
             ]
           },
@@ -65007,26 +64500,17 @@
               "text": " brace_"
             },
             {
-              "kind": "del",
-              "text": "tail"
+              "kind": "add",
+              "color": "text",
+              "text": "bonus "
             },
             {
               "kind": "add",
-              "color": "text",
-              "text": "bonus"
-            },
-            {
-              "kind": "common",
-              "color": "text",
-              "text": " "
-            },
-            {
-              "kind": "common",
               "color": "syntaxOperator",
               "text": "="
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
@@ -65038,48 +64522,60 @@
             {
               "kind": "add",
               "color": "text",
-              "text": " del_"
-            },
-            {
-              "kind": "common",
-              "color": "text",
-              "text": "is_tail"
-            },
-            {
-              "kind": "del",
-              "text": "_before_closing(r.old_line, true, old_content, new_content)"
+              "text": " del_is_tail"
             }
           ],
           "moved": false
         },
         {
-          "kind": "mod",
+          "kind": "add",
           "newLine": 260,
-          "oldLine": 219,
+          "oldLine": null,
           "text": "                && is_tail_before_closing(a.new_line, false, old_content, new_content)",
-          "delText": "                && is_tail_before_closing(a.new_line, false, old_content, new_content);",
+          "delText": "            let brace_tail = is_tail_before_closing(r.old_line, true, old_content, new_content)",
           "spans": {
             "del": [
               [
-                86,
-                87
+                54,
+                57
+              ],
+              [
+                64,
+                68
               ]
             ],
-            "add": []
+            "add": [
+              [
+                0,
+                19
+              ],
+              [
+                42,
+                43
+              ],
+              [
+                44,
+                47
+              ],
+              [
+                54,
+                59
+              ]
+            ]
           },
           "runs": [
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": "                "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "&&"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
@@ -65094,7 +64590,7 @@
               "text": "("
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": "a"
             },
@@ -65104,9 +64600,18 @@
               "text": "."
             },
             {
+              "kind": "del",
+              "text": "old"
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": "new"
+            },
+            {
               "kind": "common",
               "color": "text",
-              "text": "new_line"
+              "text": "_line"
             },
             {
               "kind": "common",
@@ -65116,7 +64621,16 @@
             {
               "kind": "common",
               "color": "text",
-              "text": " false"
+              "text": " "
+            },
+            {
+              "kind": "del",
+              "text": "true"
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": "false"
             },
             {
               "kind": "common",
@@ -65142,63 +64656,101 @@
               "kind": "common",
               "color": "syntaxOperator",
               "text": ")"
-            },
-            {
-              "kind": "del",
-              "text": ";"
             }
           ],
           "moved": false
         },
         {
-          "kind": "add",
+          "kind": "mod",
           "newLine": 261,
-          "oldLine": null,
+          "oldLine": 219,
           "text": "                && del_fn == fn_of(new_content, a.new_line)",
+          "delText": "                && is_tail_before_closing(a.new_line, false, old_content, new_content);",
           "spans": {
-            "del": [],
-            "add": []
+            "del": [
+              [
+                19,
+                26
+              ],
+              [
+                27,
+                33
+              ],
+              [
+                34,
+                41
+              ],
+              [
+                52,
+                85
+              ],
+              [
+                86,
+                87
+              ]
+            ],
+            "add": [
+              [
+                19,
+                22
+              ],
+              [
+                23,
+                31
+              ],
+              [
+                32,
+                34
+              ],
+              [
+                35,
+                48
+              ]
+            ]
           },
           "runs": [
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": "                "
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxOperator",
-              "text": "&"
+              "text": "&&"
             },
             {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": "&"
-            },
-            {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": " "
             },
             {
-              "kind": "add",
-              "color": "text",
-              "text": "del_fn"
+              "kind": "del",
+              "text": "is_tail"
             },
             {
               "kind": "add",
               "color": "text",
-              "text": " "
+              "text": "del"
+            },
+            {
+              "kind": "common",
+              "color": "text",
+              "text": "_"
+            },
+            {
+              "kind": "del",
+              "text": "before"
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": "fn "
             },
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": "="
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": "="
+              "text": "=="
             },
             {
               "kind": "add",
@@ -65208,10 +64760,24 @@
             {
               "kind": "add",
               "color": "syntaxFunction",
-              "text": "fn_of"
+              "text": "fn"
+            },
+            {
+              "kind": "common",
+              "color": "syntaxFunction",
+              "text": "_"
+            },
+            {
+              "kind": "del",
+              "text": "closing"
             },
             {
               "kind": "add",
+              "color": "syntaxFunction",
+              "text": "of"
+            },
+            {
+              "kind": "common",
               "color": "syntaxOperator",
               "text": "("
             },
@@ -65231,24 +64797,140 @@
               "text": " "
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": "a"
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxOperator",
               "text": "."
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": "new_line"
             },
             {
-              "kind": "add",
+              "kind": "del",
+              "text": ", false, old_content, new_content"
+            },
+            {
+              "kind": "common",
               "color": "syntaxOperator",
               "text": ")"
+            },
+            {
+              "kind": "del",
+              "text": ";"
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 220,
+          "text": "            // The tail's fn must match the del's fn — the blank line between",
+          "delText": "            // The tail's fn must match the del's fn — the blank line between",
+          "spans": {
+            "del": [],
+            "add": []
+          },
+          "runs": [
+            {
+              "kind": "del",
+              "text": "            // The tail's fn must match the del's fn — the blank line between"
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 221,
+          "text": "            // fn bodies is the section boundary (`Some(result)` is in",
+          "delText": "            // fn bodies is the section boundary (`Some(result)` is in",
+          "spans": {
+            "del": [],
+            "add": []
+          },
+          "runs": [
+            {
+              "kind": "del",
+              "text": "            // fn bodies is the section boundary (`Some(result)` is in"
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 222,
+          "text": "            // `lookup`, the same fn as the old `None`; the `epoch` fn's",
+          "delText": "            // `lookup`, the same fn as the old `None`; the `epoch` fn's",
+          "spans": {
+            "del": [],
+            "add": []
+          },
+          "runs": [
+            {
+              "kind": "del",
+              "text": "            // `lookup`, the same fn as the old `None`; the `epoch` fn's"
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 223,
+          "text": "            // tail is a different fn).",
+          "delText": "            // tail is a different fn).",
+          "spans": {
+            "del": [],
+            "add": []
+          },
+          "runs": [
+            {
+              "kind": "del",
+              "text": "            // tail is a different fn)."
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 224,
+          "text": "            let same_fn = fn_of(old_content, r.old_line) == fn_of(new_content, a.new_line);",
+          "delText": "            let same_fn = fn_of(old_content, r.old_line) == fn_of(new_content, a.new_line);",
+          "spans": {
+            "del": [],
+            "add": []
+          },
+          "runs": [
+            {
+              "kind": "del",
+              "text": "            let same_fn = fn_of(old_content, r.old_line) == fn_of(new_content, a.new_line);"
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 225,
+          "text": "            let score = if r.text.trim_start().starts_with(\"return \")",
+          "delText": "            let score = if r.text.trim_start().starts_with(\"return \")",
+          "spans": {
+            "del": [],
+            "add": []
+          },
+          "runs": [
+            {
+              "kind": "del",
+              "text": "            let score = if r.text.trim_start().starts_with(\"return \")"
             }
           ],
           "moved": false
@@ -65258,9 +64940,15 @@
           "newLine": 262,
           "oldLine": null,
           "text": "            {",
+          "delText": "                && is_tail_before_closing(a.new_line, false, old_content, new_content);",
           "spans": {
             "del": [],
-            "add": []
+            "add": [
+              [
+                0,
+                13
+              ]
+            ]
           },
           "runs": [
             {
@@ -65277,24 +64965,47 @@
           "moved": false
         },
         {
-          "kind": "add",
+          "kind": "mod",
           "newLine": 263,
-          "oldLine": null,
+          "oldLine": 231,
           "text": "                1.0",
+          "delText": "            } + if brace_tail && same_fn { 1.0 } else { 0.0 }",
           "spans": {
-            "del": [],
-            "add": []
+            "del": [
+              [
+                0,
+                43
+              ],
+              [
+                46,
+                49
+              ]
+            ],
+            "add": [
+              [
+                0,
+                16
+              ]
+            ]
           },
           "runs": [
+            {
+              "kind": "del",
+              "text": "            } + if brace_tail && same_fn { "
+            },
             {
               "kind": "add",
               "color": "text",
               "text": "                "
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxNumber",
               "text": "1.0"
+            },
+            {
+              "kind": "del",
+              "text": " } "
             }
           ],
           "moved": false
@@ -65304,9 +65015,15 @@
           "newLine": 264,
           "oldLine": null,
           "text": "            } else {",
+          "delText": "            } + if brace_tail && same_fn { 1.0 } else { 0.0 }",
           "spans": {
             "del": [],
-            "add": []
+            "add": [
+              [
+                0,
+                20
+              ]
+            ]
           },
           "runs": [
             {
@@ -65347,9 +65064,15 @@
           "newLine": 265,
           "oldLine": null,
           "text": "                0.0",
+          "delText": "            } + if brace_tail && same_fn { 1.0 } else { 0.0 }",
           "spans": {
             "del": [],
-            "add": []
+            "add": [
+              [
+                0,
+                19
+              ]
+            ]
           },
           "runs": [
             {
@@ -65370,6 +65093,40 @@
           "newLine": 266,
           "oldLine": null,
           "text": "            };",
+          "delText": "            } + if brace_tail && same_fn { 1.0 } else { 0.0 }",
+          "spans": {
+            "del": [],
+            "add": [
+              [
+                13,
+                14
+              ]
+            ]
+          },
+          "runs": [
+            {
+              "kind": "common",
+              "color": "text",
+              "text": "            "
+            },
+            {
+              "kind": "common",
+              "color": "syntaxOperator",
+              "text": "}"
+            },
+            {
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": ";"
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "add",
+          "newLine": 267,
+          "oldLine": null,
+          "text": "            let bonus = return_bonus + brace_bonus;",
           "spans": {
             "del": [],
             "add": []
@@ -65382,97 +65139,13 @@
             },
             {
               "kind": "add",
-              "color": "syntaxOperator",
-              "text": "}"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": ";"
-            }
-          ],
-          "moved": false
-        },
-        {
-          "kind": "mod",
-          "newLine": 267,
-          "oldLine": 231,
-          "text": "            let bonus = return_bonus + brace_bonus;",
-          "delText": "            } + if brace_tail && same_fn { 1.0 } else { 0.0 }",
-          "spans": {
-            "del": [
-              [
-                12,
-                13
-              ],
-              [
-                16,
-                19
-              ],
-              [
-                25,
-                61
-              ]
-            ],
-            "add": [
-              [
-                12,
-                36
-              ],
-              [
-                45,
-                51
-              ]
-            ]
-          },
-          "runs": [
-            {
-              "kind": "common",
-              "color": "text",
-              "text": "            "
-            },
-            {
-              "kind": "del",
-              "text": "}"
-            },
-            {
-              "kind": "add",
               "color": "syntaxKeyword",
               "text": "let"
             },
             {
               "kind": "add",
               "color": "text",
-              "text": " bonus "
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": "="
-            },
-            {
-              "kind": "add",
-              "color": "text",
-              "text": " return_bonus"
-            },
-            {
-              "kind": "common",
-              "color": "text",
               "text": " "
-            },
-            {
-              "kind": "common",
-              "color": "syntaxOperator",
-              "text": "+"
-            },
-            {
-              "kind": "common",
-              "color": "text",
-              "text": " brace_"
-            },
-            {
-              "kind": "del",
-              "text": "if "
             },
             {
               "kind": "add",
@@ -65481,115 +65154,76 @@
             },
             {
               "kind": "add",
-              "color": "syntaxOperator",
-              "text": ";"
+              "color": "text",
+              "text": " "
             },
             {
-              "kind": "del",
-              "text": "tail && same_fn { 1.0 } else { 0.0 }"
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": "="
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": " "
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": "return_bonus"
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": " "
+            },
+            {
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": "+"
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": " "
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": "brace_bonus"
+            },
+            {
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": ";"
             }
           ],
           "moved": false
         },
         {
-          "kind": "mod",
+          "kind": "add",
           "newLine": 268,
-          "oldLine": 225,
+          "oldLine": null,
           "text": "            let sim_max = if dt.tokens.is_empty() && at.tokens.is_empty() {",
-          "delText": "            let score = if r.text.trim_start().starts_with(\"return \")",
           "spans": {
-            "del": [
-              [
-                16,
-                21
-              ],
-              [
-                27,
-                28
-              ],
-              [
-                29,
-                33
-              ],
-              [
-                34,
-                38
-              ],
-              [
-                39,
-                44
-              ],
-              [
-                47,
-                53
-              ],
-              [
-                54,
-                58
-              ],
-              [
-                59,
-                69
-              ]
-            ],
-            "add": [
-              [
-                16,
-                23
-              ],
-              [
-                29,
-                31
-              ],
-              [
-                32,
-                38
-              ],
-              [
-                39,
-                41
-              ],
-              [
-                42,
-                47
-              ],
-              [
-                49,
-                62
-              ],
-              [
-                63,
-                65
-              ],
-              [
-                66,
-                71
-              ],
-              [
-                72,
-                75
-              ]
-            ]
+            "del": [],
+            "add": []
           },
           "runs": [
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": "            "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxKeyword",
               "text": "let"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
-            },
-            {
-              "kind": "del",
-              "text": "score"
             },
             {
               "kind": "add",
@@ -65597,33 +65231,29 @@
               "text": "sim_max"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "="
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxKeyword",
               "text": "if"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
-            },
-            {
-              "kind": "del",
-              "text": "r"
             },
             {
               "kind": "add",
@@ -65631,13 +65261,9 @@
               "text": "dt"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "."
-            },
-            {
-              "kind": "del",
-              "text": "text"
             },
             {
               "kind": "add",
@@ -65645,37 +65271,24 @@
               "text": "tokens"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "."
             },
             {
-              "kind": "del",
-              "text": "trim"
+              "kind": "add",
+              "color": "syntaxFunction",
+              "text": "is_empty"
             },
             {
               "kind": "add",
-              "color": "syntaxFunction",
-              "text": "is"
-            },
-            {
-              "kind": "common",
-              "color": "syntaxFunction",
-              "text": "_"
-            },
-            {
-              "kind": "del",
-              "text": "start"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxFunction",
-              "text": "empty"
-            },
-            {
-              "kind": "common",
               "color": "syntaxOperator",
-              "text": "()"
+              "text": "("
+            },
+            {
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": ")"
             },
             {
               "kind": "add",
@@ -65685,12 +65298,22 @@
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": "&&"
+              "text": "&"
+            },
+            {
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": "&"
             },
             {
               "kind": "add",
               "color": "text",
-              "text": " at"
+              "text": " "
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": "at"
             },
             {
               "kind": "add",
@@ -65703,41 +65326,19 @@
               "text": "tokens"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "."
             },
             {
-              "kind": "del",
-              "text": "starts"
+              "kind": "add",
+              "color": "syntaxFunction",
+              "text": "is_empty"
             },
             {
               "kind": "add",
-              "color": "syntaxFunction",
-              "text": "is"
-            },
-            {
-              "kind": "common",
-              "color": "syntaxFunction",
-              "text": "_"
-            },
-            {
-              "kind": "del",
-              "text": "with"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxFunction",
-              "text": "empty"
-            },
-            {
-              "kind": "common",
               "color": "syntaxOperator",
               "text": "("
-            },
-            {
-              "kind": "del",
-              "text": "\"return \")"
             },
             {
               "kind": "add",
@@ -65949,24 +65550,61 @@
           "moved": false
         },
         {
-          "kind": "add",
+          "kind": "mod",
           "newLine": 271,
-          "oldLine": null,
+          "oldLine": 232,
           "text": "                0.0",
+          "delText": "                + parts.sim;",
           "spans": {
-            "del": [],
-            "add": []
+            "del": [
+              [
+                16,
+                23
+              ],
+              [
+                24,
+                28
+              ]
+            ],
+            "add": [
+              [
+                16,
+                17
+              ],
+              [
+                18,
+                19
+              ]
+            ]
           },
           "runs": [
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": "                "
             },
             {
+              "kind": "del",
+              "text": "+ parts"
+            },
+            {
               "kind": "add",
               "color": "syntaxNumber",
-              "text": "0.0"
+              "text": "0"
+            },
+            {
+              "kind": "common",
+              "color": "syntaxNumber",
+              "text": "."
+            },
+            {
+              "kind": "del",
+              "text": "sim;"
+            },
+            {
+              "kind": "add",
+              "color": "syntaxNumber",
+              "text": "0"
             }
           ],
           "moved": false
@@ -67884,60 +67522,47 @@
           "moved": false
         },
         {
-          "kind": "mod",
+          "kind": "add",
           "newLine": 301,
-          "oldLine": 232,
+          "oldLine": null,
           "text": "                && parts.sim < 0.5",
-          "delText": "                + parts.sim;",
           "spans": {
-            "del": [
-              [
-                16,
-                17
-              ],
-              [
-                27,
-                28
-              ]
-            ],
-            "add": [
-              [
-                16,
-                18
-              ],
-              [
-                28,
-                34
-              ]
-            ]
+            "del": [],
+            "add": []
           },
           "runs": [
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": "                "
             },
             {
-              "kind": "del",
-              "text": "+"
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": "&"
             },
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": "&&"
+              "text": "&"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
-              "text": " parts"
+              "text": " "
             },
             {
-              "kind": "common",
+              "kind": "add",
+              "color": "text",
+              "text": "parts"
+            },
+            {
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "."
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": "sim"
             },
@@ -67960,10 +67585,6 @@
               "kind": "add",
               "color": "syntaxNumber",
               "text": "0.5"
-            },
-            {
-              "kind": "del",
-              "text": ";"
             }
           ],
           "moved": false
@@ -68955,6 +68576,24 @@
           "moved": false
         },
         {
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 277,
+          "text": "                    let text = win",
+          "delText": "                    let text = win",
+          "spans": {
+            "del": [],
+            "add": []
+          },
+          "runs": [
+            {
+              "kind": "del",
+              "text": "                    let text = win"
+            }
+          ],
+          "moved": false
+        },
+        {
           "kind": "add",
           "newLine": 351,
           "oldLine": null,
@@ -69428,64 +69067,29 @@
           "moved": false
         },
         {
-          "kind": "mod",
+          "kind": "add",
           "newLine": 362,
-          "oldLine": 282,
+          "oldLine": null,
           "text": "                    let nt_tok_chars = &sr.tok_chars[tok_lo..tok_hi];",
-          "delText": "                    let sim = line_similarity_parts(&r.text, &text).sim;",
           "spans": {
-            "del": [
-              [
-                24,
-                27
-              ],
-              [
-                30,
-                34
-              ],
-              [
-                35,
-                45
-              ]
-            ],
-            "add": [
-              [
-                24,
-                36
-              ],
-              [
-                39,
-                56
-              ],
-              [
-                57,
-                64
-              ],
-              [
-                65,
-                68
-              ]
-            ]
+            "del": [],
+            "add": []
           },
           "runs": [
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": "                    "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxKeyword",
               "text": "let"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
-            },
-            {
-              "kind": "del",
-              "text": "sim"
             },
             {
               "kind": "add",
@@ -69493,23 +69097,19 @@
               "text": "nt_tok_chars"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "="
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
-            },
-            {
-              "kind": "del",
-              "text": "line"
             },
             {
               "kind": "add",
@@ -69539,41 +69139,22 @@
             {
               "kind": "add",
               "color": "text",
-              "text": "tok"
-            },
-            {
-              "kind": "common",
-              "color": "text",
-              "text": "_"
-            },
-            {
-              "kind": "del",
-              "text": "similarity"
-            },
-            {
-              "kind": "add",
-              "color": "text",
-              "text": "lo"
+              "text": "tok_lo"
             },
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": ".."
+              "text": "."
+            },
+            {
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": "."
             },
             {
               "kind": "add",
               "color": "text",
-              "text": "tok"
-            },
-            {
-              "kind": "common",
-              "color": "text",
-              "text": "_"
-            },
-            {
-              "kind": "add",
-              "color": "text",
-              "text": "hi"
+              "text": "tok_hi"
             },
             {
               "kind": "add",
@@ -69581,7 +69162,7 @@
               "text": "]"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": ";"
             }
@@ -69593,56 +69174,25 @@
           "newLine": 363,
           "oldLine": null,
           "text": "                    let nt_chars = sr.chars_prefix[k + w] - sr.chars_prefix[k];",
-          "delText": "                    let sim = line_similarity_parts(&r.text, &text).sim;",
           "spans": {
-            "del": [
-              [
-                24,
-                27
-              ],
-              [
-                68,
-                71
-              ]
-            ],
-            "add": [
-              [
-                24,
-                32
-              ],
-              [
-                35,
-                37
-              ],
-              [
-                38,
-                62
-              ],
-              [
-                63,
-                78
-              ]
-            ]
+            "del": [],
+            "add": []
           },
           "runs": [
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": "                    "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxKeyword",
               "text": "let"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
-            },
-            {
-              "kind": "del",
-              "text": "sim"
             },
             {
               "kind": "add",
@@ -69650,17 +69200,17 @@
               "text": "nt_chars"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "="
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
@@ -69670,7 +69220,7 @@
               "text": "sr"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "."
             },
@@ -69687,7 +69237,12 @@
             {
               "kind": "add",
               "color": "text",
-              "text": "k "
+              "text": "k"
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": " "
             },
             {
               "kind": "add",
@@ -69697,7 +69252,12 @@
             {
               "kind": "add",
               "color": "text",
-              "text": " w"
+              "text": " "
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": "w"
             },
             {
               "kind": "add",
@@ -69717,16 +69277,17 @@
             {
               "kind": "add",
               "color": "text",
-              "text": " sr"
+              "text": " "
             },
             {
-              "kind": "common",
+              "kind": "add",
+              "color": "text",
+              "text": "sr"
+            },
+            {
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "."
-            },
-            {
-              "kind": "del",
-              "text": "sim"
             },
             {
               "kind": "add",
@@ -69749,7 +69310,7 @@
               "text": "]"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": ";"
             }
@@ -70046,39 +69607,68 @@
           "moved": false
         },
         {
-          "kind": "add",
+          "kind": "mod",
           "newLine": 372,
-          "oldLine": null,
+          "oldLine": 278,
           "text": "                            .iter()",
+          "delText": "                        .iter()",
+          "spans": {
+            "del": [
+              [
+                0,
+                24
+              ]
+            ],
+            "add": [
+              [
+                0,
+                28
+              ]
+            ]
+          },
+          "runs": [
+            {
+              "kind": "common",
+              "color": "text",
+              "text": "                        "
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": "    "
+            },
+            {
+              "kind": "common",
+              "color": "syntaxOperator",
+              "text": "."
+            },
+            {
+              "kind": "common",
+              "color": "syntaxFunction",
+              "text": "iter"
+            },
+            {
+              "kind": "common",
+              "color": "syntaxOperator",
+              "text": "()"
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 279,
+          "text": "                        .map(|&ai| h.rows[ai].text.as_str())",
+          "delText": "                        .map(|&ai| h.rows[ai].text.as_str())",
           "spans": {
             "del": [],
             "add": []
           },
           "runs": [
             {
-              "kind": "add",
-              "color": "text",
-              "text": "                            "
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": "."
-            },
-            {
-              "kind": "add",
-              "color": "syntaxFunction",
-              "text": "iter"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": "("
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": ")"
+              "kind": "del",
+              "text": "                        .map(|&ai| h.rows[ai].text.as_str())"
             }
           ],
           "moved": false
@@ -70207,80 +69797,106 @@
           "moved": false
         },
         {
-          "kind": "ctx",
+          "kind": "mod",
           "newLine": 374,
-          "oldLine": null,
+          "oldLine": 280,
           "text": "                            .collect::<Vec<_>>()",
-          "delText": "                            .collect::<Vec<_>>()",
+          "delText": "                        .collect::<Vec<_>>()",
+          "spans": {
+            "del": [
+              [
+                0,
+                24
+              ]
+            ],
+            "add": [
+              [
+                0,
+                28
+              ]
+            ]
+          },
+          "runs": [
+            {
+              "kind": "common",
+              "color": "text",
+              "text": "                        "
+            },
+            {
+              "kind": "add",
+              "color": "text",
+              "text": "    "
+            },
+            {
+              "kind": "common",
+              "color": "syntaxOperator",
+              "text": "."
+            },
+            {
+              "kind": "common",
+              "color": "text",
+              "text": "collect"
+            },
+            {
+              "kind": "common",
+              "color": "syntaxOperator",
+              "text": "::<"
+            },
+            {
+              "kind": "common",
+              "color": "syntaxType",
+              "text": "Vec"
+            },
+            {
+              "kind": "common",
+              "color": "syntaxOperator",
+              "text": "<"
+            },
+            {
+              "kind": "common",
+              "color": "text",
+              "text": "_"
+            },
+            {
+              "kind": "common",
+              "color": "syntaxOperator",
+              "text": ">>()"
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 281,
+          "text": "                        .join(\"\\n\");",
+          "delText": "                        .join(\"\\n\");",
           "spans": {
             "del": [],
             "add": []
           },
           "runs": [
             {
-              "kind": "ctx",
-              "color": "text",
-              "text": "                            "
-            },
+              "kind": "del",
+              "text": "                        .join(\"\\n\");"
+            }
+          ],
+          "moved": false
+        },
+        {
+          "kind": "del",
+          "newLine": null,
+          "oldLine": 282,
+          "text": "                    let sim = line_similarity_parts(&r.text, &text).sim;",
+          "delText": "                    let sim = line_similarity_parts(&r.text, &text).sim;",
+          "spans": {
+            "del": [],
+            "add": []
+          },
+          "runs": [
             {
-              "kind": "ctx",
-              "color": "syntaxOperator",
-              "text": "."
-            },
-            {
-              "kind": "ctx",
-              "color": "text",
-              "text": "collect"
-            },
-            {
-              "kind": "ctx",
-              "color": "syntaxOperator",
-              "text": ":"
-            },
-            {
-              "kind": "ctx",
-              "color": "syntaxOperator",
-              "text": ":"
-            },
-            {
-              "kind": "ctx",
-              "color": "syntaxOperator",
-              "text": "<"
-            },
-            {
-              "kind": "ctx",
-              "color": "syntaxType",
-              "text": "Vec"
-            },
-            {
-              "kind": "ctx",
-              "color": "syntaxOperator",
-              "text": "<"
-            },
-            {
-              "kind": "ctx",
-              "color": "text",
-              "text": "_"
-            },
-            {
-              "kind": "ctx",
-              "color": "syntaxOperator",
-              "text": ">"
-            },
-            {
-              "kind": "ctx",
-              "color": "syntaxOperator",
-              "text": ">"
-            },
-            {
-              "kind": "ctx",
-              "color": "syntaxOperator",
-              "text": "("
-            },
-            {
-              "kind": "ctx",
-              "color": "syntaxOperator",
-              "text": ")"
+              "kind": "del",
+              "text": "                    let sim = line_similarity_parts(&r.text, &text).sim;"
             }
           ],
           "moved": false
@@ -70329,24 +69945,13 @@
           "moved": false
         },
         {
-          "kind": "mod",
+          "kind": "add",
           "newLine": 376,
-          "oldLine": 278,
+          "oldLine": null,
           "text": "                            .trim()",
-          "delText": "                        .iter()",
           "spans": {
-            "del": [
-              [
-                0,
-                31
-              ]
-            ],
-            "add": [
-              [
-                0,
-                35
-              ]
-            ]
+            "del": [],
+            "add": []
           },
           "runs": [
             {
@@ -70367,47 +69972,12 @@
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": "()"
+              "text": "("
             },
             {
-              "kind": "del",
-              "text": "                        .iter()"
-            }
-          ],
-          "moved": false
-        },
-        {
-          "kind": "del",
-          "newLine": null,
-          "oldLine": 279,
-          "text": "                        .map(|&ai| h.rows[ai].text.as_str())",
-          "delText": "                        .map(|&ai| h.rows[ai].text.as_str())",
-          "spans": {
-            "del": [],
-            "add": []
-          },
-          "runs": [
-            {
-              "kind": "del",
-              "text": "                        .map(|&ai| h.rows[ai].text.as_str())"
-            }
-          ],
-          "moved": false
-        },
-        {
-          "kind": "del",
-          "newLine": null,
-          "oldLine": 281,
-          "text": "                        .join(\"\\n\");",
-          "delText": "                        .join(\"\\n\");",
-          "spans": {
-            "del": [],
-            "add": []
-          },
-          "runs": [
-            {
-              "kind": "del",
-              "text": "                        .join(\"\\n\");"
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": ")"
             }
           ],
           "moved": false
@@ -70570,52 +70140,29 @@
           "moved": false
         },
         {
-          "kind": "mod",
+          "kind": "add",
           "newLine": 381,
-          "oldLine": 277,
+          "oldLine": null,
           "text": "                    let sim = sim_window(",
-          "delText": "                    let text = win",
           "spans": {
-            "del": [
-              [
-                24,
-                28
-              ],
-              [
-                31,
-                34
-              ]
-            ],
-            "add": [
-              [
-                24,
-                27
-              ],
-              [
-                30,
-                41
-              ]
-            ]
+            "del": [],
+            "add": []
           },
           "runs": [
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": "                    "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxKeyword",
               "text": "let"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
-            },
-            {
-              "kind": "del",
-              "text": "text"
             },
             {
               "kind": "add",
@@ -70623,17 +70170,17 @@
               "text": "sim"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "="
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
@@ -70646,10 +70193,6 @@
               "kind": "add",
               "color": "syntaxOperator",
               "text": "("
-            },
-            {
-              "kind": "del",
-              "text": "win"
             }
           ],
           "moved": false
@@ -130511,10 +130054,6 @@
                   [
                     7,
                     8
-                  ],
-                  [
-                    35,
-                    72
                   ]
                 ],
                 "add": [
@@ -130523,7 +130062,7 @@
                     23
                   ],
                   [
-                    51,
+                    50,
                     76
                   ]
                 ]
@@ -130554,18 +130093,9 @@
                   "text": "The TS caches per profile; "
                 },
                 {
-                  "kind": "del",
-                  "text": "the profile set is small and fixed — "
-                },
-                {
-                  "kind": "common",
-                  "color": "syntaxComment",
-                  "text": "a"
-                },
-                {
                   "kind": "add",
                   "color": "syntaxComment",
-                  "text": " per-flags code works the"
+                  "text": "a per-flags code works the"
                 }
               ],
               "moved": false
@@ -130593,20 +130123,82 @@
               "newLine": 205,
               "oldLine": null,
               "text": "    // same. THE CACHE MUST BE USED — the regex compile is expensive and the",
+              "delText": "    // (The TS caches per profile; the profile set is small and fixed — a",
               "spans": {
-                "del": [],
-                "add": []
+                "del": [
+                  [
+                    54,
+                    59
+                  ]
+                ],
+                "add": [
+                  [
+                    7,
+                    38
+                  ],
+                  [
+                    42,
+                    56
+                  ],
+                  [
+                    59,
+                    68
+                  ],
+                  [
+                    73,
+                    76
+                  ]
+                ]
               },
               "runs": [
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": "    "
                 },
                 {
+                  "kind": "common",
+                  "color": "syntaxComment",
+                  "text": "// "
+                },
+                {
                   "kind": "add",
                   "color": "syntaxComment",
-                  "text": "// same. THE CACHE MUST BE USED — the regex compile is expensive and the"
+                  "text": "same. THE CACHE MUST BE USED — "
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxComment",
+                  "text": "the "
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxComment",
+                  "text": "regex compile "
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxComment",
+                  "text": "is "
+                },
+                {
+                  "kind": "del",
+                  "text": "small"
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxComment",
+                  "text": "expensive"
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxComment",
+                  "text": " and "
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxComment",
+                  "text": "the"
                 }
               ],
               "moved": false
@@ -130616,20 +130208,59 @@
               "newLine": 206,
               "oldLine": null,
               "text": "    // classify runs per row (and per merged fragment).",
+              "delText": "    // (The TS caches per profile; the profile set is small and fixed — a",
               "spans": {
                 "del": [],
-                "add": []
+                "add": [
+                  [
+                    7,
+                    21
+                  ],
+                  [
+                    25,
+                    30
+                  ],
+                  [
+                    34,
+                    55
+                  ]
+                ]
               },
               "runs": [
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": "    "
                 },
                 {
+                  "kind": "common",
+                  "color": "syntaxComment",
+                  "text": "// "
+                },
+                {
                   "kind": "add",
                   "color": "syntaxComment",
-                  "text": "// classify runs per row (and per merged fragment)."
+                  "text": "classify runs "
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxComment",
+                  "text": "per "
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxComment",
+                  "text": "row ("
+                },
+                {
+                  "kind": "common",
+                  "color": "syntaxComment",
+                  "text": "and "
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxComment",
+                  "text": "per merged fragment)."
                 }
               ],
               "moved": false
@@ -130639,13 +130270,27 @@
               "newLine": 207,
               "oldLine": null,
               "text": "    let key = (u8::from(profile.hash_comment))",
+              "delText": "    // (The TS caches per profile; the profile set is small and fixed — a",
               "spans": {
                 "del": [],
-                "add": []
+                "add": [
+                  [
+                    4,
+                    14
+                  ],
+                  [
+                    15,
+                    24
+                  ],
+                  [
+                    31,
+                    46
+                  ]
+                ]
               },
               "runs": [
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": "    "
                 },
@@ -130657,17 +130302,7 @@
                 {
                   "kind": "add",
                   "color": "text",
-                  "text": " "
-                },
-                {
-                  "kind": "add",
-                  "color": "text",
-                  "text": "key"
-                },
-                {
-                  "kind": "add",
-                  "color": "text",
-                  "text": " "
+                  "text": " key "
                 },
                 {
                   "kind": "add",
@@ -130680,7 +130315,7 @@
                   "text": " "
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "syntaxOperator",
                   "text": "("
                 },
@@ -130692,12 +130327,7 @@
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": ":"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ":"
+                  "text": "::"
                 },
                 {
                   "kind": "add",
@@ -130710,7 +130340,7 @@
                   "text": "("
                 },
                 {
-                  "kind": "add",
+                  "kind": "common",
                   "color": "text",
                   "text": "profile"
                 },
@@ -130727,12 +130357,7 @@
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": ")"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ")"
+                  "text": "))"
                 }
               ],
               "moved": false
@@ -130742,9 +130367,15 @@
               "newLine": 208,
               "oldLine": null,
               "text": "        | (u8::from(profile.line_comment) << 1)",
+              "delText": "    // (The TS caches per profile; the profile set is small and fixed — a",
               "spans": {
                 "del": [],
-                "add": []
+                "add": [
+                  [
+                    0,
+                    47
+                  ]
+                ]
               },
               "runs": [
                 {
@@ -130775,12 +130406,7 @@
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": ":"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ":"
+                  "text": "::"
                 },
                 {
                   "kind": "add",
@@ -130820,12 +130446,7 @@
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": "<"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": "<"
+                  "text": "<<"
                 },
                 {
                   "kind": "add",
@@ -130850,9 +130471,15 @@
               "newLine": 209,
               "oldLine": null,
               "text": "        | (u8::from(profile.block_comment) << 2);",
+              "delText": "    // (The TS caches per profile; the profile set is small and fixed — a",
               "spans": {
                 "del": [],
-                "add": []
+                "add": [
+                  [
+                    0,
+                    49
+                  ]
+                ]
               },
               "runs": [
                 {
@@ -130883,12 +130510,7 @@
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": ":"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ":"
+                  "text": "::"
                 },
                 {
                   "kind": "add",
@@ -130928,12 +130550,7 @@
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": "<"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": "<"
+                  "text": "<<"
                 },
                 {
                   "kind": "add",
@@ -130948,12 +130565,7 @@
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": ")"
-                },
-                {
-                  "kind": "add",
-                  "color": "syntaxOperator",
-                  "text": ";"
+                  "text": ");"
                 }
               ],
               "moved": false
@@ -131126,19 +130738,13 @@
               "newLine": 211,
               "oldLine": null,
               "text": "    {",
-              "delText": "    let _ = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));",
               "spans": {
                 "del": [],
-                "add": [
-                  [
-                    4,
-                    5
-                  ]
-                ]
+                "add": []
               },
               "runs": [
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": "    "
                 },
@@ -131155,55 +130761,23 @@
               "newLine": 212,
               "oldLine": null,
               "text": "        let guard = cache.lock().unwrap();",
-              "delText": "    let _ = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));",
               "spans": {
-                "del": [
-                  [
-                    0,
-                    4
-                  ]
-                ],
-                "add": [
-                  [
-                    0,
-                    8
-                  ],
-                  [
-                    12,
-                    17
-                  ],
-                  [
-                    20,
-                    25
-                  ],
-                  [
-                    26,
-                    30
-                  ],
-                  [
-                    31,
-                    39
-                  ]
-                ]
+                "del": [],
+                "add": []
               },
               "runs": [
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
-                  "text": "    "
+                  "text": "        "
                 },
                 {
                   "kind": "add",
-                  "color": "text",
-                  "text": "    "
-                },
-                {
-                  "kind": "common",
                   "color": "syntaxKeyword",
                   "text": "let"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
@@ -131213,17 +130787,17 @@
                   "text": "guard"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "="
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
@@ -131233,7 +130807,7 @@
                   "text": "cache"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "."
                 },
@@ -131243,14 +130817,19 @@
                   "text": "lock"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "("
                 },
                 {
                   "kind": "add",
                   "color": "syntaxOperator",
-                  "text": ")."
+                  "text": ")"
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": "."
                 },
                 {
                   "kind": "add",
@@ -131258,9 +130837,19 @@
                   "text": "unwrap"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
-                  "text": "();"
+                  "text": "("
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": ")"
+                },
+                {
+                  "kind": "add",
+                  "color": "syntaxOperator",
+                  "text": ";"
                 }
               ],
               "moved": false
@@ -131270,38 +130859,11 @@
               "newLine": 213,
               "oldLine": null,
               "text": "        if let Some(re) = guard.get(&key) {",
-              "delText": "    let _ = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));",
               "spans": {
-                "del": [
-                  [
-                    0,
-                    4
-                  ]
-                ],
-                "add": [
-                  [
-                    0,
-                    11
-                  ],
-                  [
-                    15,
-                    23
-                  ],
-                  [
-                    26,
-                    31
-                  ],
-                  [
-                    36,
-                    43
-                  ]
-                ]
+                "del": [],
+                "add": []
               },
               "runs": [
-                {
-                  "kind": "del",
-                  "text": "    "
-                },
                 {
                   "kind": "add",
                   "color": "text",
@@ -131318,12 +130880,12 @@
                   "text": " "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxKeyword",
                   "text": "let"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
@@ -131348,17 +130910,17 @@
                   "text": ")"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "="
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "text",
                   "text": " "
                 },
@@ -131368,17 +130930,17 @@
                   "text": "guard"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "."
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxFunction",
                   "text": "get"
                 },
                 {
-                  "kind": "common",
+                  "kind": "add",
                   "color": "syntaxOperator",
                   "text": "("
                 },
@@ -155922,10 +155484,6 @@
               [
                 7,
                 8
-              ],
-              [
-                35,
-                72
               ]
             ],
             "add": [
@@ -155934,7 +155492,7 @@
                 23
               ],
               [
-                51,
+                50,
                 76
               ]
             ]
@@ -155965,18 +155523,9 @@
               "text": "The TS caches per profile; "
             },
             {
-              "kind": "del",
-              "text": "the profile set is small and fixed — "
-            },
-            {
-              "kind": "common",
-              "color": "syntaxComment",
-              "text": "a"
-            },
-            {
               "kind": "add",
               "color": "syntaxComment",
-              "text": " per-flags code works the"
+              "text": "a per-flags code works the"
             }
           ],
           "moved": false
@@ -156004,20 +155553,82 @@
           "newLine": 205,
           "oldLine": null,
           "text": "    // same. THE CACHE MUST BE USED — the regex compile is expensive and the",
+          "delText": "    // (The TS caches per profile; the profile set is small and fixed — a",
           "spans": {
-            "del": [],
-            "add": []
+            "del": [
+              [
+                54,
+                59
+              ]
+            ],
+            "add": [
+              [
+                7,
+                38
+              ],
+              [
+                42,
+                56
+              ],
+              [
+                59,
+                68
+              ],
+              [
+                73,
+                76
+              ]
+            ]
           },
           "runs": [
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": "    "
             },
             {
+              "kind": "common",
+              "color": "syntaxComment",
+              "text": "// "
+            },
+            {
               "kind": "add",
               "color": "syntaxComment",
-              "text": "// same. THE CACHE MUST BE USED — the regex compile is expensive and the"
+              "text": "same. THE CACHE MUST BE USED — "
+            },
+            {
+              "kind": "common",
+              "color": "syntaxComment",
+              "text": "the "
+            },
+            {
+              "kind": "add",
+              "color": "syntaxComment",
+              "text": "regex compile "
+            },
+            {
+              "kind": "common",
+              "color": "syntaxComment",
+              "text": "is "
+            },
+            {
+              "kind": "del",
+              "text": "small"
+            },
+            {
+              "kind": "add",
+              "color": "syntaxComment",
+              "text": "expensive"
+            },
+            {
+              "kind": "common",
+              "color": "syntaxComment",
+              "text": " and "
+            },
+            {
+              "kind": "add",
+              "color": "syntaxComment",
+              "text": "the"
             }
           ],
           "moved": false
@@ -156027,20 +155638,59 @@
           "newLine": 206,
           "oldLine": null,
           "text": "    // classify runs per row (and per merged fragment).",
+          "delText": "    // (The TS caches per profile; the profile set is small and fixed — a",
           "spans": {
             "del": [],
-            "add": []
+            "add": [
+              [
+                7,
+                21
+              ],
+              [
+                25,
+                30
+              ],
+              [
+                34,
+                55
+              ]
+            ]
           },
           "runs": [
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": "    "
             },
             {
+              "kind": "common",
+              "color": "syntaxComment",
+              "text": "// "
+            },
+            {
               "kind": "add",
               "color": "syntaxComment",
-              "text": "// classify runs per row (and per merged fragment)."
+              "text": "classify runs "
+            },
+            {
+              "kind": "common",
+              "color": "syntaxComment",
+              "text": "per "
+            },
+            {
+              "kind": "add",
+              "color": "syntaxComment",
+              "text": "row ("
+            },
+            {
+              "kind": "common",
+              "color": "syntaxComment",
+              "text": "and "
+            },
+            {
+              "kind": "add",
+              "color": "syntaxComment",
+              "text": "per merged fragment)."
             }
           ],
           "moved": false
@@ -156050,13 +155700,27 @@
           "newLine": 207,
           "oldLine": null,
           "text": "    let key = (u8::from(profile.hash_comment))",
+          "delText": "    // (The TS caches per profile; the profile set is small and fixed — a",
           "spans": {
             "del": [],
-            "add": []
+            "add": [
+              [
+                4,
+                14
+              ],
+              [
+                15,
+                24
+              ],
+              [
+                31,
+                46
+              ]
+            ]
           },
           "runs": [
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": "    "
             },
@@ -156068,17 +155732,7 @@
             {
               "kind": "add",
               "color": "text",
-              "text": " "
-            },
-            {
-              "kind": "add",
-              "color": "text",
-              "text": "key"
-            },
-            {
-              "kind": "add",
-              "color": "text",
-              "text": " "
+              "text": " key "
             },
             {
               "kind": "add",
@@ -156091,7 +155745,7 @@
               "text": " "
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "syntaxOperator",
               "text": "("
             },
@@ -156103,12 +155757,7 @@
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": ":"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": ":"
+              "text": "::"
             },
             {
               "kind": "add",
@@ -156121,7 +155770,7 @@
               "text": "("
             },
             {
-              "kind": "add",
+              "kind": "common",
               "color": "text",
               "text": "profile"
             },
@@ -156138,12 +155787,7 @@
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": ")"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": ")"
+              "text": "))"
             }
           ],
           "moved": false
@@ -156153,9 +155797,15 @@
           "newLine": 208,
           "oldLine": null,
           "text": "        | (u8::from(profile.line_comment) << 1)",
+          "delText": "    // (The TS caches per profile; the profile set is small and fixed — a",
           "spans": {
             "del": [],
-            "add": []
+            "add": [
+              [
+                0,
+                47
+              ]
+            ]
           },
           "runs": [
             {
@@ -156186,12 +155836,7 @@
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": ":"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": ":"
+              "text": "::"
             },
             {
               "kind": "add",
@@ -156231,12 +155876,7 @@
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": "<"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": "<"
+              "text": "<<"
             },
             {
               "kind": "add",
@@ -156261,9 +155901,15 @@
           "newLine": 209,
           "oldLine": null,
           "text": "        | (u8::from(profile.block_comment) << 2);",
+          "delText": "    // (The TS caches per profile; the profile set is small and fixed — a",
           "spans": {
             "del": [],
-            "add": []
+            "add": [
+              [
+                0,
+                49
+              ]
+            ]
           },
           "runs": [
             {
@@ -156294,12 +155940,7 @@
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": ":"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": ":"
+              "text": "::"
             },
             {
               "kind": "add",
@@ -156339,12 +155980,7 @@
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": "<"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": "<"
+              "text": "<<"
             },
             {
               "kind": "add",
@@ -156359,12 +155995,7 @@
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": ")"
-            },
-            {
-              "kind": "add",
-              "color": "syntaxOperator",
-              "text": ";"
+              "text": ");"
             }
           ],
           "moved": false
@@ -156537,19 +156168,13 @@
           "newLine": 211,
           "oldLine": null,
           "text": "    {",
-          "delText": "    let _ = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));",
           "spans": {
             "del": [],
-            "add": [
-              [
-                4,
-                5
-              ]
-            ]
+            "add": []
           },
           "runs": [
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": "    "
             },
@@ -156566,55 +156191,23 @@
           "newLine": 212,
           "oldLine": null,
           "text": "        let guard = cache.lock().unwrap();",
-          "delText": "    let _ = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));",
           "spans": {
-            "del": [
-              [
-                0,
-                4
-              ]
-            ],
-            "add": [
-              [
-                0,
-                8
-              ],
-              [
-                12,
-                17
-              ],
-              [
-                20,
-                25
-              ],
-              [
-                26,
-                30
-              ],
-              [
-                31,
-                39
-              ]
-            ]
+            "del": [],
+            "add": []
           },
           "runs": [
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
-              "text": "    "
+              "text": "        "
             },
             {
               "kind": "add",
-              "color": "text",
-              "text": "    "
-            },
-            {
-              "kind": "common",
               "color": "syntaxKeyword",
               "text": "let"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
@@ -156624,17 +156217,17 @@
               "text": "guard"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "="
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
@@ -156644,7 +156237,7 @@
               "text": "cache"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "."
             },
@@ -156654,14 +156247,19 @@
               "text": "lock"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "("
             },
             {
               "kind": "add",
               "color": "syntaxOperator",
-              "text": ")."
+              "text": ")"
+            },
+            {
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": "."
             },
             {
               "kind": "add",
@@ -156669,9 +156267,19 @@
               "text": "unwrap"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
-              "text": "();"
+              "text": "("
+            },
+            {
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": ")"
+            },
+            {
+              "kind": "add",
+              "color": "syntaxOperator",
+              "text": ";"
             }
           ],
           "moved": false
@@ -156681,38 +156289,11 @@
           "newLine": 213,
           "oldLine": null,
           "text": "        if let Some(re) = guard.get(&key) {",
-          "delText": "    let _ = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));",
           "spans": {
-            "del": [
-              [
-                0,
-                4
-              ]
-            ],
-            "add": [
-              [
-                0,
-                11
-              ],
-              [
-                15,
-                23
-              ],
-              [
-                26,
-                31
-              ],
-              [
-                36,
-                43
-              ]
-            ]
+            "del": [],
+            "add": []
           },
           "runs": [
-            {
-              "kind": "del",
-              "text": "    "
-            },
             {
               "kind": "add",
               "color": "text",
@@ -156729,12 +156310,12 @@
               "text": " "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxKeyword",
               "text": "let"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
@@ -156759,17 +156340,17 @@
               "text": ")"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "="
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "text",
               "text": " "
             },
@@ -156779,17 +156360,17 @@
               "text": "guard"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "."
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxFunction",
               "text": "get"
             },
             {
-              "kind": "common",
+              "kind": "add",
               "color": "syntaxOperator",
               "text": "("
             },
