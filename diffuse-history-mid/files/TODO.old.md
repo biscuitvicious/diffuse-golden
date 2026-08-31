@@ -1,0 +1,27 @@
+# diffuse — TODO & Future Roadmap
+
+## 1. Rust Binary & Standalone TUI
+- [ ] **Standalone Rust TUI**: Full terminal user interface in the `diffuse` binary equivalent to the Pi extension's interactive review UI.
+- [ ] **Pager mode**: Non-interactive pretty-printed pager mode in the Rust binary (`diffuse` as a drop-in `git diff` pager).
+- [ ] **TUI configuration**: Configurable theme, colors, and keybindings loaded from `~/.config/diffuse/config.toml`.
+- [ ] **CLI UX & subcommands**: Remove raw `JSON | stdin` default mode in favor of explicit subcommands, CLI arguments, and flags (e.g. `diffuse review [commit-range]`, `diffuse parse`, `diffuse --pager`).
+- [ ] **Automatic repository discovery**: If invoked without a repository path parameter, discover the git repository root in the current working directory or its ancestors.
+
+## 2. Streaming Pipeline & Incremental Loading (Pi Extension & Engine)
+- [ ] **Incremental file streaming**: Append and render each file as it arrives from the backend rather than waiting for the entire multi-file diff to finish processing.
+- [ ] **Incremental diff line streaming (JSONL)**: Stream and render individual tokenized rows/lines progressively over a JSON Lines protocol.
+
+## 3. UI, Navigation & Display Features
+- [ ] **Expand / collapse entire files**: Toggle file visibility on/off by pressing Enter on the file header row.
+- [ ] **Non-wrapping mode with horizontal scrolling**: Option to disable line wrapping and horizontally scroll wide rows.
+- [ ] **Scrollbar(s)**: Visual scrollbar indicators for both file navigation and viewport position.
+- [ ] **Untracked files support**: Detect and display untracked files in the repository (collapsed by default).
+
+## 4. Notes & Review State
+- [ ] **Mark notes as done / resolved**: Ability to mark review notes as done and display them collapsed.
+- [ ] **Project-local notes storage (git metadata)**: Store review notes directly in project git metadata / refs by default rather than global database storage.
+
+## 5. Golden Acceptance & Engine Roadmap
+- [ ] **Widen golden corpus**: Expand captured fixtures to 50–100+ realistic code diffs across diverse programming languages.
+- [ ] **Multi-language diversity**: Rust, C/C++, Go, Zig, TypeScript, JavaScript, Python, JSON, YAML, Markdown, SQL, Shell.
+- [ ] **Automated fixture harvesting tool**: CLI tool to harvest diffs + old/new file snapshots from repository histories.

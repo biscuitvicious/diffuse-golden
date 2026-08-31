@@ -1,0 +1,19 @@
+//! Diffuse Terminal Rendering & ANSI Stylization.
+//!
+//! Provides token ANSI stylization, row segment formatting, coordinate gutter
+//! rendering, column slicing, and full screen frame layout.
+
+pub use diffuse_core as core;
+pub use diffuse_syntax as syntax;
+
+pub mod ansi;
+pub mod diff;
+pub mod markdown;
+pub mod row;
+pub mod theme;
+
+pub use ansi::*;
+pub use diff::*;
+pub use markdown::*;
+pub use row::*;
+pub use theme::*;

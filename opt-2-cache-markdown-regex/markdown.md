@@ -1,11 +1,11 @@
 ### Diff Summary
 
-**2 files changed**: **-5** deletions, **+13** additions
+**2 files changed**: **-6** deletions, **+14** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `src/collapse/mod.rs` | `modified` | -1 | +1 |
-| `src/syntax/mod.rs` | `modified` | -4 | +12 |
+| `src/syntax/mod.rs` | `modified` | -5 | +13 |
 
 <details open>
 <summary><b>src/collapse/mod.rs</b> <code>(modified: -1 +1)</code></summary>
@@ -28,7 +28,7 @@
 </details>
 
 <details open>
-<summary><b>src/syntax/mod.rs</b> <code>(modified: -4 +12)</code></summary>
+<summary><b>src/syntax/mod.rs</b> <code>(modified: -5 +13)</code></summary>
 
 ```diff
 @@ -423,9 +423,15 @@
