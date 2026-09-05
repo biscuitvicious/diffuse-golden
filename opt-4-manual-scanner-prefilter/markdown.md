@@ -4,13 +4,13 @@
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `src/collapse/mod.rs` | `modified` | -0 | +32 |
-| `src/lcs/mod.rs` | `modified` | -0 | +69 |
-| `src/similarity/mod.rs` | `modified` | -5 | +4 |
-| `src/syntax/mod.rs` | `modified` | -8 | +256 |
+| `src/collapse/mod.rs` | `1.7kB -> 38kB` | -0 | +32 |
+| `src/lcs/mod.rs` | `371B -> 15kB` | -0 | +69 |
+| `src/similarity/mod.rs` | `7.6kB` | -5 | +4 |
+| `src/syntax/mod.rs` | `21.3kB -> 29.7kB` | -8 | +256 |
 
 <details open>
-<summary><b>src/collapse/mod.rs</b> <code>(modified: -0 +32)</code></summary>
+<summary><b>src/collapse/mod.rs</b> <code>(1.7kB -> 38kB: -0 +32)</code></summary>
 
 ```diff
 @@ -319,13 +319,36 @@
@@ -84,7 +84,7 @@
 </details>
 
 <details open>
-<summary><b>src/lcs/mod.rs</b> <code>(modified: -0 +69)</code></summary>
+<summary><b>src/lcs/mod.rs</b> <code>(371B -> 15kB: -0 +69)</code></summary>
 
 ```diff
 @@ -231,8 +231,77 @@
@@ -170,7 +170,7 @@
 </details>
 
 <details open>
-<summary><b>src/similarity/mod.rs</b> <code>(modified: -5 +4)</code></summary>
+<summary><b>src/similarity/mod.rs</b> <code>(7.6kB: -5 +4)</code></summary>
 
 ```diff
 @@ -173,25 +173,24 @@
@@ -208,7 +208,7 @@
 </details>
 
 <details open>
-<summary><b>src/syntax/mod.rs</b> <code>(modified: -8 +256)</code></summary>
+<summary><b>src/syntax/mod.rs</b> <code>(21.3kB -> 29.7kB: -8 +256)</code></summary>
 
 ```diff
 @@ -280,8 +280,253 @@

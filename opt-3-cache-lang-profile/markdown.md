@@ -4,12 +4,12 @@
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `src/bin_pipeline.rs` | `modified` | -3 | +3 |
-| `src/syntax/mod.rs` | `modified` | -3 | +19 |
-| `src/syntax/tests.rs` | `modified` | -2 | +2 |
+| `src/bin_pipeline.rs` | `11.9kB` | -3 | +3 |
+| `src/syntax/mod.rs` | `20.5kB -> 21.3kB` | -3 | +19 |
+| `src/syntax/tests.rs` | `2.6kB` | -2 | +2 |
 
 <details open>
-<summary><b>src/bin_pipeline.rs</b> <code>(modified: -3 +3)</code></summary>
+<summary><b>src/bin_pipeline.rs</b> <code>(11.9kB: -3 +3)</code></summary>
 
 ```diff
 @@ -134,9 +134,9 @@
@@ -52,7 +52,7 @@
 </details>
 
 <details open>
-<summary><b>src/syntax/mod.rs</b> <code>(modified: -3 +19)</code></summary>
+<summary><b>src/syntax/mod.rs</b> <code>(20.5kB -> 21.3kB: -3 +19)</code></summary>
 
 ```diff
 @@ -51,9 +51,9 @@
@@ -111,7 +111,7 @@
 </details>
 
 <details open>
-<summary><b>src/syntax/tests.rs</b> <code>(modified: -2 +2)</code></summary>
+<summary><b>src/syntax/tests.rs</b> <code>(2.6kB: -2 +2)</code></summary>
 
 ```diff
 @@ -30,9 +30,9 @@
