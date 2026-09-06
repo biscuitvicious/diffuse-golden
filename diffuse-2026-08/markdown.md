@@ -4,26 +4,26 @@
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `AGENTS.md` | `4.9kB -> 6.9kB` | -23 | +54 |
-| `PLAN.md` | `19kB -> 24kB` | -110 | +177 |
-| `README.md` | `4.5kB -> 5.4kB` | -15 | +29 |
-| `extension/pi/.gitignore` | `added, 25B` | -0 | +3 |
-| `extension/pi/AGENTS.md` | `added, 13.2kB` | -0 | +235 |
-| `extension/pi/README.md` | `added, 3.2kB` | -0 | +75 |
-| `extension/pi/TODO.md` | `added, 4.2kB` | -0 | +84 |
-| `extension/pi/package-lock.json` | `added, 1.5kB` | -0 | +56 |
-| `extension/pi/package.json` | `added, 0.8kB` | -0 | +17 |
-| `extension/pi/review.ts` | `added, 152.7kB` | -0 | +3970 |
-| `extension/pi/scripts/build-bin.sh` | `added, 0.6kB` | -0 | +17 |
-| `extension/pi/scripts/check.sh` | `added, 209B` | -0 | +6 |
-| `extension/pi/scripts/golden.sh` | `added, 0.7kB` | -0 | +14 |
-| `extension/pi/scripts/install.sh` | `added, 0.8kB` | -0 | +20 |
-| `extension/pi/scripts/test.sh` | `added, 331B` | -0 | +8 |
-| `extension/pi/test/golden.test.ts` | `added, 13kB` | -0 | +356 |
-| `extension/pi/test/review.test.ts` | `added, 93.9kB` | -0 | +1789 |
+| `AGENTS.md` | `4.9kB ➞ 6.9kB` | -23 | +54 |
+| `PLAN.md` | `19kB ➞ 24kB` | -110 | +177 |
+| `README.md` | `4.5kB ➞ 5.4kB` | -15 | +29 |
+| `extension/pi/.gitignore` | `× ➞ 25B` | -0 | +3 |
+| `extension/pi/AGENTS.md` | `× ➞ 13.2kB` | -0 | +235 |
+| `extension/pi/README.md` | `× ➞ 3.2kB` | -0 | +75 |
+| `extension/pi/TODO.md` | `× ➞ 4.2kB` | -0 | +84 |
+| `extension/pi/package-lock.json` | `× ➞ 1.5kB` | -0 | +56 |
+| `extension/pi/package.json` | `× ➞ 0.8kB` | -0 | +17 |
+| `extension/pi/review.ts` | `× ➞ 152.7kB` | -0 | +3970 |
+| `extension/pi/scripts/build-bin.sh` | `× ➞ 0.6kB` | -0 | +17 |
+| `extension/pi/scripts/check.sh` | `× ➞ 209B` | -0 | +6 |
+| `extension/pi/scripts/golden.sh` | `× ➞ 0.7kB` | -0 | +14 |
+| `extension/pi/scripts/install.sh` | `× ➞ 0.8kB` | -0 | +20 |
+| `extension/pi/scripts/test.sh` | `× ➞ 331B` | -0 | +8 |
+| `extension/pi/test/golden.test.ts` | `× ➞ 13kB` | -0 | +356 |
+| `extension/pi/test/review.test.ts` | `× ➞ 93.9kB` | -0 | +1789 |
 
 <details open>
-<summary><b>AGENTS.md</b> <code>(4.9kB -> 6.9kB: -23 +54)</code></summary>
+<summary><b>AGENTS.md</b> <code>(4.9kB ➞ 6.9kB: -23 +54)</code></summary>
 
 ```diff
 @@ -14,28 +14,40 @@
@@ -165,7 +165,7 @@
 </details>
 
 <details open>
-<summary><b>PLAN.md</b> <code>(19kB -> 24kB: -110 +177)</code></summary>
+<summary><b>PLAN.md</b> <code>(19kB ➞ 24kB: -110 +177)</code></summary>
 
 ```diff
 @@ -1,9 +1,9 @@
@@ -588,7 +588,7 @@
 </details>
 
 <details open>
-<summary><b>README.md</b> <code>(4.5kB -> 5.4kB: -15 +29)</code></summary>
+<summary><b>README.md</b> <code>(4.5kB ➞ 5.4kB: -15 +29)</code></summary>
 
 ```diff
 @@ -54,9 +54,9 @@
@@ -673,7 +673,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/.gitignore</b> <code>(added, 25B: -0 +3)</code></summary>
+<summary><b>extension/pi/.gitignore</b> <code>(× ➞ 25B: -0 +3)</code></summary>
 
 ```diff
 @@ -0,0 +1,3 @@
@@ -685,7 +685,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/AGENTS.md</b> <code>(added, 13.2kB: -0 +235)</code></summary>
+<summary><b>extension/pi/AGENTS.md</b> <code>(× ➞ 13.2kB: -0 +235)</code></summary>
 
 ```diff
 @@ -0,0 +1,235 @@
@@ -929,7 +929,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/README.md</b> <code>(added, 3.2kB: -0 +75)</code></summary>
+<summary><b>extension/pi/README.md</b> <code>(× ➞ 3.2kB: -0 +75)</code></summary>
 
 ```diff
 @@ -0,0 +1,75 @@
@@ -1013,7 +1013,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/TODO.md</b> <code>(added, 4.2kB: -0 +84)</code></summary>
+<summary><b>extension/pi/TODO.md</b> <code>(× ➞ 4.2kB: -0 +84)</code></summary>
 
 ```diff
 @@ -0,0 +1,84 @@
@@ -1106,7 +1106,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/package-lock.json</b> <code>(added, 1.5kB: -0 +56)</code></summary>
+<summary><b>extension/pi/package-lock.json</b> <code>(× ➞ 1.5kB: -0 +56)</code></summary>
 
 ```diff
 @@ -0,0 +1,56 @@
@@ -1171,7 +1171,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/package.json</b> <code>(added, 0.8kB: -0 +17)</code></summary>
+<summary><b>extension/pi/package.json</b> <code>(× ➞ 0.8kB: -0 +17)</code></summary>
 
 ```diff
 @@ -0,0 +1,17 @@
@@ -1197,7 +1197,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/review.ts</b> <code>(added, 152.7kB: -0 +3970)</code></summary>
+<summary><b>extension/pi/review.ts</b> <code>(× ➞ 152.7kB: -0 +3970)</code></summary>
 
 ```diff
 @@ -0,0 +1,3970 @@
@@ -5176,7 +5176,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/scripts/build-bin.sh</b> <code>(added, 0.6kB: -0 +17)</code></summary>
+<summary><b>extension/pi/scripts/build-bin.sh</b> <code>(× ➞ 0.6kB: -0 +17)</code></summary>
 
 ```diff
 @@ -0,0 +1,17 @@
@@ -5202,7 +5202,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/scripts/check.sh</b> <code>(added, 209B: -0 +6)</code></summary>
+<summary><b>extension/pi/scripts/check.sh</b> <code>(× ➞ 209B: -0 +6)</code></summary>
 
 ```diff
 @@ -0,0 +1,6 @@
@@ -5217,7 +5217,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/scripts/golden.sh</b> <code>(added, 0.7kB: -0 +14)</code></summary>
+<summary><b>extension/pi/scripts/golden.sh</b> <code>(× ➞ 0.7kB: -0 +14)</code></summary>
 
 ```diff
 @@ -0,0 +1,14 @@
@@ -5240,7 +5240,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/scripts/install.sh</b> <code>(added, 0.8kB: -0 +20)</code></summary>
+<summary><b>extension/pi/scripts/install.sh</b> <code>(× ➞ 0.8kB: -0 +20)</code></summary>
 
 ```diff
 @@ -0,0 +1,20 @@
@@ -5269,7 +5269,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/scripts/test.sh</b> <code>(added, 331B: -0 +8)</code></summary>
+<summary><b>extension/pi/scripts/test.sh</b> <code>(× ➞ 331B: -0 +8)</code></summary>
 
 ```diff
 @@ -0,0 +1,8 @@
@@ -5286,7 +5286,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/test/golden.test.ts</b> <code>(added, 13kB: -0 +356)</code></summary>
+<summary><b>extension/pi/test/golden.test.ts</b> <code>(× ➞ 13kB: -0 +356)</code></summary>
 
 ```diff
 @@ -0,0 +1,356 @@
@@ -5651,7 +5651,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/test/review.test.ts</b> <code>(added, 93.9kB: -0 +1789)</code></summary>
+<summary><b>extension/pi/test/review.test.ts</b> <code>(× ➞ 93.9kB: -0 +1789)</code></summary>
 
 ```diff
 @@ -0,0 +1,1789 @@

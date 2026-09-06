@@ -5,7 +5,7 @@
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `src/bin_pipeline.rs` | `11.9kB` | -3 | +3 |
-| `src/syntax/mod.rs` | `20.5kB -> 21.3kB` | -3 | +19 |
+| `src/syntax/mod.rs` | `20.5kB ➞ 21.3kB` | -3 | +19 |
 | `src/syntax/tests.rs` | `2.6kB` | -2 | +2 |
 
 <details open>
@@ -52,7 +52,7 @@
 </details>
 
 <details open>
-<summary><b>src/syntax/mod.rs</b> <code>(20.5kB -> 21.3kB: -3 +19)</code></summary>
+<summary><b>src/syntax/mod.rs</b> <code>(20.5kB ➞ 21.3kB: -3 +19)</code></summary>
 
 ```diff
 @@ -51,9 +51,9 @@

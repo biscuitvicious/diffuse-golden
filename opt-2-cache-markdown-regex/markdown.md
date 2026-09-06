@@ -5,7 +5,7 @@
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `src/collapse/mod.rs` | `36.2kB` | -1 | +1 |
-| `src/syntax/mod.rs` | `20.1kB -> 20.5kB` | -5 | +13 |
+| `src/syntax/mod.rs` | `20.1kB ➞ 20.5kB` | -5 | +13 |
 
 <details open>
 <summary><b>src/collapse/mod.rs</b> <code>(36.2kB: -1 +1)</code></summary>
@@ -28,7 +28,7 @@
 </details>
 
 <details open>
-<summary><b>src/syntax/mod.rs</b> <code>(20.1kB -> 20.5kB: -5 +13)</code></summary>
+<summary><b>src/syntax/mod.rs</b> <code>(20.1kB ➞ 20.5kB: -5 +13)</code></summary>
 
 ```diff
 @@ -423,9 +423,15 @@
