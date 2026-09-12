@@ -1,13 +1,13 @@
 ### Diff Summary
 
-**34 files changed**: **-629** deletions, **+1359** additions
+**34 files changed**: **-623** deletions, **+1359** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `AGENTS.md` | `8.9kB ➞ 9.3kB` | -14 | +21 |
 | `GUIDELINES.md` | `4.9kB ➞ 5.5kB` | -0 | +2 |
 | `README.md` | `10.9kB ➞ 10.8kB` | -3 | +2 |
-| `crates/diffuse-core/src/cluster/dp.rs` | `60.4kB ➞ 60.2kB` | -20 | +11 |
+| `crates/diffuse-core/src/cluster/dp.rs` | `60.4kB ➞ 60.2kB` | -14 | +11 |
 | `crates/diffuse-render/src/diff/tests.rs` | `7.7kB ➞ 7.8kB` | -8 | +8 |
 | `crates/diffuse-render/src/markdown.rs` | `12.3kB ➞ 12.5kB` | -2 | +5 |
 | `crates/diffuse-render/src/markdown/tests.rs` | `31.5kB ➞ 31.7kB` | -5 | +14 |
@@ -188,7 +188,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/cluster/dp.rs</b> <code>(60.4kB ➞ 60.2kB: -20 +11)</code></summary>
+<summary><b>crates/diffuse-core/src/cluster/dp.rs</b> <code>(60.4kB ➞ 60.2kB: -14 +11)</code></summary>
 
 ```diff
 @@ -49,9 +49,12 @@
