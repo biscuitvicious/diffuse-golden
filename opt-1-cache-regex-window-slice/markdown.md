@@ -5,10 +5,10 @@
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `Cargo.toml` | `? ➞ 1.4kB` | -0 | +22 |
-| `src/collapse/mod.rs` | `31.3kB ➞ 36.2kB` | -42 | +149 |
-| `src/lcs/mod.rs` | `9.6kB ➞ 12.7kB` | -2 | +76 |
-| `src/similarity/mod.rs` | `? ➞ 7.6kB` | -0 | +128 |
-| `src/syntax/mod.rs` | `19.6kB ➞ 20.1kB` | -4 | +17 |
+| `src/collapse/mod.rs` | `31kB ➞ 36kB` | -42 | +149 |
+| `src/lcs/mod.rs` | `10kB ➞ 13kB` | -2 | +76 |
+| `src/similarity/mod.rs` | `? ➞ 8kB` | -0 | +128 |
+| `src/syntax/mod.rs` | `20kB` | -4 | +17 |
 
 <details open>
 <summary><b>Cargo.toml</b> <code>(? ➞ 1.4kB: -0 +22)</code></summary>
@@ -46,7 +46,7 @@
 </details>
 
 <details open>
-<summary><b>src/collapse/mod.rs</b> <code>(31.3kB ➞ 36.2kB: -42 +149)</code></summary>
+<summary><b>src/collapse/mod.rs</b> <code>(31kB ➞ 36kB: -42 +149)</code></summary>
 
 ```diff
 @@ -10,9 +10,12 @@
@@ -354,7 +354,7 @@
 </details>
 
 <details open>
-<summary><b>src/lcs/mod.rs</b> <code>(9.6kB ➞ 12.7kB: -2 +76)</code></summary>
+<summary><b>src/lcs/mod.rs</b> <code>(10kB ➞ 13kB: -2 +76)</code></summary>
 
 ```diff
 @@ -84,14 +84,14 @@
@@ -463,7 +463,7 @@
 </details>
 
 <details open>
-<summary><b>src/similarity/mod.rs</b> <code>(? ➞ 7.6kB: -0 +128)</code></summary>
+<summary><b>src/similarity/mod.rs</b> <code>(? ➞ 8kB: -0 +128)</code></summary>
 
 ```diff
 @@ -70,8 +70,136 @@
@@ -608,7 +608,7 @@
 </details>
 
 <details open>
-<summary><b>src/syntax/mod.rs</b> <code>(19.6kB ➞ 20.1kB: -4 +17)</code></summary>
+<summary><b>src/syntax/mod.rs</b> <code>(20kB: -4 +17)</code></summary>
 
 ```diff
 @@ -199,11 +199,22 @@

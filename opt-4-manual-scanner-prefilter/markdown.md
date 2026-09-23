@@ -6,8 +6,8 @@
 |---|---|---|---|
 | `src/collapse/mod.rs` | `? ➞ 38kB` | -0 | +32 |
 | `src/lcs/mod.rs` | `? ➞ 15kB` | -0 | +69 |
-| `src/similarity/mod.rs` | `7.6kB` | -5 | +4 |
-| `src/syntax/mod.rs` | `21.3kB ➞ 29.7kB` | -8 | +256 |
+| `src/similarity/mod.rs` | `8kB` | -5 | +4 |
+| `src/syntax/mod.rs` | `21kB ➞ 30kB` | -8 | +256 |
 
 <details open>
 <summary><b>src/collapse/mod.rs</b> <code>(? ➞ 38kB: -0 +32)</code></summary>
@@ -170,7 +170,7 @@
 </details>
 
 <details open>
-<summary><b>src/similarity/mod.rs</b> <code>(7.6kB: -5 +4)</code></summary>
+<summary><b>src/similarity/mod.rs</b> <code>(8kB: -5 +4)</code></summary>
 
 ```diff
 @@ -173,25 +173,24 @@
@@ -208,7 +208,7 @@
 </details>
 
 <details open>
-<summary><b>src/syntax/mod.rs</b> <code>(21.3kB ➞ 29.7kB: -8 +256)</code></summary>
+<summary><b>src/syntax/mod.rs</b> <code>(21kB ➞ 30kB: -8 +256)</code></summary>
 
 ```diff
 @@ -280,8 +280,253 @@
