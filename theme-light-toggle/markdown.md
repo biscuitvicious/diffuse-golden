@@ -1,13 +1,13 @@
 ### Diff Summary
 
-**42 files changed**: **-763** deletions, **+3236** additions
+**42 files changed**: **-765** deletions, **+3236** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `Cargo.lock` | `60kB` | -0 | +2 |
 | `README.md` | `13kB` | -1 | +5 |
 | `crates/diffuse-render/Cargo.toml` | `491B ➞ 0.6kB` | -0 | +5 |
-| `crates/diffuse-render/src/counts.rs` | `2.1kB ➞ 2.9kB` | -25 | +51 |
+| `crates/diffuse-render/src/counts.rs` | `2.1kB ➞ 2.9kB` | -27 | +51 |
 | `crates/diffuse-render/src/diff.rs` | `7kB` | -14 | +27 |
 | `crates/diffuse-render/src/diff/tests.rs` | `9kB ➞ 10kB` | -5 | +28 |
 | `crates/diffuse-render/src/row.rs` | `25kB ➞ 24kB` | -47 | +8 |
@@ -130,7 +130,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/counts.rs</b> <code>(2.1kB ➞ 2.9kB: -25 +51)</code></summary>
+<summary><b>crates/diffuse-render/src/counts.rs</b> <code>(2.1kB ➞ 2.9kB: -27 +51)</code></summary>
 
 ```diff
 @@ -4,39 +4,45 @@
