@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**208 files changed**: **-10967** deletions, **+40583** additions
+**208 files changed**: **-10971** deletions, **+40583** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -30,7 +30,7 @@
 | `crates/diffuse-core/src/cluster/render.rs` | `added, 14kB` | -0 | +440 |
 | `crates/diffuse-core/src/cluster/tests.rs` | `added, 22kB` | -0 | +687 |
 | `crates/diffuse-core/src/collapse/mod.rs` | `added, 23kB` | -0 | +613 |
-| `src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs` | `renamed, ? ➞ 45kB` | -164 | +171 |
+| `src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs` | `renamed, ? ➞ 45kB` | -165 | +171 |
 | `src/counts/mod.rs -> crates/diffuse-core/src/counts/mod.rs` | `renamed, ? ➞ 2kB` | -18 | +40 |
 | `src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs` | `renamed, ? ➞ 3.1kB` | -5 | +6 |
 | `crates/diffuse-core/src/dbc/mod.rs` | `added, 3.2kB` | -0 | +98 |
@@ -42,7 +42,7 @@
 | `crates/diffuse-core/src/lib.rs` | `added, 0.5kB` | -0 | +27 |
 | `crates/diffuse-core/src/logging/mod.rs` | `added, 8kB` | -0 | +237 |
 | `crates/diffuse-core/src/logging/tests.rs` | `added, 11kB` | -0 | +398 |
-| `src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs` | `renamed, ? ➞ 21kB` | -129 | +173 |
+| `src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs` | `renamed, ? ➞ 21kB` | -131 | +173 |
 | `src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs` | `renamed, ? ➞ 13kB` | -6 | +17 |
 | `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, ? ➞ 7kB` | -38 | +56 |
 | `src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs` | `renamed, ? ➞ 3.4kB` | -0 | +1 |
@@ -153,7 +153,7 @@
 | `extension/pi/README.md` | `3.2kB` | -2 | +2 |
 | `extension/pi/index.ts` | `? ➞ 97B` | -0 | +5 |
 | `extension/pi/package.json` | `0.6kB ➞ 460B` | -4 | +2 |
-| `extension/pi/review.ts` | `6kB ➞ 2kB` | -177 | +37 |
+| `extension/pi/review.ts` | `6kB ➞ 2kB` | -178 | +37 |
 | `extension/pi/scripts/build-bin.sh` | `0.6kB ➞ 0.9kB` | -4 | +10 |
 | `extension/pi/scripts/install.sh` | `1.3kB` | -1 | +2 |
 | `extension/pi/src/backend.ts` | `6kB ➞ 2.3kB` | -124 | +5 |
@@ -9840,7 +9840,7 @@
 </details>
 
 <details open>
-<summary><b>src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs</b> <code>(renamed, ? ➞ 45kB: -164 +171)</code></summary>
+<summary><b>src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs</b> <code>(renamed, ? ➞ 45kB: -165 +171)</code></summary>
 
 ```diff
 @@ -1,14 +1,16 @@
@@ -13434,7 +13434,7 @@
 </details>
 
 <details open>
-<summary><b>src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs</b> <code>(renamed, ? ➞ 21kB: -129 +173)</code></summary>
+<summary><b>src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs</b> <code>(renamed, ? ➞ 21kB: -131 +173)</code></summary>
 
 ```diff
 @@ -2,36 +2,73 @@
@@ -42405,7 +42405,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/review.ts</b> <code>(6kB ➞ 2kB: -177 +37)</code></summary>
+<summary><b>extension/pi/review.ts</b> <code>(6kB ➞ 2kB: -178 +37)</code></summary>
 
 ```diff
 @@ -1,51 +1,16 @@

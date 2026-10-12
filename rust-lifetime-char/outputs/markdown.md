@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**100 files changed**: **-1685** deletions, **+3444** additions
+**100 files changed**: **-1689** deletions, **+3444** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -45,7 +45,7 @@
 | `crates/diffuse-core/src/tape/tests.rs` | `20kB` | -31 | +28 |
 | `crates/diffuse-core/src/wire.rs` | `31kB ➞ 41kB` | -41 | +359 |
 | `crates/diffuse-core/src/wire/jsonl.rs` | `8kB ➞ 10kB` | -9 | +67 |
-| `crates/diffuse-core/src/wire/jsonl/tests.rs` | `20kB ➞ 24kB` | -42 | +165 |
+| `crates/diffuse-core/src/wire/jsonl/tests.rs` | `20kB ➞ 24kB` | -43 | +165 |
 | `crates/diffuse-core/tests/big_hunk_perf.rs` | `4.5kB` | -4 | +8 |
 | `crates/diffuse-render/src/ansi.rs` | `12kB` | -8 | +8 |
 | `crates/diffuse-render/src/diff.rs` | `7kB` | -6 | +10 |
@@ -57,7 +57,7 @@
 | `crates/diffuse-render/src/row/tests.rs` | `19kB` | -35 | +36 |
 | `crates/diffuse-render/src/theme.rs` | `9kB` | -13 | +12 |
 | `crates/diffuse-render/src/theme/detect.rs` | `6kB` | -12 | +17 |
-| `crates/diffuse-render/src/theme/palette.rs` | `21kB ➞ 24kB` | -185 | +252 |
+| `crates/diffuse-render/src/theme/palette.rs` | `21kB ➞ 24kB` | -188 | +252 |
 | `crates/diffuse-render/src/theme/tests.rs` | `18kB ➞ 23kB` | -69 | +245 |
 | `crates/diffuse-syntax/Cargo.toml` | `329B ➞ 358B` | -0 | +1 |
 | `crates/diffuse-syntax/src/classifier.rs` | `46kB ➞ 47kB` | -114 | +129 |
@@ -4961,7 +4961,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/wire/jsonl/tests.rs</b> <code>(20kB ➞ 24kB: -42 +165)</code></summary>
+<summary><b>crates/diffuse-core/src/wire/jsonl/tests.rs</b> <code>(20kB ➞ 24kB: -43 +165)</code></summary>
 
 ```diff
 @@ -1,10 +1,12 @@
@@ -7148,7 +7148,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/theme/palette.rs</b> <code>(21kB ➞ 24kB: -185 +252)</code></summary>
+<summary><b>crates/diffuse-render/src/theme/palette.rs</b> <code>(21kB ➞ 24kB: -188 +252)</code></summary>
 
 ```diff
 @@ -1,20 +1,28 @@
