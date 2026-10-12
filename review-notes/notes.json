@@ -1,0 +1,131 @@
+{
+  "diffuse@c0e6d18b296fa87296fcf656d33d55b98f1d2b7a": {
+    "crates/diffuse-core/src/pipeline.rs": [
+      {
+        "id": "1a12a226563-c6dca-1",
+        "file": "crates/diffuse-core/src/pipeline.rs",
+        "side": "new",
+        "start": 285,
+        "end": 285,
+        "text": "Stale note test: created when function was private (fn split_content_lines). Content was modified to pub(crate), so hash mismatch safely forces placement onto the file header banner.",
+        "createdAt": 1791708259683,
+        "lineHash": "f1c8921d",
+        "sourceLines": "fn split_content_lines(s: &str) -> Vec<&str> {"
+      }
+    ],
+    "crates/diffuse-core/src/wire.rs": [
+      {
+        "id": "1a12a236eb5-c6e93-1",
+        "file": "crates/diffuse-core/src/wire.rs",
+        "side": "new",
+        "start": 697,
+        "end": 697,
+        "text": "Yes, derived Default cleanly without breaking wire contract serialization invariants.\n\n> Should OutputHunk derive Default to facilitate synthetic hunk construction in unit tests?",
+        "createdAt": 1791708327605,
+        "lineHash": "3a83e417",
+        "status": "resolved",
+        "sourceLines": "#[derive(Default)]"
+      }
+    ],
+    "crates/diffuse-tui/src/view/diff_grid.rs": [
+      {
+        "id": "1a12a205c07-c6bc2-1",
+        "file": "crates/diffuse-tui/src/view/diff_grid.rs",
+        "side": "new",
+        "start": 344,
+        "end": 355,
+        "text": "Multi-line selection covering summary_part: verifies that zero totals produce an empty string so the count badge is omitted cleanly.",
+        "createdAt": 1791708126215,
+        "lineHash": "7cf8ef2c",
+        "sourceLines": "    let summary_part = if total > 0 {\n        let unit = if total == 1 { \"line\" } else { \"lines\" };\n        let s = format!(\"{total} {unit}\");\n        let counts_str = format_counts_plain(&counts);\n        if counts_str.is_empty() {\n            format!(\" · {s}\")\n        } else {\n            format!(\" · {s}: {counts_str}\")\n        }\n    } else {\n        String::new()\n    };"
+      },
+      {
+        "id": "1a12a21c529-c6cdb-1",
+        "file": "crates/diffuse-tui/src/view/diff_grid.rs",
+        "side": "new",
+        "start": 63,
+        "end": 64,
+        "text": "Synthetic hunk test: isolated context hunk synthesized in an otherwise unmodified region of a modified file. Exercises zero-count hunk divider without count badge.",
+        "createdAt": 1791708218665,
+        "lineHash": "efcc2c4b",
+        "sourceLines": "/// Char column of the collapse/expand triangle in [`file_header_text`].\npub const FILE_HEADER_INDICATOR_COL: usize = 5;"
+      },
+      {
+        "id": "1a12a2230cb-c6d70-1",
+        "file": "crates/diffuse-tui/src/view/diff_grid.rs",
+        "side": "old",
+        "start": 344,
+        "end": 351,
+        "text": "Old implementation formatted unit and count directly here; replaced by summary_part logic.",
+        "createdAt": 1791708246219,
+        "lineHash": "7e8994ba",
+        "status": "inProgress",
+        "sourceLines": "    let unit = if total == 1 { \"line\" } else { \"lines\" };\n    let summary = format!(\"{} {unit}\", total);\n    let counts_str = format_counts_plain(&counts);\n    let summary = if counts_str.is_empty() {\n        summary\n    } else {\n        format!(\"{summary}: {counts_str}\")\n    };"
+      }
+    ],
+    "crates/diffuse-core/src/notes.rs": [
+      {
+        "id": "1a12a2339d4-c6e85-1",
+        "file": "crates/diffuse-core/src/notes.rs",
+        "side": "new",
+        "start": 32,
+        "end": 32,
+        "text": "Ambiguity guard test: line content matches (    }), but chunk is not unique across the file. The uniqueness check prevents false re-anchoring and safely places the note onto the file header banner.",
+        "createdAt": 1791708314068,
+        "lineHash": "f80c48a8",
+        "sourceLines": "    }"
+      },
+      {
+        "id": "1a12a3d6990-cac8d-1",
+        "file": "crates/diffuse-core/src/notes.rs",
+        "side": "new",
+        "start": 365,
+        "end": 465,
+        "text": "Cross-hunk span test: selection spans across Hunk 1 and Hunk 2, bridging the unmodified gap between them to verify automatic hunk merging.",
+        "createdAt": 1791710030224,
+        "lineHash": "fd43f14a",
+        "sourceLines": "                hash ^= *byte as u32;\n                hash = hash.wrapping_mul(0x01000193);\n            }\n        }\n        let val = if hash == 0 { 1 } else { hash };\n        // SAFETY: val is guaranteed non-zero.\n        Self(unsafe { NonZero::new_unchecked(val) })\n    }\n\n    /// Parse a line hash from a hexadecimal string (up to 8 hex chars).\n    pub fn from_hex(hex: &str) -> Result<Self, ParseIntError> {\n        let val = u32::from_str_radix(hex.trim(), 16)?;\n        let val = if val == 0 { 1 } else { val };\n        // SAFETY: val is guaranteed non-zero.\n        Ok(Self(unsafe { NonZero::new_unchecked(val) }))\n    }\n\n    /// The raw non-zero integer representation.\n    pub const fn get(self) -> u32 {\n        self.0.get()\n    }\n\n    /// Check if this hash matches the trimmed content of a line.\n    pub fn matches_content(self, content: &str) -> bool {\n        Self::from_content(content) == self\n    }\n\n    /// Return the formatted 8-character hexadecimal string.\n    pub fn to_hex(self) -> String {\n        format!(\"{:08x}\", self.0.get())\n    }\n}\n\nimpl fmt::Display for LineHash {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        write!(f, \"{:08x}\", self.0.get())\n    }\n}\n\nimpl fmt::LowerHex for LineHash {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        write!(f, \"{:08x}\", self.0.get())\n    }\n}\n\nimpl Serialize for LineHash {\n    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>\n    where\n        S: Serializer,\n    {\n        serializer.serialize_str(&self.to_string())\n    }\n}\n\nimpl<'de> Deserialize<'de> for LineHash {\n    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>\n    where\n        D: Deserializer<'de>,\n    {\n        struct LineHashVisitor;\n\n        impl<'de> serde::de::Visitor<'de> for LineHashVisitor {\n            type Value = LineHash;\n\n            fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {\n                formatter.write_str(\"a 1-8 character hexadecimal string or u32 integer\")\n            }\n\n            fn visit_str<E>(self, v: &str) -> Result<LineHash, E>\n            where\n                E: serde::de::Error,\n            {\n                LineHash::from_hex(v).map_err(serde::de::Error::custom)\n            }\n\n            fn visit_u64<E>(self, v: u64) -> Result<LineHash, E>\n            where\n                E: serde::de::Error,\n            {\n                let val = if (v as u32) == 0 { 1 } else { v as u32 };\n                // SAFETY: val is guaranteed non-zero.\n                Ok(LineHash(unsafe { NonZero::new_unchecked(val) }))\n            }\n        }\n\n        deserializer.deserialize_any(LineHashVisitor)\n    }\n}\n\n/// Convenience alias: compute the deterministic line hash from line content.\npub fn hash_line_content(content: &str) -> LineHash {\n    LineHash::from_content(content)\n}\n\n/// Check whether a note anchors cleanly against a single line of content.\n///\n/// If the note has a recorded `line_hash` or `source_lines`, verifies that the\n/// line matches. Notes without a hash or source lines always return true.\npub fn note_anchors_cleanly(note: &ReviewNote, line_content: &str) -> bool {\n    note_anchors_cleanly_lines(note, [line_content])\n}"
+      }
+    ]
+  },
+  "diffuse@0000000000000000000000000000000000000000": {
+    "crates/diffuse-core/src/pipeline.rs": [
+      {
+        "id": "unrelated-commit-note-1",
+        "file": "crates/diffuse-core/src/pipeline.rs",
+        "side": "new",
+        "start": 10,
+        "end": 10,
+        "text": "SHOULD NOT APPEAR: This note belongs to commit 0000000000000000000000000000000000000000.",
+        "createdAt": 1791700000000,
+        "lineHash": "00000000"
+      }
+    ],
+    "crates/diffuse-core/src/notes.rs": [
+      {
+        "id": "unrelated-commit-note-2",
+        "file": "crates/diffuse-core/src/notes.rs",
+        "side": "new",
+        "start": 50,
+        "end": 50,
+        "text": "SHOULD NOT APPEAR: Another note from commit 0000000000000000000000000000000000000000.",
+        "createdAt": 1791700000001,
+        "lineHash": "00000000"
+      }
+    ]
+  },
+  "otherrepo@c0e6d18b296fa87296fcf656d33d55b98f1d2b7a": {
+    "crates/diffuse-core/src/pipeline.rs": [
+      {
+        "id": "unrelated-repo-note-1",
+        "file": "crates/diffuse-core/src/pipeline.rs",
+        "side": "new",
+        "start": 15,
+        "end": 15,
+        "text": "SHOULD NOT APPEAR: This note belongs to another repository.",
+        "createdAt": 1791700000002,
+        "lineHash": "00000000"
+      }
+    ]
+  }
+}
