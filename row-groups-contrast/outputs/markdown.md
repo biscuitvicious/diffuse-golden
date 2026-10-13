@@ -1,11 +1,11 @@
 ### Diff Summary
 
-**29 files changed**: **-111** deletions, **+684** additions
+**29 files changed**: **-108** deletions, **+684** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `crates/diffuse-core/src/cluster/render.rs` | `15kB` | -0 | +1 |
-| `crates/diffuse-core/src/collapse.rs` | `27kB ➞ 28kB` | -15 | +31 |
+| `crates/diffuse-core/src/collapse.rs` | `27kB ➞ 28kB` | -12 | +31 |
 | `crates/diffuse-core/src/collapse/tests.rs` | `61kB ➞ 62kB` | -0 | +46 |
 | `crates/diffuse-core/src/lcs/tests.rs` | `30kB` | -0 | +21 |
 | `crates/diffuse-core/src/lib.rs` | `0.9kB` | -0 | +1 |
@@ -53,7 +53,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/collapse.rs</b> <code>(27kB ➞ 28kB: -15 +31)</code></summary>
+<summary><b>crates/diffuse-core/src/collapse.rs</b> <code>(27kB ➞ 28kB: -12 +31)</code></summary>
 
 ```diff
 @@ -14,9 +14,9 @@

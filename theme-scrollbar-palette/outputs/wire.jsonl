@@ -1230,7 +1230,7 @@
 ["ctx",318,303,["_                                            ",["_.","opr"],"_hunks"]]
 ["ctx",319,304,["_                                            ",["_.","opr"],["_len","fun"],["_(","opr"],["_)","opr"]]]
 ["ctx",320,305,["_                                            ",["_.","opr"],["_saturating_sub","fun"],["_(","opr"],["_1","num"],["_)","opr"],["_;","opr"]]]
-{"t":"hunk_header","oldStart":348,"oldCount":19,"newStart":333,"newCount":29,"rowCount":37}
+{"t":"hunk_header","oldStart":348,"oldCount":19,"newStart":333,"newCount":29,"rowCount":35}
 ["ctx",348,333,["_            ",["_TuiCommand","typ"],["_:","opr"],["_:","opr"],["_MouseDrag","typ"],"_ ",["_{","opr"],"_ ","_row",["_,","opr"],"_ ","_col",["_:","opr"],"_ ","__",["_,","opr"],"_ ","_shift","_ ",["_}","opr"],"_ ",["_=","opr"],["_>","opr"],"_ ",["_{","opr"]]]
 ["ctx",349,334,["_                ",["_let","kwd"],"_ ","_header_offset","_ ",["_=","opr"],"_ ",["_self","kwd"],["_.","opr"],"_last_viewport_start",["_;","opr"]]]
 ["ctx",350,335,["_                ",["_let","kwd"],"_ ","_vh","_ ",["_=","opr"],"_ ",["_self","kwd"],["_.","opr"],"_viewport_height",["_;","opr"]]]
@@ -1238,8 +1238,6 @@
 ["del",352,null,["-                    let clamped_row ="]]
 ["del",353,null,["-                        row.clamp(header_offset, header_offset + vh.saturating_sub(1));"]]
 ["del",354,null,["-                    let row_in_vh = clamped_row - header_offset;"]]
-["del",355,null,["-                    let (_starts, _counts, _seg, total_vis) ="]]
-["del",356,null,["-                        self.visual_geometry(self.last_content_width);"]]
 ["add",null,337,["+                    ",["+// Same exact mapping as click-seek: pointer row to","com"]]]
 ["add",null,338,["+                    ",["+// scroll, no special cases.","com"]]]
 ["add",null,339,["+                    ",["+//","com"]]]
@@ -1249,7 +1247,7 @@
 ["add",null,343,["+                    ",["+// the viewport-relative row and the viewport height so","com"]]]
 ["add",null,344,["+                    ",["+// the pointer position on the track corresponds to the","com"]]]
 ["add",null,345,["+                    ",["+// visible content area, not the full screen.","com"]]]
-["add",null,346,["+                    ",["+let","kwd"],"+ ",["+(","opr"],"+_",["+,","opr"],"+ ","+_",["+,","opr"],"+ ","+_",["+,","opr"],"+ ","+total_vis",["+)","opr"],"+ ",["+=","opr"],"+ ",["+self","kwd"],["+.","opr"],["+visual_geometry","fun"],["+(","opr"],["+self","kwd"],["+.","opr"],"+last_content_width",["+)","opr"],["+;","opr"]]]
+["mod",355,346,["_                    ",["_let","kwd"],"_ ",["_(","opr"],"__","-starts",["_,","opr"],"_ _","-counts",["_,","opr"],"_ _","-seg",["_,","opr"],"_ total_vis",["_)","opr"],"_ ",["_=","opr"],"_ ",["_self","kwd"],["_.","opr"],["_visual_geometry","fun"],["_(","opr"],["_self","kwd"],["_.","opr"],"_last_content_width",["_);","opr"]]]
 ["ctx",357,347,["_                    ",["_let","kwd"],"_ ","_max_scroll","_ ",["_=","opr"],"_ ","_total_vis",["_.","opr"],["_saturating_sub","fun"],["_(","opr"],"_vh",["_)","opr"],["_;","opr"]]]
 ["del",358,null,["-                    if max_scroll > 0 && vh > 1 {"]]
 ["add",null,348,["+                    ",["+let","kwd"],"+ ","+row_relative","+ ",["+=","opr"],"+ ","+row",["+.","opr"],["+saturating_sub","fun"],["+(","opr"],"+header_offset",["+)","opr"],["+;","opr"]]]
@@ -1268,7 +1266,7 @@
 ["ctx",364,359,["_                    ",["_let","kwd"],"_ ","_prev_row","_ ",["_=","opr"],"_ ",["_self","kwd"],["_.","opr"],"_row_idx",["_;","opr"]]]
 ["ctx",365,360,["_                    ",["_if","kwd"],"_ ",["_self","kwd"],["_.","opr"],"_anchor",["_.","opr"],["_is_none","fun"],["_(","opr"],["_)","opr"],"_ ",["_{","opr"]]]
 ["ctx",366,361,["_                        ",["_let","kwd"],"_ ","_pivot","_ ",["_=","opr"],"_ ",["_if","kwd"],"_ ","_shift","_ ",["_{","opr"]]]
-{"t":"file_footer","path":"crates/diffuse-tui/src/app/dispatch.rs","counts":{"adds":41,"dels":45,"mods":10,"movs":0}}
+{"t":"file_footer","path":"crates/diffuse-tui/src/app/dispatch.rs","counts":{"adds":40,"dels":43,"mods":11,"movs":0}}
 {"t":"file_header","path":"crates/diffuse-tui/src/app/flat/tests.rs","status":"modified","oldBytes":13299,"newBytes":13299,"newLineCount":433,"oldLineCount":433,"hunkCount":1}
 {"t":"hunk_header","oldStart":283,"oldCount":9,"newStart":283,"newCount":9,"rowCount":9}
 ["ctx",283,283,["_    ","_assert_eq",["_!","opr"],["_(","opr"],"_state",["_.","opr"],"_flat",["_.","opr"],["_len","fun"],["_(","opr"],["_)","opr"],["_,","opr"],"_ ",["_2","num"],["_,","opr"],"_ ",["_\"binary files only have header rows\"","str"],["_)","opr"],["_;","opr"]]]
@@ -1580,13 +1578,12 @@
 ["ctx",393,433,["_        ","_chunk_idx","_ ",["_+","opr"],["_=","opr"],"_ ",["_1","num"],["_;","opr"]]]
 ["ctx",394,434,["_"]]
 ["ctx",395,435,["_        ",["_// 2. Status Bar","com"]]]
-{"t":"hunk_header","oldStart":402,"oldCount":13,"newStart":442,"newCount":13,"rowCount":14}
+{"t":"hunk_header","oldStart":402,"oldCount":13,"newStart":442,"newCount":13,"rowCount":13}
 ["ctx",402,442,["_            ","_col_offset",["_:","opr"],"_ ",["_self","kwd"],["_.","opr"],"_col_offset",["_,","opr"]]]
 ["ctx",403,443,["_            ","_num_buffer",["_:","opr"],"_ ",["_&","opr"],["_self","kwd"],["_.","opr"],"_num_buffer",["_,","opr"]]]
 ["ctx",404,444,["_            ","_branch",["_:","opr"],"_ ",["_&","opr"],["_self","kwd"],["_.","opr"],"_output",["_.","opr"],"_branch",["_,","opr"]]]
 ["ctx",405,445,["_            ","_common_prefix",["_:","opr"],"_ ","_common_prefix",["_.","opr"],["_as_deref","fun"],["_(","opr"],["_)","opr"],["_,","opr"]]]
-["del",406,null,["-            width,"]]
-["add",null,446,["+            ","+width",["+:","opr"],"+ ","+main_width",["+,","opr"]]]
+["mod",406,446,["_            ","+width",["+:","opr"],"+ main_","_width",["_,","opr"]]]
 ["ctx",407,447,["_            ","_is_streaming",["_:","opr"],"_ ",["_self","kwd"],["_.","opr"],"_is_streaming",["_,","opr"]]]
 ["ctx",408,448,["_        ",["_}","opr"],["_;","opr"]]]
 ["ctx",409,449,["_        ",["_let","kwd"],"_ ","_status_line","_ ",["_=","opr"],"_ ",["_status_bar_line","fun"],["_(","opr"],"_status_ctx",["_)","opr"],["_;","opr"]]]
@@ -1617,11 +1614,11 @@
 ["ctx",432,475,["_"]]
 ["del",433,null,["-        if !self.raw_diff {"]]
 ["del",438,null,["-"]]
-["del",439,null,["-            for (row_i, gline) in grid_lines.iter_mut().enumerate() {"]]
-["mod",455,476,["-    ","_        ",["_for","kwd"],"_ gline ",["_in","kwd"],"_ grid_lines",["_.","opr"],["_iter_mut","fun"],["_()","opr"],"_ ",["_{","opr"]]]
+["mod",439,476,["-    ","_        ",["_for","kwd"],"_ ","-(row_i, ","_gline","-)","_ ",["_in","kwd"],"_ grid_lines",["_.","opr"],["_iter_mut","fun"],["_()","opr"],"-.enumerate()","_ ",["_{","opr"]]]
 ["mod",440,477,["-    ","_            ",["_let","kwd"],"_ vis_w ",["_=","opr"],"_ ",["_visible_width","fun"],["_(","opr"],"_gline",["_);","opr"]]]
+["del",441,null,["-                if vis_w < content_width {"]]
 ["del",442,null,["-                    gline.push_str(&\" \".repeat(content_width - vis_w));"]]
-["del",445,null,["-                if has_scrollbar {"]]
+["mod",445,478,["-    ","_            ",["_if","kwd"],"_ ","-has_scrollbar","+vis_w ",["+<","opr"],"+ content_width","_ ",["_{","opr"]]]
 ["del",446,null,["-                    let sb_char = if row_i >= thumb_offset && row_i < thumb_offset + thumb_size {"]]
 ["del",447,null,["-                        &thumb_str"]]
 ["del",449,null,["-                        &track_str"]]
@@ -1629,9 +1626,9 @@
 ["del",451,null,["-                    gline.push_str(sb_char);"]]
 ["del",453,null,["-            }"]]
 ["del",454,null,["-        } else {"]]
+["del",455,null,["-            for gline in grid_lines.iter_mut() {"]]
 ["del",456,null,["-                let vis_w = visible_width(gline);"]]
 ["del",457,null,["-                if vis_w < content_width {"]]
-["mod",441,478,["-    ","_            ",["_if","kwd"],"_ vis_w ",["_<","opr"],"_ content_width ",["_{","opr"]]]
 ["mod",458,479,["-    ","_                gline",["_.","opr"],["_push_str","fun"],["_(&","opr"],["_\" \"","str"],["_.","opr"],["_repeat","fun"],["_(","opr"],"_content_width ",["_-","opr"],"_ vis_w",["_));","opr"]]]
 ["del",459,null,["-                }"]]
 ["del",460,null,["-                gline.push_str(\"\\x1b[0m\");"]]
@@ -1707,7 +1704,7 @@
 ["ctx",525,566,["_        ",["_let","kwd"],"_ ","_max_rows","_ ",["_=","opr"],"_ ","_vh",["_.","opr"],["_max","fun"],["_(","opr"],["_4","num"],["_)","opr"],["_;","opr"]]]
 ["ctx",526,567,["_        ",["_let","kwd"],"_ ",["_mut","kwd"],"_ ","_lines","_ ",["_=","opr"],"_ ",["_Vec","typ"],["_:","opr"],["_:","opr"],["_new","fun"],["_(","opr"],["_)","opr"],["_;","opr"]]]
 ["ctx",527,568,["_"]]
-{"t":"hunk_header","oldStart":786,"oldCount":20,"newStart":827,"newCount":12,"rowCount":22}
+{"t":"hunk_header","oldStart":786,"oldCount":20,"newStart":827,"newCount":12,"rowCount":21}
 ["ctx",786,827,["_        ",["_while","kwd"],"_ ","_lines",["_.","opr"],["_len","fun"],["_(","opr"],["_)","opr"],"_ ",["_<","opr"],"_ ","_vh","_ ",["_{","opr"]]]
 ["ctx",787,828,["_            ","_lines",["_.","opr"],["_push","fun"],["_(","opr"],["_String","typ"],["_:","opr"],["_:","opr"],["_new","fun"],["_(","opr"],["_)","opr"],["_)","opr"],["_;","opr"]]]
 ["ctx",788,829,["_        ",["_}","opr"]]]
@@ -1718,19 +1715,18 @@
 ["del",793,null,["-                .clamp(1.0, (vh.saturating_sub(1)) as f64) as usize;"]]
 ["del",794,null,["-            let max_scroll = total_vis_lines.saturating_sub(vh);"]]
 ["mod",795,832,["_            ",["_let","kwd"],"_ ","-thumb_offset","+header_vis","_ ",["_=","opr"],"_ ","-if max_scroll == 0 {","+counts",["+.","opr"],["+first","fun"],["+().","opr"],["+copied","fun"],["+().","opr"],["+unwrap_or","fun"],["+(","opr"],["+1","num"],["+);","opr"]]]
-["del",796,null,["-                0"]]
+["add",null,833,["+            ",["+Self","kwd"],["+:","opr"],["+:","opr"],["+scrollbar_thumb_for","fun"],["+(","opr"],"+track_h",["+,","opr"],"+ ","+vh",["+,","opr"],"+ ","+total_vis_lines",["+,","opr"],"+ ",["+self","kwd"],["+.","opr"],"+scroll",["+,","opr"],"+ ","+header_vis",["+)","opr"]]]
+["mod",796,834,["_                ","-0",["+.","opr"],["+unwrap_or","fun"],["+((","opr"],["+0","num"],["+,","opr"],"+ ",["+0","num"],["+))","opr"]]]
 ["del",797,null,["-            } else {"]]
 ["del",798,null,["-                ((self.scroll as f64 / max_scroll as f64) * (vh.saturating_sub(thumb_size)) as f64)"]]
 ["del",799,null,["-                    .round() as usize"]]
 ["del",800,null,["-            };"]]
 ["del",801,null,["-            (thumb_size, thumb_offset)"]]
-["add",null,833,["+            ",["+Self","kwd"],["+:","opr"],["+:","opr"],["+scrollbar_thumb_for","fun"],["+(","opr"],"+track_h",["+,","opr"],"+ ","+vh",["+,","opr"],"+ ","+total_vis_lines",["+,","opr"],"+ ",["+self","kwd"],["+.","opr"],"+scroll",["+,","opr"],"+ ","+header_vis",["+)","opr"]]]
-["add",null,834,["+                ",["+.","opr"],["+unwrap_or","fun"],["+(","opr"],["+(","opr"],["+0","num"],["+,","opr"],"+ ",["+0","num"],["+)","opr"],["+)","opr"]]]
 ["ctx",802,835,["_        ",["_}","opr"],"_ ",["_else","kwd"],"_ ",["_{","opr"]]]
 ["ctx",803,836,["_            ",["_(","opr"],["_0","num"],["_,","opr"],"_ ",["_0","num"],["_)","opr"]]]
 ["ctx",804,837,["_        ",["_}","opr"],["_;","opr"]]]
 ["ctx",805,838,["_"]]
-{"t":"file_footer","path":"crates/diffuse-tui/src/app/render.rs","counts":{"adds":65,"dels":32,"mods":27,"movs":0}}
+{"t":"file_footer","path":"crates/diffuse-tui/src/app/render.rs","counts":{"adds":63,"dels":30,"mods":29,"movs":0}}
 {"t":"file_header","path":"crates/diffuse-tui/src/app/selection/tests.rs","status":"modified","oldBytes":4039,"newBytes":4039,"newLineCount":121,"oldLineCount":121,"hunkCount":2}
 {"t":"hunk_header","oldStart":75,"oldCount":9,"newStart":75,"newCount":9,"rowCount":9}
 ["ctx",75,75,["_    ","_state",["_.","opr"],["_move_down","fun"],["_(","opr"],["_)","opr"],["_;","opr"]]]
