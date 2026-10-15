@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**100 files changed**: **-1679** deletions, **+3444** additions
+**100 files changed**: **-1681** deletions, **+3445** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -33,7 +33,7 @@
 | `crates/diffuse-core/src/notes/tests.rs` | `18kB` | -31 | +34 |
 | `crates/diffuse-core/src/parse.rs` | `27kB` | -2 | +13 |
 | `crates/diffuse-core/src/pipeline.rs` | `45kB` | -103 | +114 |
-| `crates/diffuse-core/src/pipeline/tests.rs` | `55kB` | -93 | +94 |
+| `crates/diffuse-core/src/pipeline/tests.rs` | `55kB` | -94 | +94 |
 | `crates/diffuse-core/src/reflow/tests.rs` | `3kB` | -2 | +2 |
 | `crates/diffuse-core/src/repo.rs` | `10kB` | -1 | +2 |
 | `crates/diffuse-core/src/repo/tests.rs` | `7kB` | -2 | +2 |
@@ -52,7 +52,7 @@
 | `crates/diffuse-render/src/markdown.rs` | `13kB` | -8 | +14 |
 | `crates/diffuse-render/src/markdown/terminal.rs` | `41kB` | -47 | +52 |
 | `crates/diffuse-render/src/markdown/terminal/tests.rs` | `20kB` | -5 | +32 |
-| `crates/diffuse-render/src/markdown/tests.rs` | `33kB ➞ 34kB` | -86 | +108 |
+| `crates/diffuse-render/src/markdown/tests.rs` | `33kB ➞ 34kB` | -87 | +109 |
 | `crates/diffuse-render/src/row.rs` | `26kB` | -11 | +13 |
 | `crates/diffuse-render/src/row/tests.rs` | `19kB` | -35 | +36 |
 | `crates/diffuse-render/src/theme.rs` | `9kB` | -13 | +12 |
@@ -2917,7 +2917,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/pipeline/tests.rs</b> <code>(55kB: -93 +94)</code></summary>
+<summary><b>crates/diffuse-core/src/pipeline/tests.rs</b> <code>(55kB: -94 +94)</code></summary>
 
 ```diff
 @@ -1,5 +1,7 @@
@@ -6116,7 +6116,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/markdown/tests.rs</b> <code>(33kB ➞ 34kB: -86 +108)</code></summary>
+<summary><b>crates/diffuse-render/src/markdown/tests.rs</b> <code>(33kB ➞ 34kB: -87 +109)</code></summary>
 
 ```diff
 @@ -1,10 +1,11 @@
