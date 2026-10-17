@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**5 files changed**: **-48** deletions, **+392** additions
+**5 files changed**: **-47** deletions, **+392** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -8,7 +8,7 @@
 | `src/collapse/mod.rs` | `31kB ➞ 36kB` | -42 | +149 |
 | `src/lcs/mod.rs` | `10kB ➞ 13kB` | -2 | +76 |
 | `src/similarity/mod.rs` | `? ➞ 8kB` | -0 | +128 |
-| `src/syntax/mod.rs` | `20kB` | -4 | +17 |
+| `src/syntax/mod.rs` | `20kB` | -3 | +17 |
 
 <details open>
 <summary><b>Cargo.toml</b> <code>(? ➞ 1.4kB: -0 +22)</code></summary>
@@ -608,7 +608,7 @@
 </details>
 
 <details open>
-<summary><b>src/syntax/mod.rs</b> <code>(20kB: -4 +17)</code></summary>
+<summary><b>src/syntax/mod.rs</b> <code>(20kB: -3 +17)</code></summary>
 
 ```diff
 @@ -199,11 +199,22 @@

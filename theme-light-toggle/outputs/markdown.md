@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**42 files changed**: **-759** deletions, **+3236** additions
+**42 files changed**: **-758** deletions, **+3236** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -29,7 +29,7 @@
 | `crates/diffuse-tui/src/app/sync/tests.rs` | `3.7kB ➞ 3.9kB` | -2 | +12 |
 | `crates/diffuse-tui/src/app/tests.rs` | `141kB ➞ 148kB` | -97 | +481 |
 | `crates/diffuse-tui/src/command.rs` | `1.5kB ➞ 1.6kB` | -0 | +2 |
-| `crates/diffuse-tui/src/editor.rs` | `32kB` | -7 | +7 |
+| `crates/diffuse-tui/src/editor.rs` | `32kB` | -6 | +7 |
 | `crates/diffuse-tui/src/editor/tests.rs` | `15kB` | -3 | +3 |
 | `crates/diffuse-tui/src/event.rs` | `13kB` | -1 | +7 |
 | `crates/diffuse-tui/src/event/tests.rs` | `26kB` | -5 | +14 |
@@ -4578,7 +4578,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/editor.rs</b> <code>(32kB: -7 +7)</code></summary>
+<summary><b>crates/diffuse-tui/src/editor.rs</b> <code>(32kB: -6 +7)</code></summary>
 
 ```diff
 @@ -817,14 +817,12 @@
