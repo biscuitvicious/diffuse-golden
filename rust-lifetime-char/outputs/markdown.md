@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**100 files changed**: **-1681** deletions, **+3445** additions
+**100 files changed**: **-1685** deletions, **+3449** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -26,7 +26,7 @@
 | `crates/diffuse-core/src/lcs/tests.rs` | `30kB` | -8 | +6 |
 | `crates/diffuse-core/src/logging.rs` | `12kB` | -4 | +5 |
 | `crates/diffuse-core/src/logging/tests.rs` | `14kB` | -6 | +10 |
-| `crates/diffuse-core/src/merge.rs` | `11kB` | -24 | +43 |
+| `crates/diffuse-core/src/merge.rs` | `11kB` | -25 | +44 |
 | `crates/diffuse-core/src/merge/tests.rs` | `26kB ➞ 27kB` | -17 | +50 |
 | `crates/diffuse-core/src/moves.rs` | `5kB` | -1 | +3 |
 | `crates/diffuse-core/src/notes.rs` | `14kB` | -4 | +5 |
@@ -66,7 +66,7 @@
 | `crates/diffuse-syntax/src/markdown/tests.rs` | `16kB` | -2 | +3 |
 | `crates/diffuse-syntax/src/profile.rs` | `20kB` | -7 | +7 |
 | `crates/diffuse-syntax/src/registry.rs` | `23kB` | -11 | +11 |
-| `crates/diffuse-syntax/src/tests.rs` | `41kB ➞ 42kB` | -143 | +175 |
+| `crates/diffuse-syntax/src/tests.rs` | `41kB ➞ 42kB` | -146 | +178 |
 | `crates/diffuse-tui/src/actions.rs` | `10kB` | -3 | +2 |
 | `crates/diffuse-tui/src/actions/tests.rs` | `6kB` | -2 | +2 |
 | `crates/diffuse-tui/src/app.rs` | `14kB` | -14 | +20 |
@@ -1660,7 +1660,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/merge.rs</b> <code>(11kB: -24 +43)</code></summary>
+<summary><b>crates/diffuse-core/src/merge.rs</b> <code>(11kB: -25 +44)</code></summary>
 
 ```diff
 @@ -2,43 +2,54 @@
@@ -9565,7 +9565,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-syntax/src/tests.rs</b> <code>(41kB ➞ 42kB: -143 +175)</code></summary>
+<summary><b>crates/diffuse-syntax/src/tests.rs</b> <code>(41kB ➞ 42kB: -146 +178)</code></summary>
 
 ```diff
 @@ -1,20 +1,23 @@

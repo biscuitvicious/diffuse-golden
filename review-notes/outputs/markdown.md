@@ -1,11 +1,11 @@
 ### Diff Summary
 
-**16 files changed**: **-179** deletions, **+664** additions
+**16 files changed**: **-180** deletions, **+665** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `crates/diffuse-core/src/git.rs` | `35kB ➞ 36kB` | -0 | +8 |
-| `crates/diffuse-core/src/notes.rs` | `27kB ➞ 30kB` | -39 | +123 |
+| `crates/diffuse-core/src/notes.rs` | `27kB ➞ 30kB` | -40 | +124 |
 | `crates/diffuse-core/src/notes/tests.rs` | `30kB ➞ 34kB` | -0 | +126 |
 | `crates/diffuse-core/src/parse.rs` | `28kB` | -1 | +1 |
 | `crates/diffuse-core/src/pipeline.rs` | `53kB ➞ 54kB` | -1 | +8 |
@@ -47,7 +47,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/notes.rs</b> <code>(27kB ➞ 30kB: -39 +123)</code></summary>
+<summary><b>crates/diffuse-core/src/notes.rs</b> <code>(27kB ➞ 30kB: -40 +124)</code></summary>
 
 ```diff
 @@ -338,117 +338,185 @@

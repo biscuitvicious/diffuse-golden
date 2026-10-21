@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**208 files changed**: **-10970** deletions, **+40580** additions
+**208 files changed**: **-10977** deletions, **+40587** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -10,7 +10,7 @@
 | `Cargo.lock` | `7kB ➞ 59kB` | -60 | +2257 |
 | `Cargo.toml` | `1.4kB ➞ 1.3kB` | -24 | +29 |
 | `GUIDELINES.md` | `added, 3.8kB` | -0 | +33 |
-| `README.md` | `5kB ➞ 11kB` | -98 | +309 |
+| `README.md` | `5kB ➞ 11kB` | -99 | +310 |
 | `ROADMAP.md` | `added, 3.4kB` | -0 | +57 |
 | `TODO.md` | `2.4kB ➞ 11kB` | -11 | +47 |
 | `crates/diffuse-core/Cargo.toml` | `added, 0.7kB` | -0 | +24 |
@@ -30,21 +30,21 @@
 | `crates/diffuse-core/src/cluster/render.rs` | `added, 14kB` | -0 | +440 |
 | `crates/diffuse-core/src/cluster/tests.rs` | `added, 22kB` | -0 | +687 |
 | `crates/diffuse-core/src/collapse/mod.rs` | `added, 23kB` | -0 | +613 |
-| `src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs` | `renamed, ? ➞ 45kB` | -168 | +171 |
+| `src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs` | `renamed, ? ➞ 45kB` | -170 | +173 |
 | `src/counts/mod.rs -> crates/diffuse-core/src/counts/mod.rs` | `renamed, ? ➞ 2kB` | -19 | +40 |
 | `src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs` | `renamed, ? ➞ 3.1kB` | -5 | +6 |
 | `crates/diffuse-core/src/dbc/mod.rs` | `added, 3.2kB` | -0 | +98 |
 | `crates/diffuse-core/src/dbc/tests.rs` | `added, 2.3kB` | -0 | +94 |
 | `crates/diffuse-core/src/git/mod.rs` | `added, 23kB` | -0 | +695 |
 | `crates/diffuse-core/src/git/tests.rs` | `added, 5kB` | -0 | +184 |
-| `src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs` | `renamed, ? ➞ 28kB` | -78 | +399 |
+| `src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs` | `renamed, ? ➞ 28kB` | -79 | +400 |
 | `src/lcs/tests.rs -> crates/diffuse-core/src/lcs/tests.rs` | `renamed, ? ➞ 12kB` | -6 | +94 |
 | `crates/diffuse-core/src/lib.rs` | `added, 0.5kB` | -0 | +27 |
 | `crates/diffuse-core/src/logging/mod.rs` | `added, 8kB` | -0 | +237 |
 | `crates/diffuse-core/src/logging/tests.rs` | `added, 11kB` | -0 | +398 |
-| `src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs` | `renamed, ? ➞ 21kB` | -128 | +170 |
+| `src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs` | `renamed, ? ➞ 21kB` | -129 | +171 |
 | `src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs` | `renamed, ? ➞ 13kB` | -6 | +17 |
-| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, ? ➞ 7kB` | -38 | +56 |
+| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, ? ➞ 7kB` | -37 | +55 |
 | `src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs` | `renamed, ? ➞ 3.4kB` | -0 | +1 |
 | `crates/diffuse-core/src/notes/mod.rs` | `added, 8kB` | -0 | +296 |
 | `crates/diffuse-core/src/notes/tests.rs` | `added, 6kB` | -0 | +229 |
@@ -162,7 +162,7 @@
 | `extension/pi/src/component_render.ts` | `deleted, 16kB` | -452 | +0 |
 | `extension/pi/src/editor.ts` | `deleted, 3kB` | -105 | +0 |
 | `extension/pi/src/model.ts` | `deleted, 9kB` | -272 | +0 |
-| `extension/pi/src/persistence.ts` | `3.8kB ➞ 0.7kB` | -112 | +9 |
+| `extension/pi/src/persistence.ts` | `3.8kB ➞ 0.7kB` | -115 | +12 |
 | `extension/pi/src/theme.ts` | `deleted, 6kB` | -243 | +0 |
 | `extension/pi/src/types.ts` | `deleted, 3.6kB` | -172 | +0 |
 | `extension/pi/test/golden.test.ts` | `deleted, 22kB` | -530 | +0 |
@@ -3110,7 +3110,7 @@
 </details>
 
 <details open>
-<summary><b>README.md</b> <code>(5kB ➞ 11kB: -98 +309)</code></summary>
+<summary><b>README.md</b> <code>(5kB ➞ 11kB: -99 +310)</code></summary>
 
 ```diff
 @@ -1,124 +1,334 @@
@@ -9840,7 +9840,7 @@
 </details>
 
 <details open>
-<summary><b>src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs</b> <code>(renamed, ? ➞ 45kB: -168 +171)</code></summary>
+<summary><b>src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs</b> <code>(renamed, ? ➞ 45kB: -170 +173)</code></summary>
 
 ```diff
 @@ -1,14 +1,16 @@
@@ -11872,7 +11872,7 @@
 </details>
 
 <details open>
-<summary><b>src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs</b> <code>(renamed, ? ➞ 28kB: -78 +399)</code></summary>
+<summary><b>src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs</b> <code>(renamed, ? ➞ 28kB: -79 +400)</code></summary>
 
 ```diff
 @@ -7,73 +7,325 @@
@@ -13434,7 +13434,7 @@
 </details>
 
 <details open>
-<summary><b>src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs</b> <code>(renamed, ? ➞ 21kB: -128 +170)</code></summary>
+<summary><b>src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs</b> <code>(renamed, ? ➞ 21kB: -129 +171)</code></summary>
 
 ```diff
 @@ -2,36 +2,73 @@
@@ -14126,7 +14126,7 @@
 </details>
 
 <details open>
-<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, ? ➞ 7kB: -38 +56)</code></summary>
+<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, ? ➞ 7kB: -37 +55)</code></summary>
 
 ```diff
 @@ -2,84 +2,91 @@
@@ -44893,7 +44893,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/src/persistence.ts</b> <code>(3.8kB ➞ 0.7kB: -112 +9)</code></summary>
+<summary><b>extension/pi/src/persistence.ts</b> <code>(3.8kB ➞ 0.7kB: -115 +12)</code></summary>
 
 ```diff
 @@ -1,27 +1,26 @@

@@ -132,7 +132,7 @@
 {48;5;233}{38;5;238} 131  {39}  summary and ask.                                                        {0}
 {48;5;233}{38;5;238} 132  {39}{38;5;51}- {39}When a phase ends, update PLAN.md (check off the phase, note what       {0}
 {48;5;233}{38;5;238} 133  {39}  changed) and this file if the conventions changed.                      {0}
-{48;5;234}{1}{38;5;231} F2/17 {22}{38;5;254}PLAN.md{39}{1}{38;5;231} {38;5;203}−49{39} {38;5;120}+123{39} {38;5;214}~53{39}{22}{38;5;254} (19kB ➞ 24kB){39}{1}{38;5;231}                                       {0}
+{48;5;234}{1}{38;5;231} F2/17 {22}{38;5;254}PLAN.md{39}{1}{38;5;231} {38;5;203}−51{39} {38;5;120}+125{39} {38;5;214}~53{39}{22}{38;5;254} (19kB ➞ 24kB){39}{1}{38;5;231}                                       {0}
 {1}{38;5;213}──── H1/9 · 3 lines: ~3 ────────────────────────────────────────────────────────{0}
 {48;5;233}{38;5;238}   1  {39}{38;5;51}#{39} {1}{38;5;51}diffuse — the rewrite plan{39}{22}                                              {0}
 {48;5;233}{38;5;238}   2  {39}                                                                          {0}
@@ -231,7 +231,7 @@
 {48;5;233}{38;5;238} 122  {39}{1}{38;5;220}---{39}{22}                                                                       {0}
 {48;5;233}{38;5;238} 123  {39}                                                                          {0}
 {48;5;233}{38;5;238} 124  {39}{38;5;51}##{39} {1}{38;5;51}3. The port map (the one-for-one checklist){39}{22}                            {0}
-{1}{38;5;213}──── H6/9 · 161 lines: −43 +95 ~23 ─────────────────────────────────────────────{0}
+{1}{38;5;213}──── H6/9 · 165 lines: −45 +97 ~23 ─────────────────────────────────────────────{0}
 {48;5;233}{38;5;238} 154  {39}{1}{38;5;220}---{39}{22}                                                                       {0}
 {48;5;233}{38;5;238} 155  {39}                                                                          {0}
 {48;5;233}{38;5;238} 156  {39}{38;5;51}##{39} {1}{38;5;51}4. The phases{39}{22}                                                          {0}
@@ -274,12 +274,14 @@
 {48;2;38;12;14}{3;38;5;203} 178{23} -{39}{38;5;203}  1. **lib leg** — embed the lib, run the full pipeline on the frozen{39}     {0}
 {48;2;38;12;14}{3;38;5;203} 179{23} -{39}{38;5;203}     fixture, walk the output and compare against{39}                         {0}
 {48;2;38;12;14}{3;38;5;203} 180{23} -{39}{38;5;203}     `mirage-2025-08.golden.txt`.{39}                                         {0}
+{48;2;38;12;14}{3;38;5;203} 181{23} -{39}{38;5;203}  2. **bin leg** — spawn the built `diffuse` binary, feed it the same{39}     {0}
 {48;2;38;12;14}{3;38;5;203} 182{23} -{39}{38;5;203}     input, decode the token-stream JSON, run the SAME walk over it, and{39}  {0}
 {48;2;38;12;14}{3;38;5;203} 183{23} -{39}{38;5;203}     assert the same golden — this pins the wire contract (§2) to the{39}     {0}
 {48;2;38;12;14}{3;38;5;203} 184{23} -{39}{38;5;203}     golden as well as the engine.{39}                                        {0}
 {48;2;38;12;14}{3;38;5;203} 185{23} -{39}{38;5;203}  Both legs walk the full scrolldown: the width invariant, every flat row{39} {0}
 {48;2;38;12;14}{3;38;5;203} 186{23} -{39}{38;5;203}  reachable, the byte-exact golden rows.{39}                                  {0}
 {48;2;38;12;14}{3;38;5;203} 187{23} -{39}{38;5;203}- **The gate: everything passes, 100%, before Phase 3.** Any failure is a{39} {0}
+{48;2;38;12;14}{3;38;5;203} 188{23} -{39}{38;5;203}  port bug — fix the port, do not change the expectation.{39}                 {0}
 {48;2;38;12;14}{3;38;5;203} 189{23} -{39}{38;5;203}{39}                                                                          {0}
 {48;2;38;12;14}{3;38;5;203} 190{23} -{39}{38;5;203}### Phase 3 — the TS integration{39}                                          {0}
 {48;2;38;12;14}{3;38;5;203} 191{23} -{39}{38;5;203}- The extension spawns the bin (or loads the WASM build) with the review{39}  {0}
@@ -366,7 +368,7 @@
 {48;2;28;50;30}{38;5;120} 226 +{39}      corpus, both must match byte-for-byte:                              {0}
 {48;2;28;50;30}{38;5;120} 227 +{39}{38;5;51}  1. {39}{38;5;51}**{39}{1}{38;5;214}lib leg{39}{22}{38;5;51}**{39} — embed the engine, run the full pipeline, walk the outpu{0}
 {48;2;28;50;30}{38;5;242}      {39}t.                                                                        {0}
-{48;5;233}{38;5;238} 228  {39}{38;5;51}  2. {39}{38;5;51}**{39}{1}{38;5;214}bin leg{39}{22}{38;5;51}**{39} — spawn the built {38;5;51}`{39}{38;5;81}diffuse{39}{38;5;51}`{39} binary, feed it the same     {0}
+{48;2;28;50;30}{38;5;120} 228 +{39}{38;5;51}  2. {39}{38;5;51}**{39}{1}{38;5;214}bin leg{39}{22}{38;5;51}**{39} — spawn the built {38;5;51}`{39}{38;5;81}diffuse{39}{38;5;51}`{39} binary, feed it the same     {0}
 {48;2;28;50;30}{38;5;120} 229 +{39}     input, decode the token-stream JSON, run the SAME walk.              {0}
 {48;2;28;50;30}{38;5;120} 230 +{39}  The walk asserts the wire contract is self-consistent over the real     {0}
 {48;2;28;50;30}{38;5;120} 231 +{39}  corpus: the row-kind/line-number rules, the spans in bounds, the runs   {0}
@@ -379,7 +381,7 @@
 {48;2;28;50;30}{38;5;120} 238 +{39}  side proves the engine + the contract; the extension proves the render. {0}
 {48;2;28;50;30}{38;5;120} 239 +{39}  The two meet at Phase 4's equivalence gate.                             {0}
 {48;2;28;50;30}{38;5;120} 240 +{39}{38;5;51}- {39}{38;5;51}**{39}{1}{38;5;214}The gate: everything passes, 100%, before Phase 4.{39}{22}{38;5;51}**{39} Any failure is a {0}
-{48;5;233}{38;5;238} 241  {39}  port bug — fix the port, do not change the expectation.                 {0}
+{48;2;28;50;30}{38;5;120} 241 +{39}  port bug — fix the port, do not change the expectation.                 {0}
 {48;2;28;50;30}{38;5;120} 242 +{39}                                                                          {0}
 {48;2;28;50;30}{38;5;120} 243 +{39}{38;5;51}###{39} {1}{38;5;51}Phase 4 — the TS integration ✅{39}{22}                                       {0}
 {48;2;28;50;30}{38;5;120} 244 +{39}{38;5;51}- {39}{1}{38;5;51}[x]{39}{22} The extension spawns the bin with the review input ({38;5;51}`{39}{38;5;81}REVIEW_BACKEND={39}{0}
