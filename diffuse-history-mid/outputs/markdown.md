@@ -1,13 +1,13 @@
 ### Diff Summary
 
-**208 files changed**: **-10977** deletions, **+40587** additions
+**208 files changed**: **-10943** deletions, **+40553** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `.gitmodules` | `added, 357B` | -0 | +9 |
 | `AGENTS.md` | `6kB ➞ 9kB` | -11 | +49 |
 | `CODE_STYLE.md` | `4.8kB ➞ 8kB` | -18 | +53 |
-| `Cargo.lock` | `7kB ➞ 59kB` | -60 | +2257 |
+| `Cargo.lock` | `7kB ➞ 59kB` | -27 | +2224 |
 | `Cargo.toml` | `1.4kB ➞ 1.3kB` | -24 | +29 |
 | `GUIDELINES.md` | `added, 3.8kB` | -0 | +33 |
 | `README.md` | `5kB ➞ 11kB` | -99 | +310 |
@@ -42,7 +42,7 @@
 | `crates/diffuse-core/src/lib.rs` | `added, 0.5kB` | -0 | +27 |
 | `crates/diffuse-core/src/logging/mod.rs` | `added, 8kB` | -0 | +237 |
 | `crates/diffuse-core/src/logging/tests.rs` | `added, 11kB` | -0 | +398 |
-| `src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs` | `renamed, ? ➞ 21kB` | -129 | +171 |
+| `src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs` | `renamed, ? ➞ 21kB` | -128 | +170 |
 | `src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs` | `renamed, ? ➞ 13kB` | -6 | +17 |
 | `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, ? ➞ 7kB` | -37 | +55 |
 | `src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs` | `renamed, ? ➞ 3.4kB` | -0 | +1 |
@@ -449,7 +449,7 @@
 </details>
 
 <details open>
-<summary><b>Cargo.lock</b> <code>(7kB ➞ 59kB: -60 +2257)</code></summary>
+<summary><b>Cargo.lock</b> <code>(7kB ➞ 59kB: -27 +2224)</code></summary>
 
 ```diff
 @@ -1,8 +1,14 @@
@@ -13434,7 +13434,7 @@
 </details>
 
 <details open>
-<summary><b>src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs</b> <code>(renamed, ? ➞ 21kB: -129 +171)</code></summary>
+<summary><b>src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs</b> <code>(renamed, ? ➞ 21kB: -128 +170)</code></summary>
 
 ```diff
 @@ -2,36 +2,73 @@
