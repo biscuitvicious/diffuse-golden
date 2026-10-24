@@ -1,12 +1,11 @@
 ### Diff Summary
 
-**208 files changed**: **-10943** deletions, **+40553** additions
+**203 files changed**: **-10366** deletions, **+40460** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `.gitmodules` | `added, 357B` | -0 | +9 |
 | `AGENTS.md` | `6kB ➞ 9kB` | -11 | +49 |
-| `CODE_STYLE.md` | `4.8kB ➞ 8kB` | -18 | +53 |
+| `CODE_STYLE.md` | `4.8kB ➞ 8kB` | -17 | +52 |
 | `Cargo.lock` | `7kB ➞ 59kB` | -27 | +2224 |
 | `Cargo.toml` | `1.4kB ➞ 1.3kB` | -24 | +29 |
 | `GUIDELINES.md` | `added, 3.8kB` | -0 | +33 |
@@ -22,7 +21,7 @@
 | `crates/diffuse-core/src/algo/myers_ond.rs` | `added, 5kB` | -0 | +174 |
 | `crates/diffuse-core/src/algo/prefix_dfa.rs` | `added, 3.7kB` | -0 | +118 |
 | `crates/diffuse-core/src/algo/tests.rs` | `added, 16kB` | -0 | +548 |
-| `src/apply.rs -> crates/diffuse-core/src/apply/mod.rs` | `renamed, ? ➞ 10kB` | -46 | +1 |
+| `src/apply.rs -> crates/diffuse-core/src/apply/mod.rs` | `renamed, 12kB ➞ 10kB` | -46 | +1 |
 | `crates/diffuse-core/src/apply/tests.rs` | `added, 1.5kB` | -0 | +45 |
 | `crates/diffuse-core/src/cluster/dp.rs` | `added, 54kB` | -0 | +1591 |
 | `crates/diffuse-core/src/cluster/mod.rs` | `added, 9kB` | -0 | +268 |
@@ -30,36 +29,36 @@
 | `crates/diffuse-core/src/cluster/render.rs` | `added, 14kB` | -0 | +440 |
 | `crates/diffuse-core/src/cluster/tests.rs` | `added, 22kB` | -0 | +687 |
 | `crates/diffuse-core/src/collapse/mod.rs` | `added, 23kB` | -0 | +613 |
-| `src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs` | `renamed, ? ➞ 45kB` | -170 | +173 |
-| `src/counts/mod.rs -> crates/diffuse-core/src/counts/mod.rs` | `renamed, ? ➞ 2kB` | -19 | +40 |
-| `src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs` | `renamed, ? ➞ 3.1kB` | -5 | +6 |
+| `src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs` | `renamed, 45kB` | -170 | +173 |
+| `src/counts/mod.rs -> crates/diffuse-core/src/counts/mod.rs` | `renamed, 1.3kB ➞ 2kB` | -19 | +40 |
+| `src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs` | `renamed, 3.1kB` | -5 | +6 |
 | `crates/diffuse-core/src/dbc/mod.rs` | `added, 3.2kB` | -0 | +98 |
 | `crates/diffuse-core/src/dbc/tests.rs` | `added, 2.3kB` | -0 | +94 |
 | `crates/diffuse-core/src/git/mod.rs` | `added, 23kB` | -0 | +695 |
 | `crates/diffuse-core/src/git/tests.rs` | `added, 5kB` | -0 | +184 |
-| `src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs` | `renamed, ? ➞ 28kB` | -79 | +400 |
-| `src/lcs/tests.rs -> crates/diffuse-core/src/lcs/tests.rs` | `renamed, ? ➞ 12kB` | -6 | +94 |
+| `src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs` | `renamed, 18kB ➞ 28kB` | -84 | +405 |
+| `src/lcs/tests.rs -> crates/diffuse-core/src/lcs/tests.rs` | `renamed, 9kB ➞ 12kB` | -6 | +94 |
 | `crates/diffuse-core/src/lib.rs` | `added, 0.5kB` | -0 | +27 |
 | `crates/diffuse-core/src/logging/mod.rs` | `added, 8kB` | -0 | +237 |
 | `crates/diffuse-core/src/logging/tests.rs` | `added, 11kB` | -0 | +398 |
-| `src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs` | `renamed, ? ➞ 21kB` | -128 | +170 |
-| `src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs` | `renamed, ? ➞ 13kB` | -6 | +17 |
-| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, ? ➞ 7kB` | -37 | +55 |
-| `src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs` | `renamed, ? ➞ 3.4kB` | -0 | +1 |
+| `src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs` | `renamed, 20kB ➞ 21kB` | -132 | +174 |
+| `src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs` | `renamed, 12kB ➞ 13kB` | -6 | +17 |
+| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, 6kB ➞ 7kB` | -41 | +59 |
+| `src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs` | `renamed, 3.4kB` | -0 | +1 |
 | `crates/diffuse-core/src/notes/mod.rs` | `added, 8kB` | -0 | +296 |
 | `crates/diffuse-core/src/notes/tests.rs` | `added, 6kB` | -0 | +229 |
 | `crates/diffuse-core/src/old_content/mod.rs` | `added, 7kB` | -0 | +177 |
 | `crates/diffuse-core/src/old_content/tests.rs` | `added, 1.9kB` | -0 | +40 |
-| `src/parse/mod.rs -> crates/diffuse-core/src/parse/mod.rs` | `renamed, ? ➞ 20kB` | -35 | +127 |
-| `src/parse/tests.rs -> crates/diffuse-core/src/parse/tests.rs` | `renamed, ? ➞ 4.4kB` | -0 | +36 |
+| `src/parse/mod.rs -> crates/diffuse-core/src/parse/mod.rs` | `renamed, 17kB ➞ 20kB` | -35 | +127 |
+| `src/parse/tests.rs -> crates/diffuse-core/src/parse/tests.rs` | `renamed, 3.5kB ➞ 4.4kB` | -0 | +36 |
 | `crates/diffuse-core/src/pipeline/mod.rs` | `added, 24kB` | -0 | +710 |
 | `crates/diffuse-core/src/pipeline/tests.rs` | `added, 15kB` | -0 | +398 |
 | `crates/diffuse-core/src/scope/mod.rs` | `added, 3.5kB` | -0 | +111 |
 | `crates/diffuse-core/src/scope/tests.rs` | `added, 6kB` | -0 | +202 |
 | `crates/diffuse-core/src/shift/mod.rs` | `added, 15kB` | -0 | +437 |
-| `src/shift/tests.rs -> crates/diffuse-core/src/shift/tests.rs` | `renamed, ? ➞ 11kB` | -36 | +89 |
-| `src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs` | `renamed, ? ➞ 7kB` | -42 | +35 |
-| `src/similarity/tests.rs -> crates/diffuse-core/src/similarity/tests.rs` | `renamed, ? ➞ 2.8kB` | -11 | +14 |
+| `src/shift/tests.rs -> crates/diffuse-core/src/shift/tests.rs` | `renamed, 9kB ➞ 11kB` | -36 | +89 |
+| `src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs` | `renamed, 8kB ➞ 7kB` | -42 | +35 |
+| `src/similarity/tests.rs -> crates/diffuse-core/src/similarity/tests.rs` | `renamed, 2.9kB ➞ 2.8kB` | -11 | +14 |
 | `crates/diffuse-core/src/streaming/mod.rs` | `added, 11kB` | -0 | +356 |
 | `crates/diffuse-core/src/streaming/tests.rs` | `added, 5kB` | -0 | +197 |
 | `crates/diffuse-core/src/visible/mod.rs` | `added, 1.3kB` | -0 | +52 |
@@ -95,7 +94,7 @@
 | `crates/diffuse-syntax/src/lib.rs` | `added, 1.7kB` | -0 | +51 |
 | `crates/diffuse-syntax/src/profile.rs` | `added, 6kB` | -0 | +158 |
 | `crates/diffuse-syntax/src/registry.rs` | `added, 22kB` | -0 | +654 |
-| `src/syntax/tests.rs -> crates/diffuse-syntax/src/tests.rs` | `renamed, ? ➞ 15kB` | -14 | +158 |
+| `src/syntax/tests.rs -> crates/diffuse-syntax/src/tests.rs` | `renamed, 10kB ➞ 15kB` | -12 | +158 |
 | `crates/diffuse-tui/Cargo.toml` | `added, 0.6kB` | -0 | +23 |
 | `crates/diffuse-tui/src/actions/mod.rs` | `added, 9kB` | -0 | +304 |
 | `crates/diffuse-tui/src/actions/tests.rs` | `added, 3.8kB` | -0 | +123 |
@@ -148,12 +147,12 @@
 | `crates/diffuse/src/tests.rs` | `added, 1kB` | -0 | +33 |
 | `crates/diffuse/tests/cli.rs` | `added, 21kB` | -0 | +735 |
 | `crates/diffuse/tests/golden.rs` | `added, 47kB` | -0 | +1256 |
-| `crates/diffuse/tests/harvest_benchmarks.rs` | `added, 15kB` | -0 | +456 |
+| `crates/diffuse/tests/harvest_benchmarks.rs` | `added, 13kB` | -0 | +362 |
 | `extension/pi/AGENTS.md` | `13kB ➞ 1.9kB` | -218 | +26 |
 | `extension/pi/README.md` | `3.2kB` | -2 | +2 |
-| `extension/pi/index.ts` | `? ➞ 97B` | -0 | +5 |
+| `extension/pi/index.ts` | `39B ➞ 97B` | -0 | +5 |
 | `extension/pi/package.json` | `0.6kB ➞ 460B` | -4 | +2 |
-| `extension/pi/review.ts` | `6kB ➞ 2kB` | -177 | +37 |
+| `extension/pi/review.ts` | `6kB ➞ 2kB` | -181 | +38 |
 | `extension/pi/scripts/build-bin.sh` | `0.6kB ➞ 0.9kB` | -4 | +10 |
 | `extension/pi/scripts/install.sh` | `1.3kB` | -1 | +2 |
 | `extension/pi/src/backend.ts` | `6kB ➞ 2.3kB` | -124 | +5 |
@@ -170,7 +169,7 @@
 | `extension/pi/test/runner.ts` | `54B ➞ 88B` | -2 | +6 |
 | `extension/pi/test/smoke.test.ts` | `added, 1.2kB` | -0 | +41 |
 | `plan/Widen Golden Corpus.md` | `added, 9kB` | -0 | +121 |
-| `plan/Atomic Cluster Transformation.md -> done/Atomic Cluster Transformation.md` | `renamed, ? ➞ 12kB` | -15 | +23 |
+| `plan/Atomic Cluster Transformation.md -> done/Atomic Cluster Transformation.md` | `renamed, 11kB ➞ 12kB` | -15 | +23 |
 | `plan/done/Design by Contract (DbC) Integration.md` | `added, 13kB` | -0 | +241 |
 | `plan/done/Diffuse Rust Binary TUI.md` | `added, 22kB` | -0 | +225 |
 | `plan/done/File Expansion, Untracked Collapse & Scrollbars.md` | `added, 7kB` | -0 | +98 |
@@ -208,28 +207,6 @@
 | `src/syntax/mod.rs` | `deleted, 40kB` | -1106 | +0 |
 | `src/visible.rs` | `deleted, 10kB` | -341 | +0 |
 | `tests/AGENTS.md` | `6kB ➞ 9kB` | -20 | +95 |
-| `tests/golden.rs` | `deleted, 24kB` | -591 | +0 |
-| `tests/harvest/repos/curl` | `added` | -0 | +1 |
-| `tests/harvest/repos/flask` | `added` | -0 | +1 |
-| `tests/harvest/repos/ripgrep` | `added` | -0 | +1 |
-
-<details open>
-<summary><b>.gitmodules</b> <code>(added, 357B: -0 +9)</code></summary>
-
-```diff
-@@ -0,0 +1,9 @@
-+[submodule "tests/harvest/repos/ripgrep"]
-+	path = tests/harvest/repos/ripgrep
-+	url = https://github.com/BurntSushi/ripgrep.git
-+[submodule "tests/harvest/repos/curl"]
-+	path = tests/harvest/repos/curl
-+	url = https://github.com/curl/curl.git
-+[submodule "tests/harvest/repos/flask"]
-+	path = tests/harvest/repos/flask
-+	url = https://github.com/pallets/flask.git
-```
-
-</details>
 
 <details open>
 <summary><b>AGENTS.md</b> <code>(6kB ➞ 9kB: -11 +49)</code></summary>
@@ -334,7 +311,7 @@
 </details>
 
 <details open>
-<summary><b>CODE_STYLE.md</b> <code>(4.8kB ➞ 8kB: -18 +53)</code></summary>
+<summary><b>CODE_STYLE.md</b> <code>(4.8kB ➞ 8kB: -17 +52)</code></summary>
 
 ```diff
 @@ -32,35 +32,70 @@
@@ -351,19 +328,9 @@
  
 -### No Inline Qualified References
 -Avoid inline fully-qualified paths such as `crate::parse::Row`, `crate::lcs::*`, or `std::collections::HashMap` in function signatures, struct fields, or function bodies.
--
--- **Do**: Import the item at the top of the file:
--  ```rust
--  use crate::parse::{AddLine, DelLine, Row, RowKind};
--  use std::collections::{HashMap, HashSet};
--  ```
--- **Don't**: Write inline qualified paths:
--  ```rust
--  fn process(row: &crate::parse::Row) -> std::collections::HashMap<usize, usize> { ... }
--  ```
--- **Exception**: Serde attribute string paths that require absolute paths (e.g. `#[serde(skip_serializing_if = "std::ops::Not::not")]`).
 +### Top-Level Imports & Inline Qualification
-+
+ 
+-- **Do**: Import the item at the top of the file:
 +As a general rule of thumb, always aim to import types, traits, and functions at the top of the file rather than writing long inline qualified paths. However, apply this with common sense in favor of idiomatic, clean Rust style:
 +
 +- **Never directly reference root `std::` inline**: Always import at least one level down from `std` at the top of the file (e.g. `use std::collections::HashMap;`, `use std::{fs, io};`). Never write `std::collections::HashMap` or `std::io::Result` inline in signatures, structs, or function bodies.
@@ -374,8 +341,11 @@
 +  - Atomics / memory orderings: `use std::sync::atomic::{AtomicU64, Ordering};` → `Ordering::Relaxed`.
 +- **Direct Leaf Imports**: For distinctive, domain-specific types, structs, and traits, import the leaf item directly:
 +  - **Do**:
+-  ```rust
 +    ```rust
+-  use crate::parse::{AddLine, DelLine, Row, RowKind};
 +    use crate::parse::{AddLine, DelLine, Row, RowKind};
+-  use std::collections::{HashMap, HashSet};
 +    use std::collections::{HashMap, HashSet};
 +    use std::path::{Path, PathBuf};
 +    use std::{fs, io};
@@ -384,15 +354,21 @@
 +        let content = fs::read_to_string(path)?;
 +        ...
 +    }
+-  ```
 +    ```
+-- **Don't**: Write inline qualified paths:
 +  - **Don't**:
+-  ```rust
 +    ```rust
+-  fn process(row: &crate::parse::Row) -> std::collections::HashMap<usize, usize> { ... }
 +    // Root std:: and full inline paths in signatures/bodies
 +    fn process_file(path: &std::path::Path) -> std::io::Result<std::collections::HashMap<String, crate::parse::Row>> {
 +        let content = std::fs::read_to_string(path)?;
 +        ...
 +    }
+-  ```
 +    ```
+-- **Exception**: Serde attribute string paths that require absolute paths (e.g. `#[serde(skip_serializing_if = "std::ops::Not::not")]`).
 +- **Exceptions**: Serde attribute string paths and macro invocations that require absolute paths (e.g. `#[serde(skip_serializing_if = "std::ops::Not::not")]`).
  
  ### No Wildcard Imports in Production Code
@@ -5796,7 +5772,7 @@
 </details>
 
 <details open>
-<summary><b>src/apply.rs -> crates/diffuse-core/src/apply/mod.rs</b> <code>(renamed, ? ➞ 10kB: -46 +1)</code></summary>
+<summary><b>src/apply.rs -> crates/diffuse-core/src/apply/mod.rs</b> <code>(renamed, 12kB ➞ 10kB: -46 +1)</code></summary>
 
 ```diff
 @@ -261,50 +261,5 @@
@@ -9840,7 +9816,7 @@
 </details>
 
 <details open>
-<summary><b>src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs</b> <code>(renamed, ? ➞ 45kB: -170 +173)</code></summary>
+<summary><b>src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs</b> <code>(renamed, 45kB: -170 +173)</code></summary>
 
 ```diff
 @@ -1,14 +1,16 @@
@@ -10607,7 +10583,7 @@
 </details>
 
 <details open>
-<summary><b>src/counts/mod.rs -> crates/diffuse-core/src/counts/mod.rs</b> <code>(renamed, ? ➞ 2kB: -19 +40)</code></summary>
+<summary><b>src/counts/mod.rs -> crates/diffuse-core/src/counts/mod.rs</b> <code>(renamed, 1.3kB ➞ 2kB: -19 +40)</code></summary>
 
 ```diff
 @@ -1,9 +1,42 @@
@@ -10700,7 +10676,7 @@
 </details>
 
 <details open>
-<summary><b>src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs</b> <code>(renamed, ? ➞ 3.1kB: -5 +6)</code></summary>
+<summary><b>src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs</b> <code>(renamed, 3.1kB: -5 +6)</code></summary>
 
 ```diff
 @@ -37,8 +37,9 @@
@@ -11872,7 +11848,7 @@
 </details>
 
 <details open>
-<summary><b>src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs</b> <code>(renamed, ? ➞ 28kB: -79 +400)</code></summary>
+<summary><b>src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs</b> <code>(renamed, 18kB ➞ 28kB: -84 +405)</code></summary>
 
 ```diff
 @@ -7,73 +7,325 @@
@@ -11904,12 +11880,12 @@
 -        return &s[start_byte..start_byte];
 +    if start >= end {
 +        return "";
++    }
++    if s.is_ascii() {
++        return &s[start..end];
      }
 -    // The end byte is the char at `end - 1`'s START byte plus its UTF-8
 -    // length (a multi-byte char must not leave a non-boundary end).
-+    if s.is_ascii() {
-+        return &s[start..end];
-+    }
 +    let start_byte = s.char_indices().nth(start).map_or(s.len(), |(i, _)| i);
      let end_byte = match s.char_indices().nth(end - 1) {
          Some((i, c)) => i + c.len_utf8(),
@@ -11921,14 +11897,15 @@
  /// Number of chars in `s` (the port's span unit).
 +#[inline]
  pub fn char_len(s: &str) -> usize {
--    s.chars().count()
 +    if s.is_ascii() {
 +        s.len()
 +    } else {
+-    s.chars().count()
 +        s.chars().count()
+-}
 +    }
- }
- 
++}
++
 +#[inline]
 +fn is_ws_char(c: char) -> bool {
 +    c.is_whitespace() || c == '\u{200b}' || c == '\u{feff}'
@@ -12017,7 +11994,7 @@
 +
 +    table
 +};
-+
+ 
  /// Tokenize a diff line into word/operator tokens (whitespace + punctuation
  /// are separate tokens so `->` → `=>` highlights a single character). Zero-copy
  /// slices.
@@ -12057,9 +12034,14 @@
 +                    i += 1;
 +                    while i < len && ASCII_KIND[bytes[i] as usize] == KIND_WS {
 +                        i += 1;
+-            }
 +                    }
 +                    f(&text[start..i]);
+-        }
 +                }
+-        let seg = m.as_str();
+-        if !seg.is_empty() {
+-            out.push(seg);
 +                KIND_OP => {
 +                    i += 1;
 +                    while i < len && ASCII_KIND[bytes[i] as usize] == KIND_OP {
@@ -12074,11 +12056,8 @@
 +                    }
 +                    f(&text[start..i]);
 +                }
-             }
-         }
--        let seg = m.as_str();
--        if !seg.is_empty() {
--            out.push(seg);
++            }
++        }
 +        return;
 +    }
 +
@@ -12115,18 +12094,21 @@
 +            while let Some(&(_, next_c)) = chars.peek() {
 +                if is_ws_char(next_c) || is_delim_char(next_c) || is_op_char(next_c) {
 +                    break;
+-        }
 +                }
-+                chars.next();
-+            }
-+            let end_byte = chars.peek().map_or(text.len(), |&(i, _)| i);
-+            f(&text[start_byte..end_byte]);
-         }
 -        last = m.end();
-     }
++                chars.next();
+-    }
++            }
 -    if last < text.len() {
 -        let seg = &text[last..];
 -        if !seg.is_empty() {
 -            out.push(seg);
++            let end_byte = chars.peek().map_or(text.len(), |&(i, _)| i);
++            f(&text[start_byte..end_byte]);
+         }
+     }
+-    out
 +}
 +
 +/// Zero-allocation iterator over word/operator tokens in a line.
@@ -12216,9 +12198,8 @@
 +                self.pos += advance;
 +                Some(&self.text[start..self.pos])
 +            }
-         }
-     }
--    out
++        }
++    }
 +}
 +
 +/// Tokenize a diff line into word/operator tokens (whitespace + punctuation
@@ -12387,9 +12368,6 @@
 -        for j in (0..m).rev() {
 -            dp[row + j] = if ai == b[j] {
 -                dp[next + j + 1] + 1
--            } else {
--                dp[next + j].max(dp[row + j + 1])
--            };
 +    if a == b {
 +        let mut total = 0;
 +        for (idx, &id) in b.iter().enumerate() {
@@ -12398,7 +12376,7 @@
 +            {
 +                total += b_token_chars.get(idx).copied().unwrap_or(0);
 +            }
-         }
++        }
 +        return total;
 +    }
 +    let stride = m + 1;
@@ -12425,20 +12403,23 @@
 +                let bj = *b.get_unchecked(j);
 +                let val = if ai == bj {
 +                    *next_row_ptr.add(j + 1) + 1
+-            } else {
 +                } else {
+-                dp[next + j].max(dp[row + j + 1])
 +                    let down = *next_row_ptr.add(j);
 +                    down.max(right)
+-            };
 +                };
 +                *curr_row_ptr.add(j) = val;
 +                right = val;
 +            }
 +            next_row_ptr = curr_row_ptr;
-+        }
-+    }
+         }
+     }
 +    let dp = &mut scratch[..total_len];
 +    if dp[0] == 0 {
 +        return 0;
-     }
++    }
      let mut matched = 0usize;
      let mut i = 0;
      let mut j = 0;
@@ -12559,15 +12540,15 @@
              add: vec![(0, char_len(new_text))],
 -        };
 -    }
--    WordSpans {
--        del: merge_whitespace_gaps(old_text, spans_from(old_text, &ot, &matched_old)),
--        add: merge_whitespace_gaps(new_text, spans_from(new_text, &nt, &matched_new)),
--    }
 +        }
 +    } else {
+-    WordSpans {
 +        WordSpans {
+-        del: merge_whitespace_gaps(old_text, spans_from(old_text, &ot, &matched_old)),
 +            del: merge_whitespace_gaps(old_text, spans_from(old_text, &ot, &matched_old)),
+-        add: merge_whitespace_gaps(new_text, spans_from(new_text, &nt, &matched_new)),
 +            add: merge_whitespace_gaps(new_text, spans_from(new_text, &nt, &matched_new)),
+-    }
 +        }
 +    };
 +
@@ -12602,7 +12583,7 @@
 </details>
 
 <details open>
-<summary><b>src/lcs/tests.rs -> crates/diffuse-core/src/lcs/tests.rs</b> <code>(renamed, ? ➞ 12kB: -6 +94)</code></summary>
+<summary><b>src/lcs/tests.rs -> crates/diffuse-core/src/lcs/tests.rs</b> <code>(renamed, 9kB ➞ 12kB: -6 +94)</code></summary>
 
 ```diff
 @@ -157,10 +157,10 @@
@@ -13434,7 +13415,7 @@
 </details>
 
 <details open>
-<summary><b>src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs</b> <code>(renamed, ? ➞ 21kB: -128 +170)</code></summary>
+<summary><b>src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs</b> <code>(renamed, 20kB ➞ 21kB: -132 +174)</code></summary>
 
 ```diff
 @@ -2,36 +2,73 @@
@@ -13605,7 +13586,7 @@
      let mut d_spans = Vec::with_capacity(dtoks.len());
      let mut d_pos = 0usize;
 
-@@ -130,27 +142,23 @@
+@@ -130,13 +142,10 @@
          a_pos += len;
      }
  
@@ -13617,9 +13598,15 @@
 -            ins_pos = a_pos;
 -        } else {
 -            for (di, (d_start, d_end)) in d_spans.iter().enumerate() {
++        for (di, (d_start, d_end)) in d_spans.iter().enumerate() {
 -                if *d_end <= *ds {
++            if *d_end <= *ds {
 -                    if let Some(&ai) = pairs.get(&di) {
++                if let Some(&ai) = pairs.get(&di) {
 -                        ins_pos = a_spans[ai].1;
++                    ins_pos = a_spans[ai].1;
+
+@@ -143,7 +152,7 @@
 -                    }
 -                } else if *d_start < *ds {
 -                    if let Some(&ai) = pairs.get(&di) {
@@ -13627,25 +13614,28 @@
 -                        ins_pos = a_spans[ai].0 + offset;
 -                    }
 -                    break;
--                } else {
--                    break;
-+        for (di, (d_start, d_end)) in d_spans.iter().enumerate() {
-+            if *d_end <= *ds {
-+                if let Some(&ai) = pairs.get(&di) {
-+                    ins_pos = a_spans[ai].1;
 +                }
 +            } else if *d_start < *ds {
 +                if let Some(&ai) = pairs.get(&di) {
 +                    let offset = ds - d_start;
 +                    ins_pos = a_spans[ai].0 + offset;
-                 }
++                }
 +                break;
+
+@@ -150,9 +159,8 @@
+-                } else {
 +            } else {
+-                    break;
 +                break;
-             }
-         }
+-                }
++            }
+-            }
++        }
+-        }
          positions.push(ins_pos);
      }
+     positions
+ }
 
 @@ -171,13 +179,14 @@
      // Meaningful identity = subword: any pair recognisably "the same line"
@@ -13695,8 +13685,6 @@
 -    if r.del_text().is_none() {
 +    let Some(del_text) = r.del_text() else {
          return Vec::new();
--    }
--    let del_text = r.del_text().expect("del_text");
 +    };
 +    let spans = r.spans();
 +    let del_spans: &[(usize, usize)] = match del_spans_in {
@@ -13704,7 +13692,9 @@
 +        None => spans.map_or(&[], |s| s.del.as_slice()),
 +    };
 +    del_spans_to_show_texts(del_text, r.text(), del_spans)
+-    }
 +}
+-    let del_text = r.del_text().expect("del_text");
 +
 +/// The artifact-filtered del spans computed directly from texts and spans
 +/// without Row allocation.
@@ -14054,7 +14044,7 @@
 </details>
 
 <details open>
-<summary><b>src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs</b> <code>(renamed, ? ➞ 13kB: -6 +17)</code></summary>
+<summary><b>src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs</b> <code>(renamed, 12kB ➞ 13kB: -6 +17)</code></summary>
 
 ```diff
 @@ -55,10 +55,11 @@
@@ -14126,7 +14116,7 @@
 </details>
 
 <details open>
-<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, ? ➞ 7kB: -37 +55)</code></summary>
+<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, 6kB ➞ 7kB: -41 +59)</code></summary>
 
 ```diff
 @@ -2,84 +2,91 @@
@@ -14179,16 +14169,18 @@
 +                *counts.entry(k).or_insert(0) += 1;
 +                add_by_key.entry(k).or_default().push((hi, ri));
 +                add_texts.push(&add_line.text);
-             }
-         }
++            }
+-            }
++        }
+-        }
++    }
++
++    if add_texts.is_empty() {
++        return;
      }
  
 -    // The pairing decisions: (del, paired add, moved). The reflow check and
 -    // the count consume read-only state; the mutation is applied after.
-+    if add_texts.is_empty() {
-+        return;
-+    }
-+
 +    // Next unused index in add_by_key vector for each key
 +    let mut add_cursor: FxHashMap<&str, usize> = FxHashMap::default();
      let mut decisions: Vec<(RowPos, Option<RowPos>)> = Vec::new();
@@ -14227,16 +14219,6 @@
 -            let n = counts.get(&t).copied().unwrap_or(0);
 -            if n == 0 {
 -                continue;
--            }
--            counts.insert(t.clone(), n - 1);
--            // The first un-moved add with the same trimmed text, in document
--            // order — the TS `outer:` scan.
--            let paired = add_positions.iter().copied().find(|&pos| {
--                !used_adds.contains(&pos) && {
--                    let (ph, pr) = pos;
--                    match &f.hunks[ph].rows[pr] {
--                        Row::Add(add_line) => key(&add_line.text) == t,
--                        _ => false,
 +
 +            counts.insert(t, n - 1);
 +
@@ -14249,10 +14231,22 @@
 +                    if !used_adds.contains(&pos) {
 +                        paired = Some(pos);
 +                        break;
-                     }
-                 }
--            });
+-            }
++                    }
+-            counts.insert(t.clone(), n - 1);
+-            // The first un-moved add with the same trimmed text, in document
+-            // order — the TS `outer:` scan.
+-            let paired = add_positions.iter().copied().find(|&pos| {
+-                !used_adds.contains(&pos) && {
+-                    let (ph, pr) = pos;
+-                    match &f.hunks[ph].rows[pr] {
+-                        Row::Add(add_line) => key(&add_line.text) == t,
+-                        _ => false,
+-                    }
++                }
+-                }
 +            }
+-            });
 +
              if let Some(pos) = paired {
                  used_adds.insert(pos);
@@ -14298,7 +14292,7 @@
 </details>
 
 <details open>
-<summary><b>src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs</b> <code>(renamed, ? ➞ 3.4kB: -0 +1)</code></summary>
+<summary><b>src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs</b> <code>(renamed, 3.4kB: -0 +1)</code></summary>
 
 ```diff
 @@ -20,8 +20,9 @@
@@ -15094,7 +15088,7 @@
 </details>
 
 <details open>
-<summary><b>src/parse/mod.rs -> crates/diffuse-core/src/parse/mod.rs</b> <code>(renamed, ? ➞ 20kB: -35 +127)</code></summary>
+<summary><b>src/parse/mod.rs -> crates/diffuse-core/src/parse/mod.rs</b> <code>(renamed, 17kB ➞ 20kB: -35 +127)</code></summary>
 
 ```diff
 @@ -1,41 +1,42 @@
@@ -15321,8 +15315,6 @@
      }
 -    let stripped = p
 -        .strip_prefix("b/")
--        .or_else(|| p.strip_prefix("a/"))
--        .unwrap_or(p);
 +    let stripped = if p.starts_with('"') {
 +        if let Some(rest) = p.strip_prefix("\"b/") {
 +            format!("\"{rest}")
@@ -15333,7 +15325,9 @@
 +        }
 +    } else {
 +        p.strip_prefix("b/")
+-        .or_else(|| p.strip_prefix("a/"))
 +            .or_else(|| p.strip_prefix("a/"))
+-        .unwrap_or(p);
 +            .unwrap_or(p)
 +            .to_string()
 +    };
@@ -15515,7 +15509,7 @@
 </details>
 
 <details open>
-<summary><b>src/parse/tests.rs -> crates/diffuse-core/src/parse/tests.rs</b> <code>(renamed, ? ➞ 4.4kB: -0 +36)</code></summary>
+<summary><b>src/parse/tests.rs -> crates/diffuse-core/src/parse/tests.rs</b> <code>(renamed, 3.5kB ➞ 4.4kB: -0 +36)</code></summary>
 
 ```diff
 @@ -124,4 +124,40 @@
@@ -17467,7 +17461,7 @@
 </details>
 
 <details open>
-<summary><b>src/shift/tests.rs -> crates/diffuse-core/src/shift/tests.rs</b> <code>(renamed, ? ➞ 11kB: -36 +89)</code></summary>
+<summary><b>src/shift/tests.rs -> crates/diffuse-core/src/shift/tests.rs</b> <code>(renamed, 9kB ➞ 11kB: -36 +89)</code></summary>
 
 ```diff
 @@ -1,8 +1,11 @@
@@ -17704,7 +17698,7 @@
 </details>
 
 <details open>
-<summary><b>src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs</b> <code>(renamed, ? ➞ 7kB: -42 +35)</code></summary>
+<summary><b>src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs</b> <code>(renamed, 8kB ➞ 7kB: -42 +35)</code></summary>
 
 ```diff
 @@ -1,12 +1,21 @@
@@ -17908,7 +17902,7 @@
 </details>
 
 <details open>
-<summary><b>src/similarity/tests.rs -> crates/diffuse-core/src/similarity/tests.rs</b> <code>(renamed, ? ➞ 2.8kB: -11 +14)</code></summary>
+<summary><b>src/similarity/tests.rs -> crates/diffuse-core/src/similarity/tests.rs</b> <code>(renamed, 2.9kB ➞ 2.8kB: -11 +14)</code></summary>
 
 ```diff
 @@ -1,9 +1,12 @@
@@ -24853,7 +24847,7 @@
 </details>
 
 <details open>
-<summary><b>src/syntax/tests.rs -> crates/diffuse-syntax/src/tests.rs</b> <code>(renamed, ? ➞ 15kB: -14 +158)</code></summary>
+<summary><b>src/syntax/tests.rs -> crates/diffuse-syntax/src/tests.rs</b> <code>(renamed, 10kB ➞ 15kB: -12 +158)</code></summary>
 
 ```diff
 @@ -1,9 +1,10 @@
@@ -41599,10 +41593,10 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse/tests/harvest_benchmarks.rs</b> <code>(added, 15kB: -0 +456)</code></summary>
+<summary><b>crates/diffuse/tests/harvest_benchmarks.rs</b> <code>(added, 13kB: -0 +362)</code></summary>
 
 ```diff
-@@ -0,0 +1,456 @@
+@@ -0,0 +1,362 @@
 +//! Large-Scale Open-Source Dataset Harvesting & Streaming Latency Benchmarks.
 +//!
 +//! Verifies:
@@ -41613,12 +41607,9 @@
 +//! 4. Fixture generation via diffuse-harvest matching golden schema and passing
 +//!    apply_oracle.
 +
-+use std::{collections::HashMap, env, fs, path::PathBuf, process::Command, time::Instant};
++use std::{collections::HashMap, env, fs, process::Command, time::Instant};
 +
-+use diffuse::core::{
-+    ENGINE_CONTEXT, PipelineOptions, git::load_git_repo, streaming::stream_diff_pipeline,
-+    wire::OutputFile,
-+};
++use diffuse::core::{PipelineOptions, streaming::stream_diff_pipeline, wire::OutputFile};
 +
 +fn create_synthetic_multilang_repo(
 +    file_count: usize,
@@ -41935,97 +41926,6 @@
 +
 +    let contents_map = val["newContent"].as_object().unwrap();
 +    assert_eq!(contents_map.len(), 8);
-+}
-+
-+fn verify_submodule_repo(submodule_rel_path: &str, rev_range: &str, path_filters: &[&str]) {
-+    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-+        .parent()
-+        .unwrap()
-+        .parent()
-+        .unwrap()
-+        .to_path_buf();
-+    let repo_path = workspace_root.join(submodule_rel_path);
-+
-+    if !repo_path.exists() || !repo_path.join(".git").exists() {
-+        return; // Submodule not initialized or skipped
-+    }
-+
-+    let base_args = vec![rev_range.to_string()];
-+    let paths: Vec<String> = path_filters.iter().map(|s| (*s).to_string()).collect();
-+    let git_res = match load_git_repo(&repo_path, &base_args, &paths, false, ENGINE_CONTEXT) {
-+        Ok(g) => g,
-+        Err(e) => {
-+            eprintln!("Skipping {}: {e}", repo_path.display());
-+            return;
-+        }
-+    };
-+
-+    if git_res.diff.trim().is_empty() {
-+        return;
-+    }
-+
-+    let start = Instant::now();
-+    let consumer = stream_diff_pipeline(
-+        git_res.diff,
-+        Some(git_res.new_content),
-+        Some(git_res.old_content),
-+        PipelineOptions::default(),
-+        None,
-+    );
-+
-+    let mut first_time = None;
-+    let mut files = Vec::new();
-+    for file in consumer {
-+        if first_time.is_none() {
-+            first_time = Some(start.elapsed());
-+        }
-+        assert!(!file.path.is_empty(), "path must not be empty");
-+        assert!(
-+            file.status == "modified"
-+                || file.status == "added"
-+                || file.status == "deleted"
-+                || file.status == "renamed"
-+                || file.status == "untracked",
-+            "invalid file status: {}",
-+            file.status
-+        );
-+        for h in &file.hunks {
-+            assert!(
-+                h.new_start >= 1 || h.old_start >= 1,
-+                "hunk coordinate out of bounds"
-+            );
-+        }
-+        files.push(file);
-+    }
-+
-+    assert!(
-+        !files.is_empty(),
-+        "must parse at least one file from diff for {}",
-+        submodule_rel_path
-+    );
-+    if let Some(t) = first_time {
-+        assert!(
-+            t < std::time::Duration::from_millis(500),
-+            "first-file latency for {}: {:?}",
-+            submodule_rel_path,
-+            t
-+        );
-+    }
-+}
-+
-+#[test]
-+fn test_submodule_ripgrep_self_consistency() {
-+    verify_submodule_repo("tests/harvest/repos/ripgrep", "HEAD~25..HEAD", &["crates"]);
-+}
-+
-+#[test]
-+fn test_submodule_curl_self_consistency() {
-+    verify_submodule_repo("tests/harvest/repos/curl", "HEAD~25..HEAD", &["lib", "src"]);
-+}
-+
-+#[test]
-+fn test_submodule_flask_self_consistency() {
-+    verify_submodule_repo("tests/harvest/repos/flask", "HEAD~10..HEAD", &["src"]);
 +}
 +
 +#[test]
@@ -42364,7 +42264,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/index.ts</b> <code>(? ➞ 97B: -0 +5)</code></summary>
+<summary><b>extension/pi/index.ts</b> <code>(39B ➞ 97B: -0 +5)</code></summary>
 
 ```diff
 @@ -1,1 +1,6 @@
@@ -42405,7 +42305,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/review.ts</b> <code>(6kB ➞ 2kB: -177 +37)</code></summary>
+<summary><b>extension/pi/review.ts</b> <code>(6kB ➞ 2kB: -181 +38)</code></summary>
 
 ```diff
 @@ -1,51 +1,16 @@
@@ -42483,7 +42383,8 @@
 -				ctx.ui.notify("no changes to review", "info");
 -				return;
 -			}
--
++			const parsed = parseReviewArgs(args, ctx.cwd, repoPrefix);
+ 
 -			{
 -				try {
 -					const debugRows: unknown[] = [];
@@ -42520,8 +42421,7 @@
 -					/* diagnostics must never break the review */
 -				}
 -			}
-+			const parsed = parseReviewArgs(args, ctx.cwd, repoPrefix);
- 
+-
 -			const session: ReviewSession = {
 -				repo: repoName,
 -				repoRoot,
@@ -42532,16 +42432,7 @@
 -				branch,
 -				git,
 -			};
-+			const bin = diffuseBinPath();
-+			const argv: string[] = [
-+				"--repo",
-+				repoName,
-+				"--notes-file",
-+				NOTES_FILE,
-+				...parsed.baseArgs,
-+				...(parsed.paths.length > 0 ? ["--", ...parsed.paths] : []),
-+			];
- 
+-
 -			const initial = resolveInitialPosition(files, loadReviewState(repoName));
 -			process.stdout.write("\x1b[?1002h\x1b[?1006h");
 -			try {
@@ -42569,7 +42460,16 @@
 -										"  s/S stage hunk/file · u/U unstage · x/X discard (safety-stashed)",
 -										"  - removed · ≈ moved · + added · ~ changed (struck = removed words)",
 -										"  q/esc close this popup · q (outside) quit review",
++			const bin = diffuseBinPath();
++			const argv: string[] = [
++				"--repo",
++				repoName,
++				"--notes-file",
++				NOTES_FILE,
++				...parsed.baseArgs,
++				...(parsed.paths.length > 0 ? ["--", ...parsed.paths] : []),
 -									];
++			];
 -									return {
 -										render: (w: number) =>
 -											helpLines.map((l) =>
@@ -42594,6 +42494,8 @@
 -			} finally {
 -				process.stdout.write("\x1b[?1002l\x1b[?1006l");
 -			}
+ 
+-			const total = allNotes(session.notes, session.repo).length;
 +			await ctx.ui.custom<number>((tui, _theme, _kb, done) => {
 +				tui.stop();
 +				const p = spawn(bin, argv, {
@@ -42613,8 +42515,7 @@
 +				});
 +				return { render: () => [], invalidate: () => {} };
 +			});
- 
--			const total = allNotes(session.notes, session.repo).length;
++
 +			const notes = loadNotes();
 +			const total = allNotes(notes, repoName).length;
  			ctx.ui.notify(
@@ -47229,7 +47130,7 @@
 </details>
 
 <details open>
-<summary><b>plan/Atomic Cluster Transformation.md -> done/Atomic Cluster Transformation.md</b> <code>(renamed, ? ➞ 12kB: -15 +23)</code></summary>
+<summary><b>plan/Atomic Cluster Transformation.md -> done/Atomic Cluster Transformation.md</b> <code>(renamed, 11kB ➞ 12kB: -15 +23)</code></summary>
 
 ```diff
 @@ -9,23 +9,23 @@
@@ -55362,636 +55263,6 @@
  ## Regeneration mechanics
  
  - **wire.json** — run the rust acceptance with `GEN_GOLDEN=1` or
-```
-
-</details>
-
-<details open>
-<summary><b>tests/golden.rs</b> <code>(deleted, 24kB: -591 +0)</code></summary>
-
-```diff
-@@ -1,591 +0,0 @@
--//! The golden acceptance — TWO legs over the frozen corpus
--//! (`tests/golden/mirage-2025-08.json`), both walking the wire-contract
--//! output (PLAN.md §2) and asserting its invariants:
--//!
--//!   1. **lib leg** — embed the engine, run the full pipeline directly.
--//!   2. **bin leg** — spawn the built `diffuse` binary, feed it the same input,
--//!      decode its token-stream JSON, run the SAME walk.
--//!
--//! Both legs must match byte-for-byte — the bin leg pins the wire contract
--//! to the engine (a schema change breaks the bin leg even if the engine's
--//! semantics are unchanged).
--//!
--//! The walk asserts the contract is self-consistent over the real corpus:
--//! the row-kind/line-number rules, the spans in bounds, the runs
--//! concatenating to the display text, the header counts matching a walk of
--//! the rows (incl. the mods' absorbed tails), and the two legs'
--//! byte-identical canonical JSON.
--//!
--//! The RENDERED golden (the TUI's colored scrolldown) is walked by the
--//! extension's `test/golden.test.ts` — it needs the renderer, which stays
--//! in TS. This test proves the engine + the contract; the extension proves
--//! the render; they meet at Phase 4's equivalence gate
--//! (`REVIEW_BACKEND=rust` renders the byte-identical golden).
--
--use diffuse::{
--    bin_pipeline::{PipelineOutput, run_pipeline},
--    lcs::char_len,
--    merge::{RunKind, display_text},
--    parse::{Row, RowKind},
--};
--use serde::Deserialize;
--use std::{
--    collections::HashMap,
--    fs,
--    process::{Command, Stdio},
--};
--/// The frozen corpora (the extension's golden walk covers the same pairs).
--/// The frozen corpora (the extension's golden walk covers the same pairs).
--/// The `opt-*` entries are the perf-optimization commits captured as
--/// fixtures — each commit's own `git diff` + post-patch file contents —
--/// so the engine renders its own evolution: a corpus of realistic code
--/// diffs exercising the collapse/pairing/classify paths the optimizations
--/// touched.
--const CORPORA: &[(&str, usize)] = &[
--    ("mirage-2025-08", 8),
--    ("diffuse-2025-08", 26),
--    ("opt-1-cache-regex-window-slice", 5),
--    ("opt-2-cache-markdown-regex", 2),
--    ("opt-3-cache-lang-profile", 3),
--    ("opt-4-manual-scanner-prefilter", 4),
--    ("diffuse-history-mid", 45),
--];
--
--#[derive(Deserialize, serde::Serialize)]
--struct Fixture {
--    diff: String,
--    contents: HashMap<String, String>,
--    /// The OLD file contents (the opt-* commits carry this; the original
--    /// corpora don't). The apply-oracle (PLAN.md §4 Phase 6) uses it to
--    /// prove `apply(diff, old) == new` mechanically — the diff is a semantic
--    /// program, not just a render.
--    #[serde(default)]
--    old_contents: HashMap<String, String>,
--}
--
--fn fixture_path(name: &str) -> String {
--    format!("{}/tests/golden/{}.json", env!("CARGO_MANIFEST_DIR"), name)
--}
--
--fn load_fixture(name: &str) -> Fixture {
--    let raw = fs::read_to_string(fixture_path(name)).expect("the frozen fixture");
--    serde_json::from_str(&raw).expect("fixture JSON parses")
--}
--
--/// The walk: every invariant over the whole corpus. A failure increments
--/// `failures` and prints the exact row; the caller asserts zero at the end.
--fn walk_and_assert(out: &PipelineOutput, corpus: &str, min_files: usize) {
--    let mut failures = 0usize;
--    macro_rules! check {
--        ($cond:expr, $($arg:tt)*) => {
--            if !($cond) {
--                failures += 1;
--                eprintln!("FAIL [{}]: {}", corpus, format_args!($($arg)*));
--            }
--        };
--    }
--    check!(
--        out.files.len() >= min_files,
--        "corpus parses into {min_files}+ files, got {}",
--        out.files.len()
--    );
--    for f in &out.files {
--        check!(!f.path.is_empty(), "a file has an empty path");
--        // The header counts must equal a re-walk of the rows
--        // (moves are neither added nor removed; mods are one row).
--        let mut adds = 0usize;
--        let mut dels = 0usize;
--        let mut mods = 0usize;
--        let mut movs = 0usize;
--        for h in &f.hunks {
--            for r in &h.rows {
--                match r.kind {
--                    RowKind::Add if r.moved => movs += 1,
--                    RowKind::Add => adds += 1,
--                    RowKind::Del => dels += 1,
--                    RowKind::Mod => mods += 1,
--                    _ => {}
--                }
--                // The line-number rules per kind.
--                match r.kind {
--                    RowKind::Add => check!(
--                        r.new_line.is_some() && r.old_line.is_none(),
--                        "{}: add row has newLine {:?} and oldLine {:?}",
--                        f.path,
--                        r.new_line,
--                        r.old_line
--                    ),
--                    RowKind::Del => check!(
--                        r.old_line.is_some() && r.new_line.is_none(),
--                        "{}: del row has newLine {:?} and oldLine {:?}",
--                        f.path,
--                        r.new_line,
--                        r.old_line
--                    ),
--                    RowKind::Mod => {
--                        check!(
--                            r.new_line.is_some() && r.old_line.is_some(),
--                            "{}: mod row has newLine {:?} and oldLine {:?}",
--                            f.path,
--                            r.new_line,
--                            r.old_line
--                        );
--                        check!(r.del_text.is_some(), "{}: mod row carries delText", f.path);
--                    }
--                    RowKind::Ctx => {
--                        check!(
--                            r.new_line.is_some() && r.old_line.is_some(),
--                            "{}: ctx row has newLine {:?} and oldLine {:?}",
--                            f.path,
--                            r.new_line,
--                            r.old_line
--                        );
--                    }
--                    _ => {}
--                }
--                // Spans in bounds (char offsets into their own text).
--                let text_chars = char_len(&r.text);
--                for &(s, e) in &r.spans.add {
--                    check!(
--                        s <= e && e <= text_chars,
--                        "{}: add span {s}..{e} beyond text len {text_chars}",
--                        f.path
--                    );
--                }
--                if let Some(dt) = &r.del_text {
--                    let del_chars = char_len(dt);
--                    for &(s, e) in &r.spans.del {
--                        check!(
--                            s <= e && e <= del_chars,
--                            "{}: del span {s}..{e} beyond delText len {del_chars}",
--                            f.path
--                        );
--                    }
--                } else {
--                    check!(
--                        r.spans.del.is_empty(),
--                        "{}: del spans without delText",
--                        f.path
--                    );
--                }
--                // The runs concatenate to the display text; del runs carry
--                // no color (the strike is the renderer's), common/add do.
--                let concat: String = r.runs.iter().map(|x| x.text.as_str()).collect();
--                let expected = display_text(&Row::from(r));
--                check!(
--                    concat == expected,
--                    "{}: runs concatenate to the display text ({} chars vs {})",
--                    f.path,
--                    concat.chars().count(),
--                    expected.chars().count()
--                );
--                // The DISK-EXACT invariant: removing the struck (del) content
--                // from the render must leave exactly the row's new-side line —
--                // what a user would see on disk. The merge guarantees it (the
--                // common/add runs cover the new text; the del runs are the
--                // The DISK-EXACT invariant: removing the struck (del) content
--                // from the render must leave exactly the row's new-side line —
--                // what a user would see on disk. The merge guarantees it (the
--                // common/add runs cover the new text; the del runs are the
--                // old fragments), and this walk locks it.
--                if (r.kind == RowKind::Mod || r.kind == RowKind::Add) && r.del_text.is_some() {
--                    let kept: String = r
--                        .runs
--                        .iter()
--                        .filter(|x| x.kind != RunKind::Del)
--                        .map(|x| x.text.as_str())
--                        .collect();
--                    check!(
--                        kept == r.text,
--                        "{}:{}: the strike-removed render differs from the new line",
--                        f.path,
--                        r.new_line.unwrap_or(0)
--                    );
--                }
--                for run in &r.runs {
--                    match run.kind {
--                        RunKind::Del => check!(
--                            run.color.is_none() && run.sgr.is_none(),
--                            "{}: a del run carries no color/sgr",
--                            f.path
--                        ),
--                        RunKind::Common | RunKind::Add | RunKind::Ctx => {
--                            check!(
--                                run.color.is_some(),
--                                "{}: a {:?} run carries a semantic color",
--                                f.path,
--                                run.kind
--                            );
--                            if let Some(s) = run.sgr {
--                                check!(
--                                    matches!(s, 1 | 3 | 4 | 9),
--                                    "{}: invalid sgr {s} (md emphasis)",
--                                    f.path
--                                );
--                            }
--                        }
--                    }
--                }
--                if r.kind == RowKind::Mod {
--                    check!(
--                        r.wholesale == diffuse::merge::is_wholesale_mod(&Row::from(r)),
--                        "{}: the wire wholesale flag matches the engine",
--                        f.path
--                    );
--                }
--            }
--        }
--        check!(
--            f.counts.adds == adds
--                && f.counts.dels == dels
--                && f.counts.mods == mods
--                && f.counts.movs == movs,
--            "{}: header counts {:?} != walked adds {adds} dels {dels} mods {mods} movs {movs}",
--            f.path,
--            f.counts
--        );
--        // The fence regions: sorted, non-overlapping, in the file's bounds,
--        // and the language is a known profile or the plain style.
--        for (i, fence) in f.fences.iter().enumerate() {
--            check!(
--                fence.start <= fence.end && fence.end <= f.new_line_count as u32,
--                "{}: fence {i} out of bounds [{},{}]",
--                f.path,
--                fence.start,
--                fence.end
--            );
--            if i > 0 {
--                check!(
--                    f.fences[i - 1].end + 1 < fence.start,
--                    "{}: fences overlap (region {i})",
--                    f.path
--                );
--            }
--            // The lang is the NORMALIZED profile key the engine emits on
--            // the wire (e.g. `rs`, `py`, `md` — never a raw doctest tag like
--            // `rust,no_run`; the engine's `fence_lang_ext` resolves those
--            // before sending). An empty lang = the plain "code" style.
--            // Pin the contract: the lang either resolves to a profile or is
--            // empty — a non-empty unknown is a normalization regression.
--            assert!(
--                fence.lang.is_empty() || diffuse::syntax::lang_profile(&fence.lang).is_some(),
--                "{}: fence {i} lang `{}` is not a normalized profile key (got a raw doctest tag?)",
--                f.path,
--                fence.lang
--            );
--            let _ = &fence.lang;
--        }
--
--        // Verify visible rows continuity and accuracy against new_content
--        if !f.new_content.is_empty() {
--            let mut last_new_line: Option<u32> = None;
--            for r in &f.rows {
--                if r.kind == RowKind::Sep {
--                    last_new_line = None;
--                    continue;
--                }
--                if let Some(nl) = r.new_line {
--                    if let Some(prev) = last_new_line {
--                        check!(
--                            nl == prev + 1,
--                            "{}: visible rows skipped line numbers: {} -> {}",
--                            f.path,
--                            prev,
--                            nl
--                        );
--                    }
--                    last_new_line = Some(nl);
--                    let expected_text = f
--                        .new_content
--                        .get((nl as usize) - 1)
--                        .map(|s| s.as_str())
--                        .unwrap_or("");
--                    check!(
--                        r.text == expected_text,
--                        "{}:{}: visible row text {:?} != new_content text {:?}",
--                        f.path,
--                        nl,
--                        r.text,
--                        expected_text
--                    );
--                }
--            }
--        }
--    }
--    assert_eq!(
--        failures, 0,
--        "{failures} golden-walk failure(s) — see the FAIL lines above"
--    );
--}
--
--fn expected_wire_path(name: &str) -> String {
--    format!(
--        "{}/tests/golden/{}.wire.json",
--        env!("CARGO_MANIFEST_DIR"),
--        name
--    )
--}
--
--fn print_wire_diff(name: &str, actual: &PipelineOutput, expected: &PipelineOutput) {
--    eprintln!("\n----- WIRE DIFF [{name}] -----");
--    if actual.files.len() != expected.files.len() {
--        eprintln!(
--            "  File count mismatch: actual={}, expected={}",
--            actual.files.len(),
--            expected.files.len()
--        );
--    }
--    for (fi, (af, ef)) in actual.files.iter().zip(expected.files.iter()).enumerate() {
--        if af.path != ef.path {
--            eprintln!(
--                "  [file {fi}] Path mismatch: actual={:?}, expected={:?}",
--                af.path, ef.path
--            );
--        }
--        if af.hunks.len() != ef.hunks.len() {
--            eprintln!(
--                "  [file {fi} {:?}] Hunk count mismatch: actual={}, expected={}",
--                af.path,
--                af.hunks.len(),
--                ef.hunks.len()
--            );
--        }
--        for (hi, (ah, eh)) in af.hunks.iter().zip(ef.hunks.iter()).enumerate() {
--            if ah.rows.len() != eh.rows.len() {
--                eprintln!(
--                    "  [file {fi} {:?} hunk {hi}] Row count mismatch: actual={}, expected={}",
--                    af.path,
--                    ah.rows.len(),
--                    eh.rows.len()
--                );
--            }
--            for (ri, (ar, er)) in ah.rows.iter().zip(eh.rows.iter()).enumerate() {
--                if ar != er {
--                    eprintln!("  [file {fi} {:?} hunk {hi} row {ri}] mismatch:", af.path);
--                    if ar.kind != er.kind
--                        || ar.new_line != er.new_line
--                        || ar.old_line != er.old_line
--                        || ar.text != er.text
--                    {
--                        eprintln!(
--                            "    actual:   kind={:?}, nl={:?}, ol={:?}, text={:?}",
--                            ar.kind, ar.new_line, ar.old_line, ar.text
--                        );
--                        eprintln!(
--                            "    expected: kind={:?}, nl={:?}, ol={:?}, text={:?}",
--                            er.kind, er.new_line, er.old_line, er.text
--                        );
--                    }
--                    if ar.del_text != er.del_text {
--                        eprintln!("      del_text actual:   {:?}", ar.del_text);
--                        eprintln!("      del_text expected: {:?}", er.del_text);
--                    }
--                    if ar.spans != er.spans {
--                        eprintln!("      spans actual:   {:?}", ar.spans);
--                        eprintln!("      spans expected: {:?}", er.spans);
--                    }
--                    if ar.runs != er.runs {
--                        eprintln!("      runs actual:   {:?}", ar.runs);
--                        eprintln!("      runs expected: {:?}", er.runs);
--                    }
--                    if ar.wholesale != er.wholesale || ar.moved != er.moved {
--                        eprintln!(
--                            "      flags actual:   wholesale={}, moved={}",
--                            ar.wholesale, ar.moved
--                        );
--                        eprintln!(
--                            "      flags expected: wholesale={}, moved={}",
--                            er.wholesale, er.moved
--                        );
--                    }
--                }
--            }
--        }
--    }
--    eprintln!("----- END WIRE DIFF -----\n");
--}
--
--fn assert_wire_json_matches(output: &PipelineOutput, name: &str) {
--    let wire_path = expected_wire_path(name);
--    let actual_pretty = format!(
--        "{}\n",
--        serde_json::to_string_pretty(output).expect("serialize pretty JSON")
--    );
--    if std::env::var("GEN_GOLDEN").is_ok() || std::env::var("UPDATE_WIRE").is_ok() {
--        fs::write(&wire_path, &actual_pretty)
--            .unwrap_or_else(|e| panic!("failed to write {wire_path}: {e}"));
--        eprintln!("{name}: wire JSON updated ({wire_path})");
--        return;
--    }
--    let expected_str = fs::read_to_string(&wire_path).unwrap_or_else(|e| {
--        panic!("Failed to read expected wire JSON for {name} from {wire_path}: {e}")
--    });
--    let expected_output: PipelineOutput = serde_json::from_str(&expected_str)
--        .unwrap_or_else(|e| panic!("[{name}] failed to parse expected wire JSON: {e}"));
--    if output != &expected_output {
--        print_wire_diff(name, output, &expected_output);
--        panic!(
--            "[{name}] wire JSON output deviates from expected static golden ({wire_path}). See wire diff above. Use GEN_GOLDEN=1 or UPDATE_WIRE=1 to update."
--        );
--    }
--}
--
--/// The lib leg's canonical output per corpus.
--fn lib_canonical(name: &str) -> String {
--    let fixture = load_fixture(name);
--    let output = run_pipeline(&fixture.diff, &fixture.contents);
--    let min = CORPORA
--        .iter()
--        .find(|(n, _)| *n == name)
--        .map(|(_, m)| *m)
--        .unwrap_or(0);
--    walk_and_assert(&output, name, min);
--    assert_wire_json_matches(&output, name);
--    serde_json::to_string(&output).expect("canonical JSON")
--}
--
--#[test]
--fn lib_leg_golden_walk() {
--    // Embed the engine, run the full pipeline over every frozen corpus, walk
--    // the wire-contract output (invariants + canonical JSON + static expected wire
--    // JSON).
--    for &(name, _) in CORPORA {
--        lib_canonical(name);
--    }
--}
--
--#[test]
--fn bin_leg_golden_walk() {
--    // Spawn the built binary, feed it each fixture, decode its token-stream
--    // JSON, run the SAME walk — and assert the two legs are byte-identical
--    // (the wire contract is pinned to the engine).
--    for &(name, min) in CORPORA {
--        let fixture = load_fixture(name);
--        let input = serde_json::to_string(&fixture).expect("fixture JSON");
--        let mut child = Command::new(env!("CARGO_BIN_EXE_diffuse"))
--            .stdin(Stdio::piped())
--            .stdout(Stdio::piped())
--            .spawn()
--            .expect("spawn the diffuse binary");
--        {
--            use std::io::Write;
--            child
--                .stdin
--                .take()
--                .expect("stdin")
--                .write_all(input.as_bytes())
--                .expect("write the fixture");
--        }
--        let out = child.wait_with_output().expect("wait for the bin");
--        assert!(
--            out.status.success(),
--            "[{name}] the bin exited non-zero: {}",
--            String::from_utf8_lossy(&out.stderr)
--        );
--        let decoded: PipelineOutput =
--            serde_json::from_slice(&out.stdout).expect("decode the bin's token-stream JSON");
--        walk_and_assert(&decoded, name, min);
--        let canonical = serde_json::to_string(&decoded).expect("canonical JSON");
--        assert_eq!(
--            canonical,
--            lib_canonical(name),
--            "[{name}] lib leg and bin leg must be byte-identical — a wire-contract change broke the bin leg"
--        );
--    }
--}
--
--/// Slice a single path's portion out of a multi-file diff: from its
--/// `diff --git a/<p> b/<p>` header through the next `diff --git` or the end.
--fn file_diff_slice(diff: &str, path: &str) -> String {
--    let mut si = None;
--    let b_suffix = format!(" b/{path}");
--    let a_prefix = format!("diff --git a/{path} ");
--    for line in diff.split('\n') {
--        if line.starts_with("diff --git ")
--            && (line.ends_with(&b_suffix) || line.starts_with(&a_prefix))
--        {
--            let offset = (line.as_ptr() as usize).saturating_sub(diff.as_ptr() as usize);
--            si = Some(offset);
--            break;
--        }
--    }
--    let si = match si {
--        Some(i) => i,
--        None => return String::new(),
--    };
--    let marker_len = 11; // "diff --git "
--    let ni = diff[si + marker_len..]
--        .find("\ndiff --git ")
--        .map(|j| si + marker_len + j + 1)
--        .unwrap_or(diff.len());
--    diff[si..ni].to_string()
--}
--
--/// The apply-oracle (PLAN.md §4 Phase 6): for every corpus whose fixture
--/// carries the OLD side, prove the diff is a semantic program —
--/// `apply(file_diff, old) == new` byte-for-byte. The golden's structural
--/// walk proves the engine + wire contract; this proves the diff itself is
--/// a valid, applicable transformation and locks `apply_file_diff` as the
--/// mechanical primitive. Runs over the opt-* and diffuse-history corpora.
--#[test]
--fn apply_oracle() {
--    for &(name, _) in CORPORA {
--        let fixture = load_fixture(name);
--        for (path, new) in &fixture.contents {
--            let Some(old) = fixture.old_contents.get(path) else {
--                continue;
--            };
--            let slice = file_diff_slice(&fixture.diff, path);
--            assert!(!slice.is_empty(), "{name}: no diff slice for {path}");
--            let old_vec: Vec<String> = old.split('\n').map(String::from).collect();
--            let applied = diffuse::apply::apply_file_diff(&slice, &old_vec);
--            let expected: Vec<String> = new.split('\n').map(String::from).collect();
--            assert_eq!(
--                applied, expected,
--                "[{name}:{path}] apply(file_diff, old) != new — the fixture's diff is not a valid transformation"
--            );
--        }
--
--        // Entire fixture wire contract reconstruction and reverse invariants
--        let wire = diffuse::bin_pipeline::run_pipeline(&fixture.diff, &fixture.contents);
--        assert_eq!(
--            wire.reverse().reverse(),
--            wire,
--            "[{name}] wire.reverse().reverse() == wire"
--        );
--
--        if name.starts_with("opt-") {
--            let wire_rev = wire.reverse();
--            let reconstructed = wire.reconstruct();
--            let reconstructed_rev = wire_rev.reconstruct();
--
--            for (path, new) in &fixture.contents {
--                let Some(old_str) = fixture.old_contents.get(path) else {
--                    continue;
--                };
--                let old_vec: Vec<String> = old_str.split('\n').map(String::from).collect();
--                let expected: Vec<String> = new.split('\n').map(String::from).collect();
--
--                if let Some(f_reconstructed) = reconstructed.iter().find(|f| f.path == *path) {
--                    let applied_forward =
--                        diffuse::apply::apply_hunk_rows(&f_reconstructed.hunks, &old_vec);
--                    assert_eq!(
--                        applied_forward, expected,
--                        "[{name}:{path}] apply(old, wire.reconstruct()) != new"
--                    );
--                }
--
--                if let Some(f_rev_reconstructed) =
--                    reconstructed_rev.iter().find(|f| f.path == *path)
--                {
--                    let applied_backward =
--                        diffuse::apply::apply_hunk_rows(&f_rev_reconstructed.hunks, &expected);
--                    assert_eq!(
--                        applied_backward, old_vec,
--                        "[{name}:{path}] apply(new, wire.reverse().reconstruct()) != old"
--                    );
--                }
--            }
--        }
--    }
--}
-```
-
-</details>
-
-<details open>
-<summary><b>tests/harvest/repos/curl</b> <code>(added: -0 +1)</code></summary>
-
-```diff
-@@ -0,0 +1,1 @@
-+Subproject commit 1086f513b86dde051517066c29f4e3ac6e80d10d
-```
-
-</details>
-
-<details open>
-<summary><b>tests/harvest/repos/flask</b> <code>(added: -0 +1)</code></summary>
-
-```diff
-@@ -0,0 +1,1 @@
-+Subproject commit d318b683471101618febed18996405ad26462110
-```
-
-</details>
-
-<details open>
-<summary><b>tests/harvest/repos/ripgrep</b> <code>(added: -0 +1)</code></summary>
-
-```diff
-@@ -0,0 +1,1 @@
-+Subproject commit 3fce3b5bb0236da2df6d99672afb8a719642eca7
 ```
 
 </details>

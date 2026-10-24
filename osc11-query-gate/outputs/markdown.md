@@ -1,13 +1,13 @@
 ### Diff Summary
 
-**6 files changed**: **-14** deletions, **+258** additions
+**6 files changed**: **-15** deletions, **+259** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `crates/diffuse-render/src/theme.rs` | `9kB ➞ 10kB` | -2 | +36 |
 | `crates/diffuse-render/src/theme/detect.rs` | `6kB` | -2 | +19 |
 | `crates/diffuse-render/src/theme/tests.rs` | `24kB ➞ 27kB` | -1 | +54 |
-| `crates/diffuse/src/main.rs` | `68kB ➞ 70kB` | -4 | +40 |
+| `crates/diffuse/src/main.rs` | `68kB ➞ 70kB` | -5 | +41 |
 | `crates/diffuse/src/main_tests.rs` | `23kB ➞ 24kB` | -5 | +45 |
 | `crates/diffuse/tests/cli.rs` | `48kB ➞ 51kB` | -0 | +64 |
 
@@ -227,7 +227,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse/src/main.rs</b> <code>(68kB ➞ 70kB: -4 +40)</code></summary>
+<summary><b>crates/diffuse/src/main.rs</b> <code>(68kB ➞ 70kB: -5 +41)</code></summary>
 
 ```diff
 @@ -339,9 +339,11 @@
@@ -244,7 +244,7 @@
      )]
      theme: Option<String>,
 
-@@ -1290,16 +1292,33 @@
+@@ -1290,17 +1292,34 @@
  
  /// Resolve the active [`DiffuseTheme`] from the `--theme` CLI flag,
  /// falling back to the `DIFFUSE_THEME` environment variable and then the
@@ -270,16 +270,18 @@
          }
          eprintln!("diffuse: unknown theme '{name}', falling back to default theme");
      }
--    DiffuseTheme::from_env()
 +    if interactive {
 +        DiffuseTheme::from_env_interactive()
 +    } else {
+-    DiffuseTheme::from_env()
 +        DiffuseTheme::from_env()
+-}
 +    }
- }
++}
  
  /// Configure global ANSI styling condition via `yansi` from CLI flags and
  /// environment.
+ pub fn init_color_mode(color: &str, no_color: bool) -> bool {
 
 @@ -1334,9 +1353,8 @@
  

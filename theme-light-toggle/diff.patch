@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 388aa63e..e7c9404d 100644
+index 388aa63..e7c9404 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -501,10 +501,12 @@ dependencies = [
@@ -16,7 +16,7 @@ index 388aa63e..e7c9404d 100644
   "tracing",
   "unicode-segmentation",
 diff --git a/README.md b/README.md
-index 8b13e1b5..aa66dc1b 100644
+index 8b13e1b..aa66dc1 100644
 --- a/README.md
 +++ b/README.md
 @@ -144,10 +144,11 @@ constitute the machine interface for external tooling.
@@ -48,7 +48,7 @@ index 8b13e1b5..aa66dc1b 100644
  Notes drafted with `m` are persisted to a JSON notes database and
  reattached to their file locations on subsequent invocations. By default
 diff --git a/crates/diffuse-render/Cargo.toml b/crates/diffuse-render/Cargo.toml
-index 625058dc..7b17db5c 100644
+index 625058d..7b17db5 100644
 --- a/crates/diffuse-render/Cargo.toml
 +++ b/crates/diffuse-render/Cargo.toml
 @@ -7,10 +7,15 @@ description = "Terminal ANSI rendering, themes, and styled token diff output for
@@ -68,7 +68,7 @@ index 625058dc..7b17db5c 100644
 +libc = "0.2"
 +
 diff --git a/crates/diffuse-render/src/counts.rs b/crates/diffuse-render/src/counts.rs
-index c4d94d70..505d9a31 100644
+index c4d94d7..505d9a3 100644
 --- a/crates/diffuse-render/src/counts.rs
 +++ b/crates/diffuse-render/src/counts.rs
 @@ -4,39 +4,45 @@
@@ -134,20 +134,15 @@ index c4d94d70..505d9a31 100644
      #[test]
      fn test_count_cells_order_and_colors() {
 -        let cells = count_cells(&FileCounts {
--            dels: 7,
--            adds: 3,
--            mods: 1,
--            movs: 2,
--            notes: 4,
--        });
 +        let palette = ThemePalette::default_palette();
 +        let cells = count_cells(
 +            &FileCounts {
-+                dels: 7,
-+                adds: 3,
-+                mods: 1,
-+                movs: 2,
-+                notes: 4,
+                 dels: 7,
+                 adds: 3,
+                 mods: 1,
+                 movs: 2,
+                 notes: 4,
+-        });
 +            },
 +            &palette,
 +        );
@@ -174,20 +169,15 @@ index c4d94d70..505d9a31 100644
      #[test]
      fn test_count_cells_zero_counts_omitted() {
 -        let cells = count_cells(&FileCounts {
--            dels: 0,
--            adds: 5,
--            mods: 0,
--            movs: 0,
--            notes: 0,
--        });
 +        let palette = ThemePalette::default_palette();
 +        let cells = count_cells(
 +            &FileCounts {
-+                dels: 0,
-+                adds: 5,
-+                mods: 0,
-+                movs: 0,
-+                notes: 0,
+                 dels: 0,
+                 adds: 5,
+                 mods: 0,
+                 movs: 0,
+                 notes: 0,
+-        });
 +            },
 +            &palette,
 +        );
@@ -198,7 +188,7 @@ index c4d94d70..505d9a31 100644
      }
  }
 diff --git a/crates/diffuse-render/src/diff.rs b/crates/diffuse-render/src/diff.rs
-index cbc062c4..edbd9822 100644
+index cbc062c..edbd982 100644
 --- a/crates/diffuse-render/src/diff.rs
 +++ b/crates/diffuse-render/src/diff.rs
 @@ -15,9 +15,9 @@ use crate::{
@@ -321,7 +311,7 @@ index cbc062c4..edbd9822 100644
      }
  
 diff --git a/crates/diffuse-render/src/diff/tests.rs b/crates/diffuse-render/src/diff/tests.rs
-index 8b5dbe22..a6d99e6d 100644
+index 8b5dbe2..a6d99e6 100644
 --- a/crates/diffuse-render/src/diff/tests.rs
 +++ b/crates/diffuse-render/src/diff/tests.rs
 @@ -38,9 +38,9 @@ fn test_render_raw_pipeline_output() {
@@ -408,7 +398,7 @@ index 8b5dbe22..a6d99e6d 100644
 +    assert!(rendered_light.contains("235;238;242"));
 +}
 diff --git a/crates/diffuse-render/src/row.rs b/crates/diffuse-render/src/row.rs
-index 6f4b5dd0..24247a99 100644
+index 6f4b5dd..24247a9 100644
 --- a/crates/diffuse-render/src/row.rs
 +++ b/crates/diffuse-render/src/row.rs
 @@ -96,9 +96,9 @@ pub fn prefix_of(
@@ -519,7 +509,7 @@ index 6f4b5dd0..24247a99 100644
  #[cfg(test)]
  mod tests;
 diff --git a/crates/diffuse-render/src/row/tests.rs b/crates/diffuse-render/src/row/tests.rs
-index db4d45db..d609ba18 100644
+index db4d45d..d609ba1 100644
 --- a/crates/diffuse-render/src/row/tests.rs
 +++ b/crates/diffuse-render/src/row/tests.rs
 @@ -233,24 +233,58 @@ fn test_is_pure_deletion_mod_multibyte_unicode() {
@@ -612,7 +602,7 @@ index db4d45db..d609ba18 100644
      // del_cursor_bg is Rgb(68,24,26), del_gutter_num is Fixed(203)
      assert!(
 diff --git a/crates/diffuse-render/src/theme.rs b/crates/diffuse-render/src/theme.rs
-index 76584abc..291d8a69 100644
+index 76584ab..291d8a6 100644
 --- a/crates/diffuse-render/src/theme.rs
 +++ b/crates/diffuse-render/src/theme.rs
 @@ -5,8 +5,11 @@
@@ -699,7 +689,7 @@ index 76584abc..291d8a69 100644
  
 diff --git a/crates/diffuse-render/src/theme/detect.rs b/crates/diffuse-render/src/theme/detect.rs
 new file mode 100644
-index 00000000..90d792fa
+index 0000000..90d792f
 --- /dev/null
 +++ b/crates/diffuse-render/src/theme/detect.rs
 @@ -0,0 +1,197 @@
@@ -901,7 +891,7 @@ index 00000000..90d792fa
 +    query_terminal_mode_osc11()
 +}
 diff --git a/crates/diffuse-render/src/theme/palette.rs b/crates/diffuse-render/src/theme/palette.rs
-index 3925f694..fe533ecd 100644
+index 3925f69..fe533ec 100644
 --- a/crates/diffuse-render/src/theme/palette.rs
 +++ b/crates/diffuse-render/src/theme/palette.rs
 @@ -91,8 +91,9 @@ pub struct ThemePalette {
@@ -1277,7 +1267,7 @@ index 3925f694..fe533ecd 100644
          }
      }
 diff --git a/crates/diffuse-render/src/theme/tests.rs b/crates/diffuse-render/src/theme/tests.rs
-index 22166138..d88a0c67 100644
+index 2216613..d88a0c6 100644
 --- a/crates/diffuse-render/src/theme/tests.rs
 +++ b/crates/diffuse-render/src/theme/tests.rs
 @@ -180,16 +180,8 @@ fn test_theme_palette_helpers() {
@@ -1612,7 +1602,7 @@ index 22166138..d88a0c67 100644
 +    assert!(auto_theme == DiffuseTheme::DEFAULT || auto_theme == DiffuseTheme::LIGHT);
 +}
 diff --git a/crates/diffuse-tui/src/actions/tests.rs b/crates/diffuse-tui/src/actions/tests.rs
-index a054efaa..0dc10a3b 100644
+index a054efa..0dc10a3 100644
 --- a/crates/diffuse-tui/src/actions/tests.rs
 +++ b/crates/diffuse-tui/src/actions/tests.rs
 @@ -57,13 +57,15 @@ fn test_git_stage_unstage_reload_flow() {
@@ -1679,7 +1669,7 @@ index a054efaa..0dc10a3b 100644
      //    staged changes")
      let git_args = state.git_args.clone();
 diff --git a/crates/diffuse-tui/src/app.rs b/crates/diffuse-tui/src/app.rs
-index 6d32a5e8..ef059a55 100644
+index 6d32a5e..ef059a5 100644
 --- a/crates/diffuse-tui/src/app.rs
 +++ b/crates/diffuse-tui/src/app.rs
 @@ -93,9 +93,14 @@ pub struct AppState {
@@ -1710,7 +1700,7 @@ index 6d32a5e8..ef059a55 100644
              target: diffuse_core::ReviewTarget::from_repo(diffuse_core::Repo::from_name(repo)),
              should_quit: false,
 diff --git a/crates/diffuse-tui/src/app/collapse/tests.rs b/crates/diffuse-tui/src/app/collapse/tests.rs
-index 90362597..09196e7b 100644
+index 9036259..09196e7 100644
 --- a/crates/diffuse-tui/src/app/collapse/tests.rs
 +++ b/crates/diffuse-tui/src/app/collapse/tests.rs
 @@ -38,8 +38,9 @@ index 1111111..2222222 100644
@@ -1814,7 +1804,7 @@ index 90362597..09196e7b 100644
      state.render_frame(40, 20);
  
 diff --git a/crates/diffuse-tui/src/app/dispatch.rs b/crates/diffuse-tui/src/app/dispatch.rs
-index 0a6b74d1..cf85b70f 100644
+index 0a6b74d..cf85b70 100644
 --- a/crates/diffuse-tui/src/app/dispatch.rs
 +++ b/crates/diffuse-tui/src/app/dispatch.rs
 @@ -77,8 +77,19 @@ impl AppState {
@@ -1838,7 +1828,7 @@ index 0a6b74d1..cf85b70f 100644
                  let git_args = self.git_args.clone();
                  match crate::actions::toggle_staged_action(self, &repo_root, &git_args) {
 diff --git a/crates/diffuse-tui/src/app/flat/tests.rs b/crates/diffuse-tui/src/app/flat/tests.rs
-index 6eafe53d..4302014c 100644
+index 6eafe53..4302014 100644
 --- a/crates/diffuse-tui/src/app/flat/tests.rs
 +++ b/crates/diffuse-tui/src/app/flat/tests.rs
 @@ -59,8 +59,9 @@ fn test_hunk_starts_and_navigation() {
@@ -1964,7 +1954,7 @@ index 6eafe53d..4302014c 100644
      let mut expected_flat = 1;
      for (hi, hunk) in file.hunks.iter().enumerate() {
 diff --git a/crates/diffuse-tui/src/app/geometry/tests.rs b/crates/diffuse-tui/src/app/geometry/tests.rs
-index 30e093af..a6007107 100644
+index 30e093a..a600710 100644
 --- a/crates/diffuse-tui/src/app/geometry/tests.rs
 +++ b/crates/diffuse-tui/src/app/geometry/tests.rs
 @@ -83,9 +83,14 @@ fn sample_output_two_hunks() -> PipelineOutput {
@@ -2074,7 +2064,7 @@ index 30e093af..a6007107 100644
          state.render_diff_viewport_lines(50, 10, 10);
      assert!(has_sb);
 diff --git a/crates/diffuse-tui/src/app/navigation/tests.rs b/crates/diffuse-tui/src/app/navigation/tests.rs
-index e236faca..4ff171ca 100644
+index e236fac..4ff171c 100644
 --- a/crates/diffuse-tui/src/app/navigation/tests.rs
 +++ b/crates/diffuse-tui/src/app/navigation/tests.rs
 @@ -68,9 +68,14 @@ index 1111111..2222222 100644
@@ -2310,7 +2300,7 @@ index e236faca..4ff171ca 100644
      state.row_idx = 0;
      state.vis_line = 0;
 diff --git a/crates/diffuse-tui/src/app/notes/tests.rs b/crates/diffuse-tui/src/app/notes/tests.rs
-index f770bc26..ea26cbf8 100644
+index f770bc2..ea26cbf 100644
 --- a/crates/diffuse-tui/src/app/notes/tests.rs
 +++ b/crates/diffuse-tui/src/app/notes/tests.rs
 @@ -99,9 +99,14 @@ index 3333333..4444444 100644
@@ -2570,7 +2560,7 @@ index f770bc26..ea26cbf8 100644
  
      // Row 1 has: vis_line 0 = hunk div, vis_line 1 = code seg,
 diff --git a/crates/diffuse-tui/src/app/render.rs b/crates/diffuse-tui/src/app/render.rs
-index 46be42e6..4493fb49 100644
+index 46be42e..4493fb4 100644
 --- a/crates/diffuse-tui/src/app/render.rs
 +++ b/crates/diffuse-tui/src/app/render.rs
 @@ -2,9 +2,9 @@ use std::collections::HashMap;
@@ -2857,34 +2847,20 @@ index 46be42e6..4493fb49 100644
                          } else {
                              let text_cols = content_width.saturating_sub(6).max(1);
                              let seg_start = s_idx * text_cols;
-@@ -953,17 +989,16 @@ impl AppState {
+@@ -953,10 +989,9 @@ impl AppState {
                      if vis_i >= self.scroll && vis_i < self.scroll + max_rows {
                          let is_selected =
                              idx == self.row_idx && self.vis_line == bottom_div_vis_start + s_idx;
                          let seg_start = s_idx * text_cols;
 -                        let bottom_div =
 -                            crate::view::diff_grid::render_bottom_gap_divider_segment_themed(
--                                gap,
--                                is_cur,
--                                is_selected,
--                                seg_start,
--                                content_width,
--                                &self.theme,
--                            );
 +                        let bottom_div = crate::view::diff_grid::render_bottom_gap_divider_segment(
-+                            gap,
-+                            is_cur,
-+                            is_selected,
-+                            seg_start,
-+                            content_width,
-+                            &self.theme,
-+                        );
-                         line_src.push(Some(idx));
-                         lines.push(bottom_div);
-                     }
-                     vis_i += 1;
+                             gap,
+                             is_cur,
+                             is_selected,
+                             seg_start,
 diff --git a/crates/diffuse-tui/src/app/selection/tests.rs b/crates/diffuse-tui/src/app/selection/tests.rs
-index 3ffd34e4..a66f7bef 100644
+index 3ffd34e..a66f7be 100644
 --- a/crates/diffuse-tui/src/app/selection/tests.rs
 +++ b/crates/diffuse-tui/src/app/selection/tests.rs
 @@ -37,9 +37,14 @@ index 1111111..2222222 100644
@@ -2952,7 +2928,7 @@ index 3ffd34e4..a66f7bef 100644
      state.start_or_confirm_selection();
      state.move_down();
 diff --git a/crates/diffuse-tui/src/app/sync/tests.rs b/crates/diffuse-tui/src/app/sync/tests.rs
-index 10c9e4b0..5ee18fbf 100644
+index 10c9e4b..5ee18fb 100644
 --- a/crates/diffuse-tui/src/app/sync/tests.rs
 +++ b/crates/diffuse-tui/src/app/sync/tests.rs
 @@ -31,9 +31,14 @@ fn test_incremental_file_append_and_streaming_navigation() {
@@ -2988,27 +2964,25 @@ index 10c9e4b0..5ee18fbf 100644
          state.append_file(file);
      }
 diff --git a/crates/diffuse-tui/src/app/tests.rs b/crates/diffuse-tui/src/app/tests.rs
-index c2eadc4d..69583981 100644
+index c2eadc4..6958398 100644
 --- a/crates/diffuse-tui/src/app/tests.rs
 +++ b/crates/diffuse-tui/src/app/tests.rs
-@@ -50,10 +50,15 @@ index 1111111..2222222 100644
+@@ -50,9 +50,14 @@ index 1111111..2222222 100644
  }
  
  #[test]
  fn test_with_theme_builder_sets_theme() {
 -    let state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path())
--        .with_theme(crate::render::DiffuseTheme::DEFAULT);
 +    let state = AppState::new(
 +        sample_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
-+    .with_theme(crate::render::DiffuseTheme::DEFAULT);
+     .with_theme(crate::render::DiffuseTheme::DEFAULT);
      assert_eq!(state.theme, crate::render::DiffuseTheme::DEFAULT);
  }
  
- #[test]
 @@ -90,8 +95,9 @@ index 1111111..2222222 100644
              PipelineOptions::default(),
          ),
@@ -3832,24 +3806,22 @@ index c2eadc4d..69583981 100644
      let mut terminal = Terminal::new(backend).unwrap();
  
      terminal
-@@ -3304,10 +3563,15 @@ fn test_app_commit_range_in_render_ratatui() {
+@@ -3304,9 +3563,14 @@ fn test_app_commit_range_in_render_ratatui() {
          branch: "work".into(),
          untracked_skipped: vec![],
      };
  
 -    let mut state = AppState::new(output, "demo_repo".into(), temp_notes_path())
--        .with_commit_range(Some("3f05a71..7e0caab".into()));
 +    let mut state = AppState::new(
 +        output,
 +        "demo_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
-+    .with_commit_range(Some("3f05a71..7e0caab".into()));
+     .with_commit_range(Some("3f05a71..7e0caab".into()));
  
      let frame = terminal
          .draw(|f| {
-             state.render_ratatui_frame(f);
 @@ -3349,9 +3613,15 @@ fn test_app_header_bar_shows_staged_badge() {
          diffuse_core::Repo::from_name("my_repo"),
          vec![],
@@ -3931,24 +3903,22 @@ index c2eadc4d..69583981 100644
  
      let fi = 0;
      let gap = state.hunk_trailing_gap(fi);
-@@ -3601,10 +3891,15 @@ fn test_mouse_click_end_of_hunks_divider_selects() {
+@@ -3601,9 +3891,14 @@ fn test_mouse_click_end_of_hunks_divider_selects() {
  }
  
  #[test]
  fn test_mouse_click_end_of_hunks_divider_arrow_expands() {
 -    let mut state = AppState::new(trailing_gap_output(), "test_repo".into(), temp_notes_path())
--        .with_expand_lines(5);
 +    let mut state = AppState::new(
 +        trailing_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
-+    .with_expand_lines(5);
+     .with_expand_lines(5);
      state.render_frame(120, 40);
  
      let fi = 0;
-     let gap_before = state.hunk_trailing_gap(fi);
 @@ -3669,9 +3964,14 @@ index 1111111..2222222 100644
  }
  
@@ -3975,150 +3945,134 @@ index c2eadc4d..69583981 100644
      let fi = 0;
      assert_eq!(
          state.hunk_trailing_gap(fi),
-@@ -3727,10 +4028,15 @@ fn test_hunk_trailing_gap_when_file_shrunk_with_eof_context_row() {
+@@ -3727,9 +4028,14 @@ fn test_hunk_trailing_gap_when_file_shrunk_with_eof_context_row() {
  }
  
  #[test]
  fn test_is_cursor_on_bottom_divider_and_enter_key() {
 -    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--        .with_expand_lines(4);
 +    let mut state = AppState::new(
 +        two_hunk_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
-+    .with_expand_lines(4);
+     .with_expand_lines(4);
      let fi = 0;
      let gap_before = state.hunk_trailing_gap(fi);
      assert!(gap_before > 0);
- 
-@@ -3822,10 +4128,15 @@ index 1111111..2222222 100644
+@@ -3822,9 +4128,14 @@ index 1111111..2222222 100644
  }
  
  #[test]
  fn test_hunk_bar_click_pivots_and_retains_cursor_visual_position() {
 -    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--        .with_expand_lines(4);
 +    let mut state = AppState::new(
 +        two_hunk_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
-+    .with_expand_lines(4);
+     .with_expand_lines(4);
      state.render_frame(120, 16);
      state.scroll = 2;
  
-     let fi = 0;
-@@ -3946,10 +4257,15 @@ fn test_hunk_bar_click_pivots_and_retains_cursor_visual_position() {
+@@ -3946,9 +4257,14 @@ fn test_hunk_bar_click_pivots_and_retains_cursor_visual_position() {
  }
  
  #[test]
  fn test_bottom_divider_click_pivots_and_retains_cursor_visual_position() {
 -    let mut state = AppState::new(trailing_gap_output(), "test_repo".into(), temp_notes_path())
--        .with_expand_lines(4);
 +    let mut state = AppState::new(
 +        trailing_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
-+    .with_expand_lines(4);
+     .with_expand_lines(4);
      state.render_frame(120, 8);
      state.scroll = 1;
  
-     let fi = 0;
-@@ -4011,10 +4327,15 @@ fn test_hunk_bar_click_retains_cursor_visual_position_outside_screen_above_and_b
+@@ -4011,9 +4327,14 @@ fn test_hunk_bar_click_retains_cursor_visual_position_outside_screen_above_and_b
      let fi = 0;
  
      // 1. Cursor is ABOVE the screen (scrolled off top)
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--            .with_expand_lines(4);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
-+        .with_expand_lines(4);
+         .with_expand_lines(4);
          state.render_frame(120, 16);
          state.scroll = 6;
  
-         let (starts, _, _, _) = state.visual_geometry(state.last_content_width);
-@@ -4070,10 +4391,15 @@ fn test_hunk_bar_click_retains_cursor_visual_position_outside_screen_above_and_b
+@@ -4070,9 +4391,14 @@ fn test_hunk_bar_click_retains_cursor_visual_position_outside_screen_above_and_b
      }
  
      // 2. Cursor is BELOW the screen (scrolled past bottom)
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--            .with_expand_lines(4);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
-+        .with_expand_lines(4);
+         .with_expand_lines(4);
          state.render_frame(120, 16);
          state.scroll = 2;
  
-         let (starts, _, _, _) = state.visual_geometry(state.last_content_width);
-@@ -4141,10 +4467,15 @@ fn test_collapsing_hunk_retains_cursor_visual_position_on_screen_and_outside_scr
+@@ -4141,9 +4467,14 @@ fn test_collapsing_hunk_retains_cursor_visual_position_on_screen_and_outside_scr
      let fi = 0;
  
      // 1. Cursor ON SCREEN when collapsing
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--            .with_expand_lines(8);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
-+        .with_expand_lines(8);
+         .with_expand_lines(8);
          state.render_frame(120, 20);
          state.expand_hunk_below(fi, 0);
  
-         state.scroll = 4;
-@@ -4162,10 +4493,15 @@ fn test_collapsing_hunk_retains_cursor_visual_position_on_screen_and_outside_scr
+@@ -4162,9 +4493,14 @@ fn test_collapsing_hunk_retains_cursor_visual_position_on_screen_and_outside_scr
      }
  
      // 2. Cursor ABOVE SCREEN when collapsing
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--            .with_expand_lines(8);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
-+        .with_expand_lines(8);
+         .with_expand_lines(8);
          state.render_frame(120, 10);
          state.expand_hunk_below(fi, 0);
  
-         state.scroll = 10;
-@@ -4184,10 +4520,15 @@ fn test_collapsing_hunk_retains_cursor_visual_position_on_screen_and_outside_scr
+@@ -4184,9 +4520,14 @@ fn test_collapsing_hunk_retains_cursor_visual_position_on_screen_and_outside_scr
      }
  
      // 3. Cursor BELOW SCREEN when collapsing
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--            .with_expand_lines(8);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
-+        .with_expand_lines(8);
+         .with_expand_lines(8);
          state.render_frame(120, 16);
          state.expand_hunk_below(fi, 0);
  
-         state.scroll = 2;
 @@ -4217,11 +4558,21 @@ fn test_collapsing_hunk_retains_cursor_visual_position_on_screen_and_outside_scr
  fn test_expand_below_cursor_above_divider() {
      let fi = 0;
@@ -4143,82 +4097,74 @@ index c2eadc4d..69583981 100644
          s.row_idx = test_row;
          s.vis_line = 0;
          let cv = s.cursor_visual_line();
-@@ -4235,11 +4586,15 @@ fn test_expand_below_cursor_above_divider() {
+@@ -4235,10 +4586,14 @@ fn test_expand_below_cursor_above_divider() {
  
      for test_row in 0..base_state.flat.len() {
          // Test A: expand_hunk_below API retains visual cursor position
          {
 -            let mut state =
 -                AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--                    .with_expand_lines(4);
 +            let mut state = AppState::new(
 +                two_hunk_gap_output(),
 +                "test_repo".into(),
 +                temp_notes_path(),
 +                crate::render::DiffuseTheme::DEFAULT,
 +            )
-+            .with_expand_lines(4);
+             .with_expand_lines(4);
              state.render_frame(120, 16);
              state.scroll = 2;
              state.row_idx = test_row;
-             state.vis_line = 0;
-@@ -4259,11 +4614,15 @@ fn test_expand_below_cursor_above_divider() {
+@@ -4259,10 +4614,14 @@ fn test_expand_below_cursor_above_divider() {
  
          // Test B: click ▼ (expand context below divider) retains visual cursor
          // position
          {
 -            let mut state =
 -                AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--                    .with_expand_lines(4);
 +            let mut state = AppState::new(
 +                two_hunk_gap_output(),
 +                "test_repo".into(),
 +                temp_notes_path(),
 +                crate::render::DiffuseTheme::DEFAULT,
 +            )
-+            .with_expand_lines(4);
+             .with_expand_lines(4);
              state.render_frame(120, 16);
              state.scroll = 2;
              state.row_idx = test_row;
-             state.vis_line = 0;
-@@ -4302,11 +4661,15 @@ fn test_expand_below_cursor_above_divider() {
+@@ -4302,10 +4661,14 @@ fn test_expand_below_cursor_above_divider() {
          }
  
          // Test C: click ▲ on divider 1 retains visual cursor position
          {
 -            let mut state =
 -                AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--                    .with_expand_lines(4);
 +            let mut state = AppState::new(
 +                two_hunk_gap_output(),
 +                "test_repo".into(),
 +                temp_notes_path(),
 +                crate::render::DiffuseTheme::DEFAULT,
 +            )
-+            .with_expand_lines(4);
+             .with_expand_lines(4);
              state.render_frame(120, 16);
              state.scroll = 2;
              state.row_idx = test_row;
-             state.vis_line = 0;
-@@ -4345,11 +4708,15 @@ fn test_expand_below_cursor_above_divider() {
+@@ -4345,10 +4708,14 @@ fn test_expand_below_cursor_above_divider() {
          }
  
          // Test D: click bottom divider retains visual cursor position
          {
 -            let mut state =
 -                AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--                    .with_expand_lines(4);
 +            let mut state = AppState::new(
 +                two_hunk_gap_output(),
 +                "test_repo".into(),
 +                temp_notes_path(),
 +                crate::render::DiffuseTheme::DEFAULT,
 +            )
-+            .with_expand_lines(4);
+             .with_expand_lines(4);
              state.render_frame(120, 16);
              state.scroll = 10;
              state.row_idx = test_row;
-             state.vis_line = 0;
 @@ -4389,4 +4756,21 @@ fn test_expand_below_cursor_above_divider() {
              );
          }
@@ -4242,7 +4188,7 @@ index c2eadc4d..69583981 100644
 +    assert_eq!(state.theme, crate::render::DiffuseTheme::DEFAULT);
 +}
 diff --git a/crates/diffuse-tui/src/command.rs b/crates/diffuse-tui/src/command.rs
-index 084a44ec..db504595 100644
+index 084a44e..db50459 100644
 --- a/crates/diffuse-tui/src/command.rs
 +++ b/crates/diffuse-tui/src/command.rs
 @@ -30,9 +30,11 @@ pub enum TuiCommand {
@@ -4258,7 +4204,7 @@ index 084a44ec..db504595 100644
      ResetCurrentHunkContext,
      ResetAllContext,
 diff --git a/crates/diffuse-tui/src/editor.rs b/crates/diffuse-tui/src/editor.rs
-index 01e68e4e..b0b7c093 100644
+index 01e68e4..b0b7c09 100644
 --- a/crates/diffuse-tui/src/editor.rs
 +++ b/crates/diffuse-tui/src/editor.rs
 @@ -817,14 +817,12 @@ impl Editor {
@@ -4296,7 +4242,7 @@ index 01e68e4e..b0b7c093 100644
  }
  
 diff --git a/crates/diffuse-tui/src/editor/tests.rs b/crates/diffuse-tui/src/editor/tests.rs
-index 2ffee608..9ee962bf 100644
+index 2ffee60..9ee962b 100644
 --- a/crates/diffuse-tui/src/editor/tests.rs
 +++ b/crates/diffuse-tui/src/editor/tests.rs
 @@ -322,9 +322,9 @@ fn test_editor_handle_key_shortcuts() {
@@ -4333,7 +4279,7 @@ index 2ffee608..9ee962bf 100644
          "| **Name** | `Type` | Description |".to_string(),
          "|---|---|---|".to_string(),
 diff --git a/crates/diffuse-tui/src/event.rs b/crates/diffuse-tui/src/event.rs
-index 0b140fbb..83f0aeb0 100644
+index 0b140fb..83f0aeb 100644
 --- a/crates/diffuse-tui/src/event.rs
 +++ b/crates/diffuse-tui/src/event.rs
 @@ -251,11 +251,17 @@ fn handle_key_event(state: &mut AppState, key: KeyEvent) {
@@ -4356,7 +4302,7 @@ index 0b140fbb..83f0aeb0 100644
              let git_args = state.git_args.clone();
              match super::actions::stage_action(state, &repo_root, &git_args, true) {
 diff --git a/crates/diffuse-tui/src/event/tests.rs b/crates/diffuse-tui/src/event/tests.rs
-index 61677dea..43d330ea 100644
+index 61677de..43d330e 100644
 --- a/crates/diffuse-tui/src/event/tests.rs
 +++ b/crates/diffuse-tui/src/event/tests.rs
 @@ -13,8 +13,9 @@ fn state_with_draft() -> AppState {
@@ -4419,7 +4365,7 @@ index 61677dea..43d330ea 100644
 +    assert_eq!(s.theme, crate::render::DiffuseTheme::DEFAULT);
  }
 diff --git a/crates/diffuse-tui/src/lib.rs b/crates/diffuse-tui/src/lib.rs
-index 66425415..3780cdfe 100644
+index 6642541..3780cdf 100644
 --- a/crates/diffuse-tui/src/lib.rs
 +++ b/crates/diffuse-tui/src/lib.rs
 @@ -54,12 +54,11 @@ pub fn run_tui(
@@ -4438,7 +4384,7 @@ index 66425415..3780cdfe 100644
          state.is_streaming = true;
      }
 diff --git a/crates/diffuse-tui/src/view.rs b/crates/diffuse-tui/src/view.rs
-index 36efa3f5..46b89641 100644
+index 36efa3f..46b8964 100644
 --- a/crates/diffuse-tui/src/view.rs
 +++ b/crates/diffuse-tui/src/view.rs
 @@ -6,18 +6,17 @@ pub mod header;
@@ -4466,7 +4412,7 @@ index 36efa3f5..46b89641 100644
      ansi_to_ratatui_line, render_finder_modal, render_finder_modal_widget, render_help_modal,
      render_help_modal_widget, render_note_modal_widget,
 diff --git a/crates/diffuse-tui/src/view/diff_grid.rs b/crates/diffuse-tui/src/view/diff_grid.rs
-index 9ae6ef26..b695ab4c 100644
+index 9ae6ef2..b695ab4 100644
 --- a/crates/diffuse-tui/src/view/diff_grid.rs
 +++ b/crates/diffuse-tui/src/view/diff_grid.rs
 @@ -202,9 +202,9 @@ fn render_banner_piece(
@@ -4767,7 +4713,7 @@ index 9ae6ef26..b695ab4c 100644
  #[cfg(test)]
  mod tests;
 diff --git a/crates/diffuse-tui/src/view/diff_grid/tests.rs b/crates/diffuse-tui/src/view/diff_grid/tests.rs
-index aa664233..a0677e9e 100644
+index aa66423..a0677e9 100644
 --- a/crates/diffuse-tui/src/view/diff_grid/tests.rs
 +++ b/crates/diffuse-tui/src/view/diff_grid/tests.rs
 @@ -3,9 +3,9 @@ use crate::{
@@ -5245,7 +5191,7 @@ index aa664233..a0677e9e 100644
          false,
          true,
 diff --git a/crates/diffuse-tui/src/view/header.rs b/crates/diffuse-tui/src/view/header.rs
-index 6c383630..15b03da9 100644
+index 6c38363..15b03da 100644
 --- a/crates/diffuse-tui/src/view/header.rs
 +++ b/crates/diffuse-tui/src/view/header.rs
 @@ -2,14 +2,14 @@
@@ -5707,7 +5653,7 @@ index 6c383630..15b03da9 100644
  
  #[cfg(test)]
 diff --git a/crates/diffuse-tui/src/view/header/tests.rs b/crates/diffuse-tui/src/view/header/tests.rs
-index 215d85b0..caf7110c 100644
+index 215d85b..caf7110 100644
 --- a/crates/diffuse-tui/src/view/header/tests.rs
 +++ b/crates/diffuse-tui/src/view/header/tests.rs
 @@ -1,6 +1,10 @@
@@ -6405,7 +6351,7 @@ index 215d85b0..caf7110c 100644
 +    );
 +}
 diff --git a/crates/diffuse-tui/src/view/modals.rs b/crates/diffuse-tui/src/view/modals.rs
-index fefa112a..64953748 100644
+index fefa112..6495374 100644
 --- a/crates/diffuse-tui/src/view/modals.rs
 +++ b/crates/diffuse-tui/src/view/modals.rs
 @@ -12,9 +12,9 @@ use super::header::{truncate_pad, visible_width};
@@ -7090,7 +7036,7 @@ index fefa112a..64953748 100644
          }
          out.push(ch);
 diff --git a/crates/diffuse-tui/src/view/modals/tests.rs b/crates/diffuse-tui/src/view/modals/tests.rs
-index 1404a6b8..b73b6141 100644
+index 1404a6b..b73b614 100644
 --- a/crates/diffuse-tui/src/view/modals/tests.rs
 +++ b/crates/diffuse-tui/src/view/modals/tests.rs
 @@ -8,9 +8,9 @@ fn test_ratatui_help_modal_widget() {
@@ -7319,7 +7265,7 @@ index 1404a6b8..b73b6141 100644
  
      let buffer = terminal.backend().buffer();
 diff --git a/crates/diffuse-tui/src/view/status_layout.rs b/crates/diffuse-tui/src/view/status_layout.rs
-index 437ff607..e540f2f1 100644
+index 437ff60..e540f2f 100644
 --- a/crates/diffuse-tui/src/view/status_layout.rs
 +++ b/crates/diffuse-tui/src/view/status_layout.rs
 @@ -2,9 +2,9 @@
@@ -7501,7 +7447,7 @@ index 437ff607..e540f2f1 100644
          )
      }
 diff --git a/crates/diffuse-tui/tests/app_integration.rs b/crates/diffuse-tui/tests/app_integration.rs
-index 83e50009..d054ca0c 100644
+index 83e5000..d054ca0 100644
 --- a/crates/diffuse-tui/tests/app_integration.rs
 +++ b/crates/diffuse-tui/tests/app_integration.rs
 @@ -151,9 +151,14 @@ index 3333333..4444444 100644
@@ -7584,24 +7530,22 @@ index 83e50009..d054ca0c 100644
      let file = state.current_file().unwrap().path.clone();
      state.note_draft = Some("review this".into());
      state.commit_note_draft();
-@@ -286,10 +311,15 @@ fn test_notes_commit_and_delete_via_public_api() {
+@@ -286,9 +311,14 @@ fn test_notes_commit_and_delete_via_public_api() {
  #[test]
  fn test_notes_key_scopes_state_to_head() {
      let notes_file = tempfile::NamedTempFile::new().unwrap();
      let path = notes_file.path().to_path_buf();
 -    let mut state = AppState::new(sample_output(), "test_repo".into(), path.clone())
--        .with_notes_key("test_repo@abc123".into());
 +    let mut state = AppState::new(
 +        sample_output(),
 +        "test_repo".into(),
 +        path.clone(),
 +        diffuse_tui::render::DiffuseTheme::DEFAULT,
 +    )
-+    .with_notes_key("test_repo@abc123".into());
+     .with_notes_key("test_repo@abc123".into());
  
      let file = state.current_file().unwrap().path.clone();
      state.note_draft = Some("head-scoped note".into());
-     state.commit_note_draft();
 @@ -310,9 +340,14 @@ fn test_notes_key_scopes_state_to_head() {
  
  // 6. Finder — open, query, confirm, cancel
@@ -7634,60 +7578,54 @@ index 83e50009..d054ca0c 100644
          state.move_down();
      }
      let coord_before = state.flat_row_coord(&state.flat[state.row_idx]);
-@@ -350,10 +390,15 @@ fn test_raw_diff_toggle_and_cursor_preserved() {
+@@ -350,9 +390,14 @@ fn test_raw_diff_toggle_and_cursor_preserved() {
  
  // 8. Context expansion via public API — below/above, gap shrinks
  #[test]
  fn test_context_expand_below_and_above_shrinks_gap() {
 -    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--        .with_expand_lines(6);
 +    let mut state = AppState::new(
 +        two_hunk_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        diffuse_tui::render::DiffuseTheme::DEFAULT,
 +    )
-+    .with_expand_lines(6);
+     .with_expand_lines(6);
      let fi = 0;
      assert_eq!(state.output.files[fi].hunks.len(), 2);
      let gap_before = state.hunk_leading_gap(fi, 1);
-     assert!(gap_before > 0);
-@@ -369,10 +414,15 @@ fn test_context_expand_below_and_above_shrinks_gap() {
+@@ -369,9 +414,14 @@ fn test_context_expand_below_and_above_shrinks_gap() {
  
  // 9. Hunk divider click — expand via hit-testing, divider stays pinned
  #[test]
  fn test_hunk_divider_click_expands_and_stays_pinned() {
 -    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--        .with_expand_lines(6);
 +    let mut state = AppState::new(
 +        two_hunk_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        diffuse_tui::render::DiffuseTheme::DEFAULT,
 +    )
-+    .with_expand_lines(6);
+     .with_expand_lines(6);
      state.render_frame(140, 80);
      let fi = 0;
      let gap_before = state.hunk_leading_gap(fi, 1);
-     assert!(gap_before > 0);
-@@ -425,10 +475,15 @@ fn test_hunk_divider_click_expands_and_stays_pinned() {
+@@ -425,9 +475,14 @@ fn test_hunk_divider_click_expands_and_stays_pinned() {
  
  // 10. Expand all merges and reset restores
  #[test]
  fn test_expand_all_merges_and_reset_restores() {
 -    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--        .with_expand_lines(12);
 +    let mut state = AppState::new(
 +        two_hunk_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        diffuse_tui::render::DiffuseTheme::DEFAULT,
 +    )
-+    .with_expand_lines(12);
+     .with_expand_lines(12);
      let fi = 0;
      assert_eq!(state.output.files[fi].hunks.len(), 2);
      state.expand_all_hidden();
-     assert_eq!(
 @@ -455,9 +510,14 @@ fn test_expand_all_merges_and_reset_restores() {
  
  // 11. Streaming append — live file ingestion
@@ -7801,7 +7739,7 @@ index 83e50009..d054ca0c 100644
          state.scroll = scroll;
          let start = std::time::Instant::now();
 diff --git a/crates/diffuse/src/main.rs b/crates/diffuse/src/main.rs
-index de1c8149..eb39a425 100644
+index de1c814..eb39a42 100644
 --- a/crates/diffuse/src/main.rs
 +++ b/crates/diffuse/src/main.rs
 @@ -101,11 +101,13 @@ struct Args {
@@ -7864,7 +7802,7 @@ index de1c8149..eb39a425 100644
                  }
                  let mut stdout = io::stdout().lock();
 diff --git a/crates/diffuse/src/main_tests.rs b/crates/diffuse/src/main_tests.rs
-index 1a499fd8..f1e35105 100644
+index 1a499fd..f1e3510 100644
 --- a/crates/diffuse/src/main_tests.rs
 +++ b/crates/diffuse/src/main_tests.rs
 @@ -126,8 +126,11 @@ fn test_cli_args_theme_flag() {
@@ -7881,7 +7819,7 @@ index 1a499fd8..f1e35105 100644
  #[test]
 diff --git a/plan/Light Theme & Automatic Terminal Mode Detection.md b/plan/Light Theme & Automatic Terminal Mode Detection.md
 new file mode 100644
-index 00000000..dfd066ea
+index 0000000..dfd066e
 --- /dev/null
 +++ b/plan/Light Theme & Automatic Terminal Mode Detection.md	
 @@ -0,0 +1,442 @@

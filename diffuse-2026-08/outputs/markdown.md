@@ -1,11 +1,11 @@
 ### Diff Summary
 
-**17 files changed**: **-141** deletions, **+6911** additions
+**17 files changed**: **-140** deletions, **+6910** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `AGENTS.md` | `4.9kB ➞ 7kB` | -22 | +54 |
-| `PLAN.md` | `19kB ➞ 24kB` | -104 | +178 |
+| `PLAN.md` | `19kB ➞ 24kB` | -103 | +177 |
 | `README.md` | `4.5kB ➞ 5kB` | -15 | +29 |
 | `extension/pi/.gitignore` | `added, 25B` | -0 | +3 |
 | `extension/pi/AGENTS.md` | `added, 13kB` | -0 | +235 |
@@ -165,7 +165,7 @@
 </details>
 
 <details open>
-<summary><b>PLAN.md</b> <code>(19kB ➞ 24kB: -104 +178)</code></summary>
+<summary><b>PLAN.md</b> <code>(19kB ➞ 24kB: -103 +177)</code></summary>
 
 ```diff
 @@ -1,9 +1,9 @@
@@ -290,10 +290,16 @@
 -- [ ] Freeze the wire contract (§2) — write it as the serde types in
 -      `parse.rs`/`lib.rs` so the schema IS the code.
 -- [ ] Port the fixture: copy `mirage-2025-08.json` into `tests/golden/`.
--
++- [x] Freeze the wire contract (§2) as the serde types — the schema IS the
++      code (the `tail` field lands at Phase 4 when the renderer consumes it).
++- [x] The frozen corpus in `tests/golden/`.
+ 
 -### Phase 1 — the one-for-one port
 -- Port every function in the map, in dependency order (parse → lcs →
++### Phase 1 — the one-for-one port ✅
++- [x] Port every function in the map, in dependency order (parse → lcs →
 -  similarity → moves → tail → collapse → merge → counts → syntax).
++      similarity → moves → tail → collapse → merge → counts → syntax).
 -- **100% fidelity**: same names, same branches, same thresholds, same
 -  fallbacks — the TypeScript is the spec. Rust idioms are FORBIDDEN here
 -  (no iterator chains that change control flow, no enum-shaped rewrites).
@@ -338,13 +344,6 @@
 -The pi-review extension stops being a separate repo (`~/lab/pi-review`) and
 -becomes a **workspace member of diffuse** — a sub-project that builds the
 -Pi extension and uses the diffuse engine for tokenization:
-+- [x] Freeze the wire contract (§2) as the serde types — the schema IS the
-+      code (the `tail` field lands at Phase 4 when the renderer consumes it).
-+- [x] The frozen corpus in `tests/golden/`.
-+
-+### Phase 1 — the one-for-one port ✅
-+- [x] Port every function in the map, in dependency order (parse → lcs →
-+      similarity → moves → tail → collapse → merge → counts → syntax).
 +- [x] 100% fidelity: same names, same branches, same thresholds, same
 +      fallbacks — the TypeScript is the spec. Rust idioms are FORBIDDEN
 +      (no iterator chains that change control flow, no enum-shaped
@@ -366,10 +365,6 @@
 -│   ├── src/                the extension's TS (the ReviewComponent, the
 -│   │                       row assembly, the theme application, the notes
 -│   │                       editor, the markdown rendering)
--│   ├── package.json        builds the extension bundle
--│   └── tests/              the extension's unit + golden tests, now
--│                           running against the diffuse backend
--└── ...
 +diffuse/                    (the engine crate at the root; the extension
 +├── src/                    is a sub-project, not a Cargo member — it is
 +│   └── …                   TypeScript, loaded by pi as-is)
@@ -382,7 +377,11 @@
 +│       ├── bin/diffuse     the BUNDLED diffuse binary (build-bin.sh — the
 +│       │                   extension ships with the engine it was tested
 +│       │                   against; review.ts resolves it next to itself)
+-│   ├── package.json        builds the extension bundle
 +│       ├── package.json    builds the extension bundle
+-│   └── tests/              the extension's unit + golden tests, now
+-│                           running against the diffuse backend
+-└── ...
 +│       ├── scripts/        check/test/golden/build-bin/install
 +│       └── test/           the unit + golden suites — running against the
 +│                           diffuse backend from Phase 4 on

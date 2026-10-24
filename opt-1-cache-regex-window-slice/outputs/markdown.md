@@ -4,14 +4,14 @@
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `Cargo.toml` | `? ➞ 1.4kB` | -0 | +22 |
+| `Cargo.toml` | `509B ➞ 1.4kB` | -0 | +22 |
 | `src/collapse/mod.rs` | `31kB ➞ 36kB` | -42 | +149 |
 | `src/lcs/mod.rs` | `10kB ➞ 13kB` | -2 | +76 |
-| `src/similarity/mod.rs` | `? ➞ 8kB` | -0 | +128 |
+| `src/similarity/mod.rs` | `3.3kB ➞ 8kB` | -0 | +128 |
 | `src/syntax/mod.rs` | `20kB` | -3 | +17 |
 
 <details open>
-<summary><b>Cargo.toml</b> <code>(? ➞ 1.4kB: -0 +22)</code></summary>
+<summary><b>Cargo.toml</b> <code>(509B ➞ 1.4kB: -0 +22)</code></summary>
 
 ```diff
 @@ -19,4 +19,26 @@
@@ -301,11 +301,6 @@
                          continue;
                      }
 -                    let text = win
--                        .iter()
--                        .map(|&ai| h.rows[ai].text.as_str())
--                        .collect::<Vec<_>>()
--                        .join("\n");
--                    let sim = line_similarity_parts(&r.text, &text).sim;
 +                    // The window's joined text tokenizes to the concatenation
 +                    // of its lines' cached content tokens (the join is "\n" —
 +                    // a whitespace token, filtered by the content pass). The
@@ -327,9 +322,14 @@
 +                    // String allocation in the common case).
 +                    let nt_trimmed = if nt_ids.is_empty() {
 +                        win
+-                        .iter()
 +                            .iter()
+-                        .map(|&ai| h.rows[ai].text.as_str())
 +                            .map(|&ai| h.rows[ai].text.trim())
+-                        .collect::<Vec<_>>()
 +                            .collect::<Vec<_>>()
+-                        .join("\n");
+-                    let sim = line_similarity_parts(&r.text, &text).sim;
 +                            .join("\n")
 +                            .trim()
 +                            .to_string()
@@ -463,7 +463,7 @@
 </details>
 
 <details open>
-<summary><b>src/similarity/mod.rs</b> <code>(? ➞ 8kB: -0 +128)</code></summary>
+<summary><b>src/similarity/mod.rs</b> <code>(3.3kB ➞ 8kB: -0 +128)</code></summary>
 
 ```diff
 @@ -70,8 +70,136 @@

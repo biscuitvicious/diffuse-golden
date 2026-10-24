@@ -634,10 +634,9 @@ index ddca85c..8a69b5e 100644
 -            text: r.text,
 -        }
 -    } else {
--        r
--    }
-+    r
+     r
  }
+-}
 diff --git a/crates/diffuse-core/src/cluster/tests.rs b/crates/diffuse-core/src/cluster/tests.rs
 index 2451985..f940562 100644
 --- a/crates/diffuse-core/src/cluster/tests.rs
@@ -2638,46 +2637,6 @@ index 06c6a94..6bbbe8e 100644
          .collect();
      assert_eq!(
          non_common_1079,
-@@ -205,34 +208,34 @@ index 759adaf..fbe3b20 100644
- +RUST_TEST_THREADS = { value = "4" }
- +
- +[alias]
- +regen = "run -p linux --bin mirage-registry-gen --target x86_64-unknown-linux-gnu -- src/registry/generated.rs"
-- 
-+
-  [build]
-  target = [ "x86_64-unknown-linux-musl", "x86_64-unknown-linux-gnu" ]
- @@ -7,23 +11,30 @@ target = [ "x86_64-unknown-linux-musl", "x86_64-unknown-linux-gnu" ]
-  [target.x86_64-unknown-linux-musl]
-  linker = "clang"
-  rustflags = [ "-C", "target-feature=+crt-static", "-C", "link-arg=-fuse-ld=mold" ]
- -runner = ["sh", "-c", 'if [ "$(uname -m)" = "x86_64" ]; then echo "Running on x86_64: $*"; "$@"; else echo "WARNING: Skipping runner on non-x86_64 arch (got $(uname -m))"; exit 1; fi', "--"]
- +runner = ["sh", "-c", 'if [ "$(uname -m)" = "x86_64" ]; then "$@"; fi', "--"]
-- 
-+
-  [target.x86_64-unknown-linux-gnu]
-  linker = "clang"
-  rustflags = ["-C", "link-arg=-fuse-ld=mold"]
- -runner = ["sh", "-c", 'if [ "$(uname -m)" = "x86_64" ]; then echo "Running on x86_64: $*"; "$@"; else echo "WARNING: Skipping runner on non-x86_64 arch (got $(uname -m))"; exit 1; fi', "--"]
- +runner = ["sh", "-c", 'if [ "$(uname -m)" = "x86_64" ]; then "$@"; fi', "--"]
-- 
-+
-  [target.aarch64-unknown-linux-musl.env]
-  RUST_TEST_THREADS = "1"
-- 
-+
-  [target.aarch64-unknown-linux-musl]
-  linker = "aarch64-linux-gnu-gcc"
- -rustflags = ["-C", "target-feature=+crt-static"]
- -runner = "qemu-aarch64-static"
- +rustflags = ["-C", "target-feature=+crt-static", "--cfg", 'remote_exec="adb"']
- +runner = ["sh", "-c", 'BIN=${1##*/}; if [ -n "$MIRAGE_REMOTE_HOST" ] && [ ! "${BIN#e2e-}" = "$BIN" ]; then $CARGO_WORKSPACE_DIR/scripts/android-test-runner "$@"; else qemu-aarch64-static "$@"; fi', "--"]
-- 
-+
-  [target.aarch64-linux-android]
-  # Linker is provided via CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER in the environment
-  # to keep this file agnostic of the local build environment.
- -rustflags = []
 @@ -372,10 +375,10 @@ fn test_visible_context_rows_populate_text() {
          ctx_rows.len(),
          2,
@@ -4545,9 +4504,6 @@ index 2abb9a5..a0a3478 100644
 -                    runs: vec![OutputRun {
 -                        kind: RunKind::Common,
 -                        color: None,
--                        sgr: None,
--                        text: "    println!(\"hello\");".into(),
--                    }],
 +                    runs: vec![
 +                        OutputRun {
 +                            kind: RunKind::Del,
@@ -4558,8 +4514,9 @@ index 2abb9a5..a0a3478 100644
 +                        OutputRun {
 +                            kind: RunKind::Add,
 +                            color: TokenColor::Default,
-+                            sgr: None,
-+                            text: "    println!(\"hello\");".into(),
+                             sgr: None,
+                             text: "    println!(\"hello\");".into(),
+-                    }],
 +                        },
 +                    ],
                      wholesale: false,
@@ -4663,10 +4620,6 @@ index 2abb9a5..a0a3478 100644
          mov_side: None,
          new_line: Some(141),
          old_line: Some(140),
--        text: "mod text".into(),
--        del_text: Some("old text".into()),
--        spans: Spans::default(),
--        runs: vec![],
 +        runs: vec![
 +            OutputRun {
 +                kind: RunKind::Del,
@@ -4678,7 +4631,10 @@ index 2abb9a5..a0a3478 100644
 +                kind: RunKind::Add,
 +                color: TokenColor::Default,
 +                sgr: None,
-+                text: "mod text".into(),
+                 text: "mod text".into(),
+-        del_text: Some("old text".into()),
+-        spans: Spans::default(),
+-        runs: vec![],
 +            },
 +        ],
          wholesale: false,
@@ -4690,15 +4646,14 @@ index 2abb9a5..a0a3478 100644
          mov_side: None,
          new_line: Some(142),
          old_line: None,
--        text: "add text".into(),
--        del_text: None,
--        spans: Spans::default(),
--        runs: vec![],
 +        runs: vec![OutputRun {
 +            kind: RunKind::Add,
 +            color: TokenColor::Default,
 +            sgr: None,
-+            text: "add text".into(),
+             text: "add text".into(),
+-        del_text: None,
+-        spans: Spans::default(),
+-        runs: vec![],
 +        }],
          wholesale: false,
          group: Some(RowGroup::Aux { anchor: 141 }),
@@ -4709,15 +4664,14 @@ index 2abb9a5..a0a3478 100644
          mov_side: None,
          new_line: Some(1),
          old_line: None,
--        text: "add text".into(),
--        del_text: None,
--        spans: Spans::default(),
--        runs: vec![],
 +        runs: vec![OutputRun {
 +            kind: RunKind::Add,
 +            color: TokenColor::Default,
 +            sgr: None,
-+            text: "add text".into(),
+             text: "add text".into(),
+-        del_text: None,
+-        spans: Spans::default(),
+-        runs: vec![],
 +        }],
          wholesale: false,
          group: None,
@@ -5621,12 +5575,6 @@ index 69b5dfa..1afb902 100644
                              new_line: Some(2),
 -                            spans: Spans::default(),
 -                            runs: vec![OutputRun {
--                                kind: RunKind::Add,
--                                color: Some("syntaxString".into()),
--                                sgr: None,
--                                text: "    println!(\"Hello diffuse!\");".into(),
--                            }],
--                            del_text: Some("    println!(\"Hello World!\");".to_string()),
 +                            runs: vec![
 +                                OutputRun {
 +                                    kind: RunKind::Del,
@@ -5635,10 +5583,13 @@ index 69b5dfa..1afb902 100644
 +                                    text: "    println!(\"Hello World!\");".into(),
 +                                },
 +                                OutputRun {
-+                                    kind: RunKind::Add,
+                                     kind: RunKind::Add,
+-                                color: Some("syntaxString".into()),
 +                                    color: TokenColor::String,
-+                                    sgr: None,
-+                                    text: "    println!(\"Hello diffuse!\");".into(),
+                                     sgr: None,
+                                     text: "    println!(\"Hello diffuse!\");".into(),
+-                            }],
+-                            del_text: Some("    println!(\"Hello World!\");".to_string()),
 +                                },
 +                            ],
                              wholesale: false,
@@ -7265,7 +7216,6 @@ index 33fd6f0..11efcdb 100644
 -    for rk in ["ctx", "add", "del", "mod"] {
 -        let tok = theme.render_token("muted", "|", rk, None, None);
 -        assert_eq!(tok, "\x1b[38;5;243m|\x1b[39m");
--    }
 +    let code_ctx = theme.render_token(TokenColor::Code, "code", "ctx", None, None);
 +    assert_eq!(code_ctx, "\x1b[38;5;81mcode\x1b[39m");
 +    // Row-aware overrides resolve to the code palette keys.
@@ -7315,7 +7265,7 @@ index 33fd6f0..11efcdb 100644
 +        p.token_color(TokenColor::TableHeader, RowKind::Del),
 +        Some(p.del_table_header)
 +    );
-+}
+ }
 +
 +#[test]
 +fn test_link_border_aliases_resolve_to_palette_key() {
@@ -10414,21 +10364,6 @@ index f9130c8..c962e85 100644
  
  fn sample_output() -> PipelineOutput {
      let diff = r#"diff --git a/filesystem.rs b/filesystem.rs
-@@ -9,11 +14,11 @@ index 1111111..2222222 100644
- --- a/filesystem.rs
- +++ b/filesystem.rs
- @@ -1025,6 +1025,8 @@ fn test() {
-       let x = 1;
-- -    // old comment — em dash
-- +    // new comment — em dash updated
-- +    let y = 2;
-+-    // old comment — em dash
-++    // new comment — em dash updated
-++    let y = 2;
-  }
- "#;
-     let new_content = [(
-         "filesystem.rs".to_string(),
 @@ -905,10 +910,11 @@ fn test_hunk_jump_from_banner_counts_as_inside_first_hunk() {
  #[test]
  fn test_hunk_jump_from_hunkless_banner_falls_back_to_row() {
@@ -10714,22 +10649,18 @@ index ebb13e3..00c7e29 100644
      let initial_h1_below = state.hunk_meta[fi][0].below;
      // Expand H1 below directly
      assert!(state.expand_hunk_below(fi, 0));
-@@ -1232,12 +1233,11 @@ index 111..222 100644
+@@ -1232,10 +1233,9 @@ index 111..222 100644
          } else {
              new_lines.push(format!("// context line {i}"));
          }
      }
 -    let new_content: std::collections::HashMap<String, String> =
 -        [("cache.rs".to_string(), new_lines.join("\n"))]
--            .into_iter()
--            .collect();
 +    let new_content: HashMap<String, String> = [("cache.rs".to_string(), new_lines.join("\n"))]
-+        .into_iter()
-+        .collect();
+         .into_iter()
+         .collect();
      let output = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
  
-     let mut state = AppState::new(
-         output,
 @@ -3117,9 +3117,9 @@ index 1111111..2222222 100644
   21
   22

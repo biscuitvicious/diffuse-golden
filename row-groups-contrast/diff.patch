@@ -1,5 +1,5 @@
 diff --git a/crates/diffuse-core/src/cluster/render.rs b/crates/diffuse-core/src/cluster/render.rs
-index 3f2065ce..ddca85c6 100644
+index 3f2065c..ddca85c 100644
 --- a/crates/diffuse-core/src/cluster/render.rs
 +++ b/crates/diffuse-core/src/cluster/render.rs
 @@ -355,8 +355,9 @@ fn absorbed_add_row<'a>(
@@ -13,7 +13,7 @@ index 3f2065ce..ddca85c6 100644
      RenderedRow {
          row: Row::Add(add_line),
 diff --git a/crates/diffuse-core/src/collapse.rs b/crates/diffuse-core/src/collapse.rs
-index 87a60195..8edc4193 100644
+index 87a6019..8edc419 100644
 --- a/crates/diffuse-core/src/collapse.rs
 +++ b/crates/diffuse-core/src/collapse.rs
 @@ -14,9 +14,9 @@ use rustc_hash::{FxHashMap, FxHashSet};
@@ -158,7 +158,7 @@ index 87a60195..8edc4193 100644
          };
          let key = (h.rows[ai].new_line().unwrap_or(0), 1.0);
 diff --git a/crates/diffuse-core/src/collapse/tests.rs b/crates/diffuse-core/src/collapse/tests.rs
-index 9fe49640..b51d1d38 100644
+index 9fe4964..b51d1d3 100644
 --- a/crates/diffuse-core/src/collapse/tests.rs
 +++ b/crates/diffuse-core/src/collapse/tests.rs
 @@ -1795,4 +1795,50 @@ fn test_parallel_assemble_mods_multi_row_parity() {
@@ -213,7 +213,7 @@ index 9fe49640..b51d1d38 100644
 +    }
 +}
 diff --git a/crates/diffuse-core/src/lcs/tests.rs b/crates/diffuse-core/src/lcs/tests.rs
-index 65547abf..e34195d2 100644
+index 65547ab..e34195d 100644
 --- a/crates/diffuse-core/src/lcs/tests.rs
 +++ b/crates/diffuse-core/src/lcs/tests.rs
 @@ -516,8 +516,9 @@ fn test_lcs_symmetric_tie_breaker_json_runs() {
@@ -252,7 +252,7 @@ index 65547abf..e34195d2 100644
 +    );
 +}
 diff --git a/crates/diffuse-core/src/lib.rs b/crates/diffuse-core/src/lib.rs
-index 298f7423..ab5454da 100644
+index 298f742..ab5454d 100644
 --- a/crates/diffuse-core/src/lib.rs
 +++ b/crates/diffuse-core/src/lib.rs
 @@ -8,8 +8,9 @@ pub use diffuse_algo as algo;
@@ -266,10 +266,10 @@ index 298f7423..ab5454da 100644
  pub use token::{TokenClass, WhitespaceKind};
  pub mod apply;
 diff --git a/crates/diffuse-core/src/parse.rs b/crates/diffuse-core/src/parse.rs
-index 18ba38ef..3dfa3715 100644
+index 18ba38e..3dfa371 100644
 --- a/crates/diffuse-core/src/parse.rs
 +++ b/crates/diffuse-core/src/parse.rs
-@@ -37,23 +37,40 @@ impl RowKind {
+@@ -37,22 +37,39 @@ impl RowKind {
          }
      }
  }
@@ -298,18 +298,17 @@ index 18ba38ef..3dfa3715 100644
              num,
              text: text.into(),
 +            group: None,
-         }
++        }
      }
 +
 +    #[inline]
 +    pub fn with_group(mut self, group: Option<RowGroup>) -> Self {
 +        self.group = group;
 +        self
-+    }
+     }
  }
  
  /// A line addition: (`line_num`, text, spans, optional donor `del_text`).
- #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 @@ -63,8 +80,10 @@ pub struct AddLine {
      #[serde(default, skip_serializing_if = "Option::is_none")]
      pub del_text: Option<String>,
@@ -387,16 +386,6 @@ index 18ba38ef..3dfa3715 100644
              }),
 -            Row::Del(del_line) => Row::Add(AddLine::new(del_line.num, del_line.text.clone())),
 -            Row::Add(add_line) => Row::Del(DelLine::new(
--                add_line.num,
--                add_line
--                    .del_text
--                    .as_deref()
--                    .unwrap_or(&add_line.text)
--                    .to_string(),
--            )),
--            Row::Mod { old_line, new_line } => Row::Mod {
--                old_line: DelLine::new(new_line.num, new_line.text.clone()),
--                new_line: AddLine::with_spans(
 +            Row::Del(del_line) => {
 +                let mut add = AddLine::new(del_line.num, del_line.text.clone());
 +                add.group = del_line.group;
@@ -404,12 +393,16 @@ index 18ba38ef..3dfa3715 100644
 +            }
 +            Row::Add(add_line) => {
 +                let mut del = DelLine::new(
-+                    add_line.num,
-+                    add_line
-+                        .del_text
-+                        .as_deref()
-+                        .unwrap_or(&add_line.text)
-+                        .to_string(),
+                     add_line.num,
+                     add_line
+                         .del_text
+                         .as_deref()
+                         .unwrap_or(&add_line.text)
+                         .to_string(),
+-            )),
+-            Row::Mod { old_line, new_line } => Row::Mod {
+-                old_line: DelLine::new(new_line.num, new_line.text.clone()),
+-                new_line: AddLine::with_spans(
 +                );
 +                del.group = add_line.group;
 +                Row::Del(del)
@@ -425,13 +418,6 @@ index 18ba38ef..3dfa3715 100644
 -            },
 -            Row::MovSrc(del_line) => Row::MovTgt(AddLine::new(del_line.num, del_line.text.clone())),
 -            Row::MovTgt(add_line) => Row::MovSrc(DelLine::new(
--                add_line.num,
--                add_line
--                    .del_text
--                    .as_deref()
--                    .unwrap_or(&add_line.text)
--                    .to_string(),
--            )),
 +                );
 +                new.group = old_line.group;
 +                Row::Mod {
@@ -446,12 +432,13 @@ index 18ba38ef..3dfa3715 100644
 +            }
 +            Row::MovTgt(add_line) => {
 +                let mut del = DelLine::new(
-+                    add_line.num,
-+                    add_line
-+                        .del_text
-+                        .as_deref()
-+                        .unwrap_or(&add_line.text)
-+                        .to_string(),
+                     add_line.num,
+                     add_line
+                         .del_text
+                         .as_deref()
+                         .unwrap_or(&add_line.text)
+                         .to_string(),
+-            )),
 +                );
 +                del.group = add_line.group;
 +                Row::MovSrc(del)
@@ -461,7 +448,7 @@ index 18ba38ef..3dfa3715 100644
      }
  }
 diff --git a/crates/diffuse-core/src/pipeline.rs b/crates/diffuse-core/src/pipeline.rs
-index b592771d..97e4ebe3 100644
+index b592771..97e4ebe 100644
 --- a/crates/diffuse-core/src/pipeline.rs
 +++ b/crates/diffuse-core/src/pipeline.rs
 @@ -656,8 +656,9 @@ pub fn process_single_diff_file(
@@ -485,7 +472,7 @@ index b592771d..97e4ebe3 100644
  
  /// Synthesizes a plain common context hunk from line strings.
 diff --git a/crates/diffuse-core/src/token.rs b/crates/diffuse-core/src/token.rs
-index 684a333a..9b6dd9bd 100644
+index 684a333..9b6dd9b 100644
 --- a/crates/diffuse-core/src/token.rs
 +++ b/crates/diffuse-core/src/token.rs
 @@ -378,8 +378,11 @@ pub fn multi_token_phrase_anchors(
@@ -567,7 +554,7 @@ index 684a333a..9b6dd9bd 100644
                  && crate::lcs::is_subword_token(a[a_start]))
                  || (b_start > 0
 diff --git a/crates/diffuse-core/src/wire.rs b/crates/diffuse-core/src/wire.rs
-index fd98a304..c026f290 100644
+index fd98a30..c026f29 100644
 --- a/crates/diffuse-core/src/wire.rs
 +++ b/crates/diffuse-core/src/wire.rs
 @@ -14,8 +14,10 @@ use crate::{
@@ -665,7 +652,7 @@ index fd98a304..c026f290 100644
  
      #[inline]
 diff --git a/crates/diffuse-core/src/wire/jsonl/tests.rs b/crates/diffuse-core/src/wire/jsonl/tests.rs
-index 26cf7ea3..2abb9a5b 100644
+index 26cf7ea..2abb9a5 100644
 --- a/crates/diffuse-core/src/wire/jsonl/tests.rs
 +++ b/crates/diffuse-core/src/wire/jsonl/tests.rs
 @@ -1,9 +1,9 @@
@@ -813,7 +800,7 @@ index 26cf7ea3..2abb9a5b 100644
 +    assert_eq!(de_row_none.group, None);
 +}
 diff --git a/crates/diffuse-render/src/diff.rs b/crates/diffuse-render/src/diff.rs
-index edbd9822..3370973b 100644
+index edbd982..3370973 100644
 --- a/crates/diffuse-render/src/diff.rs
 +++ b/crates/diffuse-render/src/diff.rs
 @@ -137,12 +137,12 @@ pub fn render_file_diff(
@@ -843,7 +830,7 @@ index edbd9822..3370973b 100644
              out.push('\n');
          }
 diff --git a/crates/diffuse-render/src/markdown/tests.rs b/crates/diffuse-render/src/markdown/tests.rs
-index fe7d7fd0..69b5dfac 100644
+index fe7d7fd..69b5dfa 100644
 --- a/crates/diffuse-render/src/markdown/tests.rs
 +++ b/crates/diffuse-render/src/markdown/tests.rs
 @@ -45,8 +45,9 @@ fn sample_output() -> PipelineOutput {
@@ -1047,7 +1034,7 @@ index fe7d7fd0..69b5dfac 100644
              }],
              counts: FileCounts::default(),
 diff --git a/crates/diffuse-render/src/row.rs b/crates/diffuse-render/src/row.rs
-index 24247a99..c3cbef02 100644
+index 24247a9..c3cbef0 100644
 --- a/crates/diffuse-render/src/row.rs
 +++ b/crates/diffuse-render/src/row.rs
 @@ -11,9 +11,9 @@ use crate::{
@@ -1061,7 +1048,7 @@ index 24247a99..c3cbef02 100644
      },
  };
  
-@@ -67,40 +67,54 @@ pub fn pad4(num: Option<u32>) -> String {
+@@ -67,21 +67,32 @@ pub fn pad4(num: Option<u32>) -> String {
      let mut buf = [b' '; 4];
      pad4_bytes(num, &mut buf).to_string()
  }
@@ -1082,37 +1069,25 @@ index 24247a99..c3cbef02 100644
          return format!("{}  ", pad4_bytes(new_line, &mut buf));
      }
 -    match kind {
--        RowKind::Add => format!("{} +", pad4_bytes(new_line, &mut buf)),
--        RowKind::Del => format!("{} -", pad4_bytes(old_line, &mut buf)),
--        RowKind::Mod => format!("{} ~", pad4_bytes(new_line, &mut buf)),
--        RowKind::Mov => {
--            if mov_side == Some(crate::core::wire::MovSide::Src) {
--                format!("{}≈-", pad4_bytes(old_line, &mut buf))
--            } else {
--                format!("{}≈+", pad4_bytes(new_line, &mut buf))
--            }
 +    match group {
 +        Some(RowGroup::Anchor) if kind == RowKind::Mod => {
 +            format!("{}~ ", pad4_bytes(new_line, &mut buf))
-         }
--        _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
++        }
 +        Some(RowGroup::Aux { .. }) => match kind {
 +            RowKind::Add => format!("{}~+", pad4_bytes(new_line, &mut buf)),
 +            RowKind::Del => format!("{}~-", pad4_bytes(old_line, &mut buf)),
 +            _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
 +        },
 +        _ => match kind {
-+            RowKind::Add => format!("{} +", pad4_bytes(new_line, &mut buf)),
-+            RowKind::Del => format!("{} -", pad4_bytes(old_line, &mut buf)),
-+            RowKind::Mod => format!("{} ~", pad4_bytes(new_line, &mut buf)),
-+            RowKind::Mov => {
-+                if mov_side == Some(crate::core::wire::MovSide::Src) {
-+                    format!("{}≈-", pad4_bytes(old_line, &mut buf))
-+                } else {
-+                    format!("{}≈+", pad4_bytes(new_line, &mut buf))
-+                }
-+            }
-+            _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
+             RowKind::Add => format!("{} +", pad4_bytes(new_line, &mut buf)),
+             RowKind::Del => format!("{} -", pad4_bytes(old_line, &mut buf)),
+             RowKind::Mod => format!("{} ~", pad4_bytes(new_line, &mut buf)),
+             RowKind::Mov => {
+@@ -91,16 +102,19 @@ pub fn prefix_of(
+                     format!("{}≈+", pad4_bytes(new_line, &mut buf))
+                 }
+             }
+             _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
 +        },
      }
  }
@@ -1128,38 +1103,19 @@ index 24247a99..c3cbef02 100644
      old_line: Option<u32>,
      runs: &[OutputRun],
      in_hunk: bool,
-@@ -116,50 +130,84 @@ pub fn styled_prefix(
+@@ -116,9 +130,42 @@ pub fn styled_prefix(
          };
          let color_fg = color.fg_code();
          return format!("{color_fg}{pad}  {FG_RESET}\x1b[23m");
      }
 -    match kind {
--        RowKind::Del => {
--            let pad = pad4_bytes(old_line, &mut buf);
--            let num_fg = theme.palette.del_gutter_num.italic_fg_code();
--            let icon_fg = theme.palette.del_gutter_icon.fg_code();
--            format!("{num_fg}{pad}\x1b[23m {icon_fg}-{FG_RESET}\x1b[23m")
--        }
--        RowKind::Add => {
--            let pad = pad4_bytes(new_line, &mut buf);
--            let num_fg = theme.palette.add_gutter_num.fg_code();
--            let icon_fg = theme.palette.add_gutter_icon.fg_code();
--            format!("{num_fg}{pad} {icon_fg}+{FG_RESET}\x1b[23m")
--        }
--        RowKind::Mod => {
 +    match group {
 +        Some(RowGroup::Anchor) if kind == RowKind::Mod => {
-             let pad = pad4_bytes(new_line, &mut buf);
-             let num_fg = theme.palette.mod_gutter_num.fg_code();
--            let icon_fg = theme.palette.mod_gutter_icon.fg_code();
--            format!("{num_fg}{pad} {icon_fg}~{FG_RESET}\x1b[23m")
++            let pad = pad4_bytes(new_line, &mut buf);
++            let num_fg = theme.palette.mod_gutter_num.fg_code();
 +            let mod_fg = theme.palette.mod_gutter_icon.fg_code();
 +            format!("{num_fg}{pad}{mod_fg}~ {FG_RESET}\x1b[23m")
-         }
--        RowKind::Mov => {
--            let num_fg = theme.palette.mov_gutter_num.fg_code();
--            let mov_fg = theme.palette.mov_gutter_icon.fg_code();
--            if mov_side == Some(crate::core::wire::MovSide::Src) {
++        }
 +        Some(RowGroup::Aux { .. }) => match kind {
 +            RowKind::Add => {
 +                let pad = pad4_bytes(new_line, &mut buf);
@@ -1169,12 +1125,10 @@ index 24247a99..c3cbef02 100644
 +                format!("{num_fg}{pad}{mod_fg}~{add_fg}+{FG_RESET}\x1b[23m")
 +            }
 +            RowKind::Del => {
-                 let pad = pad4_bytes(old_line, &mut buf);
++                let pad = pad4_bytes(old_line, &mut buf);
 +                let num_fg = theme.palette.del_gutter_num.italic_fg_code();
 +                let mod_fg = theme.palette.mod_gutter_icon.fg_code();
-                 let del_fg = theme.palette.del_gutter_icon.fg_code();
--                format!("{num_fg}{pad}{mov_fg}≈{del_fg}-{FG_RESET}\x1b[23m")
--            } else {
++                let del_fg = theme.palette.del_gutter_icon.fg_code();
 +                format!("{num_fg}{pad}\x1b[23m{mod_fg}~{del_fg}-{FG_RESET}\x1b[23m")
 +            }
 +            _ => {
@@ -1189,67 +1143,35 @@ index 24247a99..c3cbef02 100644
 +            }
 +        },
 +        _ => match kind {
-+            RowKind::Del => {
-+                let pad = pad4_bytes(old_line, &mut buf);
-+                let num_fg = theme.palette.del_gutter_num.italic_fg_code();
-+                let icon_fg = theme.palette.del_gutter_icon.fg_code();
-+                format!("{num_fg}{pad}\x1b[23m {icon_fg}-{FG_RESET}\x1b[23m")
-+            }
-+            RowKind::Add => {
-                 let pad = pad4_bytes(new_line, &mut buf);
--                let add_fg = theme.palette.add_gutter_icon.fg_code();
--                format!("{num_fg}{pad}{mov_fg}≈{add_fg}+{FG_RESET}\x1b[23m")
-+                let num_fg = theme.palette.add_gutter_num.fg_code();
-+                let icon_fg = theme.palette.add_gutter_icon.fg_code();
-+                format!("{num_fg}{pad} {icon_fg}+{FG_RESET}\x1b[23m")
+             RowKind::Del => {
+                 let pad = pad4_bytes(old_line, &mut buf);
+                 let num_fg = theme.palette.del_gutter_num.italic_fg_code();
+                 let icon_fg = theme.palette.del_gutter_icon.fg_code();
+@@ -132,10 +179,10 @@ pub fn styled_prefix(
              }
--        }
--        _ => {
--            let pad = pad4_bytes(new_line.or(old_line), &mut buf);
--            let color = if in_hunk {
--                theme.palette.ctx_gutter_in_hunk
--            } else {
--                theme.palette.ctx_gutter_out_hunk
--            };
--            let color_fg = color.fg_code();
--            format!("{color_fg}{pad}  {FG_RESET}\x1b[23m")
--        }
-+            RowKind::Mod => {
-+                let pad = pad4_bytes(new_line, &mut buf);
-+                let num_fg = theme.palette.mod_gutter_num.fg_code();
+             RowKind::Mod => {
+                 let pad = pad4_bytes(new_line, &mut buf);
+                 let num_fg = theme.palette.mod_gutter_num.fg_code();
+-            let icon_fg = theme.palette.mod_gutter_icon.fg_code();
+-            format!("{num_fg}{pad} {icon_fg}~{FG_RESET}\x1b[23m")
 +                let mod_fg = theme.palette.mod_gutter_icon.fg_code();
 +                format!("{num_fg}{pad} {mod_fg}~{FG_RESET}\x1b[23m")
-+            }
-+            RowKind::Mov => {
-+                let num_fg = theme.palette.mov_gutter_num.fg_code();
-+                let mov_fg = theme.palette.mov_gutter_icon.fg_code();
-+                if mov_side == Some(crate::core::wire::MovSide::Src) {
-+                    let pad = pad4_bytes(old_line, &mut buf);
-+                    let del_fg = theme.palette.del_gutter_icon.fg_code();
-+                    format!("{num_fg}{pad}{mov_fg}≈{del_fg}-{FG_RESET}\x1b[23m")
-+                } else {
-+                    let pad = pad4_bytes(new_line, &mut buf);
-+                    let add_fg = theme.palette.add_gutter_icon.fg_code();
-+                    format!("{num_fg}{pad}{mov_fg}≈{add_fg}+{FG_RESET}\x1b[23m")
-+                }
-+            }
-+            _ => {
-+                let pad = pad4_bytes(new_line.or(old_line), &mut buf);
-+                let color = if in_hunk {
-+                    theme.palette.ctx_gutter_in_hunk
-+                } else {
-+                    theme.palette.ctx_gutter_out_hunk
-+                };
-+                let color_fg = color.fg_code();
-+                format!("{color_fg}{pad}  {FG_RESET}\x1b[23m")
-+            }
+             }
+             RowKind::Mov => {
+                 let num_fg = theme.palette.mov_gutter_num.fg_code();
+                 let mov_fg = theme.palette.mov_gutter_icon.fg_code();
+@@ -158,8 +205,9 @@ pub fn styled_prefix(
+                 };
+                 let color_fg = color.fg_code();
+                 format!("{color_fg}{pad}  {FG_RESET}\x1b[23m")
+             }
 +        },
      }
  }
  
  /// Extract display text of a row considering word diff and column offset.
 diff --git a/crates/diffuse-render/src/row/tests.rs b/crates/diffuse-render/src/row/tests.rs
-index d609ba18..89c88f60 100644
+index d609ba1..89c88f6 100644
 --- a/crates/diffuse-render/src/row/tests.rs
 +++ b/crates/diffuse-render/src/row/tests.rs
 @@ -2,27 +2,127 @@ use super::*;
@@ -1385,7 +1307,7 @@ index d609ba18..89c88f60 100644
          "Leading add row must keep '+' in gutter even if runs are common"
      );
 diff --git a/crates/diffuse-render/src/theme/palette.rs b/crates/diffuse-render/src/theme/palette.rs
-index fe533ecd..fee7e1ac 100644
+index fe533ec..fee7e1a 100644
 --- a/crates/diffuse-render/src/theme/palette.rs
 +++ b/crates/diffuse-render/src/theme/palette.rs
 @@ -176,9 +176,9 @@ impl ThemePalette {
@@ -1400,7 +1322,7 @@ index fe533ecd..fee7e1ac 100644
              add_tint_bg: Color::Rgb(28, 50, 30),
              add_cursor_bg: Color::Rgb(46, 74, 48),
 diff --git a/crates/diffuse-render/src/theme/tests.rs b/crates/diffuse-render/src/theme/tests.rs
-index d88a0c67..33fd6f07 100644
+index d88a0c6..33fd6f0 100644
 --- a/crates/diffuse-render/src/theme/tests.rs
 +++ b/crates/diffuse-render/src/theme/tests.rs
 @@ -93,8 +93,10 @@ fn test_default_theme_palette() {
@@ -1415,7 +1337,7 @@ index d88a0c67..33fd6f07 100644
      assert_eq!(theme.name, "default");
  }
 diff --git a/crates/diffuse-tui/src/app/context.rs b/crates/diffuse-tui/src/app/context.rs
-index 791ca518..0c9981c2 100644
+index 791ca51..0c9981c 100644
 --- a/crates/diffuse-tui/src/app/context.rs
 +++ b/crates/diffuse-tui/src/app/context.rs
 @@ -305,8 +305,9 @@ impl AppState {
@@ -1469,7 +1391,7 @@ index 791ca518..0c9981c2 100644
  
          // Upward side: rows appended to the END of hunk `hi`.
 diff --git a/crates/diffuse-tui/src/app/dispatch.rs b/crates/diffuse-tui/src/app/dispatch.rs
-index cf85b70f..8078b27c 100644
+index cf85b70..8078b27 100644
 --- a/crates/diffuse-tui/src/app/dispatch.rs
 +++ b/crates/diffuse-tui/src/app/dispatch.rs
 @@ -20,9 +20,11 @@ impl AppState {
@@ -1486,7 +1408,7 @@ index cf85b70f..8078b27c 100644
                      self.note_draft = None;
                      self.note_editor = None;
 diff --git a/crates/diffuse-tui/src/app/flat/tests.rs b/crates/diffuse-tui/src/app/flat/tests.rs
-index 4302014c..cfc1613a 100644
+index 4302014..cfc1613 100644
 --- a/crates/diffuse-tui/src/app/flat/tests.rs
 +++ b/crates/diffuse-tui/src/app/flat/tests.rs
 @@ -129,8 +129,9 @@ index 1111111..2222222 100644
@@ -1530,7 +1452,7 @@ index 4302014c..cfc1613a 100644
      let h1 = OutputHunk {
          old_start: 283,
 diff --git a/crates/diffuse-tui/src/app/navigation/tests.rs b/crates/diffuse-tui/src/app/navigation/tests.rs
-index 4ff171ca..f9130c80 100644
+index 4ff171c..f9130c8 100644
 --- a/crates/diffuse-tui/src/app/navigation/tests.rs
 +++ b/crates/diffuse-tui/src/app/navigation/tests.rs
 @@ -951,8 +951,9 @@ index 1111111..2222222 100644
@@ -1544,7 +1466,7 @@ index 4ff171ca..f9130c80 100644
              raw_hunks: Vec::new(),
              counts: FileCounts {
 diff --git a/crates/diffuse-tui/src/app/render.rs b/crates/diffuse-tui/src/app/render.rs
-index 4493fb49..be8bd14e 100644
+index 4493fb4..be8bd14 100644
 --- a/crates/diffuse-tui/src/app/render.rs
 +++ b/crates/diffuse-tui/src/app/render.rs
 @@ -557,9 +557,9 @@ impl AppState {
@@ -1569,20 +1491,19 @@ index 4493fb49..be8bd14e 100644
                                  &r.runs,
                                  in_hunk_extent,
 diff --git a/crates/diffuse-tui/src/event.rs b/crates/diffuse-tui/src/event.rs
-index 83f0aeb0..00eabe92 100644
+index 83f0aeb..00eabe9 100644
 --- a/crates/diffuse-tui/src/event.rs
 +++ b/crates/diffuse-tui/src/event.rs
-@@ -162,9 +162,23 @@ fn handle_key_event(state: &mut AppState, key: KeyEvent) {
+@@ -162,10 +162,24 @@ fn handle_key_event(state: &mut AppState, key: KeyEvent) {
          | (KeyModifiers::CONTROL, KeyCode::Char('b')) => {
              state.execute(TuiCommand::PageUp);
          }
          (KeyModifiers::NONE, KeyCode::Char(c @ '0'..='9')) => {
--            state.num_buffer.push(c);
 +            if c == '0' && state.num_buffer.is_empty() {
 +                state.col_offset = 0;
 +            } else {
-+                state.num_buffer.push(c);
-+            }
+                 state.num_buffer.push(c);
+             }
 +        }
 +        (KeyModifiers::NONE, KeyCode::Backspace) => {
 +            if !state.num_buffer.is_empty() {
@@ -1593,12 +1514,13 @@ index 83f0aeb0..00eabe92 100644
 +            } else {
 +                state.execute(TuiCommand::Dismiss);
 +            }
-         }
++        }
          (KeyModifiers::NONE, KeyCode::Home) | (KeyModifiers::NONE, KeyCode::Char('g')) => {
              if !state.num_buffer.is_empty() {
                  let line = state.num_buffer.parse::<u32>().ok();
+                 state.num_buffer.clear();
 diff --git a/crates/diffuse-tui/src/event/tests.rs b/crates/diffuse-tui/src/event/tests.rs
-index 43d330ea..9bfe9dfa 100644
+index 43d330e..9bfe9df 100644
 --- a/crates/diffuse-tui/src/event/tests.rs
 +++ b/crates/diffuse-tui/src/event/tests.rs
 @@ -460,8 +460,65 @@ fn test_numeric_goto_buffer() {
@@ -1668,7 +1590,7 @@ index 43d330ea..9bfe9dfa 100644
  #[test]
  fn test_tab_and_backtab_file_navigation() {
 diff --git a/crates/diffuse-tui/src/view/diff_grid/tests.rs b/crates/diffuse-tui/src/view/diff_grid/tests.rs
-index a0677e9e..7dfcdce8 100644
+index a0677e9..7dfcdce 100644
 --- a/crates/diffuse-tui/src/view/diff_grid/tests.rs
 +++ b/crates/diffuse-tui/src/view/diff_grid/tests.rs
 @@ -319,8 +319,9 @@ fn test_hunk_divider_modified_lines_excludes_context() {
@@ -1692,7 +1614,7 @@ index a0677e9e..7dfcdce8 100644
          old_start: 1,
          old_count: 5,
 diff --git a/crates/diffuse-tui/src/view/header/tests.rs b/crates/diffuse-tui/src/view/header/tests.rs
-index caf7110c..030dbf6e 100644
+index caf7110..030dbf6 100644
 --- a/crates/diffuse-tui/src/view/header/tests.rs
 +++ b/crates/diffuse-tui/src/view/header/tests.rs
 @@ -1387,8 +1387,9 @@ fn test_status_bar_shows_file_and_hunk_stats() {
@@ -1706,7 +1628,7 @@ index caf7110c..030dbf6e 100644
      let file = OutputFile {
          path: "AGENTS.md".to_string(),
 diff --git a/crates/diffuse-tui/src/view/modals.rs b/crates/diffuse-tui/src/view/modals.rs
-index 64953748..b0078a92 100644
+index 6495374..b0078a9 100644
 --- a/crates/diffuse-tui/src/view/modals.rs
 +++ b/crates/diffuse-tui/src/view/modals.rs
 @@ -375,9 +375,9 @@ pub fn render_finder_modal(
@@ -1732,7 +1654,7 @@ index 64953748..b0078a92 100644
                      &r.text,
                      r.del_text.as_deref(),
 diff --git a/crates/diffuse-tui/src/view/modals/tests.rs b/crates/diffuse-tui/src/view/modals/tests.rs
-index b73b6141..c7685228 100644
+index b73b614..c768522 100644
 --- a/crates/diffuse-tui/src/view/modals/tests.rs
 +++ b/crates/diffuse-tui/src/view/modals/tests.rs
 @@ -121,8 +121,9 @@ fn dummy_row(kind: RowKind, line: u32, text: &str) -> crate::core::wire::OutputR
@@ -1746,7 +1668,7 @@ index b73b6141..c7685228 100644
  
  fn sample_finder_output() -> PipelineOutput {
 diff --git a/crates/diffuse/src/main_tests.rs b/crates/diffuse/src/main_tests.rs
-index f1e35105..6db8c6db 100644
+index f1e3510..6db8c6d 100644
 --- a/crates/diffuse/src/main_tests.rs
 +++ b/crates/diffuse/src/main_tests.rs
 @@ -92,18 +92,22 @@ fn test_init_color_mode_no_color_flag() {
@@ -1793,7 +1715,7 @@ index f1e35105..6db8c6db 100644
          super::resolve_theme(Some("bogus-theme")),
          DiffuseTheme::DEFAULT
 diff --git a/crates/diffuse/tests/golden.rs b/crates/diffuse/tests/golden.rs
-index 2f3bc38a..111ad002 100644
+index 2f3bc38..111ad00 100644
 --- a/crates/diffuse/tests/golden.rs
 +++ b/crates/diffuse/tests/golden.rs
 @@ -1037,8 +1037,11 @@ fn run_lib_leg(name: &str, min: usize) -> (Arc<Fixture>, PipelineOutput) {

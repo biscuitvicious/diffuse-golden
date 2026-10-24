@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**29 files changed**: **-107** deletions, **+683** additions
+**29 files changed**: **-118** deletions, **+694** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -9,14 +9,14 @@
 | `crates/diffuse-core/src/collapse/tests.rs` | `61kB ➞ 62kB` | -0 | +46 |
 | `crates/diffuse-core/src/lcs/tests.rs` | `30kB` | -0 | +21 |
 | `crates/diffuse-core/src/lib.rs` | `0.9kB` | -0 | +1 |
-| `crates/diffuse-core/src/parse.rs` | `25kB ➞ 27kB` | -23 | +85 |
+| `crates/diffuse-core/src/parse.rs` | `25kB ➞ 27kB` | -24 | +86 |
 | `crates/diffuse-core/src/pipeline.rs` | `45kB` | -0 | +2 |
 | `crates/diffuse-core/src/token.rs` | `21kB ➞ 23kB` | -0 | +60 |
 | `crates/diffuse-core/src/wire.rs` | `31kB` | -11 | +25 |
 | `crates/diffuse-core/src/wire/jsonl/tests.rs` | `17kB ➞ 20kB` | -1 | +84 |
 | `crates/diffuse-render/src/diff.rs` | `7kB` | -3 | +3 |
 | `crates/diffuse-render/src/markdown/tests.rs` | `32kB ➞ 33kB` | -0 | +20 |
-| `crates/diffuse-render/src/row.rs` | `24kB ➞ 26kB` | -47 | +95 |
+| `crates/diffuse-render/src/row.rs` | `24kB ➞ 26kB` | -56 | +104 |
 | `crates/diffuse-render/src/row/tests.rs` | `17kB ➞ 19kB` | -4 | +104 |
 | `crates/diffuse-render/src/theme/palette.rs` | `21kB` | -1 | +1 |
 | `crates/diffuse-render/src/theme/tests.rs` | `18kB` | -0 | +2 |
@@ -25,7 +25,7 @@
 | `crates/diffuse-tui/src/app/flat/tests.rs` | `18kB` | -0 | +4 |
 | `crates/diffuse-tui/src/app/navigation/tests.rs` | `37kB` | -0 | +1 |
 | `crates/diffuse-tui/src/app/render.rs` | `41kB` | -1 | +2 |
-| `crates/diffuse-tui/src/event.rs` | `13kB ➞ 14kB` | -1 | +15 |
+| `crates/diffuse-tui/src/event.rs` | `13kB ➞ 14kB` | -2 | +16 |
 | `crates/diffuse-tui/src/event/tests.rs` | `26kB ➞ 28kB` | -0 | +57 |
 | `crates/diffuse-tui/src/view/diff_grid/tests.rs` | `27kB` | -0 | +2 |
 | `crates/diffuse-tui/src/view/header/tests.rs` | `48kB ➞ 49kB` | -0 | +1 |
@@ -331,10 +331,10 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/parse.rs</b> <code>(25kB ➞ 27kB: -23 +85)</code></summary>
+<summary><b>crates/diffuse-core/src/parse.rs</b> <code>(25kB ➞ 27kB: -24 +86)</code></summary>
 
 ```diff
-@@ -37,23 +37,40 @@
+@@ -37,22 +37,39 @@
          }
      }
  }
@@ -363,18 +363,18 @@
              num,
              text: text.into(),
 +            group: None,
-         }
-     }
++        }
+-        }
++    }
 +
 +    #[inline]
 +    pub fn with_group(mut self, group: Option<RowGroup>) -> Self {
 +        self.group = group;
 +        self
-+    }
+     }
  }
  
  /// A line addition: (`line_num`, text, spans, optional donor `del_text`).
- #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 
 @@ -63,8 +80,10 @@
      #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -457,16 +457,6 @@
              }),
 -            Row::Del(del_line) => Row::Add(AddLine::new(del_line.num, del_line.text.clone())),
 -            Row::Add(add_line) => Row::Del(DelLine::new(
--                add_line.num,
--                add_line
--                    .del_text
--                    .as_deref()
--                    .unwrap_or(&add_line.text)
--                    .to_string(),
--            )),
--            Row::Mod { old_line, new_line } => Row::Mod {
--                old_line: DelLine::new(new_line.num, new_line.text.clone()),
--                new_line: AddLine::with_spans(
 +            Row::Del(del_line) => {
 +                let mut add = AddLine::new(del_line.num, del_line.text.clone());
 +                add.group = del_line.group;
@@ -474,12 +464,22 @@
 +            }
 +            Row::Add(add_line) => {
 +                let mut del = DelLine::new(
+-                add_line.num,
 +                    add_line.num,
+-                add_line
 +                    add_line
+-                    .del_text
 +                        .del_text
+-                    .as_deref()
 +                        .as_deref()
+-                    .unwrap_or(&add_line.text)
 +                        .unwrap_or(&add_line.text)
+-                    .to_string(),
 +                        .to_string(),
+-            )),
+-            Row::Mod { old_line, new_line } => Row::Mod {
+-                old_line: DelLine::new(new_line.num, new_line.text.clone()),
+-                new_line: AddLine::with_spans(
 +                );
 +                del.group = add_line.group;
 +                Row::Del(del)
@@ -495,13 +495,6 @@
 -            },
 -            Row::MovSrc(del_line) => Row::MovTgt(AddLine::new(del_line.num, del_line.text.clone())),
 -            Row::MovTgt(add_line) => Row::MovSrc(DelLine::new(
--                add_line.num,
--                add_line
--                    .del_text
--                    .as_deref()
--                    .unwrap_or(&add_line.text)
--                    .to_string(),
--            )),
 +                );
 +                new.group = old_line.group;
 +                Row::Mod {
@@ -516,12 +509,19 @@
 +            }
 +            Row::MovTgt(add_line) => {
 +                let mut del = DelLine::new(
+-                add_line.num,
 +                    add_line.num,
+-                add_line
 +                    add_line
+-                    .del_text
 +                        .del_text
+-                    .as_deref()
 +                        .as_deref()
+-                    .unwrap_or(&add_line.text)
 +                        .unwrap_or(&add_line.text)
+-                    .to_string(),
 +                        .to_string(),
+-            )),
 +                );
 +                del.group = add_line.group;
 +                Row::MovSrc(del)
@@ -1176,7 +1176,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/row.rs</b> <code>(24kB ➞ 26kB: -47 +95)</code></summary>
+<summary><b>crates/diffuse-render/src/row.rs</b> <code>(24kB ➞ 26kB: -56 +104)</code></summary>
 
 ```diff
 @@ -11,9 +11,9 @@
@@ -1191,7 +1191,7 @@
  };
  
 
-@@ -67,40 +67,54 @@
+@@ -67,21 +67,32 @@
      let mut buf = [b' '; 4];
      pad4_bytes(num, &mut buf).to_string()
  }
@@ -1212,36 +1212,41 @@
          return format!("{}  ", pad4_bytes(new_line, &mut buf));
      }
 -    match kind {
--        RowKind::Add => format!("{} +", pad4_bytes(new_line, &mut buf)),
--        RowKind::Del => format!("{} -", pad4_bytes(old_line, &mut buf)),
--        RowKind::Mod => format!("{} ~", pad4_bytes(new_line, &mut buf)),
--        RowKind::Mov => {
--            if mov_side == Some(crate::core::wire::MovSide::Src) {
--                format!("{}≈-", pad4_bytes(old_line, &mut buf))
--            } else {
--                format!("{}≈+", pad4_bytes(new_line, &mut buf))
--            }
 +    match group {
 +        Some(RowGroup::Anchor) if kind == RowKind::Mod => {
 +            format!("{}~ ", pad4_bytes(new_line, &mut buf))
-         }
--        _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
++        }
 +        Some(RowGroup::Aux { .. }) => match kind {
 +            RowKind::Add => format!("{}~+", pad4_bytes(new_line, &mut buf)),
 +            RowKind::Del => format!("{}~-", pad4_bytes(old_line, &mut buf)),
 +            _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
 +        },
 +        _ => match kind {
+-        RowKind::Add => format!("{} +", pad4_bytes(new_line, &mut buf)),
 +            RowKind::Add => format!("{} +", pad4_bytes(new_line, &mut buf)),
+-        RowKind::Del => format!("{} -", pad4_bytes(old_line, &mut buf)),
 +            RowKind::Del => format!("{} -", pad4_bytes(old_line, &mut buf)),
+-        RowKind::Mod => format!("{} ~", pad4_bytes(new_line, &mut buf)),
 +            RowKind::Mod => format!("{} ~", pad4_bytes(new_line, &mut buf)),
+-        RowKind::Mov => {
 +            RowKind::Mov => {
+
+@@ -88,3 +99,3 @@
+-            if mov_side == Some(crate::core::wire::MovSide::Src) {
+-                format!("{}≈-", pad4_bytes(old_line, &mut buf))
+-            } else {
 +                if mov_side == Some(crate::core::wire::MovSide::Src) {
 +                    format!("{}≈-", pad4_bytes(old_line, &mut buf))
 +                } else {
+
+@@ -91,16 +102,19 @@
+-                format!("{}≈+", pad4_bytes(new_line, &mut buf))
 +                    format!("{}≈+", pad4_bytes(new_line, &mut buf))
+-            }
 +                }
+-        }
 +            }
+-        _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
 +            _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
 +        },
      }
@@ -1259,38 +1264,19 @@
      runs: &[OutputRun],
      in_hunk: bool,
 
-@@ -116,50 +130,84 @@
+@@ -116,9 +130,42 @@
          };
          let color_fg = color.fg_code();
          return format!("{color_fg}{pad}  {FG_RESET}\x1b[23m");
      }
 -    match kind {
--        RowKind::Del => {
--            let pad = pad4_bytes(old_line, &mut buf);
--            let num_fg = theme.palette.del_gutter_num.italic_fg_code();
--            let icon_fg = theme.palette.del_gutter_icon.fg_code();
--            format!("{num_fg}{pad}\x1b[23m {icon_fg}-{FG_RESET}\x1b[23m")
--        }
--        RowKind::Add => {
--            let pad = pad4_bytes(new_line, &mut buf);
--            let num_fg = theme.palette.add_gutter_num.fg_code();
--            let icon_fg = theme.palette.add_gutter_icon.fg_code();
--            format!("{num_fg}{pad} {icon_fg}+{FG_RESET}\x1b[23m")
--        }
--        RowKind::Mod => {
 +    match group {
 +        Some(RowGroup::Anchor) if kind == RowKind::Mod => {
-             let pad = pad4_bytes(new_line, &mut buf);
-             let num_fg = theme.palette.mod_gutter_num.fg_code();
--            let icon_fg = theme.palette.mod_gutter_icon.fg_code();
--            format!("{num_fg}{pad} {icon_fg}~{FG_RESET}\x1b[23m")
++            let pad = pad4_bytes(new_line, &mut buf);
++            let num_fg = theme.palette.mod_gutter_num.fg_code();
 +            let mod_fg = theme.palette.mod_gutter_icon.fg_code();
 +            format!("{num_fg}{pad}{mod_fg}~ {FG_RESET}\x1b[23m")
-         }
--        RowKind::Mov => {
--            let num_fg = theme.palette.mov_gutter_num.fg_code();
--            let mov_fg = theme.palette.mov_gutter_icon.fg_code();
--            if mov_side == Some(crate::core::wire::MovSide::Src) {
++        }
 +        Some(RowGroup::Aux { .. }) => match kind {
 +            RowKind::Add => {
 +                let pad = pad4_bytes(new_line, &mut buf);
@@ -1300,12 +1286,10 @@
 +                format!("{num_fg}{pad}{mod_fg}~{add_fg}+{FG_RESET}\x1b[23m")
 +            }
 +            RowKind::Del => {
-                 let pad = pad4_bytes(old_line, &mut buf);
++                let pad = pad4_bytes(old_line, &mut buf);
 +                let num_fg = theme.palette.del_gutter_num.italic_fg_code();
 +                let mod_fg = theme.palette.mod_gutter_icon.fg_code();
-                 let del_fg = theme.palette.del_gutter_icon.fg_code();
--                format!("{num_fg}{pad}{mov_fg}≈{del_fg}-{FG_RESET}\x1b[23m")
--            } else {
++                let del_fg = theme.palette.del_gutter_icon.fg_code();
 +                format!("{num_fg}{pad}\x1b[23m{mod_fg}~{del_fg}-{FG_RESET}\x1b[23m")
 +            }
 +            _ => {
@@ -1320,20 +1304,63 @@
 +            }
 +        },
 +        _ => match kind {
+-        RowKind::Del => {
 +            RowKind::Del => {
+-            let pad = pad4_bytes(old_line, &mut buf);
 +                let pad = pad4_bytes(old_line, &mut buf);
+-            let num_fg = theme.palette.del_gutter_num.italic_fg_code();
 +                let num_fg = theme.palette.del_gutter_num.italic_fg_code();
+-            let icon_fg = theme.palette.del_gutter_icon.fg_code();
 +                let icon_fg = theme.palette.del_gutter_icon.fg_code();
+
+@@ -125,7 +172,7 @@
+-            format!("{num_fg}{pad}\x1b[23m {icon_fg}-{FG_RESET}\x1b[23m")
+-        }
+-        RowKind::Add => {
+-            let pad = pad4_bytes(new_line, &mut buf);
+-            let num_fg = theme.palette.add_gutter_num.fg_code();
+-            let icon_fg = theme.palette.add_gutter_icon.fg_code();
+-            format!("{num_fg}{pad} {icon_fg}+{FG_RESET}\x1b[23m")
 +                format!("{num_fg}{pad}\x1b[23m {icon_fg}-{FG_RESET}\x1b[23m")
 +            }
 +            RowKind::Add => {
-                 let pad = pad4_bytes(new_line, &mut buf);
--                let add_fg = theme.palette.add_gutter_icon.fg_code();
--                format!("{num_fg}{pad}{mov_fg}≈{add_fg}+{FG_RESET}\x1b[23m")
++                let pad = pad4_bytes(new_line, &mut buf);
 +                let num_fg = theme.palette.add_gutter_num.fg_code();
 +                let icon_fg = theme.palette.add_gutter_icon.fg_code();
 +                format!("{num_fg}{pad} {icon_fg}+{FG_RESET}\x1b[23m")
-             }
+
+@@ -132,10 +179,10 @@
+-        }
++            }
+-        RowKind::Mod => {
++            RowKind::Mod => {
+-            let pad = pad4_bytes(new_line, &mut buf);
++                let pad = pad4_bytes(new_line, &mut buf);
+-            let num_fg = theme.palette.mod_gutter_num.fg_code();
++                let num_fg = theme.palette.mod_gutter_num.fg_code();
+-            let icon_fg = theme.palette.mod_gutter_icon.fg_code();
+-            format!("{num_fg}{pad} {icon_fg}~{FG_RESET}\x1b[23m")
++                let mod_fg = theme.palette.mod_gutter_icon.fg_code();
++                format!("{num_fg}{pad} {mod_fg}~{FG_RESET}\x1b[23m")
+-        }
++            }
+-        RowKind::Mov => {
++            RowKind::Mov => {
+-            let num_fg = theme.palette.mov_gutter_num.fg_code();
++                let num_fg = theme.palette.mov_gutter_num.fg_code();
+-            let mov_fg = theme.palette.mov_gutter_icon.fg_code();
++                let mov_fg = theme.palette.mov_gutter_icon.fg_code();
+
+@@ -142,16 +189,16 @@
+-            if mov_side == Some(crate::core::wire::MovSide::Src) {
+-                let pad = pad4_bytes(old_line, &mut buf);
+-                let del_fg = theme.palette.del_gutter_icon.fg_code();
+-                format!("{num_fg}{pad}{mov_fg}≈{del_fg}-{FG_RESET}\x1b[23m")
+-            } else {
+-                let pad = pad4_bytes(new_line, &mut buf);
+-                let add_fg = theme.palette.add_gutter_icon.fg_code();
+-                format!("{num_fg}{pad}{mov_fg}≈{add_fg}+{FG_RESET}\x1b[23m")
+-            }
 -        }
 -        _ => {
 -            let pad = pad4_bytes(new_line.or(old_line), &mut buf);
@@ -1341,19 +1368,6 @@
 -                theme.palette.ctx_gutter_in_hunk
 -            } else {
 -                theme.palette.ctx_gutter_out_hunk
--            };
--            let color_fg = color.fg_code();
--            format!("{color_fg}{pad}  {FG_RESET}\x1b[23m")
--        }
-+            RowKind::Mod => {
-+                let pad = pad4_bytes(new_line, &mut buf);
-+                let num_fg = theme.palette.mod_gutter_num.fg_code();
-+                let mod_fg = theme.palette.mod_gutter_icon.fg_code();
-+                format!("{num_fg}{pad} {mod_fg}~{FG_RESET}\x1b[23m")
-+            }
-+            RowKind::Mov => {
-+                let num_fg = theme.palette.mov_gutter_num.fg_code();
-+                let mov_fg = theme.palette.mov_gutter_icon.fg_code();
 +                if mov_side == Some(crate::core::wire::MovSide::Src) {
 +                    let pad = pad4_bytes(old_line, &mut buf);
 +                    let del_fg = theme.palette.del_gutter_icon.fg_code();
@@ -1370,9 +1384,15 @@
 +                    theme.palette.ctx_gutter_in_hunk
 +                } else {
 +                    theme.palette.ctx_gutter_out_hunk
+
+@@ -158,8 +205,9 @@
+-            };
 +                };
+-            let color_fg = color.fg_code();
 +                let color_fg = color.fg_code();
+-            format!("{color_fg}{pad}  {FG_RESET}\x1b[23m")
 +                format!("{color_fg}{pad}  {FG_RESET}\x1b[23m")
+-        }
 +            }
 +        },
      }
@@ -1744,19 +1764,20 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/event.rs</b> <code>(13kB ➞ 14kB: -1 +15)</code></summary>
+<summary><b>crates/diffuse-tui/src/event.rs</b> <code>(13kB ➞ 14kB: -2 +16)</code></summary>
 
 ```diff
-@@ -162,9 +162,23 @@
+@@ -162,10 +162,24 @@
          | (KeyModifiers::CONTROL, KeyCode::Char('b')) => {
              state.execute(TuiCommand::PageUp);
          }
          (KeyModifiers::NONE, KeyCode::Char(c @ '0'..='9')) => {
--            state.num_buffer.push(c);
 +            if c == '0' && state.num_buffer.is_empty() {
 +                state.col_offset = 0;
 +            } else {
+-            state.num_buffer.push(c);
 +                state.num_buffer.push(c);
+-        }
 +            }
 +        }
 +        (KeyModifiers::NONE, KeyCode::Backspace) => {
@@ -1768,10 +1789,11 @@
 +            } else {
 +                state.execute(TuiCommand::Dismiss);
 +            }
-         }
++        }
          (KeyModifiers::NONE, KeyCode::Home) | (KeyModifiers::NONE, KeyCode::Char('g')) => {
              if !state.num_buffer.is_empty() {
                  let line = state.num_buffer.parse::<u32>().ok();
+                 state.num_buffer.clear();
 ```
 
 </details>

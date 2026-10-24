@@ -594,19 +594,11 @@ diff --git a/crates/diffuse-tui/src/app/tests.rs b/crates/diffuse-tui/src/app/te
 index 7a9f57e..5eb2580 100644
 --- a/crates/diffuse-tui/src/app/tests.rs
 +++ b/crates/diffuse-tui/src/app/tests.rs
-@@ -375,16 +375,21 @@ fn test_raw_diff_uncollapses_mod_and_renders() {
+@@ -375,17 +375,22 @@ fn test_raw_diff_uncollapses_mod_and_renders() {
      assert!(sep.is_some());
  
      let frame = state.render_frame(120, 40);
      assert!(frame.contains("@@ -1025,6 +1025,8 @@"), "raw @@ header");
--    assert!(
--        frame.contains("\x1b[38;5;203m-\x1b[39m\x1b[23m\x1b[38;5;203m"),
--        "raw deleted lines render red marker and red text"
--    );
--    assert!(
--        frame.contains("\x1b[38;5;120m+\x1b[39m\x1b[23m\x1b[38;5;120m"),
--        "raw added lines render green marker and green text"
--    );
 +    // Raw markers render in kind colors. Asserted on visible text plus
 +    // live color, not byte adjacency (the optimizer drops redundant
 +    // repeats, carrying the color forward instead).
@@ -615,15 +607,22 @@ index 7a9f57e..5eb2580 100644
 +            .lines()
 +            .find(|l| crate::render::ansi::strip_ansi(l).contains(marker) && l.contains("comment"))
 +            .unwrap_or_else(|| panic!("raw {marker} marker line must render"));
-+        assert!(
+         assert!(
+-        frame.contains("\x1b[38;5;203m-\x1b[39m\x1b[23m\x1b[38;5;203m"),
+-        "raw deleted lines render red marker and red text"
+-    );
+-    assert!(
+-        frame.contains("\x1b[38;5;120m+\x1b[39m\x1b[23m\x1b[38;5;120m"),
+-        "raw added lines render green marker and green text"
 +            raw_line.contains(color),
 +            "raw {marker} lines render {color} marker and text: {raw_line:?}"
-+        );
-+    }
- }
+         );
+     }
++}
  
  #[test]
  fn test_raw_diff_toggle_anchors_cursor() {
+     let mut state = AppState::new(
 @@ -5360,4 +5365,29 @@ fn test_secondary_status_bar_keeps_background_when_empty() {
              "shown secondary cell {x} must use the same bg"
          );

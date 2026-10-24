@@ -8,12 +8,9 @@
 //! 4. Fixture generation via diffuse-harvest matching golden schema and passing
 //!    apply_oracle.
 
-use std::{collections::HashMap, env, fs, path::PathBuf, process::Command, time::Instant};
+use std::{collections::HashMap, env, fs, process::Command, time::Instant};
 
-use diffuse::core::{
-    ENGINE_CONTEXT, PipelineOptions, git::load_git_repo, streaming::stream_diff_pipeline,
-    wire::OutputFile,
-};
+use diffuse::core::{PipelineOptions, streaming::stream_diff_pipeline, wire::OutputFile};
 
 fn create_synthetic_multilang_repo(
     file_count: usize,
@@ -330,97 +327,6 @@ fn test_harvest_cli_tool_generates_valid_fixture() {
 
     let contents_map = val["newContent"].as_object().unwrap();
     assert_eq!(contents_map.len(), 8);
-}
-
-fn verify_submodule_repo(submodule_rel_path: &str, rev_range: &str, path_filters: &[&str]) {
-    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .to_path_buf();
-    let repo_path = workspace_root.join(submodule_rel_path);
-
-    if !repo_path.exists() || !repo_path.join(".git").exists() {
-        return; // Submodule not initialized or skipped
-    }
-
-    let base_args = vec![rev_range.to_string()];
-    let paths: Vec<String> = path_filters.iter().map(|s| (*s).to_string()).collect();
-    let git_res = match load_git_repo(&repo_path, &base_args, &paths, false, ENGINE_CONTEXT) {
-        Ok(g) => g,
-        Err(e) => {
-            eprintln!("Skipping {}: {e}", repo_path.display());
-            return;
-        }
-    };
-
-    if git_res.diff.trim().is_empty() {
-        return;
-    }
-
-    let start = Instant::now();
-    let consumer = stream_diff_pipeline(
-        git_res.diff,
-        Some(git_res.new_content),
-        Some(git_res.old_content),
-        PipelineOptions::default(),
-        None,
-    );
-
-    let mut first_time = None;
-    let mut files = Vec::new();
-    for file in consumer {
-        if first_time.is_none() {
-            first_time = Some(start.elapsed());
-        }
-        assert!(!file.path.is_empty(), "path must not be empty");
-        assert!(
-            file.status == "modified"
-                || file.status == "added"
-                || file.status == "deleted"
-                || file.status == "renamed"
-                || file.status == "untracked",
-            "invalid file status: {}",
-            file.status
-        );
-        for h in &file.hunks {
-            assert!(
-                h.new_start >= 1 || h.old_start >= 1,
-                "hunk coordinate out of bounds"
-            );
-        }
-        files.push(file);
-    }
-
-    assert!(
-        !files.is_empty(),
-        "must parse at least one file from diff for {}",
-        submodule_rel_path
-    );
-    if let Some(t) = first_time {
-        assert!(
-            t < std::time::Duration::from_millis(500),
-            "first-file latency for {}: {:?}",
-            submodule_rel_path,
-            t
-        );
-    }
-}
-
-#[test]
-fn test_submodule_ripgrep_self_consistency() {
-    verify_submodule_repo("tests/harvest/repos/ripgrep", "HEAD~25..HEAD", &["crates"]);
-}
-
-#[test]
-fn test_submodule_curl_self_consistency() {
-    verify_submodule_repo("tests/harvest/repos/curl", "HEAD~25..HEAD", &["lib", "src"]);
-}
-
-#[test]
-fn test_submodule_flask_self_consistency() {
-    verify_submodule_repo("tests/harvest/repos/flask", "HEAD~10..HEAD", &["src"]);
 }
 
 #[test]

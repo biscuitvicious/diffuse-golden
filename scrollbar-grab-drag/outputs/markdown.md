@@ -1,11 +1,11 @@
 ### Diff Summary
 
-**7 files changed**: **-186** deletions, **+693** additions
+**7 files changed**: **-221** deletions, **+726** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `crates/diffuse-tui/src/app.rs` | `16kB` | -0 | +2 |
-| `crates/diffuse-tui/src/app/dispatch.rs` | `21kB ➞ 24kB` | -137 | +226 |
+| `crates/diffuse-tui/src/app/dispatch.rs` | `21kB ➞ 24kB` | -172 | +259 |
 | `crates/diffuse-tui/src/app/geometry.rs` | `19kB ➞ 22kB` | -22 | +106 |
 | `crates/diffuse-tui/src/app/geometry/tests.rs` | `15kB ➞ 21kB` | -9 | +172 |
 | `crates/diffuse-tui/src/app/tests.rs` | `169kB ➞ 174kB` | -14 | +173 |
@@ -42,7 +42,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/dispatch.rs</b> <code>(21kB ➞ 24kB: -137 +226)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/dispatch.rs</b> <code>(21kB ➞ 24kB: -172 +259)</code></summary>
 
 ```diff
 @@ -41,18 +41,18 @@
@@ -69,7 +69,7 @@
              TuiCommand::PageDown => self.page_down(),
              TuiCommand::HalfPageUp => {
 
-@@ -221,180 +221,164 @@
+@@ -221,31 +221,26 @@
                  // including alongside the header and ribbon rows.
                  let track_h = self.screen_height;
                  let is_on_scrollbar = col >= cw && row < track_h;
@@ -110,10 +110,18 @@
 +                    self.on_scrollbar_click(row, col);
 +                } else {
                      self.is_dragging_scrollbar = false;
++                    self.scrollbar_drag_grab = None;
++                    if in_viewport {
 -                    let row_in_viewport = row - header_offset;
++                        let row_in_viewport = row - header_offset;
 -                    let target_vis = self.viewport_row_to_visual(row_in_viewport);
++                        let target_vis = self.viewport_row_to_visual(row_in_viewport);
 -                    let geo = self.cached_geometry(self.last_content_width);
++                        let geo = self.cached_geometry(self.last_content_width);
 -                    let starts = &geo.starts;
++                        let starts = &geo.starts;
+
+@@ -252,37 +247,37 @@
 -                    let counts = &geo.counts;
 -                    let nav_counts = &geo.nav_counts;
 -                    let div_at: HashMap<usize, (usize, usize)> = if self.raw_diff {
@@ -124,12 +132,6 @@
 -                            .map(|h| (h.flat, (h.file, h.hunk)))
 -                            .collect()
 -                    };
-+                    self.scrollbar_drag_grab = None;
-+                    if in_viewport {
-+                        let row_in_viewport = row - header_offset;
-+                        let target_vis = self.viewport_row_to_visual(row_in_viewport);
-+                        let geo = self.cached_geometry(self.last_content_width);
-+                        let starts = &geo.starts;
 +                        let counts = &geo.counts;
 +                        let nav_counts = &geo.nav_counts;
 +                        let div_at: HashMap<usize, (usize, usize)> = if self.raw_diff {
@@ -174,9 +176,6 @@
 -                                            idx: div_hi,
 -                                            total: f.hunks.len(),
 -                                        },
--                                        hunk,
--                                        hidden_gap,
--                                    );
 +                                if target_vis < s + div_lines
 +                                    && let Some(&(div_fi, div_hi)) = div_at.get(&i)
 +                                    && let Some(f) = self.output.files.get(div_fi)
@@ -195,8 +194,13 @@
 +                                                idx: div_hi,
 +                                                total: f.hunks.len(),
 +                                            },
+
+@@ -289,10 +284,11 @@
+-                                        hunk,
 +                                            hunk,
+-                                        hidden_gap,
 +                                            hidden_gap,
+-                                    );
 +                                        );
  
 -                                    let hit =
@@ -206,8 +210,13 @@
 +                                        };
  
 -                                    let mut handled = true;
++                                        let mut handled = true;
 -                                    if div_hi == 0 && hit("▼") {
++                                        if div_hi == 0 && hit("▼") {
 -                                        self.expand_hunk_above(div_fi, 0);
++                                            self.expand_hunk_above(div_fi, 0);
+
+@@ -299,52 +295,52 @@
 -                                    } else if div_hi > 0 && hit("⬍") {
 -                                        self.expand_hunk_both(div_fi, div_hi - 1);
 -                                    } else if div_hi > 0 && hit("▲") {
@@ -216,9 +225,12 @@
 -                                        self.expand_hunk_above(div_fi, div_hi);
 -                                    } else {
 -                                        handled = false;
-+                                        let mut handled = true;
-+                                        if div_hi == 0 && hit("▼") {
-+                                            self.expand_hunk_above(div_fi, 0);
+-                                    }
+-                                    if handled {
+-                                        break;
+-                                    }
+-                                }
+-                            }
 +                                        } else if div_hi > 0 && hit("⬍") {
 +                                            self.expand_hunk_both(div_fi, div_hi - 1);
 +                                        } else if div_hi > 0 && hit("▲") {
@@ -231,11 +243,33 @@
 +                                        if handled {
 +                                            break;
 +                                        }
-                                     }
--                                    if handled {
--                                        break;
++                                    }
 +                                }
-+
+ 
+-                            // Clicking the collapse/expand triangle on a file
+-                            // header toggles the file — the click is swallowed
+-                            // and does not select the row.
+-                            if let Some(item) = self.flat.get(i)
+-                                && item.is_file_header()
+-                            {
+-                                let is_binary = self
+-                                    .output
+-                                    .files
+-                                    .get(item.file_idx)
+-                                    .is_some_and(|f| f.is_binary);
+-                                if !is_binary {
+-                                    let seg_off = target_vis - s;
+-                                    let eff_col = seg_off * cw + col;
+-                                    let c = crate::view::diff_grid::FILE_HEADER_INDICATOR_COL;
+-                                    let hit_indicator =
+-                                        eff_col >= c.saturating_sub(1) && eff_col <= c + 1;
+-                                    if hit_indicator {
+-                                        let fi = item.file_idx;
+-                                        self.execute(TuiCommand::ToggleCollapseFile(Some(fi)));
+-                                        break;
+-                                    }
+-                                }
+-                            }
 +                                // Clicking the collapse/expand triangle on a file
 +                                // header toggles the file — the click is swallowed
 +                                // and does not select the row.
@@ -258,43 +292,8 @@
 +                                            self.execute(TuiCommand::ToggleCollapseFile(Some(fi)));
 +                                            break;
 +                                        }
-                                     }
-                                 }
--                            }
- 
--                            // Clicking the collapse/expand triangle on a file
--                            // header toggles the file — the click is swallowed
--                            // and does not select the row.
--                            if let Some(item) = self.flat.get(i)
--                                && item.is_file_header()
--                            {
--                                let is_binary = self
--                                    .output
--                                    .files
--                                    .get(item.file_idx)
--                                    .is_some_and(|f| f.is_binary);
--                                if !is_binary {
-+                                if let Some(item) = self.flat.get(i)
-+                                    && !self.raw_diff
-+                                    && item.is_bottom_gap_divider()
-+                                {
-                                     let seg_off = target_vis - s;
--                                    let eff_col = seg_off * cw + col;
--                                    let c = crate::view::diff_grid::FILE_HEADER_INDICATOR_COL;
--                                    let hit_indicator =
--                                        eff_col >= c.saturating_sub(1) && eff_col <= c + 1;
--                                    if hit_indicator {
--                                        let fi = item.file_idx;
--                                        self.execute(TuiCommand::ToggleCollapseFile(Some(fi)));
-+                                    let gap = self.hunk_trailing_gap(item.file_idx);
-+                                    let txt = crate::view::diff_grid::bottom_gap_divider_text(gap);
-+                                    if wrapped_glyph_hit(&txt, "▲", seg_off, col, cw) {
-+                                        let last_hi = item.hunk_idx().unwrap_or(0);
-+                                        self.expand_hunk_below(item.file_idx, last_hi);
-                                         break;
-                                     }
-                                 }
--                            }
++                                    }
++                                }
  
 -                            if let Some(item) = self.flat.get(i)
 -                                && !self.raw_diff
@@ -308,28 +307,47 @@
 -                                    self.expand_hunk_below(item.file_idx, last_hi);
 -                                    break;
 -                                }
++                                if let Some(item) = self.flat.get(i)
++                                    && !self.raw_diff
++                                    && item.is_bottom_gap_divider()
++                                {
++                                    let seg_off = target_vis - s;
++                                    let gap = self.hunk_trailing_gap(item.file_idx);
++                                    let txt = crate::view::diff_grid::bottom_gap_divider_text(gap);
++                                    if wrapped_glyph_hit(&txt, "▲", seg_off, col, cw) {
++                                        let last_hi = item.hunk_idx().unwrap_or(0);
++                                        self.expand_hunk_below(item.file_idx, last_hi);
++                                        break;
++                                    }
+
+@@ -351,9 +347,10 @@
 -                            }
--
++                                }
+ 
 -                            let prev_row = self.row_idx;
--                            self.row_idx = i;
--                            self.vis_line = (target_vis - s).min(nav_counts[i].saturating_sub(1));
 +                                let prev_row = self.row_idx;
+-                            self.row_idx = i;
 +                                self.row_idx = i;
+-                            self.vis_line = (target_vis - s).min(nav_counts[i].saturating_sub(1));
 +                                self.vis_line =
 +                                    (target_vis - s).min(nav_counts[i].saturating_sub(1));
  
 -                            if shift {
++                                if shift {
 -                                let pivot = self.sel_pivot.unwrap_or(prev_row);
++                                    let pivot = self.sel_pivot.unwrap_or(prev_row);
 -                                self.anchor = Some(pivot);
++                                    self.anchor = Some(pivot);
+
+@@ -360,8 +357,8 @@
 -                                self.confirmed_sel = self.compute_selection();
 -                                self.anchor = None;
 -                            } else {
 -                                self.anchor = None;
 -                                self.confirmed_sel = None;
 -                                self.sel_pivot = Some(i);
-+                                if shift {
-+                                    let pivot = self.sel_pivot.unwrap_or(prev_row);
-+                                    self.anchor = Some(pivot);
+-                            }
+-                            break;
 +                                    self.confirmed_sel = self.compute_selection();
 +                                    self.anchor = None;
 +                                } else {
@@ -338,22 +356,21 @@
 +                                    self.sel_pivot = Some(i);
 +                                }
 +                                break;
-                             }
--                            break;
-                         }
-                     }
-                 }
-             }
+
+@@ -368,33 +365,20 @@
+-                        }
++                            }
+-                    }
++                        }
+-                }
++                    }
+-            }
++                }
++            }
              TuiCommand::MouseDrag { row, col: _, shift } => {
                  let header_offset = self.last_viewport_start;
                  let vh = self.viewport_height;
-+                tracing::debug!(
-+                    row,
-+                    shift,
-+                    is_dragging_scrollbar = self.is_dragging_scrollbar,
-+                    "MouseDrag"
-+                );
-                 if self.is_dragging_scrollbar {
+-                if self.is_dragging_scrollbar {
 -                    // Same exact mapping as click-seek: pointer row to
 -                    // scroll, no special cases.
 -                    //
@@ -368,13 +385,20 @@
 -                    let row_relative = row.saturating_sub(header_offset);
 -                    let target_vis = Self::scrollbar_scroll_for_row(vh, max_scroll, row_relative);
 -                    tracing::debug!(
++                tracing::debug!(
 -                        row,
++                    row,
 -                        target_vis,
 -                        max_scroll,
 -                        prev_scroll = self.scroll,
 -                        "scrollbar drag"
++                    shift,
++                    is_dragging_scrollbar = self.is_dragging_scrollbar,
++                    "MouseDrag"
 -                    );
++                );
 -                    self.scroll_to_visual(target_vis);
++                if self.is_dragging_scrollbar {
 +                    self.on_scrollbar_drag(row);
                  } else if row >= header_offset && row < header_offset + vh {
                      let prev_row = self.row_idx;
@@ -387,12 +411,6 @@
                  }
              }
 -            TuiCommand::EndMouseDrag => {
--                self.is_dragging_scrollbar = false;
--                if let Some(anchor) = self.anchor {
--                    if anchor != self.row_idx {
--                        self.confirmed_sel = self.compute_selection();
--                    }
--                    self.anchor = None;
 +            TuiCommand::EndMouseDrag => self.on_mouse_drag_end(),
 +        }
 +    }
@@ -460,8 +478,8 @@
 +                    self.scrollbar_drag_grab = Some(grab);
 +                } else {
 +                    self.scrollbar_drag_grab = None;
-                 }
-             }
++                }
++            }
 +        } else {
 +            let target_vis =
 +                Self::scrollbar_scroll_for_row(track_h, vh, total_vis, header_vis, row);
@@ -498,16 +516,27 @@
 +            is_dragging_scrollbar = self.is_dragging_scrollbar,
 +            "EndMouseDrag"
 +        );
+-                self.is_dragging_scrollbar = false;
 +        self.is_dragging_scrollbar = false;
 +        self.scrollbar_drag_grab = None;
+-                if let Some(anchor) = self.anchor {
 +        if let Some(anchor) = self.anchor {
+-                    if anchor != self.row_idx {
 +            if anchor != self.row_idx {
+-                        self.confirmed_sel = self.compute_selection();
 +                self.confirmed_sel = self.compute_selection();
+-                    }
 +            }
+-                    self.anchor = None;
 +            self.anchor = None;
-         }
-     }
- }
+-                }
++        }
+-            }
++    }
+-        }
++}
+-    }
+-}
 ```
 
 </details>

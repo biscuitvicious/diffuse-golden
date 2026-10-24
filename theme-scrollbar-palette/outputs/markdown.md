@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**34 files changed**: **-619** deletions, **+1364** additions
+**34 files changed**: **-624** deletions, **+1369** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -13,14 +13,14 @@
 | `crates/diffuse-render/src/markdown/tests.rs` | `32kB` | -5 | +14 |
 | `crates/diffuse-render/src/row/tests.rs` | `11kB` | -16 | +18 |
 | `crates/diffuse-render/src/theme.rs` | `8kB ➞ 7kB` | -62 | +15 |
-| `crates/diffuse-render/src/theme/palette.rs` | `16kB ➞ 9kB` | -253 | +60 |
+| `crates/diffuse-render/src/theme/palette.rs` | `16kB ➞ 9kB` | -256 | +63 |
 | `crates/diffuse-render/src/theme/tests.rs` | `4.3kB ➞ 5kB` | -42 | +60 |
 | `crates/diffuse-tui/src/app.rs` | `4.9kB ➞ 5kB` | -0 | +7 |
 | `crates/diffuse-tui/src/app/dispatch.rs` | `20kB` | -54 | +51 |
 | `crates/diffuse-tui/src/app/flat/tests.rs` | `13kB` | -1 | +1 |
 | `crates/diffuse-tui/src/app/geometry.rs` | `11kB ➞ 14kB` | -0 | +80 |
 | `crates/diffuse-tui/src/app/geometry/tests.rs` | `9kB ➞ 11kB` | -4 | +71 |
-| `crates/diffuse-tui/src/app/render.rs` | `30kB ➞ 32kB` | -64 | +97 |
+| `crates/diffuse-tui/src/app/render.rs` | `30kB ➞ 32kB` | -66 | +99 |
 | `crates/diffuse-tui/src/app/selection/tests.rs` | `3.9kB` | -2 | +2 |
 | `crates/diffuse-tui/src/app/tests.rs` | `75kB ➞ 95kB` | -8 | +620 |
 | `crates/diffuse-tui/src/lib.rs` | `4.4kB ➞ 4.5kB` | -1 | +5 |
@@ -836,7 +836,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/theme/palette.rs</b> <code>(16kB ➞ 9kB: -253 +60)</code></summary>
+<summary><b>crates/diffuse-render/src/theme/palette.rs</b> <code>(16kB ➞ 9kB: -256 +63)</code></summary>
 
 ```diff
 @@ -94,184 +94,12 @@
@@ -1103,7 +1103,7 @@
              md_link: Color::Fixed(117),
              md_url: Color::Fixed(250),
 
-@@ -397,74 +225,50 @@
+@@ -397,38 +225,14 @@
  
      /// Resolve syntax / markdown token color in the context of a specific row
      /// kind.
@@ -1134,26 +1134,55 @@
 -                self.named_color(c)
 -            }
 -        } else {
++    pub fn syntax_token_color(&self, color: &str, row_kind: RowKind) -> Option<Color> {
 -            match row_kind {
++        match row_kind {
 -                RowKind::Add => match color {
++            RowKind::Add => match color {
 -                    "mdBold" => Some(Color::Fixed(172)),
 -                    "syntaxType" | "syntaxNumber" => Some(Color::Fixed(221)),
++                "mdBold" => Some(self.md_bold),
++                "syntaxType" => Some(self.syntax_type),
++                "syntaxNumber" => Some(Color::Fixed(221)),
 -                    "syntaxKeyword" => Some(Color::Fixed(147)),
++                "syntaxKeyword" => Some(Color::Fixed(147)),
 -                    "syntaxFunction" => Some(Color::Fixed(123)),
++                "syntaxFunction" => Some(Color::Fixed(123)),
 -                    "syntaxOperator" | "mdLink" => Some(Color::Fixed(117)),
++                "syntaxOperator" | "mdLink" => Some(Color::Fixed(117)),
 -                    "syntaxComment" => Some(Color::Fixed(150)),
++                "syntaxComment" => Some(Color::Fixed(150)),
+
+@@ -435,3 +239,3 @@
 -                    "mdItalic" | "muted" => Some(Color::Fixed(229)),
 -                    "syntaxString" => Some(self.add_syntax_string),
 -                    "mdUrl" | "mdStrike" => Some(Color::Fixed(250)),
++                "mdItalic" | "muted" => Some(Color::Fixed(229)),
++                "syntaxString" => Some(self.add_syntax_string),
++                "mdUrl" | "mdStrike" => Some(Color::Fixed(250)),
+
+@@ -438,9 +242,10 @@
 -                    "accent" | "mdDelim" => Some(Color::Fixed(51)),
++                "accent" | "mdDelim" => Some(Color::Fixed(51)),
 -                    _ => self.named_color(color),
++                _ => self.named_color(color),
 -                },
++            },
 -                RowKind::Del => match color {
++            RowKind::Del => match color {
 -                    "mdBold" | "syntaxType" | "syntaxNumber" => Some(Color::Fixed(222)),
++                "mdBold" | "syntaxNumber" => Some(Color::Fixed(222)),
++                "syntaxType" => Some(Color::Fixed(215)),
 -                    "syntaxKeyword" => Some(Color::Fixed(183)),
++                "syntaxKeyword" => Some(Color::Fixed(183)),
 -                    "syntaxFunction" => Some(Color::Fixed(159)),
++                "syntaxFunction" => Some(Color::Fixed(159)),
 -                    "syntaxOperator" | "mdLink" => Some(Color::Fixed(153)),
++                "syntaxOperator" | "mdLink" => Some(Color::Fixed(153)),
 -                    "mdItalic" | "syntaxComment" | "muted" => Some(Color::Fixed(224)),
++                "mdItalic" | "syntaxComment" | "muted" => Some(Color::Fixed(224)),
+
+@@ -447,19 +252,19 @@
 -                    "syntaxString" => Some(self.del_syntax_string),
 -                    "mdUrl" | "mdStrike" => Some(Color::Fixed(248)),
 -                    "accent" | "mdDelim" => Some(Color::Fixed(51)),
@@ -1173,31 +1202,6 @@
 -                    "mdRule" => Some(self.md_rule),
 -                    "accent" | "mdDelim" => Some(self.accent),
 -                    _ => self.named_color(color),
--                },
--            }
-+    pub fn syntax_token_color(&self, color: &str, row_kind: RowKind) -> Option<Color> {
-+        match row_kind {
-+            RowKind::Add => match color {
-+                "mdBold" => Some(self.md_bold),
-+                "syntaxType" => Some(self.syntax_type),
-+                "syntaxNumber" => Some(Color::Fixed(221)),
-+                "syntaxKeyword" => Some(Color::Fixed(147)),
-+                "syntaxFunction" => Some(Color::Fixed(123)),
-+                "syntaxOperator" | "mdLink" => Some(Color::Fixed(117)),
-+                "syntaxComment" => Some(Color::Fixed(150)),
-+                "mdItalic" | "muted" => Some(Color::Fixed(229)),
-+                "syntaxString" => Some(self.add_syntax_string),
-+                "mdUrl" | "mdStrike" => Some(Color::Fixed(250)),
-+                "accent" | "mdDelim" => Some(Color::Fixed(51)),
-+                _ => self.named_color(color),
-+            },
-+            RowKind::Del => match color {
-+                "mdBold" | "syntaxNumber" => Some(Color::Fixed(222)),
-+                "syntaxType" => Some(Color::Fixed(215)),
-+                "syntaxKeyword" => Some(Color::Fixed(183)),
-+                "syntaxFunction" => Some(Color::Fixed(159)),
-+                "syntaxOperator" | "mdLink" => Some(Color::Fixed(153)),
-+                "mdItalic" | "syntaxComment" | "muted" => Some(Color::Fixed(224)),
 +                "syntaxString" => Some(self.del_syntax_string),
 +                "mdUrl" | "mdStrike" => Some(Color::Fixed(248)),
 +                "accent" | "mdDelim" => Some(Color::Fixed(51)),
@@ -1217,10 +1221,17 @@
 +                "mdRule" => Some(self.md_rule),
 +                "accent" | "mdDelim" => Some(self.accent),
 +                _ => self.named_color(color),
+
+@@ -466,5 +271,4 @@
+-                },
 +            },
-         }
-     }
- }
+-            }
++        }
+-        }
++    }
+-    }
++}
+-}
 ```
 
 </details>
@@ -1507,12 +1518,12 @@
 -                    if max_scroll > 0 && vh > 1 {
 -                        let target_vis = ((row_in_vh as f64 / (vh - 1) as f64) * max_scroll as f64)
 -                            .round() as usize;
--                        self.scroll_to_visual(target_vis);
--                    }
 +                    let row_relative = row.saturating_sub(header_offset);
 +                    let target_vis = Self::scrollbar_scroll_for_row(vh, max_scroll, row_relative);
 +                    tracing::debug!(row, col, target_vis, max_scroll, "scrollbar mousedown");
+-                        self.scroll_to_visual(target_vis);
 +                    self.scroll_to_visual(target_vis);
+-                    }
                  } else if in_viewport {
                      self.is_dragging_scrollbar = false;
                      let target_vis = self.scroll + (row - header_offset);
@@ -1590,8 +1601,6 @@
 -                    if max_scroll > 0 && vh > 1 {
 -                        let target_vis = ((row_in_vh as f64 / (vh - 1) as f64) * max_scroll as f64)
 -                            .round() as usize;
--                        self.scroll_to_visual(target_vis);
--                    }
 +                    let row_relative = row.saturating_sub(header_offset);
 +                    let target_vis = Self::scrollbar_scroll_for_row(vh, max_scroll, row_relative);
 +                    tracing::debug!(
@@ -1601,7 +1610,9 @@
 +                        prev_scroll = self.scroll,
 +                        "scrollbar drag"
 +                    );
+-                        self.scroll_to_visual(target_vis);
 +                    self.scroll_to_visual(target_vis);
+-                    }
                  } else if row >= header_offset && row < header_offset + vh {
                      let prev_row = self.row_idx;
                      if self.anchor.is_none() {
@@ -1844,7 +1855,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/render.rs</b> <code>(30kB ➞ 32kB: -64 +97)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/render.rs</b> <code>(30kB ➞ 32kB: -66 +99)</code></summary>
 
 ```diff
 @@ -1,9 +1,9 @@
@@ -1880,18 +1891,18 @@
                  gline.push_str("\x1b[0m");
                  if has_scrollbar {
 -                    let sb_char = if row_i >= thumb_offset && row_i < thumb_offset + thumb_size {
--                        "\x1b[38;5;248m█\x1b[0m"
--                    } else {
--                        "\x1b[38;5;236m│\x1b[0m"
--                    };
 +                    // Thumb geometry is full-track based: grid row i sits at
 +                    // track row viewport_start_line + i.
 +                    let track_row = viewport_start_line + row_i;
 +                    let sb_char =
 +                        if track_row >= thumb_offset && track_row < thumb_offset + thumb_size {
+-                        "\x1b[38;5;248m█\x1b[0m"
 +                            "\x1b[38;5;248m█\x1b[0m"
+-                    } else {
 +                        } else {
+-                        "\x1b[38;5;236m│\x1b[0m"
 +                            "\x1b[38;5;236m│\x1b[0m"
+-                    };
 +                        };
                      gline.push_str(sb_char);
                  }
@@ -2003,14 +2014,14 @@
 +        // would subtract it twice and desync hit column from drawn column.
          let (mut grid_lines, has_scrollbar, thumb_offset, thumb_size, content_width) =
 -            self.render_diff_viewport_lines(width, diff_area.height as usize);
-+            self.render_diff_viewport_lines(width, diff_area.height as usize, track_h);
- 
+-
 -        if !self.raw_diff {
 -            let thumb_fg = self.theme.palette.scrollbar_thumb.fg_code();
 -            let track_fg = self.theme.palette.scrollbar_track.fg_code();
 -            let thumb_str = format!("{thumb_fg}█\x1b[0m");
 -            let track_str = format!("{track_fg}│\x1b[0m");
--
++            self.render_diff_viewport_lines(width, diff_area.height as usize, track_h);
+ 
 -            for (row_i, gline) in grid_lines.iter_mut().enumerate() {
 -                let vis_w = visible_width(gline);
 -                if vis_w < content_width {
@@ -2028,18 +2039,20 @@
 -            }
 -        } else {
 -            for gline in grid_lines.iter_mut() {
--                let vis_w = visible_width(gline);
--                if vis_w < content_width {
--                    gline.push_str(&" ".repeat(content_width - vis_w));
--                }
--                gline.push_str("\x1b[0m");
 +        for gline in grid_lines.iter_mut() {
+-                let vis_w = visible_width(gline);
 +            let vis_w = visible_width(gline);
+-                if vis_w < content_width {
 +            if vis_w < content_width {
+-                    gline.push_str(&" ".repeat(content_width - vis_w));
 +                gline.push_str(&" ".repeat(content_width - vis_w));
-             }
+-                }
++            }
+-                gline.push_str("\x1b[0m");
 +            gline.push_str("\x1b[0m");
-         }
+-            }
++        }
+-        }
  
          let paragraph_lines: Vec<ratatui::text::Line> = grid_lines
              .into_iter()

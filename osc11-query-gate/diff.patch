@@ -214,7 +214,7 @@ index 31370e8..b522b80 100644
  Overrides the DIFFUSE_THEME environment variable."
      )]
      theme: Option<String>,
-@@ -1290,16 +1292,33 @@ fn route_mode(
+@@ -1290,17 +1292,34 @@ fn route_mode(
  
  /// Resolve the active [`DiffuseTheme`] from the `--theme` CLI flag,
  /// falling back to the `DIFFUSE_THEME` environment variable and then the
@@ -240,16 +240,16 @@ index 31370e8..b522b80 100644
          }
          eprintln!("diffuse: unknown theme '{name}', falling back to default theme");
      }
--    DiffuseTheme::from_env()
 +    if interactive {
 +        DiffuseTheme::from_env_interactive()
 +    } else {
-+        DiffuseTheme::from_env()
-+    }
- }
+         DiffuseTheme::from_env()
+     }
++}
  
  /// Configure global ANSI styling condition via `yansi` from CLI flags and
  /// environment.
+ pub fn init_color_mode(color: &str, no_color: bool) -> bool {
 @@ -1334,9 +1353,8 @@ fn main() -> io::Result<()> {
  
      let stdin_tty = io::stdin().is_terminal();

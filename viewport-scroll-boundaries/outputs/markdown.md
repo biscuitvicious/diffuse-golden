@@ -1,11 +1,11 @@
 ### Diff Summary
 
-**6 files changed**: **-10** deletions, **+138** additions
+**6 files changed**: **-11** deletions, **+139** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `crates/diffuse-tui/src/app/dispatch.rs` | `21kB` | -6 | +2 |
-| `crates/diffuse-tui/src/app/geometry.rs` | `18kB ➞ 19kB` | -2 | +10 |
+| `crates/diffuse-tui/src/app/geometry.rs` | `18kB ➞ 19kB` | -3 | +11 |
 | `crates/diffuse-tui/src/app/geometry/tests.rs` | `14kB ➞ 15kB` | -0 | +26 |
 | `crates/diffuse-tui/src/app/navigation.rs` | `18kB ➞ 19kB` | -2 | +8 |
 | `crates/diffuse-tui/src/app/navigation/tests.rs` | `44kB ➞ 46kB` | -0 | +42 |
@@ -44,7 +44,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/geometry.rs</b> <code>(18kB ➞ 19kB: -2 +10)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/geometry.rs</b> <code>(18kB ➞ 19kB: -3 +11)</code></summary>
 
 ```diff
 @@ -261,12 +261,19 @@
@@ -60,11 +60,12 @@
 +                let t = (scroll.saturating_sub(interior_min) as f64)
 +                    / ((interior_max - interior_min) as f64);
 +                1 + (t * (span - 2) as f64).round() as usize
+-        } else {
 +            } else {
+-            ((scroll as f64 / max_scroll as f64) * span as f64).floor() as usize
 +                1
 +            }
-         } else {
--            ((scroll as f64 / max_scroll as f64) * span as f64).floor() as usize
++        } else {
 +            0
          }
          .min(span);

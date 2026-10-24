@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**100 files changed**: **-1683** deletions, **+3449** additions
+**100 files changed**: **-1684** deletions, **+3450** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -16,7 +16,7 @@
 | `crates/diffuse-core/src/apply/tests.rs` | `2.7kB` | -1 | +3 |
 | `crates/diffuse-core/src/cluster/dp.rs` | `109kB` | -3 | +9 |
 | `crates/diffuse-core/src/cluster/pairing.rs` | `18kB ➞ 17kB` | -13 | +18 |
-| `crates/diffuse-core/src/cluster/render.rs` | `15kB ➞ 13kB` | -46 | +8 |
+| `crates/diffuse-core/src/cluster/render.rs` | `15kB ➞ 13kB` | -47 | +9 |
 | `crates/diffuse-core/src/cluster/tests.rs` | `80kB` | -5 | +9 |
 | `crates/diffuse-core/src/collapse.rs` | `28kB` | -8 | +8 |
 | `crates/diffuse-core/src/collapse/tests.rs` | `62kB` | -3 | +4 |
@@ -706,7 +706,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/cluster/render.rs</b> <code>(15kB ➞ 13kB: -46 +8)</code></summary>
+<summary><b>crates/diffuse-core/src/cluster/render.rs</b> <code>(15kB ➞ 13kB: -47 +9)</code></summary>
 
 ```diff
 @@ -111,9 +111,9 @@
@@ -817,9 +817,10 @@
 -        }
 -    } else {
 -        r
--    }
 +    r
- }
+-    }
++}
+-}
 ```
 
 </details>
@@ -5008,9 +5009,6 @@
 -                    runs: vec![OutputRun {
 -                        kind: RunKind::Common,
 -                        color: None,
--                        sgr: None,
--                        text: "    println!(\"hello\");".into(),
--                    }],
 +                    runs: vec![
 +                        OutputRun {
 +                            kind: RunKind::Del,
@@ -5021,8 +5019,11 @@
 +                        OutputRun {
 +                            kind: RunKind::Add,
 +                            color: TokenColor::Default,
+-                        sgr: None,
 +                            sgr: None,
+-                        text: "    println!(\"hello\");".into(),
 +                            text: "    println!(\"hello\");".into(),
+-                    }],
 +                        },
 +                    ],
                      wholesale: false,
@@ -5132,10 +5133,6 @@
          mov_side: None,
          new_line: Some(141),
          old_line: Some(140),
--        text: "mod text".into(),
--        del_text: Some("old text".into()),
--        spans: Spans::default(),
--        runs: vec![],
 +        runs: vec![
 +            OutputRun {
 +                kind: RunKind::Del,
@@ -5147,7 +5144,11 @@
 +                kind: RunKind::Add,
 +                color: TokenColor::Default,
 +                sgr: None,
+-        text: "mod text".into(),
 +                text: "mod text".into(),
+-        del_text: Some("old text".into()),
+-        spans: Spans::default(),
+-        runs: vec![],
 +            },
 +        ],
          wholesale: false,
@@ -5160,15 +5161,15 @@
          mov_side: None,
          new_line: Some(142),
          old_line: None,
--        text: "add text".into(),
--        del_text: None,
--        spans: Spans::default(),
--        runs: vec![],
 +        runs: vec![OutputRun {
 +            kind: RunKind::Add,
 +            color: TokenColor::Default,
 +            sgr: None,
+-        text: "add text".into(),
 +            text: "add text".into(),
+-        del_text: None,
+-        spans: Spans::default(),
+-        runs: vec![],
 +        }],
          wholesale: false,
          group: Some(RowGroup::Aux { anchor: 141 }),
@@ -5180,15 +5181,15 @@
          mov_side: None,
          new_line: Some(1),
          old_line: None,
--        text: "add text".into(),
--        del_text: None,
--        spans: Spans::default(),
--        runs: vec![],
 +        runs: vec![OutputRun {
 +            kind: RunKind::Add,
 +            color: TokenColor::Default,
 +            sgr: None,
+-        text: "add text".into(),
 +            text: "add text".into(),
+-        del_text: None,
+-        spans: Spans::default(),
+-        runs: vec![],
 +        }],
          wholesale: false,
          group: None,
@@ -6162,12 +6163,6 @@
                              new_line: Some(2),
 -                            spans: Spans::default(),
 -                            runs: vec![OutputRun {
--                                kind: RunKind::Add,
--                                color: Some("syntaxString".into()),
--                                sgr: None,
--                                text: "    println!(\"Hello diffuse!\");".into(),
--                            }],
--                            del_text: Some("    println!(\"Hello World!\");".to_string()),
 +                            runs: vec![
 +                                OutputRun {
 +                                    kind: RunKind::Del,
@@ -6176,10 +6171,16 @@
 +                                    text: "    println!(\"Hello World!\");".into(),
 +                                },
 +                                OutputRun {
+-                                kind: RunKind::Add,
 +                                    kind: RunKind::Add,
+-                                color: Some("syntaxString".into()),
 +                                    color: TokenColor::String,
+-                                sgr: None,
 +                                    sgr: None,
+-                                text: "    println!(\"Hello diffuse!\");".into(),
 +                                    text: "    println!(\"Hello diffuse!\");".into(),
+-                            }],
+-                            del_text: Some("    println!(\"Hello World!\");".to_string()),
 +                                },
 +                            ],
                              wholesale: false,
@@ -7884,7 +7885,6 @@
 -    for rk in ["ctx", "add", "del", "mod"] {
 -        let tok = theme.render_token("muted", "|", rk, None, None);
 -        assert_eq!(tok, "\x1b[38;5;243m|\x1b[39m");
--    }
 +    let code_ctx = theme.render_token(TokenColor::Code, "code", "ctx", None, None);
 +    assert_eq!(code_ctx, "\x1b[38;5;81mcode\x1b[39m");
 +    // Row-aware overrides resolve to the code palette keys.
@@ -7934,6 +7934,7 @@
 +        p.token_color(TokenColor::TableHeader, RowKind::Del),
 +        Some(p.del_table_header)
 +    );
+-    }
 +}
 +
 +#[test]
@@ -11560,22 +11561,20 @@
      // Expand H1 below directly
      assert!(state.expand_hunk_below(fi, 0));
 
-@@ -1232,12 +1233,11 @@
+@@ -1232,10 +1233,9 @@
          } else {
              new_lines.push(format!("// context line {i}"));
          }
      }
 -    let new_content: std::collections::HashMap<String, String> =
 -        [("cache.rs".to_string(), new_lines.join("\n"))]
--            .into_iter()
--            .collect();
 +    let new_content: HashMap<String, String> = [("cache.rs".to_string(), new_lines.join("\n"))]
+-            .into_iter()
 +        .into_iter()
+-            .collect();
 +        .collect();
      let output = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
  
-     let mut state = AppState::new(
-         output,
 
 @@ -3117,9 +3117,9 @@
   21

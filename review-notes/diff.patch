@@ -23,7 +23,7 @@ diff --git a/crates/diffuse-core/src/notes.rs b/crates/diffuse-core/src/notes.rs
 index e86274f..0c9c86a 100644
 --- a/crates/diffuse-core/src/notes.rs
 +++ b/crates/diffuse-core/src/notes.rs
-@@ -338,16 +338,34 @@ pub fn notes_key_for_repo(repo_root: &Path, repo: &str) -> String {
+@@ -338,17 +338,35 @@ pub fn notes_key_for_repo(repo_root: &Path, repo: &str) -> String {
  pub struct LineHash(pub NonZero<u32>);
  
  impl LineHash {
@@ -47,8 +47,6 @@ index e86274f..0c9c86a 100644
 +    {
          let mut hash: u32 = 0x811c9dc5;
 -        for byte in content.trim().as_bytes() {
--            hash ^= *byte as u32;
--            hash = hash.wrapping_mul(0x01000193);
 +        let mut first = true;
 +        for line in lines {
 +            if !first {
@@ -57,14 +55,15 @@ index e86274f..0c9c86a 100644
 +            }
 +            first = false;
 +            for byte in line.trim().as_bytes() {
-+                hash ^= *byte as u32;
-+                hash = hash.wrapping_mul(0x01000193);
-+            }
-         }
+                 hash ^= *byte as u32;
+                 hash = hash.wrapping_mul(0x01000193);
+             }
++        }
          let val = if hash == 0 { 1 } else { hash };
          // SAFETY: val is guaranteed non-zero.
          Self(unsafe { NonZero::new_unchecked(val) })
-@@ -437,18 +455,68 @@ impl<'de> Deserialize<'de> for LineHash {
+     }
+@@ -437,20 +455,70 @@ impl<'de> Deserialize<'de> for LineHash {
  pub fn hash_line_content(content: &str) -> LineHash {
      LineHash::from_content(content)
  }
@@ -95,9 +94,9 @@ index e86274f..0c9c86a 100644
 +        LineHash::from_lines(lines) == LineHash::from_lines(src.lines())
 +    } else {
 +        true
-+    }
-+}
-+
+     }
+ }
+ 
 +/// Check whether a note anchors cleanly in a file's content lines.
 +///
 +/// Returns true only if:
@@ -124,7 +123,7 @@ index e86274f..0c9c86a 100644
 +    let len = (end - start + 1) as usize;
 +    if !note_anchors_cleanly_lines(note, slice.iter().map(|s| s.as_ref())) {
 +        return false;
-     }
++    }
 +
 +    let mut match_count = 0;
 +    for window in file_lines.windows(len) {
@@ -136,10 +135,12 @@ index e86274f..0c9c86a 100644
 +        }
 +    }
 +    match_count == 1
- }
- 
++}
++
  /// Load notes from disk. Returns an empty DB if the file does not exist or
  /// fails to parse.
+ pub fn load_notes(path: &Path) -> NotesDB {
+     fs::read_to_string(path)
 @@ -479,15 +547,17 @@ pub fn notes_for_file<'a>(
          .into_iter()
          .flatten()
@@ -168,15 +169,6 @@ index e86274f..0c9c86a 100644
          {
              return notes.iter().collect();
          }
--        let prefix = format!("{r}@");
--        let matching: Vec<&'a ReviewNote> = db
--            .iter()
--            .filter(|(k, _)| k.starts_with(&prefix))
--            .filter_map(|(_, repo_map)| repo_map.get(file))
--            .flatten()
--            .collect();
--        if !matching.is_empty() {
--            return matching;
 +        if let Some((repo_name, commit)) = r.split_once('@') {
 +            let prefix = format!("{repo_name}@");
 +            return db
@@ -192,13 +184,17 @@ index e86274f..0c9c86a 100644
 +                .flatten()
 +                .collect();
 +        } else {
-+            let prefix = format!("{r}@");
+             let prefix = format!("{r}@");
+-        let matching: Vec<&'a ReviewNote> = db
 +            return db
-+                .iter()
+                 .iter()
+-            .filter(|(k, _)| k.starts_with(&prefix))
 +                .filter(|(k, _)| k.as_str() == r || k.starts_with(&prefix))
-+                .filter_map(|(_, repo_map)| repo_map.get(file))
-+                .flatten()
-+                .collect();
+                 .filter_map(|(_, repo_map)| repo_map.get(file))
+                 .flatten()
+                 .collect();
+-        if !matching.is_empty() {
+-            return matching;
          }
      }
      db.values()
@@ -209,25 +205,20 @@ index e86274f..0c9c86a 100644
              }
          }
 -        let prefix = format!("{r}@");
--        for (k, repo_map) in db {
--            if k.starts_with(&prefix) {
--                for (f, notes) in repo_map {
--                    if !notes.is_empty() {
--                        files.insert(f.clone());
 +        if let Some((repo_name, commit)) = r.split_once('@') {
 +            let prefix = format!("{repo_name}@");
-+            for (k, repo_map) in db {
+             for (k, repo_map) in db {
+-            if k.starts_with(&prefix) {
 +                if let Some(hash) = k.strip_prefix(&prefix)
 +                    && (commit.starts_with(hash) || hash.starts_with(commit))
 +                {
-+                    for (f, notes) in repo_map {
-+                        if !notes.is_empty() {
-+                            files.insert(f.clone());
-+                        }
+                     for (f, notes) in repo_map {
+                         if !notes.is_empty() {
+                             files.insert(f.clone());
+                         }
                      }
                  }
              }
--        }
 -        if files.is_empty() {
 -            let base_r = r.split('@').next().unwrap_or(r);
 -            let base_prefix = format!("{base_r}@");
@@ -1269,22 +1260,20 @@ index 7630fcb..e65898e 100644
      let counts = hunk.counts();
      let (dels, adds, mods, movs) = (counts.dels, counts.adds, counts.mods, counts.movs);
      let total = dels + adds + mods + movs;
--    let unit = if total == 1 { "line" } else { "lines" };
++    let summary_part = if total > 0 {
+         let unit = if total == 1 { "line" } else { "lines" };
 -    let summary = format!("{} {unit}", total);
--    let counts_str = format_counts_plain(&counts);
++        let s = format!("{total} {unit}");
+         let counts_str = format_counts_plain(&counts);
 -    let summary = if counts_str.is_empty() {
 -        summary
-+    let summary_part = if total > 0 {
-+        let unit = if total == 1 { "line" } else { "lines" };
-+        let s = format!("{total} {unit}");
-+        let counts_str = format_counts_plain(&counts);
 +        if counts_str.is_empty() {
 +            format!(" · {s}")
-+        } else {
+         } else {
+-        format!("{summary}: {counts_str}")
 +            format!(" · {s}: {counts_str}")
 +        }
-     } else {
--        format!("{summary}: {counts_str}")
++    } else {
 +        String::new()
      };
  

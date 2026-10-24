@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**10 files changed**: **-22** deletions, **+573** additions
+**10 files changed**: **-23** deletions, **+574** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | `crates/diffuse-render/src/markdown.rs` | `16kB` | -1 | +2 |
 | `crates/diffuse-tui/src/app/geometry/tests.rs` | `14kB` | -2 | +6 |
 | `crates/diffuse-tui/src/app/render.rs` | `53kB` | -3 | +7 |
-| `crates/diffuse-tui/src/app/tests.rs` | `168kB ➞ 169kB` | -8 | +38 |
+| `crates/diffuse-tui/src/app/tests.rs` | `168kB ➞ 169kB` | -9 | +39 |
 | `crates/diffuse-tui/src/view/modals/tests.rs` | `24kB ➞ 25kB` | -0 | +20 |
 | `crates/diffuse/tests/cli.rs` | `51kB ➞ 54kB` | -2 | +75 |
 
@@ -642,22 +642,14 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(168kB ➞ 169kB: -8 +38)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(168kB ➞ 169kB: -9 +39)</code></summary>
 
 ```diff
-@@ -375,16 +375,21 @@
+@@ -375,17 +375,22 @@
      assert!(sep.is_some());
  
      let frame = state.render_frame(120, 40);
      assert!(frame.contains("@@ -1025,6 +1025,8 @@"), "raw @@ header");
--    assert!(
--        frame.contains("\x1b[38;5;203m-\x1b[39m\x1b[23m\x1b[38;5;203m"),
--        "raw deleted lines render red marker and red text"
--    );
--    assert!(
--        frame.contains("\x1b[38;5;120m+\x1b[39m\x1b[23m\x1b[38;5;120m"),
--        "raw added lines render green marker and green text"
--    );
 +    // Raw markers render in kind colors. Asserted on visible text plus
 +    // live color, not byte adjacency (the optimizer drops redundant
 +    // repeats, carrying the color forward instead).
@@ -666,15 +658,25 @@
 +            .lines()
 +            .find(|l| crate::render::ansi::strip_ansi(l).contains(marker) && l.contains("comment"))
 +            .unwrap_or_else(|| panic!("raw {marker} marker line must render"));
+-    assert!(
 +        assert!(
+-        frame.contains("\x1b[38;5;203m-\x1b[39m\x1b[23m\x1b[38;5;203m"),
+-        "raw deleted lines render red marker and red text"
+-    );
+-    assert!(
+-        frame.contains("\x1b[38;5;120m+\x1b[39m\x1b[23m\x1b[38;5;120m"),
+-        "raw added lines render green marker and green text"
 +            raw_line.contains(color),
 +            "raw {marker} lines render {color} marker and text: {raw_line:?}"
+-    );
 +        );
+-}
 +    }
- }
++}
  
  #[test]
  fn test_raw_diff_toggle_anchors_cursor() {
+     let mut state = AppState::new(
 
 @@ -5360,4 +5365,29 @@
              "shown secondary cell {x} must use the same bg"

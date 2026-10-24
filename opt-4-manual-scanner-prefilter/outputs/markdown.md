@@ -4,13 +4,13 @@
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `src/collapse/mod.rs` | `? ➞ 38kB` | -0 | +32 |
-| `src/lcs/mod.rs` | `? ➞ 15kB` | -0 | +69 |
+| `src/collapse/mod.rs` | `36kB ➞ 38kB` | -0 | +32 |
+| `src/lcs/mod.rs` | `13kB ➞ 15kB` | -0 | +69 |
 | `src/similarity/mod.rs` | `8kB` | -5 | +4 |
 | `src/syntax/mod.rs` | `21kB ➞ 30kB` | -8 | +256 |
 
 <details open>
-<summary><b>src/collapse/mod.rs</b> <code>(? ➞ 38kB: -0 +32)</code></summary>
+<summary><b>src/collapse/mod.rs</b> <code>(36kB ➞ 38kB: -0 +32)</code></summary>
 
 ```diff
 @@ -319,13 +319,36 @@
@@ -84,7 +84,7 @@
 </details>
 
 <details open>
-<summary><b>src/lcs/mod.rs</b> <code>(? ➞ 15kB: -0 +69)</code></summary>
+<summary><b>src/lcs/mod.rs</b> <code>(13kB ➞ 15kB: -0 +69)</code></summary>
 
 ```diff
 @@ -231,8 +231,77 @@

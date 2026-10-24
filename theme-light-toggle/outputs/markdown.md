@@ -197,20 +197,20 @@
      #[test]
      fn test_count_cells_order_and_colors() {
 -        let cells = count_cells(&FileCounts {
--            dels: 7,
--            adds: 3,
--            mods: 1,
--            movs: 2,
--            notes: 4,
--        });
 +        let palette = ThemePalette::default_palette();
 +        let cells = count_cells(
 +            &FileCounts {
+-            dels: 7,
 +                dels: 7,
+-            adds: 3,
 +                adds: 3,
+-            mods: 1,
 +                mods: 1,
+-            movs: 2,
 +                movs: 2,
+-            notes: 4,
 +                notes: 4,
+-        });
 +            },
 +            &palette,
 +        );
@@ -237,20 +237,20 @@
      #[test]
      fn test_count_cells_zero_counts_omitted() {
 -        let cells = count_cells(&FileCounts {
--            dels: 0,
--            adds: 5,
--            mods: 0,
--            movs: 0,
--            notes: 0,
--        });
 +        let palette = ThemePalette::default_palette();
 +        let cells = count_cells(
 +            &FileCounts {
+-            dels: 0,
 +                dels: 0,
+-            adds: 5,
 +                adds: 5,
+-            mods: 0,
 +                mods: 0,
+-            movs: 0,
 +                movs: 0,
+-            notes: 0,
 +                notes: 0,
+-        });
 +            },
 +            &palette,
 +        );
@@ -3079,25 +3079,27 @@
                              let text_cols = content_width.saturating_sub(6).max(1);
                              let seg_start = s_idx * text_cols;
 
-@@ -953,17 +989,16 @@
+@@ -953,10 +989,9 @@
                      if vis_i >= self.scroll && vis_i < self.scroll + max_rows {
                          let is_selected =
                              idx == self.row_idx && self.vis_line == bottom_div_vis_start + s_idx;
                          let seg_start = s_idx * text_cols;
 -                        let bottom_div =
 -                            crate::view::diff_grid::render_bottom_gap_divider_segment_themed(
++                        let bottom_div = crate::view::diff_grid::render_bottom_gap_divider_segment(
 -                                gap,
++                            gap,
 -                                is_cur,
++                            is_cur,
 -                                is_selected,
++                            is_selected,
 -                                seg_start,
++                            seg_start,
+
+@@ -963,7 +998,7 @@
 -                                content_width,
 -                                &self.theme,
 -                            );
-+                        let bottom_div = crate::view::diff_grid::render_bottom_gap_divider_segment(
-+                            gap,
-+                            is_cur,
-+                            is_selected,
-+                            seg_start,
 +                            content_width,
 +                            &self.theme,
 +                        );
@@ -3229,24 +3231,23 @@
 <summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(141kB ➞ 148kB: -97 +481)</code></summary>
 
 ```diff
-@@ -50,10 +50,15 @@
+@@ -50,9 +50,14 @@
  }
  
  #[test]
  fn test_with_theme_builder_sets_theme() {
 -    let state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path())
--        .with_theme(crate::render::DiffuseTheme::DEFAULT);
 +    let state = AppState::new(
 +        sample_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
+-        .with_theme(crate::render::DiffuseTheme::DEFAULT);
 +    .with_theme(crate::render::DiffuseTheme::DEFAULT);
      assert_eq!(state.theme, crate::render::DiffuseTheme::DEFAULT);
  }
  
- #[test]
 
 @@ -90,8 +95,9 @@
              PipelineOptions::default(),
@@ -4122,24 +4123,23 @@
  
      terminal
 
-@@ -3304,10 +3563,15 @@
+@@ -3304,9 +3563,14 @@
          branch: "work".into(),
          untracked_skipped: vec![],
      };
  
 -    let mut state = AppState::new(output, "demo_repo".into(), temp_notes_path())
--        .with_commit_range(Some("3f05a71..7e0caab".into()));
 +    let mut state = AppState::new(
 +        output,
 +        "demo_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
+-        .with_commit_range(Some("3f05a71..7e0caab".into()));
 +    .with_commit_range(Some("3f05a71..7e0caab".into()));
  
      let frame = terminal
          .draw(|f| {
-             state.render_ratatui_frame(f);
 
 @@ -3349,9 +3613,15 @@
          diffuse_core::Repo::from_name("my_repo"),
@@ -4227,24 +4227,23 @@
      let fi = 0;
      let gap = state.hunk_trailing_gap(fi);
 
-@@ -3601,10 +3891,15 @@
+@@ -3601,9 +3891,14 @@
  }
  
  #[test]
  fn test_mouse_click_end_of_hunks_divider_arrow_expands() {
 -    let mut state = AppState::new(trailing_gap_output(), "test_repo".into(), temp_notes_path())
--        .with_expand_lines(5);
 +    let mut state = AppState::new(
 +        trailing_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
+-        .with_expand_lines(5);
 +    .with_expand_lines(5);
      state.render_frame(120, 40);
  
      let fi = 0;
-     let gap_before = state.hunk_trailing_gap(fi);
 
 @@ -3669,9 +3964,14 @@
  }
@@ -4274,157 +4273,149 @@
      assert_eq!(
          state.hunk_trailing_gap(fi),
 
-@@ -3727,10 +4028,15 @@
+@@ -3727,9 +4028,14 @@
  }
  
  #[test]
  fn test_is_cursor_on_bottom_divider_and_enter_key() {
 -    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--        .with_expand_lines(4);
 +    let mut state = AppState::new(
 +        two_hunk_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
+-        .with_expand_lines(4);
 +    .with_expand_lines(4);
      let fi = 0;
      let gap_before = state.hunk_trailing_gap(fi);
      assert!(gap_before > 0);
- 
 
-@@ -3822,10 +4128,15 @@
+@@ -3822,9 +4128,14 @@
  }
  
  #[test]
  fn test_hunk_bar_click_pivots_and_retains_cursor_visual_position() {
 -    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--        .with_expand_lines(4);
 +    let mut state = AppState::new(
 +        two_hunk_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
+-        .with_expand_lines(4);
 +    .with_expand_lines(4);
      state.render_frame(120, 16);
      state.scroll = 2;
  
-     let fi = 0;
 
-@@ -3946,10 +4257,15 @@
+@@ -3946,9 +4257,14 @@
  }
  
  #[test]
  fn test_bottom_divider_click_pivots_and_retains_cursor_visual_position() {
 -    let mut state = AppState::new(trailing_gap_output(), "test_repo".into(), temp_notes_path())
--        .with_expand_lines(4);
 +    let mut state = AppState::new(
 +        trailing_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
+-        .with_expand_lines(4);
 +    .with_expand_lines(4);
      state.render_frame(120, 8);
      state.scroll = 1;
  
-     let fi = 0;
 
-@@ -4011,10 +4327,15 @@
+@@ -4011,9 +4327,14 @@
      let fi = 0;
  
      // 1. Cursor is ABOVE the screen (scrolled off top)
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--            .with_expand_lines(4);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
+-            .with_expand_lines(4);
 +        .with_expand_lines(4);
          state.render_frame(120, 16);
          state.scroll = 6;
  
-         let (starts, _, _, _) = state.visual_geometry(state.last_content_width);
 
-@@ -4070,10 +4391,15 @@
+@@ -4070,9 +4391,14 @@
      }
  
      // 2. Cursor is BELOW the screen (scrolled past bottom)
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--            .with_expand_lines(4);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
+-            .with_expand_lines(4);
 +        .with_expand_lines(4);
          state.render_frame(120, 16);
          state.scroll = 2;
  
-         let (starts, _, _, _) = state.visual_geometry(state.last_content_width);
 
-@@ -4141,10 +4467,15 @@
+@@ -4141,9 +4467,14 @@
      let fi = 0;
  
      // 1. Cursor ON SCREEN when collapsing
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--            .with_expand_lines(8);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
+-            .with_expand_lines(8);
 +        .with_expand_lines(8);
          state.render_frame(120, 20);
          state.expand_hunk_below(fi, 0);
  
-         state.scroll = 4;
 
-@@ -4162,10 +4493,15 @@
+@@ -4162,9 +4493,14 @@
      }
  
      // 2. Cursor ABOVE SCREEN when collapsing
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--            .with_expand_lines(8);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
+-            .with_expand_lines(8);
 +        .with_expand_lines(8);
          state.render_frame(120, 10);
          state.expand_hunk_below(fi, 0);
  
-         state.scroll = 10;
 
-@@ -4184,10 +4520,15 @@
+@@ -4184,9 +4520,14 @@
      }
  
      // 3. Cursor BELOW SCREEN when collapsing
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--            .with_expand_lines(8);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
+-            .with_expand_lines(8);
 +        .with_expand_lines(8);
          state.render_frame(120, 16);
          state.expand_hunk_below(fi, 0);
  
-         state.scroll = 2;
 
 @@ -4217,11 +4558,21 @@
  fn test_expand_below_cursor_above_divider() {
@@ -4451,85 +4442,81 @@
          s.vis_line = 0;
          let cv = s.cursor_visual_line();
 
-@@ -4235,11 +4586,15 @@
+@@ -4235,10 +4586,14 @@
  
      for test_row in 0..base_state.flat.len() {
          // Test A: expand_hunk_below API retains visual cursor position
          {
 -            let mut state =
 -                AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--                    .with_expand_lines(4);
 +            let mut state = AppState::new(
 +                two_hunk_gap_output(),
 +                "test_repo".into(),
 +                temp_notes_path(),
 +                crate::render::DiffuseTheme::DEFAULT,
 +            )
+-                    .with_expand_lines(4);
 +            .with_expand_lines(4);
              state.render_frame(120, 16);
              state.scroll = 2;
              state.row_idx = test_row;
-             state.vis_line = 0;
 
-@@ -4259,11 +4614,15 @@
+@@ -4259,10 +4614,14 @@
  
          // Test B: click ▼ (expand context below divider) retains visual cursor
          // position
          {
 -            let mut state =
 -                AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--                    .with_expand_lines(4);
 +            let mut state = AppState::new(
 +                two_hunk_gap_output(),
 +                "test_repo".into(),
 +                temp_notes_path(),
 +                crate::render::DiffuseTheme::DEFAULT,
 +            )
+-                    .with_expand_lines(4);
 +            .with_expand_lines(4);
              state.render_frame(120, 16);
              state.scroll = 2;
              state.row_idx = test_row;
-             state.vis_line = 0;
 
-@@ -4302,11 +4661,15 @@
+@@ -4302,10 +4661,14 @@
          }
  
          // Test C: click ▲ on divider 1 retains visual cursor position
          {
 -            let mut state =
 -                AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--                    .with_expand_lines(4);
 +            let mut state = AppState::new(
 +                two_hunk_gap_output(),
 +                "test_repo".into(),
 +                temp_notes_path(),
 +                crate::render::DiffuseTheme::DEFAULT,
 +            )
+-                    .with_expand_lines(4);
 +            .with_expand_lines(4);
              state.render_frame(120, 16);
              state.scroll = 2;
              state.row_idx = test_row;
-             state.vis_line = 0;
 
-@@ -4345,11 +4708,15 @@
+@@ -4345,10 +4708,14 @@
          }
  
          // Test D: click bottom divider retains visual cursor position
          {
 -            let mut state =
 -                AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--                    .with_expand_lines(4);
 +            let mut state = AppState::new(
 +                two_hunk_gap_output(),
 +                "test_repo".into(),
 +                temp_notes_path(),
 +                crate::render::DiffuseTheme::DEFAULT,
 +            )
+-                    .with_expand_lines(4);
 +            .with_expand_lines(4);
              state.render_frame(120, 16);
              state.scroll = 10;
              state.row_idx = test_row;
-             state.vis_line = 0;
 
 @@ -4389,4 +4756,21 @@
              );
@@ -8105,24 +8092,23 @@
      state.note_draft = Some("review this".into());
      state.commit_note_draft();
 
-@@ -286,10 +311,15 @@
+@@ -286,9 +311,14 @@
  #[test]
  fn test_notes_key_scopes_state_to_head() {
      let notes_file = tempfile::NamedTempFile::new().unwrap();
      let path = notes_file.path().to_path_buf();
 -    let mut state = AppState::new(sample_output(), "test_repo".into(), path.clone())
--        .with_notes_key("test_repo@abc123".into());
 +    let mut state = AppState::new(
 +        sample_output(),
 +        "test_repo".into(),
 +        path.clone(),
 +        diffuse_tui::render::DiffuseTheme::DEFAULT,
 +    )
+-        .with_notes_key("test_repo@abc123".into());
 +    .with_notes_key("test_repo@abc123".into());
  
      let file = state.current_file().unwrap().path.clone();
      state.note_draft = Some("head-scoped note".into());
-     state.commit_note_draft();
 
 @@ -310,9 +340,14 @@
  
@@ -8158,62 +8144,59 @@
      }
      let coord_before = state.flat_row_coord(&state.flat[state.row_idx]);
 
-@@ -350,10 +390,15 @@
+@@ -350,9 +390,14 @@
  
  // 8. Context expansion via public API — below/above, gap shrinks
  #[test]
  fn test_context_expand_below_and_above_shrinks_gap() {
 -    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--        .with_expand_lines(6);
 +    let mut state = AppState::new(
 +        two_hunk_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        diffuse_tui::render::DiffuseTheme::DEFAULT,
 +    )
+-        .with_expand_lines(6);
 +    .with_expand_lines(6);
      let fi = 0;
      assert_eq!(state.output.files[fi].hunks.len(), 2);
      let gap_before = state.hunk_leading_gap(fi, 1);
-     assert!(gap_before > 0);
 
-@@ -369,10 +414,15 @@
+@@ -369,9 +414,14 @@
  
  // 9. Hunk divider click — expand via hit-testing, divider stays pinned
  #[test]
  fn test_hunk_divider_click_expands_and_stays_pinned() {
 -    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--        .with_expand_lines(6);
 +    let mut state = AppState::new(
 +        two_hunk_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        diffuse_tui::render::DiffuseTheme::DEFAULT,
 +    )
+-        .with_expand_lines(6);
 +    .with_expand_lines(6);
      state.render_frame(140, 80);
      let fi = 0;
      let gap_before = state.hunk_leading_gap(fi, 1);
-     assert!(gap_before > 0);
 
-@@ -425,10 +475,15 @@
+@@ -425,9 +475,14 @@
  
  // 10. Expand all merges and reset restores
  #[test]
  fn test_expand_all_merges_and_reset_restores() {
 -    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
--        .with_expand_lines(12);
 +    let mut state = AppState::new(
 +        two_hunk_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        diffuse_tui::render::DiffuseTheme::DEFAULT,
 +    )
+-        .with_expand_lines(12);
 +    .with_expand_lines(12);
      let fi = 0;
      assert_eq!(state.output.files[fi].hunks.len(), 2);
      state.expand_all_hidden();
-     assert_eq!(
 
 @@ -455,9 +510,14 @@
  

@@ -1,11 +1,11 @@
 ### Diff Summary
 
-**16 files changed**: **-180** deletions, **+665** additions
+**16 files changed**: **-185** deletions, **+670** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `crates/diffuse-core/src/git.rs` | `35kB ➞ 36kB` | -0 | +8 |
-| `crates/diffuse-core/src/notes.rs` | `27kB ➞ 30kB` | -40 | +124 |
+| `crates/diffuse-core/src/notes.rs` | `27kB ➞ 30kB` | -44 | +128 |
 | `crates/diffuse-core/src/notes/tests.rs` | `30kB ➞ 34kB` | -0 | +126 |
 | `crates/diffuse-core/src/parse.rs` | `28kB` | -1 | +1 |
 | `crates/diffuse-core/src/pipeline.rs` | `53kB ➞ 54kB` | -1 | +8 |
@@ -16,7 +16,7 @@
 | `crates/diffuse-tui/src/app/notes/tests.rs` | `40kB ➞ 46kB` | -9 | +195 |
 | `crates/diffuse-tui/src/app/render.rs` | `46kB` | -6 | +2 |
 | `crates/diffuse-tui/src/app/tests.rs` | `150kB` | -3 | +5 |
-| `crates/diffuse-tui/src/view/diff_grid.rs` | `19kB` | -7 | +11 |
+| `crates/diffuse-tui/src/view/diff_grid.rs` | `19kB` | -8 | +12 |
 | `crates/diffuse-tui/src/view/diff_grid/tests.rs` | `27kB ➞ 28kB` | -1 | +33 |
 | `crates/diffuse-tui/tests/app_integration.rs` | `25kB` | -3 | +5 |
 | `crates/diffuse/src/notes_cli.rs` | `24kB` | -4 | +3 |
@@ -47,10 +47,10 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/notes.rs</b> <code>(27kB ➞ 30kB: -40 +124)</code></summary>
+<summary><b>crates/diffuse-core/src/notes.rs</b> <code>(27kB ➞ 30kB: -44 +128)</code></summary>
 
 ```diff
-@@ -338,117 +338,185 @@
+@@ -338,119 +338,187 @@
  pub struct LineHash(pub NonZero<u32>);
  
  impl LineHash {
@@ -74,8 +74,6 @@
 +    {
          let mut hash: u32 = 0x811c9dc5;
 -        for byte in content.trim().as_bytes() {
--            hash ^= *byte as u32;
--            hash = hash.wrapping_mul(0x01000193);
 +        let mut first = true;
 +        for line in lines {
 +            if !first {
@@ -84,10 +82,13 @@
 +            }
 +            first = false;
 +            for byte in line.trim().as_bytes() {
+-            hash ^= *byte as u32;
 +                hash ^= *byte as u32;
+-            hash = hash.wrapping_mul(0x01000193);
 +                hash = hash.wrapping_mul(0x01000193);
+-        }
 +            }
-         }
++        }
          let val = if hash == 0 { 1 } else { hash };
          // SAFETY: val is guaranteed non-zero.
          Self(unsafe { NonZero::new_unchecked(val) })
@@ -204,9 +205,9 @@
 +        LineHash::from_lines(lines) == LineHash::from_lines(src.lines())
 +    } else {
 +        true
-+    }
-+}
-+
+     }
+ }
+ 
 +/// Check whether a note anchors cleanly in a file's content lines.
 +///
 +/// Returns true only if:
@@ -233,7 +234,7 @@
 +    let len = (end - start + 1) as usize;
 +    if !note_anchors_cleanly_lines(note, slice.iter().map(|s| s.as_ref())) {
 +        return false;
-     }
++    }
 +
 +    let mut match_count = 0;
 +    for window in file_lines.windows(len) {
@@ -245,10 +246,12 @@
 +        }
 +    }
 +    match_count == 1
- }
- 
++}
++
  /// Load notes from disk. Returns an empty DB if the file does not exist or
  /// fails to parse.
+ pub fn load_notes(path: &Path) -> NotesDB {
+     fs::read_to_string(path)
 
 @@ -479,15 +547,17 @@
          .into_iter()
@@ -279,15 +282,6 @@
          {
              return notes.iter().collect();
          }
--        let prefix = format!("{r}@");
--        let matching: Vec<&'a ReviewNote> = db
--            .iter()
--            .filter(|(k, _)| k.starts_with(&prefix))
--            .filter_map(|(_, repo_map)| repo_map.get(file))
--            .flatten()
--            .collect();
--        if !matching.is_empty() {
--            return matching;
 +        if let Some((repo_name, commit)) = r.split_once('@') {
 +            let prefix = format!("{repo_name}@");
 +            return db
@@ -303,13 +297,22 @@
 +                .flatten()
 +                .collect();
 +        } else {
+-        let prefix = format!("{r}@");
 +            let prefix = format!("{r}@");
+-        let matching: Vec<&'a ReviewNote> = db
 +            return db
+-            .iter()
 +                .iter()
+-            .filter(|(k, _)| k.starts_with(&prefix))
 +                .filter(|(k, _)| k.as_str() == r || k.starts_with(&prefix))
+-            .filter_map(|(_, repo_map)| repo_map.get(file))
 +                .filter_map(|(_, repo_map)| repo_map.get(file))
+-            .flatten()
 +                .flatten()
+-            .collect();
 +                .collect();
+-        if !matching.is_empty() {
+-            return matching;
          }
      }
      db.values()
@@ -321,25 +324,28 @@
              }
          }
 -        let prefix = format!("{r}@");
--        for (k, repo_map) in db {
--            if k.starts_with(&prefix) {
--                for (f, notes) in repo_map {
--                    if !notes.is_empty() {
--                        files.insert(f.clone());
 +        if let Some((repo_name, commit)) = r.split_once('@') {
 +            let prefix = format!("{repo_name}@");
+-        for (k, repo_map) in db {
 +            for (k, repo_map) in db {
+-            if k.starts_with(&prefix) {
 +                if let Some(hash) = k.strip_prefix(&prefix)
 +                    && (commit.starts_with(hash) || hash.starts_with(commit))
 +                {
+-                for (f, notes) in repo_map {
 +                    for (f, notes) in repo_map {
+-                    if !notes.is_empty() {
 +                        if !notes.is_empty() {
+-                        files.insert(f.clone());
 +                            files.insert(f.clone());
+-                    }
 +                        }
-                     }
-                 }
-             }
+-                }
++                    }
+-            }
++                }
 -        }
++            }
 -        if files.is_empty() {
 -            let base_r = r.split('@').next().unwrap_or(r);
 -            let base_prefix = format!("{base_r}@");
@@ -1455,7 +1461,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/view/diff_grid.rs</b> <code>(19kB: -7 +11)</code></summary>
+<summary><b>crates/diffuse-tui/src/view/diff_grid.rs</b> <code>(19kB: -8 +12)</code></summary>
 
 ```diff
 @@ -59,10 +59,10 @@
@@ -1475,22 +1481,23 @@
      let counts = hunk.counts();
      let (dels, adds, mods, movs) = (counts.dels, counts.adds, counts.mods, counts.movs);
      let total = dels + adds + mods + movs;
++    let summary_part = if total > 0 {
 -    let unit = if total == 1 { "line" } else { "lines" };
++        let unit = if total == 1 { "line" } else { "lines" };
 -    let summary = format!("{} {unit}", total);
++        let s = format!("{total} {unit}");
 -    let counts_str = format_counts_plain(&counts);
++        let counts_str = format_counts_plain(&counts);
 -    let summary = if counts_str.is_empty() {
 -        summary
-+    let summary_part = if total > 0 {
-+        let unit = if total == 1 { "line" } else { "lines" };
-+        let s = format!("{total} {unit}");
-+        let counts_str = format_counts_plain(&counts);
 +        if counts_str.is_empty() {
 +            format!(" · {s}")
+-    } else {
 +        } else {
+-        format!("{summary}: {counts_str}")
 +            format!(" · {s}: {counts_str}")
 +        }
-     } else {
--        format!("{summary}: {counts_str}")
++    } else {
 +        String::new()
      };
  

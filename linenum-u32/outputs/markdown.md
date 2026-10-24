@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**26 files changed**: **-920** deletions, **+1080** additions
+**26 files changed**: **-934** deletions, **+1089** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -12,7 +12,7 @@
 | `crates/diffuse-core/src/cluster/pairing.rs` | `29kB` | -10 | +10 |
 | `crates/diffuse-core/src/cluster/tests.rs` | `112kB ➞ 105kB` | -229 | +204 |
 | `crates/diffuse-core/src/collapse.rs` | `86kB` | -101 | +93 |
-| `crates/diffuse-core/src/collapse/tests.rs` | `88kB` | -43 | +49 |
+| `crates/diffuse-core/src/collapse/tests.rs` | `88kB` | -45 | +50 |
 | `crates/diffuse-core/src/counts.rs` | `6kB` | -4 | +4 |
 | `crates/diffuse-core/src/counts/tests.rs` | `4.3kB` | -3 | +3 |
 | `crates/diffuse-core/src/lcs/tests.rs` | `37kB` | -10 | +5 |
@@ -21,15 +21,15 @@
 | `crates/diffuse-core/src/moves.rs` | `5kB` | -16 | +18 |
 | `crates/diffuse-core/src/moves/tests.rs` | `11kB` | -3 | +3 |
 | `crates/diffuse-core/src/old_content.rs` | `7kB` | -6 | +8 |
-| `crates/diffuse-core/src/parse.rs` | `29kB ➞ 32kB` | -177 | +297 |
+| `crates/diffuse-core/src/parse.rs` | `29kB ➞ 32kB` | -178 | +298 |
 | `crates/diffuse-core/src/parse/tests.rs` | `7kB ➞ 9kB` | -5 | +68 |
-| `crates/diffuse-core/src/pipeline.rs` | `54kB` | -39 | +50 |
+| `crates/diffuse-core/src/pipeline.rs` | `54kB` | -41 | +52 |
 | `crates/diffuse-core/src/pipeline/tests.rs` | `88kB` | -19 | +13 |
 | `crates/diffuse-core/src/shift.rs` | `16kB` | -18 | +18 |
-| `crates/diffuse-core/src/shift/tests.rs` | `14kB ➞ 11kB` | -91 | +58 |
+| `crates/diffuse-core/src/shift/tests.rs` | `14kB ➞ 11kB` | -96 | +59 |
 | `crates/diffuse-core/src/visible.rs` | `1.3kB` | -2 | +6 |
 | `crates/diffuse-core/src/visible/tests.rs` | `1.3kB ➞ 1kB` | -13 | +4 |
-| `crates/diffuse-core/src/wire.rs` | `59kB` | -33 | +54 |
+| `crates/diffuse-core/src/wire.rs` | `59kB` | -37 | +58 |
 
 <details open>
 <summary><b>CODE_STYLE.md</b> <code>(8kB ➞ 9kB: -1 +1)</code></summary>
@@ -2093,15 +2093,15 @@
                              let text_len = add_nxt.text().chars().count();
 -                            if text_len > 0 {
 -                                let spans = Spans {
++                            let spans = Spans {
 -                                    del: Vec::new(),
++                                del: Vec::new(),
 -                                    add: vec![(0, text_len)],
++                                add: vec![(0, text_len)],
 -                                };
++                            };
 -                                add_spans.insert(nxt_i, (spans, del_text.clone()));
 -                            }
-+                            let spans = Spans {
-+                                del: Vec::new(),
-+                                add: vec![(0, text_len)],
-+                            };
 +                            add_spans.insert(nxt_i, spans);
 +                            add_runs
 +                                .insert(nxt_i, vec![(RunKind::Add, add_nxt.text().to_string())]);
@@ -2117,15 +2117,15 @@
                              let text_len = add_nxt.text().chars().count();
 -                            if text_len > 0 {
 -                                let spans = Spans {
++                            let spans = Spans {
 -                                    del: Vec::new(),
++                                del: Vec::new(),
 -                                    add: vec![(0, text_len)],
++                                add: vec![(0, text_len)],
 -                                };
++                            };
 -                                add_spans.insert(nxt_i, (spans, del_text.clone()));
 -                            }
-+                            let spans = Spans {
-+                                del: Vec::new(),
-+                                add: vec![(0, text_len)],
-+                            };
 +                            add_spans.insert(nxt_i, spans);
 +                            add_runs
 +                                .insert(nxt_i, vec![(RunKind::Add, add_nxt.text().to_string())]);
@@ -2292,9 +2292,17 @@
 -                    );
 -                    if let Some(runs) = add_runs.get(&ai) {
 -                        a.cached_runs = runs.clone();
++                if let Some(&RowGroup::Aux { anchor }) = add_groups.get(&ai) {
++                    let spans = add_spans.get(&ai).cloned().unwrap_or_else(|| {
++                        if add_line.text.is_empty() {
++                            Spans {
++                                del: Vec::new(),
++                                add: vec![(0, 0)],
 -                    }
++                            }
 -                    a
 -                } else {
++                        } else {
 -                    let mut a = add_line.clone();
 -                    if let Some(runs) = add_runs.get(&ai) {
 -                        a.cached_runs = runs.clone();
@@ -2305,23 +2313,15 @@
 -                    line.group = Some(grp);
 -                }
 -                Row::Add(line)
++                            Spans::default()
 -            }
++                        }
 -            Row::MovTgt(new_line) => {
 -                let mut line = if let Some((spans, _)) = add_spans.get(&ai) {
 -                    let mut a =
 -                        AddLine::with_spans(new_line.num, new_line.text.clone(), spans.clone());
 -                    if let Some(runs) = add_runs.get(&ai) {
 -                        a.cached_runs = runs.clone();
-+                if let Some(&RowGroup::Aux { anchor }) = add_groups.get(&ai) {
-+                    let spans = add_spans.get(&ai).cloned().unwrap_or_else(|| {
-+                        if add_line.text.is_empty() {
-+                            Spans {
-+                                del: Vec::new(),
-+                                add: vec![(0, 0)],
-+                            }
-+                        } else {
-+                            Spans::default()
-+                        }
 +                    });
 +                    let runs = add_runs
 +                        .get(&ai)
@@ -2429,7 +2429,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/collapse/tests.rs</b> <code>(88kB: -43 +49)</code></summary>
+<summary><b>crates/diffuse-core/src/collapse/tests.rs</b> <code>(88kB: -45 +50)</code></summary>
 
 ```diff
 @@ -7,53 +7,55 @@
@@ -2641,13 +2641,14 @@
          )),
          Row::Del(DelLine::new(
 -            LineNum::new(2028).unwrap(),
-+            2028,
-             "                  \"text\": \"        \"",
-         )),
+-            "                  \"text\": \"        \"",
+-        )),
 -        Row::Add(AddLine::new(
 -            LineNum::new(2029).unwrap(),
++            2028,
 -            "                  \"text\": \"    \"",
--        )),
++            "                  \"text\": \"        \"",
+         )),
 -        Row::Ctx(CtxLine::new(
 -            LineNum::new(2029).unwrap(),
 -            LineNum::new(2030).unwrap(),
@@ -2824,13 +2825,13 @@
 -        new_line: crate::parse::AddLine::with_spans(
 -            crate::parse::LineNum::new(90).unwrap(),
 -            new_line.to_string(),
--            ws,
--        ),
--    };
 +    let r = crate::parse::Row::mod_with_spans(
 +        crate::parse::DelLine::new(90, old_line),
 +        crate::parse::AddLine::new(90, new_line),
+-            ws,
 +        ws,
+-        ),
+-    };
 +    );
      let runs = merged_runs(&r);
      // Find the run that adds the new object: it must start cleanly with
@@ -3033,19 +3034,19 @@
 -        new_line: AddLine::with_spans(
 -            LineNum::new(1).unwrap(),
 -            "hello rust",
--            Spans {
--                del: vec![(6, 11)],
--                add: vec![(6, 10)],
--            },
--        ),
--    };
 +    let r_partial = Row::mod_with_spans(
 +        DelLine::new(1, "hello world"),
 +        AddLine::new(1, "hello rust"),
+-            Spans {
 +        Spans {
+-                del: vec![(6, 11)],
 +            del: vec![(6, 11)],
+-                add: vec![(6, 10)],
 +            add: vec![(6, 10)],
+-            },
 +        },
+-        ),
+-    };
 +    );
      assert!(!is_wholesale_replacement(&r_partial));
  
@@ -3055,19 +3056,19 @@
 -        new_line: AddLine::with_spans(
 -            LineNum::new(1).unwrap(),
 -            "  bar",
--            Spans {
--                del: vec![(0, 5)],
--                add: vec![(0, 5)],
--            },
--        ),
--    };
 +    let r_indent = Row::mod_with_spans(
 +        DelLine::new(1, "  foo"),
 +        AddLine::new(1, "  bar"),
+-            Spans {
 +        Spans {
+-                del: vec![(0, 5)],
 +            del: vec![(0, 5)],
+-                add: vec![(0, 5)],
 +            add: vec![(0, 5)],
+-            },
 +        },
+-        ),
+-    };
 +    );
      assert!(!is_wholesale_replacement(&r_indent));
  
@@ -3077,19 +3078,19 @@
 -        new_line: AddLine::with_spans(
 -            LineNum::new(1).unwrap(),
 -            "beta",
--            Spans {
--                del: vec![(0, 5)],
--                add: vec![(0, 4)],
--            },
--        ),
--    };
 +    let r_wholesale = Row::mod_with_spans(
 +        DelLine::new(1, "alpha"),
 +        AddLine::new(1, "beta"),
+-            Spans {
 +        Spans {
+-                del: vec![(0, 5)],
 +            del: vec![(0, 5)],
+-                add: vec![(0, 4)],
 +            add: vec![(0, 4)],
+-            },
 +        },
+-        ),
+-    };
 +    );
      assert!(is_wholesale_replacement(&r_wholesale));
  }
@@ -3266,7 +3267,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/parse.rs</b> <code>(29kB ➞ 32kB: -177 +297)</code></summary>
+<summary><b>crates/diffuse-core/src/parse.rs</b> <code>(29kB ➞ 32kB: -178 +298)</code></summary>
 
 ```diff
 @@ -1,17 +1,12 @@
@@ -3309,14 +3310,15 @@
              num,
              text: text.into(),
 -            group: None,
-         }
-     }
+-        }
+-    }
++        }
 -
 -    #[inline]
 -    pub fn with_group(mut self, group: Option<RowGroup>) -> Self {
 -        self.group = group;
 -        self
--    }
+     }
  }
  
 -/// A line addition: (`line_num`, text, spans, optional donor `del_text`).
@@ -3356,17 +3358,15 @@
 -
 -    #[inline]
 -    pub fn with_spans(num: LineNum, text: impl Into<String>, spans: Spans) -> Self {
-+    pub fn new(num: u32, text: impl Into<String>) -> Self {
-+        crate::require!(num > 0, "line number must be non-zero (1-based)");
-         Self {
-             num,
-             text: text.into(),
+-        Self {
+-            num,
+-            text: text.into(),
 -            del_text: None,
 -            spans,
 -            group: None,
 -            cached_runs: Vec::new(),
-         }
-     }
+-        }
+-    }
 -
 -    #[inline]
 -    pub fn with_donor(
@@ -3375,15 +3375,17 @@
 -        del_text: impl Into<String>,
 -        spans: Spans,
 -    ) -> Self {
--        Self {
--            num,
--            text: text.into(),
++    pub fn new(num: u32, text: impl Into<String>) -> Self {
++        crate::require!(num > 0, "line number must be non-zero (1-based)");
+         Self {
+             num,
+             text: text.into(),
 -            del_text: Some(del_text.into()),
 -            spans,
 -            group: None,
 -            cached_runs: Vec::new(),
--        }
--    }
+         }
+     }
 -
 -    #[inline]
 -    pub fn with_group(mut self, group: Option<RowGroup>) -> Self {
@@ -3628,11 +3630,10 @@
 +            Row::MovSrc { line, .. } => Some(&line.text),
 +            Row::AuxDel { line, .. } => Some(&line.text),
 +            Row::Add(_) | Row::MovTgt { .. } | Row::AuxAdd { .. } | Row::Sep(_) => None,
-         }
-     }
- 
-     #[inline]
--    pub fn old_line_num(&self) -> Option<LineNum> {
++        }
++    }
++
++    #[inline]
 +    pub fn new_text(&self) -> Option<&str> {
 +        match self {
 +            Row::Ctx(ctx_line) => Some(&ctx_line.text),
@@ -3641,10 +3642,11 @@
 +            Row::MovTgt { line, .. } => Some(&line.text),
 +            Row::AuxAdd { line, .. } => Some(&line.text),
 +            Row::Del(_) | Row::MovSrc { .. } | Row::AuxDel { .. } | Row::Sep(_) => None,
-+        }
-+    }
-+
-+    #[inline]
+         }
+     }
+ 
+     #[inline]
+-    pub fn old_line_num(&self) -> Option<LineNum> {
 +    pub fn old_line(&self) -> Option<u32> {
          match self {
              Row::Ctx(ctx_line) => Some(ctx_line.old_pos),
@@ -3790,7 +3792,10 @@
 -                    new_line.spans.reverse(),
 -                );
 -                new.group = old_line.group;
++            Row::Del(del_line) => Row::Add(AddLine::new(del_line.num, del_line.text.clone())),
++            Row::Add(add_line) => Row::Del(DelLine::new(add_line.num, add_line.text.clone())),
 -                Row::Mod {
++            Row::Mod {
 -                    old_line: old,
 -                    new_line: new,
 -                }
@@ -3812,9 +3817,6 @@
 -                del.group = add_line.group;
 -                Row::MovSrc(del)
 -            }
-+            Row::Del(del_line) => Row::Add(AddLine::new(del_line.num, del_line.text.clone())),
-+            Row::Add(add_line) => Row::Del(DelLine::new(add_line.num, add_line.text.clone())),
-+            Row::Mod {
 +                old_line,
 +                new_line,
 +                spans,
@@ -4062,7 +4064,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/pipeline.rs</b> <code>(54kB: -39 +50)</code></summary>
+<summary><b>crates/diffuse-core/src/pipeline.rs</b> <code>(54kB: -41 +52)</code></summary>
 
 ```diff
 @@ -23,9 +23,8 @@
@@ -4129,24 +4131,26 @@
      };
      if f.hunks.len() > 1 {
 
-@@ -566,13 +563,12 @@
+@@ -566,14 +563,13 @@
          && !old_lines.is_empty()
      {
          let mut del_rows = Vec::with_capacity(old_lines.len());
          for (i, line) in old_lines.iter().enumerate() {
 -            if let Some(pos) = NonZero::new((i + 1) as u32) {
--                del_rows.push(crate::parse::Row::Del(crate::parse::DelLine::new(
--                    pos, *line,
--                )));
--            }
 +            let pos = (i + 1) as u32;
+-                del_rows.push(crate::parse::Row::Del(crate::parse::DelLine::new(
 +            del_rows.push(crate::parse::Row::Del(crate::parse::DelLine::new(
+-                    pos, *line,
 +                pos, *line,
+-                )));
 +            )));
-         }
+-            }
++        }
+-        }
          let count = del_rows.len() as u32;
          let hunk = crate::parse::Hunk {
              old_start: 1,
+             old_count: count,
 
 @@ -667,9 +663,9 @@
                  RowKind::Add => vec![OutputRun::new(RunKind::Add, r.text().to_string())],
@@ -4252,24 +4256,26 @@
              let hunk = Hunk {
                  old_start: synth_old_start,
 
-@@ -1540,13 +1552,12 @@
+@@ -1540,14 +1552,13 @@
  /// content is presented as common context rows.
  pub fn synthesize_plain_common_context_hunk(lines: &[&str]) -> crate::parse::Hunk {
      let mut ctx_rows = Vec::with_capacity(lines.len());
      for (i, line) in lines.iter().enumerate() {
 -        if let Some(pos) = NonZero::new((i + 1) as u32) {
--            ctx_rows.push(crate::parse::Row::Ctx(crate::parse::CtxLine::new(
--                pos, pos, *line,
--            )));
--        }
 +        let pos = (i + 1) as u32;
+-            ctx_rows.push(crate::parse::Row::Ctx(crate::parse::CtxLine::new(
 +        ctx_rows.push(crate::parse::Row::Ctx(crate::parse::CtxLine::new(
+-                pos, pos, *line,
 +            pos, pos, *line,
+-            )));
 +        )));
-     }
+-        }
++    }
+-    }
      let count = ctx_rows.len() as u32;
      crate::parse::Hunk {
          old_start: 1,
+         old_count: count,
 ```
 
 </details>
@@ -4300,13 +4306,13 @@
 -        new_line: AddLine::with_spans(
 -            LineNum::new(1078).unwrap(),
 -            new_1078,
--            word_spans(old_1078, new_1078),
--        ),
--    };
 +    let r_1078 = Row::mod_with_spans(
 +        DelLine::new(1078, old_1078),
 +        AddLine::new(1078, new_1078),
+-            word_spans(old_1078, new_1078),
 +        word_spans(old_1078, new_1078),
+-        ),
+-    };
 +    );
      let runs_1078 = crate::merge::merged_runs(&r_1078);
      let non_common_1078: Vec<(RunKind, &str)> = runs_1078
@@ -4323,13 +4329,13 @@
 -        new_line: AddLine::with_spans(
 -            LineNum::new(1079).unwrap(),
 -            new_1079,
--            word_spans(old_1079, new_1079),
--        ),
--    };
 +    let r_1079 = Row::mod_with_spans(
 +        DelLine::new(1079, old_1079),
 +        AddLine::new(1079, new_1079),
+-            word_spans(old_1079, new_1079),
 +        word_spans(old_1079, new_1079),
+-        ),
+-    };
 +    );
      let runs_1079 = crate::merge::merged_runs(&r_1079);
      let non_common_1079: Vec<(RunKind, &str)> = runs_1079
@@ -4463,7 +4469,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/shift/tests.rs</b> <code>(14kB ➞ 11kB: -91 +58)</code></summary>
+<summary><b>crates/diffuse-core/src/shift/tests.rs</b> <code>(14kB ➞ 11kB: -96 +59)</code></summary>
 
 ```diff
 @@ -1,8 +1,8 @@
@@ -4702,13 +4708,14 @@
      let h = hunk(vec![
          Row::Del(DelLine::new(
 -            LineNum::new(2028).unwrap(),
-+            2028,
-             "                  \"text\": \"        \"",
-         )),
+-            "                  \"text\": \"        \"",
+-        )),
 -        Row::Add(AddLine::new(
 -            LineNum::new(2029).unwrap(),
++            2028,
 -            "                  \"text\": \"    \"",
--        )),
++            "                  \"text\": \"        \"",
+         )),
 -        Row::Add(AddLine::new(
 -            LineNum::new(2030).unwrap(),
 -            "                },",
@@ -4834,7 +4841,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/wire.rs</b> <code>(59kB: -33 +54)</code></summary>
+<summary><b>crates/diffuse-core/src/wire.rs</b> <code>(59kB: -37 +58)</code></summary>
 
 ```diff
 @@ -16,9 +16,9 @@
@@ -4867,7 +4874,6 @@
 -                let num = r.old_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
 -                let mut del = DelLine::new(num, r.old_text());
 -                del.group = r.group;
--                Row::Del(del)
 +                let num = r.old_line.expect("Del row must have old line");
 +                let del = DelLine::new(num, r.old_text());
 +                if let Some(RowGroup::Aux { anchor }) = r.group {
@@ -4878,9 +4884,11 @@
 +                        cached_runs,
 +                    }
 +                } else {
+-                Row::Del(del)
 +                    Row::Del(del)
+-            }
 +                }
-             }
++            }
              RowKind::Add => {
 -                let num = r.new_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
 -                let mut add = if r.is_aux() {
@@ -4901,8 +4909,9 @@
 -                add.cached_runs = cached_runs;
 -                Row::Add(add)
 +                    Row::Add(add)
+-            }
 +                }
-             }
++            }
              RowKind::Mod => {
 -                let old_num = r.old_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
 -                let new_num = r.new_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
@@ -4952,12 +4961,14 @@
 +                        line,
 +                        spans,
 +                        cached_runs,
+-                }
 +                    }
-                 }
-             },
+-            },
 -            RowKind::File | RowKind::Sep => {
 -                Row::Ctx(CtxLine::new(LineNum::MIN, LineNum::MIN, r.new_text()))
 -            }
++                }
++            },
 +            RowKind::File | RowKind::Sep => Row::Sep(r.new_text()),
          }
      }
