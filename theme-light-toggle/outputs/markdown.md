@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**42 files changed**: **-760** deletions, **+3239** additions
+**42 files changed**: **-762** deletions, **+3240** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -37,7 +37,7 @@
 | `crates/diffuse-tui/src/view.rs` | `3.4kB ➞ 3.3kB` | -5 | +5 |
 | `crates/diffuse-tui/src/view/diff_grid.rs` | `21kB ➞ 19kB` | -125 | +22 |
 | `crates/diffuse-tui/src/view/diff_grid/tests.rs` | `25kB ➞ 27kB` | -36 | +165 |
-| `crates/diffuse-tui/src/view/header.rs` | `18kB ➞ 20kB` | -74 | +120 |
+| `crates/diffuse-tui/src/view/header.rs` | `18kB ➞ 20kB` | -76 | +121 |
 | `crates/diffuse-tui/src/view/header/tests.rs` | `44kB ➞ 48kB` | -32 | +231 |
 | `crates/diffuse-tui/src/view/modals.rs` | `30kB ➞ 32kB` | -77 | +135 |
 | `crates/diffuse-tui/src/view/modals/tests.rs` | `23kB ➞ 24kB` | -17 | +46 |
@@ -5625,7 +5625,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/view/header.rs</b> <code>(18kB ➞ 20kB: -74 +120)</code></summary>
+<summary><b>crates/diffuse-tui/src/view/header.rs</b> <code>(18kB ➞ 20kB: -76 +121)</code></summary>
 
 ```diff
 @@ -2,14 +2,14 @@
