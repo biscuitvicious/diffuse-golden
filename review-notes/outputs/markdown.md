@@ -383,7 +383,7 @@
 ```
 
 > [!NOTE]
-> 💬 **Line 32**: Coordinate anchoring test: line content (    }) recurs across the file, but exact old/new coordinate matching pins the note to its recorded row, so duplicated content elsewhere cannot displace it.
+> 💬 **Line 32**: Ambiguity guard test: line content matches (    }), but chunk is not unique across the file. The uniqueness check prevents false re-anchoring and safely places the note onto the file header banner.
 >
 > [!NOTE]
 > 💬 **Lines 365-465**: Cross-hunk span test: selection spans across Hunk 1 and Hunk 2, bridging the unmodified gap between them to verify automatic hunk merging.
