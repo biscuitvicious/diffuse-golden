@@ -17,9 +17,21 @@
 {48;5;233}{38;5;245} 620  {39}{38;5;245}                f.new_bytes = size;{49}{39}
 {48;5;233}{38;5;245} 621  {39}{38;5;245}                f.old_bytes = size;{49}{39}
 {48;5;234}{1}{38;5;231} F2/16 {22}{38;5;254}crates/diffuse-core/src/notes.rs{39}{1}{38;5;231} {38;5;203}−17{39} {38;5;120}+101{39} {38;5;214}~27{39} {38;5;220}💬2{39}{22}{38;5;254} (27kB ➞ 30kB){39}{1}{38;5;231} · 2 notes{0}
-{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}💬 {39}Ambiguity guard test: line content matches ( }), but chunk is not unique{0}
-{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}│  {39} across the file. The uniqueness check prevents false re-anchoring and s{0}
-{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}╰  {39}afely places the note onto the file header banner.                      {0}
+{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}💬 {39}Coordinate anchoring test: line content ( }) recurs across the file, but{0}
+{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}│  {39} exact old/new coordinate matching pins the note to its recorded row, so{0}
+{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}╰  {39} duplicated content elsewhere cannot displace it.                       {0}
+{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}💬 {39}Cross-hunk span test: selection spans across Hunk 1 and Hunk 2, bridging{0}
+{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}╰  {39} the unmodified gap between them to verify automatic hunk merging.      {0}
+{48;5;233}{38;5;245}@@ -28,9 +28,9 @@{49}{39}
+{48;5;233}{38;5;245}  28  {39}{38;5;245}        match self {{49}{39}
+{48;5;233}{38;5;245}  29  {39}{38;5;245}            Side::New => Side::Old,{49}{39}
+{48;5;233}{38;5;245}  30  {39}{38;5;245}            Side::Old => Side::New,{49}{39}
+{48;5;233}{38;5;245}  31  {39}{38;5;245}        }{49}{39}
+{48;5;233}{38;5;245}  32  {39}{38;5;245}    }{49}{39}
+{48;5;233}{38;5;245}  33  {39}{38;5;245}}{49}{39}
+{48;5;233}{38;5;245}  34  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}  35  {39}{38;5;245}/// Lifecycle status of a review note.{49}{39}
+{48;5;233}{38;5;245}  36  {39}{38;5;245}#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]{49}{39}
 {48;5;233}{38;5;245}@@ -338,119 +338,187 @@{49}{39}
 {48;5;233}{38;5;245} 338  {39}{38;5;245}pub struct LineHash(pub NonZero<u32>);{49}{39}
 {48;5;233}{38;5;245} 339  {39}{38;5;245}{49}{39}
@@ -163,8 +175,6 @@
 {48;5;233}{3;38;5;203} 449{23} -{39}{38;5;203}        None => true,{49}{39}
 {48;5;233}{38;5;120} 464 +{39}{38;5;120}    note_anchors_cleanly_lines(note, [line_content]){49}{39}
 {48;5;233}{38;5;120} 465 +{39}{38;5;120}}{49}{39}
-{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}💬 {39}Cross-hunk span test: selection spans across Hunk 1 and Hunk 2, bridging{0}
-{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}╰  {39} the unmodified gap between them to verify automatic hunk merging.      {0}
 {48;5;233}{38;5;120} 466 +{39}{38;5;120}{49}{39}
 {48;5;233}{38;5;120} 467 +{39}{38;5;120}/// Check whether a note anchors cleanly against all selected lines.{49}{39}
 {48;5;233}{38;5;120} 468 +{39}{38;5;120}pub fn note_anchors_cleanly_lines<'a, I>(note: &ReviewNote, lines: I) -> bool{49}{39}
@@ -1321,6 +1331,13 @@
 {48;5;233}{38;5;245}  50  {39}{38;5;245}    .collect();{49}{39}
 {48;5;233}{38;5;245}  51  {39}{38;5;245}    run_pipeline_full({49}{39}
 {48;5;234}{1}{38;5;231} F13/16 {22}{38;5;254}crates/diffuse-tui/src/view/diff_grid.rs{39}{1}{38;5;231} {38;5;203}−1{39} {38;5;120}+5{39} {38;5;214}~7{39} {38;5;220}💬2{39} {38;2;60;180;240}🔄1{39}{22}{38;5;254} (19kB){39}{1}{38;5;231} · 3 notes                                                                              {0}
+{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}💬 {39}Multi-line selection covering summary_part: verifies that zero totals pr{0}
+{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}╰  {39}oduce an empty string so the count badge is omitted cleanly.            {0}
+{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}💬 {39}Synthetic hunk test: isolated context hunk synthesized in an otherwise u{0}
+{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}│  {39}nmodified region of a modified file. Exercises zero-count hunk divider w{0}
+{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}╰  {39}ithout count badge.                                                     {0}
+{48;5;234}{38;2;60;180;240}▌{38;2;220;220;20}███{39} {38;5;255}🔄 {39}Old implementation formatted unit and count directly here; replaced by s{0}
+{48;5;234}{38;2;60;180;240}▌{38;2;220;220;20}███{39} {38;5;255}╰  {39}ummary_part logic.                                                      {0}
 {48;5;233}{38;5;245}@@ -59,10 +59,10 @@{49}{39}
 {48;5;233}{38;5;245}  59  {39}{38;5;245}        None{49}{39}
 {48;5;233}{38;5;245}  60  {39}{38;5;245}    }{49}{39}
@@ -1328,9 +1345,6 @@
 {48;5;233}{38;5;245}  62  {39}{38;5;245}{49}{39}
 {48;5;233}{38;5;245}  63  {39}{38;5;245}/// Char column of the collapse/expand triangle in [`file_header_text`].{49}{39}
 {48;5;233}{38;5;245}  64  {39}{38;5;245}pub const FILE_HEADER_INDICATOR_COL: usize = 5;{49}{39}
-{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}💬 {39}Synthetic hunk test: isolated context hunk synthesized in an otherwise u{0}
-{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}│  {39}nmodified region of a modified file. Exercises zero-count hunk divider w{0}
-{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}╰  {39}ithout count badge.                                                     {0}
 {48;5;233}{38;5;245}  65  {39}{38;5;245}{49}{39}
 {48;5;233}{38;5;245}  66  {39}{38;5;245}/// Indicator prefix (with file position badge) and collapse tag of a file{49}{39}
 {48;5;233}{38;5;245}  67  {39}{38;5;245}/// header banner row: `════ ▼ F3/17 · ` or `════ F3/17 · ` for binaries.{49}{39}
@@ -1359,10 +1373,6 @@
 {48;5;233}{38;5;120} 353 +{39}{38;5;120}    } else {{49}{39}
 {48;5;233}{38;5;120} 354 +{39}{38;5;120}        String::new(){49}{39}
 {48;5;233}{38;5;245} 355  {39}{38;5;245}    };{49}{39}
-{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}💬 {39}Multi-line selection covering summary_part: verifies that zero totals pr{0}
-{48;5;234}{38;2;250;75;40}▌{38;2;220;220;20}███{39} {38;5;255}╰  {39}oduce an empty string so the count badge is omitted cleanly.            {0}
-{48;5;234}{38;2;60;180;240}▌{38;2;220;220;20}███{39} {38;5;255}🔄 {39}Old implementation formatted unit and count directly here; replaced by s{0}
-{48;5;234}{38;2;60;180;240}▌{38;2;220;220;20}███{39} {38;5;255}╰  {39}ummary_part logic.                                                      {0}
 {48;5;233}{38;5;245} 356  {39}{38;5;245}{49}{39}
 {48;5;233}{38;5;245} 357  {39}{38;5;245}    let gap_part = if hidden_gap > 0 {{49}{39}
 {48;5;233}{38;5;245} 358  {39}{38;5;245}        let gap_unit = if hidden_gap == 1 { "line" } else { "lines" };{49}{39}

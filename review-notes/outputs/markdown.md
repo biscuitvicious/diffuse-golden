@@ -50,6 +50,17 @@
 <summary><b>crates/diffuse-core/src/notes.rs</b> <code>(27kB ➞ 30kB: -44 +128)</code></summary>
 
 ```diff
+@@ -28,9 +28,9 @@
+         match self {
+             Side::New => Side::Old,
+             Side::Old => Side::New,
+         }
+     }
+ }
+ 
+ /// Lifecycle status of a review note.
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+
 @@ -338,119 +338,187 @@
  pub struct LineHash(pub NonZero<u32>);
  
@@ -372,7 +383,7 @@
 ```
 
 > [!NOTE]
-> 💬 **Line 32**: Ambiguity guard test: line content matches (    }), but chunk is not unique across the file. The uniqueness check prevents false re-anchoring and safely places the note onto the file header banner.
+> 💬 **Line 32**: Coordinate anchoring test: line content (    }) recurs across the file, but exact old/new coordinate matching pins the note to its recorded row, so duplicated content elsewhere cannot displace it.
 >
 > [!NOTE]
 > 💬 **Lines 365-465**: Cross-hunk span test: selection spans across Hunk 1 and Hunk 2, bridging the unmodified gap between them to verify automatic hunk merging.
