@@ -1,17 +1,16 @@
 {"t":"file_header","path":"AGENTS.md","status":"modified","oldBytes":6517,"newBytes":9333,"newLineCount":145,"oldLineCount":107,"hunkCount":2}
-{"t":"hunk_header","oldStart":15,"oldCount":27,"newStart":15,"newCount":26,"rowCount":31}
+{"t":"hunk_header","oldStart":15,"oldCount":27,"newStart":15,"newCount":26,"rowCount":30}
 ["ctx",15,15,["_(embed the pipeline) and a binary (a CLI that reads a diff and emits the"]]
 ["ctx",16,16,["_token-stream JSON)."]]
 ["ctx",17,17,[]]
 ["ctx",18,18,["_The workspace also holds the engine's first consumer: ",["_**","dlm"],["_`","dlm"],["_extension/pi/","cde",1],["_`","dlm"],["_**","dlm"],"_ —"]]
 ["mod",19,19,["_the pi review extension","- (TypeScript renderer + TUI), moved in at PLAN.md","+. The extension is a ",["+**","dlm"],["+thin client","bld",1],["+**","dlm"],"+: ",["+`","dlm"],["+/review","cde"],["+`","dlm"]]]
 ["del",20,null,["-Phase 2 so the engine and its consumer change together. The extension runs"]]
-["del",21,null,["-the **rust backend** — it spawns the diffuse binary BUNDLED with it"]]
+["add",null,20,["+resolves the git repository, stops the pi TUI, and spawns the bundled"]]
+["mod",21,21,["-the **rust backend** — it spawns the diffuse",["+`","dlm"],["+diffuse","cde"],["+`","dlm"],"_ binary ","-BUNDLED","+(",["+`","dlm"],["+bin/diffuse","cde"],["+`","dlm"],"+) in interactive TUI mode","_ with ","-it",["+`","dlm"],["+stdio: \"inherit\"","cde"],["+`","dlm"],"+."]]
 ["del",22,null,["-(`bin/diffuse`, resolved next to review.ts) and renders its token-stream"]]
 ["del",23,null,["-JSON; **Phase 4's equivalence gate passed** (the rust backend renders the"]]
 ["del",24,null,["-byte-identical golden). The TS engine and the reference repo are removed."]]
-["add",null,20,["+resolves the git repository, stops the pi TUI, and spawns the bundled"]]
-["add",null,21,[["+`","dlm"],["+diffuse","cde"],["+`","dlm"],"+ binary (",["+`","dlm"],["+bin/diffuse","cde"],["+`","dlm"],"+) in interactive TUI mode with ",["+`","dlm"],["+stdio: \"inherit\"","cde"],["+`","dlm"],"+."]]
 ["add",null,22,["+All diff parsing, rendering, TUI interaction, note persistence, and git actions"]]
 ["add",null,23,["+are owned entirely by the native Rust implementation in ",["+`","dlm"],["+crates/","cde"],["+`","dlm"],"+."]]
 ["ctx",25,24,[]]
@@ -86,9 +85,9 @@
 ["ctx",93,131,["_  ","_gitignored (build artifacts)."]]
 ["ctx",94,132,[["_- ","dlm"],"_The extension's suite runs with ",["_`","dlm"],["_npm test","cde"],["_`","dlm"],"_ in ",["_`","dlm"],["_extension/pi/","cde"],["_`","dlm"],"_ (rust-only:"]]
 ["ctx",95,133,["_  ","_the unit suite + the golden walk over both corpora). ",["_`","dlm"],["_scripts/build-bin.sh","cde"],["_`","dlm"]]]
-{"t":"file_footer","path":"AGENTS.md","counts":{"adds":43,"dels":5,"mods":6,"movs":0}}
+{"t":"file_footer","path":"AGENTS.md","counts":{"adds":42,"dels":4,"mods":7,"movs":0}}
 {"t":"file_header","path":"CODE_STYLE.md","status":"modified","oldBytes":4937,"newBytes":8154,"newLineCount":160,"oldLineCount":125,"hunkCount":2}
-{"t":"hunk_header","oldStart":32,"oldCount":35,"newStart":32,"newCount":70,"rowCount":73}
+{"t":"hunk_header","oldStart":32,"oldCount":35,"newStart":32,"newCount":70,"rowCount":72}
 ["ctx",32,32,["_Imports are organized into distinct groups separated by a single blank line, ordered from outer to inner scope:"]]
 ["ctx",33,33,[]]
 ["ctx",34,34,[["_1. ","dlm"],["_**","dlm"],["_Standard Library","bld",1],["_**","dlm"],"_: ",["_`","dlm"],["_use std::{...};","cde"],["_`","dlm"]]]
@@ -100,9 +99,8 @@
 ["ctx",39,39,[]]
 ["ctx",40,40,["_Within each group, ",["_`","dlm"],["_rustfmt","cde"],["_`","dlm"],"_ alphabetizes and merges imports from the same crate into a single ",["_`","dlm"],["_use","cde"],["_`","dlm"],"_ block (",["_`","dlm"],["_imports_granularity = \"Crate\"","cde"],["_`","dlm"],"_)."]]
 ["ctx",41,41,[]]
-["del",42,null,["-### No Inline Qualified References"]]
+["mod",42,42,[["_###","dlm"],"_ ","-No",["+Top-Level Imports &","dlm",1],["_ Inline ","dlm",1],"-Qualified References",["+Qualification","dlm",1]]]
 ["del",43,null,["-Avoid inline fully-qualified paths such as `crate::parse::Row`, `crate::lcs::*`, or `std::collections::HashMap` in function signatures, struct fields, or function bodies."]]
-["add",null,42,[["+###","dlm"],"+ ",["+Top-Level Imports & Inline Qualification","dlm",1]]]
 ["ctx",44,43,[]]
 ["add",null,44,["+As a general rule of thumb, always aim to import types, traits, and functions at the top of the file rather than writing long inline qualified paths. However, apply this with common sense in favor of idiomatic, clean Rust style:"]]
 ["add",null,45,[]]
@@ -179,7 +177,7 @@
 ["ctx",105,140,[["_###","dlm"],"_ ",["_All-in-One Check Script","dlm",1]]]
 ["ctx",106,141,["_Run ",["_[","dlm"],["_`","dlm"],["_scripts/check.sh","cde",4],["_`","dlm"],["_](","dlm"],["_file:///home/daniel/lab/diffuse/scripts/check.sh","url",4],["_)","dlm"],"_ to format, auto-fix clippy lints, run tests, and verify extension equivalence:"]]
 ["ctx",107,142,[["_```bash","fbo"]]]
-{"t":"file_footer","path":"CODE_STYLE.md","counts":{"adds":38,"dels":3,"mods":14,"movs":0},"fences":[{"start":19,"end":19,"lang":"sh"},{"start":24,"end":24,"lang":"sh"},{"start":55,"end":63,"lang":"rs"},{"start":67,"end":71,"lang":"rs"},{"start":103,"end":110,"lang":"rs"},{"start":143,"end":143,"lang":"sh"},{"start":149,"end":149,"lang":"sh"},{"start":154,"end":154,"lang":"sh"}]}
+{"t":"file_footer","path":"CODE_STYLE.md","counts":{"adds":37,"dels":2,"mods":15,"movs":0},"fences":[{"start":19,"end":19,"lang":"sh"},{"start":24,"end":24,"lang":"sh"},{"start":55,"end":63,"lang":"rs"},{"start":67,"end":71,"lang":"rs"},{"start":103,"end":110,"lang":"rs"},{"start":143,"end":143,"lang":"sh"},{"start":149,"end":149,"lang":"sh"},{"start":154,"end":154,"lang":"sh"}]}
 {"t":"file_header","path":"Cargo.lock","status":"modified","oldBytes":7454,"newBytes":60427,"newLineCount":2485,"oldLineCount":288,"hunkCount":5}
 {"t":"hunk_header","oldStart":1,"oldCount":8,"newStart":1,"newCount":14,"rowCount":14}
 ["ctx",1,1,["_# This file is automatically @generated by Cargo."]]
@@ -2790,7 +2788,7 @@
 ["add",null,33,[["+- ","dlm"],["+**","dlm"],["+`","dlm"],["+cargo install --locked","cde",1],["+`","dlm"],["+**","dlm"],"+: Always use ",["+`","dlm"],["+--locked","cde"],["+`","dlm"],"+ when installing binaries locally (e.g., ",["+`","dlm"],["+cargo install --locked --path crates/diffuse --force","cde"],["+`","dlm"],"+) to ensure deterministic builds strictly bound to the pinned versions in ",["+`","dlm"],["+Cargo.lock","cde"],["+`","dlm"],"+."]]
 {"t":"file_footer","path":"GUIDELINES.md","counts":{"adds":33,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"README.md","status":"modified","oldBytes":5523,"newBytes":11114,"newLineCount":334,"oldLineCount":124,"hunkCount":1}
-{"t":"hunk_header","oldStart":1,"oldCount":124,"newStart":1,"newCount":334,"rowCount":428}
+{"t":"hunk_header","oldStart":1,"oldCount":124,"newStart":1,"newCount":334,"rowCount":427}
 ["ctx",1,1,[["_#","dlm"],"_ ",["_diffuse","dlm",1]]]
 ["ctx",2,2,[]]
 ["del",3,null,["-A **diff engine** — the part of a code-review tool that reads a `git diff`"]]
@@ -2800,12 +2798,11 @@
 ["add",null,5,[["+[![","dlm"],["+Build & Test","lnk",4],["+](","dlm"],["+https://img.shields.io/badge/checks-passing-brightgreen.svg)](scripts/check.sh","url",4],["+)","dlm"]]]
 ["ctx",5,6,[]]
 ["del",6,null,["-A raw diff says \"these lines were removed, those were added\". A diff"]]
-["del",7,null,["-engine says more: *which removed line became which added line*, *which"]]
+["mod",7,7,["+A high-performance ",["+**","dlm"],["+diff ","bld",1],["_engine","bld",1],"- says more: *which removed line became which added line*",["+**","dlm"],"+, ",["+**","dlm"],["+ANSI terminal renderer","bld",1],["+**","dlm"],"_, ","-*which","+and ",["+**","dlm"],["+interactive code review TUI","bld",1],["+**","dlm"],"+ written natively in Rust."]]
 ["del",8,null,["-lines just moved elsewhere*, *what exactly changed inside a line that was"]]
 ["del",9,null,["-rewritten*. That richer description is what a review UI displays — with"]]
 ["del",10,null,["-struck-through deleted words, filled-in added words, muted moved lines,"]]
 ["del",11,null,["-and method-level anchors."]]
-["add",null,7,["+A high-performance ",["+**","dlm"],["+diff engine","bld",1],["+**","dlm"],"+, ",["+**","dlm"],["+ANSI terminal renderer","bld",1],["+**","dlm"],"+, and ",["+**","dlm"],["+interactive code review TUI","bld",1],["+**","dlm"],"+ written natively in Rust."]]
 ["ctx",12,8,[]]
 ["del",13,null,["-## The pipeline"]]
 ["add",null,9,[["+---","rul",1]]]
@@ -3219,7 +3216,7 @@
 ["del",123,null,["-deliberate: it separates \"did the port break anything\" from \"would a"]]
 ["del",124,null,["-redesign be better\"."]]
 ["add",null,334,["+MIT © Daniel"]]
-{"t":"file_footer","path":"README.md","counts":{"adds":305,"dels":94,"mods":5,"movs":0},"fences":[{"start":49,"end":49,"lang":"sh"},{"start":55,"end":55,"lang":"sh"},{"start":61,"end":83,"lang":"sh"},{"start":148,"end":149,"lang":"toml"},{"start":169,"end":196,"lang":"rs"},{"start":206,"end":214,"lang":"rs"},{"start":224,"end":239,"lang":"rs"},{"start":249,"end":267,"lang":"rs"},{"start":275,"end":289,"lang":""},{"start":297,"end":302,"lang":""},{"start":312,"end":319,"lang":"sh"},{"start":327,"end":327,"lang":"sh"}]}
+{"t":"file_footer","path":"README.md","counts":{"adds":304,"dels":93,"mods":6,"movs":0},"fences":[{"start":49,"end":49,"lang":"sh"},{"start":55,"end":55,"lang":"sh"},{"start":61,"end":83,"lang":"sh"},{"start":148,"end":149,"lang":"toml"},{"start":169,"end":196,"lang":"rs"},{"start":206,"end":214,"lang":"rs"},{"start":224,"end":239,"lang":"rs"},{"start":249,"end":267,"lang":"rs"},{"start":275,"end":289,"lang":""},{"start":297,"end":302,"lang":""},{"start":312,"end":319,"lang":"sh"},{"start":327,"end":327,"lang":"sh"}]}
 {"t":"file_header","path":"ROADMAP.md","status":"added","newBytes":3488,"newLineCount":57,"oldLineCount":0,"hunkCount":1}
 {"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":57,"rowCount":57}
 ["add",null,1,[["+#","dlm"],"+ ",["+diffuse — project roadmap","dlm",1]]]
@@ -9402,13 +9399,12 @@
 ["ctx",12,14,[["_fn","kwd"],"_ ",["_row","fun"],["_(","opr"],"_kind",["_:","opr"],"_ ",["_RowKind","typ"],["_,","opr"],"_ ","_text",["_:","opr"],"_ ",["_&","opr"],"_str",["_,","opr"],"_ ","_new_line",["_:","opr"],"_ ",["_Option","typ"],["_<","opr"],"_u32",["_>","opr"],["_,","opr"],"_ ","_old_line",["_:","opr"],"_ ",["_Option","typ"],["_<","opr"],"_u32",["_>","opr"],["_)","opr"],"_ ",["_-","opr"],["_>","opr"],"_ ",["_Row","typ"],"_ ",["_{","opr"]]]
 ["ctx",13,15,["_    ",["_match","kwd"],"_ ","_kind","_ ",["_{","opr"]]]
 ["ctx",14,16,["_        ",["_RowKind","typ"],["_:","opr"],["_:","opr"],["_Del","typ"],"_ ",["_=","opr"],["_>","opr"],"_ ",["_{","opr"]]]
-{"t":"hunk_header","oldStart":31,"oldCount":9,"newStart":33,"newCount":9,"rowCount":10}
+{"t":"hunk_header","oldStart":31,"oldCount":9,"newStart":33,"newCount":9,"rowCount":9}
 ["ctx",31,33,["_            ",["_let","kwd"],"_ ","_old_num","_ ",["_=","opr"],"_ ","_old_line",["_.","opr"],["_and_then","fun"],["_(","opr"],["_LineNum","typ"],["_:","opr"],["_:","opr"],"_new",["_)","opr"],["_.","opr"],["_unwrap_or","fun"],["_(","opr"],["_LineNum","typ"],["_:","opr"],["_:","opr"],["_MIN","typ"],["_)","opr"],["_;","opr"]]]
 ["ctx",32,34,["_            ",["_let","kwd"],"_ ","_new_num","_ ",["_=","opr"],"_ ","_new_line",["_.","opr"],["_and_then","fun"],["_(","opr"],["_LineNum","typ"],["_:","opr"],["_:","opr"],"_new",["_)","opr"],["_.","opr"],["_unwrap_or","fun"],["_(","opr"],["_LineNum","typ"],["_:","opr"],["_:","opr"],["_MIN","typ"],["_)","opr"],["_;","opr"]]]
 ["ctx",33,35,["_            ",["_Row","typ"],["_:","opr"],["_:","opr"],["_Ctx","typ"],["_(","opr"],["_CtxLine","typ"],["_:","opr"],["_:","opr"],["_new","fun"],["_(","opr"],"_old_num",["_,","opr"],"_ ","_new_num",["_,","opr"],"_ ","_text",["_)","opr"],["_)","opr"]]]
 ["ctx",34,36,["_        ",["_}","opr"]]]
-["del",35,null,["-        RowKind::Sep | RowKind::File => Row::Sep(text.to_string()),"]]
-["add",null,37,["+        ",["+RowKind","typ"],["+:","opr"],["+:","opr"],["+File","typ"],"+ ",["+|","opr"],"+ ",["+RowKind","typ"],["+:","opr"],["+:","opr"],["+Sep","typ"],"+ ",["+=","opr"],["+>","opr"],"+ ",["+Row","typ"],["+:","opr"],["+:","opr"],["+Ctx","typ"],["+(","opr"],["+CtxLine","typ"],["+:","opr"],["+:","opr"],["+new","fun"],["+(","opr"],["+LineNum","typ"],["+:","opr"],["+:","opr"],["+MIN","typ"],["+,","opr"],"+ ",["+LineNum","typ"],["+:","opr"],["+:","opr"],["+MIN","typ"],["+,","opr"],"+ ","+text",["+)","opr"],["+)","opr"],["+,","opr"]]]
+["mod",35,37,["_        ","-RowKind::Sep | ",["_RowKind","typ"],["_::","opr"],["_File","typ"],"_ ",["+|","opr"],"+ ",["+RowKind","typ"],["+::","opr"],["+Sep","typ"],"+ ",["_=>","opr"],"_ ",["_Row","typ"],["_::","opr"],"-Sep",["+Ctx","typ"],["_(","opr"],["+CtxLine","typ"],["+::","opr"],["+new","fun"],["+(","opr"],["+LineNum","typ"],["+::","opr"],["+MIN","typ"],["+,","opr"],"+ ",["+LineNum","typ"],["+::","opr"],["+MIN","typ"],["+,","opr"],"+ ","_text","-.to_string(",["_)),","opr"]]]
 ["ctx",36,38,["_    ",["_}","opr"]]]
 ["ctx",37,39,[["_}","opr"]]]
 ["ctx",38,40,["_"]]
@@ -9688,7 +9684,7 @@
 ["ctx",620,642,["_        ",["_.","opr"],["_iter","fun"],["_(","opr"],["_)","opr"]]]
 ["ctx",621,643,["_        ",["_.","opr"],["_find","fun"],["_(","opr"],["_|","opr"],"_r",["_|","opr"],"_ ","_r",["_.","opr"],["_new_line","fun"],["_(","opr"],["_)","opr"],"_ ",["_=","opr"],["_=","opr"],"_ ",["_Some","typ"],["_(","opr"],["_151","num"],["_)","opr"],["_)","opr"]]]
 ["ctx",622,644,["_        ",["_.","opr"],["_expect","fun"],["_(","opr"],["_\"line 151 exists\"","str"],["_)","opr"],["_;","opr"]]]
-{"t":"hunk_header","oldStart":637,"oldCount":21,"newStart":659,"newCount":21,"rowCount":22}
+{"t":"hunk_header","oldStart":637,"oldCount":21,"newStart":659,"newCount":21,"rowCount":21}
 ["ctx",637,659,[["_}","opr"]]]
 ["ctx",638,660,["_"]]
 ["ctx",639,661,[["_#","opr"],["_[","opr"],"_test",["_]","opr"]]]
@@ -9702,8 +9698,7 @@
 ["mod",647,669,["_        ",["_\"    pub fn epoch(&self) -> u64 {\"","str"],"-.into()",["_,","opr"]]]
 ["mod",648,670,["_        ",["_\"        0\"","str"],"-.into()",["_,","opr"]]]
 ["mod",649,671,["_        ",["_\"    }\"","str"],"-.into()",["_,","opr"]]]
-["del",650,null,["-        \"\".into(),"]]
-["add",null,672,["+        ",["+\"\"","str"],["+,","opr"]]]
+["mod",650,672,["_        ",["_\"\"","str"],"-.into()",["_,","opr"]]]
 ["mod",651,673,["_        ",["_\"    pub fn lookup(&self, key: &CacheKey, epoch: u64) -> Option<ResolutionResult> {\"","str"],"-.into()",["_,","opr"]]]
 ["mod",652,674,["_        ",["_\"        None\"","str"],"-.into()",["_,","opr"]]]
 ["mod",653,675,["_        ",["_\"    }\"","str"],"-.into()",["_,","opr"]]]
@@ -10014,7 +10009,7 @@
 ["ctx",1419,1418,["_    ",["_// Row 0 in Cluster 0 remains a Del","com"]]]
 ["ctx",1420,1419,["_    ","_assert_eq",["_!","opr"],["_(","opr"],"_collapsed",["_[","opr"],["_0","num"],["_]","opr"],["_.","opr"],["_kind","fun"],["_(","opr"],["_)","opr"],["_,","opr"],"_ ",["_RowKind","typ"],["_:","opr"],["_:","opr"],["_Del","typ"],["_)","opr"],["_;","opr"]]]
 ["ctx",1421,1420,["_    ","_assert_eq",["_!","opr"],["_(","opr"],"_collapsed",["_[","opr"],["_0","num"],["_]","opr"],["_.","opr"],["_old_line","fun"],["_(","opr"],["_)","opr"],["_,","opr"],"_ ",["_Some","typ"],["_(","opr"],["_10","num"],["_)","opr"],["_)","opr"],["_;","opr"]]]
-{"t":"file_footer","path":"crates/diffuse-core/src/collapse/tests.rs","counts":{"adds":83,"dels":80,"mods":90,"movs":1}}
+{"t":"file_footer","path":"crates/diffuse-core/src/collapse/tests.rs","counts":{"adds":81,"dels":78,"mods":92,"movs":1}}
 {"t":"file_header","path":"crates/diffuse-core/src/counts/mod.rs","oldPath":"src/counts/mod.rs","status":"renamed","oldBytes":1321,"newBytes":2000,"newLineCount":73,"oldLineCount":52,"hunkCount":2}
 {"t":"hunk_header","oldStart":1,"oldCount":9,"newStart":1,"newCount":42,"rowCount":42}
 ["ctx",1,1,[["_//! File and row count calculation for review summaries.","com"]]]
@@ -12870,9 +12865,9 @@
 ["mod",149,158,["-    ","_                ",["_break","kwd"],["_;","opr"]]]
 ["mod",150,159,["-    ","_            ",["_}","opr"],"_ ",["_else","kwd"],"_ ",["_{","opr"]]]
 ["mod",151,160,["-    ","_                ",["_break","kwd"],["_;","opr"]]]
-["del",152,null,["-                }"]]
-["mod",153,161,["_            ",["_}","opr"]]]
-["mod",154,162,["_        ",["_}","opr"]]]
+["mod",152,161,["-    ","_            ",["_}","opr"]]]
+["mod",153,162,["-    ","_        ",["_}","opr"]]]
+["del",154,null,["-        }"]]
 ["ctx",155,163,["_        ","_positions",["_.","opr"],["_push","fun"],["_(","opr"],"_ins_pos",["_)","opr"],["_;","opr"]]]
 ["ctx",156,164,["_    ",["_}","opr"]]]
 ["ctx",157,165,["_    ","_positions"]]
@@ -13277,7 +13272,7 @@
 ["add",null,375,[["+}","opr"]]]
 {"t":"file_footer","path":"crates/diffuse-core/src/merge/tests.rs","counts":{"adds":11,"dels":0,"mods":6,"movs":0}}
 {"t":"file_header","path":"crates/diffuse-core/src/moves/mod.rs","oldPath":"src/moves/mod.rs","status":"renamed","oldBytes":6419,"newBytes":6671,"newLineCount":171,"oldLineCount":153,"hunkCount":3}
-{"t":"hunk_header","oldStart":2,"oldCount":84,"newStart":2,"newCount":91,"rowCount":119}
+{"t":"hunk_header","oldStart":2,"oldCount":84,"newStart":2,"newCount":91,"rowCount":118}
 ["ctx",2,2,[["_//! exact-content relocation marking plus the block-move rule. Comments","com"]]]
 ["ctx",3,3,[["_//! ported verbatim. The TS mutates rows via references; the port collects","com"]]]
 ["ctx",4,4,[["_//! the decisions first (row positions), then applies them.","com"]]]
@@ -13298,17 +13293,16 @@
 ["ctx",16,18,["_    ",["_// is still a move, not a change. Trailing whitespace is NOT stripped —","com"]]]
 ["ctx",17,19,["_    ",["_// trimming the right side would cause trailing-space cleanup hunks (like","com"]]]
 ["ctx",18,20,["_    ",["_//","com"],["_ ","com"],["_`","dlm"],["_/// ","com"],["_`","dlm"],["_ → ","com"],["_`","dlm"],["_///","com"],["_`","dlm"],["_) to match across hunks, producing false-positive ≈ moves.","com"]]]
-["del",19,null,["-    let key = |t: &str| -> String { t.trim_start().to_string() };"]]
-["del",20,null,["-"]]
-["del",21,null,["-    let mut counts: HashMap<String, usize> = HashMap::new();"]]
-["del",22,null,["-    for h in &f.hunks {"]]
-["del",23,null,["-        for r in &h.rows {"]]
-["del",24,null,["-            if let Row::Add(add_line) = r {"]]
-["del",25,null,["-                *counts.entry(key(&add_line.text)).or_insert(0) += 1;"]]
-["del",26,null,["-            }"]]
-["del",27,null,["-        }"]]
-["add",null,21,["+    ",["+fn","kwd"],"+ ",["+key","fun"],["+(","opr"],"+t",["+:","opr"],"+ ",["+&","opr"],"+str",["+)","opr"],"+ ",["+-","opr"],["+>","opr"],"+ ",["+&","opr"],"+str","+ ",["+{","opr"]]]
-["add",null,22,["+        ","+t",["+.","opr"],["+trim_start","fun"],["+(","opr"],["+)","opr"]]]
+["mod",19,21,["_    ","-let",["+fn","kwd"],"_ ",["_key","fun"],"- = |",["+(","opr"],"_t",["_:","opr"],"_ ",["_&","opr"],"_str","-|",["+)","opr"],"_ ",["_->","opr"],"_ ","-String { ",["+&","opr"],"+str ",["+{","opr"],"<t.trim_start().to_string() };"],{"group":{"role":"anchor"}}]
+["add",null,22,["+        ",">t",[">.","opr"],[">trim_start","fun"],[">()","opr"],"-.to_string() };"],{"group":{"role":"aux","anchor":21}}]
+["del",20,null,["-"],{"group":{"role":"aux","anchor":21}}]
+["del",21,null,["-    let mut counts: HashMap<String, usize> = HashMap::new();"],{"group":{"role":"aux","anchor":21}}]
+["del",22,null,["-    for h in &f.hunks {"],{"group":{"role":"aux","anchor":21}}]
+["del",23,null,["-        for r in &h.rows {"],{"group":{"role":"aux","anchor":21}}]
+["del",24,null,["-            if let Row::Add(add_line) = r {"],{"group":{"role":"aux","anchor":21}}]
+["del",25,null,["-                *counts.entry(key(&add_line.text)).or_insert(0) += 1;"],{"group":{"role":"aux","anchor":21}}]
+["del",26,null,["-            }"],{"group":{"role":"aux","anchor":21}}]
+["del",27,null,["-        }"],{"group":{"role":"aux","anchor":21}}]
 ["ctx",28,23,["_    ",["_}","opr"]]]
 ["ctx",29,24,["_"]]
 ["del",30,null,["-    // All add positions in document order — the TS re-scans the hunks per"]]
@@ -13348,7 +13342,7 @@
 ["ctx",51,55,["_            ",["_let","kwd"],"_ ","_t","_ ",["_=","opr"],"_ ",["_key","fun"],["_(","opr"],["_&","opr"],"_del_line",["_.","opr"],"_text",["_)","opr"],["_;","opr"]]]
 ["add",null,56,["+            ",["+let","kwd"],"+ ","+n","+ ",["+=","opr"],"+ ","+counts",["+.","opr"],["+get","fun"],["+(","opr"],"+t",["+)","opr"],["+.","opr"],["+copied","fun"],["+(","opr"],["+)","opr"],["+.","opr"],["+unwrap_or","fun"],["+(","opr"],["+0","num"],["+)","opr"],["+;","opr"]]]
 ["add",null,57,["+            ",["+if","kwd"],"+ ","+n","+ ",["+=","opr"],["+=","opr"],"+ ",["+0","num"],"+ ",["+{","opr"]]]
-["mov",null,58,["+                ",["+continue","kwd"],["+;","opr"]],{"movSide":"tgt"}]
+["add",null,58,["+                ",["+continue","kwd"],["+;","opr"]]]
 ["add",null,59,["+            ",["+}","opr"]]]
 ["add",null,60,["+"]]
 ["ctx",52,61,["_            ",["_// A del whose content survives INSIDE a different add (a","com"]]]
@@ -13367,18 +13361,18 @@
 ["ctx",63,70,["_            ",["_if","kwd"],"_ ","_reflow","_ ",["_{","opr"]]]
 ["ctx",64,71,["_                ",["_continue","kwd"],["_;","opr"]]]
 ["ctx",65,72,["_            ",["_}","opr"]]]
+["del",66,null,["-            let n = counts.get(&t).copied().unwrap_or(0);"]]
+["del",67,null,["-            if n == 0 {"]]
+["del",68,null,["-                continue;"]]
+["del",69,null,["-            }"]]
 ["add",null,73,["+"]]
-["add",null,74,["+            ","+counts",["+.","opr"],["+insert","fun"],["+(","opr"],"+t",["+,","opr"],"+ ","+n","+ ",["+-","opr"],"+ ",["+1","num"],["+)","opr"],["+;","opr"]]]
-["add",null,75,["+"]]
-["mod",66,76,["_            ",["_let","kwd"],"_ ","-n","+cursor","_ ",["_=","opr"],"_ ","-counts.get","+add_cursor",["+.","opr"],["+entry","fun"],["_(","opr"],"-&","_t",["_).","opr"],"-copied().unwrap_or",["+or_insert","fun"],["_(","opr"],["_0","num"],["_);","opr"]]]
-["add",null,77,["+            ",["+let","kwd"],"+ ",["+mut","kwd"],"+ ","+paired","+ ",["+=","opr"],"+ ",["+None","typ"],["+;","opr"]]]
-["mod",67,78,["_            ",["_if","kwd"],"_ ","-n == 0",["+let","kwd"],"+ ",["+Some","typ"],["+(","opr"],"+positions",["+)","opr"],"+ ",["+=","opr"],"+ add_by_key",["+.","opr"],["+get","fun"],["+(","opr"],"+t",["+)","opr"],"_ ",["_{","opr"]]]
-["mov",68,null,["-                continue;"],{"movSide":"src"}]
-["mov",69,null,["-            }"],{"movSide":"src"}]
-["del",70,null,["-            counts.insert(t.clone(), n - 1);"]]
+["mod",70,74,["_            counts",["_.","opr"],["_insert","fun"],["_(","opr"],"_t","-.clone()",["_,","opr"],"_ n ",["_-","opr"],"_ ",["_1","num"],["_);","opr"]]]
 ["del",71,null,["-            // The first un-moved add with the same trimmed text, in document"]]
 ["del",72,null,["-            // order — the TS `outer:` scan."]]
-["del",73,null,["-            let paired = add_positions.iter().copied().find(|&pos| {"]]
+["add",null,75,["+"]]
+["mod",73,76,["_            ",["_let","kwd"],"_ ","-paired","+cursor","_ ",["_=","opr"],"_ add_","-positions.iter()","+cursor",["+.","opr"],["+entry","fun"],["+(","opr"],"+t",["+)","opr"],["_.","opr"],"-copied().find(|&pos| {",["+or_insert","fun"],["+(","opr"],["+0","num"],["+);","opr"]]]
+["add",null,77,["+            ",["+let","kwd"],"+ ",["+mut","kwd"],"+ ","+paired","+ ",["+=","opr"],"+ ",["+None","typ"],["+;","opr"]]]
+["add",null,78,["+            ",["+if","kwd"],"+ ",["+let","kwd"],"+ ",["+Some","typ"],["+(","opr"],"+positions",["+)","opr"],"+ ",["+=","opr"],"+ ","+add_by_key",["+.","opr"],["+get","fun"],["+(","opr"],"+t",["+)","opr"],"+ ",["+{","opr"]]]
 ["add",null,79,["+                ",["+while","kwd"],"+ ",["+*","opr"],"+cursor","+ ",["+<","opr"],"+ ","+positions",["+.","opr"],["+len","fun"],["+(","opr"],["+)","opr"],"+ ",["+{","opr"]]]
 ["add",null,80,["+                    ",["+let","kwd"],"+ ","+pos","+ ",["+=","opr"],"+ ","+positions",["+[","opr"],["+*","opr"],"+cursor",["+]","opr"],["+;","opr"]]]
 ["add",null,81,["+                    ",["+*","opr"],"+cursor","+ ",["++","opr"],["+=","opr"],"+ ",["+1","num"],["+;","opr"]]]
@@ -13420,7 +13414,7 @@
 ["add",null,161,["+                ",["+key","fun"],["+(","opr"],["+&","opr"],"+old_line",["+.","opr"],"+text",["+)","opr"],"+ ",["+=","opr"],["+=","opr"],"+ ",["+key","fun"],["+(","opr"],["+&","opr"],"+new_line",["+.","opr"],"+text",["+)","opr"]]]
 ["add",null,162,["+            ",["+}","opr"],"+ ",["+else","kwd"],"+ ",["+{","opr"]]]
 ["add",null,163,["+                ",["+true","kwd"]]]
-["mov",null,164,["+            ",["+}","opr"]],{"movSide":"tgt"}]
+["add",null,164,["+            ",["+}","opr"]]]
 ["add",null,165,["+        ",["+}","opr"],["+)","opr"],["+,","opr"]]]
 ["add",null,166,["+        ",["+\"Every Row::Mov must have matching trimmed text on old and new sides\"","str"]]]
 ["add",null,167,["+    ",["+)","opr"],["+;","opr"]]]
@@ -13428,7 +13422,7 @@
 ["ctx",151,169,["_"]]
 ["ctx",152,170,[["_#","opr"],["_[","opr"],["_cfg","fun"],["_(","opr"],"_test",["_)","opr"],["_]","opr"]]]
 ["ctx",153,171,[["_mod","kwd"],"_ ","_tests",["_;","opr"]]]
-{"t":"file_footer","path":"crates/diffuse-core/src/moves/mod.rs","counts":{"adds":44,"dels":26,"mods":15,"movs":2}}
+{"t":"file_footer","path":"crates/diffuse-core/src/moves/mod.rs","counts":{"adds":45,"dels":27,"mods":16,"movs":0}}
 {"t":"file_header","path":"crates/diffuse-core/src/moves/tests.rs","oldPath":"src/moves/tests.rs","status":"renamed","oldBytes":3494,"newBytes":3525,"newLineCount":119,"oldLineCount":118,"hunkCount":1}
 {"t":"hunk_header","oldStart":20,"oldCount":8,"newStart":20,"newCount":9,"rowCount":9}
 ["ctx",20,20,["_        ","_old_line_count",["_:","opr"],"_ ",["_20","num"],["_,","opr"]]]
@@ -40366,7 +40360,7 @@
 ["add",null,362,[["+}","opr"]]]
 {"t":"file_footer","path":"crates/diffuse/tests/harvest_benchmarks.rs","counts":{"adds":362,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"extension/pi/AGENTS.md","status":"modified","oldBytes":13412,"newBytes":1928,"newLineCount":41,"oldLineCount":234,"hunkCount":1}
-{"t":"hunk_header","oldStart":1,"oldCount":234,"newStart":1,"newCount":41,"rowCount":253}
+{"t":"hunk_header","oldStart":1,"oldCount":234,"newStart":1,"newCount":41,"rowCount":252}
 ["ctx",1,1,[["_#","dlm"],"_ ",["_pi-review","dlm",1]]]
 ["ctx",2,2,[]]
 ["ctx",3,3,[["_> ","dlm"],["_**","dlm"],["_Home","bld",1],["_**","dlm"],"_: this extension lives inside the diffuse workspace"]]
@@ -40390,9 +40384,8 @@
 ["ctx",19,17,[["_##","dlm"],"_ ",["_Layout","dlm",1]]]
 ["ctx",20,18,[]]
 ["ctx",21,19,[["_```","fbo"]]]
-["del",22,null,["-review.ts              # the entire extension (single file — pi loads it as-is)"]]
+["mod",22,20,["_review.ts              # ","-the entire extension (single file — pi loads it as-is)","+thin client command registration & diffuse binary launcher"]]
 ["del",23,null,["-test/review.test.ts    # unit suite (node --experimental-transform-types, no build)"]]
-["add",null,20,["+review.ts              # thin client command registration & diffuse binary launcher"]]
 ["add",null,21,["+index.ts               # extension entrypoint"]]
 ["add",null,22,["+src/backend.ts         # binary path resolver & arg parser"]]
 ["add",null,23,["+src/persistence.ts     # notes database reader for summary notification"]]
@@ -40620,7 +40613,7 @@
 ["del",234,null,["-   cleanly."]]
 ["add",null,40,[["+2. ","dlm"],["+**","dlm"],["+Native Rust Binary (","bld",1],["+`","dlm"],["+diffuse","cde",1],["+`","dlm"],["+)","bld",1],["+**","dlm"],"+:"]]
 ["add",null,41,["+   - ","+Implements the complete engine, renderer, event loop, notes persistence, and git actions natively in Rust."]]
-{"t":"file_footer","path":"extension/pi/AGENTS.md","counts":{"adds":20,"dels":212,"mods":6,"movs":0},"fences":[{"start":20,"end":26,"lang":""}]}
+{"t":"file_footer","path":"extension/pi/AGENTS.md","counts":{"adds":19,"dels":211,"mods":7,"movs":0},"fences":[{"start":20,"end":26,"lang":""}]}
 {"t":"file_header","path":"extension/pi/README.md","status":"modified","oldBytes":3243,"newBytes":3243,"newLineCount":74,"oldLineCount":74,"hunkCount":2}
 {"t":"hunk_header","oldStart":35,"oldCount":9,"newStart":35,"newCount":9,"rowCount":9}
 ["ctx",35,35,[["_```","fbo"]]]
@@ -40946,10 +40939,9 @@
 ["ctx",27,28,[["_echo","kwd"],"_ ",["_\"reload in pi: /reload, then /review\"","str"]]]
 {"t":"file_footer","path":"extension/pi/scripts/install.sh","counts":{"adds":1,"dels":0,"mods":1,"movs":0}}
 {"t":"file_header","path":"extension/pi/src/backend.ts","status":"modified","oldBytes":5929,"newBytes":2314,"newLineCount":74,"oldLineCount":193,"hunkCount":4}
-{"t":"hunk_header","oldStart":1,"oldCount":24,"newStart":1,"newCount":12,"rowCount":25}
+{"t":"hunk_header","oldStart":1,"oldCount":24,"newStart":1,"newCount":12,"rowCount":24}
 ["ctx",1,1,[["_/","opr"],["_*","opr"],["_*","opr"]]]
-["del",2,null,["- * Diff loading, git plumbing & Rust backend execution for pi-review"]]
-["add",null,2,["+ ",["+*","opr"],"+ ",["+Diffuse","typ"],"+ ","+binary","+ ","+resolution","+ ",["+&","opr"],"+ ","+arg","+ ","+parsing","+ ",["+for","kwd"],"+ ","+pi",["+-","opr"],"+review"]]
+["mod",2,2,["_ ",["_*","opr"],"_ ","-Diff loading, git plumbing",["+Diffuse","typ"],"+ binary resolution","_ ",["_&","opr"],"_ ","-Rust backend execution","+arg parsing","_ ",["_for","kwd"],"_ pi",["_-","opr"],"_review"]]
 ["ctx",3,3,["_ ",["_*","opr"],["_/","opr"]]]
 ["ctx",4,4,["_"]]
 ["ctx",5,5,[["_import","kwd"],"_ ",["_{","opr"],"_ ","_spawn","_ ",["_}","opr"],"_ ",["_from","kwd"],"_ ",["_\"node:child_process\"","str"],["_;","opr"]]]
@@ -41106,7 +41098,7 @@
 ["del",191,null,["-\tconst untrackedSkipped = (wire as any).untrackedSkipped ?? [];"]]
 ["del",192,null,["-\treturn { files, branch, untrackedSkipped };"]]
 ["del",193,null,["-}"]]
-{"t":"file_footer","path":"extension/pi/src/backend.ts","counts":{"adds":1,"dels":120,"mods":4,"movs":0}}
+{"t":"file_footer","path":"extension/pi/src/backend.ts","counts":{"adds":0,"dels":119,"mods":5,"movs":0}}
 {"t":"file_header","path":"extension/pi/src/component.ts","status":"deleted","oldBytes":26673,"newLineCount":0,"oldLineCount":859,"hunkCount":1}
 {"t":"hunk_header","oldStart":1,"oldCount":859,"newStart":0,"newCount":0,"rowCount":859}
 ["del",1,null,["-/**"]]
@@ -43083,7 +43075,7 @@
 ["del",272,null,["-}"]]
 {"t":"file_footer","path":"extension/pi/src/model.ts","counts":{"adds":0,"dels":272,"mods":0,"movs":0}}
 {"t":"file_header","path":"extension/pi/src/persistence.ts","status":"modified","oldBytes":3900,"newBytes":763,"newLineCount":34,"oldLineCount":137,"hunkCount":2}
-{"t":"hunk_header","oldStart":1,"oldCount":27,"newStart":1,"newCount":26,"rowCount":37}
+{"t":"hunk_header","oldStart":1,"oldCount":27,"newStart":1,"newCount":26,"rowCount":36}
 ["ctx",1,1,[["_/","opr"],["_*","opr"],["_*","opr"]]]
 ["mod",2,2,["_ ",["_*","opr"],"_ ","-Persistence (",["_Notes","typ"],"_ ",["_DB","typ"],"_ ","-and state storage)","+reader","_ ",["_for","kwd"],"_ pi",["_-","opr"],"_review","+ summary notification"]]
 ["ctx",3,3,["_ ",["_*","opr"],["_/","opr"]]]
@@ -43093,17 +43085,16 @@
 ["ctx",7,6,[["_import","kwd"],"_ ",["_{","opr"],"_ ","_homedir","_ ",["_}","opr"],"_ ",["_from","kwd"],"_ ",["_\"node:os\"","str"],["_;","opr"]]]
 ["ctx",8,7,[["_import","kwd"],"_ ",["_{","opr"],"_ ","_join","_ ",["_}","opr"],"_ ",["_from","kwd"],"_ ",["_\"node:path\"","str"],["_;","opr"]]]
 ["del",9,null,["-import { diffuseBinPath, runDiffuseBin } from \"./backend.ts\";"]]
-["del",10,null,["-import type { DiffFile, ReviewNote } from \"./types.ts\";"]]
 ["add",null,8,["+"]]
-["add",null,9,[["+export","kwd"],"+ ",["+interface","kwd"],"+ ",["+ReviewNote","typ"],"+ ",["+{","opr"]]]
-["add",null,10,["+\t","+id",["+:","opr"],"+ ","+string",["+;","opr"]]]
-["add",null,11,["+\t","+file",["+:","opr"],"+ ","+string",["+;","opr"]]]
-["add",null,12,["+\t","+side",["+:","opr"],"+ ",["+\"new\"","str"],"+ ",["+|","opr"],"+ ",["+\"old\"","str"],["+;","opr"]]]
-["add",null,13,["+\t","+start",["+:","opr"],"+ ","+number",["+;","opr"]]]
-["add",null,14,["+\t","+end",["+:","opr"],"+ ","+number",["+;","opr"]]]
-["add",null,15,["+\t","+text",["+:","opr"],"+ ","+string",["+;","opr"]]]
-["add",null,16,["+\t","+created",["+:","opr"],"+ ","+number",["+;","opr"]]]
-["add",null,17,[["+}","opr"]]]
+["mod",10,9,["-import type { DiffFile,",["+export","kwd"],"+ ",["+interface","kwd"],"_ ",["_ReviewNote","typ"],"_ ","-} from",["+{","opr"],"< \"./types.ts\";"],{"group":{"role":"anchor"}}]
+["add",null,10,["+\tid",["+:","opr"],"+ string",["+;","opr"]],{"group":{"role":"aux","anchor":9}}]
+["add",null,11,["+\tfile",["+:","opr"],"+ string",["+;","opr"]],{"group":{"role":"aux","anchor":9}}]
+["add",null,12,["+\tside",["+:","opr"],"+ ",["+\"new\"","str"],"+ ",["+|","opr"],"> ",[">\"","str"],"-./types.ts",["+old","str"],[">\"","str"],[">;","opr"]],{"group":{"role":"aux","anchor":9}}]
+["add",null,13,["+\tstart",["+:","opr"],"+ number",["+;","opr"]],{"group":{"role":"aux","anchor":9}}]
+["add",null,14,["+\tend",["+:","opr"],"+ number",["+;","opr"]],{"group":{"role":"aux","anchor":9}}]
+["add",null,15,["+\ttext",["+:","opr"],"+ string",["+;","opr"]],{"group":{"role":"aux","anchor":9}}]
+["add",null,16,["+\tcreated",["+:","opr"],"+ number",["+;","opr"]],{"group":{"role":"aux","anchor":9}}]
+["add",null,17,[["+}","opr"]],{"group":{"role":"aux","anchor":9}}]
 ["ctx",11,18,["_"]]
 ["ctx",12,19,[["_export","kwd"],"_ ","_type","_ ",["_NotesDB","typ"],"_ ",["_=","opr"],"_ ",["_Record","typ"],["_<","opr"],"_string",["_,","opr"],"_ ",["_Record","typ"],["_<","opr"],"_string",["_,","opr"],"_ ",["_ReviewNote","typ"],["_[","opr"],["_]","opr"],["_>","opr"],["_>","opr"],["_;","opr"]]]
 ["ctx",13,20,["_"]]
@@ -43231,7 +43222,7 @@
 ["del",135,null,["-\t}"]]
 ["del",136,null,["-\treturn { fileIdx: fi, line: null, col: 0 };"]]
 ["del",137,null,["-}"]]
-{"t":"file_footer","path":"extension/pi/src/persistence.ts","counts":{"adds":10,"dels":113,"mods":2,"movs":0}}
+{"t":"file_footer","path":"extension/pi/src/persistence.ts","counts":{"adds":9,"dels":112,"mods":3,"movs":0}}
 {"t":"file_header","path":"extension/pi/src/theme.ts","status":"deleted","oldBytes":5701,"newLineCount":0,"oldLineCount":243,"hunkCount":1}
 {"t":"hunk_header","oldStart":1,"oldCount":243,"newStart":0,"newCount":0,"rowCount":243}
 ["del",1,null,["-/**"]]
@@ -53116,7 +53107,7 @@
 ["del",341,null,["-}"]]
 {"t":"file_footer","path":"src/visible.rs","counts":{"adds":0,"dels":341,"mods":0,"movs":0}}
 {"t":"file_header","path":"tests/AGENTS.md","status":"modified","oldBytes":5818,"newBytes":9507,"newLineCount":187,"oldLineCount":116,"hunkCount":1}
-{"t":"hunk_header","oldStart":27,"oldCount":32,"newStart":27,"newCount":103,"rowCount":114}
+{"t":"hunk_header","oldStart":27,"oldCount":32,"newStart":27,"newCount":103,"rowCount":111}
 ["ctx",27,27,[["_|","tbo"],"_ ",["_`","dlm"],["_opt-1-cache-regex-window-slice","cde"],["_`","dlm"],"_ ",["_|","tbo"],"_ ✅ ",["_|","tbo"],"_ ✅ ",["_|","tbo"],"_ perf commit captured as fixture ",["_|","tbo"]]]
 ["ctx",28,28,[["_|","tbo"],"_ ",["_`","dlm"],["_opt-2-cache-markdown-regex","cde"],["_`","dlm"],"_ ",["_|","tbo"],"_ ✅ ",["_|","tbo"],"_ ✅ ",["_|","tbo"],"_ perf commit captured as fixture ",["_|","tbo"]]]
 ["ctx",29,29,[["_|","tbo"],"_ ",["_`","dlm"],["_opt-3-cache-lang-profile","cde"],["_`","dlm"],"_ ",["_|","tbo"],"_ ✅ ",["_|","tbo"],"_ ✅ ",["_|","tbo"],"_ perf commit captured as fixture ",["_|","tbo"]]]
@@ -53124,10 +53115,8 @@
 ["mod",31,31,[["_|","tbo"],"_ ",["_`","dlm"],["_diffuse-history-mid","cde"],["_`","dlm"],"_ ",["_|","tbo"],"_ ✅ ","+(",["+`","dlm"],["+--ignored","cde"],["+`","dlm"],"+) ",["_|","tbo"],"_ ❌ ",["_|","tbo"],"_ huge ","-(","_wire-only","-; too slow for the TS render walk","+ stress test (",["+`","dlm"],["+cargo test -- --ignored","cde"],["+`","dlm"],"_) ",["_|","tbo"]]]
 ["add",null,32,[["+|","tbo"],"+ ",["+`","dlm"],["+untracked-files","cde"],["+`","dlm"],"+ ",["+|","tbo"],"+ ✅ ",["+|","tbo"],"+ ✅ ",["+|","tbo"],"+ untracked additions & status representation ",["+|","tbo"]]]
 ["mod",32,33,[]]
-["del",33,null,["-The rendered walk (`extension/pi/test/golden.test.ts`) covers the same"]]
-["del",34,null,["-corpora minus `diffuse-history-mid`; it must never fork its own fixtures —"]]
-["add",null,34,["+The terminal render walk in ",["+`","dlm"],["+tests/golden.rs","cde"],["+`","dlm"],"+ (",["+`","dlm"],["+terminal_render_golden_walk","cde"],["+`","dlm"],"+)"]]
-["add",null,35,["+covers the corpora; it locks ",["+`","dlm"],["+.render.txt","cde"],["+`","dlm"],"+ golden renders. ",["+`","dlm"],["+tests/golden/","cde"],["+`","dlm"],"+ is"]]
+["mod",33,34,["_The ","-rendered","+terminal render","_ walk ","+in ",["+`","dlm"],["+tests/golden.rs","cde"],["+`","dlm"],"+ ","_(",["_`","dlm"],"-extension/pi/test/",["+terminal_render_","cde"],["_golden","cde"],"-.test.ts",["+_walk","cde"],["_`","dlm"],"_)","- covers the same"]]
+["mod",34,35,["+covers the ","_corpora","- minus `diffuse-history-mid`","_; it ","-must never fork its own fixtures —","+locks ",["+`","dlm"],["+.render.txt","cde"],["+`","dlm"],"+ golden renders. ",["+`","dlm"],["+tests/golden/","cde"],["+`","dlm"],"+ is"]]
 ["mod",35,36,["-`tests/golden/` is ","_the single canonical copy."]]
 ["mod",36,37,[]]
 ["mod",37,38,[["_##","dlm"],"_ ",["_Fixture file ","dlm",1],"-types",["+structure","dlm",1],["_ per corpus","dlm",1]]]
@@ -53136,11 +53125,10 @@
 ["del",40,null,["-policy**:"]]
 ["add",null,40,["+All fixture files live under dedicated subdirectories ",["+`","dlm"],["+tests/golden/<corpus>/","cde"],["+`","dlm"],"+ as plain, uncompressed files for optimal git visual tracking and diffing:"]]
 ["mod",41,41,[]]
-["del",42,null,["-1. **`<name>.json`** — the frozen *input* fixture: the captured `git diff`,"]]
+["mod",42,42,[["_1. **`","dlm"],"-<name>.json",["+diff.patch","cde",1],["_`**","dlm"],"_ — the frozen ","-*input* fixture: the captured `git diff`,","+unified diff patch."]]
 ["del",43,null,["-   post-patch file contents, and (for `opt-*`) pre-patch `old_contents`."]]
 ["del",44,null,["-   **Never regenerated** except when the corpus itself is deliberately"]]
 ["del",45,null,["-   changed (rare, human sign-off only)."]]
-["add",null,42,[["+1. ","dlm"],["+**","dlm"],["+`","dlm"],["+diff.patch","cde",1],["+`","dlm"],["+**","dlm"],"+ — the frozen unified diff patch."]]
 ["add",null,43,[["+2. ","dlm"],["+**","dlm"],["+`","dlm"],["+meta.json","cde",1],["+`","dlm"],["+**","dlm"],"+ — records the harvested ",["+`","dlm"],["+revision","cde"],["+`","dlm"],"+ and the list of file path to snapshot mappings (",["+`","dlm"],["+files/*.old","cde"],["+`","dlm"],"+ and ",["+`","dlm"],["+files/*.new","cde"],["+`","dlm"],"+)."]]
 ["add",null,44,[["+3. ","dlm"],["+**","dlm"],["+`","dlm"],["+files/<stem>.old.<ext>","cde",1],["+`","dlm"],["+ / ","bld",1],["+`","dlm"],["+files/<stem>.new.<ext>","cde",1],["+`","dlm"],["+**","dlm"],"+ — individual uncompressed snapshots for old and new file contents (with path slashes ",["+`","dlm"],["+/","cde"],["+`","dlm"],"+ normalized to dashes ",["+`","dlm"],["+-","cde"],["+`","dlm"],"+ and the side marker preceding the original extension for automatic syntax highlighting and editor recognition)."]]
 ["mod",46,45,["-2",["+4","dlm"],["_. **`","dlm"],"-<name>.",["_wire.json","cde",1],["_`**","dlm"],"_ — the frozen ",["_*","dlm"],["_wire-contract output","ita",3],["_*","dlm"],"_ (","-the ","_token-stream JSON) of the lib leg; both legs ","-must ","_match it byte-for-byte. Changes whenever engine behavior ",["_**","dlm"],["_deliberately","bld",1],["_**","dlm"],"+ changes."]]
@@ -53231,4 +53219,4 @@
 ["ctx",56,127,[["_##","dlm"],"_ ",["_Regeneration mechanics","dlm",1]]]
 ["ctx",57,128,[]]
 ["ctx",58,129,[["_- ","dlm"],["_**","dlm"],["_wire.json","bld",1],["_**","dlm"],"_ — run the rust acceptance with ",["_`","dlm"],["_GEN_GOLDEN=1","cde"],["_`","dlm"],"_ or"]]
-{"t":"file_footer","path":"tests/AGENTS.md","counts":{"adds":86,"dels":11,"mods":9,"movs":0},"fences":[{"start":73,"end":77,"lang":"json"}]}
+{"t":"file_footer","path":"tests/AGENTS.md","counts":{"adds":83,"dels":8,"mods":12,"movs":0},"fences":[{"start":73,"end":77,"lang":"json"}]}

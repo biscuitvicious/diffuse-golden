@@ -568,26 +568,27 @@
 ["ctx",101,109,["_    ",["_/// under this theme.","com"]]]
 ["ctx",102,110,["_    ",["_#","opr"],["_[","opr"],"_must_use",["_]","opr"]]]
 ["ctx",103,111,["_    ",["_pub","kwd"],"_ ",["_fn","kwd"],"_ ",["_row_style","fun"],["_(","opr"],["_&","opr"],["_self","kwd"],["_,","opr"],"_ ","_kind",["_:","opr"],"_ ","_diffuse_core",["_:","opr"],["_:","opr"],"_parse",["_:","opr"],["_:","opr"],["_RowKind","typ"],["_)","opr"],"_ ",["_-","opr"],["_>","opr"],"_ ",["_RowStyle","typ"],"_ ",["_{","opr"]]]
-{"t":"hunk_header","oldStart":251,"oldCount":39,"newStart":259,"newCount":39,"rowCount":50}
+{"t":"hunk_header","oldStart":251,"oldCount":39,"newStart":259,"newCount":39,"rowCount":51}
 ["ctx",251,259,["_    ",["_pub","kwd"],"_ ",["_fn","kwd"],"_ ",["_fallback_color","fun"],["_(","opr"],["_&","opr"],["_self","kwd"],["_,","opr"],"_ ","_name",["_:","opr"],"_ ",["_&","opr"],"_str",["_)","opr"],"_ ",["_-","opr"],["_>","opr"],"_ ",["_Option","typ"],["_<","opr"],["_Color","typ"],["_>","opr"],"_ ",["_{","opr"]]]
 ["ctx",252,260,["_        ",["_self","kwd"],["_.","opr"],"_palette",["_.","opr"],["_named_color","fun"],["_(","opr"],"_name",["_)","opr"]]]
 ["ctx",253,261,["_    ",["_}","opr"]]]
 ["ctx",254,262,["_"]]
 ["del",255,null,["-    pub fn fallback_named_color(name: &str) -> Option<&'static str> {"]]
+["del",256,null,["-        match name {"]]
+["del",257,null,["-            \"toolDiffAdded\" => Some(\"\\x1b[38;5;120m\"),"]]
+["del",258,null,["-            \"toolDiffRemoved\" => Some(\"\\x1b[38;5;203m\"),"]]
+["del",259,null,["-            \"toolDiffContext\" | \"muted\" => Some(\"\\x1b[38;5;243m\"),"]]
+["del",260,null,["-            \"warning\" | \"note\" => Some(\"\\x1b[38;5;220m\"),"]]
+["del",261,null,["-            \"note_tint_bg\" => Some(\"\\x1b[48;2;76;64;20m\"),"]]
+["del",262,null,["-            \"border\" => Some(\"\\x1b[38;5;243m\"),"]]
+["del",263,null,["-            _ => None,"]]
 ["add",null,263,["+    ",["+/// Automatically detect the theme based on the terminal's background mode.","com"]]]
 ["add",null,264,["+    ",["+///","com"],["+ ","com"],["+Falls back to ","com"],["+`","dlm"],["+DiffuseTheme","typ"],["+:","opr"],["+:","opr"],["+DEFAULT","typ"],["+`","dlm"],["+ when detection is unavailable.","com"]]]
 ["add",null,265,["+    ",["+#","opr"],["+[","opr"],"+must_use",["+]","opr"]]]
 ["add",null,266,["+    ",["+pub","kwd"],"+ ",["+fn","kwd"],"+ ",["+auto_detect","fun"],["+(","opr"],["+)","opr"],"+ ",["+-","opr"],["+>","opr"],"+ ",["+Self","kwd"],"+ ",["+{","opr"]]]
-["mod",256,267,["_        ",["_match","kwd"],"_ ","-name",["+detect_terminal_mode","fun"],["+()","opr"],"_ ",["_{","opr"]],{"group":{"role":"anchor"}}]
-["add",null,268,["+            ",["+Some","typ"],["+(","opr"],["+TerminalMode","typ"],["+::","opr"],["+Light","typ"],["+)","opr"],"+ ",["+=>","opr"],"+ ",["+Self","kwd"],["+::","opr"],["+LIGHT","typ"],["+,","opr"]],{"group":{"role":"aux","anchor":267}}]
-["add",null,269,["+            ",["+Some","typ"],["+(","opr"],["+TerminalMode","typ"],["+::","opr"],["+Dark","typ"],["+)","opr"],"+ ",["+|","opr"],"+ ",["+None","typ"],"+ ",["+=>","opr"],"+ ",["+Self","kwd"],["+::","opr"],["+DEFAULT","typ"],["+,","opr"]],{"group":{"role":"aux","anchor":267}}]
-["del",257,null,["-            \"toolDiffAdded\" => Some(\"\\x1b[38;5;120m\"),"],{"group":{"role":"aux","anchor":267}}]
-["del",258,null,["-            \"toolDiffRemoved\" => Some(\"\\x1b[38;5;203m\"),"],{"group":{"role":"aux","anchor":267}}]
-["del",259,null,["-            \"toolDiffContext\" | \"muted\" => Some(\"\\x1b[38;5;243m\"),"],{"group":{"role":"aux","anchor":267}}]
-["del",260,null,["-            \"warning\" | \"note\" => Some(\"\\x1b[38;5;220m\"),"],{"group":{"role":"aux","anchor":267}}]
-["del",261,null,["-            \"note_tint_bg\" => Some(\"\\x1b[48;2;76;64;20m\"),"],{"group":{"role":"aux","anchor":267}}]
-["del",262,null,["-            \"border\" => Some(\"\\x1b[38;5;243m\"),"],{"group":{"role":"aux","anchor":267}}]
-["del",263,null,["-            _ => None,"],{"group":{"role":"aux","anchor":267}}]
+["add",null,267,["+        ",["+match","kwd"],"+ ",["+detect_terminal_mode","fun"],["+(","opr"],["+)","opr"],"+ ",["+{","opr"]]]
+["add",null,268,["+            ",["+Some","typ"],["+(","opr"],["+TerminalMode","typ"],["+:","opr"],["+:","opr"],["+Light","typ"],["+)","opr"],"+ ",["+=","opr"],["+>","opr"],"+ ",["+Self","kwd"],["+:","opr"],["+:","opr"],["+LIGHT","typ"],["+,","opr"]]]
+["add",null,269,["+            ",["+Some","typ"],["+(","opr"],["+TerminalMode","typ"],["+:","opr"],["+:","opr"],["+Dark","typ"],["+)","opr"],"+ ",["+|","opr"],"+ ",["+None","typ"],"+ ",["+=","opr"],["+>","opr"],"+ ",["+Self","kwd"],["+:","opr"],["+:","opr"],["+DEFAULT","typ"],["+,","opr"]]]
 ["ctx",264,270,["_        ",["_}","opr"]]]
 ["ctx",265,271,["_    ",["_}","opr"]]]
 ["ctx",266,272,["_"]]
@@ -619,7 +620,7 @@
 ["ctx",287,295,["_    ",["_}","opr"]]]
 ["ctx",288,296,[["_}","opr"]]]
 ["ctx",289,297,["_"]]
-{"t":"file_footer","path":"crates/diffuse-render/src/theme.rs","counts":{"adds":19,"dels":11,"mods":5,"movs":0}}
+{"t":"file_footer","path":"crates/diffuse-render/src/theme.rs","counts":{"adds":20,"dels":12,"mods":4,"movs":0}}
 {"t":"file_header","path":"crates/diffuse-render/src/theme/detect.rs","status":"added","newBytes":5945,"newLineCount":197,"oldLineCount":0,"hunkCount":1}
 {"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":197,"rowCount":197}
 ["add",null,1,[["+//! Dynamic terminal mode and background luminance detection subsystem.","com"]]]
@@ -7233,13 +7234,12 @@
 ["ctx",721,811,["_        ",["_let","kwd"],"_ ","_start","_ ",["_=","opr"],"_ ","_std",["_:","opr"],["_:","opr"],"_time",["_:","opr"],["_:","opr"],["_Instant","typ"],["_:","opr"],["_:","opr"],["_now","fun"],["_(","opr"],["_)","opr"],["_;","opr"]]]
 {"t":"file_footer","path":"crates/diffuse-tui/tests/app_integration.rs","counts":{"adds":90,"dels":0,"mods":22,"movs":0}}
 {"t":"file_header","path":"crates/diffuse/src/main.rs","status":"modified","oldBytes":32104,"newBytes":32217,"newLineCount":899,"oldLineCount":897,"hunkCount":5}
-{"t":"hunk_header","oldStart":101,"oldCount":11,"newStart":101,"newCount":13,"rowCount":14}
+{"t":"hunk_header","oldStart":101,"oldCount":11,"newStart":101,"newCount":13,"rowCount":13}
 ["ctx",101,101,["_    ","_color",["_:","opr"],"_ ",["_String","typ"],["_,","opr"]]]
 ["ctx",102,102,["_    ",["_/// Disable ANSI colorization (equivalent to --color=never).","com"]]]
 ["ctx",103,103,["_    ",["_#","opr"],["_[","opr"],["_arg","fun"],["_(","opr"],"_long",["_,","opr"],"_ ","_global","_ ",["_=","opr"],"_ ",["_true","kwd"],["_)","opr"],["_]","opr"]]]
 ["ctx",104,104,["_    ","_no_color",["_:","opr"],"_ ","_bool",["_,","opr"]]]
-["del",105,null,["-    /// Color theme (`default`, `dark`, `black`). Overrides `DIFFUSE_THEME`."]]
-["add",null,105,["+    ",["+/// Color theme ('auto', 'default'/'dark', 'light'). Defaults to 'auto',","com"]]]
+["mod",105,105,["_    ",["_/// Color theme (","com"],"-`default`",["+'auto'","com"],["_, ","com"],"-`dark`",["+'default'/'dark'","com"],["_, ","com"],"-`black`",["+'light'","com"],["_). ","com"],"-Overrides `DIFFUSE_THEME`.",["+Defaults to 'auto',","com"]]]
 ["add",null,106,["+    ",["+///","com"],["+ ","com"],["+selecting based on terminal background mode. Overrides ","com"],["+`","dlm"],["+DIFFUSE_THEME","typ"],["+`","dlm"],["+.","com"]]]
 ["ctx",106,107,["_    ",["_#","opr"],["_[","opr"],["_arg","fun"],["_(","opr"],"_long",["_,","opr"],"_ ","_value_name","_ ",["_=","opr"],"_ ",["_\"NAME\"","str"],["_,","opr"],"_ ","_global","_ ",["_=","opr"],"_ ",["_true","kwd"],["_)","opr"],["_]","opr"]]]
 ["ctx",107,108,["_    ","_theme",["_:","opr"],"_ ",["_Option","typ"],["_<","opr"],["_String","typ"],["_>","opr"],["_,","opr"]]]
@@ -7288,7 +7288,7 @@
 ["ctx",828,830,["_                    ","_rendered","_ ",["_=","opr"],"_ ","_diffuse",["_:","opr"],["_:","opr"],"_render",["_:","opr"],["_:","opr"],"_ansi",["_:","opr"],["_:","opr"],["_strip_ansi","fun"],["_(","opr"],["_&","opr"],"_rendered",["_)","opr"],["_.","opr"],["_to_string","fun"],["_(","opr"],["_)","opr"],["_;","opr"]]]
 ["ctx",829,831,["_                ",["_}","opr"]]]
 ["ctx",830,832,["_                ",["_let","kwd"],"_ ",["_mut","kwd"],"_ ","_stdout","_ ",["_=","opr"],"_ ","_io",["_:","opr"],["_:","opr"],["_stdout","fun"],["_(","opr"],["_)","opr"],["_.","opr"],["_lock","fun"],["_(","opr"],["_)","opr"],["_;","opr"]]]
-{"t":"file_footer","path":"crates/diffuse/src/main.rs","counts":{"adds":3,"dels":1,"mods":4,"movs":0}}
+{"t":"file_footer","path":"crates/diffuse/src/main.rs","counts":{"adds":2,"dels":0,"mods":5,"movs":0}}
 {"t":"file_header","path":"crates/diffuse/src/main_tests.rs","status":"modified","oldBytes":3912,"newBytes":4130,"newLineCount":161,"oldLineCount":158,"hunkCount":1}
 {"t":"hunk_header","oldStart":126,"oldCount":8,"newStart":126,"newCount":11,"rowCount":11}
 ["ctx",126,126,[["_#","opr"],["_[","opr"],"_test",["_]","opr"]]]

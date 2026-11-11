@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**203 files changed**: **-10366** deletions, **+40460** additions
+**203 files changed**: **-10368** deletions, **+40462** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -43,7 +43,7 @@
 | `crates/diffuse-core/src/logging/tests.rs` | `added, 11kB` | -0 | +398 |
 | `src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs` | `renamed, 20kB ➞ 21kB` | -132 | +174 |
 | `src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs` | `renamed, 12kB ➞ 13kB` | -6 | +17 |
-| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, 6kB ➞ 7kB` | -41 | +59 |
+| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, 6kB ➞ 7kB` | -43 | +61 |
 | `src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs` | `renamed, 3.4kB` | -0 | +1 |
 | `crates/diffuse-core/src/notes/mod.rs` | `added, 8kB` | -0 | +296 |
 | `crates/diffuse-core/src/notes/tests.rs` | `added, 6kB` | -0 | +229 |
@@ -14116,7 +14116,7 @@
 </details>
 
 <details open>
-<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, 6kB ➞ 7kB: -41 +59)</code></summary>
+<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, 6kB ➞ 7kB: -43 +61)</code></summary>
 
 ```diff
 @@ -2,84 +2,91 @@
