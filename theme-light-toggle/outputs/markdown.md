@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**42 files changed**: **-762** deletions, **+3240** additions
+**42 files changed**: **-759** deletions, **+3237** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -35,7 +35,7 @@
 | `crates/diffuse-tui/src/event/tests.rs` | `26kB` | -5 | +14 |
 | `crates/diffuse-tui/src/lib.rs` | `5kB` | -3 | +2 |
 | `crates/diffuse-tui/src/view.rs` | `3.4kB ➞ 3.3kB` | -5 | +5 |
-| `crates/diffuse-tui/src/view/diff_grid.rs` | `21kB ➞ 19kB` | -125 | +22 |
+| `crates/diffuse-tui/src/view/diff_grid.rs` | `21kB ➞ 19kB` | -122 | +19 |
 | `crates/diffuse-tui/src/view/diff_grid/tests.rs` | `25kB ➞ 27kB` | -36 | +165 |
 | `crates/diffuse-tui/src/view/header.rs` | `18kB ➞ 20kB` | -76 | +121 |
 | `crates/diffuse-tui/src/view/header/tests.rs` | `44kB ➞ 48kB` | -32 | +231 |
@@ -4803,7 +4803,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/view/diff_grid.rs</b> <code>(21kB ➞ 19kB: -125 +22)</code></summary>
+<summary><b>crates/diffuse-tui/src/view/diff_grid.rs</b> <code>(21kB ➞ 19kB: -122 +19)</code></summary>
 
 ```diff
 @@ -202,9 +202,9 @@

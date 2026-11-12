@@ -1,12 +1,12 @@
 ### Diff Summary
 
-**203 files changed**: **-10368** deletions, **+40462** additions
+**203 files changed**: **-10348** deletions, **+40442** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `AGENTS.md` | `6kB ➞ 9kB` | -11 | +49 |
 | `CODE_STYLE.md` | `4.8kB ➞ 8kB` | -17 | +52 |
-| `Cargo.lock` | `7kB ➞ 59kB` | -27 | +2224 |
+| `Cargo.lock` | `7kB ➞ 59kB` | -7 | +2204 |
 | `Cargo.toml` | `1.4kB ➞ 1.3kB` | -24 | +29 |
 | `GUIDELINES.md` | `added, 3.8kB` | -0 | +33 |
 | `README.md` | `5kB ➞ 11kB` | -99 | +310 |
@@ -425,7 +425,7 @@
 </details>
 
 <details open>
-<summary><b>Cargo.lock</b> <code>(7kB ➞ 59kB: -27 +2224)</code></summary>
+<summary><b>Cargo.lock</b> <code>(7kB ➞ 59kB: -7 +2204)</code></summary>
 
 ```diff
 @@ -1,8 +1,14 @@
