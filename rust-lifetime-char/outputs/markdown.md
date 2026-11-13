@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**100 files changed**: **-1684** deletions, **+3450** additions
+**100 files changed**: **-1685** deletions, **+3451** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -45,7 +45,7 @@
 | `crates/diffuse-core/src/tape/tests.rs` | `20kB` | -28 | +28 |
 | `crates/diffuse-core/src/wire.rs` | `31kB ➞ 41kB` | -41 | +359 |
 | `crates/diffuse-core/src/wire/jsonl.rs` | `8kB ➞ 10kB` | -8 | +66 |
-| `crates/diffuse-core/src/wire/jsonl/tests.rs` | `20kB ➞ 24kB` | -43 | +165 |
+| `crates/diffuse-core/src/wire/jsonl/tests.rs` | `20kB ➞ 24kB` | -44 | +166 |
 | `crates/diffuse-core/tests/big_hunk_perf.rs` | `4.5kB` | -4 | +8 |
 | `crates/diffuse-render/src/ansi.rs` | `12kB` | -8 | +8 |
 | `crates/diffuse-render/src/diff.rs` | `7kB` | -6 | +10 |
@@ -4962,7 +4962,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/wire/jsonl/tests.rs</b> <code>(20kB ➞ 24kB: -43 +165)</code></summary>
+<summary><b>crates/diffuse-core/src/wire/jsonl/tests.rs</b> <code>(20kB ➞ 24kB: -44 +166)</code></summary>
 
 ```diff
 @@ -1,10 +1,12 @@

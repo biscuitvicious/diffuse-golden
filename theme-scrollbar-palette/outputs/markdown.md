@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**34 files changed**: **-625** deletions, **+1369** additions
+**34 files changed**: **-626** deletions, **+1370** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -37,7 +37,7 @@
 | `extension/pi/AGENTS.md` | `1.9kB ➞ 2kB` | -0 | +1 |
 | `extension/pi/scripts/uninstall.sh` | `added, 0.6kB` | -0 | +18 |
 | `scripts/check.sh` | `3.7kB ➞ 3.5kB` | -10 | +6 |
-| `scripts/install.sh` | `0.7kB ➞ 1.2kB` | -5 | +21 |
+| `scripts/install.sh` | `0.7kB ➞ 1.2kB` | -6 | +22 |
 
 <details open>
 <summary><b>AGENTS.md</b> <code>(9kB: -13 +21)</code></summary>
@@ -3774,7 +3774,7 @@
 </details>
 
 <details open>
-<summary><b>scripts/install.sh</b> <code>(0.7kB ➞ 1.2kB: -5 +21)</code></summary>
+<summary><b>scripts/install.sh</b> <code>(0.7kB ➞ 1.2kB: -6 +22)</code></summary>
 
 ```diff
 @@ -3,16 +3,32 @@

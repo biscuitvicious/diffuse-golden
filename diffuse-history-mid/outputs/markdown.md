@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**203 files changed**: **-10348** deletions, **+40442** additions
+**203 files changed**: **-10349** deletions, **+40443** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -57,7 +57,7 @@
 | `crates/diffuse-core/src/scope/tests.rs` | `added, 6kB` | -0 | +202 |
 | `crates/diffuse-core/src/shift/mod.rs` | `added, 15kB` | -0 | +437 |
 | `src/shift/tests.rs -> crates/diffuse-core/src/shift/tests.rs` | `renamed, 9kB ➞ 11kB` | -36 | +89 |
-| `src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs` | `renamed, 8kB ➞ 7kB` | -42 | +35 |
+| `src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs` | `renamed, 8kB ➞ 7kB` | -43 | +36 |
 | `src/similarity/tests.rs -> crates/diffuse-core/src/similarity/tests.rs` | `renamed, 2.9kB ➞ 2.8kB` | -11 | +14 |
 | `crates/diffuse-core/src/streaming/mod.rs` | `added, 11kB` | -0 | +356 |
 | `crates/diffuse-core/src/streaming/tests.rs` | `added, 5kB` | -0 | +197 |
@@ -17698,7 +17698,7 @@
 </details>
 
 <details open>
-<summary><b>src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs</b> <code>(renamed, 8kB ➞ 7kB: -42 +35)</code></summary>
+<summary><b>src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs</b> <code>(renamed, 8kB ➞ 7kB: -43 +36)</code></summary>
 
 ```diff
 @@ -1,12 +1,21 @@
