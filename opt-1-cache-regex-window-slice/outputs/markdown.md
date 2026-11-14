@@ -301,6 +301,11 @@
                          continue;
                      }
 -                    let text = win
+-                        .iter()
+-                        .map(|&ai| h.rows[ai].text.as_str())
+-                        .collect::<Vec<_>>()
+-                        .join("\n");
+-                    let sim = line_similarity_parts(&r.text, &text).sim;
 +                    // The window's joined text tokenizes to the concatenation
 +                    // of its lines' cached content tokens (the join is "\n" —
 +                    // a whitespace token, filtered by the content pass). The
@@ -322,14 +327,9 @@
 +                    // String allocation in the common case).
 +                    let nt_trimmed = if nt_ids.is_empty() {
 +                        win
--                        .iter()
 +                            .iter()
--                        .map(|&ai| h.rows[ai].text.as_str())
 +                            .map(|&ai| h.rows[ai].text.trim())
--                        .collect::<Vec<_>>()
 +                            .collect::<Vec<_>>()
--                        .join("\n");
--                    let sim = line_similarity_parts(&r.text, &text).sim;
 +                            .join("\n")
 +                            .trim()
 +                            .to_string()

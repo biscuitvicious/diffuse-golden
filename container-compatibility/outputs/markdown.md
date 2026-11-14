@@ -1,10 +1,9 @@
 ### Diff Summary
 
-**9 files changed**: **-113** deletions, **+304** additions
+**8 files changed**: **-112** deletions, **+303** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `tests/golden` | `59B` | -1 | +1 |
 | `crates/diffuse-algo/src/dyck.rs` | `25kB ➞ 27kB` | -51 | +115 |
 | `crates/diffuse-algo/src/lib.rs` | `8kB` | -2 | +2 |
 | `crates/diffuse-core/src/collapse.rs` | `110kB` | -12 | +15 |
@@ -13,17 +12,6 @@
 | `crates/diffuse-core/src/token.rs` | `25kB` | -32 | +46 |
 | `crates/diffuse-core/src/collapse/tests.rs` | `96kB ➞ 95kB` | -14 | +2 |
 | `crates/diffuse-core/src/tape/tests.rs` | `22kB ➞ 24kB` | -0 | +79 |
-
-<details open>
-<summary><b>tests/golden</b> <code>(59B: -1 +1)</code></summary>
-
-```diff
-@@ -1,1 +1,1 @@
--Subproject commit cbdd570e91d7813bc58ca22745461732b1e568ce
-+Subproject commit 3a4fdeb0901bea61ae96407f374bb88c47840993
-```
-
-</details>
 
 <details open>
 <summary><b>crates/diffuse-algo/src/dyck.rs</b> <code>(25kB ➞ 27kB: -51 +115)</code></summary>

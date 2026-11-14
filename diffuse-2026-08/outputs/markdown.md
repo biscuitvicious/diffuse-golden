@@ -1,11 +1,11 @@
 ### Diff Summary
 
-**17 files changed**: **-140** deletions, **+6910** additions
+**17 files changed**: **-141** deletions, **+6909** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `AGENTS.md` | `4.9kB ➞ 7kB` | -22 | +54 |
-| `PLAN.md` | `19kB ➞ 24kB` | -103 | +177 |
+| `PLAN.md` | `19kB ➞ 24kB` | -104 | +176 |
 | `README.md` | `4.5kB ➞ 5kB` | -15 | +29 |
 | `extension/pi/.gitignore` | `added, 25B` | -0 | +3 |
 | `extension/pi/AGENTS.md` | `added, 13kB` | -0 | +235 |
@@ -107,11 +107,11 @@
 +tokenizer's (the renderer re-derives
 +colors with its own profile, so the gate proves the structure AND the
 +classification separately).
-+
-+The Rust acceptance (`tests/golden.rs`) proves the engine + the wire
-+contract over the same corpus, twice:
  
 -1. **lib leg** — embed the engine, run the full pipeline, compare.
++The Rust acceptance (`tests/golden.rs`) proves the engine + the wire
++contract over the same corpus, twice:
++
 +1. **lib leg** — embed the engine, run the full pipeline, walk the output.
  2. **bin leg** — spawn the built binary, feed it the same input, decode
     its JSON, run the same walk, compare.
@@ -165,7 +165,7 @@
 </details>
 
 <details open>
-<summary><b>PLAN.md</b> <code>(19kB ➞ 24kB: -103 +177)</code></summary>
+<summary><b>PLAN.md</b> <code>(19kB ➞ 24kB: -104 +176)</code></summary>
 
 ```diff
 @@ -1,9 +1,9 @@
@@ -296,10 +296,7 @@
  
 -### Phase 1 — the one-for-one port
 -- Port every function in the map, in dependency order (parse → lcs →
-+### Phase 1 — the one-for-one port ✅
-+- [x] Port every function in the map, in dependency order (parse → lcs →
 -  similarity → moves → tail → collapse → merge → counts → syntax).
-+      similarity → moves → tail → collapse → merge → counts → syntax).
 -- **100% fidelity**: same names, same branches, same thresholds, same
 -  fallbacks — the TypeScript is the spec. Rust idioms are FORBIDDEN here
 -  (no iterator chains that change control flow, no enum-shaped rewrites).
@@ -311,39 +308,9 @@
 -- The `.map`/`Map<number,number>` → `HashMap`/`BTreeMap` conversions are
 -  fidelity-neutral as long as iteration order is preserved where it matters
 -  (the ordered walk, the sort).
--
--### Phase 2 — the tests in Rust
--- Port every assertion in `test/review.test.ts` (1789 lines) into
--  `#[test]`s, one block per source block, same inputs, same expectations.
--- Port the golden walk as a **`tests/` e2e/acceptance test with two
--  legs**:
--  1. **lib leg** — embed the lib, run the full pipeline on the frozen
--     fixture, walk the output and compare against
--     `mirage-2025-08.golden.txt`.
--  2. **bin leg** — spawn the built `diffuse` binary, feed it the same
--     input, decode the token-stream JSON, run the SAME walk over it, and
--     assert the same golden — this pins the wire contract (§2) to the
--     golden as well as the engine.
--  Both legs walk the full scrolldown: the width invariant, every flat row
--  reachable, the byte-exact golden rows.
--- **The gate: everything passes, 100%, before Phase 3.** Any failure is a
--  port bug — fix the port, do not change the expectation.
--
--### Phase 3 — the TS integration
--- The extension spawns the bin (or loads the WASM build) with the review
--  input, receives the token-stream JSON, and renders it with the existing
--  component (the `runs` replace `mergedRuns`, `spans` replace the baked
--  spans).
--- `REVIEW_BACKEND=rust|ts` (or a `/review` flag) keeps the TS engine as a
--  fallback during the transition — A/B the two backends on the same input.
--- **The equivalence proof**: the TS renderer fed the Rust backend's JSON
--  must produce the byte-identical golden. That is the integration gate.
--
--### Phase 4 — the extension moves into the workspace
--
--The pi-review extension stops being a separate repo (`~/lab/pi-review`) and
--becomes a **workspace member of diffuse** — a sub-project that builds the
--Pi extension and uses the diffuse engine for tokenization:
++### Phase 1 — the one-for-one port ✅
++- [x] Port every function in the map, in dependency order (parse → lcs →
++      similarity → moves → tail → collapse → merge → counts → syntax).
 +- [x] 100% fidelity: same names, same branches, same thresholds, same
 +      fallbacks — the TypeScript is the spec. Rust idioms are FORBIDDEN
 +      (no iterator chains that change control flow, no enum-shaped
@@ -352,19 +319,21 @@
 +- [x] The comments came over — they carry the *why* of every odd rule.
 +- [x] The `.map`/`Map<number,number>` → `HashMap`/`BTreeMap` conversions are
 +      fidelity-neutral, iteration order preserved where it matters.
-+
+ 
+-### Phase 2 — the tests in Rust
+-- Port every assertion in `test/review.test.ts` (1789 lines) into
+-  `#[test]`s, one block per source block, same inputs, same expectations.
+-- Port the golden walk as a **`tests/` e2e/acceptance test with two
+-  legs**:
+-  1. **lib leg** — embed the lib, run the full pipeline on the frozen
+-     fixture, walk the output and compare against
+-     `mirage-2025-08.golden.txt`.
 +### Phase 2 — the extension moves into the workspace ✅ ✅
 +The pi-review extension stops being a separate repo and becomes a
 +sub-project of diffuse — **co-located before the tests and the integration**,
 +so the engine and its consumer change together:
- 
- ```
--diffuse/                    (a Cargo workspace)
--├── src/                    the engine (this crate)
--├── extension/              the Pi extension — the TS renderer + TUI
--│   ├── src/                the extension's TS (the ReviewComponent, the
--│   │                       row assembly, the theme application, the notes
--│   │                       editor, the markdown rendering)
++
++```
 +diffuse/                    (the engine crate at the root; the extension
 +├── src/                    is a sub-project, not a Cargo member — it is
 +│   └── …                   TypeScript, loaded by pi as-is)
@@ -377,27 +346,13 @@
 +│       ├── bin/diffuse     the BUNDLED diffuse binary (build-bin.sh — the
 +│       │                   extension ships with the engine it was tested
 +│       │                   against; review.ts resolves it next to itself)
--│   ├── package.json        builds the extension bundle
 +│       ├── package.json    builds the extension bundle
--│   └── tests/              the extension's unit + golden tests, now
--│                           running against the diffuse backend
--└── ...
 +│       ├── scripts/        check/test/golden/build-bin/install
 +│       └── test/           the unit + golden suites — running against the
 +│                           diffuse backend from Phase 4 on
 +└── Cargo.toml              the engine (lib + bin)
- ```
- 
--- The extension's TS renderer is already Phase 3-integrated (it spawns the
--  diffuse binary / loads the WASM build and renders the token-stream JSON).
--  Phase 5 is the *home*: the renderer and its tests move into this repo so
--  the engine and its consumer change together.
--- The extension's own test suite (the `test/review.test.ts` unit blocks
--  and the golden walk) comes along — but the golden walk now runs against
--  the diffuse backend (the Phase 3 equivalence proof becomes the
--  extension's acceptance test).
--- The workspace shares the frozen corpus (`tests/golden/` here); the
--  extension's golden file is generated FROM the diffuse engine's output.
++```
++
 +- [x] The extension's files moved in (review.ts, package.json, scripts,
 +      tests, docs) — `~/lab/pi-review` remains as the pristine upstream
 +      reference until the workspace copy is proven identical.
@@ -425,7 +380,13 @@
 +- [x] The golden acceptance (`tests/golden.rs`) — TWO legs over the frozen
 +      corpus, both must match byte-for-byte:
 +  1. **lib leg** — embed the engine, run the full pipeline, walk the output.
-+  2. **bin leg** — spawn the built `diffuse` binary, feed it the same
+   2. **bin leg** — spawn the built `diffuse` binary, feed it the same
+-     input, decode the token-stream JSON, run the SAME walk over it, and
+-     assert the same golden — this pins the wire contract (§2) to the
+-     golden as well as the engine.
+-  Both legs walk the full scrolldown: the width invariant, every flat row
+-  reachable, the byte-exact golden rows.
+-- **The gate: everything passes, 100%, before Phase 3.** Any failure is a
 +     input, decode the token-stream JSON, run the SAME walk.
 +  The walk asserts the wire contract is self-consistent over the real
 +  corpus: the row-kind/line-number rules, the spans in bounds, the runs
@@ -438,8 +399,17 @@
 +  side proves the engine + the contract; the extension proves the render.
 +  The two meet at Phase 4's equivalence gate.
 +- **The gate: everything passes, 100%, before Phase 4.** Any failure is a
-+  port bug — fix the port, do not change the expectation.
-+
+   port bug — fix the port, do not change the expectation.
+ 
+-### Phase 3 — the TS integration
+-- The extension spawns the bin (or loads the WASM build) with the review
+-  input, receives the token-stream JSON, and renders it with the existing
+-  component (the `runs` replace `mergedRuns`, `spans` replace the baked
+-  spans).
+-- `REVIEW_BACKEND=rust|ts` (or a `/review` flag) keeps the TS engine as a
+-  fallback during the transition — A/B the two backends on the same input.
+-- **The equivalence proof**: the TS renderer fed the Rust backend's JSON
+-  must produce the byte-identical golden. That is the integration gate.
 +### Phase 4 — the TS integration ✅
 +- [x] The extension spawns the bin with the review input (`REVIEW_BACKEND=rust`,
 +      `REVIEW_DIFFUSE_BIN` override), receives the token-stream JSON, and
@@ -472,7 +442,36 @@
 +      pinned to the reference, not just the render.
 +- [ ] The TS backend is dropped (the fallback removed) after the user's
 +      manual review of the tricky cases + the rust backend being routine.
-+
+ 
+-### Phase 4 — the extension moves into the workspace
+-
+-The pi-review extension stops being a separate repo (`~/lab/pi-review`) and
+-becomes a **workspace member of diffuse** — a sub-project that builds the
+-Pi extension and uses the diffuse engine for tokenization:
+-
+-```
+-diffuse/                    (a Cargo workspace)
+-├── src/                    the engine (this crate)
+-├── extension/              the Pi extension — the TS renderer + TUI
+-│   ├── src/                the extension's TS (the ReviewComponent, the
+-│   │                       row assembly, the theme application, the notes
+-│   │                       editor, the markdown rendering)
+-│   ├── package.json        builds the extension bundle
+-│   └── tests/              the extension's unit + golden tests, now
+-│                           running against the diffuse backend
+-└── ...
+-```
+-
+-- The extension's TS renderer is already Phase 3-integrated (it spawns the
+-  diffuse binary / loads the WASM build and renders the token-stream JSON).
+-  Phase 5 is the *home*: the renderer and its tests move into this repo so
+-  the engine and its consumer change together.
+-- The extension's own test suite (the `test/review.test.ts` unit blocks
+-  and the golden walk) comes along — but the golden walk now runs against
+-  the diffuse backend (the Phase 3 equivalence proof becomes the
+-  extension's acceptance test).
+-- The workspace shares the frozen corpus (`tests/golden/` here); the
+-  extension's golden file is generated FROM the diffuse engine's output.
 +**Follow-up (deferred per the user's request): the runs' JSON shape.** The
 +wire runs are `[{kind, color?, text}, …]` objects. The user suggested a
 +more compact structured form — `[{add: "xyz"}, {del: "abc"}]` — one key
@@ -675,7 +674,7 @@
 <summary><b>extension/pi/.gitignore</b> <code>(added, 25B: -0 +3)</code></summary>
 
 ```diff
-@@ -0,0 +1,3 @@
+@@ -1,0 +1,3 @@
 +node_modules/
 +bin/
 +*.log
@@ -687,7 +686,7 @@
 <summary><b>extension/pi/AGENTS.md</b> <code>(added, 13kB: -0 +235)</code></summary>
 
 ```diff
-@@ -0,0 +1,235 @@
+@@ -1,0 +1,235 @@
 +# pi-review
 +
 +> **Home**: this extension lives inside the diffuse workspace
@@ -931,7 +930,7 @@
 <summary><b>extension/pi/README.md</b> <code>(added, 3.2kB: -0 +75)</code></summary>
 
 ```diff
-@@ -0,0 +1,75 @@
+@@ -1,0 +1,75 @@
 +# pi-review
 +
 +Interactive git-diff review for [pi](https://github.com/earendil-works/pi-mono).
@@ -1015,7 +1014,7 @@
 <summary><b>extension/pi/TODO.md</b> <code>(added, 4.2kB: -0 +84)</code></summary>
 
 ```diff
-@@ -0,0 +1,84 @@
+@@ -1,0 +1,84 @@
 +# TODO
 +
 +## Markdown rendering (`.md` files and notes)
@@ -1108,7 +1107,7 @@
 <summary><b>extension/pi/package-lock.json</b> <code>(added, 1.5kB: -0 +56)</code></summary>
 
 ```diff
-@@ -0,0 +1,56 @@
+@@ -1,0 +1,56 @@
 +{
 +	"name": "pi-review",
 +	"version": "0.1.0",
@@ -1173,7 +1172,7 @@
 <summary><b>extension/pi/package.json</b> <code>(added, 0.8kB: -0 +17)</code></summary>
 
 ```diff
-@@ -0,0 +1,17 @@
+@@ -1,0 +1,17 @@
 +{
 +	"name": "pi-review",
 +	"version": "0.1.0",
@@ -1199,7 +1198,7 @@
 <summary><b>extension/pi/review.ts</b> <code>(added, 153kB: -0 +3970)</code></summary>
 
 ```diff
-@@ -0,0 +1,3970 @@
+@@ -1,0 +1,3970 @@
 +/**
 + * Code Review extension for pi.
 + *
@@ -5178,7 +5177,7 @@
 <summary><b>extension/pi/scripts/build-bin.sh</b> <code>(added, 0.6kB: -0 +17)</code></summary>
 
 ```diff
-@@ -0,0 +1,17 @@
+@@ -1,0 +1,17 @@
 +#!/bin/sh
 +# Build the diffuse binary and bundle it with the extension (bin/diffuse next
 +# to review.ts) — the extension ships with the engine it was tested against.
@@ -5204,7 +5203,7 @@
 <summary><b>extension/pi/scripts/check.sh</b> <code>(added, 209B: -0 +6)</code></summary>
 
 ```diff
-@@ -0,0 +1,6 @@
+@@ -1,0 +1,6 @@
 +#!/bin/sh
 +# Syntax-check the extension without resolving imports (parse only).
 +set -e
@@ -5219,7 +5218,7 @@
 <summary><b>extension/pi/scripts/golden.sh</b> <code>(added, 0.7kB: -0 +14)</code></summary>
 
 ```diff
-@@ -0,0 +1,14 @@
+@@ -1,0 +1,14 @@
 +#!/bin/sh
 +# Surgical golden update: the changed rows must equal GOLDEN_EXPECT exactly.
 +# First run ./scripts/test.sh and read the failing rows from the mismatch
@@ -5242,7 +5241,7 @@
 <summary><b>extension/pi/scripts/install.sh</b> <code>(added, 0.8kB: -0 +20)</code></summary>
 
 ```diff
-@@ -0,0 +1,20 @@
+@@ -1,0 +1,20 @@
 +#!/bin/sh
 +# Install (or sync) the extension into Pi's auto-discovered extensions dir,
 +# with the bundled diffuse binary alongside it — the installed review.ts
@@ -5271,7 +5270,7 @@
 <summary><b>extension/pi/scripts/test.sh</b> <code>(added, 331B: -0 +8)</code></summary>
 
 ```diff
-@@ -0,0 +1,8 @@
+@@ -1,0 +1,8 @@
 +#!/bin/sh
 +# Run the unit suite + the golden regression compare (updates go through
 +# scripts/golden.sh with an explicit GOLDEN_EXPECT — never a blanket
@@ -5288,7 +5287,7 @@
 <summary><b>extension/pi/test/golden.test.ts</b> <code>(added, 13kB: -0 +356)</code></summary>
 
 ```diff
-@@ -0,0 +1,356 @@
+@@ -1,0 +1,356 @@
 +/**
 + * Golden-file regression test: run the full pipeline (parse → moves →
 + * collapse → merge → render) on a real captured diff (the mirage repo's
@@ -5653,7 +5652,7 @@
 <summary><b>extension/pi/test/review.test.ts</b> <code>(added, 94kB: -0 +1789)</code></summary>
 
 ```diff
-@@ -0,0 +1,1789 @@
+@@ -1,0 +1,1789 @@
 +import { reviewInternals as R } from "../review.ts";
 +
 +let failures = 0;

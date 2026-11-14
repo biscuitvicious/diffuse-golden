@@ -1,19 +1,19 @@
 ### Diff Summary
 
-**10 files changed**: **-23** deletions, **+574** additions
+**10 files changed**: **-22** deletions, **+573** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `crates/diffuse-render/src/ansi.rs` | `12kB ➞ 22kB` | -1 | +267 |
-| `crates/diffuse-render/src/ansi/tests.rs` | `3.3kB ➞ 8kB` | -0 | +143 |
 | `crates/diffuse-render/src/diff.rs` | `20kB` | -3 | +5 |
-| `crates/diffuse-render/src/diff/tests.rs` | `26kB` | -2 | +10 |
 | `crates/diffuse-render/src/markdown.rs` | `16kB` | -1 | +2 |
-| `crates/diffuse-tui/src/app/geometry/tests.rs` | `14kB` | -2 | +6 |
-| `crates/diffuse-tui/src/app/render.rs` | `53kB` | -3 | +7 |
-| `crates/diffuse-tui/src/app/tests.rs` | `168kB ➞ 169kB` | -9 | +39 |
-| `crates/diffuse-tui/src/view/modals/tests.rs` | `24kB ➞ 25kB` | -0 | +20 |
 | `crates/diffuse/tests/cli.rs` | `51kB ➞ 54kB` | -2 | +75 |
+| `crates/diffuse-render/src/ansi/tests.rs` | `3.3kB ➞ 8kB` | -0 | +143 |
+| `crates/diffuse-render/src/diff/tests.rs` | `26kB` | -2 | +10 |
+| `crates/diffuse-tui/src/app/render.rs` | `53kB` | -3 | +7 |
+| `crates/diffuse-tui/src/app/tests.rs` | `168kB ➞ 169kB` | -8 | +38 |
+| `crates/diffuse-tui/src/app/geometry/tests.rs` | `14kB` | -2 | +6 |
+| `crates/diffuse-tui/src/view/modals/tests.rs` | `24kB ➞ 25kB` | -0 | +20 |
 
 <details open>
 <summary><b>crates/diffuse-render/src/ansi.rs</b> <code>(12kB ➞ 22kB: -1 +267)</code></summary>
@@ -309,6 +309,181 @@
 </details>
 
 <details open>
+<summary><b>crates/diffuse-render/src/diff.rs</b> <code>(20kB: -3 +5)</code></summary>
+
+```diff
+@@ -9,9 +9,9 @@
+ };
+ 
+ use crate::{
+     Badge,
+-    ansi::{ColorExt, FG_RESET, SGR_RESET, strip_ansi},
++    ansi::{ColorExt, FG_RESET, SGR_RESET, optimize_ansi, strip_ansi},
+     core::{
+         notes::{ReviewNote, Side as NoteSide, note_anchors_in_file},
+         parse::RowKind,
+         wire::{OutputFile, OutputHunk, OutputNote, OutputRow, PipelineOutput},
+
+@@ -535,9 +535,11 @@
+             }
+         }
+     }
+ 
+-    out
++    // Drop redundant SGR state transitions per line: identical terminal
++    // effect, smaller payload. Wire runs are untouched.
++    optimize_ansi(&out).into_owned()
+ }
+ 
+ /// Render complete pipeline output in raw mode: flat green/red text with no
+ /// subword highlighting and no mod rows, equivalent to the TUI's `R` (raw diff)
+
+@@ -648,9 +650,9 @@
+             row_idx += 1;
+         }
+     }
+ 
+-    out
++    optimize_ansi(&out).into_owned()
+ }
+ 
+ #[cfg(test)]
+ mod tests;
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-render/src/markdown.rs</b> <code>(16kB: -1 +2)</code></summary>
+
+```diff
+@@ -6,8 +6,9 @@
+ 
+ use std::borrow::Cow;
+ 
+ use crate::{
++    ansi::optimize_ansi,
+     core::{
+         parse::RowKind,
+         wire::{OutputFile, PipelineOutput},
+     },
+
+@@ -379,9 +380,9 @@
+         out.push('\n');
+         push_md_line(&mut out, "</details>", options.colorize, &theme);
+     }
+ 
+-    out
++    optimize_ansi(&out).into_owned()
+ }
+ 
+ struct MarkdownRenderCtx<'a> {
+     colorize: bool,
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse/tests/cli.rs</b> <code>(51kB ➞ 54kB: -2 +75)</code></summary>
+
+```diff
+@@ -743,16 +743,89 @@
+     assert!(
+         stdout.contains("@@ -1,2 +1,2 @@"),
+         "raw output must contain hunk header, got: {stdout}"
+     );
+-    // Number gutter and change type symbols are styled
++    // Number gutter and change type symbols are styled: walk SGR
++    // foreground state and assert the symbol renders while its kind color
++    // is live (byte adjacency is not asserted — the optimizer legitimately
++    // drops redundant repeats, carrying the color forward instead).
+     assert!(
+-        stdout.contains("\x1b[38;5;120m+") || stdout.contains("\x1b[38;5;203m-"),
++        gutter_symbol_live_color(&stdout, '+', 120) || gutter_symbol_live_color(&stdout, '-', 203),
+         "change type symbols must be colorized, got: {stdout}"
+     );
+     assert!(!stdout.trim_start().starts_with('{'), "must not be JSON");
+ }
+ 
++/// Scan `output` for a gutter line whose change symbol (`+`/`-`) renders
++/// while 256-palette foreground `fg` is live. Tracks a tiny subset of SGR
++/// (38;5;N, 39/0 resets) — enough to assert visual semantics without
++/// depending on exact escape placement.
++fn gutter_symbol_live_color(output: &str, symbol: char, fg: u8) -> bool {
++    for raw_line in output.lines() {
++        let stripped = strip_ansi_codes(raw_line);
++        let Some(sym_idx) = stripped.find(symbol) else {
++            continue;
++        };
++        // Only gutter symbols (near line start) count, not code content.
++        if sym_idx > 6 {
++            continue;
++        }
++        let mut live_fg: Option<u8> = None;
++        let bytes = raw_line.as_bytes();
++        let mut i = 0;
++        let mut vis_idx = 0usize;
++        while i < bytes.len() {
++            if bytes[i] == 0x1b && i + 1 < bytes.len() && bytes[i + 1] == b'[' {
++                let mut j = i + 2;
++                while j < bytes.len() && (bytes[j].is_ascii_digit() || bytes[j] == b';') {
++                    j += 1;
++                }
++                if j < bytes.len() && bytes[j] == b'm' {
++                    let body = &raw_line[i + 2..j];
++                    let params: Vec<u32> = body.split(';').filter_map(|w| w.parse().ok()).collect();
++                    match params.as_slice() {
++                        [0] | [] => live_fg = None,
++                        [39] => live_fg = None,
++                        [38, 5, n] => live_fg = Some(*n as u8),
++                        _ => {}
++                    }
++                    i = j + 1;
++                    continue;
++                }
++            }
++            if vis_idx == sym_idx {
++                return live_fg == Some(fg);
++            }
++            vis_idx += raw_line[i..].chars().next().map_or(1, |_c| 1);
++            i += raw_line[i..].chars().next().map_or(1, |c| c.len_utf8());
++        }
++    }
++    false
++}
++
++/// Strip `\x1b[...m` SGR sequences (only) for structural assertions.
++fn strip_ansi_codes(s: &str) -> String {
++    let bytes = s.as_bytes();
++    let mut out = String::with_capacity(s.len());
++    let mut i = 0;
++    while i < bytes.len() {
++        if bytes[i] == 0x1b && i + 1 < bytes.len() && bytes[i + 1] == b'[' {
++            let mut j = i + 2;
++            while j < bytes.len() && (bytes[j].is_ascii_digit() || bytes[j] == b';') {
++                j += 1;
++            }
++            if j < bytes.len() && bytes[j] == b'm' {
++                i = j + 1;
++                continue;
++            }
++        }
++        let c = s[i..].chars().next().unwrap_or('\u{FFFD}');
++        out.push(c);
++        i += c.len_utf8();
++    }
++    out
++}
++
+ /// `diffuse parse --raw` on a git repo emits raw ANSI diff.
+ #[test]
+ fn test_cli_parse_raw_subcommand() {
+     let repo_dir = setup_repo();
+```
+
+</details>
+
+<details open>
 <summary><b>crates/diffuse-render/src/ansi/tests.rs</b> <code>(3.3kB ➞ 8kB: -0 +143)</code></summary>
 
 ```diff
@@ -465,51 +640,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/diff.rs</b> <code>(20kB: -3 +5)</code></summary>
-
-```diff
-@@ -9,9 +9,9 @@
- };
- 
- use crate::{
-     Badge,
--    ansi::{ColorExt, FG_RESET, SGR_RESET, strip_ansi},
-+    ansi::{ColorExt, FG_RESET, SGR_RESET, optimize_ansi, strip_ansi},
-     core::{
-         notes::{ReviewNote, Side as NoteSide, note_anchors_in_file},
-         parse::RowKind,
-         wire::{OutputFile, OutputHunk, OutputNote, OutputRow, PipelineOutput},
-
-@@ -535,9 +535,11 @@
-             }
-         }
-     }
- 
--    out
-+    // Drop redundant SGR state transitions per line: identical terminal
-+    // effect, smaller payload. Wire runs are untouched.
-+    optimize_ansi(&out).into_owned()
- }
- 
- /// Render complete pipeline output in raw mode: flat green/red text with no
- /// subword highlighting and no mod rows, equivalent to the TUI's `R` (raw diff)
-
-@@ -648,9 +650,9 @@
-             row_idx += 1;
-         }
-     }
- 
--    out
-+    optimize_ansi(&out).into_owned()
- }
- 
- #[cfg(test)]
- mod tests;
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-render/src/diff/tests.rs</b> <code>(26kB: -2 +10)</code></summary>
 
 ```diff
@@ -534,62 +664,6 @@
      let diff_body: Vec<_> = rendered.lines().skip(1).collect();
      for line in &diff_body {
          assert!(!line.contains("\x1b[38;5;214m~"));
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-render/src/markdown.rs</b> <code>(16kB: -1 +2)</code></summary>
-
-```diff
-@@ -6,8 +6,9 @@
- 
- use std::borrow::Cow;
- 
- use crate::{
-+    ansi::optimize_ansi,
-     core::{
-         parse::RowKind,
-         wire::{OutputFile, PipelineOutput},
-     },
-
-@@ -379,9 +380,9 @@
-         out.push('\n');
-         push_md_line(&mut out, "</details>", options.colorize, &theme);
-     }
- 
--    out
-+    optimize_ansi(&out).into_owned()
- }
- 
- struct MarkdownRenderCtx<'a> {
-     colorize: bool,
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/geometry/tests.rs</b> <code>(14kB: -2 +6)</code></summary>
-
-```diff
-@@ -175,11 +175,15 @@
-         "long line should produce 3+ visual segments in raw mode"
-     );
- 
-     let frame = state.render_frame(50, 20);
-+    let raw_line = frame
-+        .lines()
-+        .find(|l| crate::render::ansi::strip_ansi(l).contains("+very long line"))
-+        .expect("segment 0 must start with gutter line number and + marker followed by green text");
-     assert!(
--        frame.contains("\x1b[38;5;120m+\x1b[39m\x1b[23m\x1b[38;5;120mvery long line"),
--        "segment 0 must start with gutter line number and + marker followed by green text"
-+        raw_line.contains("\x1b[38;5;120m"),
-+        "marker and text must render green: {raw_line:?}"
-     );
-     assert!(
-         frame.contains("\x1b[38;5;242m      \x1b[39m\x1b[38;5;120m"),
-         "continuation segments must start with 6-space gutter and green foreground"
 ```
 
 </details>
@@ -642,14 +716,22 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(168kB ➞ 169kB: -9 +39)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(168kB ➞ 169kB: -8 +38)</code></summary>
 
 ```diff
-@@ -375,17 +375,22 @@
+@@ -375,16 +375,21 @@
      assert!(sep.is_some());
  
      let frame = state.render_frame(120, 40);
      assert!(frame.contains("@@ -1025,6 +1025,8 @@"), "raw @@ header");
+-    assert!(
+-        frame.contains("\x1b[38;5;203m-\x1b[39m\x1b[23m\x1b[38;5;203m"),
+-        "raw deleted lines render red marker and red text"
+-    );
+-    assert!(
+-        frame.contains("\x1b[38;5;120m+\x1b[39m\x1b[23m\x1b[38;5;120m"),
+-        "raw added lines render green marker and green text"
+-    );
 +    // Raw markers render in kind colors. Asserted on visible text plus
 +    // live color, not byte adjacency (the optimizer drops redundant
 +    // repeats, carrying the color forward instead).
@@ -658,25 +740,15 @@
 +            .lines()
 +            .find(|l| crate::render::ansi::strip_ansi(l).contains(marker) && l.contains("comment"))
 +            .unwrap_or_else(|| panic!("raw {marker} marker line must render"));
--    assert!(
 +        assert!(
--        frame.contains("\x1b[38;5;203m-\x1b[39m\x1b[23m\x1b[38;5;203m"),
--        "raw deleted lines render red marker and red text"
--    );
--    assert!(
--        frame.contains("\x1b[38;5;120m+\x1b[39m\x1b[23m\x1b[38;5;120m"),
--        "raw added lines render green marker and green text"
 +            raw_line.contains(color),
 +            "raw {marker} lines render {color} marker and text: {raw_line:?}"
--    );
 +        );
--}
 +    }
-+}
+ }
  
  #[test]
  fn test_raw_diff_toggle_anchors_cursor() {
-     let mut state = AppState::new(
 
 @@ -5360,4 +5365,29 @@
              "shown secondary cell {x} must use the same bg"
@@ -713,6 +785,32 @@
 </details>
 
 <details open>
+<summary><b>crates/diffuse-tui/src/app/geometry/tests.rs</b> <code>(14kB: -2 +6)</code></summary>
+
+```diff
+@@ -175,11 +175,15 @@
+         "long line should produce 3+ visual segments in raw mode"
+     );
+ 
+     let frame = state.render_frame(50, 20);
++    let raw_line = frame
++        .lines()
++        .find(|l| crate::render::ansi::strip_ansi(l).contains("+very long line"))
++        .expect("segment 0 must start with gutter line number and + marker followed by green text");
+     assert!(
+-        frame.contains("\x1b[38;5;120m+\x1b[39m\x1b[23m\x1b[38;5;120mvery long line"),
+-        "segment 0 must start with gutter line number and + marker followed by green text"
++        raw_line.contains("\x1b[38;5;120m"),
++        "marker and text must render green: {raw_line:?}"
+     );
+     assert!(
+         frame.contains("\x1b[38;5;242m      \x1b[39m\x1b[38;5;120m"),
+         "continuation segments must start with 6-space gutter and green foreground"
+```
+
+</details>
+
+<details open>
 <summary><b>crates/diffuse-tui/src/view/modals/tests.rs</b> <code>(24kB ➞ 25kB: -0 +20)</code></summary>
 
 ```diff
@@ -741,106 +839,6 @@
 +        );
 +    }
 +}
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse/tests/cli.rs</b> <code>(51kB ➞ 54kB: -2 +75)</code></summary>
-
-```diff
-@@ -743,16 +743,89 @@
-     assert!(
-         stdout.contains("@@ -1,2 +1,2 @@"),
-         "raw output must contain hunk header, got: {stdout}"
-     );
--    // Number gutter and change type symbols are styled
-+    // Number gutter and change type symbols are styled: walk SGR
-+    // foreground state and assert the symbol renders while its kind color
-+    // is live (byte adjacency is not asserted — the optimizer legitimately
-+    // drops redundant repeats, carrying the color forward instead).
-     assert!(
--        stdout.contains("\x1b[38;5;120m+") || stdout.contains("\x1b[38;5;203m-"),
-+        gutter_symbol_live_color(&stdout, '+', 120) || gutter_symbol_live_color(&stdout, '-', 203),
-         "change type symbols must be colorized, got: {stdout}"
-     );
-     assert!(!stdout.trim_start().starts_with('{'), "must not be JSON");
- }
- 
-+/// Scan `output` for a gutter line whose change symbol (`+`/`-`) renders
-+/// while 256-palette foreground `fg` is live. Tracks a tiny subset of SGR
-+/// (38;5;N, 39/0 resets) — enough to assert visual semantics without
-+/// depending on exact escape placement.
-+fn gutter_symbol_live_color(output: &str, symbol: char, fg: u8) -> bool {
-+    for raw_line in output.lines() {
-+        let stripped = strip_ansi_codes(raw_line);
-+        let Some(sym_idx) = stripped.find(symbol) else {
-+            continue;
-+        };
-+        // Only gutter symbols (near line start) count, not code content.
-+        if sym_idx > 6 {
-+            continue;
-+        }
-+        let mut live_fg: Option<u8> = None;
-+        let bytes = raw_line.as_bytes();
-+        let mut i = 0;
-+        let mut vis_idx = 0usize;
-+        while i < bytes.len() {
-+            if bytes[i] == 0x1b && i + 1 < bytes.len() && bytes[i + 1] == b'[' {
-+                let mut j = i + 2;
-+                while j < bytes.len() && (bytes[j].is_ascii_digit() || bytes[j] == b';') {
-+                    j += 1;
-+                }
-+                if j < bytes.len() && bytes[j] == b'm' {
-+                    let body = &raw_line[i + 2..j];
-+                    let params: Vec<u32> = body.split(';').filter_map(|w| w.parse().ok()).collect();
-+                    match params.as_slice() {
-+                        [0] | [] => live_fg = None,
-+                        [39] => live_fg = None,
-+                        [38, 5, n] => live_fg = Some(*n as u8),
-+                        _ => {}
-+                    }
-+                    i = j + 1;
-+                    continue;
-+                }
-+            }
-+            if vis_idx == sym_idx {
-+                return live_fg == Some(fg);
-+            }
-+            vis_idx += raw_line[i..].chars().next().map_or(1, |_c| 1);
-+            i += raw_line[i..].chars().next().map_or(1, |c| c.len_utf8());
-+        }
-+    }
-+    false
-+}
-+
-+/// Strip `\x1b[...m` SGR sequences (only) for structural assertions.
-+fn strip_ansi_codes(s: &str) -> String {
-+    let bytes = s.as_bytes();
-+    let mut out = String::with_capacity(s.len());
-+    let mut i = 0;
-+    while i < bytes.len() {
-+        if bytes[i] == 0x1b && i + 1 < bytes.len() && bytes[i + 1] == b'[' {
-+            let mut j = i + 2;
-+            while j < bytes.len() && (bytes[j].is_ascii_digit() || bytes[j] == b';') {
-+                j += 1;
-+            }
-+            if j < bytes.len() && bytes[j] == b'm' {
-+                i = j + 1;
-+                continue;
-+            }
-+        }
-+        let c = s[i..].chars().next().unwrap_or('\u{FFFD}');
-+        out.push(c);
-+        i += c.len_utf8();
-+    }
-+    out
-+}
-+
- /// `diffuse parse --raw` on a git repo emits raw ANSI diff.
- #[test]
- fn test_cli_parse_raw_subcommand() {
-     let repo_dir = setup_repo();
 ```
 
 </details>

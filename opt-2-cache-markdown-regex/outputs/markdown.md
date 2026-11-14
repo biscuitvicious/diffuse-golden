@@ -55,13 +55,13 @@
          ];
      }
 -    let re = Regex::new(
+-        r"(`[^`\n]+`|~~[^~\n]+~~|\*\*[^*\n]+\*\*|\*[^*\s\n][^*\n]*\*|\[[^\]\n]+\]\([^)\n]+\))",
+-    )
+-    .expect("the md inline");
 +    let re = MD_INLINE.get_or_init(|| {
 +        Regex::new(
--        r"(`[^`\n]+`|~~[^~\n]+~~|\*\*[^*\n]+\*\*|\*[^*\s\n][^*\n]*\*|\[[^\]\n]+\]\([^)\n]+\))",
 +            r"(`[^`\n]+`|~~[^~\n]+~~|\*\*[^*\n]+\*\*|\*[^*\s\n][^*\n]*\*|\[[^\]\n]+\]\([^)\n]+\))",
--    )
 +        )
--    .expect("the md inline");
 +        .expect("the md inline")
 +    });
      let mut out: Vec<ClassifiedToken> = Vec::new();

@@ -1207,14 +1207,6 @@
  
 ```
 
-> [!NOTE]
-> 💬 **Line 32**: Two-sided single line on mod row
->
-> [!NOTE]
-> 💬 **Lines 1617-1618**: Two-sided range over modification pair
->
-*✅ 1 resolved note omitted (use --resolved or --all to show)*
-
 </details>
 
 <details open>
@@ -1775,10 +1767,6 @@
              theme.write_token(tok.color, tok.text, "ctx", None, tok.sgr, out);
 ```
 
-> [!NOTE]
-> 🔄 **Lines 392-398**: Diff row formatter helper function
->
-
 </details>
 
 <details open>
@@ -2297,10 +2285,6 @@
  /// Snapshot of cursor position, coordinate anchor, and vertical screen offset
  /// used to retain exact viewport position across full or granular diff reloads.
 ```
-
-> [!NOTE]
-> 💬 **File**: Deletion range: legacy start/end u32 fields removed (edited)
->
 
 </details>
 
@@ -3718,24 +3702,6 @@
 +    }
 +}
 ```
-
-> [!NOTE]
-> 💬 **Lines 22-26**: ## Coordinate Span Verification
->
-> Reviewing **coordinate parsing** with *rigorous validation* and ~~deprecated syntax~~.
->
-> - Key invariant: ensures `start <= end` across all inputs
-> - [x] Reject zero values (`s == 0 || e == 0`)
-> - [ ] Support optional column bounds like `10:5-20:15`
-> - See [Rust Standard Library](https://doc.rust-lang.org/std/process/fn.exit.html) for exit details
->
-> ```rust
-> let (start, end) = parse_line_span("10-25", "CLI target");
-> assert!(start <= end);
-> ```
->
-> > Important: Never panic on invalid user input from CLI args.
->
 
 </details>
 

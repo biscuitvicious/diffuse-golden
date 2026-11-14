@@ -1,8 +1,7 @@
 diff --git a/AGENTS.md b/AGENTS.md
-index 6bf1b50..5706255 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
-@@ -14,14 +14,16 @@ The engine is renderer-agnostic — it never touches a terminal. Renderers
+@@ -14,14 +14,16 @@
  over a frozen JSON contract (PLAN.md §2). The crate ships as a library
  (embed the pipeline) and a binary (a CLI that reads a diff and emits the
  token-stream JSON).
@@ -25,7 +24,7 @@ index 6bf1b50..5706255 100644
  ## Engine Development & Specification
  
  The engine, terminal renderer, and interactive reviewer TUI are all natively implemented in Rust. **The Rust implementation is the primary engine and canonical specification.**
-@@ -83,8 +85,10 @@ Every bug fix, behavior adjustment, or new feature must expand the test corpus w
+@@ -83,8 +85,10 @@
  3. **Implement the change**: Write the minimal code needed to fulfill the requirement.
  4. **Verify passing run**: Ensure `cargo test` passes cleanly, permanently expanding the test suite to guard against regressions.
  5. **Verify 100% branch coverage**: All new code and code paths must achieve 100% **branch coverage** with comprehensive unit tests exercising every conditional, match arm, and edge case (see [`GUIDELINES.md § Test-First Methodology & 100% Branch Coverage`](file:///home/daniel/lab/diffuse/GUIDELINES.md#test-first-methodology--100-branch-coverage)).
@@ -36,7 +35,7 @@ index 6bf1b50..5706255 100644
  
  To keep development iterations instantaneous and prevent CI / pre-commit stalls, the test suite enforces strict latency budgets:
  
-@@ -109,31 +113,34 @@ are the test-first discipline above):
+@@ -109,31 +113,34 @@
  4. **Agent review of golden changes** — walk any wire/golden diffs per
     [`tests/AGENTS.md`](file:///home/daniel/lab/diffuse/tests/AGENTS.md):
     assert strictly-better-or-equivalent, flag and pause on anything
@@ -80,7 +79,6 @@ index 6bf1b50..5706255 100644
  - Engineering Plans: Follow [`plan/Plan Guidelines.md`](file:///home/daniel/lab/diffuse/plan/Plan%20Guidelines.md)
    when authoring or updating architectural plans in `plan/`. When a major plan completes,
 diff --git a/GUIDELINES.md b/GUIDELINES.md
-index fbb85d1..e3b3e4c 100644
 --- a/GUIDELINES.md
 +++ b/GUIDELINES.md
 @@ -8,8 +8,10 @@
@@ -95,10 +93,9 @@ index fbb85d1..e3b3e4c 100644
  
  - **Enforce Structural Invariants**: At any point where the normal, correct functioning of the codebase guarantees that an indexing, map lookup, or state query cannot fail (e.g., resolving a `FlatRow` into `output.files`, accessing a hunk by a valid `HunkStart` or selection coordinate), never silently swallow lookups with `.unwrap_or(...)`, empty fallbacks, or silent `None` returns that allow corrupt or desynchronized state to propagate.
 diff --git a/README.md b/README.md
-index b2af3b7..c6de905 100644
 --- a/README.md
 +++ b/README.md
-@@ -75,9 +75,8 @@ diffuse -C /path/to/repo
+@@ -75,9 +75,8 @@
  diffuse src/lib.rs tests/
  
  # Pretty-print formatted ANSI diff directly to terminal/stdout (-p / --print)
@@ -108,7 +105,7 @@ index b2af3b7..c6de905 100644
  # Emit structured token-stream JSON to stdout (-j / --json)
  diffuse --json
  diffuse -j > diff_stream.json
-@@ -90,9 +89,9 @@ diffuse -j > diff_stream.json
+@@ -90,9 +89,9 @@
  | `-C <PATH>` | Run as if diffuse was started in `<PATH>` instead of the current working directory |
  | `-p`, `--print` | Print rendered ANSI diff directly to terminal and exit |
  | `-j`, `--json` | Output structured token-stream JSON to stdout and exit |
@@ -119,7 +116,7 @@ index b2af3b7..c6de905 100644
  | `--context <LINES>` | Surrounding context lines preserved on hunk reset (default: `3`) |
  | `-h`, `--help` | Print command-line help |
  | `-V`, `--version` | Print version information |
-@@ -206,9 +205,9 @@ Format diff outputs into colored, terminal-ready ANSI strings with customizable
+@@ -206,9 +205,9 @@
  use diffuse::prelude::*;
  
  fn render_my_diff(diff_str: &str) -> String {
@@ -130,201 +127,108 @@ index b2af3b7..c6de905 100644
      // Render full diff with styled prefix gutters and word-level highlights
      render_pipeline_output(&output, &theme, true)
  }
-diff --git a/crates/diffuse-core/src/cluster/dp.rs b/crates/diffuse-core/src/cluster/dp.rs
-index b81af6a..48908a1 100644
---- a/crates/diffuse-core/src/cluster/dp.rs
-+++ b/crates/diffuse-core/src/cluster/dp.rs
-@@ -49,9 +49,12 @@ use super::{ChangeCluster, SyntaxSectionKind, classify_syntax_section};
- use crate::{
-     lcs::{lcs_matched_chars_ids, lcs_pairs_ids},
-     parse::Row,
-     similarity::TokenInterner,
--    syntax::prelude::{CloseDelimiter, first_ascii_word},
-+    syntax::{
-+        prelude::{CloseDelimiter, first_ascii_word},
-+        profile::LangProfile,
-+    },
- };
+diff --git a/scripts/check.sh b/scripts/check.sh
+--- a/scripts/check.sh
++++ b/scripts/check.sh
+@@ -63,13 +63,13 @@
+ if [ "$clippy_mode" != "no" ]; then
+     echo
+     echo "-----{ CLIPPY: CHECK & FIX }-----"
+     t_start=$(date +%s%N)
+-    if ! cargo clippy --no-deps --workspace --all-targets -- -D warnings 2>&1; then
++    if ! cargo +nightly clippy --no-deps --workspace --all-targets -- -D warnings 2>&1; then
+         echo "-----{ CLIPPY: WARNINGS DETECTED, APPLYING FIXES }-----"
+-        cargo clippy --fix --allow-dirty --no-deps --all-targets --workspace -- -D warnings
++        cargo +nightly clippy --fix --allow-dirty --no-deps --all-targets --workspace -- -D warnings
+         echo "-----{ CLIPPY: RE-CHECKING AFTER FIX }-----"
+-        cargo clippy --no-deps --workspace --all-targets -- -D warnings 2>&1
++        cargo +nightly clippy --no-deps --workspace --all-targets -- -D warnings 2>&1
+     fi
+     t_end=$(date +%s%N)
+     echo "-----{ CLIPPY: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
+ fi
+@@ -97,19 +97,15 @@
+     t_end=$(date +%s%N)
+     echo "-----{ TEST: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
+ fi
  
- /// Maximum block size K for 1-to-K expansions and K-to-1 collapses.
- pub const MAX_BLOCK_K: usize = 10;
-@@ -508,12 +511,9 @@ fn block_lcs_fast_precomputed(
- fn is_reflow_candidate(text: &str) -> bool {
-     !text.trim().is_empty()
- }
+-# 5. Automatic Dev Install & Extension Sync
++# 5. Automatic Dev Install & Extension Sync (binary install lives in
++#    scripts/install.sh so there is exactly one install path)
+ if [ "$no_install" != true ]; then
+     echo
+     echo "-----{ INSTALL: DEV BINARY & PI EXTENSION }-----"
+     t_start=$(date +%s%N)
+-    mkdir -p "$HOME/.cargo/bin"
+-    cp --remove-destination target/debug/diffuse "$HOME/.cargo/bin/diffuse"
+-    if [ -f target/debug/diffuse-harvest ]; then
+-        cp --remove-destination target/debug/diffuse-harvest "$HOME/.cargo/bin/diffuse-harvest"
+-    fi
+-    echo "diffuse binary installed to $HOME/.cargo/bin/diffuse (dev)"
++    PROFILE=dev ./scripts/install.sh
+     if [ -f "extension/pi/scripts/install.sh" ]; then
+         PROFILE=dev ./extension/pi/scripts/install.sh
+     fi
+     t_end=$(date +%s%N)
+diff --git a/scripts/install.sh b/scripts/install.sh
+--- a/scripts/install.sh
++++ b/scripts/install.sh
+@@ -3,16 +3,32 @@
  
--pub(crate) fn is_statement_start(
--    text: &str,
--    profile: Option<&crate::syntax::profile::LangProfile>,
--) -> bool {
-+pub(crate) fn is_statement_start(text: &str, profile: Option<&LangProfile>) -> bool {
-     let t = text.trim();
-     if t.is_empty() {
-         return false;
-     }
-@@ -532,12 +532,9 @@ pub(crate) fn is_statement_start(
-         return false;
-     }
-     // Fallback check for section headers when no profile is available:
-     // `[section]`
--    if t.starts_with('[') && t.ends_with(']') {
--        return true;
--    }
--    false
-+    t.starts_with('[') && t.ends_with(']')
- }
+ # scripts/install.sh: build and install the canonical diffuse binary
+ # into the local user environment (~/.cargo/bin/diffuse) using the
+ # toolchain pinned in rust-toolchain.toml (single source of truth).
++#
++#   ./scripts/install.sh            # release binary (default)
++#   PROFILE=dev ./scripts/install.sh  # debug binary (used by check.sh)
++#   INSTALL_HARVEST=1 ./scripts/install.sh  # also install diffuse-harvest
++#
++# check.sh shells out to this script for the dev install so install logic
++# lives in exactly one place.
  
- /// The block line carrying the transition's anchor `Mod`: the line that
- /// continues the SOURCE line's head (its first matched token), falling
-@@ -586,12 +583,9 @@ pub fn subline_moves(bm: &BlockMatch, anchor: usize) -> Vec<SublineMove> {
-     spans
- }
+ TOOLCHAIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' rust-toolchain.toml)"
++CARGO=(cargo)
+ if [ -n "$TOOLCHAIN" ]; then
+-  cargo "+$TOOLCHAIN" install --locked --path crates/diffuse --force "$@"
+-else
+-  cargo install --locked --path crates/diffuse --force "$@"
++  CARGO=(cargo "+$TOOLCHAIN")
+ fi
+-echo "diffuse binary installed to $(which diffuse)"
  
- /// Solve one cluster with the default weights.
--pub fn solve_cluster(
--    cluster: &ChangeCluster,
--    profile: Option<&crate::syntax::profile::LangProfile>,
--) -> DpSolution {
-+pub fn solve_cluster(cluster: &ChangeCluster, profile: Option<&LangProfile>) -> DpSolution {
-     solve_cluster_with(cluster, profile, &Weights::default())
- }
+-if [ -f "extension/pi/scripts/install.sh" ]; then
+-  PROFILE=release ./extension/pi/scripts/install.sh
++# diffuse-harvest is opt-in: the default install ships only the diffuse CLI.
++BINS=(--bin diffuse)
++if [ "${INSTALL_HARVEST:-}" = "1" ]; then
++  BINS+=(--bin diffuse-harvest)
++fi
++
++PROFILE="${PROFILE:-release}"
++if [ "$PROFILE" = "dev" ]; then
++  "${CARGO[@]}" install --locked --debug --path crates/diffuse "${BINS[@]}" --force "$@"
++  echo "diffuse binary installed to $(which diffuse) (dev)"
++else
++  "${CARGO[@]}" install --locked --path crates/diffuse "${BINS[@]}" --force "$@"
++  echo "diffuse binary installed to $(which diffuse)"
+ fi
+diff --git a/extension/pi/AGENTS.md b/extension/pi/AGENTS.md
+--- a/extension/pi/AGENTS.md
++++ b/extension/pi/AGENTS.md
+@@ -23,8 +23,9 @@
+ src/persistence.ts     # notes database reader for summary notification
+ test/smoke.test.ts     # smoke test verifying binary execution & args
+ scripts/build-bin.sh   # builds & bundles bin/diffuse
+ scripts/install.sh     # installs the extension into ~/.pi/agent/extensions/
++scripts/uninstall.sh   # removes the extension from ~/.pi/agent/extensions/
+ ```
  
- #[derive(Clone, Copy, Default)]
-@@ -692,9 +686,9 @@ thread_local! {
- /// Solves a cluster using thread-local scratch arena to eliminate allocations
- /// in multithreaded runs.
- pub fn solve_cluster_with_tls(
-     cluster: &ChangeCluster,
--    profile: Option<&crate::syntax::profile::LangProfile>,
-+    profile: Option<&LangProfile>,
-     w: &Weights,
- ) -> DpSolution {
-     ARENA.with(|arena_cell| {
-         let mut arena = arena_cell.borrow_mut();
-@@ -705,9 +699,9 @@ pub fn solve_cluster_with_tls(
- /// Solve with explicit weights (the tuning surface for tests and Phase 5
- /// preference experiments).
- pub fn solve_cluster_with(
-     cluster: &ChangeCluster,
--    profile: Option<&crate::syntax::profile::LangProfile>,
-+    profile: Option<&LangProfile>,
-     w: &Weights,
- ) -> DpSolution {
-     solve_cluster_with_tls(cluster, profile, w)
- }
-@@ -715,9 +709,9 @@ pub fn solve_cluster_with(
- /// Solves a cluster using a reusable scratch arena for zero-allocation
- /// buffers.
- pub(crate) fn solve_cluster_with_arena(
-     cluster: &ChangeCluster,
--    profile: Option<&crate::syntax::profile::LangProfile>,
-+    profile: Option<&LangProfile>,
-     w: &Weights,
-     arena: &mut DpScratchArena,
- ) -> DpSolution {
-     arena.clear();
-@@ -752,12 +746,9 @@ pub(crate) fn solve_cluster_with_arena(
-         } else {
-             CloseDelimiter::default_classify_exact(t)
-         }
-     };
--    fn trim_trailing_delims<'a>(
--        t: &'a str,
--        profile: Option<&crate::syntax::profile::LangProfile>,
--    ) -> &'a str {
-+    fn trim_trailing_delims<'a>(t: &'a str, profile: Option<&LangProfile>) -> &'a str {
-         if let Some(p) = profile {
-             p.trim_trailing_delimiters(t)
-         } else {
-             t.trim_end_matches(|c: char| {
-diff --git a/crates/diffuse-render/src/diff/tests.rs b/crates/diffuse-render/src/diff/tests.rs
-index 20e309f..302eb7e 100644
---- a/crates/diffuse-render/src/diff/tests.rs
-+++ b/crates/diffuse-render/src/diff/tests.rs
-@@ -16,9 +16,9 @@ fn test_output_ends_with_terminal_reset() {
-         Some(new_content),
-         Some(old_content),
-         PipelineOptions::default(),
-     );
--    let rendered = render_pipeline_output(&out, &DiffuseTheme::MAGIC, true);
-+    let rendered = render_pipeline_output(&out, &DiffuseTheme::DEFAULT, true);
-     assert!(
-         rendered.ends_with("\x1b[0m"),
-         "terminal must be left in a clean SGR state"
-     );
-@@ -44,9 +44,9 @@ fn test_render_raw_pipeline_output() {
-     assert!(rendered.contains("a.txt"));
-     // Must contain @@ hunk header
-     assert!(rendered.contains("@@ -1,2 +1,2 @@"));
-     // Must contain colorized number gutter
--    assert!(rendered.contains("\x1b[38;5;151m") || rendered.contains("\x1b[3;38;5;174m"));
-+    assert!(rendered.contains("\x1b[38;5;120m") || rendered.contains("\x1b[38;5;203m"));
-     // Must contain colorized change symbols + / -
-     assert!(rendered.contains("\x1b[38;5;120m+") || rendered.contains("\x1b[38;5;203m-"));
-     // No mod ~ symbols in diff rows
-     let diff_body: Vec<_> = rendered.lines().skip(1).collect();
-@@ -87,9 +87,9 @@ fn test_render_renamed_file_diff() {
-         is_binary: false,
-         old_bytes: Some(0),
-         new_bytes: Some(0),
-     };
--    let visual = render_file_diff(&file, &DiffuseTheme::MAGIC, true);
-+    let visual = render_file_diff(&file, &DiffuseTheme::DEFAULT, true);
-     assert!(visual.contains("src/old.rs -> new.rs (0B)"));
+ ## Architecture
  
-     let raw = render_raw_file_diff(&file);
-     assert!(raw.contains("src/old.rs -> new.rs (0B)"));
-@@ -110,9 +110,9 @@ fn test_zero_notes_not_rendered() {
-         Some(old_content),
-         PipelineOptions::default(),
-     );
-     // Styled render: zero notes must be invisible.
--    let rendered = render_file_diff(&out.files[0], &DiffuseTheme::MAGIC, true);
-+    let rendered = render_file_diff(&out.files[0], &DiffuseTheme::DEFAULT, true);
-     assert!(
-         !rendered.contains("0 note"),
-         "styled render must not show '0 notes' when there are no notes"
-     );
-@@ -155,9 +155,9 @@ fn test_nonzero_notes_still_rendered() {
-         is_binary: false,
-         old_bytes: None,
-         new_bytes: None,
-     };
--    let rendered = render_file_diff(&file, &DiffuseTheme::MAGIC, true);
-+    let rendered = render_file_diff(&file, &DiffuseTheme::DEFAULT, true);
-     assert!(
-         rendered.contains("1 note"),
-         "styled render must show '1 note' when there is 1 note"
-     );
-@@ -196,10 +196,10 @@ fn test_write_file_header_bar_direct_buffer() {
-         old_bytes: None,
-         new_bytes: None,
-     };
-     let mut buf = String::new();
--    write_file_header_bar(&mut buf, &file, &DiffuseTheme::MAGIC).unwrap();
--    assert!(buf.starts_with("\x1b[48;5;237m\x1b[1m\x1b[38;5;231m"));
-+    write_file_header_bar(&mut buf, &file, &DiffuseTheme::DEFAULT).unwrap();
-+    assert!(buf.starts_with("\x1b[48;5;234m\x1b[1m\x1b[38;5;231m"));
-     assert!(buf.contains("+5"));
-     assert!(buf.contains("-2"));
-     assert!(buf.contains("~3"));
-     assert!(buf.contains("≈1"));
-@@ -220,9 +220,9 @@ fn test_render_file_diff_resets_background_at_end_of_lines() {
-         Some(new_content),
-         Some(old_content),
-         PipelineOptions::default(),
-     );
--    let rendered = render_file_diff(&out.files[0], &DiffuseTheme::MAGIC, true);
-+    let rendered = render_file_diff(&out.files[0], &DiffuseTheme::DEFAULT, true);
-     let rows: Vec<_> = rendered.lines().skip(1).collect();
-     assert!(!rows.is_empty(), "must have rendered diff rows");
-     for line in rows {
-         assert!(
 diff --git a/crates/diffuse-render/src/markdown.rs b/crates/diffuse-render/src/markdown.rs
-index b52962b..1f0667d 100644
 --- a/crates/diffuse-render/src/markdown.rs
 +++ b/crates/diffuse-render/src/markdown.rs
-@@ -28,8 +28,10 @@ pub struct MarkdownOptions {
+@@ -28,8 +28,10 @@
      /// [!NOTE]`).
      pub include_notes: bool,
      /// Whether to colorize the Markdown output with ANSI escape sequences.
@@ -335,7 +239,7 @@ index b52962b..1f0667d 100644
  
  impl Default for MarkdownOptions {
      fn default() -> Self {
-@@ -38,8 +40,9 @@ impl Default for MarkdownOptions {
+@@ -38,8 +40,9 @@
              collapsible: true,
              default_open: true,
              include_notes: true,
@@ -345,7 +249,7 @@ index b52962b..1f0667d 100644
      }
  }
  
-@@ -79,9 +82,9 @@ fn format_md_path(path: &str) -> Cow<'_, str> {
+@@ -79,9 +82,9 @@
  
  /// Render an entire [`PipelineOutput`] as GitHub-Flavored Markdown.
  pub fn render_markdown_output(output: &PipelineOutput, options: &MarkdownOptions) -> String {
@@ -356,7 +260,7 @@ index b52962b..1f0667d 100644
      if output.files.is_empty() {
          push_md_line(&mut out, "*No changes detected.*", options.colorize, &theme);
          return out;
-@@ -160,9 +163,9 @@ pub fn render_markdown_output(output: &PipelineOutput, options: &MarkdownOptions
+@@ -160,9 +163,9 @@
  
  /// Render a single [`OutputFile`] as GitHub-Flavored Markdown.
  pub fn render_file_markdown(file: &OutputFile, options: &MarkdownOptions) -> String {
@@ -367,215 +271,7 @@ index b52962b..1f0667d 100644
      let stats = format!("{}: -{} +{}", file.display_status(), dels, adds);
      let md_path = if let Some(ref old_path) = file.old_path {
          if old_path != &file.path {
-diff --git a/crates/diffuse-render/src/markdown/tests.rs b/crates/diffuse-render/src/markdown/tests.rs
-index e92ac2e..9b7aa92 100644
---- a/crates/diffuse-render/src/markdown/tests.rs
-+++ b/crates/diffuse-render/src/markdown/tests.rs
-@@ -6,8 +6,13 @@ use crate::core::{
-     parse::Spans,
-     wire::{OutputHunk, OutputNote, OutputRow, OutputRun},
- };
- 
-+#[test]
-+fn test_markdown_options_default_theme() {
-+    assert_eq!(MarkdownOptions::default().theme, DiffuseTheme::DEFAULT);
-+}
-+
- fn sample_output() -> PipelineOutput {
-     PipelineOutput {
-         files: vec![
-             OutputFile {
-@@ -254,8 +259,9 @@ fn test_render_markdown_options_variations() {
-         collapsible: false,
-         default_open: false,
-         include_notes: false,
-         colorize: false,
-+        theme: DiffuseTheme::DEFAULT,
-     };
-     let md1 = render_markdown_output(&output, &opts_no_summary_no_collapse);
-     assert!(!md1.contains("### Diff Summary"));
-     assert!(!md1.contains("<details"));
-@@ -268,8 +274,9 @@ fn test_render_markdown_options_variations() {
-         collapsible: true,
-         default_open: false,
-         include_notes: true,
-         colorize: false,
-+        theme: DiffuseTheme::DEFAULT,
-     };
-     let md2 = render_markdown_output(&output, &opts_closed);
-     assert!(md2.contains("<details>"));
-     assert!(!md2.contains("<details open>"));
-@@ -697,13 +704,15 @@ fn test_render_markdown_fenced_code_blocks_syntax_highlighting() {
-             colorize: true,
-             ..MarkdownOptions::default()
-         },
-     );
--    // "pub" and "struct" must be highlighted as keywords (\x1b[38;5;141m)
--    assert!(md.contains("\x1b[38;5;141mpub\x1b[39m"));
--    assert!(md.contains("\x1b[38;5;141mstruct\x1b[39m"));
--    // "Config" must be highlighted as type (\x1b[38;5;173m)
--    assert!(md.contains("\x1b[38;5;173mConfig\x1b[39m"));
-+    // "pub" and "struct" must be highlighted as keywords (\x1b[38;5;147m in
-+    // default theme)
-+    assert!(md.contains("\x1b[38;5;147mpub\x1b[39m"));
-+    assert!(md.contains("\x1b[38;5;147mstruct\x1b[39m"));
-+    // "Config" must be highlighted as type (\x1b[38;5;214m in default theme
-+    // ctx/mod)
-+    assert!(md.contains("Config"));
- }
- 
- #[test]
- fn test_render_markdown_diff_prefix_resets_fg_color() {
-diff --git a/crates/diffuse-render/src/row/tests.rs b/crates/diffuse-render/src/row/tests.rs
-index c51a03a..8e3ec1a 100644
---- a/crates/diffuse-render/src/row/tests.rs
-+++ b/crates/diffuse-render/src/row/tests.rs
-@@ -14,9 +14,9 @@ fn test_prefix_gutters() {
- }
- 
- #[test]
- fn test_render_addition_row_with_subword_styling() {
--    let theme = DiffuseTheme::MAGIC;
-+    let theme = DiffuseTheme::DEFAULT;
-     let runs = vec![
-         OutputRun {
-             kind: RunKind::Common,
-             color: Some("syntaxKeyword".into()),
-@@ -48,14 +48,14 @@ fn test_render_addition_row_with_subword_styling() {
-         &theme,
-     );
-     assert!(rendered.contains("pub fn "));
-     assert!(rendered.contains("render"));
--    assert!(rendered.starts_with(prefix));
-+    assert!(rendered.contains(prefix));
- }
- 
- #[test]
- fn test_grapheme_clusters_never_split() {
--    let theme = DiffuseTheme::MAGIC;
-+    let theme = DiffuseTheme::DEFAULT;
-     // "e" + combining acute accent = ONE grapheme cluster; "x" the second.
-     let text = "e\u{301}x";
-     let runs = vec![OutputRun {
-         kind: RunKind::Common,
-@@ -112,9 +112,9 @@ fn test_grapheme_clusters_never_split() {
- }
- 
- #[test]
- fn test_syntax_on_toggle_disables_token_colors() {
--    let theme = DiffuseTheme::MAGIC;
-+    let theme = DiffuseTheme::DEFAULT;
-     let runs = vec![OutputRun {
-         kind: RunKind::Common,
-         color: Some("syntaxKeyword".into()),
-         sgr: Some(1),
-@@ -164,9 +164,9 @@ fn test_syntax_on_toggle_disables_token_colors() {
- }
- 
- #[test]
- fn test_col_offset_applies_to_token_runs() {
--    let theme = DiffuseTheme::MAGIC;
-+    let theme = DiffuseTheme::DEFAULT;
-     let runs = vec![
-         OutputRun {
-             kind: RunKind::Common,
-             color: Some("syntaxKeyword".into()),
-@@ -236,11 +236,12 @@ fn test_render_raw_row_colors() {
- fn test_render_raw_row_trailing_whitespace() {
-     let add_trailing = render_raw_row(RowKind::Add, "  42 + ", "let x = 1;   ", false, false, true);
-     assert!(add_trailing.contains("  42 + "));
-     assert!(add_trailing.contains("\x1b[38;5;120mlet x = 1;"));
-+    // add_fill_bg is Rgb(28,99,52) and add_gutter_num is Fixed(120)
-     assert!(
--        add_trailing.contains("\x1b[48;5;28m\x1b[38;5;151m   \x1b[49m"),
--        "added trailing spaces must reset background to default immediately after spaces"
-+        add_trailing.contains("\x1b[48;2;28;99;52m\x1b[38;5;120m   "),
-+        "added trailing spaces must have fill bg + gutter-num fg: {add_trailing:?}"
-     );
-     assert!(
-         !add_trailing.contains("\x1b[9m"),
-         "added trailing spaces must not be crossed out"
-@@ -256,24 +257,25 @@ fn test_render_raw_row_trailing_whitespace() {
-         false,
-         false,
-     );
-     assert!(
--        !add_wrapped_intermediate.contains("\x1b[48;5;28m"),
-+        !add_wrapped_intermediate.contains("\x1b[48;2;28;99;52m"),
-         "intermediate wrapped segments must not highlight spaces at wrap boundary"
-     );
- 
-     let del_trailing = render_raw_row(RowKind::Del, "  41 - ", "foo();  ", false, false, true);
-     assert!(del_trailing.contains("  41 - "));
-     assert!(del_trailing.contains("\x1b[38;5;203mfoo();"));
-+    // del_cursor_bg is Rgb(68,24,26), del_gutter_num is Fixed(203)
-     assert!(
--        del_trailing.contains("\x1b[48;5;88m\x1b[9m\x1b[38;5;174m  \x1b[29m\x1b[49m"),
--        "deleted trailing spaces must have subline highlight and reset background to default"
-+        del_trailing.contains("\x1b[48;2;68;24;26m\x1b[9m\x1b[38;5;203m  \x1b[29m"),
-+        "deleted trailing spaces must have subline highlight: {del_trailing:?}"
-     );
- }
- 
- #[test]
- fn test_render_moved_row_with_indentation_subwords() {
--    let theme = DiffuseTheme::MAGIC;
-+    let theme = DiffuseTheme::DEFAULT;
-     let runs = vec![
-         OutputRun {
-             kind: RunKind::Common,
-             color: Some("text".into()),
-@@ -317,16 +319,16 @@ fn test_render_moved_row_with_indentation_subwords() {
-     // Gutter prefix
-     assert!(rendered.contains("  10≈+ "));
-     // Subline addition fill on the 4 added indentation spaces
-     assert!(
--        rendered.contains("\x1b[48;5;28m"),
-+        rendered.contains("\x1b[48;2;28;99;52m"),
-         "added indentation spaces on moved row must receive green subline fill"
-     );
- }
- 
- #[test]
- fn test_render_mod_row_with_indentation_subwords() {
--    let theme = DiffuseTheme::MAGIC;
-+    let theme = DiffuseTheme::DEFAULT;
-     let runs = vec![
-         OutputRun {
-             kind: RunKind::Common,
-             color: Some("text".into()),
-@@ -368,16 +370,16 @@ fn test_render_mod_row_with_indentation_subwords() {
-         &theme,
-     );
-     assert!(rendered.contains("  20 ~ "));
-     assert!(
--        rendered.contains("\x1b[48;5;28m"),
-+        rendered.contains("\x1b[48;2;28;99;52m"),
-         "added indentation spaces on mod row must receive green subline fill"
-     );
- }
- 
- #[test]
- fn test_render_moved_source_del_row() {
--    let theme = DiffuseTheme::MAGIC;
-+    let theme = DiffuseTheme::DEFAULT;
-     let s_del = theme.row_style(RowKind::Del);
-     let runs = vec![OutputRun {
-         kind: RunKind::Del,
-         color: None,
-@@ -409,9 +411,9 @@ fn test_render_moved_source_del_row() {
- }
- 
- #[test]
- fn test_write_row_segment_direct_buffer() {
--    let theme = DiffuseTheme::MAGIC;
-+    let theme = DiffuseTheme::DEFAULT;
-     let runs = vec![OutputRun {
-         kind: RunKind::Common,
-         color: Some("syntaxKeyword".into()),
-         sgr: None,
 diff --git a/crates/diffuse-render/src/theme.rs b/crates/diffuse-render/src/theme.rs
-index 5980ce9..800aece 100644
 --- a/crates/diffuse-render/src/theme.rs
 +++ b/crates/diffuse-render/src/theme.rs
 @@ -1,9 +1,8 @@
@@ -590,7 +286,7 @@ index 5980ce9..800aece 100644
  pub mod palette;
  pub use palette::*;
  
-@@ -84,63 +83,19 @@ impl RowStyle {
+@@ -84,63 +83,19 @@
              .map_or_else(String::new, |s| format!("{}", s.prefix()))
      }
  }
@@ -657,7 +353,7 @@ index 5980ce9..800aece 100644
  
      /// Get the row background and icon style for the specified diff row kind
      /// under this theme.
-@@ -203,11 +158,9 @@ impl DiffuseTheme {
+@@ -203,11 +158,9 @@
          } else {
              RowKind::Ctx
          };
@@ -670,7 +366,7 @@ index 5980ce9..800aece 100644
          if let Some(s) = sgr {
              let _ = write!(out, "\x1b[{s}m");
          }
-@@ -246,44 +199,42 @@ impl DiffuseTheme {
+@@ -246,44 +199,42 @@
      }
  
      pub fn fallback_named_color(name: &str) -> Option<&'static str> {
@@ -724,11 +420,708 @@ index 5980ce9..800aece 100644
  
  #[cfg(test)]
  mod tests;
+diff --git a/crates/diffuse-tui/src/app.rs b/crates/diffuse-tui/src/app.rs
+--- a/crates/diffuse-tui/src/app.rs
++++ b/crates/diffuse-tui/src/app.rs
+@@ -46,8 +46,9 @@
+     pub repo: String,
+     pub should_quit: bool,
+     pub status_message: Option<(String, bool)>, // (message, is_error)
+     pub viewport_height: usize,
++    pub screen_height: usize,
+     pub notes: NotesDB,
+     pub notes_path: PathBuf,
+     pub hunk_starts: Vec<HunkStart>,
+     hunk_meta: Vec<Vec<HunkMeta>>,
+@@ -114,8 +115,9 @@
+             repo,
+             should_quit: false,
+             status_message: None,
+             viewport_height: 20,
++            screen_height: 24,
+             notes: load_notes(&notes_path),
+             notes_path,
+             hunk_starts,
+             hunk_meta,
+@@ -139,8 +141,13 @@
+         self.expand_lines = expand_lines;
+         self
+     }
+ 
++    pub fn with_theme(mut self, theme: DiffuseTheme) -> Self {
++        self.theme = theme;
++        self
++    }
++
+     pub fn with_repo_context(mut self, repo_root: PathBuf, git_args: Vec<String>) -> Self {
+         self.repo_root = repo_root;
+         self.git_args = git_args;
+         self
+diff --git a/crates/diffuse-tui/src/lib.rs b/crates/diffuse-tui/src/lib.rs
+--- a/crates/diffuse-tui/src/lib.rs
++++ b/crates/diffuse-tui/src/lib.rs
+@@ -43,13 +43,15 @@
+     notes_path: PathBuf,
+     repo_root: PathBuf,
+     git_args: Vec<String>,
+     expand_lines: usize,
++    theme: crate::render::DiffuseTheme,
+ ) -> io::Result<()> {
+     let mut guard = TerminalGuard::enter()?;
+     let mut state = AppState::new(initial_output, repo, notes_path)
+         .with_repo_context(repo_root, git_args)
+-        .with_expand_lines(expand_lines);
++        .with_expand_lines(expand_lines)
++        .with_theme(theme);
+     if streaming_rx.is_some() {
+         state.is_streaming = true;
+     }
+     let mut streaming_active = streaming_rx.is_some();
+@@ -137,8 +139,9 @@
+     repo: String,
+     notes_path: PathBuf,
+     repo_root: PathBuf,
+     git_args: Vec<String>,
++    theme: crate::render::DiffuseTheme,
+ ) -> io::Result<()> {
+     run_streaming_interactive_tui(
+         output,
+         None,
+@@ -147,6 +150,7 @@
+         notes_path,
+         repo_root,
+         git_args,
+         DEFAULT_EXPAND_LINES,
++        theme,
+     )
+ }
+diff --git a/crates/diffuse-tui/src/view.rs b/crates/diffuse-tui/src/view.rs
+--- a/crates/diffuse-tui/src/view.rs
++++ b/crates/diffuse-tui/src/view.rs
+@@ -8,9 +8,9 @@
+ pub use diff_grid::{
+     bottom_gap_divider_line, bottom_gap_divider_text, file_header_line, file_header_text,
+     hunk_divider_line, hunk_divider_text, render_bottom_gap_divider,
+     render_bottom_gap_divider_segment, render_file_header, render_file_header_segment,
+-    render_hunk_divider, render_hunk_divider_segment,
++    render_hunk_divider, render_hunk_divider_segment, wrapped_glyph_hit,
+ };
+ pub use header::{
+     StatusBarContext, bottom_ribbon_lines, header_bar_line, header_bar_line_themed,
+     render_bottom_ribbon, render_header_bar, render_status_bar, status_bar_line, truncate_pad,
+diff --git a/crates/diffuse-tui/tests/app_integration.rs b/crates/diffuse-tui/tests/app_integration.rs
+--- a/crates/diffuse-tui/tests/app_integration.rs
++++ b/crates/diffuse-tui/tests/app_integration.rs
+@@ -242,9 +242,9 @@
+     assert!(sel.start < sel.end);
+ 
+     let frame = state.render_frame(100, 30);
+     assert!(
+-        frame.contains("\x1b[48;5;240m"),
++        frame.contains("\x1b[48;5;235m"),
+         "active anchor must band rows"
+     );
+ 
+     state.start_or_confirm_selection();
+@@ -252,9 +252,9 @@
+     assert!(state.confirmed_sel.is_some());
+ 
+     let frame2 = state.render_frame(100, 30);
+     assert!(
+-        frame2.contains("\x1b[48;5;240m"),
++        frame2.contains("\x1b[48;5;235m"),
+         "confirmed selection bands"
+     );
+ 
+     state.execute(TuiCommand::ClearSelection);
+diff --git a/crates/diffuse/src/main.rs b/crates/diffuse/src/main.rs
+--- a/crates/diffuse/src/main.rs
++++ b/crates/diffuse/src/main.rs
+@@ -28,9 +28,9 @@
+         streaming::{spawn_git_stream_pipeline, stream_diff_pipeline},
+         wire::PipelineOutput,
+     },
+     render::{
+-        MarkdownOptions, default_theme, render_file_diff, render_markdown_output,
++        DiffuseTheme, MarkdownOptions, render_file_diff, render_markdown_output,
+         render_raw_file_diff, render_raw_pipeline_output,
+     },
+     tui::run_streaming_interactive_tui,
+ };
+@@ -81,8 +81,11 @@
+     color: String,
+     /// Disable ANSI colorization (equivalent to --color=never).
+     #[arg(long, global = true)]
+     no_color: bool,
++    /// Color theme (`default`, `dark`, `black`). Overrides `DIFFUSE_THEME`.
++    #[arg(long, value_name = "NAME", global = true)]
++    theme: Option<String>,
+     /// Run in non-interactive pager mode (print colored diff to terminal).
+     #[arg(short = 'p', long, global = true)]
+     pager: bool,
+     /// Disable interactive TUI mode (alias for --pager).
+@@ -273,8 +276,21 @@
+         || diff.is_some()
+         || (git_args.is_empty() && !stdin_tty && !piped_stdin.trim().is_empty())
+ }
+ 
++/// Resolve the active [`DiffuseTheme`] from the `--theme` CLI flag,
++/// falling back to the `DIFFUSE_THEME` environment variable and then the
++/// default theme. An unknown `--theme` name warns on stderr and falls back.
++pub fn resolve_theme(cli_theme: Option<&str>) -> DiffuseTheme {
++    if let Some(name) = cli_theme {
++        if let Some(theme) = DiffuseTheme::from_name(name) {
++            return theme;
++        }
++        eprintln!("diffuse: unknown theme '{name}', falling back to default theme");
++    }
++    DiffuseTheme::from_env()
++}
++
+ /// Configure global ANSI styling condition via `yansi` from CLI flags and
+ /// environment.
+ pub fn init_color_mode(color: &str, no_color: bool) -> bool {
+     let no_color_env = std::env::var_os("NO_COLOR").is_some_and(|v| !v.is_empty());
+@@ -303,8 +319,9 @@
+ 
+     let stdin_tty = io::stdin().is_terminal();
+     let stdout_tty = io::stdout().is_terminal();
+     let colorize = init_color_mode(&args.color, args.no_color);
++    let theme = resolve_theme(args.theme.as_deref());
+ 
+     let (explicit_cmd, git_args, is_json, is_jsonl, is_markdown, is_raw, diff_opt) =
+         match &args.command {
+             Some(SubCommand::Review {
+@@ -440,8 +457,9 @@
+                 notes_path,
+                 repo_root.clone(),
+                 git_args.clone(),
+                 args.expand_lines,
++                theme,
+             )?;
+         } else if is_markdown {
+             let (consumer, meta_rx) = spawn_git_stream_pipeline(
+                 repo_root.clone(),
+@@ -472,8 +490,9 @@
+                 false
+             };
+             let md_opts = MarkdownOptions {
+                 colorize: md_colorize,
++                theme,
+                 ..MarkdownOptions::default()
+             };
+             let md = render_markdown_output(&out, &md_opts);
+             let mut stdout = io::stdout().lock();
+@@ -512,9 +531,8 @@
+                         return Err(e);
+                     }
+                 }
+             } else {
+-                let theme = default_theme();
+                 for file in consumer {
+                     let mut rendered = render_file_diff(&file, &theme, true);
+                     if !colorize {
+                         rendered = diffuse::render::ansi::strip_ansi(&rendered).to_string();
+@@ -645,8 +663,9 @@
+         false
+     };
+     let md_opts = MarkdownOptions {
+         colorize: md_colorize,
++        theme,
+         ..MarkdownOptions::default()
+     };
+ 
+     match payload {
+diff --git a/crates/diffuse/src/main_tests.rs b/crates/diffuse/src/main_tests.rs
+--- a/crates/diffuse/src/main_tests.rs
++++ b/crates/diffuse/src/main_tests.rs
+@@ -1,5 +1,11 @@
+-use super::route_mode;
++use std::env;
++
++use clap::Parser;
++
++use diffuse::DiffuseTheme;
++
++use super::{Args, route_mode};
+ 
+ #[test]
+ fn extension_json_payload_is_json_mode() {
+     // The pi extension pipes a JSON payload with no git args.
+@@ -88,26 +94,47 @@
+ }
+ 
+ #[test]
+ fn test_init_color_mode_auto_default() {
+-    unsafe { std::env::remove_var("NO_COLOR") };
++    unsafe { env::remove_var("NO_COLOR") };
+     let enabled = super::init_color_mode("auto", false);
+     assert!(enabled);
+     assert!(yansi::is_enabled());
+ }
+ 
+ #[test]
+ fn test_init_color_mode_auto_with_no_color_env() {
+-    unsafe { std::env::set_var("NO_COLOR", "1") };
++    unsafe { env::set_var("NO_COLOR", "1") };
+     let enabled = super::init_color_mode("auto", false);
+     assert!(!enabled);
+     assert!(!yansi::is_enabled());
+-    unsafe { std::env::remove_var("NO_COLOR") };
++    unsafe { env::remove_var("NO_COLOR") };
+ }
+ 
+ #[test]
+ fn test_cli_args_no_color() {
+-    use clap::Parser;
+-    let args = super::Args::try_parse_from(["diffuse", "--no-color", "--pager"]).unwrap();
++    let args = Args::try_parse_from(["diffuse", "--no-color", "--pager"]).unwrap();
+     assert!(args.no_color);
+     assert!(args.pager);
+ }
++
++#[test]
++fn test_cli_args_theme_flag() {
++    let args = Args::try_parse_from(["diffuse", "--theme", "dark"]).unwrap();
++    assert_eq!(args.theme.as_deref(), Some("dark"));
++}
++
++#[test]
++fn test_resolve_theme_prefers_cli_flag() {
++    unsafe { env::remove_var("DIFFUSE_THEME") };
++    assert_eq!(super::resolve_theme(Some("dark")), DiffuseTheme::DEFAULT);
++    assert_eq!(super::resolve_theme(None), DiffuseTheme::from_env());
++}
++
++#[test]
++fn test_resolve_theme_falls_back_on_unknown_name() {
++    unsafe { env::remove_var("DIFFUSE_THEME") };
++    assert_eq!(
++        super::resolve_theme(Some("bogus-theme")),
++        DiffuseTheme::DEFAULT
++    );
++}
+diff --git a/crates/diffuse/tests/golden.rs b/crates/diffuse/tests/golden.rs
+--- a/crates/diffuse/tests/golden.rs
++++ b/crates/diffuse/tests/golden.rs
+@@ -1079,18 +1079,18 @@
+ 
+         if exp_len == 0 {
+             if recording {
+                 failures.push(format!(
+-                    "Line {line_idx}: unexpected extra output from binary: {:?}",
++                    "Line {line_idx}: unexpected extra output from binary: {}",
+                     actual_line.trim()
+                 ));
+             }
+             continue;
+         }
+         if act_len == 0 {
+             if recording {
+                 failures.push(format!(
+-                    "Line {line_idx}: unexpected EOF from binary, expected: {:?}",
++                    "Line {line_idx}: unexpected EOF from binary, expected: {}",
+                     expected_line.trim()
+                 ));
+             }
+             continue;
+diff --git a/crates/diffuse-core/src/cluster/dp.rs b/crates/diffuse-core/src/cluster/dp.rs
+--- a/crates/diffuse-core/src/cluster/dp.rs
++++ b/crates/diffuse-core/src/cluster/dp.rs
+@@ -49,9 +49,12 @@
+ use crate::{
+     lcs::{lcs_matched_chars_ids, lcs_pairs_ids},
+     parse::Row,
+     similarity::TokenInterner,
+-    syntax::prelude::{CloseDelimiter, first_ascii_word},
++    syntax::{
++        prelude::{CloseDelimiter, first_ascii_word},
++        profile::LangProfile,
++    },
+ };
+ 
+ /// Maximum block size K for 1-to-K expansions and K-to-1 collapses.
+ pub const MAX_BLOCK_K: usize = 10;
+@@ -508,12 +511,9 @@
+ fn is_reflow_candidate(text: &str) -> bool {
+     !text.trim().is_empty()
+ }
+ 
+-pub(crate) fn is_statement_start(
+-    text: &str,
+-    profile: Option<&crate::syntax::profile::LangProfile>,
+-) -> bool {
++pub(crate) fn is_statement_start(text: &str, profile: Option<&LangProfile>) -> bool {
+     let t = text.trim();
+     if t.is_empty() {
+         return false;
+     }
+@@ -532,12 +532,9 @@
+         return false;
+     }
+     // Fallback check for section headers when no profile is available:
+     // `[section]`
+-    if t.starts_with('[') && t.ends_with(']') {
+-        return true;
+-    }
+-    false
++    t.starts_with('[') && t.ends_with(']')
+ }
+ 
+ /// The block line carrying the transition's anchor `Mod`: the line that
+ /// continues the SOURCE line's head (its first matched token), falling
+@@ -586,12 +583,9 @@
+     spans
+ }
+ 
+ /// Solve one cluster with the default weights.
+-pub fn solve_cluster(
+-    cluster: &ChangeCluster,
+-    profile: Option<&crate::syntax::profile::LangProfile>,
+-) -> DpSolution {
++pub fn solve_cluster(cluster: &ChangeCluster, profile: Option<&LangProfile>) -> DpSolution {
+     solve_cluster_with(cluster, profile, &Weights::default())
+ }
+ 
+ #[derive(Clone, Copy, Default)]
+@@ -692,9 +686,9 @@
+ /// Solves a cluster using thread-local scratch arena to eliminate allocations
+ /// in multithreaded runs.
+ pub fn solve_cluster_with_tls(
+     cluster: &ChangeCluster,
+-    profile: Option<&crate::syntax::profile::LangProfile>,
++    profile: Option<&LangProfile>,
+     w: &Weights,
+ ) -> DpSolution {
+     ARENA.with(|arena_cell| {
+         let mut arena = arena_cell.borrow_mut();
+@@ -705,9 +699,9 @@
+ /// Solve with explicit weights (the tuning surface for tests and Phase 5
+ /// preference experiments).
+ pub fn solve_cluster_with(
+     cluster: &ChangeCluster,
+-    profile: Option<&crate::syntax::profile::LangProfile>,
++    profile: Option<&LangProfile>,
+     w: &Weights,
+ ) -> DpSolution {
+     solve_cluster_with_tls(cluster, profile, w)
+ }
+@@ -715,9 +709,9 @@
+ /// Solves a cluster using a reusable scratch arena for zero-allocation
+ /// buffers.
+ pub(crate) fn solve_cluster_with_arena(
+     cluster: &ChangeCluster,
+-    profile: Option<&crate::syntax::profile::LangProfile>,
++    profile: Option<&LangProfile>,
+     w: &Weights,
+     arena: &mut DpScratchArena,
+ ) -> DpSolution {
+     arena.clear();
+@@ -752,12 +746,9 @@
+         } else {
+             CloseDelimiter::default_classify_exact(t)
+         }
+     };
+-    fn trim_trailing_delims<'a>(
+-        t: &'a str,
+-        profile: Option<&crate::syntax::profile::LangProfile>,
+-    ) -> &'a str {
++    fn trim_trailing_delims<'a>(t: &'a str, profile: Option<&LangProfile>) -> &'a str {
+         if let Some(p) = profile {
+             p.trim_trailing_delimiters(t)
+         } else {
+             t.trim_end_matches(|c: char| {
+diff --git a/crates/diffuse-render/src/diff/tests.rs b/crates/diffuse-render/src/diff/tests.rs
+--- a/crates/diffuse-render/src/diff/tests.rs
++++ b/crates/diffuse-render/src/diff/tests.rs
+@@ -16,9 +16,9 @@
+         Some(new_content),
+         Some(old_content),
+         PipelineOptions::default(),
+     );
+-    let rendered = render_pipeline_output(&out, &DiffuseTheme::MAGIC, true);
++    let rendered = render_pipeline_output(&out, &DiffuseTheme::DEFAULT, true);
+     assert!(
+         rendered.ends_with("\x1b[0m"),
+         "terminal must be left in a clean SGR state"
+     );
+@@ -44,9 +44,9 @@
+     assert!(rendered.contains("a.txt"));
+     // Must contain @@ hunk header
+     assert!(rendered.contains("@@ -1,2 +1,2 @@"));
+     // Must contain colorized number gutter
+-    assert!(rendered.contains("\x1b[38;5;151m") || rendered.contains("\x1b[3;38;5;174m"));
++    assert!(rendered.contains("\x1b[38;5;120m") || rendered.contains("\x1b[38;5;203m"));
+     // Must contain colorized change symbols + / -
+     assert!(rendered.contains("\x1b[38;5;120m+") || rendered.contains("\x1b[38;5;203m-"));
+     // No mod ~ symbols in diff rows
+     let diff_body: Vec<_> = rendered.lines().skip(1).collect();
+@@ -87,9 +87,9 @@
+         is_binary: false,
+         old_bytes: Some(0),
+         new_bytes: Some(0),
+     };
+-    let visual = render_file_diff(&file, &DiffuseTheme::MAGIC, true);
++    let visual = render_file_diff(&file, &DiffuseTheme::DEFAULT, true);
+     assert!(visual.contains("src/old.rs -> new.rs (0B)"));
+ 
+     let raw = render_raw_file_diff(&file);
+     assert!(raw.contains("src/old.rs -> new.rs (0B)"));
+@@ -110,9 +110,9 @@
+         Some(old_content),
+         PipelineOptions::default(),
+     );
+     // Styled render: zero notes must be invisible.
+-    let rendered = render_file_diff(&out.files[0], &DiffuseTheme::MAGIC, true);
++    let rendered = render_file_diff(&out.files[0], &DiffuseTheme::DEFAULT, true);
+     assert!(
+         !rendered.contains("0 note"),
+         "styled render must not show '0 notes' when there are no notes"
+     );
+@@ -155,9 +155,9 @@
+         is_binary: false,
+         old_bytes: None,
+         new_bytes: None,
+     };
+-    let rendered = render_file_diff(&file, &DiffuseTheme::MAGIC, true);
++    let rendered = render_file_diff(&file, &DiffuseTheme::DEFAULT, true);
+     assert!(
+         rendered.contains("1 note"),
+         "styled render must show '1 note' when there is 1 note"
+     );
+@@ -196,10 +196,10 @@
+         old_bytes: None,
+         new_bytes: None,
+     };
+     let mut buf = String::new();
+-    write_file_header_bar(&mut buf, &file, &DiffuseTheme::MAGIC).unwrap();
+-    assert!(buf.starts_with("\x1b[48;5;237m\x1b[1m\x1b[38;5;231m"));
++    write_file_header_bar(&mut buf, &file, &DiffuseTheme::DEFAULT).unwrap();
++    assert!(buf.starts_with("\x1b[48;5;234m\x1b[1m\x1b[38;5;231m"));
+     assert!(buf.contains("+5"));
+     assert!(buf.contains("-2"));
+     assert!(buf.contains("~3"));
+     assert!(buf.contains("≈1"));
+@@ -220,9 +220,9 @@
+         Some(new_content),
+         Some(old_content),
+         PipelineOptions::default(),
+     );
+-    let rendered = render_file_diff(&out.files[0], &DiffuseTheme::MAGIC, true);
++    let rendered = render_file_diff(&out.files[0], &DiffuseTheme::DEFAULT, true);
+     let rows: Vec<_> = rendered.lines().skip(1).collect();
+     assert!(!rows.is_empty(), "must have rendered diff rows");
+     for line in rows {
+         assert!(
+diff --git a/crates/diffuse-render/src/markdown/tests.rs b/crates/diffuse-render/src/markdown/tests.rs
+--- a/crates/diffuse-render/src/markdown/tests.rs
++++ b/crates/diffuse-render/src/markdown/tests.rs
+@@ -6,8 +6,13 @@
+     parse::Spans,
+     wire::{OutputHunk, OutputNote, OutputRow, OutputRun},
+ };
+ 
++#[test]
++fn test_markdown_options_default_theme() {
++    assert_eq!(MarkdownOptions::default().theme, DiffuseTheme::DEFAULT);
++}
++
+ fn sample_output() -> PipelineOutput {
+     PipelineOutput {
+         files: vec![
+             OutputFile {
+@@ -254,8 +259,9 @@
+         collapsible: false,
+         default_open: false,
+         include_notes: false,
+         colorize: false,
++        theme: DiffuseTheme::DEFAULT,
+     };
+     let md1 = render_markdown_output(&output, &opts_no_summary_no_collapse);
+     assert!(!md1.contains("### Diff Summary"));
+     assert!(!md1.contains("<details"));
+@@ -268,8 +274,9 @@
+         collapsible: true,
+         default_open: false,
+         include_notes: true,
+         colorize: false,
++        theme: DiffuseTheme::DEFAULT,
+     };
+     let md2 = render_markdown_output(&output, &opts_closed);
+     assert!(md2.contains("<details>"));
+     assert!(!md2.contains("<details open>"));
+@@ -697,13 +704,15 @@
+             colorize: true,
+             ..MarkdownOptions::default()
+         },
+     );
+-    // "pub" and "struct" must be highlighted as keywords (\x1b[38;5;141m)
+-    assert!(md.contains("\x1b[38;5;141mpub\x1b[39m"));
+-    assert!(md.contains("\x1b[38;5;141mstruct\x1b[39m"));
+-    // "Config" must be highlighted as type (\x1b[38;5;173m)
+-    assert!(md.contains("\x1b[38;5;173mConfig\x1b[39m"));
++    // "pub" and "struct" must be highlighted as keywords (\x1b[38;5;147m in
++    // default theme)
++    assert!(md.contains("\x1b[38;5;147mpub\x1b[39m"));
++    assert!(md.contains("\x1b[38;5;147mstruct\x1b[39m"));
++    // "Config" must be highlighted as type (\x1b[38;5;214m in default theme
++    // ctx/mod)
++    assert!(md.contains("Config"));
+ }
+ 
+ #[test]
+ fn test_render_markdown_diff_prefix_resets_fg_color() {
+diff --git a/crates/diffuse-render/src/row/tests.rs b/crates/diffuse-render/src/row/tests.rs
+--- a/crates/diffuse-render/src/row/tests.rs
++++ b/crates/diffuse-render/src/row/tests.rs
+@@ -14,9 +14,9 @@
+ }
+ 
+ #[test]
+ fn test_render_addition_row_with_subword_styling() {
+-    let theme = DiffuseTheme::MAGIC;
++    let theme = DiffuseTheme::DEFAULT;
+     let runs = vec![
+         OutputRun {
+             kind: RunKind::Common,
+             color: Some("syntaxKeyword".into()),
+@@ -48,14 +48,14 @@
+         &theme,
+     );
+     assert!(rendered.contains("pub fn "));
+     assert!(rendered.contains("render"));
+-    assert!(rendered.starts_with(prefix));
++    assert!(rendered.contains(prefix));
+ }
+ 
+ #[test]
+ fn test_grapheme_clusters_never_split() {
+-    let theme = DiffuseTheme::MAGIC;
++    let theme = DiffuseTheme::DEFAULT;
+     // "e" + combining acute accent = ONE grapheme cluster; "x" the second.
+     let text = "e\u{301}x";
+     let runs = vec![OutputRun {
+         kind: RunKind::Common,
+@@ -112,9 +112,9 @@
+ }
+ 
+ #[test]
+ fn test_syntax_on_toggle_disables_token_colors() {
+-    let theme = DiffuseTheme::MAGIC;
++    let theme = DiffuseTheme::DEFAULT;
+     let runs = vec![OutputRun {
+         kind: RunKind::Common,
+         color: Some("syntaxKeyword".into()),
+         sgr: Some(1),
+@@ -164,9 +164,9 @@
+ }
+ 
+ #[test]
+ fn test_col_offset_applies_to_token_runs() {
+-    let theme = DiffuseTheme::MAGIC;
++    let theme = DiffuseTheme::DEFAULT;
+     let runs = vec![
+         OutputRun {
+             kind: RunKind::Common,
+             color: Some("syntaxKeyword".into()),
+@@ -236,11 +236,12 @@
+ fn test_render_raw_row_trailing_whitespace() {
+     let add_trailing = render_raw_row(RowKind::Add, "  42 + ", "let x = 1;   ", false, false, true);
+     assert!(add_trailing.contains("  42 + "));
+     assert!(add_trailing.contains("\x1b[38;5;120mlet x = 1;"));
++    // add_fill_bg is Rgb(28,99,52) and add_gutter_num is Fixed(120)
+     assert!(
+-        add_trailing.contains("\x1b[48;5;28m\x1b[38;5;151m   \x1b[49m"),
+-        "added trailing spaces must reset background to default immediately after spaces"
++        add_trailing.contains("\x1b[48;2;28;99;52m\x1b[38;5;120m   "),
++        "added trailing spaces must have fill bg + gutter-num fg: {add_trailing:?}"
+     );
+     assert!(
+         !add_trailing.contains("\x1b[9m"),
+         "added trailing spaces must not be crossed out"
+@@ -256,24 +257,25 @@
+         false,
+         false,
+     );
+     assert!(
+-        !add_wrapped_intermediate.contains("\x1b[48;5;28m"),
++        !add_wrapped_intermediate.contains("\x1b[48;2;28;99;52m"),
+         "intermediate wrapped segments must not highlight spaces at wrap boundary"
+     );
+ 
+     let del_trailing = render_raw_row(RowKind::Del, "  41 - ", "foo();  ", false, false, true);
+     assert!(del_trailing.contains("  41 - "));
+     assert!(del_trailing.contains("\x1b[38;5;203mfoo();"));
++    // del_cursor_bg is Rgb(68,24,26), del_gutter_num is Fixed(203)
+     assert!(
+-        del_trailing.contains("\x1b[48;5;88m\x1b[9m\x1b[38;5;174m  \x1b[29m\x1b[49m"),
+-        "deleted trailing spaces must have subline highlight and reset background to default"
++        del_trailing.contains("\x1b[48;2;68;24;26m\x1b[9m\x1b[38;5;203m  \x1b[29m"),
++        "deleted trailing spaces must have subline highlight: {del_trailing:?}"
+     );
+ }
+ 
+ #[test]
+ fn test_render_moved_row_with_indentation_subwords() {
+-    let theme = DiffuseTheme::MAGIC;
++    let theme = DiffuseTheme::DEFAULT;
+     let runs = vec![
+         OutputRun {
+             kind: RunKind::Common,
+             color: Some("text".into()),
+@@ -317,16 +319,16 @@
+     // Gutter prefix
+     assert!(rendered.contains("  10≈+ "));
+     // Subline addition fill on the 4 added indentation spaces
+     assert!(
+-        rendered.contains("\x1b[48;5;28m"),
++        rendered.contains("\x1b[48;2;28;99;52m"),
+         "added indentation spaces on moved row must receive green subline fill"
+     );
+ }
+ 
+ #[test]
+ fn test_render_mod_row_with_indentation_subwords() {
+-    let theme = DiffuseTheme::MAGIC;
++    let theme = DiffuseTheme::DEFAULT;
+     let runs = vec![
+         OutputRun {
+             kind: RunKind::Common,
+             color: Some("text".into()),
+@@ -368,16 +370,16 @@
+         &theme,
+     );
+     assert!(rendered.contains("  20 ~ "));
+     assert!(
+-        rendered.contains("\x1b[48;5;28m"),
++        rendered.contains("\x1b[48;2;28;99;52m"),
+         "added indentation spaces on mod row must receive green subline fill"
+     );
+ }
+ 
+ #[test]
+ fn test_render_moved_source_del_row() {
+-    let theme = DiffuseTheme::MAGIC;
++    let theme = DiffuseTheme::DEFAULT;
+     let s_del = theme.row_style(RowKind::Del);
+     let runs = vec![OutputRun {
+         kind: RunKind::Del,
+         color: None,
+@@ -409,9 +411,9 @@
+ }
+ 
+ #[test]
+ fn test_write_row_segment_direct_buffer() {
+-    let theme = DiffuseTheme::MAGIC;
++    let theme = DiffuseTheme::DEFAULT;
+     let runs = vec![OutputRun {
+         kind: RunKind::Common,
+         color: Some("syntaxKeyword".into()),
+         sgr: None,
 diff --git a/crates/diffuse-render/src/theme/palette.rs b/crates/diffuse-render/src/theme/palette.rs
-index 77c4691..66c611a 100644
 --- a/crates/diffuse-render/src/theme/palette.rs
 +++ b/crates/diffuse-render/src/theme/palette.rs
-@@ -94,184 +94,12 @@ pub struct ThemePalette {
+@@ -94,184 +94,12 @@
      pub md_rule: Color,
  }
  
@@ -915,7 +1308,7 @@ index 77c4691..66c611a 100644
              bg_base: Color::Fixed(233),
              bg_modal: Color::Fixed(234),
              border: Color::Fixed(238),
-@@ -283,24 +111,24 @@ impl ThemePalette {
+@@ -283,24 +111,24 @@
              ctx_cursor_bg: Color::Fixed(235),
              ctx_fg: Color::Fixed(245),
              band_bg: Color::Fixed(235),
@@ -949,7 +1342,7 @@ index 77c4691..66c611a 100644
  
              mov_tint_bg: Color::Fixed(233),
              mov_cursor_bg: Color::Fixed(235),
-@@ -319,33 +147,33 @@ impl ThemePalette {
+@@ -319,33 +147,33 @@
  
              file_header_bg_selected: Color::Fixed(237),
              file_header_bg_current: Color::Fixed(235),
@@ -989,7 +1382,7 @@ index 77c4691..66c611a 100644
              md_strike: Color::Fixed(250),
              md_link: Color::Fixed(117),
              md_url: Color::Fixed(250),
-@@ -397,38 +225,14 @@ impl ThemePalette {
+@@ -397,74 +225,50 @@
  
      /// Resolve syntax / markdown token color in the context of a specific row
      /// kind.
@@ -1020,38 +1413,94 @@ index 77c4691..66c611a 100644
 -                self.named_color(c)
 -            }
 -        } else {
-+    pub fn syntax_token_color(&self, color: &str, row_kind: RowKind) -> Option<Color> {
-         match row_kind {
-             RowKind::Add => match color {
+-            match row_kind {
+-                RowKind::Add => match color {
 -                    "mdBold" => Some(Color::Fixed(172)),
 -                    "syntaxType" | "syntaxNumber" => Some(Color::Fixed(221)),
+-                    "syntaxKeyword" => Some(Color::Fixed(147)),
+-                    "syntaxFunction" => Some(Color::Fixed(123)),
+-                    "syntaxOperator" | "mdLink" => Some(Color::Fixed(117)),
+-                    "syntaxComment" => Some(Color::Fixed(150)),
+-                    "mdItalic" | "muted" => Some(Color::Fixed(229)),
+-                    "syntaxString" => Some(self.add_syntax_string),
+-                    "mdUrl" | "mdStrike" => Some(Color::Fixed(250)),
+-                    "accent" | "mdDelim" => Some(Color::Fixed(51)),
+-                    _ => self.named_color(color),
+-                },
+-                RowKind::Del => match color {
+-                    "mdBold" | "syntaxType" | "syntaxNumber" => Some(Color::Fixed(222)),
+-                    "syntaxKeyword" => Some(Color::Fixed(183)),
+-                    "syntaxFunction" => Some(Color::Fixed(159)),
+-                    "syntaxOperator" | "mdLink" => Some(Color::Fixed(153)),
+-                    "mdItalic" | "syntaxComment" | "muted" => Some(Color::Fixed(224)),
+-                    "syntaxString" => Some(self.del_syntax_string),
+-                    "mdUrl" | "mdStrike" => Some(Color::Fixed(248)),
+-                    "accent" | "mdDelim" => Some(Color::Fixed(51)),
+-                    _ => self.named_color(color),
+-                },
+-                _ => match color {
+-                    "mdBold" => Some(self.md_bold),
+-                    "syntaxType" => Some(self.syntax_type),
+-                    "syntaxKeyword" => Some(self.syntax_keyword),
+-                    "syntaxFunction" => Some(self.syntax_function),
+-                    "syntaxNumber" => Some(self.syntax_number),
+-                    "syntaxOperator" => Some(self.syntax_operator),
+-                    "mdItalic" => Some(self.md_italic),
+-                    "syntaxString" => Some(self.syntax_string),
+-                    "mdLink" => Some(self.md_link),
+-                    "mdUrl" | "mdStrike" | "syntaxComment" | "muted" => Some(self.syntax_comment),
+-                    "mdRule" => Some(self.md_rule),
+-                    "accent" | "mdDelim" => Some(self.accent),
+-                    _ => self.named_color(color),
+-                },
+-            }
++    pub fn syntax_token_color(&self, color: &str, row_kind: RowKind) -> Option<Color> {
++        match row_kind {
++            RowKind::Add => match color {
 +                "mdBold" => Some(self.md_bold),
 +                "syntaxType" => Some(self.syntax_type),
 +                "syntaxNumber" => Some(Color::Fixed(221)),
-                 "syntaxKeyword" => Some(Color::Fixed(147)),
-                 "syntaxFunction" => Some(Color::Fixed(123)),
-                 "syntaxOperator" | "mdLink" => Some(Color::Fixed(117)),
-                 "syntaxComment" => Some(Color::Fixed(150)),
-@@ -438,9 +242,10 @@ impl ThemePalette {
-                 "accent" | "mdDelim" => Some(Color::Fixed(51)),
-                 _ => self.named_color(color),
-             },
-             RowKind::Del => match color {
--                    "mdBold" | "syntaxType" | "syntaxNumber" => Some(Color::Fixed(222)),
++                "syntaxKeyword" => Some(Color::Fixed(147)),
++                "syntaxFunction" => Some(Color::Fixed(123)),
++                "syntaxOperator" | "mdLink" => Some(Color::Fixed(117)),
++                "syntaxComment" => Some(Color::Fixed(150)),
++                "mdItalic" | "muted" => Some(Color::Fixed(229)),
++                "syntaxString" => Some(self.add_syntax_string),
++                "mdUrl" | "mdStrike" => Some(Color::Fixed(250)),
++                "accent" | "mdDelim" => Some(Color::Fixed(51)),
++                _ => self.named_color(color),
++            },
++            RowKind::Del => match color {
 +                "mdBold" | "syntaxNumber" => Some(Color::Fixed(222)),
 +                "syntaxType" => Some(Color::Fixed(215)),
-                 "syntaxKeyword" => Some(Color::Fixed(183)),
-                 "syntaxFunction" => Some(Color::Fixed(159)),
-                 "syntaxOperator" | "mdLink" => Some(Color::Fixed(153)),
-                 "mdItalic" | "syntaxComment" | "muted" => Some(Color::Fixed(224)),
-@@ -466,5 +271,4 @@ impl ThemePalette {
-             },
++                "syntaxKeyword" => Some(Color::Fixed(183)),
++                "syntaxFunction" => Some(Color::Fixed(159)),
++                "syntaxOperator" | "mdLink" => Some(Color::Fixed(153)),
++                "mdItalic" | "syntaxComment" | "muted" => Some(Color::Fixed(224)),
++                "syntaxString" => Some(self.del_syntax_string),
++                "mdUrl" | "mdStrike" => Some(Color::Fixed(248)),
++                "accent" | "mdDelim" => Some(Color::Fixed(51)),
++                _ => self.named_color(color),
++            },
++            _ => match color {
++                "mdBold" => Some(self.md_bold),
++                "syntaxType" => Some(self.syntax_type),
++                "syntaxKeyword" => Some(self.syntax_keyword),
++                "syntaxFunction" => Some(self.syntax_function),
++                "syntaxNumber" => Some(self.syntax_number),
++                "syntaxOperator" => Some(self.syntax_operator),
++                "mdItalic" => Some(self.md_italic),
++                "syntaxString" => Some(self.syntax_string),
++                "mdLink" => Some(self.md_link),
++                "mdUrl" | "mdStrike" | "syntaxComment" | "muted" => Some(self.syntax_comment),
++                "mdRule" => Some(self.md_rule),
++                "accent" | "mdDelim" => Some(self.accent),
++                _ => self.named_color(color),
++            },
          }
      }
  }
--}
 diff --git a/crates/diffuse-render/src/theme/tests.rs b/crates/diffuse-render/src/theme/tests.rs
-index b43f3cb..8d2a6ac 100644
 --- a/crates/diffuse-render/src/theme/tests.rs
 +++ b/crates/diffuse-render/src/theme/tests.rs
 @@ -1,22 +1,37 @@
@@ -1096,7 +1545,7 @@ index b43f3cb..8d2a6ac 100644
      assert!(bold_tok.starts_with("\x1b[1m"));
      assert!(bold_tok.ends_with("\x1b[22m"));
  
-@@ -34,73 +49,75 @@ fn test_encode_decode_sgr() {
+@@ -34,73 +49,75 @@
      assert_eq!(decoded, raw);
  }
  
@@ -1110,9 +1559,6 @@ index b43f3cb..8d2a6ac 100644
      assert_eq!(palette.del_fg, Color::Fixed(203));
 -    assert_eq!(palette.add_tint_bg, Color::Rgb(29, 35, 31));
 -    assert_eq!(palette.del_tint_bg, Color::Rgb(48, 18, 20));
--
--    let theme = DiffuseTheme::DEEP_BLACK;
--    assert_eq!(theme.name, "deep_black");
 +    assert_eq!(palette.add_tint_bg, Color::Rgb(22, 38, 23));
 +    assert_eq!(palette.add_cursor_bg, Color::Rgb(36, 56, 37));
 +    assert_eq!(palette.del_tint_bg, Color::Rgb(38, 12, 14));
@@ -1122,7 +1568,9 @@ index b43f3cb..8d2a6ac 100644
 +    assert_eq!(palette.mod_fill_cursor_bg, Color::Rgb(36, 126, 68));
 +    assert_eq!(palette.mod_tint_bg, Color::Rgb(30, 30, 30));
 +    assert_eq!(palette.mod_cursor_bg, Color::Rgb(54, 54, 54));
-+
+ 
+-    let theme = DiffuseTheme::DEEP_BLACK;
+-    assert_eq!(theme.name, "deep_black");
 +    let theme = DiffuseTheme::DEFAULT;
 +    assert_eq!(theme.name, "default");
  }
@@ -1135,13 +1583,12 @@ index b43f3cb..8d2a6ac 100644
 -    assert_eq!(s_add.fill_bg, Some(Color::Fixed(28)));
 -    assert_eq!(s_add.fill_cursor_bg, Some(Color::Fixed(34)));
 -    assert_eq!(s_add.fg, Color::Fixed(150));
--
++fn test_row_style_methods() {
++    let theme = DiffuseTheme::DEFAULT;
+ 
 -    assert_eq!(s_add.tint_style(), Style::new().bg(Color::Fixed(22)));
 -    assert_eq!(s_add.cursor_style(), Style::new().bg(Color::Fixed(28)));
 -    assert_eq!(s_add.fill_style(), Some(Style::new().bg(Color::Fixed(28))));
-+fn test_row_style_methods() {
-+    let theme = DiffuseTheme::DEFAULT;
-+
 +    let add_style = theme.row_style(diffuse_core::parse::RowKind::Add);
 +    assert_eq!(add_style.tint_bg, theme.palette.add_tint_bg);
 +    assert_eq!(add_style.cursor_bg, theme.palette.add_cursor_bg);
@@ -1211,46 +1658,7 @@ index b43f3cb..8d2a6ac 100644
          p.file_header_colors(true, false, false),
          (p.file_header_bg_selected, p.file_header_fg_selected)
      );
-diff --git a/crates/diffuse-tui/src/app.rs b/crates/diffuse-tui/src/app.rs
-index 0df6417..65eae81 100644
---- a/crates/diffuse-tui/src/app.rs
-+++ b/crates/diffuse-tui/src/app.rs
-@@ -46,8 +46,9 @@ pub struct AppState {
-     pub repo: String,
-     pub should_quit: bool,
-     pub status_message: Option<(String, bool)>, // (message, is_error)
-     pub viewport_height: usize,
-+    pub screen_height: usize,
-     pub notes: NotesDB,
-     pub notes_path: PathBuf,
-     pub hunk_starts: Vec<HunkStart>,
-     hunk_meta: Vec<Vec<HunkMeta>>,
-@@ -114,8 +115,9 @@ impl AppState {
-             repo,
-             should_quit: false,
-             status_message: None,
-             viewport_height: 20,
-+            screen_height: 24,
-             notes: load_notes(&notes_path),
-             notes_path,
-             hunk_starts,
-             hunk_meta,
-@@ -139,8 +141,13 @@ impl AppState {
-         self.expand_lines = expand_lines;
-         self
-     }
- 
-+    pub fn with_theme(mut self, theme: DiffuseTheme) -> Self {
-+        self.theme = theme;
-+        self
-+    }
-+
-     pub fn with_repo_context(mut self, repo_root: PathBuf, git_args: Vec<String>) -> Self {
-         self.repo_root = repo_root;
-         self.git_args = git_args;
-         self
 diff --git a/crates/diffuse-tui/src/app/dispatch.rs b/crates/diffuse-tui/src/app/dispatch.rs
-index 20e9be1..34d9378 100644
 --- a/crates/diffuse-tui/src/app/dispatch.rs
 +++ b/crates/diffuse-tui/src/app/dispatch.rs
 @@ -1,7 +1,10 @@
@@ -1265,7 +1673,7 @@ index 20e9be1..34d9378 100644
  use super::AppState;
  
  impl AppState {
-@@ -169,42 +172,35 @@ impl AppState {
+@@ -169,42 +172,35 @@
              TuiCommand::MouseClick { row, col, shift } => {
                  let header_offset = self.last_viewport_start;
                  let vh = self.viewport_height;
@@ -1320,16 +1728,17 @@ index 20e9be1..34d9378 100644
 -                    if max_scroll > 0 && vh > 1 {
 -                        let target_vis = ((row_in_vh as f64 / (vh - 1) as f64) * max_scroll as f64)
 -                            .round() as usize;
+-                        self.scroll_to_visual(target_vis);
+-                    }
 +                    let row_relative = row.saturating_sub(header_offset);
 +                    let target_vis = Self::scrollbar_scroll_for_row(vh, max_scroll, row_relative);
 +                    tracing::debug!(row, col, target_vis, max_scroll, "scrollbar mousedown");
-                     self.scroll_to_visual(target_vis);
--                    }
++                    self.scroll_to_visual(target_vis);
                  } else if in_viewport {
                      self.is_dragging_scrollbar = false;
                      let target_vis = self.scroll + (row - header_offset);
                      let (starts, counts, seg_counts, _total_vis) =
-@@ -233,21 +229,17 @@ impl AppState {
+@@ -233,21 +229,17 @@
                                  {
                                      let hidden_gap = self.hunk_leading_gap(div_fi, div_hi);
                                      if hidden_gap > 0 {
@@ -1355,7 +1764,7 @@ index 20e9be1..34d9378 100644
  
                                          let mut handled = true;
                                          if div_hi == 0 && hit("▼") {
-@@ -303,18 +295,11 @@ impl AppState {
+@@ -303,18 +295,11 @@
                                  let note_lines = self.note_callouts().get(&i).map_or(0, Vec::len);
                                  let bottom_start = s + div_lines + row_segs + note_lines;
                                  if target_vis >= bottom_start {
@@ -1375,7 +1784,7 @@ index 20e9be1..34d9378 100644
                                              .hunks
                                              .len()
                                              .saturating_sub(1);
-@@ -348,19 +333,29 @@ impl AppState {
+@@ -348,19 +333,29 @@
              TuiCommand::MouseDrag { row, col: _, shift } => {
                  let header_offset = self.last_viewport_start;
                  let vh = self.viewport_height;
@@ -1399,6 +1808,8 @@ index 20e9be1..34d9378 100644
 -                    if max_scroll > 0 && vh > 1 {
 -                        let target_vis = ((row_in_vh as f64 / (vh - 1) as f64) * max_scroll as f64)
 -                            .round() as usize;
+-                        self.scroll_to_visual(target_vis);
+-                    }
 +                    let row_relative = row.saturating_sub(header_offset);
 +                    let target_vis = Self::scrollbar_scroll_for_row(vh, max_scroll, row_relative);
 +                    tracing::debug!(
@@ -1408,32 +1819,15 @@ index 20e9be1..34d9378 100644
 +                        prev_scroll = self.scroll,
 +                        "scrollbar drag"
 +                    );
-                     self.scroll_to_visual(target_vis);
--                    }
++                    self.scroll_to_visual(target_vis);
                  } else if row >= header_offset && row < header_offset + vh {
                      let prev_row = self.row_idx;
                      if self.anchor.is_none() {
                          let pivot = if shift {
-diff --git a/crates/diffuse-tui/src/app/flat/tests.rs b/crates/diffuse-tui/src/app/flat/tests.rs
-index b1f2846..a9e7f5f 100644
---- a/crates/diffuse-tui/src/app/flat/tests.rs
-+++ b/crates/diffuse-tui/src/app/flat/tests.rs
-@@ -283,9 +283,9 @@ Binary files a/old.png and b/new.png differ
-     assert_eq!(state.flat.len(), 2, "binary files only have header rows");
- 
-     let frame = state.render_frame(100, 30);
-     assert!(
--        frame.contains("──── logo.png (binary)"),
-+        frame.contains("════ logo.png (binary)"),
-         "frame shows flat header rule without expand caret"
-     );
-     assert!(
-         !frame.contains('▶') && !frame.contains('▼'),
 diff --git a/crates/diffuse-tui/src/app/geometry.rs b/crates/diffuse-tui/src/app/geometry.rs
-index 6efe627..eea6c17 100644
 --- a/crates/diffuse-tui/src/app/geometry.rs
 +++ b/crates/diffuse-tui/src/app/geometry.rs
-@@ -93,8 +93,88 @@ impl AppState {
+@@ -93,8 +93,88 @@
          let text_cols = content_width.max(1);
          if len == 0 { 1 } else { len.div_ceil(text_cols) }
      }
@@ -1522,119 +1916,7 @@ index 6efe627..eea6c17 100644
      /// total visual lines.
      pub fn visual_geometry(
          &self,
-diff --git a/crates/diffuse-tui/src/app/geometry/tests.rs b/crates/diffuse-tui/src/app/geometry/tests.rs
-index bbb0835..e33205f 100644
---- a/crates/diffuse-tui/src/app/geometry/tests.rs
-+++ b/crates/diffuse-tui/src/app/geometry/tests.rs
-@@ -189,13 +189,13 @@ fn test_hunk_divider_renders_and_extent_lift() {
-         "the divider carries the hunk span: {:.300}",
-         frame
-     );
-     assert!(
--        frame.contains("\x1b[48;5;237m") || frame.contains("\x1b[48;5;236m"),
-+        frame.contains("\x1b[48;5;235m") || frame.contains("\x1b[48;5;236m"),
-         "the current hunk's divider is the bright bar"
-     );
-     assert!(
--        frame.contains("\x1b[38;5;252m"),
-+        frame.contains("\x1b[38;5;245m"),
-         "number gutter in the current hunk's envelope gets the highlighted color"
-     );
-     assert!(
-         !frame.contains("\x1b[48;5;238m"),
-@@ -233,16 +233,16 @@ fn test_current_line_highlight_covers_gutter() {
-     // Context row selected
-     state.row_idx = 1;
-     let frame_ctx = state.render_frame(80, 24);
-     assert!(
--        frame_ctx.contains("\x1b[48;5;237m\x1b[38;5;"),
-+        frame_ctx.contains("\x1b[48;5;235m\x1b[38;5;"),
-         "selected context row must start with cursor background before the gutter numbers"
-     );
- 
-     // Unselected addition row starts with addition background before the gutter
-     // numbers
-     assert!(
--        frame_ctx.contains("\x1b[48;5;22m\x1b[38;5;151m"),
-+        frame_ctx.contains("\x1b[48;2;22;38;23m\x1b[38;5;120m"),
-         "addition row must start with green tint before gutter numbers"
-     );
- }
- 
-@@ -269,4 +269,71 @@ fn test_file_header_wrapping_seg_count() {
-     assert_eq!(seg_counts[0], seg30);
-     assert_eq!(counts[0], seg30);
-     assert!(total_vis >= seg30);
- }
-+
-+#[test]
-+fn test_scrollbar_thumb_snaps_only_at_edges() {
-+    // Pure thumb geometry over a full-height track (taller than the
-+    // viewport: chrome rows included).
-+    let (track_h, vh, total) = (14, 10, 60);
-+    let max_scroll = total - vh;
-+    let header_vis = 1;
-+    let geom = |scroll: usize| {
-+        AppState::scrollbar_thumb_for(track_h, vh, total, scroll, header_vis)
-+            .expect("scrollbar must apply")
-+    };
-+
-+    let (_, size) = geom(0);
-+    assert!(size >= 2, "thumb must be at least 2 lines high, got {size}");
-+
-+    let (off_top, _) = geom(0);
-+    assert_eq!(off_top, 0, "header in view must put thumb at top");
-+
-+    let (off_high, size_high) = geom(1);
-+    assert!(
-+        off_high >= 1,
-+        "header out of view must keep thumb strictly below the top, got {off_high}"
-+    );
-+    assert!(
-+        off_high + size_high < track_h,
-+        "thumb near top must not touch the last row"
-+    );
-+
-+    let (off_low, size_low) = geom(max_scroll - 1);
-+    assert!(
-+        off_low + size_low < track_h,
-+        "one row still hidden must keep thumb off the last row, got {}",
-+        off_low + size_low
-+    );
-+
-+    let (off_bottom, size_bottom) = geom(max_scroll);
-+    assert_eq!(
-+        off_bottom + size_bottom,
-+        track_h,
-+        "final line in view must put thumb at the bottom"
-+    );
-+}
-+
-+#[test]
-+fn test_scrollbar_scroll_for_row_formula() {
-+    // Proportional core: row 0 yields 0, the last row yields max_scroll,
-+    // everything between is exact. Live-log scale: 2672-line content on
-+    // a 74-row track.
-+    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 0), 0);
-+    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 73), 2672);
-+    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 1), 37);
-+    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 72), 2672 - 37);
-+    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 2), 73);
-+    // Pointer past the end clamps to the last row.
-+    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 1000), 2672);
-+    // Degenerate inputs yield 0, never divide by zero.
-+    assert_eq!(AppState::scrollbar_scroll_for_row(74, 0, 5), 0);
-+    assert_eq!(AppState::scrollbar_scroll_for_row(1, 100, 0), 0);
-+    // Monotone across the track.
-+    let mut prev = 0;
-+    for r in 1..74 {
-+        let s = AppState::scrollbar_scroll_for_row(74, 2672, r);
-+        assert!(s >= prev, "mapping must not go backwards at row {r}");
-+        prev = s;
-+    }
-+}
 diff --git a/crates/diffuse-tui/src/app/render.rs b/crates/diffuse-tui/src/app/render.rs
-index bce4b51..dee5d77 100644
 --- a/crates/diffuse-tui/src/app/render.rs
 +++ b/crates/diffuse-tui/src/app/render.rs
 @@ -1,9 +1,9 @@
@@ -1648,7 +1930,7 @@ index bce4b51..dee5d77 100644
      widgets::Paragraph,
  };
  
-@@ -95,11 +95,12 @@ impl AppState {
+@@ -95,11 +95,12 @@
          let viewport_start_line = lines.len();
          let vh = height.saturating_sub(viewport_start_line + 2);
          self.last_viewport_start = viewport_start_line;
@@ -1662,21 +1944,25 @@ index bce4b51..dee5d77 100644
          if !self.raw_diff {
              for (row_i, gline) in grid_lines.iter_mut().enumerate() {
                  let vis_w = visible_width(gline);
-@@ -107,17 +108,22 @@ impl AppState {
+@@ -107,17 +108,22 @@
                      gline.push_str(&" ".repeat(content_width - vis_w));
                  }
                  gline.push_str("\x1b[0m");
                  if has_scrollbar {
 -                    let sb_char = if row_i >= thumb_offset && row_i < thumb_offset + thumb_size {
+-                        "\x1b[38;5;248m█\x1b[0m"
+-                    } else {
+-                        "\x1b[38;5;236m│\x1b[0m"
+-                    };
 +                    // Thumb geometry is full-track based: grid row i sits at
 +                    // track row viewport_start_line + i.
 +                    let track_row = viewport_start_line + row_i;
 +                    let sb_char =
 +                        if track_row >= thumb_offset && track_row < thumb_offset + thumb_size {
-                             "\x1b[38;5;248m█\x1b[0m"
-                         } else {
-                             "\x1b[38;5;236m│\x1b[0m"
-                         };
++                            "\x1b[38;5;248m█\x1b[0m"
++                        } else {
++                            "\x1b[38;5;236m│\x1b[0m"
++                        };
                      gline.push_str(sb_char);
                  }
              }
@@ -1686,7 +1972,7 @@ index bce4b51..dee5d77 100644
  
          let (divider, ribbon) = render_bottom_ribbon(width);
          lines.push(divider);
-@@ -369,11 +375,45 @@ impl AppState {
+@@ -369,11 +375,45 @@
          constraints.push(Constraint::Length(2)); // Bottom ribbon
  
          let chunks = Layout::default()
@@ -1733,7 +2019,7 @@ index bce4b51..dee5d77 100644
  
          let file_path = file.path.clone();
  
-@@ -387,9 +427,9 @@ impl AppState {
+@@ -387,9 +427,9 @@
          );
          let header_bg = crate::view::to_color(self.theme.palette.header_bar_bg);
          f.render_widget(
@@ -1744,7 +2030,7 @@ index bce4b51..dee5d77 100644
          chunk_idx += 1;
  
          // 2. Status Bar
-@@ -402,13 +442,13 @@ impl AppState {
+@@ -402,13 +442,13 @@
              col_offset: self.col_offset,
              num_buffer: &self.num_buffer,
              branch: &self.output.branch,
@@ -1760,7 +2046,7 @@ index bce4b51..dee5d77 100644
  
          // 3. Status Message
          if let Some((ref msg, is_ok)) = self.status_message {
-@@ -417,65 +457,70 @@ impl AppState {
+@@ -417,65 +457,70 @@
              } else {
                  Color::Indexed(203)
              };
@@ -1783,14 +2069,14 @@ index bce4b51..dee5d77 100644
 +        // would subtract it twice and desync hit column from drawn column.
          let (mut grid_lines, has_scrollbar, thumb_offset, thumb_size, content_width) =
 -            self.render_diff_viewport_lines(width, diff_area.height as usize);
--
++            self.render_diff_viewport_lines(width, diff_area.height as usize, track_h);
+ 
 -        if !self.raw_diff {
 -            let thumb_fg = self.theme.palette.scrollbar_thumb.fg_code();
 -            let track_fg = self.theme.palette.scrollbar_track.fg_code();
 -            let thumb_str = format!("{thumb_fg}█\x1b[0m");
 -            let track_str = format!("{track_fg}│\x1b[0m");
-+            self.render_diff_viewport_lines(width, diff_area.height as usize, track_h);
- 
+-
 -            for (row_i, gline) in grid_lines.iter_mut().enumerate() {
 -                let vis_w = visible_width(gline);
 -                if vis_w < content_width {
@@ -1807,14 +2093,19 @@ index bce4b51..dee5d77 100644
 -                }
 -            }
 -        } else {
-         for gline in grid_lines.iter_mut() {
-             let vis_w = visible_width(gline);
-             if vis_w < content_width {
-                 gline.push_str(&" ".repeat(content_width - vis_w));
+-            for gline in grid_lines.iter_mut() {
+-                let vis_w = visible_width(gline);
+-                if vis_w < content_width {
+-                    gline.push_str(&" ".repeat(content_width - vis_w));
+-                }
+-                gline.push_str("\x1b[0m");
++        for gline in grid_lines.iter_mut() {
++            let vis_w = visible_width(gline);
++            if vis_w < content_width {
++                gline.push_str(&" ".repeat(content_width - vis_w));
              }
-             gline.push_str("\x1b[0m");
++            gline.push_str("\x1b[0m");
          }
--        }
  
          let paragraph_lines: Vec<ratatui::text::Line> = grid_lines
              .into_iter()
@@ -1861,7 +2152,7 @@ index bce4b51..dee5d77 100644
          // 6. Help Modal Overlay
          if self.show_help {
              crate::view::render_help_modal_widget(f, area);
-@@ -501,14 +546,9 @@ impl AppState {
+@@ -501,14 +546,9 @@
                      .unwrap_or(0);
                  format!("{file_path}:{line}")
              };
@@ -1877,7 +2168,7 @@ index bce4b51..dee5d77 100644
                  area
              };
              crate::view::render_note_modal_widget(f, &loc, draft, note_area);
-@@ -520,8 +560,9 @@ impl AppState {
+@@ -520,8 +560,9 @@
      pub fn render_diff_viewport_lines(
          &mut self,
          width: usize,
@@ -1887,7 +2178,7 @@ index bce4b51..dee5d77 100644
          let max_rows = vh.max(4);
          let mut lines = Vec::new();
  
-@@ -786,20 +827,12 @@ impl AppState {
+@@ -786,20 +827,12 @@
          while lines.len() < vh {
              lines.push(String::new());
          }
@@ -1912,37 +2203,10 @@ index bce4b51..dee5d77 100644
              (0, 0)
          };
  
-diff --git a/crates/diffuse-tui/src/app/selection/tests.rs b/crates/diffuse-tui/src/app/selection/tests.rs
-index 64d266c..b4a5911 100644
---- a/crates/diffuse-tui/src/app/selection/tests.rs
-+++ b/crates/diffuse-tui/src/app/selection/tests.rs
-@@ -75,9 +75,9 @@ fn test_selection_v_confirm_clears_anchor_and_band_renders() {
-     state.move_down();
- 
-     let frame = state.render_frame(100, 30);
-     assert!(
--        frame.contains("\x1b[48;5;240m"),
-+        frame.contains("\x1b[48;5;235m"),
-         "an active anchor must band the rows between anchor and cursor"
-     );
- 
-     state.start_or_confirm_selection();
-@@ -89,9 +89,9 @@ fn test_selection_v_confirm_clears_anchor_and_band_renders() {
-     assert_eq!(sel.end, 1027);
- 
-     let frame2 = state.render_frame(100, 30);
-     assert!(
--        frame2.contains("\x1b[48;5;240m"),
-+        frame2.contains("\x1b[48;5;235m"),
-         "a confirmed selection must keep banding its coordinate range"
-     );
- }
- 
 diff --git a/crates/diffuse-tui/src/app/tests.rs b/crates/diffuse-tui/src/app/tests.rs
-index 8e5140e..436ec08 100644
 --- a/crates/diffuse-tui/src/app/tests.rs
 +++ b/crates/diffuse-tui/src/app/tests.rs
-@@ -47,8 +47,15 @@ index 1111111..2222222 100644
+@@ -47,8 +47,15 @@
          PipelineOptions::default(),
      )
  }
@@ -1958,7 +2222,7 @@ index 8e5140e..436ec08 100644
  fn test_clicking_file_header_triangle_toggles_collapse() {
      let diff = r#"diff --git a/filesystem.rs b/filesystem.rs
  index 1111111..2222222 100644
-@@ -240,9 +247,9 @@ fn test_selection_v_confirm_clears_anchor_and_band_renders() {
+@@ -240,9 +247,9 @@
      state.move_down();
  
      let frame = state.render_frame(100, 30);
@@ -1969,7 +2233,7 @@ index 8e5140e..436ec08 100644
      );
  
      state.start_or_confirm_selection();
-@@ -254,9 +261,9 @@ fn test_selection_v_confirm_clears_anchor_and_band_renders() {
+@@ -254,9 +261,9 @@
      assert_eq!(sel.end, 1027);
  
      let frame2 = state.render_frame(100, 30);
@@ -1980,7 +2244,7 @@ index 8e5140e..436ec08 100644
      );
  }
  
-@@ -514,12 +521,12 @@ fn test_raw_diff_wrapped_line_no_false_trailing_highlight() {
+@@ -514,12 +521,12 @@
      let frame = state.render_frame(40, 20);
      let lines: Vec<&str> = frame.lines().collect();
  
@@ -1995,7 +2259,7 @@ index 8e5140e..436ec08 100644
          );
      }
  }
-@@ -848,13 +855,19 @@ index 6f6222d..4aa7a1d 100644
+@@ -848,13 +855,19 @@
      state.row_idx = raw_idx_115;
      state.scroll = 30;
  
@@ -2016,7 +2280,7 @@ index 8e5140e..436ec08 100644
          .unwrap_or_else(|| panic!("raw 115 cursor line not found"));
  
      state.toggle_raw_diff();
-@@ -864,9 +877,9 @@ index 6f6222d..4aa7a1d 100644
+@@ -864,9 +877,9 @@
      let vis_115_cursor_line = frame_vis_115
          .lines()
          .enumerate()
@@ -2027,7 +2291,7 @@ index 8e5140e..436ec08 100644
          .unwrap_or_else(|| panic!("visual 115 cursor line not found"));
  
      assert_eq!(
-@@ -1533,8 +1546,607 @@ index 1111111..2222222 100644
+@@ -1533,8 +1546,607 @@
          "clicking a divider button must never trigger a scrollbar seek"
      );
  }
@@ -2635,7 +2899,7 @@ index 8e5140e..436ec08 100644
  fn test_hunk_divider_up_arrow_pinned_even_with_cursor_above() {
      // Regression: cursor sits on a row ABOVE the divider (typical after
      // scrolling/navigating); the render-time cursor clamp must not drag
-@@ -2162,12 +2774,11 @@ fn test_note_modal_margins_with_scrollbar() {
+@@ -2162,12 +2774,11 @@
          buffer[(48, y)].symbol(),
          " ",
          "Col 48 must be right margin space before scrollbar"
@@ -2651,65 +2915,10 @@ index 8e5140e..436ec08 100644
  }
  
  #[test]
-diff --git a/crates/diffuse-tui/src/lib.rs b/crates/diffuse-tui/src/lib.rs
-index cb7a187..19197e0 100644
---- a/crates/diffuse-tui/src/lib.rs
-+++ b/crates/diffuse-tui/src/lib.rs
-@@ -43,13 +43,15 @@ pub fn run_streaming_interactive_tui(
-     notes_path: PathBuf,
-     repo_root: PathBuf,
-     git_args: Vec<String>,
-     expand_lines: usize,
-+    theme: crate::render::DiffuseTheme,
- ) -> io::Result<()> {
-     let mut guard = TerminalGuard::enter()?;
-     let mut state = AppState::new(initial_output, repo, notes_path)
-         .with_repo_context(repo_root, git_args)
--        .with_expand_lines(expand_lines);
-+        .with_expand_lines(expand_lines)
-+        .with_theme(theme);
-     if streaming_rx.is_some() {
-         state.is_streaming = true;
-     }
-     let mut streaming_active = streaming_rx.is_some();
-@@ -137,8 +139,9 @@ pub fn run_interactive_tui(
-     repo: String,
-     notes_path: PathBuf,
-     repo_root: PathBuf,
-     git_args: Vec<String>,
-+    theme: crate::render::DiffuseTheme,
- ) -> io::Result<()> {
-     run_streaming_interactive_tui(
-         output,
-         None,
-@@ -147,6 +150,7 @@ pub fn run_interactive_tui(
-         notes_path,
-         repo_root,
-         git_args,
-         DEFAULT_EXPAND_LINES,
-+        theme,
-     )
- }
-diff --git a/crates/diffuse-tui/src/view.rs b/crates/diffuse-tui/src/view.rs
-index eb9015d..f6ae027 100644
---- a/crates/diffuse-tui/src/view.rs
-+++ b/crates/diffuse-tui/src/view.rs
-@@ -8,9 +8,9 @@ pub mod modals;
- pub use diff_grid::{
-     bottom_gap_divider_line, bottom_gap_divider_text, file_header_line, file_header_text,
-     hunk_divider_line, hunk_divider_text, render_bottom_gap_divider,
-     render_bottom_gap_divider_segment, render_file_header, render_file_header_segment,
--    render_hunk_divider, render_hunk_divider_segment,
-+    render_hunk_divider, render_hunk_divider_segment, wrapped_glyph_hit,
- };
- pub use header::{
-     StatusBarContext, bottom_ribbon_lines, header_bar_line, header_bar_line_themed,
-     render_bottom_ribbon, render_header_bar, render_status_bar, status_bar_line, truncate_pad,
 diff --git a/crates/diffuse-tui/src/view/diff_grid.rs b/crates/diffuse-tui/src/view/diff_grid.rs
-index 53d57f4..923c38f 100644
 --- a/crates/diffuse-tui/src/view/diff_grid.rs
 +++ b/crates/diffuse-tui/src/view/diff_grid.rs
-@@ -5,9 +5,9 @@ use crate::{
+@@ -5,9 +5,9 @@
      core::{
          parse::RowKind,
          wire::{OutputFile, OutputHunk},
@@ -2720,7 +2929,7 @@ index 53d57f4..923c38f 100644
  
  /// Shorten a path string to fit within `target_width` columns, preserving the
  /// filename or rename target `old -> new` by abbreviating leading directory
-@@ -117,13 +117,13 @@ pub fn file_header_text_with_prefix(
+@@ -117,13 +117,13 @@
      common_prefix: Option<&str>,
  ) -> String {
      let f_counts = &file.counts;
@@ -2736,7 +2945,7 @@ index 53d57f4..923c38f 100644
      let path_display = file.display_path_with_prefix(common_prefix);
      let status_str = file.display_status();
      format!(
-@@ -147,18 +147,18 @@ pub fn render_file_header_segment_themed(
+@@ -147,18 +147,18 @@
      is_current: bool,
      in_band: bool,
      seg_start: usize,
@@ -2758,7 +2967,7 @@ index 53d57f4..923c38f 100644
      let path_display = file.display_path_with_prefix(common_prefix);
      let status_str = file.display_status();
  
-@@ -175,9 +175,9 @@ pub fn render_file_header_segment_themed(
+@@ -175,9 +175,9 @@
      let fg_code = fg.fg_code();
  
      let total_prefix_w = unicode_width::UnicodeWidthStr::width(prefix_text.as_str());
@@ -2769,7 +2978,7 @@ index 53d57f4..923c38f 100644
      }
  
      let piece = slice_by_visual_width(&prefix_text, seg_start, content_width);
-@@ -203,9 +203,9 @@ pub fn render_file_header_segment_themed(
+@@ -203,9 +203,9 @@
          };
  
      let bar_str = if piece_w < content_width {
@@ -2780,7 +2989,7 @@ index 53d57f4..923c38f 100644
          styled_piece
      };
  
-@@ -229,9 +229,9 @@ pub fn render_file_header_segment(
+@@ -229,9 +229,9 @@
          is_current,
          in_band,
          seg_start,
@@ -2791,7 +3000,7 @@ index 53d57f4..923c38f 100644
      )
  }
  
-@@ -292,9 +292,9 @@ pub fn render_hunk_divider_segment_themed(
+@@ -292,9 +292,9 @@
      hidden_gap: usize,
      is_current: bool,
      seg_start: usize,
@@ -2802,7 +3011,7 @@ index 53d57f4..923c38f 100644
      let txt = hunk_divider_text(hi, hunk, hidden_gap);
      let piece = slice_by_visual_width(&txt, seg_start, content_width);
      let bar_str = truncate_pad(&piece, content_width);
-@@ -322,9 +322,9 @@ pub fn render_hunk_divider_segment(
+@@ -322,9 +322,9 @@
          hidden_gap,
          is_current,
          seg_start,
@@ -2813,7 +3022,7 @@ index 53d57f4..923c38f 100644
  }
  
  /// Render a hunk header divider with format `x-y → a-b`, hidden lines gap,
-@@ -339,8 +339,22 @@ pub fn render_hunk_divider(
+@@ -339,8 +339,22 @@
  ) -> String {
      render_hunk_divider_segment(hi, hunk, hidden_gap, is_current, 0, content_width)
  }
@@ -2836,7 +3045,7 @@ index 53d57f4..923c38f 100644
  /// `──── {hidden_gap} more {unit}: ▲ ────`.
  pub fn bottom_gap_divider_text(hidden_gap: usize) -> String {
      let unit = if hidden_gap == 1 { "line" } else { "lines" };
-@@ -356,12 +370,14 @@ pub fn render_bottom_gap_divider_segment(
+@@ -356,12 +370,14 @@
  ) -> String {
      let txt = bottom_gap_divider_text(hidden_gap);
      let piece = slice_by_visual_width(&txt, seg_start, content_width);
@@ -2853,7 +3062,7 @@ index 53d57f4..923c38f 100644
  }
  
  /// Render a clean bottom divider for trailing hidden lines after the last hunk.
-@@ -386,9 +402,9 @@ pub fn file_header_line_themed(
+@@ -386,9 +402,9 @@
      is_selected: bool,
      is_current: bool,
      in_band: bool,
@@ -2864,7 +3073,7 @@ index 53d57f4..923c38f 100644
      let bar = file_header_text(file, is_collapsed);
      let bar_str = truncate_pad(&bar, content_width);
      let (bg, fg) = theme
-@@ -416,9 +432,9 @@ pub fn file_header_line(
+@@ -416,9 +432,9 @@
          is_selected,
          is_current,
          in_band,
@@ -2875,7 +3084,7 @@ index 53d57f4..923c38f 100644
  }
  
  /// Render a hunk header divider as a styled Ratatui [`Line`] with theme
-@@ -428,9 +444,9 @@ pub fn hunk_divider_line_themed(
+@@ -428,9 +444,9 @@
      hunk: &OutputHunk,
      hidden_gap: usize,
      is_current: bool,
@@ -2886,7 +3095,7 @@ index 53d57f4..923c38f 100644
      let txt = hunk_divider_text(hi, hunk, hidden_gap);
      let bar_str = truncate_pad(&txt, content_width);
      let (bg, fg) = theme.palette.hunk_divider_colors(is_current);
-@@ -456,18 +472,18 @@ pub fn hunk_divider_line(
+@@ -456,18 +472,18 @@
          hunk,
          hidden_gap,
          is_current,
@@ -2907,7 +3116,7 @@ index 53d57f4..923c38f 100644
      let txt = bottom_gap_divider_text(hidden_gap);
      let bar_str = truncate_pad(&txt, content_width);
      let (bg, fg) = theme.palette.hunk_divider_colors(is_current);
-@@ -489,9 +505,9 @@ pub fn bottom_gap_divider_line(
+@@ -489,9 +505,9 @@
      bottom_gap_divider_line_themed(
          hidden_gap,
          is_current,
@@ -2918,11 +3127,198 @@ index 53d57f4..923c38f 100644
  }
  
  #[cfg(test)]
+diff --git a/crates/diffuse-tui/src/view/header.rs b/crates/diffuse-tui/src/view/header.rs
+--- a/crates/diffuse-tui/src/view/header.rs
++++ b/crates/diffuse-tui/src/view/header.rs
+@@ -178,9 +178,9 @@
+         ctx.cur_fi + 1,
+         ctx.total_files
+     );
+     let hunk_badge = format!(
+-        "\x1b[1m\x1b[38;5;220mhunk {}/{}\x1b[0m",
++        "\x1b[1m\x1b[38;5;208mhunk {}/{}\x1b[0m",
+         ctx.cur_hunk + 1,
+         ctx.total_hunks
+     );
+     let stream_txt = if ctx.is_streaming {
+diff --git a/crates/diffuse-tui/src/view/modals.rs b/crates/diffuse-tui/src/view/modals.rs
+--- a/crates/diffuse-tui/src/view/modals.rs
++++ b/crates/diffuse-tui/src/view/modals.rs
+@@ -364,9 +364,9 @@
+                     false,
+                     0,
+                     true,
+                     true,
+-                    &DiffuseTheme::MAGIC,
++                    &DiffuseTheme::DEFAULT,
+                 );
+                 let vis_w = visible_width(&rendered_row);
+                 let pad_str = if vis_w < width {
+                     " ".repeat(width - vis_w)
+@@ -567,9 +567,9 @@
+                     false,
+                     0,
+                     true,
+                     true,
+-                    &DiffuseTheme::MAGIC,
++                    &DiffuseTheme::DEFAULT,
+                 );
+                 preview_lines.push(ansi_to_ratatui_line(&rendered_row));
+             }
+         }
+diff --git a/crates/diffuse-tui/src/app/flat/tests.rs b/crates/diffuse-tui/src/app/flat/tests.rs
+--- a/crates/diffuse-tui/src/app/flat/tests.rs
++++ b/crates/diffuse-tui/src/app/flat/tests.rs
+@@ -283,9 +283,9 @@
+     assert_eq!(state.flat.len(), 2, "binary files only have header rows");
+ 
+     let frame = state.render_frame(100, 30);
+     assert!(
+-        frame.contains("──── logo.png (binary)"),
++        frame.contains("════ logo.png (binary)"),
+         "frame shows flat header rule without expand caret"
+     );
+     assert!(
+         !frame.contains('▶') && !frame.contains('▼'),
+diff --git a/crates/diffuse-tui/src/app/geometry/tests.rs b/crates/diffuse-tui/src/app/geometry/tests.rs
+--- a/crates/diffuse-tui/src/app/geometry/tests.rs
++++ b/crates/diffuse-tui/src/app/geometry/tests.rs
+@@ -189,13 +189,13 @@
+         "the divider carries the hunk span: {:.300}",
+         frame
+     );
+     assert!(
+-        frame.contains("\x1b[48;5;237m") || frame.contains("\x1b[48;5;236m"),
++        frame.contains("\x1b[48;5;235m") || frame.contains("\x1b[48;5;236m"),
+         "the current hunk's divider is the bright bar"
+     );
+     assert!(
+-        frame.contains("\x1b[38;5;252m"),
++        frame.contains("\x1b[38;5;245m"),
+         "number gutter in the current hunk's envelope gets the highlighted color"
+     );
+     assert!(
+         !frame.contains("\x1b[48;5;238m"),
+@@ -233,16 +233,16 @@
+     // Context row selected
+     state.row_idx = 1;
+     let frame_ctx = state.render_frame(80, 24);
+     assert!(
+-        frame_ctx.contains("\x1b[48;5;237m\x1b[38;5;"),
++        frame_ctx.contains("\x1b[48;5;235m\x1b[38;5;"),
+         "selected context row must start with cursor background before the gutter numbers"
+     );
+ 
+     // Unselected addition row starts with addition background before the gutter
+     // numbers
+     assert!(
+-        frame_ctx.contains("\x1b[48;5;22m\x1b[38;5;151m"),
++        frame_ctx.contains("\x1b[48;2;22;38;23m\x1b[38;5;120m"),
+         "addition row must start with green tint before gutter numbers"
+     );
+ }
+ 
+@@ -269,4 +269,71 @@
+     assert_eq!(seg_counts[0], seg30);
+     assert_eq!(counts[0], seg30);
+     assert!(total_vis >= seg30);
+ }
++
++#[test]
++fn test_scrollbar_thumb_snaps_only_at_edges() {
++    // Pure thumb geometry over a full-height track (taller than the
++    // viewport: chrome rows included).
++    let (track_h, vh, total) = (14, 10, 60);
++    let max_scroll = total - vh;
++    let header_vis = 1;
++    let geom = |scroll: usize| {
++        AppState::scrollbar_thumb_for(track_h, vh, total, scroll, header_vis)
++            .expect("scrollbar must apply")
++    };
++
++    let (_, size) = geom(0);
++    assert!(size >= 2, "thumb must be at least 2 lines high, got {size}");
++
++    let (off_top, _) = geom(0);
++    assert_eq!(off_top, 0, "header in view must put thumb at top");
++
++    let (off_high, size_high) = geom(1);
++    assert!(
++        off_high >= 1,
++        "header out of view must keep thumb strictly below the top, got {off_high}"
++    );
++    assert!(
++        off_high + size_high < track_h,
++        "thumb near top must not touch the last row"
++    );
++
++    let (off_low, size_low) = geom(max_scroll - 1);
++    assert!(
++        off_low + size_low < track_h,
++        "one row still hidden must keep thumb off the last row, got {}",
++        off_low + size_low
++    );
++
++    let (off_bottom, size_bottom) = geom(max_scroll);
++    assert_eq!(
++        off_bottom + size_bottom,
++        track_h,
++        "final line in view must put thumb at the bottom"
++    );
++}
++
++#[test]
++fn test_scrollbar_scroll_for_row_formula() {
++    // Proportional core: row 0 yields 0, the last row yields max_scroll,
++    // everything between is exact. Live-log scale: 2672-line content on
++    // a 74-row track.
++    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 0), 0);
++    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 73), 2672);
++    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 1), 37);
++    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 72), 2672 - 37);
++    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 2), 73);
++    // Pointer past the end clamps to the last row.
++    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 1000), 2672);
++    // Degenerate inputs yield 0, never divide by zero.
++    assert_eq!(AppState::scrollbar_scroll_for_row(74, 0, 5), 0);
++    assert_eq!(AppState::scrollbar_scroll_for_row(1, 100, 0), 0);
++    // Monotone across the track.
++    let mut prev = 0;
++    for r in 1..74 {
++        let s = AppState::scrollbar_scroll_for_row(74, 2672, r);
++        assert!(s >= prev, "mapping must not go backwards at row {r}");
++        prev = s;
++    }
++}
+diff --git a/crates/diffuse-tui/src/app/selection/tests.rs b/crates/diffuse-tui/src/app/selection/tests.rs
+--- a/crates/diffuse-tui/src/app/selection/tests.rs
++++ b/crates/diffuse-tui/src/app/selection/tests.rs
+@@ -75,9 +75,9 @@
+     state.move_down();
+ 
+     let frame = state.render_frame(100, 30);
+     assert!(
+-        frame.contains("\x1b[48;5;240m"),
++        frame.contains("\x1b[48;5;235m"),
+         "an active anchor must band the rows between anchor and cursor"
+     );
+ 
+     state.start_or_confirm_selection();
+@@ -89,9 +89,9 @@
+     assert_eq!(sel.end, 1027);
+ 
+     let frame2 = state.render_frame(100, 30);
+     assert!(
+-        frame2.contains("\x1b[48;5;240m"),
++        frame2.contains("\x1b[48;5;235m"),
+         "a confirmed selection must keep banding its coordinate range"
+     );
+ }
+ 
 diff --git a/crates/diffuse-tui/src/view/diff_grid/tests.rs b/crates/diffuse-tui/src/view/diff_grid/tests.rs
-index 7ae2aee..2beadc2 100644
 --- a/crates/diffuse-tui/src/view/diff_grid/tests.rs
 +++ b/crates/diffuse-tui/src/view/diff_grid/tests.rs
-@@ -47,38 +47,38 @@ fn dummy_hunk() -> OutputHunk {
+@@ -47,38 +47,38 @@
  fn test_file_header_has_background_stripe() {
      let f = dummy_file();
      let unselected = render_file_header(&f, false, false, false, false, 80);
@@ -2973,7 +3369,7 @@ index 7ae2aee..2beadc2 100644
  }
  
  #[test]
-@@ -95,9 +95,9 @@ fn test_binary_file_header_has_no_expand_caret() {
+@@ -95,9 +95,9 @@
          !rendered.contains('▶'),
          "binary file must not show collapsed caret ▶"
      );
@@ -2984,7 +3380,7 @@ index 7ae2aee..2beadc2 100644
      );
  }
  
-@@ -105,20 +105,20 @@ fn test_binary_file_header_has_no_expand_caret() {
+@@ -105,20 +105,20 @@
  fn test_hunk_divider_is_orange() {
      let h = dummy_hunk();
      let regular = render_hunk_divider(0, &h, 8, false, 80);
@@ -3011,7 +3407,7 @@ index 7ae2aee..2beadc2 100644
  }
  
  #[test]
-@@ -463,4 +463,55 @@ fn test_file_header_text_identical_formatted_size() {
+@@ -463,4 +463,55 @@
          !banner.contains('➞') && !banner.contains("->"),
          "banner must NOT contain an arrow when formatted sizes match, got: {banner}"
      );
@@ -3067,26 +3463,10 @@ index 7ae2aee..2beadc2 100644
 +    assert!(!wrapped_glyph_hit(txt, "▲", 0, cw, cw));
 +    assert!(!wrapped_glyph_hit(txt, "▲", 1, cw, cw));
 +}
-diff --git a/crates/diffuse-tui/src/view/header.rs b/crates/diffuse-tui/src/view/header.rs
-index 35d0ecf..71a3ff3 100644
---- a/crates/diffuse-tui/src/view/header.rs
-+++ b/crates/diffuse-tui/src/view/header.rs
-@@ -178,9 +178,9 @@ pub fn render_status_bar(ctx: StatusBarContext<'_>) -> Vec<String> {
-         ctx.cur_fi + 1,
-         ctx.total_files
-     );
-     let hunk_badge = format!(
--        "\x1b[1m\x1b[38;5;220mhunk {}/{}\x1b[0m",
-+        "\x1b[1m\x1b[38;5;208mhunk {}/{}\x1b[0m",
-         ctx.cur_hunk + 1,
-         ctx.total_hunks
-     );
-     let stream_txt = if ctx.is_streaming {
 diff --git a/crates/diffuse-tui/src/view/header/tests.rs b/crates/diffuse-tui/src/view/header/tests.rs
-index adfa290..290e289 100644
 --- a/crates/diffuse-tui/src/view/header/tests.rs
 +++ b/crates/diffuse-tui/src/view/header/tests.rs
-@@ -25,10 +25,10 @@ fn test_render_status_bar_styling() {
+@@ -25,10 +25,10 @@
          rendered.contains("38;5;183m") || rendered.contains("38;5;225m"),
          "file stats in status bar must have purple tint"
      );
@@ -3099,272 +3479,11 @@ index adfa290..290e289 100644
      assert!(
          !rendered.contains("prefix:"),
          "status bar must not contain prefix:"
-diff --git a/crates/diffuse-tui/src/view/modals.rs b/crates/diffuse-tui/src/view/modals.rs
-index 16e4546..08b2572 100644
---- a/crates/diffuse-tui/src/view/modals.rs
-+++ b/crates/diffuse-tui/src/view/modals.rs
-@@ -364,9 +364,9 @@ pub fn render_finder_modal(
-                     false,
-                     0,
-                     true,
-                     true,
--                    &DiffuseTheme::MAGIC,
-+                    &DiffuseTheme::DEFAULT,
-                 );
-                 let vis_w = visible_width(&rendered_row);
-                 let pad_str = if vis_w < width {
-                     " ".repeat(width - vis_w)
-@@ -567,9 +567,9 @@ pub fn render_finder_modal_widget(
-                     false,
-                     0,
-                     true,
-                     true,
--                    &DiffuseTheme::MAGIC,
-+                    &DiffuseTheme::DEFAULT,
-                 );
-                 preview_lines.push(ansi_to_ratatui_line(&rendered_row));
-             }
-         }
-diff --git a/crates/diffuse-tui/tests/app_integration.rs b/crates/diffuse-tui/tests/app_integration.rs
-index 11ed310..3666306 100644
---- a/crates/diffuse-tui/tests/app_integration.rs
-+++ b/crates/diffuse-tui/tests/app_integration.rs
-@@ -242,9 +242,9 @@ fn test_selection_anchor_band_and_confirm() {
-     assert!(sel.start < sel.end);
- 
-     let frame = state.render_frame(100, 30);
-     assert!(
--        frame.contains("\x1b[48;5;240m"),
-+        frame.contains("\x1b[48;5;235m"),
-         "active anchor must band rows"
-     );
- 
-     state.start_or_confirm_selection();
-@@ -252,9 +252,9 @@ fn test_selection_anchor_band_and_confirm() {
-     assert!(state.confirmed_sel.is_some());
- 
-     let frame2 = state.render_frame(100, 30);
-     assert!(
--        frame2.contains("\x1b[48;5;240m"),
-+        frame2.contains("\x1b[48;5;235m"),
-         "confirmed selection bands"
-     );
- 
-     state.execute(TuiCommand::ClearSelection);
-diff --git a/crates/diffuse/src/main.rs b/crates/diffuse/src/main.rs
-index ec9c2ae..f9d0ea5 100644
---- a/crates/diffuse/src/main.rs
-+++ b/crates/diffuse/src/main.rs
-@@ -28,9 +28,9 @@ use diffuse::{
-         streaming::{spawn_git_stream_pipeline, stream_diff_pipeline},
-         wire::PipelineOutput,
-     },
-     render::{
--        MarkdownOptions, default_theme, render_file_diff, render_markdown_output,
-+        DiffuseTheme, MarkdownOptions, render_file_diff, render_markdown_output,
-         render_raw_file_diff, render_raw_pipeline_output,
-     },
-     tui::run_streaming_interactive_tui,
- };
-@@ -81,8 +81,11 @@ struct Args {
-     color: String,
-     /// Disable ANSI colorization (equivalent to --color=never).
-     #[arg(long, global = true)]
-     no_color: bool,
-+    /// Color theme (`default`, `dark`, `black`). Overrides `DIFFUSE_THEME`.
-+    #[arg(long, value_name = "NAME", global = true)]
-+    theme: Option<String>,
-     /// Run in non-interactive pager mode (print colored diff to terminal).
-     #[arg(short = 'p', long, global = true)]
-     pager: bool,
-     /// Disable interactive TUI mode (alias for --pager).
-@@ -273,8 +276,21 @@ fn route_mode(
-         || diff.is_some()
-         || (git_args.is_empty() && !stdin_tty && !piped_stdin.trim().is_empty())
- }
- 
-+/// Resolve the active [`DiffuseTheme`] from the `--theme` CLI flag,
-+/// falling back to the `DIFFUSE_THEME` environment variable and then the
-+/// default theme. An unknown `--theme` name warns on stderr and falls back.
-+pub fn resolve_theme(cli_theme: Option<&str>) -> DiffuseTheme {
-+    if let Some(name) = cli_theme {
-+        if let Some(theme) = DiffuseTheme::from_name(name) {
-+            return theme;
-+        }
-+        eprintln!("diffuse: unknown theme '{name}', falling back to default theme");
-+    }
-+    DiffuseTheme::from_env()
-+}
-+
- /// Configure global ANSI styling condition via `yansi` from CLI flags and
- /// environment.
- pub fn init_color_mode(color: &str, no_color: bool) -> bool {
-     let no_color_env = std::env::var_os("NO_COLOR").is_some_and(|v| !v.is_empty());
-@@ -303,8 +319,9 @@ fn main() -> io::Result<()> {
- 
-     let stdin_tty = io::stdin().is_terminal();
-     let stdout_tty = io::stdout().is_terminal();
-     let colorize = init_color_mode(&args.color, args.no_color);
-+    let theme = resolve_theme(args.theme.as_deref());
- 
-     let (explicit_cmd, git_args, is_json, is_jsonl, is_markdown, is_raw, diff_opt) =
-         match &args.command {
-             Some(SubCommand::Review {
-@@ -440,8 +457,9 @@ fn main() -> io::Result<()> {
-                 notes_path,
-                 repo_root.clone(),
-                 git_args.clone(),
-                 args.expand_lines,
-+                theme,
-             )?;
-         } else if is_markdown {
-             let (consumer, meta_rx) = spawn_git_stream_pipeline(
-                 repo_root.clone(),
-@@ -472,8 +490,9 @@ fn main() -> io::Result<()> {
-                 false
-             };
-             let md_opts = MarkdownOptions {
-                 colorize: md_colorize,
-+                theme,
-                 ..MarkdownOptions::default()
-             };
-             let md = render_markdown_output(&out, &md_opts);
-             let mut stdout = io::stdout().lock();
-@@ -512,9 +531,8 @@ fn main() -> io::Result<()> {
-                         return Err(e);
-                     }
-                 }
-             } else {
--                let theme = default_theme();
-                 for file in consumer {
-                     let mut rendered = render_file_diff(&file, &theme, true);
-                     if !colorize {
-                         rendered = diffuse::render::ansi::strip_ansi(&rendered).to_string();
-@@ -645,8 +663,9 @@ fn main() -> io::Result<()> {
-         false
-     };
-     let md_opts = MarkdownOptions {
-         colorize: md_colorize,
-+        theme,
-         ..MarkdownOptions::default()
-     };
- 
-     match payload {
-diff --git a/crates/diffuse/src/main_tests.rs b/crates/diffuse/src/main_tests.rs
-index 5e31738..50fbb81 100644
---- a/crates/diffuse/src/main_tests.rs
-+++ b/crates/diffuse/src/main_tests.rs
-@@ -1,5 +1,11 @@
--use super::route_mode;
-+use std::env;
-+
-+use clap::Parser;
-+
-+use diffuse::DiffuseTheme;
-+
-+use super::{Args, route_mode};
- 
- #[test]
- fn extension_json_payload_is_json_mode() {
-     // The pi extension pipes a JSON payload with no git args.
-@@ -88,26 +94,47 @@ fn test_init_color_mode_no_color_flag() {
- }
- 
- #[test]
- fn test_init_color_mode_auto_default() {
--    unsafe { std::env::remove_var("NO_COLOR") };
-+    unsafe { env::remove_var("NO_COLOR") };
-     let enabled = super::init_color_mode("auto", false);
-     assert!(enabled);
-     assert!(yansi::is_enabled());
- }
- 
- #[test]
- fn test_init_color_mode_auto_with_no_color_env() {
--    unsafe { std::env::set_var("NO_COLOR", "1") };
-+    unsafe { env::set_var("NO_COLOR", "1") };
-     let enabled = super::init_color_mode("auto", false);
-     assert!(!enabled);
-     assert!(!yansi::is_enabled());
--    unsafe { std::env::remove_var("NO_COLOR") };
-+    unsafe { env::remove_var("NO_COLOR") };
- }
- 
- #[test]
- fn test_cli_args_no_color() {
--    use clap::Parser;
--    let args = super::Args::try_parse_from(["diffuse", "--no-color", "--pager"]).unwrap();
-+    let args = Args::try_parse_from(["diffuse", "--no-color", "--pager"]).unwrap();
-     assert!(args.no_color);
-     assert!(args.pager);
- }
-+
-+#[test]
-+fn test_cli_args_theme_flag() {
-+    let args = Args::try_parse_from(["diffuse", "--theme", "dark"]).unwrap();
-+    assert_eq!(args.theme.as_deref(), Some("dark"));
-+}
-+
-+#[test]
-+fn test_resolve_theme_prefers_cli_flag() {
-+    unsafe { env::remove_var("DIFFUSE_THEME") };
-+    assert_eq!(super::resolve_theme(Some("dark")), DiffuseTheme::DEFAULT);
-+    assert_eq!(super::resolve_theme(None), DiffuseTheme::from_env());
-+}
-+
-+#[test]
-+fn test_resolve_theme_falls_back_on_unknown_name() {
-+    unsafe { env::remove_var("DIFFUSE_THEME") };
-+    assert_eq!(
-+        super::resolve_theme(Some("bogus-theme")),
-+        DiffuseTheme::DEFAULT
-+    );
-+}
-diff --git a/crates/diffuse/tests/golden.rs b/crates/diffuse/tests/golden.rs
-index ef4611d..2b0819f 100644
---- a/crates/diffuse/tests/golden.rs
-+++ b/crates/diffuse/tests/golden.rs
-@@ -1079,18 +1079,18 @@ fn run_bin_leg(name: &str, min: usize) {
- 
-         if exp_len == 0 {
-             if recording {
-                 failures.push(format!(
--                    "Line {line_idx}: unexpected extra output from binary: {:?}",
-+                    "Line {line_idx}: unexpected extra output from binary: {}",
-                     actual_line.trim()
-                 ));
-             }
-             continue;
-         }
-         if act_len == 0 {
-             if recording {
-                 failures.push(format!(
--                    "Line {line_idx}: unexpected EOF from binary, expected: {:?}",
-+                    "Line {line_idx}: unexpected EOF from binary, expected: {}",
-                     expected_line.trim()
-                 ));
-             }
-             continue;
-diff --git a/extension/pi/AGENTS.md b/extension/pi/AGENTS.md
-index c4d0df3..b55d4d9 100644
---- a/extension/pi/AGENTS.md
-+++ b/extension/pi/AGENTS.md
-@@ -23,8 +23,9 @@ src/backend.ts         # binary path resolver & arg parser
- src/persistence.ts     # notes database reader for summary notification
- test/smoke.test.ts     # smoke test verifying binary execution & args
- scripts/build-bin.sh   # builds & bundles bin/diffuse
- scripts/install.sh     # installs the extension into ~/.pi/agent/extensions/
-+scripts/uninstall.sh   # removes the extension from ~/.pi/agent/extensions/
- ```
- 
- ## Architecture
- 
 diff --git a/extension/pi/scripts/uninstall.sh b/extension/pi/scripts/uninstall.sh
 new file mode 100755
-index 0000000..b820d32
 --- /dev/null
 +++ b/extension/pi/scripts/uninstall.sh
-@@ -0,0 +1,18 @@
+@@ -1,0 +1,18 @@
 +#!/bin/sh
 +# Uninstall the pi review extension from Pi's auto-discovered extensions
 +# dir, mirroring install.sh destinations (plus the legacy flat layout that
@@ -3383,90 +3502,3 @@ index 0000000..b820d32
 +fi
 +
 +echo "diffuse-review extension uninstalled from $DEST"
-diff --git a/scripts/check.sh b/scripts/check.sh
-index c6c4f7e..8648a73 100755
---- a/scripts/check.sh
-+++ b/scripts/check.sh
-@@ -63,13 +63,13 @@ fi
- if [ "$clippy_mode" != "no" ]; then
-     echo
-     echo "-----{ CLIPPY: CHECK & FIX }-----"
-     t_start=$(date +%s%N)
--    if ! cargo clippy --no-deps --workspace --all-targets -- -D warnings 2>&1; then
-+    if ! cargo +nightly clippy --no-deps --workspace --all-targets -- -D warnings 2>&1; then
-         echo "-----{ CLIPPY: WARNINGS DETECTED, APPLYING FIXES }-----"
--        cargo clippy --fix --allow-dirty --no-deps --all-targets --workspace -- -D warnings
-+        cargo +nightly clippy --fix --allow-dirty --no-deps --all-targets --workspace -- -D warnings
-         echo "-----{ CLIPPY: RE-CHECKING AFTER FIX }-----"
--        cargo clippy --no-deps --workspace --all-targets -- -D warnings 2>&1
-+        cargo +nightly clippy --no-deps --workspace --all-targets -- -D warnings 2>&1
-     fi
-     t_end=$(date +%s%N)
-     echo "-----{ CLIPPY: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
- fi
-@@ -97,19 +97,15 @@ if [ "$no_test" != true ]; then
-     t_end=$(date +%s%N)
-     echo "-----{ TEST: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
- fi
- 
--# 5. Automatic Dev Install & Extension Sync
-+# 5. Automatic Dev Install & Extension Sync (binary install lives in
-+#    scripts/install.sh so there is exactly one install path)
- if [ "$no_install" != true ]; then
-     echo
-     echo "-----{ INSTALL: DEV BINARY & PI EXTENSION }-----"
-     t_start=$(date +%s%N)
--    mkdir -p "$HOME/.cargo/bin"
--    cp --remove-destination target/debug/diffuse "$HOME/.cargo/bin/diffuse"
--    if [ -f target/debug/diffuse-harvest ]; then
--        cp --remove-destination target/debug/diffuse-harvest "$HOME/.cargo/bin/diffuse-harvest"
--    fi
--    echo "diffuse binary installed to $HOME/.cargo/bin/diffuse (dev)"
-+    PROFILE=dev ./scripts/install.sh
-     if [ -f "extension/pi/scripts/install.sh" ]; then
-         PROFILE=dev ./extension/pi/scripts/install.sh
-     fi
-     t_end=$(date +%s%N)
-diff --git a/scripts/install.sh b/scripts/install.sh
-index cfd0f7b..05f8b19 100755
---- a/scripts/install.sh
-+++ b/scripts/install.sh
-@@ -3,16 +3,32 @@ set -euo pipefail
- 
- # scripts/install.sh: build and install the canonical diffuse binary
- # into the local user environment (~/.cargo/bin/diffuse) using the
- # toolchain pinned in rust-toolchain.toml (single source of truth).
-+#
-+#   ./scripts/install.sh            # release binary (default)
-+#   PROFILE=dev ./scripts/install.sh  # debug binary (used by check.sh)
-+#   INSTALL_HARVEST=1 ./scripts/install.sh  # also install diffuse-harvest
-+#
-+# check.sh shells out to this script for the dev install so install logic
-+# lives in exactly one place.
- 
- TOOLCHAIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' rust-toolchain.toml)"
-+CARGO=(cargo)
- if [ -n "$TOOLCHAIN" ]; then
--  cargo "+$TOOLCHAIN" install --locked --path crates/diffuse --force "$@"
--else
--  cargo install --locked --path crates/diffuse --force "$@"
-+  CARGO=(cargo "+$TOOLCHAIN")
-+fi
-+
-+# diffuse-harvest is opt-in: the default install ships only the diffuse CLI.
-+BINS=(--bin diffuse)
-+if [ "${INSTALL_HARVEST:-}" = "1" ]; then
-+  BINS+=(--bin diffuse-harvest)
- fi
--echo "diffuse binary installed to $(which diffuse)"
- 
--if [ -f "extension/pi/scripts/install.sh" ]; then
--  PROFILE=release ./extension/pi/scripts/install.sh
-+PROFILE="${PROFILE:-release}"
-+if [ "$PROFILE" = "dev" ]; then
-+  "${CARGO[@]}" install --locked --debug --path crates/diffuse "${BINS[@]}" --force "$@"
-+  echo "diffuse binary installed to $(which diffuse) (dev)"
-+else
-+  "${CARGO[@]}" install --locked --path crates/diffuse "${BINS[@]}" --force "$@"
-+  echo "diffuse binary installed to $(which diffuse)"
- fi

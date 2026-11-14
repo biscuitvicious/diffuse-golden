@@ -41,7 +41,7 @@
 ["ctx",39,51,[["_- ","dlm"],"_Same function names (snake_case), same control flow, same thresholds,"]]
 ["ctx",40,52,["_  ","_same fallbacks, same comments. The comments carry the ",["_*","dlm"],["_why","ita",3],["_*","dlm"],"_ of every"]]
 ["ctx",41,53,["_  ","_odd rule — port them."]]
-{"t":"hunk_header","oldStart":50,"oldCount":23,"newStart":62,"newCount":34,"rowCount":35}
+{"t":"hunk_header","oldStart":50,"oldCount":23,"newStart":62,"newCount":34,"rowCount":36}
 ["ctx",50,62,["_  ","_implementation first. If the reference does the same thing, the"]]
 ["ctx",51,63,["_  ","_behavior is intended — the golden encodes it. If the Rust port deviates"]]
 ["ctx",52,64,["_  ","_from the reference, the port is wrong; fix the port."]]
@@ -59,6 +59,7 @@
 ["ctx",63,75,["_the exact strike/fill minimums, which anchor pairings win, how moved"]]
 ["ctx",64,76,["_blocks read, the reverse-stretch shape."]]
 ["ctx",65,77,[]]
+["del",66,null,["-The acceptance test (`tests/golden.rs`) walks it twice:"]]
 ["add",null,78,["+The golden is a ",["+**","dlm"],["+rendered","bld",1],["+**","dlm"],"+ output — the TUI's colored scrolldown — so"]]
 ["add",null,79,["+it lives where the renderer lives: the extension's"]]
 ["add",null,80,[["+`","dlm"],["+test/golden.test.ts","cde"],["+`","dlm"],"+ (at ",["+`","dlm"],["+extension/pi/test/","cde"],["+`","dlm"],"+). Its rust leg (Phase 4's"]]
@@ -68,10 +69,10 @@
 ["add",null,84,["+tokenizer's (the renderer re-derives"]]
 ["add",null,85,["+colors with its own profile, so the gate proves the structure AND the"]]
 ["add",null,86,["+classification separately)."]]
-["add",null,87,[]]
-["mod",66,88,["_The ","+Rust ","_acceptance ","-test ","_(",["_`","dlm"],["_tests/golden.rs","cde"],["_`","dlm"],"_) ","-walks it ","<twice:","+proves the engine + the wire"],{"group":{"role":"anchor"}}]
-["add",null,89,["+contract over the same corpus, ",">twice:"],{"group":{"role":"aux","anchor":88}}]
-["ctx",67,90,[]]
+["ctx",67,87,[]]
+["add",null,88,["+The Rust acceptance (",["+`","dlm"],["+tests/golden.rs","cde"],["+`","dlm"],"+) proves the engine + the wire"]]
+["add",null,89,["+contract over the same corpus, twice:"]]
+["add",null,90,[]]
 ["mod",68,91,[["_1. **","dlm"],["_lib leg","bld",1],["_**","dlm"],"_ — embed the engine, run the full pipeline, ","-compare","+walk the output","_."]]
 ["ctx",69,92,[["_2. ","dlm"],["_**","dlm"],["_bin leg","bld",1],["_**","dlm"],"_ — spawn the built binary, feed it the same input, decode"]]
 ["ctx",70,93,["_   ","_its JSON, run the same walk, compare."]]
@@ -113,7 +114,7 @@
 ["ctx",100,131,["_  ","_summary and ask."]]
 ["ctx",101,132,[["_- ","dlm"],"_When a phase ends, update PLAN.md (check off the phase, note what"]]
 ["ctx",102,133,["_  ","_changed) and this file if the conventions changed."]]
-{"t":"file_footer","path":"AGENTS.md","counts":{"adds":37,"dels":5,"mods":17,"movs":0}}
+{"t":"file_footer","path":"AGENTS.md","counts":{"adds":38,"dels":6,"mods":16,"movs":0}}
 {"t":"file_header","path":"PLAN.md","status":"modified","oldBytes":19503,"newBytes":24566,"newLineCount":451,"oldLineCount":384,"hunkCount":9}
 {"t":"hunk_header","oldStart":1,"oldCount":9,"newStart":1,"newCount":9,"rowCount":9}
 ["ctx",1,1,[["_#","dlm"],"_ ",["_diffuse — the rewrite plan","dlm",1]]]
@@ -199,7 +200,7 @@
 ["ctx",116,122,[["_---","rul",1]]]
 ["ctx",117,123,[]]
 ["ctx",118,124,[["_##","dlm"],"_ ",["_3. The port map (the one-for-one checklist)","dlm",1]]]
-{"t":"hunk_header","oldStart":148,"oldCount":85,"newStart":154,"newCount":133,"rowCount":178}
+{"t":"hunk_header","oldStart":148,"oldCount":85,"newStart":154,"newCount":133,"rowCount":176}
 ["ctx",148,154,[["_---","rul",1]]]
 ["ctx",149,155,[]]
 ["ctx",150,156,[["_##","dlm"],"_ ",["_4. The phases","dlm",1]]]
@@ -225,86 +226,49 @@
 ["mod",169,173,[["_- ","dlm"],["+[x]","dlm",1],"+ ","_The ",["_`","dlm"],["_.map","cde"],["_`","dlm"],"_/",["_`","dlm"],["_Map<number,number>","cde"],["_`","dlm"],"_ → ",["_`","dlm"],["_HashMap","cde"],["_`","dlm"],"_/",["_`","dlm"],["_BTreeMap","cde"],["_`","dlm"],"_ conversions are"]]
 ["mod",170,174,["+    ","_  fidelity-neutral","- as long as","+,","_ iteration order ","-is ","_preserved where it matters","+."]]
 ["del",171,null,["-  (the ordered walk, the sort)."]]
-["del",172,null,["-"]]
-["del",173,null,["-### Phase 2 — the tests in Rust"]]
-["del",174,null,["-- Port every assertion in `test/review.test.ts` (1789 lines) into"]]
-["del",175,null,["-  `#[test]`s, one block per source block, same inputs, same expectations."]]
-["del",176,null,["-- Port the golden walk as a **`tests/` e2e/acceptance test with two"]]
-["del",177,null,["-  legs**:"]]
-["del",178,null,["-  1. **lib leg** — embed the lib, run the full pipeline on the frozen"]]
-["del",179,null,["-     fixture, walk the output and compare against"]]
-["del",180,null,["-     `mirage-2025-08.golden.txt`."]]
-["del",181,null,["-  2. **bin leg** — spawn the built `diffuse` binary, feed it the same"]]
-["del",182,null,["-     input, decode the token-stream JSON, run the SAME walk over it, and"]]
-["del",183,null,["-     assert the same golden — this pins the wire contract (§2) to the"]]
-["del",184,null,["-     golden as well as the engine."]]
-["del",185,null,["-  Both legs walk the full scrolldown: the width invariant, every flat row"]]
-["del",186,null,["-  reachable, the byte-exact golden rows."]]
-["del",187,null,["-- **The gate: everything passes, 100%, before Phase 3.** Any failure is a"]]
-["del",188,null,["-  port bug — fix the port, do not change the expectation."]]
-["del",189,null,["-"]]
-["del",190,null,["-### Phase 3 — the TS integration"]]
-["del",191,null,["-- The extension spawns the bin (or loads the WASM build) with the review"]]
-["del",192,null,["-  input, receives the token-stream JSON, and renders it with the existing"]]
-["del",193,null,["-  component (the `runs` replace `mergedRuns`, `spans` replace the baked"]]
-["del",194,null,["-  spans)."]]
-["del",195,null,["-- `REVIEW_BACKEND=rust|ts` (or a `/review` flag) keeps the TS engine as a"]]
-["del",196,null,["-  fallback during the transition — A/B the two backends on the same input."]]
-["del",197,null,["-- **The equivalence proof**: the TS renderer fed the Rust backend's JSON"]]
-["del",198,null,["-  must produce the byte-identical golden. That is the integration gate."]]
-["mod",199,175,[]]
-["mod",200,176,[["_###","dlm"],"_ ",["_Phase ","dlm",1],"-4",["+2","dlm",1],["_ — the extension moves into the workspace","dlm",1],["+ ✅ ✅","dlm",1]]]
-["del",201,null,["-"]]
-["mod",202,177,["_The pi-review extension stops being a separate repo ","-(`~/lab/pi-review`) ","_and","+ becomes a"]]
-["del",203,null,["-becomes a **workspace member of diffuse** — a sub-project that builds the"]]
-["del",204,null,["-Pi extension and uses the diffuse engine for tokenization:"]]
+["ctx",172,175,[]]
+["add",null,176,[["+###","dlm"],"+ ",["+Phase 2 — the extension moves into the workspace ✅ ✅","dlm",1]]]
+["add",null,177,["+The pi-review extension stops being a separate repo and becomes a"]]
 ["add",null,178,["+sub-project of diffuse — ",["+**","dlm"],["+co-located before the tests and the integration","bld",1],["+**","dlm"],"+,"]]
 ["add",null,179,["+so the engine and its consumer change together:"]]
-["ctx",205,180,[]]
-["ctx",206,181,[["_```","fbo"]]]
-["mod",207,182,["_diffuse/                    (","-a Cargo workspace) ├── src/                    ","_the engine","- (this","_ crate","-)","+ at the root; the extension"]]
+["add",null,180,[]]
+["add",null,181,[["+```","fbo"]]]
+["add",null,182,["+diffuse/                    (the engine crate at the root; the extension"]]
 ["add",null,183,["+├── src/                    is a sub-project, not a Cargo member — it is"]]
 ["add",null,184,["+│   └── …                   TypeScript, loaded by pi as-is)"]]
 ["add",null,185,["+├── tests/golden/           the SHARED frozen corpus (fixture + golden) —"]]
 ["add",null,186,["+│                           the single canonical copy, read by both the"]]
 ["add",null,187,["+│                           Rust acceptance and the extension's golden walk"]]
 ["add",null,188,["+├── extension/              the extensions home — one subdir per agent"]]
-["mod",209,189,["-├── extension/              ","+│   └── pi/                 ","_the Pi ","+review ","_extension — the TS renderer + TUI"]]
-["del",210,null,["-│   ├── src/                the extension's TS (the ReviewComponent, the"]]
-["del",211,null,["-│   │                       row assembly, the theme application, the notes"]]
-["del",212,null,["-│   │                       editor, the markdown rendering)"]]
+["add",null,189,["+│   └── pi/                 the Pi review extension — the TS renderer + TUI"]]
 ["add",null,190,["+│       ├── review.ts       the whole extension (single file, pi loads it)"]]
 ["add",null,191,["+│       ├── bin/diffuse     the BUNDLED diffuse binary (build-bin.sh — the"]]
 ["add",null,192,["+│       │                   extension ships with the engine it was tested"]]
 ["add",null,193,["+│       │                   against; review.ts resolves it next to itself)"]]
-["mod",213,194,["_│   ","+    ","_├── package.json    ","-    ","_builds the extension bundle"]]
+["add",null,194,["+│       ├── package.json    builds the extension bundle"]]
 ["add",null,195,["+│       ├── scripts/        check/test/golden/build-bin/install"]]
-["mod",214,196,["_│   ","+    ","_└── ","-tests/              ","+test/           ","_the ","-extension's ","_unit + golden ","-tests, now │                           ","+suites — ","_running against the","- diffuse backend"]]
-["del",216,null,["-└── ..."]]
+["add",null,196,["+│       └── test/           the unit + golden suites — running against the"]]
 ["add",null,197,["+│                           diffuse backend from Phase 4 on"]]
 ["add",null,198,["+└── Cargo.toml              the engine (lib + bin)"]]
-["ctx",217,199,[["_```","fbo"]]]
-["ctx",218,200,[]]
-["del",219,null,["-- The extension's TS renderer is already Phase 3-integrated (it spawns the"]]
-["del",220,null,["-  diffuse binary / loads the WASM build and renders the token-stream JSON)."]]
-["del",221,null,["-  Phase 5 is the *home*: the renderer and its tests move into this repo so"]]
-["del",222,null,["-  the engine and its consumer change together."]]
+["add",null,199,[["+```","fbo"]]]
+["add",null,200,[]]
 ["add",null,201,[["+- ","dlm"],["+[x]","dlm",1],"+ ","+The extension's files moved in (review.ts, package.json, scripts,"]]
 ["add",null,202,["+    ","+  tests, docs) — `~/lab/pi-review` remains as the pristine upstream"]]
 ["add",null,203,["+    ","+  reference until the workspace copy is proven identical."]]
 ["add",null,204,[["+- ","dlm"],["+[x]","dlm",1],"+ ","+The extension's golden test reads the shared corpus at"]]
 ["add",null,205,["+    ","+  `tests/golden/` — no forked fixture/golden pair."]]
-["mod",223,206,[["_- ","dlm"],["+[x]","dlm",1],"+ ","_The extension's own test suite ","+still passes in place ","_(","-the ",["_`","dlm"],"-test/review.",["+npm ","cde"],["_test","cde"],"-.ts",["_`","dlm"],"- unit blocks","+)."]]
-["del",224,null,["-  and the golden walk) comes along — but the golden walk now runs against"]]
+["add",null,206,[["+- ","dlm"],["+[x]","dlm",1],"+ ","+The extension's own test suite still passes in place (",["+`","dlm"],["+npm test","cde"],["+`","dlm"],"+)."]]
 ["add",null,207,[["+- ","dlm"],["+[x]","dlm",1],"+ ","+The diffuse binary is BUNDLED with the extension (",["+`","dlm"],["+bin/diffuse","cde"],["+`","dlm"],"+),"]]
 ["add",null,208,["+    ","+  and `scripts/install.sh` syncs review.ts + the binary into Pi's"]]
 ["add",null,209,["+    ","+  extensions dir — the installed copy needs no env to find the engine."]]
 ["add",null,210,[["+- ","dlm"],"+The reference paths in this doc and AGENTS.md now point at"]]
 ["add",null,211,["+  ",["+`","dlm"],["+extension/pi/review.ts","cde"],["+`","dlm"],"+."]]
 ["add",null,212,[]]
-["add",null,213,[["+###","dlm"],"+ ",["+Phase 3 — the tests in Rust ✅","dlm",1]]]
-["add",null,214,["+Port the engine-side assertions in ",["+`","dlm"],["+test/review.test.ts","cde"],["+`","dlm"],"+ (1789 lines) into"]]
-["add",null,215,[["+`","dlm"],["+#[test]","cde"],["+`","dlm"],"+s, one block per source block, same inputs, same expectations —"]]
+["mod",173,213,[["_###","dlm"],"_ ",["_Phase ","dlm",1],"-2",["+3","dlm",1],["_ — the tests in Rust","dlm",1],["+ ✅","dlm",1]]]
+["mod",174,214,["-- ","_Port ","-every assertion","+the engine-side assertions","_ in ",["_`","dlm"],["_test/review.test.ts","cde"],["_`","dlm"],"_ (1789 lines) into"]]
+["mod",175,215,["-  ",["_`","dlm"],["_#[test]","cde"],["_`","dlm"],"_s, one block per source block, same inputs, same expectations","-.","+ —"]]
+["del",176,null,["-- Port the golden walk as a **`tests/` e2e/acceptance test with two"]]
+["del",177,null,["-  legs**:"]]
 ["add",null,216,[["+**","dlm"],["+the renderer-side blocks stay in TS","bld",1],["+**","dlm"],"+ (they test ",["+`","dlm"],["+ReviewComponent","cde"],["+`","dlm"],"+,"]]
 ["add",null,217,[["+`","dlm"],["+buildVisible","cde"],["+`","dlm"],"+, notes, markdown, movement — the renderer, which stays in"]]
 ["add",null,218,["+TS). \"As applicable\" is the rule: a block that drives an engine function"]]
@@ -316,9 +280,14 @@
 ["add",null,224,["+    ","+  checklist in `tests/` and the per-module `tests.rs` files)."]]
 ["add",null,225,[["+- ","dlm"],["+[x]","dlm",1],"+ ","+The golden acceptance (",["+`","dlm"],["+tests/golden.rs","cde"],["+`","dlm"],"+) — TWO legs over the frozen"]]
 ["add",null,226,["+    ","+  corpus, both must match byte-for-byte:"]]
-["add",null,227,[["+  1. ","dlm"],["+**","dlm"],["+lib leg","bld",1],["+**","dlm"],"+ — embed the engine, run the full pipeline, walk the output."]]
-["add",null,228,[["+  2. ","dlm"],["+**","dlm"],["+bin leg","bld",1],["+**","dlm"],"+ — spawn the built ",["+`","dlm"],["+diffuse","cde"],["+`","dlm"],"+ binary, feed it the same"]]
-["add",null,229,["+    ","+ input, decode the token-stream JSON, run the SAME walk."]]
+["mod",178,227,[["_  1. **","dlm"],["_lib leg","bld",1],["_**","dlm"],"_ — embed the ","-lib","+engine","_, run the full pipeline","- on the frozen fixture","_, walk the output","- and compare against","+."]]
+["del",180,null,["-     `mirage-2025-08.golden.txt`."]]
+["ctx",181,228,[["_  2. ","dlm"],["_**","dlm"],["_bin leg","bld",1],["_**","dlm"],"_ — spawn the built ",["_`","dlm"],["_diffuse","cde"],["_`","dlm"],"_ binary, feed it the same"]]
+["mod",182,229,["_     input, decode the token-stream JSON, run the SAME walk","- over it, and","+."]]
+["del",183,null,["-     assert the same golden — this pins the wire contract (§2) to the"]]
+["del",184,null,["-     golden as well as the engine."]]
+["del",185,null,["-  Both legs walk the full scrolldown: the width invariant, every flat row"]]
+["del",186,null,["-  reachable, the byte-exact golden rows."]]
 ["add",null,230,["+  ","+The walk asserts the wire contract is self-consistent over the real"]]
 ["add",null,231,["+  ","+corpus: the row-kind/line-number rules, the spans in bounds, the runs"]]
 ["add",null,232,["+  ","+concatenating to the display text, the header counts matching a walk of"]]
@@ -329,12 +298,14 @@
 ["add",null,237,["+  ","+renderer — the golden.txt is the TUI's colored scrolldown). The Rust"]]
 ["add",null,238,["+  ","+side proves the engine + the contract; the extension proves the render."]]
 ["add",null,239,["+  ","+The two meet at Phase 4's equivalence gate."]]
-["add",null,240,[["+- ","dlm"],["+**","dlm"],["+The gate: everything passes, 100%, before Phase 4.","bld",1],["+**","dlm"],"+ Any failure is a"]]
-["add",null,241,["+  ","+port bug — fix the port, do not change the expectation."]]
-["add",null,242,[]]
-["add",null,243,[["+###","dlm"],"+ ",["+Phase 4 — the TS integration ✅","dlm",1]]]
-["add",null,244,[["+- ","dlm"],["+[x]","dlm",1],"+ ","+The extension spawns the bin with the review input (",["+`","dlm"],["+REVIEW_BACKEND=rust","cde"],["+`","dlm"],"+,"]]
-["add",null,245,["+    ","+  `REVIEW_DIFFUSE_BIN` override), receives the token-stream JSON, and"]]
+["mod",187,240,[["_- **","dlm"],["_The gate: everything passes, 100%, before Phase ","bld",1],"-3",["+4","bld",1],["_.","bld",1],["_**","dlm"],"_ Any failure is a"]]
+["ctx",188,241,["_  ","_port bug — fix the port, do not change the expectation."]]
+["ctx",189,242,[]]
+["mod",190,243,[["_###","dlm"],"_ ",["_Phase ","dlm",1],"-3",["+4","dlm",1],["_ — the TS integration","dlm",1],["+ ✅","dlm",1]]]
+["mod",191,244,[["_- ","dlm"],["+[x]","dlm",1],"+ ","_The extension spawns the bin ","-(or loads the WASM build) ","_with the review","+ input (",["+`","dlm"],["+REVIEW_BACKEND=rust","cde"],["+`","dlm"],"+,"]]
+["mod",192,245,["+    ","_  ","-input","+`REVIEW_DIFFUSE_BIN` override)","_, receives the token-stream JSON, and","- renders it with the existing"]]
+["del",193,null,["-  component (the `runs` replace `mergedRuns`, `spans` replace the baked"]]
+["del",194,null,["-  spans)."]]
 ["add",null,246,["+    ","+  renders it with the existing component: `filesFromWire` converts the"]]
 ["add",null,247,["+    ","+  wire output into the `DiffFile`/`Row` shapes (the content arrays stay"]]
 ["add",null,248,["+    ","+  the extension's own — buildVisible reads them; the rows carry the"]]
@@ -350,23 +321,51 @@
 ["add",null,258,["+    ","+  are pinned to the reference by the golden's rust-leg classification"]]
 ["add",null,259,["+    ","+  check. The .md fence/markdown paths and the plain add/ctx rows stay"]]
 ["add",null,260,["+    ","+  TS-side."]]
-["add",null,261,[["+- ","dlm"],["+[x]","dlm",1],"+ ",["+`","dlm"],["+REVIEW_BACKEND","cde"],["+`","dlm"],"+ defaults to ",["+`","dlm"],["+rust","cde"],["+`","dlm"],"+ (the equivalence gate passed —"]]
+["mod",195,261,[["_- ","dlm"],["+[x]","dlm",1],"+ ",["_`","dlm"],["_REVIEW_BACKEND","cde"],"-=",["+`","dlm"],"+ defaults to ",["+`","dlm"],["_rust","cde"],"-|ts",["_`","dlm"],"_ (","-or a `/review` flag) keeps ","_the ","-TS engine as a","+equivalence gate passed —"]]
+["del",196,null,["-  fallback during the transition — A/B the two backends on the same input."]]
 ["add",null,262,["+    ","+  this is the integration being exercised); `REVIEW_BACKEND=ts` keeps"]]
 ["add",null,263,["+    ","+  the TS engine as the fallback."]]
 ["add",null,264,[["+- ","dlm"],["+[x]","dlm",1],"+ ","+The diffuse binary is BUNDLED with the extension (",["+`","dlm"],["+bin/diffuse","cde"],["+`","dlm"],"+),"]]
 ["add",null,265,["+    ","+  and `scripts/install.sh` syncs review.ts + the binary into pi's"]]
 ["add",null,266,["+    ","+  extensions dir — the installed copy finds its engine with no env."]]
-["mod",225,267,["-  the diffuse backend (the Phase 3",["+- ","dlm"],["+[x]","dlm",1],["+ **","dlm"],["+The","bld",1],["_ equivalence proof ","bld",1],"-becomes",["+passed","bld",1],["+**","dlm"],"+:","_ the extension's ","-acceptance test).","+golden walk with"]]
-["del",227,null,["-- The workspace shares the frozen corpus (`tests/golden/` here); the"]]
-["del",228,null,["-  extension's golden file is generated FROM the diffuse engine's output."]]
-["add",null,268,["+    ","+  the rust backend produces the byte-identical golden — same"]]
+["mod",197,267,[["_- ","dlm"],["+[x]","dlm",1],["+ ","dlm"],["_**","dlm"],["_The equivalence proof","bld",1],["+ passed","bld",1],["_**","dlm"],"_: the ","-TS renderer fed the Rust backend's JSON","+extension's golden walk with"]]
+["mod",198,268,["+    ","_  ","-must produce","+the rust backend produces","_ the byte-identical golden","-. That is the integration gate.","+ — same"]]
 ["add",null,269,["+    ","+  scrolldown, same width invariant, every flat row reachable. The"]]
 ["add",null,270,["+    ","+  golden's rust leg ALSO walks every wire run and asserts its per-file"]]
 ["add",null,271,["+    ","+  colors equal the TS tokenizer's — the engine's classification is"]]
 ["add",null,272,["+    ","+  pinned to the reference, not just the render."]]
 ["add",null,273,[["+- ","dlm"],["+[ ]","dlm",1],"+ ","+The TS backend is dropped (the fallback removed) after the user's"]]
 ["add",null,274,["+    ","+  manual review of the tricky cases + the rust backend being routine."]]
-["add",null,275,[]]
+["ctx",199,275,[]]
+["del",200,null,["-### Phase 4 — the extension moves into the workspace"]]
+["del",201,null,["-"]]
+["del",202,null,["-The pi-review extension stops being a separate repo (`~/lab/pi-review`) and"]]
+["del",203,null,["-becomes a **workspace member of diffuse** — a sub-project that builds the"]]
+["del",204,null,["-Pi extension and uses the diffuse engine for tokenization:"]]
+["del",205,null,["-"]]
+["del",206,null,["-```"]]
+["del",207,null,["-diffuse/                    (a Cargo workspace)"]]
+["del",208,null,["-├── src/                    the engine (this crate)"]]
+["del",209,null,["-├── extension/              the Pi extension — the TS renderer + TUI"]]
+["del",210,null,["-│   ├── src/                the extension's TS (the ReviewComponent, the"]]
+["del",211,null,["-│   │                       row assembly, the theme application, the notes"]]
+["del",212,null,["-│   │                       editor, the markdown rendering)"]]
+["del",213,null,["-│   ├── package.json        builds the extension bundle"]]
+["del",214,null,["-│   └── tests/              the extension's unit + golden tests, now"]]
+["del",215,null,["-│                           running against the diffuse backend"]]
+["del",216,null,["-└── ..."]]
+["del",217,null,["-```"]]
+["del",218,null,["-"]]
+["del",219,null,["-- The extension's TS renderer is already Phase 3-integrated (it spawns the"]]
+["del",220,null,["-  diffuse binary / loads the WASM build and renders the token-stream JSON)."]]
+["del",221,null,["-  Phase 5 is the *home*: the renderer and its tests move into this repo so"]]
+["del",222,null,["-  the engine and its consumer change together."]]
+["del",223,null,["-- The extension's own test suite (the `test/review.test.ts` unit blocks"]]
+["del",224,null,["-  and the golden walk) comes along — but the golden walk now runs against"]]
+["del",225,null,["-  the diffuse backend (the Phase 3 equivalence proof becomes the"]]
+["del",226,null,["-  extension's acceptance test)."]]
+["del",227,null,["-- The workspace shares the frozen corpus (`tests/golden/` here); the"]]
+["del",228,null,["-  extension's golden file is generated FROM the diffuse engine's output."]]
 ["add",null,276,[["+**","dlm"],["+Follow-up (deferred per the user's request): the runs' JSON shape.","bld",1],["+**","dlm"],"+ The"]]
 ["add",null,277,["+wire runs are ",["+`","dlm"],["+[{kind, color?, text}, …]","cde"],["+`","dlm"],"+ objects. The user suggested a"]]
 ["add",null,278,["+more compact structured form — ",["+`","dlm"],["+[{add: \"xyz\"}, {del: \"abc\"}]","cde"],["+`","dlm"],"+ — one key"]]
@@ -462,7 +461,7 @@
 ["ctx",382,449,["_  ","_transformation, the apply-oracle passes on every fixture, and the render"]]
 ["ctx",383,450,["_  ","_concerns (the ordered walk) have moved out of the engine."]]
 ["ctx",384,451,[["_- ","dlm"],"_A Rust TUI consumes the same contract (§2) — the near-term follow-up."]]
-{"t":"file_footer","path":"PLAN.md","counts":{"adds":125,"dels":51,"mods":52,"movs":0},"fences":[{"start":19,"end":34,"lang":""},{"start":75,"end":78,"lang":"json"},{"start":85,"end":106,"lang":"json"},{"start":182,"end":198,"lang":""}]}
+{"t":"file_footer","path":"PLAN.md","counts":{"adds":121,"dels":49,"mods":55,"movs":0},"fences":[{"start":19,"end":34,"lang":""},{"start":75,"end":78,"lang":"json"},{"start":85,"end":106,"lang":"json"},{"start":182,"end":198,"lang":""}]}
 {"t":"file_header","path":"README.md","status":"modified","oldBytes":4632,"newBytes":5546,"newLineCount":124,"oldLineCount":110,"hunkCount":3}
 {"t":"hunk_header","oldStart":54,"oldCount":9,"newStart":54,"newCount":9,"rowCount":10}
 ["ctx",54,54,[]]
@@ -531,13 +530,13 @@
 ["del",110,null,["-better\"."],{"group":{"role":"aux","anchor":123}}]
 {"t":"file_footer","path":"README.md","counts":{"adds":19,"dels":5,"mods":10,"movs":0},"fences":[{"start":16,"end":32,"lang":""},{"start":44,"end":46,"lang":""},{"start":58,"end":79,"lang":""},{"start":85,"end":88,"lang":"sh"}]}
 {"t":"file_header","path":"extension/pi/.gitignore","status":"added","newBytes":25,"newLineCount":3,"oldLineCount":0,"hunkCount":1}
-{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":3,"rowCount":3}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":3,"rowCount":3}
 ["add",null,1,["+node_modules/"]]
 ["add",null,2,["+bin/"]]
 ["add",null,3,["+*.log"]]
 {"t":"file_footer","path":"extension/pi/.gitignore","counts":{"adds":3,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"extension/pi/AGENTS.md","status":"added","newBytes":13496,"newLineCount":235,"oldLineCount":0,"hunkCount":1}
-{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":235,"rowCount":235}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":235,"rowCount":235}
 ["add",null,1,[["+#","dlm"],"+ ",["+pi-review","dlm",1]]]
 ["add",null,2,[]]
 ["add",null,3,[["+> ","dlm"],["+**","dlm"],["+Home","bld",1],["+**","dlm"],"+: this extension lives inside the diffuse workspace"]]
@@ -775,7 +774,7 @@
 ["add",null,235,["+   ","+cleanly."]]
 {"t":"file_footer","path":"extension/pi/AGENTS.md","counts":{"adds":235,"dels":0,"mods":0,"movs":0},"fences":[{"start":23,"end":26,"lang":""},{"start":180,"end":180,"lang":""}]}
 {"t":"file_header","path":"extension/pi/README.md","status":"added","newBytes":3316,"newLineCount":75,"oldLineCount":0,"hunkCount":1}
-{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":75,"rowCount":75}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":75,"rowCount":75}
 ["add",null,1,[["+#","dlm"],"+ ",["+pi-review","dlm",1]]]
 ["add",null,2,[]]
 ["add",null,3,["+Interactive git-diff review for ",["+[","dlm"],["+pi","lnk",4],["+](","dlm"],["+https://github.com/earendil-works/pi-mono","url",4],["+)","dlm"],"+."]]
@@ -853,7 +852,7 @@
 ["add",null,75,["+The suite runs with ",["+`","dlm"],["+node --experimental-transform-types","cde"],["+`","dlm"],"+ (no build step)."]]
 {"t":"file_footer","path":"extension/pi/README.md","counts":{"adds":75,"dels":0,"mods":0,"movs":0},"fences":[{"start":17,"end":18,"lang":"sh"},{"start":26,"end":34,"lang":""},{"start":70,"end":72,"lang":"sh"}]}
 {"t":"file_header","path":"extension/pi/TODO.md","status":"added","newBytes":4266,"newLineCount":84,"oldLineCount":0,"hunkCount":1}
-{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":84,"rowCount":84}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":84,"rowCount":84}
 ["add",null,1,[["+#","dlm"],"+ ",["+TODO","dlm",1]]]
 ["add",null,2,[]]
 ["add",null,3,[["+##","dlm"],"+ ",["+Markdown rendering (","dlm",1],["+`","dlm"],["+.md","cde",1],["+`","dlm"],["+ files and notes)","dlm",1]]]
@@ -940,7 +939,7 @@
 ["add",null,84,["+  ",["+`","dlm"],["+return None;","cde"],["+`","dlm"],"+ fallback."]]
 {"t":"file_footer","path":"extension/pi/TODO.md","counts":{"adds":84,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"extension/pi/package-lock.json","status":"added","newBytes":1505,"newLineCount":56,"oldLineCount":0,"hunkCount":1}
-{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":56,"rowCount":56}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":56,"rowCount":56}
 ["add",null,1,[["+{","opr"]]]
 ["add",null,2,["+\t",["+\"name\"","str"],["+:","opr"],"+ ",["+\"pi-review\"","str"],["+,","opr"]]]
 ["add",null,3,["+\t",["+\"version\"","str"],["+:","opr"],"+ ",["+\"0.1.0\"","str"],["+,","opr"]]]
@@ -999,7 +998,7 @@
 ["add",null,56,[["+}","opr"]]]
 {"t":"file_footer","path":"extension/pi/package-lock.json","counts":{"adds":56,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"extension/pi/package.json","status":"added","newBytes":832,"newLineCount":17,"oldLineCount":0,"hunkCount":1}
-{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":17,"rowCount":17}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":17,"rowCount":17}
 ["add",null,1,[["+{","opr"]]]
 ["add",null,2,["+\t",["+\"name\"","str"],["+:","opr"],"+ ",["+\"pi-review\"","str"],["+,","opr"]]]
 ["add",null,3,["+\t",["+\"version\"","str"],["+:","opr"],"+ ",["+\"0.1.0\"","str"],["+,","opr"]]]
@@ -1019,7 +1018,7 @@
 ["add",null,17,[["+}","opr"]]]
 {"t":"file_footer","path":"extension/pi/package.json","counts":{"adds":17,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"extension/pi/review.ts","status":"added","newBytes":156320,"newLineCount":3970,"oldLineCount":0,"hunkCount":1}
-{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":3970,"rowCount":3970}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":3970,"rowCount":3970}
 ["add",null,1,[["+/","opr"],["+*","opr"],["+*","opr"]]]
 ["add",null,2,["+ ",["+*","opr"],"+ ",["+Code","typ"],"+ ",["+Review","typ"],"+ ","+extension","+ ",["+for","kwd"],"+ ","+pi",["+.","opr"]]]
 ["add",null,3,["+ ",["+*","opr"]]]
@@ -4992,7 +4991,7 @@
 ["add",null,3970,[["+}","opr"],["+;","opr"]]]
 {"t":"file_footer","path":"extension/pi/review.ts","counts":{"adds":3970,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"extension/pi/scripts/build-bin.sh","status":"added","newBytes":660,"newLineCount":17,"oldLineCount":0,"hunkCount":1}
-{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":17,"rowCount":17}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":17,"rowCount":17}
 ["add",null,1,[["+#!/bin/sh","com"]]]
 ["add",null,2,[["+# Build the diffuse binary and bundle it with the extension (bin/diffuse next","com"]]]
 ["add",null,3,[["+# to review.ts) — the extension ships with the engine it was tested against.","com"]]]
@@ -5012,7 +5011,7 @@
 ["add",null,17,[["+echo","kwd"],"+ ",["+\"bundled: extension/pi/bin/diffuse ($PROFILE)\"","str"]]]
 {"t":"file_footer","path":"extension/pi/scripts/build-bin.sh","counts":{"adds":17,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"extension/pi/scripts/check.sh","status":"added","newBytes":209,"newLineCount":6,"oldLineCount":0,"hunkCount":1}
-{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":6,"rowCount":6}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":6,"rowCount":6}
 ["add",null,1,[["+#!/bin/sh","com"]]]
 ["add",null,2,[["+# Syntax-check the extension without resolving imports (parse only).","com"]]]
 ["add",null,3,[["+set","kwd"],"+ ",["+-","opr"],"+e"]]
@@ -5021,7 +5020,7 @@
 ["add",null,6,[["+echo","kwd"],"+ ",["+\"review.ts: syntax OK\"","str"]]]
 {"t":"file_footer","path":"extension/pi/scripts/check.sh","counts":{"adds":6,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"extension/pi/scripts/golden.sh","status":"added","newBytes":705,"newLineCount":14,"oldLineCount":0,"hunkCount":1}
-{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":14,"rowCount":14}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":14,"rowCount":14}
 ["add",null,1,[["+#!/bin/sh","com"]]]
 ["add",null,2,[["+# Surgical golden update: the changed rows must equal GOLDEN_EXPECT exactly.","com"]]]
 ["add",null,3,[["+# First run ./scripts/test.sh and read the failing rows from the mismatch","com"]]]
@@ -5038,7 +5037,7 @@
 ["add",null,14,[["+echo","kwd"],"+ ",["+\"review the delta: git diff ../../tests/golden/\"","str"]]]
 {"t":"file_footer","path":"extension/pi/scripts/golden.sh","counts":{"adds":14,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"extension/pi/scripts/install.sh","status":"added","newBytes":788,"newLineCount":20,"oldLineCount":0,"hunkCount":1}
-{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":20,"rowCount":20}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":20,"rowCount":20}
 ["add",null,1,[["+#!/bin/sh","com"]]]
 ["add",null,2,[["+# Install (or sync) the extension into Pi's auto-discovered extensions dir,","com"]]]
 ["add",null,3,[["+# with the bundled diffuse binary alongside it — the installed review.ts","com"]]]
@@ -5061,7 +5060,7 @@
 ["add",null,20,[["+echo","kwd"],"+ ",["+\"reload in pi: /reload, then /review\"","str"]]]
 {"t":"file_footer","path":"extension/pi/scripts/install.sh","counts":{"adds":20,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"extension/pi/scripts/test.sh","status":"added","newBytes":331,"newLineCount":8,"oldLineCount":0,"hunkCount":1}
-{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":8,"rowCount":8}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":8,"rowCount":8}
 ["add",null,1,[["+#!/bin/sh","com"]]]
 ["add",null,2,[["+# Run the unit suite + the golden regression compare (updates go through","com"]]]
 ["add",null,3,[["+# scripts/golden.sh with an explicit GOLDEN_EXPECT — never a blanket","com"]]]
@@ -5072,7 +5071,7 @@
 ["add",null,8,["+node","+ ",["+-","opr"],["+-","opr"],"+experimental",["+-","opr"],"+transform",["+-","opr"],"+types","+ ","+test",["+/","opr"],"+golden",["+.","opr"],"+test",["+.","opr"],"+ts"]]
 {"t":"file_footer","path":"extension/pi/scripts/test.sh","counts":{"adds":8,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"extension/pi/test/golden.test.ts","status":"added","newBytes":13265,"newLineCount":356,"oldLineCount":0,"hunkCount":1}
-{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":356,"rowCount":356}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":356,"rowCount":356}
 ["add",null,1,[["+/","opr"],["+*","opr"],["+*","opr"]]]
 ["add",null,2,["+ ",["+*","opr"],"+ ",["+Golden","typ"],["+-","opr"],"+file","+ ","+regression","+ ","+test",["+:","opr"],"+ ","+run","+ ","+the","+ ","+full","+ ","+pipeline","+ ",["+(","opr"],"+parse","+ ",["+→","opr"],"+ ","+moves","+ ",["+→","opr"]]]
 ["add",null,3,["+ ",["+*","opr"],"+ ","+collapse","+ ",["+→","opr"],"+ ","+merge","+ ",["+→","opr"],"+ ","+render",["+)","opr"],"+ ","+on","+ ","+a","+ ","+real","+ ","+captured","+ ","+diff","+ ",["+(","opr"],"+the","+ ","+mirage","+ ","+repo",["+'","opr"],"+s"]]
@@ -5431,7 +5430,7 @@
 ["add",null,356,["+process",["+.","opr"],["+exit","fun"],["+(","opr"],"+failures","+ ",["+=","opr"],["+=","opr"],["+=","opr"],"+ ",["+0","num"],"+ ",["+?","opr"],"+ ",["+0","num"],"+ ",["+:","opr"],"+ ",["+1","num"],["+)","opr"],["+;","opr"]]]
 {"t":"file_footer","path":"extension/pi/test/golden.test.ts","counts":{"adds":356,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"extension/pi/test/review.test.ts","status":"added","newBytes":96120,"newLineCount":1789,"oldLineCount":0,"hunkCount":1}
-{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":1789,"rowCount":1789}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":1789,"rowCount":1789}
 ["add",null,1,[["+import","kwd"],"+ ",["+{","opr"],"+ ","+reviewInternals","+ ",["+as","kwd"],"+ ",["+R","typ"],"+ ",["+}","opr"],"+ ",["+from","kwd"],"+ ",["+\"../review.ts\"","str"],["+;","opr"]]]
 ["add",null,2,["+"]]
 ["add",null,3,[["+let","kwd"],"+ ","+failures","+ ",["+=","opr"],"+ ",["+0","num"],["+;","opr"]]]

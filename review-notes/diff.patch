@@ -1,8 +1,7 @@
 diff --git a/crates/diffuse-core/src/git.rs b/crates/diffuse-core/src/git.rs
-index 5b5ff63..476df7e 100644
 --- a/crates/diffuse-core/src/git.rs
 +++ b/crates/diffuse-core/src/git.rs
-@@ -606,8 +606,16 @@ pub fn stream_git_repo_to_producer(
+@@ -606,8 +606,16 @@
                  get_blob_data(old_tree_ref, &file_path)
              };
  
@@ -20,10 +19,9 @@ index 5b5ff63..476df7e 100644
                  f.new_bytes = size;
                  f.old_bytes = size;
 diff --git a/crates/diffuse-core/src/notes.rs b/crates/diffuse-core/src/notes.rs
-index e86274f..0c9c86a 100644
 --- a/crates/diffuse-core/src/notes.rs
 +++ b/crates/diffuse-core/src/notes.rs
-@@ -338,17 +338,35 @@ pub fn notes_key_for_repo(repo_root: &Path, repo: &str) -> String {
+@@ -338,16 +338,34 @@
  pub struct LineHash(pub NonZero<u32>);
  
  impl LineHash {
@@ -47,6 +45,8 @@ index e86274f..0c9c86a 100644
 +    {
          let mut hash: u32 = 0x811c9dc5;
 -        for byte in content.trim().as_bytes() {
+-            hash ^= *byte as u32;
+-            hash = hash.wrapping_mul(0x01000193);
 +        let mut first = true;
 +        for line in lines {
 +            if !first {
@@ -55,15 +55,14 @@ index e86274f..0c9c86a 100644
 +            }
 +            first = false;
 +            for byte in line.trim().as_bytes() {
-                 hash ^= *byte as u32;
-                 hash = hash.wrapping_mul(0x01000193);
-             }
-+        }
++                hash ^= *byte as u32;
++                hash = hash.wrapping_mul(0x01000193);
++            }
+         }
          let val = if hash == 0 { 1 } else { hash };
          // SAFETY: val is guaranteed non-zero.
          Self(unsafe { NonZero::new_unchecked(val) })
-     }
-@@ -437,20 +455,70 @@ impl<'de> Deserialize<'de> for LineHash {
+@@ -437,20 +455,70 @@
  pub fn hash_line_content(content: &str) -> LineHash {
      LineHash::from_content(content)
  }
@@ -141,7 +140,7 @@ index e86274f..0c9c86a 100644
  /// fails to parse.
  pub fn load_notes(path: &Path) -> NotesDB {
      fs::read_to_string(path)
-@@ -479,15 +547,17 @@ pub fn notes_for_file<'a>(
+@@ -479,15 +547,17 @@
          .into_iter()
          .flatten()
  }
@@ -164,11 +163,20 @@ index e86274f..0c9c86a 100644
  pub fn query_notes_for_file<'a>(
      db: &'a NotesDB,
      repo: Option<&str>,
-@@ -499,17 +569,30 @@ pub fn query_notes_for_file<'a>(
+@@ -499,17 +569,30 @@
              && !notes.is_empty()
          {
              return notes.iter().collect();
          }
+-        let prefix = format!("{r}@");
+-        let matching: Vec<&'a ReviewNote> = db
+-            .iter()
+-            .filter(|(k, _)| k.starts_with(&prefix))
+-            .filter_map(|(_, repo_map)| repo_map.get(file))
+-            .flatten()
+-            .collect();
+-        if !matching.is_empty() {
+-            return matching;
 +        if let Some((repo_name, commit)) = r.split_once('@') {
 +            let prefix = format!("{repo_name}@");
 +            return db
@@ -184,41 +192,42 @@ index e86274f..0c9c86a 100644
 +                .flatten()
 +                .collect();
 +        } else {
-             let prefix = format!("{r}@");
--        let matching: Vec<&'a ReviewNote> = db
++            let prefix = format!("{r}@");
 +            return db
-                 .iter()
--            .filter(|(k, _)| k.starts_with(&prefix))
++                .iter()
 +                .filter(|(k, _)| k.as_str() == r || k.starts_with(&prefix))
-                 .filter_map(|(_, repo_map)| repo_map.get(file))
-                 .flatten()
-                 .collect();
--        if !matching.is_empty() {
--            return matching;
++                .filter_map(|(_, repo_map)| repo_map.get(file))
++                .flatten()
++                .collect();
          }
      }
      db.values()
          .filter_map(|repo_map| repo_map.get(file))
-@@ -528,33 +611,34 @@ pub fn note_files_for_repo(db: &NotesDB, repo: Option<&str>) -> Vec<String> {
+@@ -528,33 +611,34 @@
                      files.insert(f.clone());
                  }
              }
          }
 -        let prefix = format!("{r}@");
+-        for (k, repo_map) in db {
+-            if k.starts_with(&prefix) {
+-                for (f, notes) in repo_map {
+-                    if !notes.is_empty() {
+-                        files.insert(f.clone());
 +        if let Some((repo_name, commit)) = r.split_once('@') {
 +            let prefix = format!("{repo_name}@");
-             for (k, repo_map) in db {
--            if k.starts_with(&prefix) {
++            for (k, repo_map) in db {
 +                if let Some(hash) = k.strip_prefix(&prefix)
 +                    && (commit.starts_with(hash) || hash.starts_with(commit))
 +                {
-                     for (f, notes) in repo_map {
-                         if !notes.is_empty() {
-                             files.insert(f.clone());
-                         }
++                    for (f, notes) in repo_map {
++                        if !notes.is_empty() {
++                            files.insert(f.clone());
++                        }
                      }
                  }
              }
+-        }
 -        if files.is_empty() {
 -            let base_r = r.split('@').next().unwrap_or(r);
 -            let base_prefix = format!("{base_r}@");
@@ -242,11 +251,124 @@ index e86274f..0c9c86a 100644
              for (f, notes) in repo_map {
                  if !notes.is_empty() {
                      files.insert(f.clone());
+diff --git a/crates/diffuse-core/src/parse.rs b/crates/diffuse-core/src/parse.rs
+--- a/crates/diffuse-core/src/parse.rs
++++ b/crates/diffuse-core/src/parse.rs
+@@ -382,9 +382,9 @@
+     }
+ }
+ 
+ /// A hunk: the `@@ -old +new @@` region of a diff.
+-#[derive(Clone, PartialEq, Eq, Debug, Serialize)]
++#[derive(Clone, PartialEq, Eq, Debug, Serialize, Default)]
+ pub struct Hunk {
+     pub old_start: u32,
+     pub old_count: u32,
+     pub new_start: u32,
+diff --git a/crates/diffuse-core/src/pipeline.rs b/crates/diffuse-core/src/pipeline.rs
+--- a/crates/diffuse-core/src/pipeline.rs
++++ b/crates/diffuse-core/src/pipeline.rs
+@@ -281,9 +281,9 @@
+         untracked_skipped: Vec::new(),
+     }
+ }
+ 
+-fn split_content_lines(s: &str) -> Vec<&str> {
++pub(crate) fn split_content_lines(s: &str) -> Vec<&str> {
+     let stripped = s.strip_suffix('\r').unwrap_or(s);
+     let stripped = stripped.strip_suffix('\n').unwrap_or(stripped);
+     let stripped = stripped.strip_suffix('\r').unwrap_or(stripped);
+     stripped
+@@ -1296,8 +1296,15 @@
+     //    diff hunks.
+     let uncovered: Vec<&ReviewNote> = notes
+         .into_iter()
+         .filter(|note| {
++            let content_lines = match note.side {
++                Side::New => &f.new_content,
++                Side::Old => &f.old_content,
++            };
++            if !crate::notes::note_anchors_in_file(note, content_lines) {
++                return false;
++            }
+             !f.hunks.iter().any(|h| match note.side {
+                 Side::New => {
+                     let h_start = h.new_start;
+                     let h_end = h.new_start + h.new_count.saturating_sub(1);
+diff --git a/crates/diffuse-core/src/wire.rs b/crates/diffuse-core/src/wire.rs
+--- a/crates/diffuse-core/src/wire.rs
++++ b/crates/diffuse-core/src/wire.rs
+@@ -693,8 +693,9 @@
+ 
+ /// A hunk in the wire contract: change coordinates and its collapsed rows.
+ #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+ #[serde(rename_all = "camelCase")]
++#[derive(Default)]
+ pub struct OutputHunk {
+     pub old_start: u32,
+     pub old_count: u32,
+     pub new_start: u32,
+diff --git a/crates/diffuse-tui/tests/app_integration.rs b/crates/diffuse-tui/tests/app_integration.rs
+--- a/crates/diffuse-tui/tests/app_integration.rs
++++ b/crates/diffuse-tui/tests/app_integration.rs
+@@ -30,18 +30,20 @@
+ +    // new comment — em dash updated
+ +    let y = 2;
+  }
+ "#;
++    let prefix: String = (1..1025).map(|i| format!("line {i}\n")).collect();
+     let new_content = [(
+         "filesystem.rs".to_string(),
+-        "fn test() {\n    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}\n"
+-            .to_string(),
++        format!(
++            "{prefix}    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}}\n"
++        ),
+     )]
+     .into_iter()
+     .collect();
+     let old_content = [(
+         "filesystem.rs".to_string(),
+-        "fn test() {\n    let x = 1;\n    // old comment — em dash\n}\n".to_string(),
++        format!("{prefix}    let x = 1;\n    // old comment — em dash\n}}\n"),
+     )]
+     .into_iter()
+     .collect();
+     run_pipeline_full(
+diff --git a/crates/diffuse/src/notes_cli.rs b/crates/diffuse/src/notes_cli.rs
+--- a/crates/diffuse/src/notes_cli.rs
++++ b/crates/diffuse/src/notes_cli.rs
+@@ -9,9 +9,9 @@
+ 
+ use diffuse::{
+     git::is_inside_work_tree,
+     notes::{
+-        find_note_in_db, generate_note_id, hash_line_content, now_millis, reply_to_note_text,
++        LineHash, find_note_in_db, generate_note_id, now_millis, reply_to_note_text,
+         synthesize_source_lines, update_note_in_db,
+     },
+     prelude::*,
+ };
+@@ -385,13 +385,12 @@
+                 };
+                 synthesize_source_lines(repo_root, &file_path, side_val, start_line, end_line)
+             };
+ 
+-            // 6. Calculate line hash from the last line of the source range (anchoring
+-            //    point)
++            // 6. Calculate compound line hash across all lines of the source range
+             let line_hash_val = source_lines_val
+                 .as_ref()
+-                .and_then(|s| s.lines().last().map(hash_line_content));
++                .map(|s| LineHash::from_lines(s.lines()));
+ 
+             // 7. Generate note ID
+             let note_id = generate_note_id();
+ 
 diff --git a/crates/diffuse-core/src/notes/tests.rs b/crates/diffuse-core/src/notes/tests.rs
-index 78d98d7..090eba9 100644
 --- a/crates/diffuse-core/src/notes/tests.rs
 +++ b/crates/diffuse-core/src/notes/tests.rs
-@@ -598,8 +598,124 @@ fn test_note_anchors_cleanly_predicate() {
+@@ -598,8 +598,124 @@
          line_hash: None,
          ..Default::default()
      };
@@ -371,7 +493,7 @@ index 78d98d7..090eba9 100644
  
  #[test]
  fn test_note_serialization_with_line_hash() {
-@@ -679,8 +795,18 @@ fn test_query_notes_for_file_scoping_and_standalone() {
+@@ -679,8 +795,18 @@
  
      // 4. Missing file returns empty vec
      let missing = query_notes_for_file(&db, None, "src/nonexistent.rs");
@@ -390,57 +512,10 @@ index 78d98d7..090eba9 100644
  
  #[test]
  fn test_note_files_for_repo() {
-diff --git a/crates/diffuse-core/src/parse.rs b/crates/diffuse-core/src/parse.rs
-index 606506d..3800acc 100644
---- a/crates/diffuse-core/src/parse.rs
-+++ b/crates/diffuse-core/src/parse.rs
-@@ -382,9 +382,9 @@ impl Row {
-     }
- }
- 
- /// A hunk: the `@@ -old +new @@` region of a diff.
--#[derive(Clone, PartialEq, Eq, Debug, Serialize)]
-+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Default)]
- pub struct Hunk {
-     pub old_start: u32,
-     pub old_count: u32,
-     pub new_start: u32,
-diff --git a/crates/diffuse-core/src/pipeline.rs b/crates/diffuse-core/src/pipeline.rs
-index 41f7780..b4298b7 100644
---- a/crates/diffuse-core/src/pipeline.rs
-+++ b/crates/diffuse-core/src/pipeline.rs
-@@ -281,9 +281,9 @@ pub fn run_pipeline_full(
-         untracked_skipped: Vec::new(),
-     }
- }
- 
--fn split_content_lines(s: &str) -> Vec<&str> {
-+pub(crate) fn split_content_lines(s: &str) -> Vec<&str> {
-     let stripped = s.strip_suffix('\r').unwrap_or(s);
-     let stripped = stripped.strip_suffix('\n').unwrap_or(stripped);
-     let stripped = stripped.strip_suffix('\r').unwrap_or(stripped);
-     stripped
-@@ -1296,8 +1296,15 @@ pub fn synthesize_note_context_hunks(
-     //    diff hunks.
-     let uncovered: Vec<&ReviewNote> = notes
-         .into_iter()
-         .filter(|note| {
-+            let content_lines = match note.side {
-+                Side::New => &f.new_content,
-+                Side::Old => &f.old_content,
-+            };
-+            if !crate::notes::note_anchors_in_file(note, content_lines) {
-+                return false;
-+            }
-             !f.hunks.iter().any(|h| match note.side {
-                 Side::New => {
-                     let h_start = h.new_start;
-                     let h_end = h.new_start + h.new_count.saturating_sub(1);
 diff --git a/crates/diffuse-core/src/pipeline/tests.rs b/crates/diffuse-core/src/pipeline/tests.rs
-index be81b59..7f510de 100644
 --- a/crates/diffuse-core/src/pipeline/tests.rs
 +++ b/crates/diffuse-core/src/pipeline/tests.rs
-@@ -1716,9 +1716,9 @@ new file mode 100644
+@@ -1716,9 +1716,9 @@
  }
  
  #[test]
@@ -451,7 +526,7 @@ index be81b59..7f510de 100644
      let mut lines = Vec::new();
      for i in 1..=100 {
          lines.push(format!("line {i}"));
-@@ -1746,9 +1746,9 @@ diff --git a/test.rs b/test.rs
+@@ -1746,9 +1746,9 @@
          start: 80,
          end: 80,
          text: "isolated review note".into(),
@@ -462,7 +537,7 @@ index be81b59..7f510de 100644
      };
      add_note(&mut db, "repo", note);
  
-@@ -1777,9 +1777,9 @@ diff --git a/test.rs b/test.rs
+@@ -1777,9 +1777,9 @@
  }
  
  #[test]
@@ -473,7 +548,7 @@ index be81b59..7f510de 100644
      let mut lines = Vec::new();
      for i in 1..=100 {
          lines.push(format!("line {i}"));
-@@ -1809,9 +1809,9 @@ diff --git a/test.rs b/test.rs
+@@ -1809,9 +1809,9 @@
          start: 20,
          end: 20,
          text: "boundary adjacent note".into(),
@@ -484,7 +559,7 @@ index be81b59..7f510de 100644
      };
      add_note(&mut db, "repo", note);
  
-@@ -1843,9 +1843,9 @@ diff --git a/test.rs b/test.rs
+@@ -1843,9 +1843,9 @@
  }
  
  #[test]
@@ -495,7 +570,7 @@ index be81b59..7f510de 100644
      let mut lines = Vec::new();
      for i in 1..=100 {
          lines.push(format!("line {i}"));
-@@ -1875,9 +1875,9 @@ diff --git a/test.rs b/test.rs
+@@ -1875,9 +1875,9 @@
          start: 60,
          end: 60,
          text: "cluster 1".into(),
@@ -506,7 +581,7 @@ index be81b59..7f510de 100644
      };
      let note2 = ReviewNote {
          id: "note-cluster-2".into(),
-@@ -1886,9 +1886,9 @@ diff --git a/test.rs b/test.rs
+@@ -1886,9 +1886,9 @@
          start: 65,
          end: 65,
          text: "cluster 2".into(),
@@ -517,7 +592,7 @@ index be81b59..7f510de 100644
      };
      add_note(&mut db, "repo", note1);
      add_note(&mut db, "repo", note2);
-@@ -1919,9 +1919,9 @@ diff --git a/test.rs b/test.rs
+@@ -1919,9 +1919,9 @@
  }
  
  #[test]
@@ -528,7 +603,7 @@ index be81b59..7f510de 100644
      let diff = "\
  diff --git a/test.rs b/test.rs
  --- a/test.rs
-@@ -1940,9 +1940,9 @@ diff --git a/test.rs b/test.rs
+@@ -1940,9 +1940,9 @@
          start: 80,
          end: 80,
          text: "note without snapshot".into(),
@@ -539,7 +614,7 @@ index be81b59..7f510de 100644
      };
      add_note(&mut db, "repo", note);
  
-@@ -1961,9 +1961,9 @@ diff --git a/test.rs b/test.rs
+@@ -1961,9 +1961,9 @@
  }
  
  #[test]
@@ -550,7 +625,7 @@ index be81b59..7f510de 100644
      // Old file: 100 lines
      let mut old_lines = Vec::new();
      for i in 1..=100 {
-@@ -2011,9 +2011,9 @@ diff --git a/test.rs b/test.rs
+@@ -2011,9 +2011,9 @@
          start: 50,
          end: 50,
          text: "old side note".into(),
@@ -561,7 +636,7 @@ index be81b59..7f510de 100644
      };
      add_note(&mut db, "repo", note);
  
-@@ -2050,4 +2050,80 @@ diff --git a/test.rs b/test.rs
+@@ -2050,4 +2050,80 @@
          "Context row for old line 50 must exist"
      );
      assert_eq!(matching_row.unwrap().new_line, Some(53));
@@ -642,53 +717,10 @@ index be81b59..7f510de 100644
 +        "Mismatched note must not synthesize a hunk"
 +    );
 +}
-diff --git a/crates/diffuse-core/src/wire.rs b/crates/diffuse-core/src/wire.rs
-index d86a636..e387c00 100644
---- a/crates/diffuse-core/src/wire.rs
-+++ b/crates/diffuse-core/src/wire.rs
-@@ -693,8 +693,9 @@ pub fn format_rename_path_markdown(old_path: &str, new_path: &str) -> String {
- 
- /// A hunk in the wire contract: change coordinates and its collapsed rows.
- #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
- #[serde(rename_all = "camelCase")]
-+#[derive(Default)]
- pub struct OutputHunk {
-     pub old_start: u32,
-     pub old_count: u32,
-     pub new_start: u32,
-diff --git a/crates/diffuse-tui/src/app/navigation/tests.rs b/crates/diffuse-tui/src/app/navigation/tests.rs
-index 3b5b9c4..57f5eae 100644
---- a/crates/diffuse-tui/src/app/navigation/tests.rs
-+++ b/crates/diffuse-tui/src/app/navigation/tests.rs
-@@ -19,18 +19,20 @@ index 1111111..2222222 100644
- +    // new comment — em dash updated
- +    let y = 2;
-  }
- "#;
-+    let prefix: String = (1..1025).map(|i| format!("line {i}\n")).collect();
-     let new_content = [(
-         "filesystem.rs".to_string(),
--        "fn test() {\n    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}\n"
--            .to_string(),
-+        format!(
-+            "{prefix}    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}}\n"
-+        ),
-     )]
-     .into_iter()
-     .collect();
-     let old_content = [(
-         "filesystem.rs".to_string(),
--        "fn test() {\n    let x = 1;\n    // old comment — em dash\n}\n".to_string(),
-+        format!("{prefix}    let x = 1;\n    // old comment — em dash\n}}\n"),
-     )]
-     .into_iter()
-     .collect();
-     run_pipeline_full(
 diff --git a/crates/diffuse-tui/src/app/notes.rs b/crates/diffuse-tui/src/app/notes.rs
-index 9a08825..b9f46b3 100644
 --- a/crates/diffuse-tui/src/app/notes.rs
 +++ b/crates/diffuse-tui/src/app/notes.rs
-@@ -4,9 +4,9 @@ use std::{collections::HashMap, process};
+@@ -4,9 +4,9 @@
  
  use crate::{render::ColorExt, types::FlatRowKind};
  
@@ -699,7 +731,7 @@ index 9a08825..b9f46b3 100644
  };
  
  use super::AppState;
-@@ -154,30 +154,15 @@ impl AppState {
+@@ -154,30 +154,15 @@
                  }
              }
              return;
@@ -731,7 +763,7 @@ index 9a08825..b9f46b3 100644
                  for fr in &self.flat {
                      if fr.file_idx != sel.file_idx {
                          continue;
-@@ -200,19 +185,15 @@ impl AppState {
+@@ -200,19 +185,15 @@
                              selected_lines.push(text);
                          }
                      }
@@ -753,7 +785,7 @@ index 9a08825..b9f46b3 100644
                  )
              } else {
                  let Some(file) = self.current_file() else {
-@@ -233,15 +214,21 @@ impl AppState {
+@@ -233,15 +214,21 @@
                      file.path.clone(),
                      c,
                      c,
@@ -777,7 +809,7 @@ index 9a08825..b9f46b3 100644
          let note = ReviewNote {
              id: format!(
                  "{:x}-{:x}-{:x}",
-@@ -491,13 +478,49 @@ impl AppState {
+@@ -491,13 +478,49 @@
              self.sync_file_notes(fi);
          }
      }
@@ -829,7 +861,7 @@ index 9a08825..b9f46b3 100644
          let mut out: HashMap<usize, Vec<String>> = HashMap::new();
          let gutter_fg = crate::render::Color::Rgb(220, 220, 20).fg_code();
          let glyph_fg = crate::render::Color::Fixed(255).fg_code();
-@@ -506,45 +529,13 @@ impl AppState {
+@@ -506,45 +529,13 @@
          const STRIPE_LEFT: &str = "\u{258C}";
          const BAND_BLOCK: &str = "\u{2588}";
          let text_cols = content_width.saturating_sub(8).max(1);
@@ -876,7 +908,7 @@ index 9a08825..b9f46b3 100644
                  let (stripe_color, glyph) = match n.status {
                      diffuse_core::notes::NoteStatus::Open => {
                          (crate::render::Color::Rgb(250, 75, 40), "💬")
-@@ -619,45 +610,13 @@ impl AppState {
+@@ -619,45 +610,13 @@
      ) -> Vec<(&ReviewNote, usize)> {
          let text_cols = content_width.saturating_sub(8).max(1);
          let mut results = Vec::new();
@@ -923,18 +955,40 @@ index 9a08825..b9f46b3 100644
                  if target_row == row_idx {
                      let full_text = if self.show_source_lines
                          && let Some(ref src) = n.source_lines
-diff --git a/crates/diffuse-tui/src/app/notes/tests.rs b/crates/diffuse-tui/src/app/notes/tests.rs
-index 52b07dc..eedad89 100644
---- a/crates/diffuse-tui/src/app/notes/tests.rs
-+++ b/crates/diffuse-tui/src/app/notes/tests.rs
-@@ -1,4 +1,6 @@
-+use std::collections::HashMap;
-+
- use crate::{
-     app::{AppState, temp_notes_path},
-     core::{
-         PipelineOptions,
-@@ -23,18 +25,20 @@ index 1111111..2222222 100644
+diff --git a/crates/diffuse-tui/src/app/render.rs b/crates/diffuse-tui/src/app/render.rs
+--- a/crates/diffuse-tui/src/app/render.rs
++++ b/crates/diffuse-tui/src/app/render.rs
+@@ -889,13 +889,8 @@
+             }
+             if vis_i >= content_end_vis {
+                 break;
+             }
+-            if sticky.is_some_and(|s| s.banner_row == idx) {
+-                vis_i += count;
+-                continue;
+-            }
+-
+             let in_band = band[idx];
+             let in_hunk_extent = !in_band && hunk_extent[idx];
+ 
+             let div_segs = if let Some(&(div_fi, div_hi)) = div_at.get(&idx) {
+@@ -935,10 +930,11 @@
+                     let file_obj = &self.output.files[item.file_idx];
+                     let is_collapsed = self.collapsed_files.contains(&item.file_idx);
+                     let seg_count = seg_counts[idx];
+                     let common_prefix = self.output.common_directory_prefix();
++                    let is_sticky = sticky.is_some_and(|s| s.banner_row == idx);
+                     for s_idx in 0..seg_count {
+-                        if vis_i >= content_start_vis && vis_i < content_end_vis {
++                        if !is_sticky && vis_i >= content_start_vis && vis_i < content_end_vis {
+                             let is_selected = idx == self.row_idx && self.vis_line == s_idx;
+                             let is_current = item.file_idx == self.current_file_idx();
+                             let text_cols = content_width.max(1);
+                             let seg_start = s_idx * text_cols;
+diff --git a/crates/diffuse-tui/src/app/tests.rs b/crates/diffuse-tui/src/app/tests.rs
+--- a/crates/diffuse-tui/src/app/tests.rs
++++ b/crates/diffuse-tui/src/app/tests.rs
+@@ -32,18 +32,20 @@
  +    // new comment — em dash updated
  +    let y = 2;
   }
@@ -958,7 +1012,108 @@ index 52b07dc..eedad89 100644
      .into_iter()
      .collect();
      run_pipeline_full(
-@@ -303,19 +307,23 @@ fn test_multiline_note_anchors_to_last_line() {
+diff --git a/crates/diffuse-tui/src/view/diff_grid.rs b/crates/diffuse-tui/src/view/diff_grid.rs
+--- a/crates/diffuse-tui/src/view/diff_grid.rs
++++ b/crates/diffuse-tui/src/view/diff_grid.rs
+@@ -340,15 +340,19 @@
+ 
+     let counts = hunk.counts();
+     let (dels, adds, mods, movs) = (counts.dels, counts.adds, counts.mods, counts.movs);
+     let total = dels + adds + mods + movs;
+-    let unit = if total == 1 { "line" } else { "lines" };
+-    let summary = format!("{} {unit}", total);
+-    let counts_str = format_counts_plain(&counts);
+-    let summary = if counts_str.is_empty() {
+-        summary
++    let summary_part = if total > 0 {
++        let unit = if total == 1 { "line" } else { "lines" };
++        let s = format!("{total} {unit}");
++        let counts_str = format_counts_plain(&counts);
++        if counts_str.is_empty() {
++            format!(" · {s}")
++        } else {
++            format!(" · {s}: {counts_str}")
++        }
+     } else {
+-        format!("{summary}: {counts_str}")
++        String::new()
+     };
+ 
+     let gap_part = if hidden_gap > 0 {
+         let gap_unit = if hidden_gap == 1 { "line" } else { "lines" };
+@@ -360,9 +364,9 @@
+         format!(" · {hidden_gap} more {gap_unit}: {arrows}")
+     } else {
+         String::new()
+     };
+-    format!("──── {} · {summary}{gap_part} ────", badge.hunk_text())
++    format!("──── {}{summary_part}{gap_part} ────", badge.hunk_text())
+ }
+ 
+ /// Visual segment count for a divider text: ceiling division, except a
+ /// trailing segment holding only bar dashes (no salient content) never
+diff --git a/crates/diffuse-tui/src/app/navigation/tests.rs b/crates/diffuse-tui/src/app/navigation/tests.rs
+--- a/crates/diffuse-tui/src/app/navigation/tests.rs
++++ b/crates/diffuse-tui/src/app/navigation/tests.rs
+@@ -19,18 +19,20 @@
+ +    // new comment — em dash updated
+ +    let y = 2;
+  }
+ "#;
++    let prefix: String = (1..1025).map(|i| format!("line {i}\n")).collect();
+     let new_content = [(
+         "filesystem.rs".to_string(),
+-        "fn test() {\n    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}\n"
+-            .to_string(),
++        format!(
++            "{prefix}    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}}\n"
++        ),
+     )]
+     .into_iter()
+     .collect();
+     let old_content = [(
+         "filesystem.rs".to_string(),
+-        "fn test() {\n    let x = 1;\n    // old comment — em dash\n}\n".to_string(),
++        format!("{prefix}    let x = 1;\n    // old comment — em dash\n}}\n"),
+     )]
+     .into_iter()
+     .collect();
+     run_pipeline_full(
+diff --git a/crates/diffuse-tui/src/app/notes/tests.rs b/crates/diffuse-tui/src/app/notes/tests.rs
+--- a/crates/diffuse-tui/src/app/notes/tests.rs
++++ b/crates/diffuse-tui/src/app/notes/tests.rs
+@@ -1,4 +1,6 @@
++use std::collections::HashMap;
++
+ use crate::{
+     app::{AppState, temp_notes_path},
+     core::{
+         PipelineOptions,
+@@ -23,18 +25,20 @@
+ +    // new comment — em dash updated
+ +    let y = 2;
+  }
+ "#;
++    let prefix: String = (1..1025).map(|i| format!("line {i}\n")).collect();
+     let new_content = [(
+         "filesystem.rs".to_string(),
+-        "fn test() {\n    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}\n"
+-            .to_string(),
++        format!(
++            "{prefix}    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}}\n"
++        ),
+     )]
+     .into_iter()
+     .collect();
+     let old_content = [(
+         "filesystem.rs".to_string(),
+-        "fn test() {\n    let x = 1;\n    // old comment — em dash\n}\n".to_string(),
++        format!("{prefix}    let x = 1;\n    // old comment — em dash\n}}\n"),
+     )]
+     .into_iter()
+     .collect();
+     run_pipeline_full(
+@@ -303,19 +307,23 @@
      );
      let file = state.current_file().unwrap().path.clone();
      let banner_idx = state.first_row_of_file(state.current_file_idx());
@@ -985,7 +1140,7 @@ index 52b07dc..eedad89 100644
      };
      add_note(&mut state.notes, &state.notes_key, valid_multiline);
      let callouts = state.note_callouts(80);
-@@ -328,10 +336,10 @@ fn test_multiline_note_anchors_to_last_line() {
+@@ -328,10 +336,10 @@
          !callouts.contains_key(&banner_idx),
          "multiline note anchored to last line must anchor inline, not on file banner"
      );
@@ -998,7 +1153,7 @@ index 52b07dc..eedad89 100644
      let first_line_hash = hash_line_content("    let x = 1;");
      let mismatch_multiline = ReviewNote {
          id: "multi-mismatch".into(),
-@@ -347,9 +355,9 @@ fn test_multiline_note_anchors_to_last_line() {
+@@ -347,9 +355,9 @@
      add_note(&mut state.notes, &state.notes_key, mismatch_multiline);
      let callouts_mismatch = state.note_callouts(80);
      assert!(
@@ -1009,7 +1164,7 @@ index 52b07dc..eedad89 100644
  }
  
  #[test]
-@@ -1265,4 +1273,182 @@ fn test_event_keybindings_x_z_and_shift_s() {
+@@ -1265,4 +1273,182 @@
          KeyEvent::new(KeyCode::Char('S'), KeyModifiers::SHIFT),
      );
      assert!(state.show_source_lines);
@@ -1192,109 +1347,10 @@ index 52b07dc..eedad89 100644
 +        "callout must be placed at target row"
 +    );
 +}
-diff --git a/crates/diffuse-tui/src/app/render.rs b/crates/diffuse-tui/src/app/render.rs
-index ef42d3e..4355e0d 100644
---- a/crates/diffuse-tui/src/app/render.rs
-+++ b/crates/diffuse-tui/src/app/render.rs
-@@ -889,13 +889,8 @@ impl AppState {
-             }
-             if vis_i >= content_end_vis {
-                 break;
-             }
--            if sticky.is_some_and(|s| s.banner_row == idx) {
--                vis_i += count;
--                continue;
--            }
--
-             let in_band = band[idx];
-             let in_hunk_extent = !in_band && hunk_extent[idx];
- 
-             let div_segs = if let Some(&(div_fi, div_hi)) = div_at.get(&idx) {
-@@ -935,10 +930,11 @@ impl AppState {
-                     let file_obj = &self.output.files[item.file_idx];
-                     let is_collapsed = self.collapsed_files.contains(&item.file_idx);
-                     let seg_count = seg_counts[idx];
-                     let common_prefix = self.output.common_directory_prefix();
-+                    let is_sticky = sticky.is_some_and(|s| s.banner_row == idx);
-                     for s_idx in 0..seg_count {
--                        if vis_i >= content_start_vis && vis_i < content_end_vis {
-+                        if !is_sticky && vis_i >= content_start_vis && vis_i < content_end_vis {
-                             let is_selected = idx == self.row_idx && self.vis_line == s_idx;
-                             let is_current = item.file_idx == self.current_file_idx();
-                             let text_cols = content_width.max(1);
-                             let seg_start = s_idx * text_cols;
-diff --git a/crates/diffuse-tui/src/app/tests.rs b/crates/diffuse-tui/src/app/tests.rs
-index 33bb731..f8020d4 100644
---- a/crates/diffuse-tui/src/app/tests.rs
-+++ b/crates/diffuse-tui/src/app/tests.rs
-@@ -32,18 +32,20 @@ index 1111111..2222222 100644
- +    // new comment — em dash updated
- +    let y = 2;
-  }
- "#;
-+    let prefix: String = (1..1025).map(|i| format!("line {i}\n")).collect();
-     let new_content = [(
-         "filesystem.rs".to_string(),
--        "fn test() {\n    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}\n"
--            .to_string(),
-+        format!(
-+            "{prefix}    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}}\n"
-+        ),
-     )]
-     .into_iter()
-     .collect();
-     let old_content = [(
-         "filesystem.rs".to_string(),
--        "fn test() {\n    let x = 1;\n    // old comment — em dash\n}\n".to_string(),
-+        format!("{prefix}    let x = 1;\n    // old comment — em dash\n}}\n"),
-     )]
-     .into_iter()
-     .collect();
-     run_pipeline_full(
-diff --git a/crates/diffuse-tui/src/view/diff_grid.rs b/crates/diffuse-tui/src/view/diff_grid.rs
-index 7630fcb..e65898e 100644
---- a/crates/diffuse-tui/src/view/diff_grid.rs
-+++ b/crates/diffuse-tui/src/view/diff_grid.rs
-@@ -340,15 +340,19 @@ pub fn hunk_divider_text(badge: Badge, hunk: &OutputHunk, hidden_gap: usize) ->
- 
-     let counts = hunk.counts();
-     let (dels, adds, mods, movs) = (counts.dels, counts.adds, counts.mods, counts.movs);
-     let total = dels + adds + mods + movs;
-+    let summary_part = if total > 0 {
-         let unit = if total == 1 { "line" } else { "lines" };
--    let summary = format!("{} {unit}", total);
-+        let s = format!("{total} {unit}");
-         let counts_str = format_counts_plain(&counts);
--    let summary = if counts_str.is_empty() {
--        summary
-+        if counts_str.is_empty() {
-+            format!(" · {s}")
-         } else {
--        format!("{summary}: {counts_str}")
-+            format!(" · {s}: {counts_str}")
-+        }
-+    } else {
-+        String::new()
-     };
- 
-     let gap_part = if hidden_gap > 0 {
-         let gap_unit = if hidden_gap == 1 { "line" } else { "lines" };
-@@ -360,9 +364,9 @@ pub fn hunk_divider_text(badge: Badge, hunk: &OutputHunk, hidden_gap: usize) ->
-         format!(" · {hidden_gap} more {gap_unit}: {arrows}")
-     } else {
-         String::new()
-     };
--    format!("──── {} · {summary}{gap_part} ────", badge.hunk_text())
-+    format!("──── {}{summary_part}{gap_part} ────", badge.hunk_text())
- }
- 
- /// Visual segment count for a divider text: ceiling division, except a
- /// trailing segment holding only bar dashes (no salient content) never
 diff --git a/crates/diffuse-tui/src/view/diff_grid/tests.rs b/crates/diffuse-tui/src/view/diff_grid/tests.rs
-index b25a215..12c2c53 100644
 --- a/crates/diffuse-tui/src/view/diff_grid/tests.rs
 +++ b/crates/diffuse-tui/src/view/diff_grid/tests.rs
-@@ -335,9 +335,10 @@ fn test_hunk_divider_modified_lines_excludes_context() {
+@@ -335,9 +335,10 @@
          false,
          80,
          &DiffuseTheme::DEFAULT,
@@ -1306,7 +1362,7 @@ index b25a215..12c2c53 100644
  
      // With content: 2 ctx, 1 del, 4 adds, 1 mod → 6 modified lines (2 context
      // lines excluded)
-@@ -371,8 +372,39 @@ fn test_hunk_divider_modified_lines_excludes_context() {
+@@ -371,8 +372,39 @@
          &DiffuseTheme::DEFAULT,
      );
      assert!(expanded.contains("H2/2 · 6 lines: −1 +4 ~1 · 8 more lines: ⬍ · ▲ · ▼ ────"));
@@ -1346,62 +1402,3 @@ index b25a215..12c2c53 100644
      h.rows.push(mk(RowKind::Mov));
      let with_movs = render_hunk_divider(
          Badge { idx: 1, total: 2 },
-diff --git a/crates/diffuse-tui/tests/app_integration.rs b/crates/diffuse-tui/tests/app_integration.rs
-index 3297e21..600ae8c 100644
---- a/crates/diffuse-tui/tests/app_integration.rs
-+++ b/crates/diffuse-tui/tests/app_integration.rs
-@@ -30,18 +30,20 @@ index 1111111..2222222 100644
- +    // new comment — em dash updated
- +    let y = 2;
-  }
- "#;
-+    let prefix: String = (1..1025).map(|i| format!("line {i}\n")).collect();
-     let new_content = [(
-         "filesystem.rs".to_string(),
--        "fn test() {\n    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}\n"
--            .to_string(),
-+        format!(
-+            "{prefix}    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}}\n"
-+        ),
-     )]
-     .into_iter()
-     .collect();
-     let old_content = [(
-         "filesystem.rs".to_string(),
--        "fn test() {\n    let x = 1;\n    // old comment — em dash\n}\n".to_string(),
-+        format!("{prefix}    let x = 1;\n    // old comment — em dash\n}}\n"),
-     )]
-     .into_iter()
-     .collect();
-     run_pipeline_full(
-diff --git a/crates/diffuse/src/notes_cli.rs b/crates/diffuse/src/notes_cli.rs
-index 9d01432..fee7504 100644
---- a/crates/diffuse/src/notes_cli.rs
-+++ b/crates/diffuse/src/notes_cli.rs
-@@ -9,9 +9,9 @@ use std::{
- 
- use diffuse::{
-     git::is_inside_work_tree,
-     notes::{
--        find_note_in_db, generate_note_id, hash_line_content, now_millis, reply_to_note_text,
-+        LineHash, find_note_in_db, generate_note_id, now_millis, reply_to_note_text,
-         synthesize_source_lines, update_note_in_db,
-     },
-     prelude::*,
- };
-@@ -385,13 +385,12 @@ pub fn run_notes_command(notes_args: &NotesArgs, args: &Args) -> io::Result<()>
-                 };
-                 synthesize_source_lines(repo_root, &file_path, side_val, start_line, end_line)
-             };
- 
--            // 6. Calculate line hash from the last line of the source range (anchoring
--            //    point)
-+            // 6. Calculate compound line hash across all lines of the source range
-             let line_hash_val = source_lines_val
-                 .as_ref()
--                .and_then(|s| s.lines().last().map(hash_line_content));
-+                .map(|s| LineHash::from_lines(s.lines()));
- 
-             // 7. Generate note ID
-             let note_id = generate_note_id();
- 

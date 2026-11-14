@@ -72,125 +72,6 @@
 {48;5;233}{38;5;245}  330  {39}{38;5;245}{49}{39}
 {48;5;233}{38;5;245}  331  {39}{38;5;245}pub fn default_theme() -> DiffuseTheme {{49}{39}
 {48;5;233}{38;5;245}  332  {39}{38;5;245}    DiffuseTheme::DEFAULT{49}{39}
-{38;5;203}--- a/crates/diffuse-render/src/theme/detect.rs{39}
-{38;5;120}+++ b/crates/diffuse-render/src/theme/detect.rs{39}
-{48;5;233}{38;5;245}@@ -167,9 +167,12 @@{49}{39}
-{48;5;233}{38;5;245}  167  {39}{38;5;245}/// Detect terminal background color mode across prioritized evaluation tiers:{49}{39}
-{48;5;233}{38;5;245}  168  {39}{38;5;245}/// 1. `DIFFUSE_THEME` environment override{49}{39}
-{48;5;233}{38;5;245}  169  {39}{38;5;245}/// 2. Non-TTY / dumb terminal bypass{49}{39}
-{48;5;233}{38;5;245}  170  {39}{38;5;245}/// 3. `TERM_BACKGROUND` and `COLORFGBG` environment indicators{49}{39}
-{48;5;233}{3;38;5;203}  171{23} -{39}{38;5;203}/// 4. OSC 11 dynamic query sequence with non-blocking 30ms timeout{49}{39}
-{48;5;233}{38;5;120}  171 +{39}{38;5;120}///{49}{39}
-{48;5;233}{38;5;120}  172 +{39}{38;5;120}/// Never writes to the terminal: safe in one-shot (pager/pipe/redirect){49}{39}
-{48;5;233}{38;5;120}  173 +{39}{38;5;120}/// modes. The OSC 11 dynamic query lives in{49}{39}
-{48;5;233}{38;5;120}  174 +{39}{38;5;120}/// [`detect_terminal_mode_interactive`] only.{49}{39}
-{48;5;233}{38;5;245}  175  {39}{38;5;245}#[must_use]{49}{39}
-{48;5;233}{38;5;245}  176  {39}{38;5;245}pub fn detect_terminal_mode() -> Option<TerminalMode> {{49}{39}
-{48;5;233}{38;5;245}  177  {39}{38;5;245}    if let Ok(val) = env::var("DIFFUSE_THEME") {{49}{39}
-{48;5;233}{38;5;245}  178  {39}{38;5;245}        match val.trim().to_lowercase().as_str() {{49}{39}
-{48;5;233}{38;5;245}@@ -197,6 +200,20 @@{49}{39}
-{48;5;233}{38;5;245}  200  {39}{38;5;245}    {{49}{39}
-{48;5;233}{38;5;245}  201  {39}{38;5;245}        return Some(mode);{49}{39}
-{48;5;233}{38;5;245}  202  {39}{38;5;245}    }{49}{39}
-{48;5;233}{38;5;245}  203  {39}{38;5;245}{49}{39}
-{48;5;233}{3;38;5;203}  201{23} -{39}{38;5;203}    query_terminal_mode_osc11(){49}{39}
-{48;5;233}{38;5;120}  204 +{39}{38;5;120}    None{49}{39}
-{48;5;233}{38;5;120}  205 +{39}{38;5;120}}{49}{39}
-{48;5;233}{38;5;120}  206 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;120}  207 +{39}{38;5;120}/// Full detection pipeline for interactive sessions: the environment tiers{49}{39}
-{48;5;233}{38;5;120}  208 +{39}{38;5;120}/// of [`detect_terminal_mode`], then the OSC 11 dynamic query with a{49}{39}
-{48;5;233}{38;5;120}  209 +{39}{38;5;120}/// non-blocking 30ms timeout.{49}{39}
-{48;5;233}{38;5;120}  210 +{39}{38;5;120}///{49}{39}
-{48;5;233}{38;5;120}  211 +{39}{38;5;120}/// Call ONLY when the process owns the terminal for its whole lifetime{49}{39}
-{48;5;233}{38;5;120}  212 +{39}{38;5;120}/// (raw mode held, all stdin consumed — the interactive TUI). A one-shot{49}{39}
-{48;5;233}{38;5;120}  213 +{39}{38;5;120}/// process that queries and exits can outrun a slow terminal response;{49}{39}
-{48;5;233}{38;5;120}  214 +{39}{38;5;120}/// the late reply then arrives as shell input — echoed garbage plus{49}{39}
-{48;5;233}{38;5;120}  215 +{39}{38;5;120}/// phantom typed text (`11;rgb:...`).{49}{39}
-{48;5;233}{38;5;120}  216 +{39}{38;5;120}#[must_use]{49}{39}
-{48;5;233}{38;5;120}  217 +{39}{38;5;120}pub fn detect_terminal_mode_interactive() -> Option<TerminalMode> {{49}{39}
-{48;5;233}{38;5;120}  218 +{39}{38;5;120}    detect_terminal_mode().or_else(query_terminal_mode_osc11){49}{39}
-{48;5;233}{38;5;245}  219  {39}{38;5;245}}{49}{39}
-{38;5;203}--- a/crates/diffuse-render/src/theme/tests.rs{39}
-{38;5;120}+++ b/crates/diffuse-render/src/theme/tests.rs{39}
-{48;5;233}{38;5;245}@@ -1,10 +1,15 @@{49}{39}
-{48;5;233}{3;38;5;203}    1{23} -{39}{38;5;203}use std::env;{49}{39}
-{48;5;233}{38;5;120}    1 +{39}{38;5;120}use std::{env, sync::Mutex};{49}{39}
-{48;5;233}{38;5;245}    2  {39}{38;5;245}{49}{39}
-{48;5;233}{38;5;245}    3  {39}{38;5;245}use diffuse_syntax::color::TokenColor;{49}{39}
-{48;5;233}{38;5;245}    4  {39}{38;5;245}{49}{39}
-{48;5;233}{38;5;245}    5  {39}{38;5;245}use super::*;{49}{39}
-{48;5;233}{38;5;245}    6  {39}{38;5;245}{49}{39}
-{48;5;233}{38;5;120}    7 +{39}{38;5;120}/// Serializes the environment-touching tests below: process env is global,{49}{39}
-{48;5;233}{38;5;120}    8 +{39}{38;5;120}/// so parallel auto-detect tests would otherwise observe each other's{49}{39}
-{48;5;233}{38;5;120}    9 +{39}{38;5;120}/// `DIFFUSE_THEME`/`COLORFGBG` values.{49}{39}
-{48;5;233}{38;5;120}   10 +{39}{38;5;120}static ENV_MUTEX: Mutex<()> = Mutex::new(());{49}{39}
-{48;5;233}{38;5;120}   11 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;245}   12  {39}{38;5;245}#[test]{49}{39}
-{48;5;233}{38;5;245}   13  {39}{38;5;245}fn test_default_theme_token_colors() {{49}{39}
-{48;5;233}{38;5;245}   14  {39}{38;5;245}    let theme = DiffuseTheme::DEFAULT;{49}{39}
-{48;5;233}{38;5;245}   15  {39}{38;5;245}    let kw_add = theme.render_token(TokenColor::Keyword, "fn", "add", None, None);{49}{39}
-{48;5;233}{38;5;245}@@ -131,8 +136,9 @@{49}{39}
-{48;5;233}{38;5;245}  136  {39}{38;5;245}}{49}{39}
-{48;5;233}{38;5;245}  137  {39}{38;5;245}{49}{39}
-{48;5;233}{38;5;245}  138  {39}{38;5;245}#[test]{49}{39}
-{48;5;233}{38;5;245}  139  {39}{38;5;245}fn test_theme_from_name_and_env() {{49}{39}
-{48;5;233}{38;5;120}  140 +{39}{38;5;120}    let _guard = ENV_MUTEX.lock().unwrap();{49}{39}
-{48;5;233}{38;5;245}  141  {39}{38;5;245}    assert_eq!({49}{39}
-{48;5;233}{38;5;245}  142  {39}{38;5;245}        DiffuseTheme::from_name("default"),{49}{39}
-{48;5;233}{38;5;245}  143  {39}{38;5;245}        Some(DiffuseTheme::DEFAULT){49}{39}
-{48;5;233}{38;5;245}  144  {39}{38;5;245}    );{49}{39}
-{48;5;233}{38;5;245}@@ -730,4 +736,51 @@{49}{39}
-{48;5;233}{38;5;245}  736  {39}{38;5;245}    assert_eq!(chr_light_add, "\x1b[38;2;16;128;67m'x'\x1b[39m");{49}{39}
-{48;5;233}{38;5;245}  737  {39}{38;5;245}    assert_eq!(chr_light_del, "\x1b[38;2;190;45;55m'x'\x1b[39m");{49}{39}
-{48;5;233}{38;5;245}  738  {39}{38;5;245}    assert_eq!(chr_light_ctx, "\x1b[38;2;16;128;67m'x'\x1b[39m");{49}{39}
-{48;5;233}{38;5;245}  739  {39}{38;5;245}}{49}{39}
-{48;5;233}{38;5;120}  740 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;120}  741 +{39}{38;5;120}#[test]{49}{39}
-{48;5;233}{38;5;120}  742 +{39}{38;5;120}fn test_theme_auto_interactive_matches_env_tiers() {{49}{39}
-{48;5;233}{38;5;120}  743 +{39}{38;5;120}    let _guard = ENV_MUTEX.lock().unwrap();{49}{39}
-{48;5;233}{38;5;120}  744 +{39}{38;5;120}    // Interactive auto honors explicit names without querying.{49}{39}
-{48;5;233}{38;5;120}  745 +{39}{38;5;120}    unsafe {{49}{39}
-{48;5;233}{38;5;120}  746 +{39}{38;5;120}        env::set_var("DIFFUSE_THEME", "light");{49}{39}
-{48;5;233}{38;5;120}  747 +{39}{38;5;120}        assert_eq!(DiffuseTheme::auto_detect_interactive(), DiffuseTheme::LIGHT);{49}{39}
-{48;5;233}{38;5;120}  748 +{39}{38;5;120}        assert_eq!(DiffuseTheme::from_env_interactive(), DiffuseTheme::LIGHT);{49}{39}
-{48;5;233}{38;5;120}  749 +{39}{38;5;120}        env::set_var("DIFFUSE_THEME", "dark");{49}{39}
-{48;5;233}{38;5;120}  750 +{39}{38;5;120}        assert_eq!(DiffuseTheme::from_env_interactive(), DiffuseTheme::DEFAULT);{49}{39}
-{48;5;233}{38;5;120}  751 +{39}{38;5;120}        // Explicit auto, invalid values, and unset all fall through to the{49}{39}
-{48;5;233}{38;5;120}  752 +{39}{38;5;120}        // query-backed pipeline (a non-TTY test session resolves default).{49}{39}
-{48;5;233}{38;5;120}  753 +{39}{38;5;120}        env::set_var("DIFFUSE_THEME", "auto");{49}{39}
-{48;5;233}{38;5;120}  754 +{39}{38;5;120}        let auto_theme = DiffuseTheme::from_env_interactive();{49}{39}
-{48;5;233}{38;5;120}  755 +{39}{38;5;120}        assert!(auto_theme == DiffuseTheme::DEFAULT || auto_theme == DiffuseTheme::LIGHT);{49}{39}
-{48;5;233}{38;5;120}  756 +{39}{38;5;120}        env::set_var("DIFFUSE_THEME", "invalid");{49}{39}
-{48;5;233}{38;5;120}  757 +{39}{38;5;120}        let invalid_theme = DiffuseTheme::from_env_interactive();{49}{39}
-{48;5;233}{38;5;120}  758 +{39}{38;5;120}        assert!(invalid_theme == DiffuseTheme::DEFAULT || invalid_theme == DiffuseTheme::LIGHT);{49}{39}
-{48;5;233}{38;5;120}  759 +{39}{38;5;120}        env::remove_var("DIFFUSE_THEME");{49}{39}
-{48;5;233}{38;5;120}  760 +{39}{38;5;120}        let unset_theme = DiffuseTheme::from_env_interactive();{49}{39}
-{48;5;233}{38;5;120}  761 +{39}{38;5;120}        assert!(unset_theme == DiffuseTheme::DEFAULT || unset_theme == DiffuseTheme::LIGHT);{49}{39}
-{48;5;233}{38;5;120}  762 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  763 +{39}{38;5;120}}{49}{39}
-{48;5;233}{38;5;120}  764 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;120}  765 +{39}{38;5;120}#[test]{49}{39}
-{48;5;233}{38;5;120}  766 +{39}{38;5;120}fn test_theme_from_name_auto_stays_query_free() {{49}{39}
-{48;5;233}{38;5;120}  767 +{39}{38;5;120}    let _guard = ENV_MUTEX.lock().unwrap();{49}{39}
-{48;5;233}{38;5;120}  768 +{39}{38;5;120}    // `auto` by name resolves through the environment-only pipeline, so{49}{39}
-{48;5;233}{38;5;120}  769 +{39}{38;5;120}    // one-shot callers of `from_name` can never trigger a terminal query.{49}{39}
-{48;5;233}{38;5;120}  770 +{39}{38;5;120}    unsafe {{49}{39}
-{48;5;233}{38;5;120}  771 +{39}{38;5;120}        env::remove_var("DIFFUSE_THEME");{49}{39}
-{48;5;233}{38;5;120}  772 +{39}{38;5;120}        env::remove_var("COLORFGBG");{49}{39}
-{48;5;233}{38;5;120}  773 +{39}{38;5;120}        env::remove_var("TERM_BACKGROUND");{49}{39}
-{48;5;233}{38;5;120}  774 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  775 +{39}{38;5;120}    let named = DiffuseTheme::from_name("auto");{49}{39}
-{48;5;233}{38;5;120}  776 +{39}{38;5;120}    assert!(named.is_some());{49}{39}
-{48;5;233}{38;5;120}  777 +{39}{38;5;120}    let safe = DiffuseTheme::auto_detect();{49}{39}
-{48;5;233}{38;5;120}  778 +{39}{38;5;120}    assert_eq!(named, Some(safe));{49}{39}
-{48;5;233}{38;5;120}  779 +{39}{38;5;120}    // `DIFFUSE_THEME=auto` selects the same query-free pipeline (tier 1{49}{39}
-{48;5;233}{38;5;120}  780 +{39}{38;5;120}    // falls through to the lower environment tiers, never to a query).{49}{39}
-{48;5;233}{38;5;120}  781 +{39}{38;5;120}    unsafe {{49}{39}
-{48;5;233}{38;5;120}  782 +{39}{38;5;120}        env::set_var("DIFFUSE_THEME", "auto");{49}{39}
-{48;5;233}{38;5;120}  783 +{39}{38;5;120}        assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::auto_detect());{49}{39}
-{48;5;233}{38;5;120}  784 +{39}{38;5;120}        env::remove_var("DIFFUSE_THEME");{49}{39}
-{48;5;233}{38;5;120}  785 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  786 +{39}{38;5;120}}{49}{39}
 {38;5;203}--- a/crates/diffuse/src/main.rs{39}
 {38;5;120}+++ b/crates/diffuse/src/main.rs{39}
 {48;5;233}{38;5;245}@@ -339,9 +339,11 @@{49}{39}
@@ -206,7 +87,7 @@
 {48;5;233}{38;5;245}  347  {39}{38;5;245}Overrides the DIFFUSE_THEME environment variable."{49}{39}
 {48;5;233}{38;5;245}  348  {39}{38;5;245}    )]{49}{39}
 {48;5;233}{38;5;245}  349  {39}{38;5;245}    theme: Option<String>,{49}{39}
-{48;5;233}{38;5;245}@@ -1290,17 +1292,34 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1290,16 +1292,33 @@{49}{39}
 {48;5;233}{38;5;245} 1292  {39}{38;5;245}{49}{39}
 {48;5;233}{38;5;245} 1293  {39}{38;5;245}/// Resolve the active [`DiffuseTheme`] from the `--theme` CLI flag,{49}{39}
 {48;5;233}{38;5;245} 1294  {39}{38;5;245}/// falling back to the `DIFFUSE_THEME` environment variable and then the{49}{39}
@@ -232,18 +113,16 @@
 {48;5;233}{38;5;245} 1313  {39}{38;5;245}        }{49}{39}
 {48;5;233}{38;5;245} 1314  {39}{38;5;245}        eprintln!("diffuse: unknown theme '{name}', falling back to default theme");{49}{39}
 {48;5;233}{38;5;245} 1315  {39}{38;5;245}    }{49}{39}
+{48;5;233}{3;38;5;203} 1301{23} -{39}{38;5;203}    DiffuseTheme::from_env(){49}{39}
 {48;5;233}{38;5;120} 1316 +{39}{38;5;120}    if interactive {{49}{39}
 {48;5;233}{38;5;120} 1317 +{39}{38;5;120}        DiffuseTheme::from_env_interactive(){49}{39}
 {48;5;233}{38;5;120} 1318 +{39}{38;5;120}    } else {{49}{39}
-{48;5;233}{3;38;5;203} 1301{23} -{39}{38;5;203}    DiffuseTheme::from_env(){49}{39}
 {48;5;233}{38;5;120} 1319 +{39}{38;5;120}        DiffuseTheme::from_env(){49}{39}
-{48;5;233}{3;38;5;203} 1302{23} -{39}{38;5;203}}{49}{39}
 {48;5;233}{38;5;120} 1320 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120} 1321 +{39}{38;5;120}}{49}{39}
+{48;5;233}{38;5;245} 1321  {39}{38;5;245}}{49}{39}
 {48;5;233}{38;5;245} 1322  {39}{38;5;245}{49}{39}
 {48;5;233}{38;5;245} 1323  {39}{38;5;245}/// Configure global ANSI styling condition via `yansi` from CLI flags and{49}{39}
 {48;5;233}{38;5;245} 1324  {39}{38;5;245}/// environment.{49}{39}
-{48;5;233}{38;5;245} 1325  {39}{38;5;245}pub fn init_color_mode(color: &str, no_color: bool) -> bool {{49}{39}
 {48;5;233}{38;5;245}@@ -1334,9 +1353,8 @@{49}{39}
 {48;5;233}{38;5;245} 1353  {39}{38;5;245}{49}{39}
 {48;5;233}{38;5;245} 1354  {39}{38;5;245}    let stdin_tty = io::stdin().is_terminal();{49}{39}
@@ -457,4 +336,123 @@
 {48;5;233}{38;5;120} 1652 +{39}{38;5;120}        );{49}{39}
 {48;5;233}{38;5;120} 1653 +{39}{38;5;120}    }{49}{39}
 {48;5;233}{38;5;120} 1654 +{39}{38;5;120}}{49}{39}
+{38;5;203}--- a/crates/diffuse-render/src/theme/detect.rs{39}
+{38;5;120}+++ b/crates/diffuse-render/src/theme/detect.rs{39}
+{48;5;233}{38;5;245}@@ -167,9 +167,12 @@{49}{39}
+{48;5;233}{38;5;245}  167  {39}{38;5;245}/// Detect terminal background color mode across prioritized evaluation tiers:{49}{39}
+{48;5;233}{38;5;245}  168  {39}{38;5;245}/// 1. `DIFFUSE_THEME` environment override{49}{39}
+{48;5;233}{38;5;245}  169  {39}{38;5;245}/// 2. Non-TTY / dumb terminal bypass{49}{39}
+{48;5;233}{38;5;245}  170  {39}{38;5;245}/// 3. `TERM_BACKGROUND` and `COLORFGBG` environment indicators{49}{39}
+{48;5;233}{3;38;5;203}  171{23} -{39}{38;5;203}/// 4. OSC 11 dynamic query sequence with non-blocking 30ms timeout{49}{39}
+{48;5;233}{38;5;120}  171 +{39}{38;5;120}///{49}{39}
+{48;5;233}{38;5;120}  172 +{39}{38;5;120}/// Never writes to the terminal: safe in one-shot (pager/pipe/redirect){49}{39}
+{48;5;233}{38;5;120}  173 +{39}{38;5;120}/// modes. The OSC 11 dynamic query lives in{49}{39}
+{48;5;233}{38;5;120}  174 +{39}{38;5;120}/// [`detect_terminal_mode_interactive`] only.{49}{39}
+{48;5;233}{38;5;245}  175  {39}{38;5;245}#[must_use]{49}{39}
+{48;5;233}{38;5;245}  176  {39}{38;5;245}pub fn detect_terminal_mode() -> Option<TerminalMode> {{49}{39}
+{48;5;233}{38;5;245}  177  {39}{38;5;245}    if let Ok(val) = env::var("DIFFUSE_THEME") {{49}{39}
+{48;5;233}{38;5;245}  178  {39}{38;5;245}        match val.trim().to_lowercase().as_str() {{49}{39}
+{48;5;233}{38;5;245}@@ -197,6 +200,20 @@{49}{39}
+{48;5;233}{38;5;245}  200  {39}{38;5;245}    {{49}{39}
+{48;5;233}{38;5;245}  201  {39}{38;5;245}        return Some(mode);{49}{39}
+{48;5;233}{38;5;245}  202  {39}{38;5;245}    }{49}{39}
+{48;5;233}{38;5;245}  203  {39}{38;5;245}{49}{39}
+{48;5;233}{3;38;5;203}  201{23} -{39}{38;5;203}    query_terminal_mode_osc11(){49}{39}
+{48;5;233}{38;5;120}  204 +{39}{38;5;120}    None{49}{39}
+{48;5;233}{38;5;120}  205 +{39}{38;5;120}}{49}{39}
+{48;5;233}{38;5;120}  206 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}  207 +{39}{38;5;120}/// Full detection pipeline for interactive sessions: the environment tiers{49}{39}
+{48;5;233}{38;5;120}  208 +{39}{38;5;120}/// of [`detect_terminal_mode`], then the OSC 11 dynamic query with a{49}{39}
+{48;5;233}{38;5;120}  209 +{39}{38;5;120}/// non-blocking 30ms timeout.{49}{39}
+{48;5;233}{38;5;120}  210 +{39}{38;5;120}///{49}{39}
+{48;5;233}{38;5;120}  211 +{39}{38;5;120}/// Call ONLY when the process owns the terminal for its whole lifetime{49}{39}
+{48;5;233}{38;5;120}  212 +{39}{38;5;120}/// (raw mode held, all stdin consumed — the interactive TUI). A one-shot{49}{39}
+{48;5;233}{38;5;120}  213 +{39}{38;5;120}/// process that queries and exits can outrun a slow terminal response;{49}{39}
+{48;5;233}{38;5;120}  214 +{39}{38;5;120}/// the late reply then arrives as shell input — echoed garbage plus{49}{39}
+{48;5;233}{38;5;120}  215 +{39}{38;5;120}/// phantom typed text (`11;rgb:...`).{49}{39}
+{48;5;233}{38;5;120}  216 +{39}{38;5;120}#[must_use]{49}{39}
+{48;5;233}{38;5;120}  217 +{39}{38;5;120}pub fn detect_terminal_mode_interactive() -> Option<TerminalMode> {{49}{39}
+{48;5;233}{38;5;120}  218 +{39}{38;5;120}    detect_terminal_mode().or_else(query_terminal_mode_osc11){49}{39}
+{48;5;233}{38;5;245}  219  {39}{38;5;245}}{49}{39}
+{38;5;203}--- a/crates/diffuse-render/src/theme/tests.rs{39}
+{38;5;120}+++ b/crates/diffuse-render/src/theme/tests.rs{39}
+{48;5;233}{38;5;245}@@ -1,10 +1,15 @@{49}{39}
+{48;5;233}{3;38;5;203}    1{23} -{39}{38;5;203}use std::env;{49}{39}
+{48;5;233}{38;5;120}    1 +{39}{38;5;120}use std::{env, sync::Mutex};{49}{39}
+{48;5;233}{38;5;245}    2  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}    3  {39}{38;5;245}use diffuse_syntax::color::TokenColor;{49}{39}
+{48;5;233}{38;5;245}    4  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}    5  {39}{38;5;245}use super::*;{49}{39}
+{48;5;233}{38;5;245}    6  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;120}    7 +{39}{38;5;120}/// Serializes the environment-touching tests below: process env is global,{49}{39}
+{48;5;233}{38;5;120}    8 +{39}{38;5;120}/// so parallel auto-detect tests would otherwise observe each other's{49}{39}
+{48;5;233}{38;5;120}    9 +{39}{38;5;120}/// `DIFFUSE_THEME`/`COLORFGBG` values.{49}{39}
+{48;5;233}{38;5;120}   10 +{39}{38;5;120}static ENV_MUTEX: Mutex<()> = Mutex::new(());{49}{39}
+{48;5;233}{38;5;120}   11 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;245}   12  {39}{38;5;245}#[test]{49}{39}
+{48;5;233}{38;5;245}   13  {39}{38;5;245}fn test_default_theme_token_colors() {{49}{39}
+{48;5;233}{38;5;245}   14  {39}{38;5;245}    let theme = DiffuseTheme::DEFAULT;{49}{39}
+{48;5;233}{38;5;245}   15  {39}{38;5;245}    let kw_add = theme.render_token(TokenColor::Keyword, "fn", "add", None, None);{49}{39}
+{48;5;233}{38;5;245}@@ -131,8 +136,9 @@{49}{39}
+{48;5;233}{38;5;245}  136  {39}{38;5;245}}{49}{39}
+{48;5;233}{38;5;245}  137  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}  138  {39}{38;5;245}#[test]{49}{39}
+{48;5;233}{38;5;245}  139  {39}{38;5;245}fn test_theme_from_name_and_env() {{49}{39}
+{48;5;233}{38;5;120}  140 +{39}{38;5;120}    let _guard = ENV_MUTEX.lock().unwrap();{49}{39}
+{48;5;233}{38;5;245}  141  {39}{38;5;245}    assert_eq!({49}{39}
+{48;5;233}{38;5;245}  142  {39}{38;5;245}        DiffuseTheme::from_name("default"),{49}{39}
+{48;5;233}{38;5;245}  143  {39}{38;5;245}        Some(DiffuseTheme::DEFAULT){49}{39}
+{48;5;233}{38;5;245}  144  {39}{38;5;245}    );{49}{39}
+{48;5;233}{38;5;245}@@ -730,4 +736,51 @@{49}{39}
+{48;5;233}{38;5;245}  736  {39}{38;5;245}    assert_eq!(chr_light_add, "\x1b[38;2;16;128;67m'x'\x1b[39m");{49}{39}
+{48;5;233}{38;5;245}  737  {39}{38;5;245}    assert_eq!(chr_light_del, "\x1b[38;2;190;45;55m'x'\x1b[39m");{49}{39}
+{48;5;233}{38;5;245}  738  {39}{38;5;245}    assert_eq!(chr_light_ctx, "\x1b[38;2;16;128;67m'x'\x1b[39m");{49}{39}
+{48;5;233}{38;5;245}  739  {39}{38;5;245}}{49}{39}
+{48;5;233}{38;5;120}  740 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}  741 +{39}{38;5;120}#[test]{49}{39}
+{48;5;233}{38;5;120}  742 +{39}{38;5;120}fn test_theme_auto_interactive_matches_env_tiers() {{49}{39}
+{48;5;233}{38;5;120}  743 +{39}{38;5;120}    let _guard = ENV_MUTEX.lock().unwrap();{49}{39}
+{48;5;233}{38;5;120}  744 +{39}{38;5;120}    // Interactive auto honors explicit names without querying.{49}{39}
+{48;5;233}{38;5;120}  745 +{39}{38;5;120}    unsafe {{49}{39}
+{48;5;233}{38;5;120}  746 +{39}{38;5;120}        env::set_var("DIFFUSE_THEME", "light");{49}{39}
+{48;5;233}{38;5;120}  747 +{39}{38;5;120}        assert_eq!(DiffuseTheme::auto_detect_interactive(), DiffuseTheme::LIGHT);{49}{39}
+{48;5;233}{38;5;120}  748 +{39}{38;5;120}        assert_eq!(DiffuseTheme::from_env_interactive(), DiffuseTheme::LIGHT);{49}{39}
+{48;5;233}{38;5;120}  749 +{39}{38;5;120}        env::set_var("DIFFUSE_THEME", "dark");{49}{39}
+{48;5;233}{38;5;120}  750 +{39}{38;5;120}        assert_eq!(DiffuseTheme::from_env_interactive(), DiffuseTheme::DEFAULT);{49}{39}
+{48;5;233}{38;5;120}  751 +{39}{38;5;120}        // Explicit auto, invalid values, and unset all fall through to the{49}{39}
+{48;5;233}{38;5;120}  752 +{39}{38;5;120}        // query-backed pipeline (a non-TTY test session resolves default).{49}{39}
+{48;5;233}{38;5;120}  753 +{39}{38;5;120}        env::set_var("DIFFUSE_THEME", "auto");{49}{39}
+{48;5;233}{38;5;120}  754 +{39}{38;5;120}        let auto_theme = DiffuseTheme::from_env_interactive();{49}{39}
+{48;5;233}{38;5;120}  755 +{39}{38;5;120}        assert!(auto_theme == DiffuseTheme::DEFAULT || auto_theme == DiffuseTheme::LIGHT);{49}{39}
+{48;5;233}{38;5;120}  756 +{39}{38;5;120}        env::set_var("DIFFUSE_THEME", "invalid");{49}{39}
+{48;5;233}{38;5;120}  757 +{39}{38;5;120}        let invalid_theme = DiffuseTheme::from_env_interactive();{49}{39}
+{48;5;233}{38;5;120}  758 +{39}{38;5;120}        assert!(invalid_theme == DiffuseTheme::DEFAULT || invalid_theme == DiffuseTheme::LIGHT);{49}{39}
+{48;5;233}{38;5;120}  759 +{39}{38;5;120}        env::remove_var("DIFFUSE_THEME");{49}{39}
+{48;5;233}{38;5;120}  760 +{39}{38;5;120}        let unset_theme = DiffuseTheme::from_env_interactive();{49}{39}
+{48;5;233}{38;5;120}  761 +{39}{38;5;120}        assert!(unset_theme == DiffuseTheme::DEFAULT || unset_theme == DiffuseTheme::LIGHT);{49}{39}
+{48;5;233}{38;5;120}  762 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}  763 +{39}{38;5;120}}{49}{39}
+{48;5;233}{38;5;120}  764 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}  765 +{39}{38;5;120}#[test]{49}{39}
+{48;5;233}{38;5;120}  766 +{39}{38;5;120}fn test_theme_from_name_auto_stays_query_free() {{49}{39}
+{48;5;233}{38;5;120}  767 +{39}{38;5;120}    let _guard = ENV_MUTEX.lock().unwrap();{49}{39}
+{48;5;233}{38;5;120}  768 +{39}{38;5;120}    // `auto` by name resolves through the environment-only pipeline, so{49}{39}
+{48;5;233}{38;5;120}  769 +{39}{38;5;120}    // one-shot callers of `from_name` can never trigger a terminal query.{49}{39}
+{48;5;233}{38;5;120}  770 +{39}{38;5;120}    unsafe {{49}{39}
+{48;5;233}{38;5;120}  771 +{39}{38;5;120}        env::remove_var("DIFFUSE_THEME");{49}{39}
+{48;5;233}{38;5;120}  772 +{39}{38;5;120}        env::remove_var("COLORFGBG");{49}{39}
+{48;5;233}{38;5;120}  773 +{39}{38;5;120}        env::remove_var("TERM_BACKGROUND");{49}{39}
+{48;5;233}{38;5;120}  774 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}  775 +{39}{38;5;120}    let named = DiffuseTheme::from_name("auto");{49}{39}
+{48;5;233}{38;5;120}  776 +{39}{38;5;120}    assert!(named.is_some());{49}{39}
+{48;5;233}{38;5;120}  777 +{39}{38;5;120}    let safe = DiffuseTheme::auto_detect();{49}{39}
+{48;5;233}{38;5;120}  778 +{39}{38;5;120}    assert_eq!(named, Some(safe));{49}{39}
+{48;5;233}{38;5;120}  779 +{39}{38;5;120}    // `DIFFUSE_THEME=auto` selects the same query-free pipeline (tier 1{49}{39}
+{48;5;233}{38;5;120}  780 +{39}{38;5;120}    // falls through to the lower environment tiers, never to a query).{49}{39}
+{48;5;233}{38;5;120}  781 +{39}{38;5;120}    unsafe {{49}{39}
+{48;5;233}{38;5;120}  782 +{39}{38;5;120}        env::set_var("DIFFUSE_THEME", "auto");{49}{39}
+{48;5;233}{38;5;120}  783 +{39}{38;5;120}        assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::auto_detect());{49}{39}
+{48;5;233}{38;5;120}  784 +{39}{38;5;120}        env::remove_var("DIFFUSE_THEME");{49}{39}
+{48;5;233}{38;5;120}  785 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}  786 +{39}{38;5;120}}{49}{39}
 {0}

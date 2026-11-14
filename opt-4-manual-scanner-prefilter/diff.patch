@@ -1,8 +1,7 @@
 diff --git a/src/collapse/mod.rs b/src/collapse/mod.rs
-index 98081d8..76beaa6 100644
 --- a/src/collapse/mod.rs
 +++ b/src/collapse/mod.rs
-@@ -319,13 +319,36 @@ pub fn collapse_hunk_rows(
+@@ -319,13 +319,36 @@
          // broken by the first in the eager order (the smallest k at the
          // winning length).
          let ot_chars = content_char_len(&r.text);
@@ -39,7 +38,7 @@ index 98081d8..76beaa6 100644
                  for w in 2..=(n - k) {
                      if w <= best_run_len {
                          continue; // cannot be STRICTLY longer than the best
-@@ -360,8 +383,16 @@ pub fn collapse_hunk_rows(
+@@ -360,8 +383,16 @@
                      let tok_hi = sr.tok_prefix[k + w];
                      let nt_ids = &sr.ids[tok_lo..tok_hi];
                      let nt_tok_chars = &sr.tok_chars[tok_lo..tok_hi];
@@ -56,7 +55,7 @@ index 98081d8..76beaa6 100644
                      // all-blank (nt_ids empty ⟺ every add's content-token
                      // list is empty) — the empty-token tie-break branch.
                      // The old per-window LineTokens set `trimmed: ""`
-@@ -384,8 +415,9 @@ pub fn collapse_hunk_rows(
+@@ -384,8 +415,9 @@
                          nt_chars,
                          &nt_trimmed,
                          &interner.ws,
@@ -67,10 +66,9 @@ index 98081d8..76beaa6 100644
                          best_run = Some(win.to_vec());
                          best_run_len = w;
 diff --git a/src/lcs/mod.rs b/src/lcs/mod.rs
-index b7a559f..f8d9ae5 100644
 --- a/src/lcs/mod.rs
 +++ b/src/lcs/mod.rs
-@@ -231,8 +231,77 @@ pub fn lcs_pairs_ids(
+@@ -231,8 +231,77 @@
      }
      pairs
  }
@@ -149,10 +147,9 @@ index b7a559f..f8d9ae5 100644
      text: &str,
      toks: &[String],
 diff --git a/src/similarity/mod.rs b/src/similarity/mod.rs
-index 13477c8..796d36b 100644
 --- a/src/similarity/mod.rs
 +++ b/src/similarity/mod.rs
-@@ -173,25 +173,24 @@ pub fn line_similarity_parts_tokens(
+@@ -173,25 +173,24 @@
  /// Behavior-identical to `line_similarity_parts_tokens(…).sim` — the
  /// window scan builds NO per-window `LineTokens`: the run's ids/chars are
  /// precomputed once and each window is a slice into them (move the data,
@@ -183,10 +180,9 @@ index 13477c8..796d36b 100644
          matched as f64 / total as f64
      } else {
 diff --git a/src/syntax/mod.rs b/src/syntax/mod.rs
-index 3bd44d7..85db09a 100644
 --- a/src/syntax/mod.rs
 +++ b/src/syntax/mod.rs
-@@ -280,8 +280,253 @@ pub const MD_SGR_UNDERLINE: u32 = 4;
+@@ -280,8 +280,253 @@
  pub const MD_SGR_STRIKE: u32 = 9;
  
  /// Classify a run of text into semantic tokens (plain `text` when there is
@@ -440,7 +436,7 @@ index 3bd44d7..85db09a 100644
      let Some(profile) = profile else {
          return vec![ClassifiedToken {
              color: "text".into(),
-@@ -295,21 +540,24 @@ pub fn classify_tokens(text: &str, profile: Option<&LangProfile>) -> Vec<Classif
+@@ -295,21 +540,24 @@
              sgr: None,
              text: text.into(),
          }];
@@ -472,7 +468,7 @@ index 3bd44d7..85db09a 100644
              || tok.starts_with("//")
              || tok.starts_with("/*")
          {
-@@ -350,9 +598,9 @@ pub fn classify_tokens(text: &str, profile: Option<&LangProfile>) -> Vec<Classif
+@@ -350,9 +598,9 @@
              color: color.into(),
              sgr: None,
              text: tok.into(),

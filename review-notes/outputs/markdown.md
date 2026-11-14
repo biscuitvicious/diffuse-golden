@@ -1,25 +1,25 @@
 ### Diff Summary
 
-**16 files changed**: **-185** deletions, **+670** additions
+**16 files changed**: **-180** deletions, **+665** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `crates/diffuse-core/src/git.rs` | `35kB ➞ 36kB` | -0 | +8 |
-| `crates/diffuse-core/src/notes.rs` | `27kB ➞ 30kB` | -44 | +128 |
-| `crates/diffuse-core/src/notes/tests.rs` | `30kB ➞ 34kB` | -0 | +126 |
+| `crates/diffuse-core/src/notes.rs` | `27kB ➞ 30kB` | -40 | +124 |
 | `crates/diffuse-core/src/parse.rs` | `28kB` | -1 | +1 |
 | `crates/diffuse-core/src/pipeline.rs` | `53kB ➞ 54kB` | -1 | +8 |
-| `crates/diffuse-core/src/pipeline/tests.rs` | `67kB ➞ 70kB` | -11 | +87 |
 | `crates/diffuse-core/src/wire.rs` | `42kB` | -0 | +1 |
-| `crates/diffuse-tui/src/app/navigation/tests.rs` | `44kB` | -3 | +5 |
-| `crates/diffuse-tui/src/app/notes.rs` | `29kB ➞ 27kB` | -91 | +51 |
-| `crates/diffuse-tui/src/app/notes/tests.rs` | `40kB ➞ 46kB` | -9 | +195 |
-| `crates/diffuse-tui/src/app/render.rs` | `46kB` | -6 | +2 |
-| `crates/diffuse-tui/src/app/tests.rs` | `150kB` | -3 | +5 |
-| `crates/diffuse-tui/src/view/diff_grid.rs` | `19kB` | -8 | +12 |
-| `crates/diffuse-tui/src/view/diff_grid/tests.rs` | `27kB ➞ 28kB` | -1 | +33 |
 | `crates/diffuse-tui/tests/app_integration.rs` | `25kB` | -3 | +5 |
 | `crates/diffuse/src/notes_cli.rs` | `24kB` | -4 | +3 |
+| `crates/diffuse-core/src/notes/tests.rs` | `30kB ➞ 34kB` | -0 | +126 |
+| `crates/diffuse-core/src/pipeline/tests.rs` | `67kB ➞ 70kB` | -11 | +87 |
+| `crates/diffuse-tui/src/app/notes.rs` | `29kB ➞ 27kB` | -91 | +51 |
+| `crates/diffuse-tui/src/app/render.rs` | `46kB` | -6 | +2 |
+| `crates/diffuse-tui/src/app/tests.rs` | `150kB` | -3 | +5 |
+| `crates/diffuse-tui/src/view/diff_grid.rs` | `19kB` | -7 | +11 |
+| `crates/diffuse-tui/src/app/navigation/tests.rs` | `44kB` | -3 | +5 |
+| `crates/diffuse-tui/src/app/notes/tests.rs` | `40kB ➞ 46kB` | -9 | +195 |
+| `crates/diffuse-tui/src/view/diff_grid/tests.rs` | `27kB ➞ 28kB` | -1 | +33 |
 
 <details open>
 <summary><b>crates/diffuse-core/src/git.rs</b> <code>(35kB ➞ 36kB: -0 +8)</code></summary>
@@ -47,7 +47,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/notes.rs</b> <code>(27kB ➞ 30kB: -44 +128)</code></summary>
+<summary><b>crates/diffuse-core/src/notes.rs</b> <code>(27kB ➞ 30kB: -40 +124)</code></summary>
 
 ```diff
 @@ -28,9 +28,9 @@
@@ -85,6 +85,8 @@
 +    {
          let mut hash: u32 = 0x811c9dc5;
 -        for byte in content.trim().as_bytes() {
+-            hash ^= *byte as u32;
+-            hash = hash.wrapping_mul(0x01000193);
 +        let mut first = true;
 +        for line in lines {
 +            if !first {
@@ -93,13 +95,10 @@
 +            }
 +            first = false;
 +            for byte in line.trim().as_bytes() {
--            hash ^= *byte as u32;
 +                hash ^= *byte as u32;
--            hash = hash.wrapping_mul(0x01000193);
 +                hash = hash.wrapping_mul(0x01000193);
--        }
 +            }
-+        }
+         }
          let val = if hash == 0 { 1 } else { hash };
          // SAFETY: val is guaranteed non-zero.
          Self(unsafe { NonZero::new_unchecked(val) })
@@ -293,6 +292,15 @@
          {
              return notes.iter().collect();
          }
+-        let prefix = format!("{r}@");
+-        let matching: Vec<&'a ReviewNote> = db
+-            .iter()
+-            .filter(|(k, _)| k.starts_with(&prefix))
+-            .filter_map(|(_, repo_map)| repo_map.get(file))
+-            .flatten()
+-            .collect();
+-        if !matching.is_empty() {
+-            return matching;
 +        if let Some((repo_name, commit)) = r.split_once('@') {
 +            let prefix = format!("{repo_name}@");
 +            return db
@@ -308,22 +316,13 @@
 +                .flatten()
 +                .collect();
 +        } else {
--        let prefix = format!("{r}@");
 +            let prefix = format!("{r}@");
--        let matching: Vec<&'a ReviewNote> = db
 +            return db
--            .iter()
 +                .iter()
--            .filter(|(k, _)| k.starts_with(&prefix))
 +                .filter(|(k, _)| k.as_str() == r || k.starts_with(&prefix))
--            .filter_map(|(_, repo_map)| repo_map.get(file))
 +                .filter_map(|(_, repo_map)| repo_map.get(file))
--            .flatten()
 +                .flatten()
--            .collect();
 +                .collect();
--        if !matching.is_empty() {
--            return matching;
          }
      }
      db.values()
@@ -335,28 +334,25 @@
              }
          }
 -        let prefix = format!("{r}@");
+-        for (k, repo_map) in db {
+-            if k.starts_with(&prefix) {
+-                for (f, notes) in repo_map {
+-                    if !notes.is_empty() {
+-                        files.insert(f.clone());
 +        if let Some((repo_name, commit)) = r.split_once('@') {
 +            let prefix = format!("{repo_name}@");
--        for (k, repo_map) in db {
 +            for (k, repo_map) in db {
--            if k.starts_with(&prefix) {
 +                if let Some(hash) = k.strip_prefix(&prefix)
 +                    && (commit.starts_with(hash) || hash.starts_with(commit))
 +                {
--                for (f, notes) in repo_map {
 +                    for (f, notes) in repo_map {
--                    if !notes.is_empty() {
 +                        if !notes.is_empty() {
--                        files.insert(f.clone());
 +                            files.insert(f.clone());
--                    }
 +                        }
--                }
-+                    }
--            }
-+                }
+                     }
+                 }
+             }
 -        }
-+            }
 -        if files.is_empty() {
 -            let base_r = r.split('@').next().unwrap_or(r);
 -            let base_prefix = format!("{base_r}@");
@@ -383,11 +379,164 @@
 ```
 
 > [!NOTE]
+> 💬 **Line 50**: SHOULD NOT APPEAR: Another note from commit 0000000000000000000000000000000000000000.
+>
+> [!NOTE]
 > 💬 **Line 32**: Ambiguity guard test: line content matches (    }), but chunk is not unique across the file. The uniqueness check prevents false re-anchoring and safely places the note onto the file header banner.
 >
 > [!NOTE]
 > 💬 **Lines 365-465**: Cross-hunk span test: selection spans across Hunk 1 and Hunk 2, bridging the unmodified gap between them to verify automatic hunk merging.
 >
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/parse.rs</b> <code>(28kB: -1 +1)</code></summary>
+
+```diff
+@@ -382,9 +382,9 @@
+     }
+ }
+ 
+ /// A hunk: the `@@ -old +new @@` region of a diff.
+-#[derive(Clone, PartialEq, Eq, Debug, Serialize)]
++#[derive(Clone, PartialEq, Eq, Debug, Serialize, Default)]
+ pub struct Hunk {
+     pub old_start: u32,
+     pub old_count: u32,
+     pub new_start: u32,
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/pipeline.rs</b> <code>(53kB ➞ 54kB: -1 +8)</code></summary>
+
+```diff
+@@ -281,9 +281,9 @@
+         untracked_skipped: Vec::new(),
+     }
+ }
+ 
+-fn split_content_lines(s: &str) -> Vec<&str> {
++pub(crate) fn split_content_lines(s: &str) -> Vec<&str> {
+     let stripped = s.strip_suffix('\r').unwrap_or(s);
+     let stripped = stripped.strip_suffix('\n').unwrap_or(stripped);
+     let stripped = stripped.strip_suffix('\r').unwrap_or(stripped);
+     stripped
+
+@@ -1296,8 +1296,15 @@
+     //    diff hunks.
+     let uncovered: Vec<&ReviewNote> = notes
+         .into_iter()
+         .filter(|note| {
++            let content_lines = match note.side {
++                Side::New => &f.new_content,
++                Side::Old => &f.old_content,
++            };
++            if !crate::notes::note_anchors_in_file(note, content_lines) {
++                return false;
++            }
+             !f.hunks.iter().any(|h| match note.side {
+                 Side::New => {
+                     let h_start = h.new_start;
+                     let h_end = h.new_start + h.new_count.saturating_sub(1);
+```
+
+> [!NOTE]
+> 💬 **Line 10**: SHOULD NOT APPEAR: This note belongs to commit 0000000000000000000000000000000000000000.
+>
+> [!NOTE]
+> 💬 **Line 285**: Stale note test: created when function was private (fn split_content_lines). Content was modified to pub(crate), so hash mismatch safely forces placement onto the file header banner.
+>
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/wire.rs</b> <code>(42kB: -0 +1)</code></summary>
+
+```diff
+@@ -693,8 +693,9 @@
+ 
+ /// A hunk in the wire contract: change coordinates and its collapsed rows.
+ #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+ #[serde(rename_all = "camelCase")]
++#[derive(Default)]
+ pub struct OutputHunk {
+     pub old_start: u32,
+     pub old_count: u32,
+     pub new_start: u32,
+```
+
+*✅ 1 resolved note omitted (use --resolved or --all to show)*
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/tests/app_integration.rs</b> <code>(25kB: -3 +5)</code></summary>
+
+```diff
+@@ -30,18 +30,20 @@
+ +    // new comment — em dash updated
+ +    let y = 2;
+  }
+ "#;
++    let prefix: String = (1..1025).map(|i| format!("line {i}\n")).collect();
+     let new_content = [(
+         "filesystem.rs".to_string(),
+-        "fn test() {\n    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}\n"
+-            .to_string(),
++        format!(
++            "{prefix}    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}}\n"
++        ),
+     )]
+     .into_iter()
+     .collect();
+     let old_content = [(
+         "filesystem.rs".to_string(),
+-        "fn test() {\n    let x = 1;\n    // old comment — em dash\n}\n".to_string(),
++        format!("{prefix}    let x = 1;\n    // old comment — em dash\n}}\n"),
+     )]
+     .into_iter()
+     .collect();
+     run_pipeline_full(
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse/src/notes_cli.rs</b> <code>(24kB: -4 +3)</code></summary>
+
+```diff
+@@ -9,9 +9,9 @@
+ 
+ use diffuse::{
+     git::is_inside_work_tree,
+     notes::{
+-        find_note_in_db, generate_note_id, hash_line_content, now_millis, reply_to_note_text,
++        LineHash, find_note_in_db, generate_note_id, now_millis, reply_to_note_text,
+         synthesize_source_lines, update_note_in_db,
+     },
+     prelude::*,
+ };
+
+@@ -385,13 +385,12 @@
+                 };
+                 synthesize_source_lines(repo_root, &file_path, side_val, start_line, end_line)
+             };
+ 
+-            // 6. Calculate line hash from the last line of the source range (anchoring
+-            //    point)
++            // 6. Calculate compound line hash across all lines of the source range
+             let line_hash_val = source_lines_val
+                 .as_ref()
+-                .and_then(|s| s.lines().last().map(hash_line_content));
++                .map(|s| LineHash::from_lines(s.lines()));
+ 
+             // 7. Generate note ID
+             let note_id = generate_note_id();
+ 
+```
 
 </details>
 
@@ -541,65 +690,6 @@
  #[test]
  fn test_note_files_for_repo() {
 ```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/parse.rs</b> <code>(28kB: -1 +1)</code></summary>
-
-```diff
-@@ -382,9 +382,9 @@
-     }
- }
- 
- /// A hunk: the `@@ -old +new @@` region of a diff.
--#[derive(Clone, PartialEq, Eq, Debug, Serialize)]
-+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Default)]
- pub struct Hunk {
-     pub old_start: u32,
-     pub old_count: u32,
-     pub new_start: u32,
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/pipeline.rs</b> <code>(53kB ➞ 54kB: -1 +8)</code></summary>
-
-```diff
-@@ -281,9 +281,9 @@
-         untracked_skipped: Vec::new(),
-     }
- }
- 
--fn split_content_lines(s: &str) -> Vec<&str> {
-+pub(crate) fn split_content_lines(s: &str) -> Vec<&str> {
-     let stripped = s.strip_suffix('\r').unwrap_or(s);
-     let stripped = stripped.strip_suffix('\n').unwrap_or(stripped);
-     let stripped = stripped.strip_suffix('\r').unwrap_or(stripped);
-     stripped
-
-@@ -1296,8 +1296,15 @@
-     //    diff hunks.
-     let uncovered: Vec<&ReviewNote> = notes
-         .into_iter()
-         .filter(|note| {
-+            let content_lines = match note.side {
-+                Side::New => &f.new_content,
-+                Side::Old => &f.old_content,
-+            };
-+            if !crate::notes::note_anchors_in_file(note, content_lines) {
-+                return false;
-+            }
-             !f.hunks.iter().any(|h| match note.side {
-                 Side::New => {
-                     let h_start = h.new_start;
-                     let h_end = h.new_start + h.new_count.saturating_sub(1);
-```
-
-> [!NOTE]
-> 💬 **Line 285**: Stale note test: created when function was private (fn split_content_lines). Content was modified to pub(crate), so hash mismatch safely forces placement onto the file header banner.
->
 
 </details>
 
@@ -820,58 +910,6 @@
 +        "Mismatched note must not synthesize a hunk"
 +    );
 +}
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/wire.rs</b> <code>(42kB: -0 +1)</code></summary>
-
-```diff
-@@ -693,8 +693,9 @@
- 
- /// A hunk in the wire contract: change coordinates and its collapsed rows.
- #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
- #[serde(rename_all = "camelCase")]
-+#[derive(Default)]
- pub struct OutputHunk {
-     pub old_start: u32,
-     pub old_count: u32,
-     pub new_start: u32,
-```
-
-*✅ 1 resolved note omitted (use --resolved or --all to show)*
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/navigation/tests.rs</b> <code>(44kB: -3 +5)</code></summary>
-
-```diff
-@@ -19,18 +19,20 @@
- +    // new comment — em dash updated
- +    let y = 2;
-  }
- "#;
-+    let prefix: String = (1..1025).map(|i| format!("line {i}\n")).collect();
-     let new_content = [(
-         "filesystem.rs".to_string(),
--        "fn test() {\n    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}\n"
--            .to_string(),
-+        format!(
-+            "{prefix}    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}}\n"
-+        ),
-     )]
-     .into_iter()
-     .collect();
-     let old_content = [(
-         "filesystem.rs".to_string(),
--        "fn test() {\n    let x = 1;\n    // old comment — em dash\n}\n".to_string(),
-+        format!("{prefix}    let x = 1;\n    // old comment — em dash\n}}\n"),
-     )]
-     .into_iter()
-     .collect();
-     run_pipeline_full(
 ```
 
 </details>
@@ -1121,6 +1159,174 @@
                  if target_row == row_idx {
                      let full_text = if self.show_source_lines
                          && let Some(ref src) = n.source_lines
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/render.rs</b> <code>(46kB: -6 +2)</code></summary>
+
+```diff
+@@ -889,13 +889,8 @@
+             }
+             if vis_i >= content_end_vis {
+                 break;
+             }
+-            if sticky.is_some_and(|s| s.banner_row == idx) {
+-                vis_i += count;
+-                continue;
+-            }
+-
+             let in_band = band[idx];
+             let in_hunk_extent = !in_band && hunk_extent[idx];
+ 
+             let div_segs = if let Some(&(div_fi, div_hi)) = div_at.get(&idx) {
+
+@@ -935,10 +930,11 @@
+                     let file_obj = &self.output.files[item.file_idx];
+                     let is_collapsed = self.collapsed_files.contains(&item.file_idx);
+                     let seg_count = seg_counts[idx];
+                     let common_prefix = self.output.common_directory_prefix();
++                    let is_sticky = sticky.is_some_and(|s| s.banner_row == idx);
+                     for s_idx in 0..seg_count {
+-                        if vis_i >= content_start_vis && vis_i < content_end_vis {
++                        if !is_sticky && vis_i >= content_start_vis && vis_i < content_end_vis {
+                             let is_selected = idx == self.row_idx && self.vis_line == s_idx;
+                             let is_current = item.file_idx == self.current_file_idx();
+                             let text_cols = content_width.max(1);
+                             let seg_start = s_idx * text_cols;
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(150kB: -3 +5)</code></summary>
+
+```diff
+@@ -32,18 +32,20 @@
+ +    // new comment — em dash updated
+ +    let y = 2;
+  }
+ "#;
++    let prefix: String = (1..1025).map(|i| format!("line {i}\n")).collect();
+     let new_content = [(
+         "filesystem.rs".to_string(),
+-        "fn test() {\n    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}\n"
+-            .to_string(),
++        format!(
++            "{prefix}    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}}\n"
++        ),
+     )]
+     .into_iter()
+     .collect();
+     let old_content = [(
+         "filesystem.rs".to_string(),
+-        "fn test() {\n    let x = 1;\n    // old comment — em dash\n}\n".to_string(),
++        format!("{prefix}    let x = 1;\n    // old comment — em dash\n}}\n"),
+     )]
+     .into_iter()
+     .collect();
+     run_pipeline_full(
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/view/diff_grid.rs</b> <code>(19kB: -7 +11)</code></summary>
+
+```diff
+@@ -59,10 +59,10 @@
+         None
+     }
+ }
+ 
+ /// Char column of the collapse/expand triangle in [`file_header_text`].
+ pub const FILE_HEADER_INDICATOR_COL: usize = 5;
+ 
+ /// Indicator prefix (with file position badge) and collapse tag of a file
+ /// header banner row: `════ ▼ F3/17 · ` or `════ F3/17 · ` for binaries.
+ fn file_header_indicator(file: &OutputFile, badge: Badge, is_collapsed: bool) -> (String, String) {
+
+@@ -340,15 +340,19 @@
+ 
+     let counts = hunk.counts();
+     let (dels, adds, mods, movs) = (counts.dels, counts.adds, counts.mods, counts.movs);
+     let total = dels + adds + mods + movs;
+-    let unit = if total == 1 { "line" } else { "lines" };
+-    let summary = format!("{} {unit}", total);
+-    let counts_str = format_counts_plain(&counts);
+-    let summary = if counts_str.is_empty() {
+-        summary
++    let summary_part = if total > 0 {
++        let unit = if total == 1 { "line" } else { "lines" };
++        let s = format!("{total} {unit}");
++        let counts_str = format_counts_plain(&counts);
++        if counts_str.is_empty() {
++            format!(" · {s}")
++        } else {
++            format!(" · {s}: {counts_str}")
++        }
+     } else {
+-        format!("{summary}: {counts_str}")
++        String::new()
+     };
+ 
+     let gap_part = if hidden_gap > 0 {
+         let gap_unit = if hidden_gap == 1 { "line" } else { "lines" };
+
+@@ -360,9 +364,9 @@
+         format!(" · {hidden_gap} more {gap_unit}: {arrows}")
+     } else {
+         String::new()
+     };
+-    format!("──── {} · {summary}{gap_part} ────", badge.hunk_text())
++    format!("──── {}{summary_part}{gap_part} ────", badge.hunk_text())
+ }
+ 
+ /// Visual segment count for a divider text: ceiling division, except a
+ /// trailing segment holding only bar dashes (no salient content) never
+```
+
+> [!NOTE]
+> 💬 **Lines 344-355**: Multi-line selection covering summary_part: verifies that zero totals produce an empty string so the count badge is omitted cleanly.
+>
+> [!NOTE]
+> 💬 **Lines 63-64**: Synthetic hunk test: isolated context hunk synthesized in an otherwise unmodified region of a modified file. Exercises zero-count hunk divider without count badge.
+>
+> [!NOTE]
+> 🔄 **Lines 344-351**: Old implementation formatted unit and count directly here; replaced by summary_part logic.
+>
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/navigation/tests.rs</b> <code>(44kB: -3 +5)</code></summary>
+
+```diff
+@@ -19,18 +19,20 @@
+ +    // new comment — em dash updated
+ +    let y = 2;
+  }
+ "#;
++    let prefix: String = (1..1025).map(|i| format!("line {i}\n")).collect();
+     let new_content = [(
+         "filesystem.rs".to_string(),
+-        "fn test() {\n    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}\n"
+-            .to_string(),
++        format!(
++            "{prefix}    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}}\n"
++        ),
+     )]
+     .into_iter()
+     .collect();
+     let old_content = [(
+         "filesystem.rs".to_string(),
+-        "fn test() {\n    let x = 1;\n    // old comment — em dash\n}\n".to_string(),
++        format!("{prefix}    let x = 1;\n    // old comment — em dash\n}}\n"),
+     )]
+     .into_iter()
+     .collect();
+     run_pipeline_full(
 ```
 
 </details>
@@ -1404,143 +1610,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/render.rs</b> <code>(46kB: -6 +2)</code></summary>
-
-```diff
-@@ -889,13 +889,8 @@
-             }
-             if vis_i >= content_end_vis {
-                 break;
-             }
--            if sticky.is_some_and(|s| s.banner_row == idx) {
--                vis_i += count;
--                continue;
--            }
--
-             let in_band = band[idx];
-             let in_hunk_extent = !in_band && hunk_extent[idx];
- 
-             let div_segs = if let Some(&(div_fi, div_hi)) = div_at.get(&idx) {
-
-@@ -935,10 +930,11 @@
-                     let file_obj = &self.output.files[item.file_idx];
-                     let is_collapsed = self.collapsed_files.contains(&item.file_idx);
-                     let seg_count = seg_counts[idx];
-                     let common_prefix = self.output.common_directory_prefix();
-+                    let is_sticky = sticky.is_some_and(|s| s.banner_row == idx);
-                     for s_idx in 0..seg_count {
--                        if vis_i >= content_start_vis && vis_i < content_end_vis {
-+                        if !is_sticky && vis_i >= content_start_vis && vis_i < content_end_vis {
-                             let is_selected = idx == self.row_idx && self.vis_line == s_idx;
-                             let is_current = item.file_idx == self.current_file_idx();
-                             let text_cols = content_width.max(1);
-                             let seg_start = s_idx * text_cols;
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(150kB: -3 +5)</code></summary>
-
-```diff
-@@ -32,18 +32,20 @@
- +    // new comment — em dash updated
- +    let y = 2;
-  }
- "#;
-+    let prefix: String = (1..1025).map(|i| format!("line {i}\n")).collect();
-     let new_content = [(
-         "filesystem.rs".to_string(),
--        "fn test() {\n    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}\n"
--            .to_string(),
-+        format!(
-+            "{prefix}    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}}\n"
-+        ),
-     )]
-     .into_iter()
-     .collect();
-     let old_content = [(
-         "filesystem.rs".to_string(),
--        "fn test() {\n    let x = 1;\n    // old comment — em dash\n}\n".to_string(),
-+        format!("{prefix}    let x = 1;\n    // old comment — em dash\n}}\n"),
-     )]
-     .into_iter()
-     .collect();
-     run_pipeline_full(
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/view/diff_grid.rs</b> <code>(19kB: -8 +12)</code></summary>
-
-```diff
-@@ -59,10 +59,10 @@
-         None
-     }
- }
- 
- /// Char column of the collapse/expand triangle in [`file_header_text`].
- pub const FILE_HEADER_INDICATOR_COL: usize = 5;
- 
- /// Indicator prefix (with file position badge) and collapse tag of a file
- /// header banner row: `════ ▼ F3/17 · ` or `════ F3/17 · ` for binaries.
- fn file_header_indicator(file: &OutputFile, badge: Badge, is_collapsed: bool) -> (String, String) {
-
-@@ -340,15 +340,19 @@
- 
-     let counts = hunk.counts();
-     let (dels, adds, mods, movs) = (counts.dels, counts.adds, counts.mods, counts.movs);
-     let total = dels + adds + mods + movs;
-+    let summary_part = if total > 0 {
--    let unit = if total == 1 { "line" } else { "lines" };
-+        let unit = if total == 1 { "line" } else { "lines" };
--    let summary = format!("{} {unit}", total);
-+        let s = format!("{total} {unit}");
--    let counts_str = format_counts_plain(&counts);
-+        let counts_str = format_counts_plain(&counts);
--    let summary = if counts_str.is_empty() {
--        summary
-+        if counts_str.is_empty() {
-+            format!(" · {s}")
--    } else {
-+        } else {
--        format!("{summary}: {counts_str}")
-+            format!(" · {s}: {counts_str}")
-+        }
-+    } else {
-+        String::new()
-     };
- 
-     let gap_part = if hidden_gap > 0 {
-         let gap_unit = if hidden_gap == 1 { "line" } else { "lines" };
-
-@@ -360,9 +364,9 @@
-         format!(" · {hidden_gap} more {gap_unit}: {arrows}")
-     } else {
-         String::new()
-     };
--    format!("──── {} · {summary}{gap_part} ────", badge.hunk_text())
-+    format!("──── {}{summary_part}{gap_part} ────", badge.hunk_text())
- }
- 
- /// Visual segment count for a divider text: ceiling division, except a
- /// trailing segment holding only bar dashes (no salient content) never
-```
-
-> [!NOTE]
-> 💬 **Lines 344-355**: Multi-line selection covering summary_part: verifies that zero totals produce an empty string so the count badge is omitted cleanly.
->
-> [!NOTE]
-> 💬 **Lines 63-64**: Synthetic hunk test: isolated context hunk synthesized in an otherwise unmodified region of a modified file. Exercises zero-count hunk divider without count badge.
->
-> [!NOTE]
-> 🔄 **Lines 344-351**: Old implementation formatted unit and count directly here; replaced by summary_part logic.
->
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-tui/src/view/diff_grid/tests.rs</b> <code>(27kB ➞ 28kB: -1 +33)</code></summary>
 
 ```diff
@@ -1597,74 +1666,6 @@
      h.rows.push(mk(RowKind::Mov));
      let with_movs = render_hunk_divider(
          Badge { idx: 1, total: 2 },
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/tests/app_integration.rs</b> <code>(25kB: -3 +5)</code></summary>
-
-```diff
-@@ -30,18 +30,20 @@
- +    // new comment — em dash updated
- +    let y = 2;
-  }
- "#;
-+    let prefix: String = (1..1025).map(|i| format!("line {i}\n")).collect();
-     let new_content = [(
-         "filesystem.rs".to_string(),
--        "fn test() {\n    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}\n"
--            .to_string(),
-+        format!(
-+            "{prefix}    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}}\n"
-+        ),
-     )]
-     .into_iter()
-     .collect();
-     let old_content = [(
-         "filesystem.rs".to_string(),
--        "fn test() {\n    let x = 1;\n    // old comment — em dash\n}\n".to_string(),
-+        format!("{prefix}    let x = 1;\n    // old comment — em dash\n}}\n"),
-     )]
-     .into_iter()
-     .collect();
-     run_pipeline_full(
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse/src/notes_cli.rs</b> <code>(24kB: -4 +3)</code></summary>
-
-```diff
-@@ -9,9 +9,9 @@
- 
- use diffuse::{
-     git::is_inside_work_tree,
-     notes::{
--        find_note_in_db, generate_note_id, hash_line_content, now_millis, reply_to_note_text,
-+        LineHash, find_note_in_db, generate_note_id, now_millis, reply_to_note_text,
-         synthesize_source_lines, update_note_in_db,
-     },
-     prelude::*,
- };
-
-@@ -385,13 +385,12 @@
-                 };
-                 synthesize_source_lines(repo_root, &file_path, side_val, start_line, end_line)
-             };
- 
--            // 6. Calculate line hash from the last line of the source range (anchoring
--            //    point)
-+            // 6. Calculate compound line hash across all lines of the source range
-             let line_hash_val = source_lines_val
-                 .as_ref()
--                .and_then(|s| s.lines().last().map(hash_line_content));
-+                .map(|s| LineHash::from_lines(s.lines()));
- 
-             // 7. Generate note ID
-             let note_id = generate_note_id();
- 
 ```
 
 </details>

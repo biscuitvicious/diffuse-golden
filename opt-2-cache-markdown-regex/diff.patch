@@ -1,8 +1,7 @@
 diff --git a/src/collapse/mod.rs b/src/collapse/mod.rs
-index f781440..98081d8 100644
 --- a/src/collapse/mod.rs
 +++ b/src/collapse/mod.rs
-@@ -367,10 +367,9 @@ pub fn collapse_hunk_rows(
+@@ -367,10 +367,9 @@
                      // The old per-window LineTokens set `trimmed: ""`
                      // otherwise; replicate that (and skip the per-window
                      // String allocation in the common case).
@@ -15,10 +14,9 @@ index f781440..98081d8 100644
                              .join("\n")
                              .trim()
 diff --git a/src/syntax/mod.rs b/src/syntax/mod.rs
-index 8a2365c..a9001a9 100644
 --- a/src/syntax/mod.rs
 +++ b/src/syntax/mod.rs
-@@ -423,9 +423,15 @@ pub fn fence_regions(lines: &[String], profile: Option<&LangProfile>) -> Vec<Fen
+@@ -423,9 +423,15 @@
  /// `markdownTokens` ported): `#`-headings (the marker muted, the title
  /// accent + bold), inline code (syntax-string), `**bold**`, `*italic*`,
  /// `~~strike~~`, `[text](url)` — the SGR rides the token.
@@ -35,17 +33,19 @@ index 8a2365c..a9001a9 100644
          return vec![
              ClassifiedToken {
                  color: "muted".into(),
-@@ -438,12 +444,14 @@ pub fn markdown_tokens(text: &str) -> Vec<ClassifiedToken> {
+@@ -438,12 +444,14 @@
                  text: h[3].to_string(),
              },
          ];
      }
 -    let re = Regex::new(
+-        r"(`[^`\n]+`|~~[^~\n]+~~|\*\*[^*\n]+\*\*|\*[^*\s\n][^*\n]*\*|\[[^\]\n]+\]\([^)\n]+\))",
+-    )
+-    .expect("the md inline");
 +    let re = MD_INLINE.get_or_init(|| {
 +        Regex::new(
-             r"(`[^`\n]+`|~~[^~\n]+~~|\*\*[^*\n]+\*\*|\*[^*\s\n][^*\n]*\*|\[[^\]\n]+\]\([^)\n]+\))",
-         )
--    .expect("the md inline");
++            r"(`[^`\n]+`|~~[^~\n]+~~|\*\*[^*\n]+\*\*|\*[^*\s\n][^*\n]*\*|\[[^\]\n]+\]\([^)\n]+\))",
++        )
 +        .expect("the md inline")
 +    });
      let mut out: Vec<ClassifiedToken> = Vec::new();

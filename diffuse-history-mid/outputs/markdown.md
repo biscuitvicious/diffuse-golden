@@ -1,17 +1,45 @@
 ### Diff Summary
 
-**203 files changed**: **-10349** deletions, **+40443** additions
+**204 files changed**: **-10362** deletions, **+40456** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `AGENTS.md` | `6kB ➞ 9kB` | -11 | +49 |
 | `CODE_STYLE.md` | `4.8kB ➞ 8kB` | -17 | +52 |
-| `Cargo.lock` | `7kB ➞ 59kB` | -7 | +2204 |
+| `Cargo.lock` | `7kB ➞ 59kB` | -4 | +2201 |
 | `Cargo.toml` | `1.4kB ➞ 1.3kB` | -24 | +29 |
-| `GUIDELINES.md` | `added, 3.8kB` | -0 | +33 |
-| `README.md` | `5kB ➞ 11kB` | -99 | +310 |
-| `ROADMAP.md` | `added, 3.4kB` | -0 | +57 |
+| `README.md` | `5kB ➞ 11kB` | -96 | +307 |
 | `TODO.md` | `2.4kB ➞ 11kB` | -11 | +47 |
+| `scripts/check.sh` | `1.8kB ➞ 3.7kB` | -13 | +67 |
+| `tests/AGENTS.md` | `6kB ➞ 9kB` | -16 | +91 |
+| `extension/pi/AGENTS.md` | `13kB ➞ 1.9kB` | -218 | +26 |
+| `extension/pi/README.md` | `3.2kB` | -2 | +2 |
+| `extension/pi/index.ts` | `39B ➞ 97B` | -0 | +5 |
+| `extension/pi/package.json` | `0.6kB ➞ 460B` | -4 | +2 |
+| `extension/pi/review.ts` | `6kB ➞ 2kB` | -180 | +37 |
+| `extension/pi/scripts/build-bin.sh` | `0.6kB ➞ 0.9kB` | -5 | +11 |
+| `extension/pi/scripts/install.sh` | `1.3kB` | -1 | +2 |
+| `extension/pi/src/backend.ts` | `6kB ➞ 2.3kB` | -124 | +5 |
+| `extension/pi/src/persistence.ts` | `3.8kB ➞ 0.7kB` | -115 | +12 |
+| `extension/pi/test/runner.ts` | `54B ➞ 88B` | -2 | +6 |
+| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, 6kB ➞ 7kB` | -39 | +57 |
+| `src/shift/tests.rs -> crates/diffuse-core/src/shift/tests.rs` | `renamed, 9kB ➞ 11kB` | -36 | +89 |
+| `src/parse/mod.rs -> crates/diffuse-core/src/parse/mod.rs` | `renamed, 17kB ➞ 20kB` | -35 | +127 |
+| `src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs` | `renamed, 3.1kB` | -5 | +6 |
+| `src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs` | `renamed, 20kB ➞ 21kB` | -130 | +172 |
+| `plan/Atomic Cluster Transformation.md -> done/Atomic Cluster Transformation.md` | `renamed, 11kB ➞ 12kB` | -15 | +23 |
+| `src/lcs/tests.rs -> crates/diffuse-core/src/lcs/tests.rs` | `renamed, 9kB ➞ 12kB` | -6 | +94 |
+| `src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs` | `renamed, 12kB ➞ 13kB` | -6 | +17 |
+| `src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs` | `renamed, 3.4kB` | -0 | +1 |
+| `src/similarity/tests.rs -> crates/diffuse-core/src/similarity/tests.rs` | `renamed, 2.9kB ➞ 2.8kB` | -11 | +14 |
+| `src/apply.rs -> crates/diffuse-core/src/apply/mod.rs` | `renamed, 12kB ➞ 10kB` | -46 | +1 |
+| `src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs` | `renamed, 45kB` | -170 | +173 |
+| `src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs` | `renamed, 18kB ➞ 28kB` | -80 | +401 |
+| `src/syntax/tests.rs -> crates/diffuse-syntax/src/tests.rs` | `renamed, 10kB ➞ 15kB` | -12 | +158 |
+| `src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs` | `renamed, 8kB ➞ 7kB` | -43 | +36 |
+| `src/parse/tests.rs -> crates/diffuse-core/src/parse/tests.rs` | `renamed, 3.5kB ➞ 4.4kB` | -0 | +36 |
+| `GUIDELINES.md` | `added, 3.8kB` | -0 | +33 |
+| `ROADMAP.md` | `added, 3.4kB` | -0 | +57 |
 | `crates/diffuse-core/Cargo.toml` | `added, 0.7kB` | -0 | +24 |
 | `crates/diffuse-core/src/algo/bit_parallel.rs` | `added, 10kB` | -0 | +344 |
 | `crates/diffuse-core/src/algo/bounded_dp.rs` | `added, 6kB` | -0 | +182 |
@@ -21,7 +49,6 @@
 | `crates/diffuse-core/src/algo/myers_ond.rs` | `added, 5kB` | -0 | +174 |
 | `crates/diffuse-core/src/algo/prefix_dfa.rs` | `added, 3.7kB` | -0 | +118 |
 | `crates/diffuse-core/src/algo/tests.rs` | `added, 16kB` | -0 | +548 |
-| `src/apply.rs -> crates/diffuse-core/src/apply/mod.rs` | `renamed, 12kB ➞ 10kB` | -46 | +1 |
 | `crates/diffuse-core/src/apply/tests.rs` | `added, 1.5kB` | -0 | +45 |
 | `crates/diffuse-core/src/cluster/dp.rs` | `added, 54kB` | -0 | +1591 |
 | `crates/diffuse-core/src/cluster/mod.rs` | `added, 9kB` | -0 | +268 |
@@ -29,36 +56,23 @@
 | `crates/diffuse-core/src/cluster/render.rs` | `added, 14kB` | -0 | +440 |
 | `crates/diffuse-core/src/cluster/tests.rs` | `added, 22kB` | -0 | +687 |
 | `crates/diffuse-core/src/collapse/mod.rs` | `added, 23kB` | -0 | +613 |
-| `src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs` | `renamed, 45kB` | -170 | +173 |
-| `src/counts/mod.rs -> crates/diffuse-core/src/counts/mod.rs` | `renamed, 1.3kB ➞ 2kB` | -19 | +40 |
-| `src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs` | `renamed, 3.1kB` | -5 | +6 |
+| `crates/diffuse-core/src/counts/mod.rs` | `added, 2kB` | -0 | +73 |
 | `crates/diffuse-core/src/dbc/mod.rs` | `added, 3.2kB` | -0 | +98 |
 | `crates/diffuse-core/src/dbc/tests.rs` | `added, 2.3kB` | -0 | +94 |
 | `crates/diffuse-core/src/git/mod.rs` | `added, 23kB` | -0 | +695 |
 | `crates/diffuse-core/src/git/tests.rs` | `added, 5kB` | -0 | +184 |
-| `src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs` | `renamed, 18kB ➞ 28kB` | -84 | +405 |
-| `src/lcs/tests.rs -> crates/diffuse-core/src/lcs/tests.rs` | `renamed, 9kB ➞ 12kB` | -6 | +94 |
 | `crates/diffuse-core/src/lib.rs` | `added, 0.5kB` | -0 | +27 |
 | `crates/diffuse-core/src/logging/mod.rs` | `added, 8kB` | -0 | +237 |
 | `crates/diffuse-core/src/logging/tests.rs` | `added, 11kB` | -0 | +398 |
-| `src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs` | `renamed, 20kB ➞ 21kB` | -132 | +174 |
-| `src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs` | `renamed, 12kB ➞ 13kB` | -6 | +17 |
-| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, 6kB ➞ 7kB` | -43 | +61 |
-| `src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs` | `renamed, 3.4kB` | -0 | +1 |
 | `crates/diffuse-core/src/notes/mod.rs` | `added, 8kB` | -0 | +296 |
 | `crates/diffuse-core/src/notes/tests.rs` | `added, 6kB` | -0 | +229 |
 | `crates/diffuse-core/src/old_content/mod.rs` | `added, 7kB` | -0 | +177 |
 | `crates/diffuse-core/src/old_content/tests.rs` | `added, 1.9kB` | -0 | +40 |
-| `src/parse/mod.rs -> crates/diffuse-core/src/parse/mod.rs` | `renamed, 17kB ➞ 20kB` | -35 | +127 |
-| `src/parse/tests.rs -> crates/diffuse-core/src/parse/tests.rs` | `renamed, 3.5kB ➞ 4.4kB` | -0 | +36 |
 | `crates/diffuse-core/src/pipeline/mod.rs` | `added, 24kB` | -0 | +710 |
 | `crates/diffuse-core/src/pipeline/tests.rs` | `added, 15kB` | -0 | +398 |
 | `crates/diffuse-core/src/scope/mod.rs` | `added, 3.5kB` | -0 | +111 |
 | `crates/diffuse-core/src/scope/tests.rs` | `added, 6kB` | -0 | +202 |
 | `crates/diffuse-core/src/shift/mod.rs` | `added, 15kB` | -0 | +437 |
-| `src/shift/tests.rs -> crates/diffuse-core/src/shift/tests.rs` | `renamed, 9kB ➞ 11kB` | -36 | +89 |
-| `src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs` | `renamed, 8kB ➞ 7kB` | -43 | +36 |
-| `src/similarity/tests.rs -> crates/diffuse-core/src/similarity/tests.rs` | `renamed, 2.9kB ➞ 2.8kB` | -11 | +14 |
 | `crates/diffuse-core/src/streaming/mod.rs` | `added, 11kB` | -0 | +356 |
 | `crates/diffuse-core/src/streaming/tests.rs` | `added, 5kB` | -0 | +197 |
 | `crates/diffuse-core/src/visible/mod.rs` | `added, 1.3kB` | -0 | +52 |
@@ -94,7 +108,6 @@
 | `crates/diffuse-syntax/src/lib.rs` | `added, 1.7kB` | -0 | +51 |
 | `crates/diffuse-syntax/src/profile.rs` | `added, 6kB` | -0 | +158 |
 | `crates/diffuse-syntax/src/registry.rs` | `added, 22kB` | -0 | +654 |
-| `src/syntax/tests.rs -> crates/diffuse-syntax/src/tests.rs` | `renamed, 10kB ➞ 15kB` | -12 | +158 |
 | `crates/diffuse-tui/Cargo.toml` | `added, 0.6kB` | -0 | +23 |
 | `crates/diffuse-tui/src/actions/mod.rs` | `added, 9kB` | -0 | +304 |
 | `crates/diffuse-tui/src/actions/tests.rs` | `added, 3.8kB` | -0 | +123 |
@@ -148,28 +161,17 @@
 | `crates/diffuse/tests/cli.rs` | `added, 21kB` | -0 | +735 |
 | `crates/diffuse/tests/golden.rs` | `added, 47kB` | -0 | +1256 |
 | `crates/diffuse/tests/harvest_benchmarks.rs` | `added, 13kB` | -0 | +362 |
-| `extension/pi/AGENTS.md` | `13kB ➞ 1.9kB` | -218 | +26 |
-| `extension/pi/README.md` | `3.2kB` | -2 | +2 |
-| `extension/pi/index.ts` | `39B ➞ 97B` | -0 | +5 |
-| `extension/pi/package.json` | `0.6kB ➞ 460B` | -4 | +2 |
-| `extension/pi/review.ts` | `6kB ➞ 2kB` | -181 | +38 |
-| `extension/pi/scripts/build-bin.sh` | `0.6kB ➞ 0.9kB` | -4 | +10 |
-| `extension/pi/scripts/install.sh` | `1.3kB` | -1 | +2 |
-| `extension/pi/src/backend.ts` | `6kB ➞ 2.3kB` | -124 | +5 |
 | `extension/pi/src/component.ts` | `deleted, 26kB` | -859 | +0 |
 | `extension/pi/src/component_actions.ts` | `deleted, 10kB` | -272 | +0 |
 | `extension/pi/src/component_render.ts` | `deleted, 16kB` | -452 | +0 |
 | `extension/pi/src/editor.ts` | `deleted, 3kB` | -105 | +0 |
 | `extension/pi/src/model.ts` | `deleted, 9kB` | -272 | +0 |
-| `extension/pi/src/persistence.ts` | `3.8kB ➞ 0.7kB` | -115 | +12 |
 | `extension/pi/src/theme.ts` | `deleted, 6kB` | -243 | +0 |
 | `extension/pi/src/types.ts` | `deleted, 3.6kB` | -172 | +0 |
 | `extension/pi/test/golden.test.ts` | `deleted, 22kB` | -530 | +0 |
 | `extension/pi/test/review.test.ts` | `deleted, 44kB` | -999 | +0 |
-| `extension/pi/test/runner.ts` | `54B ➞ 88B` | -2 | +6 |
 | `extension/pi/test/smoke.test.ts` | `added, 1.2kB` | -0 | +41 |
 | `plan/Widen Golden Corpus.md` | `added, 9kB` | -0 | +121 |
-| `plan/Atomic Cluster Transformation.md -> done/Atomic Cluster Transformation.md` | `renamed, 11kB ➞ 12kB` | -15 | +23 |
 | `plan/done/Design by Contract (DbC) Integration.md` | `added, 13kB` | -0 | +241 |
 | `plan/done/Diffuse Rust Binary TUI.md` | `added, 22kB` | -0 | +225 |
 | `plan/done/File Expansion, Untracked Collapse & Scrollbars.md` | `added, 7kB` | -0 | +98 |
@@ -188,13 +190,13 @@
 | `plan/done/Tokio Tracing & Structured Logging.md` | `added, 10kB` | -0 | +146 |
 | `plan/done/Two-Parameter Context Architecture & Carry-Through.md` | `added, 4.2kB` | -0 | +67 |
 | `plan/done/Unified Crate Namespace.md` | `added, 7kB` | -0 | +139 |
-| `scripts/check.sh` | `1.8kB ➞ 3.7kB` | -13 | +67 |
 | `scripts/install.sh` | `added, 0.6kB` | -0 | +14 |
 | `scripts/uninstall.sh` | `added, 213B` | -0 | +7 |
 | `src/bin_pipeline.rs` | `deleted, 35kB` | -955 | +0 |
 | `src/cluster/mod.rs` | `deleted, 4.9kB` | -155 | +0 |
 | `src/cluster/tests.rs` | `deleted, 3kB` | -98 | +0 |
 | `src/collapse/mod.rs` | `deleted, 23kB` | -688 | +0 |
+| `src/counts/mod.rs` | `deleted, 1.3kB` | -52 | +0 |
 | `src/git.rs` | `deleted, 10kB` | -314 | +0 |
 | `src/lib.rs` | `deleted, 1.7kB` | -40 | +0 |
 | `src/main.rs` | `deleted, 5kB` | -187 | +0 |
@@ -206,7 +208,6 @@
 | `src/shift/mod.rs` | `deleted, 13kB` | -357 | +0 |
 | `src/syntax/mod.rs` | `deleted, 40kB` | -1106 | +0 |
 | `src/visible.rs` | `deleted, 10kB` | -341 | +0 |
-| `tests/AGENTS.md` | `6kB ➞ 9kB` | -20 | +95 |
 
 <details open>
 <summary><b>AGENTS.md</b> <code>(6kB ➞ 9kB: -11 +49)</code></summary>
@@ -331,6 +332,15 @@
 +### Top-Level Imports & Inline Qualification
  
 -- **Do**: Import the item at the top of the file:
+-  ```rust
+-  use crate::parse::{AddLine, DelLine, Row, RowKind};
+-  use std::collections::{HashMap, HashSet};
+-  ```
+-- **Don't**: Write inline qualified paths:
+-  ```rust
+-  fn process(row: &crate::parse::Row) -> std::collections::HashMap<usize, usize> { ... }
+-  ```
+-- **Exception**: Serde attribute string paths that require absolute paths (e.g. `#[serde(skip_serializing_if = "std::ops::Not::not")]`).
 +As a general rule of thumb, always aim to import types, traits, and functions at the top of the file rather than writing long inline qualified paths. However, apply this with common sense in favor of idiomatic, clean Rust style:
 +
 +- **Never directly reference root `std::` inline**: Always import at least one level down from `std` at the top of the file (e.g. `use std::collections::HashMap;`, `use std::{fs, io};`). Never write `std::collections::HashMap` or `std::io::Result` inline in signatures, structs, or function bodies.
@@ -341,11 +351,8 @@
 +  - Atomics / memory orderings: `use std::sync::atomic::{AtomicU64, Ordering};` → `Ordering::Relaxed`.
 +- **Direct Leaf Imports**: For distinctive, domain-specific types, structs, and traits, import the leaf item directly:
 +  - **Do**:
--  ```rust
 +    ```rust
--  use crate::parse::{AddLine, DelLine, Row, RowKind};
 +    use crate::parse::{AddLine, DelLine, Row, RowKind};
--  use std::collections::{HashMap, HashSet};
 +    use std::collections::{HashMap, HashSet};
 +    use std::path::{Path, PathBuf};
 +    use std::{fs, io};
@@ -354,21 +361,15 @@
 +        let content = fs::read_to_string(path)?;
 +        ...
 +    }
--  ```
 +    ```
--- **Don't**: Write inline qualified paths:
 +  - **Don't**:
--  ```rust
 +    ```rust
--  fn process(row: &crate::parse::Row) -> std::collections::HashMap<usize, usize> { ... }
 +    // Root std:: and full inline paths in signatures/bodies
 +    fn process_file(path: &std::path::Path) -> std::io::Result<std::collections::HashMap<String, crate::parse::Row>> {
 +        let content = std::fs::read_to_string(path)?;
 +        ...
 +    }
--  ```
 +    ```
--- **Exception**: Serde attribute string paths that require absolute paths (e.g. `#[serde(skip_serializing_if = "std::ops::Not::not")]`).
 +- **Exceptions**: Serde attribute string paths and macro invocations that require absolute paths (e.g. `#[serde(skip_serializing_if = "std::ops::Not::not")]`).
  
  ### No Wildcard Imports in Production Code
@@ -425,7 +426,7 @@
 </details>
 
 <details open>
-<summary><b>Cargo.lock</b> <code>(7kB ➞ 59kB: -7 +2204)</code></summary>
+<summary><b>Cargo.lock</b> <code>(7kB ➞ 59kB: -4 +2201)</code></summary>
 
 ```diff
 @@ -1,8 +1,14 @@
@@ -479,8 +480,8 @@
   "once_cell_polyfill",
 - "windows-sys",
 + "windows-sys 0.61.2",
-+]
-+
+ ]
+ 
 +[[package]]
 +name = "arc-swap"
 +version = "1.9.2"
@@ -547,8 +548,8 @@
 +checksum = "dec551ab6e7578819132c713a93c022a05d60159dc86e7a7050223577484c55a"
 +dependencies = [
 + "rustversion",
- ]
- 
++]
++
 +[[package]]
 +name = "cfg-if"
 +version = "1.0.4"
@@ -560,7 +561,7 @@
  version = "4.6.6"
  source = "registry+https://github.com/rust-lang/crates.io-index"
 
-@@ -91,197 +177,2308 @@
+@@ -91,63 +177,1588 @@
  dependencies = [
   "heck",
   "proc-macro2",
@@ -590,107 +591,79 @@
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "1d07550c9036bf2ae0c684c4297d503f838287c83c53686d05370d0e139ae570"
  
- [[package]]
--name = "diffuse"
--version = "0.1.0"
++[[package]]
 +name = "compact_str"
 +version = "0.8.2"
 +source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "7fd622ebbb56a5b2ccb651b32b911cdeb2a9b4b11776b2473bf26a26a286244e"
- dependencies = [
-- "clap",
-- "regex",
-- "serde",
-- "serde_json",
++dependencies = [
 + "castaway",
 + "cfg-if",
 + "itoa",
 + "rustversion",
 + "ryu",
 + "static_assertions",
- ]
- 
- [[package]]
--name = "heck"
--version = "0.5.0"
++]
++
++[[package]]
 +name = "convert_case"
 +version = "0.10.0"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "633458d4ef8c78b72454de2d54fd6ab2e60f9e02be22f3c6104cdc8a4e0fceb9"
 +dependencies = [
 + "unicode-segmentation",
 +]
- 
- [[package]]
--name = "is_terminal_polyfill"
--version = "1.70.2"
++
++[[package]]
 +name = "cpufeatures"
 +version = "0.2.17"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280"
 +dependencies = [
 + "libc",
 +]
- 
- [[package]]
--name = "itoa"
--version = "1.0.18"
++
++[[package]]
 +name = "crc32fast"
 +version = "1.5.0"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "9481c1c90cbf2ac953f07c8d4a58aa3945c425b7185c9154d67a65e4230da511"
 +dependencies = [
 + "cfg-if",
 +]
- 
- [[package]]
--name = "memchr"
--version = "2.8.3"
++
++[[package]]
 +name = "crossbeam-channel"
 +version = "0.5.16"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "d85363c37faeca707aef026efa9f3b34d077bce547e48f770770625c6013679e"
 +dependencies = [
 + "crossbeam-utils",
 +]
- 
- [[package]]
--name = "once_cell_polyfill"
--version = "1.70.2"
++
++[[package]]
 +name = "crossbeam-deque"
 +version = "0.8.7"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "5181e0de7b61eb03a81e347d6dd8797bae9da5146707b51077e2d71a54ec0ceb"
 +dependencies = [
 + "crossbeam-epoch",
 + "crossbeam-utils",
 +]
- 
- [[package]]
--name = "proc-macro2"
--version = "1.0.107"
++
++[[package]]
 +name = "crossbeam-epoch"
 +version = "0.9.20"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "2d6914041f254d6e9176c01941b21115dcfb7089e55135a35411081bd106ef3f"
- dependencies = [
-- "unicode-ident",
++dependencies = [
 + "crossbeam-utils",
- ]
- 
- [[package]]
--name = "quote"
--version = "1.0.47"
++]
++
++[[package]]
 +name = "crossbeam-utils"
 +version = "0.8.22"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "61803da095bee82a81bb1a452ecc25d3b2f1416d1897eb86430c6159ef717c17"
 +
 +[[package]]
@@ -698,8 +671,7 @@
 +version = "0.28.1"
 +source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "829d955a0bb380ef178a640b91779e3987da38c9aea133b20614cfed8cdea9c6"
- dependencies = [
-- "proc-macro2",
++dependencies = [
 + "bitflags 2.13.1",
 + "crossterm_winapi",
 + "mio",
@@ -708,21 +680,14 @@
 + "signal-hook",
 + "signal-hook-mio",
 + "winapi",
- ]
- 
- [[package]]
--name = "regex"
--version = "1.13.1"
++]
++
++[[package]]
 +name = "crossterm"
 +version = "0.29.0"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "f020237b6c8eed93db2e2cb53c00c60a8e1bc73da7d073199a1180401450218d"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "d8b9f2e4c67f833b660cdb0a3523065869fb35570177239812ed4c905aeff87b"
- dependencies = [
-- "aho-corasick",
-- "memchr",
-- "regex-automata",
-- "regex-syntax",
++dependencies = [
 + "bitflags 2.13.1",
 + "crossterm_winapi",
 + "derive_more",
@@ -733,75 +698,54 @@
 + "signal-hook",
 + "signal-hook-mio",
 + "winapi",
- ]
- 
- [[package]]
--name = "regex-automata"
--version = "0.4.18"
++]
++
++[[package]]
 +name = "crossterm_winapi"
 +version = "0.9.1"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "ad8553b9b26413251cbf30e620595c7a41b3887f03da04579c0e6b0d6a06b4b2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "acdd7c62a3665c7f6830a51635d9ac9b23ed385797f70a83bb8bafe9c572ab2b"
- dependencies = [
-- "aho-corasick",
-- "memchr",
-- "regex-syntax",
++dependencies = [
 + "winapi",
- ]
- 
- [[package]]
--name = "regex-syntax"
--version = "0.8.11"
++]
++
++[[package]]
 +name = "crypto-common"
 +version = "0.1.7"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a"
 +dependencies = [
 + "generic-array",
 + "typenum",
 +]
- 
- [[package]]
--name = "serde"
--version = "1.0.229"
++
++[[package]]
 +name = "darling"
 +version = "0.24.1"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "ed17f5901b6630b993ca003def43f2f8ef4014fc13b047b57aad617ff32bc2ec"
- dependencies = [
-- "serde_core",
-- "serde_derive",
++dependencies = [
 + "darling_core",
 + "darling_macro",
- ]
- 
- [[package]]
--name = "serde_core"
--version = "1.0.229"
++]
++
++[[package]]
 +name = "darling_core"
 +version = "0.24.1"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "6837e2cf7485aaae18f86181d2f0e9a7ed297a025e220aeabf63fdebd3a2ddff"
- dependencies = [
-- "serde_derive",
++dependencies = [
 + "ident_case",
 + "proc-macro2",
 + "quote",
 + "strsim",
 + "syn 3.0.3",
- ]
- 
- [[package]]
--name = "serde_derive"
--version = "1.0.229"
++]
++
++[[package]]
 +name = "darling_macro"
 +version = "0.24.1"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "2ac7135c3ef02b2f7833bbeb1be5ba7f966dcde8a87c6b87f65a778d71a02785"
 +dependencies = [
 + "darling_core",
@@ -838,76 +782,56 @@
 +version = "1.1.1"
 +source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "bad9c72e7ca2137e0dc3813245a0d282fd6daad32fd800af018306a9169b5fe8"
- dependencies = [
++dependencies = [
 + "defmt-parser",
-  "proc-macro2",
-  "quote",
-- "syn",
++ "proc-macro2",
++ "quote",
 + "syn 2.0.119",
- ]
- 
- [[package]]
--name = "serde_json"
--version = "1.0.151"
++]
++
++[[package]]
 +name = "defmt-parser"
 +version = "1.0.0"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "10d60334b3b2e7c9d91ef8150abfb6fa4c1c39ebbcf4a81c2e346aad939fee3e"
- dependencies = [
-- "itoa",
-- "memchr",
-- "serde",
-- "serde_core",
-- "zmij",
++dependencies = [
 + "thiserror",
- ]
- 
- [[package]]
--name = "strsim"
--version = "0.11.1"
++]
++
++[[package]]
 +name = "derive_more"
 +version = "2.1.1"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "d751e9e49156b02b44f9c1815bcb94b984cdcc4396ecc32521c739452808b134"
 +dependencies = [
 + "derive_more-impl",
 +]
- 
- [[package]]
--name = "syn"
--version = "3.0.3"
++
++[[package]]
 +name = "derive_more-impl"
 +version = "2.1.1"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "53e9bae58849f64dfa4f5d5ae372c8341f7305f82a3868709269343628b659a3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "799a97264921d8623a957f6c3b9011f3b5492f557bbb7a5a19b7fa6d06ba8dcb"
- dependencies = [
++dependencies = [
 + "convert_case",
-  "proc-macro2",
-  "quote",
-- "unicode-ident",
++ "proc-macro2",
++ "quote",
 + "rustc_version",
 + "syn 2.0.119",
- ]
- 
- [[package]]
--name = "unicode-ident"
--version = "1.0.24"
++]
++
++[[package]]
 +name = "difflib"
 +version = "0.4.0"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "e6e4313cd5fcd3dad5cafa179702e2b244f760991f45397d14d4ebf38247da75"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "6184e33543162437515c2e2b48714794e37845ec9851711914eec9d308f6ebe8"
- 
++
  [[package]]
--name = "utf8parse"
--version = "0.2.2"
-+name = "diffuse"
-+version = "0.1.0"
-+dependencies = [
-+ "clap",
+ name = "diffuse"
+ version = "0.1.0"
+ dependencies = [
+  "clap",
+- "regex",
 + "difflib",
 + "diffuse-core",
 + "diffuse-render",
@@ -915,8 +839,8 @@
 + "diffuse-tui",
 + "flate2",
 + "rayon",
-+ "serde",
-+ "serde_json",
+  "serde",
+  "serde_json",
 + "tempfile",
 + "tracing",
 + "tracing-subscriber",
@@ -984,33 +908,26 @@
 +[[package]]
 +name = "digest"
 +version = "0.10.7"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292"
 +dependencies = [
 + "block-buffer",
 + "crypto-common",
 +]
- 
- [[package]]
--name = "windows-link"
--version = "0.2.1"
++
++[[package]]
 +name = "document-features"
 +version = "0.2.12"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "d4b8a88685455ed29a21542a33abd9cb6510b6b129abadabdcef0f4c55bc8f61"
 +dependencies = [
 + "litrs",
 +]
- 
- [[package]]
--name = "windows-sys"
--version = "0.61.2"
++
++[[package]]
 +name = "dunce"
 +version = "1.0.5"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
++source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 +
 +[[package]]
@@ -1024,11 +941,10 @@
 +version = "0.8.35"
 +source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "75030f3c4f45dafd7586dd6780965a8c7e8e285a5ecb86713e63a79c5b2766f3"
- dependencies = [
-- "windows-link",
++dependencies = [
 + "cfg-if",
- ]
- 
++]
++
 +[[package]]
 +name = "equivalent"
 +version = "1.0.2"
@@ -1939,14 +1855,14 @@
 +dependencies = [
 + "hash32",
 + "stable_deref_trait",
-+]
-+
-+[[package]]
-+name = "heck"
-+version = "0.5.0"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
-+
+ ]
+ 
+ [[package]]
+ name = "heck"
+ version = "0.5.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
+ 
 +[[package]]
 +name = "ident_case"
 +version = "1.0.1"
@@ -1975,12 +1891,12 @@
 + "syn 3.0.3",
 +]
 +
-+[[package]]
-+name = "is_terminal_polyfill"
-+version = "1.70.2"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
-+
+ [[package]]
+ name = "is_terminal_polyfill"
+ version = "1.70.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
+ 
 +[[package]]
 +name = "itertools"
 +version = "0.13.0"
@@ -1990,12 +1906,12 @@
 + "either",
 +]
 +
-+[[package]]
-+name = "itoa"
-+version = "1.0.18"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
-+
+ [[package]]
+ name = "itoa"
+ version = "1.0.18"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
+ 
 +[[package]]
 +name = "jiff"
 +version = "0.2.35"
@@ -2112,12 +2028,12 @@
 + "regex-automata",
 +]
 +
-+[[package]]
-+name = "memchr"
-+version = "2.8.3"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
-+
+ [[package]]
+ name = "memchr"
+ version = "2.8.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
+ 
 +[[package]]
 +name = "memmap2"
 +version = "0.9.11"
@@ -2170,12 +2086,12 @@
 +source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 +
-+[[package]]
-+name = "once_cell_polyfill"
-+version = "1.70.2"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
-+
+ [[package]]
+ name = "once_cell_polyfill"
+ version = "1.70.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
+ 
 +[[package]]
 +name = "parking_lot"
 +version = "0.12.5"
@@ -2232,15 +2148,16 @@
 + "portable-atomic",
 +]
 +
-+[[package]]
-+name = "proc-macro2"
-+version = "1.0.107"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
-+dependencies = [
-+ "unicode-ident",
-+]
-+
+ [[package]]
+ name = "proc-macro2"
+ version = "1.0.107"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+
+@@ -155,8 +1766,28 @@
+ dependencies = [
+  "unicode-ident",
+ ]
+ 
 +[[package]]
 +name = "prodash"
 +version = "31.0.0"
@@ -2261,15 +2178,16 @@
 + "unicase",
 +]
 +
-+[[package]]
-+name = "quote"
-+version = "1.0.47"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
-+dependencies = [
-+ "proc-macro2",
-+]
-+
+ [[package]]
+ name = "quote"
+ version = "1.0.47"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+
+@@ -164,8 +1795,64 @@
+ dependencies = [
+  "proc-macro2",
+ ]
+ 
 +[[package]]
 +name = "r-efi"
 +version = "6.0.0"
@@ -2326,35 +2244,16 @@
 + "bitflags 2.13.1",
 +]
 +
-+[[package]]
-+name = "regex"
-+version = "1.13.1"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "f020237b6c8eed93db2e2cb53c00c60a8e1bc73da7d073199a1180401450218d"
-+dependencies = [
-+ "aho-corasick",
-+ "memchr",
-+ "regex-automata",
-+ "regex-syntax",
-+]
-+
-+[[package]]
-+name = "regex-automata"
-+version = "0.4.18"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "ad8553b9b26413251cbf30e620595c7a41b3887f03da04579c0e6b0d6a06b4b2"
-+dependencies = [
-+ "aho-corasick",
-+ "memchr",
-+ "regex-syntax",
-+]
-+
-+[[package]]
-+name = "regex-syntax"
-+version = "0.8.11"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
-+
+ [[package]]
+ name = "regex"
+ version = "1.13.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+
+@@ -193,8 +1880,82 @@
+ version = "0.8.11"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
+ 
 +[[package]]
 +name = "rustc-hash"
 +version = "2.1.3"
@@ -2429,49 +2328,28 @@
 +source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
 +
-+[[package]]
-+name = "serde"
-+version = "1.0.229"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
-+dependencies = [
-+ "serde_core",
-+ "serde_derive",
-+]
-+
-+[[package]]
-+name = "serde_core"
-+version = "1.0.229"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
-+dependencies = [
-+ "serde_derive",
-+]
-+
-+[[package]]
-+name = "serde_derive"
-+version = "1.0.229"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
-+dependencies = [
-+ "proc-macro2",
-+ "quote",
+ [[package]]
+ name = "serde"
+ version = "1.0.229"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+
+@@ -220,9 +1981,9 @@
+ checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+- "syn",
 + "syn 3.0.3",
-+]
-+
-+[[package]]
-+name = "serde_json"
-+version = "1.0.151"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14"
-+dependencies = [
-+ "itoa",
-+ "memchr",
-+ "serde",
-+ "serde_core",
-+ "zmij",
-+]
-+
+ ]
+ 
+ [[package]]
+ name = "serde_json"
+
+@@ -236,14 +1997,138 @@
+  "serde_core",
+  "zmij",
+ ]
+ 
 +[[package]]
 +name = "sha1"
 +version = "0.10.7"
@@ -2563,12 +2441,12 @@
 +source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 +
-+[[package]]
-+name = "strsim"
-+version = "0.11.1"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
-+
+ [[package]]
+ name = "strsim"
+ version = "0.11.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
+ 
 +[[package]]
 +name = "strum"
 +version = "0.26.3"
@@ -2602,17 +2480,16 @@
 + "unicode-ident",
 +]
 +
-+[[package]]
-+name = "syn"
-+version = "3.0.3"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "53e9bae58849f64dfa4f5d5ae372c8341f7305f82a3868709269343628b659a3"
-+dependencies = [
-+ "proc-macro2",
-+ "quote",
-+ "unicode-ident",
-+]
-+
+ [[package]]
+ name = "syn"
+ version = "3.0.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+
+@@ -253,26 +2138,268 @@
+  "quote",
+  "unicode-ident",
+ ]
+ 
 +[[package]]
 +name = "tempfile"
 +version = "3.27.0"
@@ -2749,12 +2626,12 @@
 +source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "7eec5d1121208364f6793f7d2e222bf75a915c19557537745b195b253dd64217"
 +
-+[[package]]
-+name = "unicode-ident"
-+version = "1.0.24"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "e6e4313cd5fcd3dad5cafa179702e2b244f760991f45397d14d4ebf38247da75"
-+
+ [[package]]
+ name = "unicode-ident"
+ version = "1.0.24"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "e6e4313cd5fcd3dad5cafa179702e2b244f760991f45397d14d4ebf38247da75"
+ 
 +[[package]]
 +name = "unicode-normalization"
 +version = "0.1.25"
@@ -2793,12 +2670,12 @@
 +source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "1fc81956842c57dac11422a97c3b8195a1ff727f06e85c84ed2e8aa277c9a0fd"
 +
-+[[package]]
-+name = "utf8parse"
-+version = "0.2.2"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821"
-+
+ [[package]]
+ name = "utf8parse"
+ version = "0.2.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821"
+ 
 +[[package]]
 +name = "valuable"
 +version = "0.1.1"
@@ -2858,12 +2735,12 @@
 +source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f"
 +
-+[[package]]
-+name = "windows-link"
-+version = "0.2.1"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
-+
+ [[package]]
+ name = "windows-link"
+ version = "0.2.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
+ 
 +[[package]]
 +name = "windows-sys"
 +version = "0.59.0"
@@ -2873,15 +2750,16 @@
 + "windows-targets",
 +]
 +
-+[[package]]
-+name = "windows-sys"
-+version = "0.61.2"
-+source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
-+dependencies = [
-+ "windows-link",
-+]
-+
+ [[package]]
+ name = "windows-sys"
+ version = "0.61.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+
+@@ -280,8 +2407,78 @@
+ dependencies = [
+  "windows-link",
+ ]
+ 
 +[[package]]
 +name = "windows-targets"
 +version = "0.52.6"
@@ -2982,16 +2860,16 @@
 -[lib]
 -name = "diffuse"
 -path = "src/lib.rs"
--
--[[bin]]
--name = "diffuse"
--path = "src/main.rs"
 +[workspace.dependencies]
 +diffuse-syntax = { path = "crates/diffuse-syntax", version = "0.1.0" }
 +diffuse-core = { path = "crates/diffuse-core", version = "0.1.0" }
 +diffuse-render = { path = "crates/diffuse-render", version = "0.1.0" }
 +diffuse-tui = { path = "crates/diffuse-tui", version = "0.1.0" }
  
+-[[bin]]
+-name = "diffuse"
+-path = "src/main.rs"
+-
 -[dependencies]
  clap = { version = "4", features = ["derive"] }
 -serde = { version = "1", features = ["derive"] }
@@ -3044,49 +2922,7 @@
 </details>
 
 <details open>
-<summary><b>GUIDELINES.md</b> <code>(added, 3.8kB: -0 +33)</code></summary>
-
-```diff
-@@ -0,0 +1,33 @@
-+# diffuse — Architecture & Implementation Guidelines
-+
-+## Language Syntax & Profile Independence
-+
-+- **Declaration & Syntax Rules**: Declaration keyword matching, function signature patterns, comment syntax, block delimiters, and syntactic section boundaries must always be defined in the language profile subsystem ([`crates/diffuse-syntax/src/profile.rs`](crates/diffuse-syntax/src/profile.rs) and [`crates/diffuse-syntax/src/language/`](crates/diffuse-syntax/src/language/)).
-+- **Engine Agnosticism**: The diff engine core (`crates/diffuse-core/`) must never hardcode language-specific keywords, regexes, or declaration rules. All syntactic awareness must be queried through the active [`LangProfile`](crates/diffuse-syntax/src/profile.rs).
-+
-+## Algorithm & Core Separation
-+
-+- **Domain Decoupling**: Algorithms in `crates/diffuse-core/src/algo/` operate on generic types and interfaces (`LcsEngine`, `DiffEngine`, `PrefixMatcher`), decoupled from diffuse domain objects.
-+- **Latency Budgets**: All algorithms and pipeline operations must remain within sub-second budgets on large diffs, utilizing bit-parallel operations, diagonal corridor bounding, and zero-allocation scratch buffers where appropriate.
-+
-+## Fail-Fast Error Handling & Invariant Enforcement
-+
-+- **Enforce Structural Invariants**: At any point where the normal, correct functioning of the codebase guarantees that an indexing, map lookup, or state query cannot fail (e.g., resolving a `FlatRow` into `output.files`, accessing a hunk by a valid `HunkStart` or selection coordinate), never silently swallow lookups with `.unwrap_or(...)`, empty fallbacks, or silent `None` returns that allow corrupt or desynchronized state to propagate.
-+- **Fail Fast with Diagnostics**: Use `.expect("...")` / panics with diagnostic context (such as index vs. slice bounds) on broken invariants so latent bugs and data structure mismatches are caught immediately at the origin.
-+- **Explicit Early Return on Preconditions**: When handling functions that legitimately return `Option` or `Result`, propagate precondition failures or unexpected states early and explicitly with `?` rather than continuing execution with invalid default values.
-+- **Judicious Application**: Distinguish structural invariants (which should fail fast) from external inputs, optional user state, or legitimate missing elements (e.g., empty repos or non-existent notes), which should remain handled gracefully.
-+
-+## Test-First Methodology & 100% Branch Coverage
-+
-+- **Test-First Discipline**: In addition to the "test-first with failing test" methodology of writing new code, every code path added must have 100% **branch coverage** through comprehensive unit tests.
-+- **Exhaustive Branch Verification**: All conditionals, match arms, edge cases, error fallbacks, and parameter variations must be explicitly exercised by targeted unit tests (`#[test]`) to prevent dead branches or untested regression vulnerabilities.
-+
-+## ANSI & Theming Encapsulation (No Direct ANSI Escapes)
-+
-+- **No Direct ANSI Escapes**: Direct ANSI escape sequences (e.g., `\x1b[...]`, raw terminal codes, hardcoded escape strings) must never be scattered across modules, views, renderers, or TUI logic.
-+- **Theming Engine Authority**: Every single color, attribute, style, and terminal escape sequence is the sole responsibility of the centralized theming engine and dedicated ANSI module.
-+- **Algorithmic Generation & Overrides**: The theming system must default to auto-generating harmonious style colors using coloring logic, while allowing for targeted overrides through configuration (theme base + overrides, or completely new themes through config).
-+
-+## Build & Installation Conventions
-+
-+- **`cargo install --locked`**: Always use `--locked` when installing binaries locally (e.g., `cargo install --locked --path crates/diffuse --force`) to ensure deterministic builds strictly bound to the pinned versions in `Cargo.lock`.
-```
-
-</details>
-
-<details open>
-<summary><b>README.md</b> <code>(5kB ➞ 11kB: -99 +310)</code></summary>
+<summary><b>README.md</b> <code>(5kB ➞ 11kB: -96 +307)</code></summary>
 
 ```diff
 @@ -1,124 +1,334 @@
@@ -3436,18 +3272,7 @@
 -## Layout
 +## Development & Verification
  
-+Diffuse enforces strict test-first discipline and latency budgets:
-+
-+```bash
-+# Run the complete verification gate (fmt, clippy, cargo tests, doctests, and extension tests)
-+./scripts/check.sh
-+
-+# Run only cargo tests across workspace
-+cargo test
-+
-+# Run doc-tests for the unified diffuse facade
-+cargo test -p diffuse --doc
- ```
+-```
 -src/              the engine (lib + bin)
 -  lib.rs        the engine API (module tree)
 -  main.rs       the binary: a CLI that reads a diff and emits the token
@@ -3471,41 +3296,53 @@
 -    bin/diffuse   the BUNDLED diffuse binary (scripts/build-bin.sh)
 -    test/         the unit + golden suites (npm test; npm run test:rust)
 -```
- 
+-
 -## Build & test
-+### Golden Acceptance Suite
-+
-+The golden suite in `tests/golden/` acts as the acceptance ground truth over captured real-world diffs. Run acceptance tests via:
++Diffuse enforces strict test-first discipline and latency budgets:
  
  ```bash
 -cargo build                      # the lib + the binary
 -cargo test                       # unit tests + the golden acceptance test
 -cargo clippy -- -D warnings
 -cargo fmt --all -- --check
-+cargo test --test golden
++# Run the complete verification gate (fmt, clippy, cargo tests, doctests, and extension tests)
++./scripts/check.sh
++
++# Run only cargo tests across workspace
++cargo test
++
++# Run doc-tests for the unified diffuse facade
++cargo test -p diffuse --doc
  ```
  
 -### The golden acceptance test
--
++### Golden Acceptance Suite
+ 
 -`tests/golden/mirage-2025-08.golden.txt` is a locked snapshot of the
 -engine's *ideal* output over a real captured diff
 -(`tests/golden/mirage-2025-08.json`). It encodes dozens of hand-tuned
 -rendering behaviors — the exact strike/fill minimums, which anchor
 -pairings win, how moved blocks read. The corpus is the SINGLE canonical
 -copy: the extension's golden walk reads the same files.
--
++The golden suite in `tests/golden/` acts as the acceptance ground truth over captured real-world diffs. Run acceptance tests via:
+ 
 -The rendered golden is a TUI output, so the byte-exact walk against it
 -lives with the renderer (the extension's `test/golden.test.ts`). The
 -Rust acceptance test (`tests/golden.rs`) proves the engine + the wire
 -contract over the corpus in two ways:
--
++```bash
++cargo test --test golden
++```
+ 
 -1. **lib leg** — embed the engine, run the pipeline, walk the output.
 -2. **bin leg** — spawn the binary, decode its JSON output, walk it the
 -   same way.
--
++---
+ 
 -Both must match byte-for-byte. The golden changes only when a rendering
 -preference is deliberately changed — never to make a test pass.
--
++## License
+ 
 -## The story so far
 -
 -diffuse is a faithful **port** of an existing, battle-tested diff engine
@@ -3519,77 +3356,7 @@
 -Rust-native redesign. The one-for-one phase is
 -deliberate: it separates "did the port break anything" from "would a
 -redesign be better".
-+---
-+
-+## License
-+
 +MIT © Daniel
-```
-
-</details>
-
-<details open>
-<summary><b>ROADMAP.md</b> <code>(added, 3.4kB: -0 +57)</code></summary>
-
-```diff
-@@ -0,0 +1,57 @@
-+# diffuse — project roadmap
-+
-+A prioritized roadmap of outstanding features, engine refinements, and ecosystem integrations ordered by user value and engineering impact.
-+
-+---
-+
-+## 1. High-Value Interactive TUI & Navigation Capabilities
-+*Immediate productivity gains for day-to-day code review and diff inspection.*
-+
-+1. **In-Diff Text Search (`/` and `?`)**
-+   - Interactive search prompt (`/` for forward, `?` for backward) with live match highlighting and `n`/`N` navigation across files and hunks.
-+2. **File / Status Filtering (`F` / Quick Filter Modal)**
-+   - Quick-toggle to filter files by status (e.g. only Modified `M`, Added `A`, Untracked `?`, or files with comments/notes).
-+3. **Interactive Line / Hunk Staging (`s` / `u`)**
-+   - Direct staging and unstaging of individual selected lines, selections (`v`), or whole hunks without dropping to a shell or editor.
-+4. **Hunk Folding / Unfolding (`z` / `zo` / `zc`)**
-+   - Allow individual hunks to be collapsed or expanded independently of the entire file header.
-+5. **Selection Copy to Clipboard (`y` / `c`)**
-+   - Copy selected diff rows or visual content (clean text without diff markers) directly to system clipboard via OSC 52 or platform clipboard API.
-+
-+---
-+
-+## 2. Diff Engine & Subword Alignment Refinements
-+*Core algorithm polish to enhance visual readability on complex rewrites.*
-+
-+1. **Syntax Classification in Markdown Modified Rows (`.md` word-diff)**
-+   - Extend fence-aware syntax highlighting to `.md` mod/reflow lines (currently context/pure lines track fences, but subword mod lines use base diff styling).
-+2. **Additional Language Profiles (`crates/diffuse-syntax`)**
-+   - Add language profiles, fence boundaries, and token classifier definitions for Kotlin, Swift, Zig, Scala, Ruby, PHP, and SQL.
-+3. **Word Diff Tokenizer Punctuation Delimiters**
-+   - Further tune language-specific subword boundaries (e.g. `::`, `->`, `=>`, `?.`) to prevent token over-grouping during nested generic and closure refactors.
-+4. **Split / Side-by-Side View Mode**
-+   - An optional side-by-side dual-pane rendering mode for wide terminal windows (`--side-by-side` / `tab` switch).
-+
-+---
-+
-+## 3. Terminal Markdown & Note Rendering Polish
-+*Rich visual fidelity for comments, code annotations, and `.md` files.*
-+
-+1. **Blockquote (`> `) and List (`- `, `* `, `1. `) Styling**
-+   - Render blockquotes with a muted vertical bar and indent alignment; style bullets and ordered numbering cleanly in notes and markdown files.
-+2. **Table Alignment (`| col | col |`)**
-+   - Align markdown tables to terminal column boundaries with subtle border styling.
-+3. **Multi-line / Nested Markdown Span Parsing**
-+   - Support nested styles (e.g. bold inside links `[**label**](url)`, italic code spans) in review notes callouts and status prompts.
-+
-+---
-+
-+## 4. CLI, Export, and Ecosystem Integrations
-+*Interoperability and developer toolchain ergonomics.*
-+
-+1. **Static HTML / Unified Markdown Export (`diffuse export --format html/md`)**
-+   - Generate standalone, self-contained HTML reports with the Diffuse color theme or clean GitHub-flavored markdown summaries for PR descriptions.
-+2. **User Theme Configuration (`~/.config/diffuse/theme.toml`)**
-+   - Allow custom terminal color definitions (RGB/256-color) and palette overrides beyond the built-in dark/light presets.
-+3. **Performance Profiling on Massive Repositories (>10,000 files)**
-+   - Asynchronous streaming worker pool for initial diff parsing and syntax classification on massive monorepos.
 ```
 
 </details>
@@ -3678,10 +3445,5332 @@
 </details>
 
 <details open>
+<summary><b>scripts/check.sh</b> <code>(1.8kB ➞ 3.7kB: -13 +67)</code></summary>
+
+```diff
+@@ -8,8 +8,9 @@
+ fmt_mode=apply
+ clippy_mode=apply
+ no_test=false
+ no_extension=false
++no_install=false
+ 
+ # Option parsing loop
+ while [[ $# -gt 0 ]]; do
+     case "$1" in
+
+@@ -28,52 +29,103 @@
+         --no-extension)
+             no_extension=true
+             shift
+             ;;
++        --no-install)
++            no_install=true
++            shift
++            ;;
+         *)
+             echo "Unknown flag: $1" >&2
+             exit 1
+             ;;
+     esac
+ done
+ 
++# Helper to measure duration in seconds
++time_diff_sec() {
++    local start="$1"
++    local end="$2"
++    awk "BEGIN {printf \"%.2f\", ($end - $start)/1000000000}"
++}
++
++total_start=$(date +%s%N)
+ echo "-----{ diffuse: CHECK & VERIFY }-----"
+ 
+-# 1. Format checking / applying with +nightly
++# 1. Format checking / applying
+ if [ "$fmt_mode" != "no" ]; then
+     echo
+     echo "-----{ FORMAT: CHECK & APPLY (NIGHTLY) }-----"
++    t_start=$(date +%s%N)
+     if ! cargo +nightly fmt --all -- --check 2>&1; then
+         echo "-----{ FORMAT: CHANGES DETECTED, APPLYING }-----"
+         cargo +nightly fmt --all
+     fi
+-    echo "-----{ FORMAT: ALL CLEAR }-----"
++    t_end=$(date +%s%N)
++    echo "-----{ FORMAT: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
+ fi
+ 
+-# 2. Clippy checking / auto-fixing with +nightly
++# 2. Clippy checking / auto-fixing
+ if [ "$clippy_mode" != "no" ]; then
+     echo
+-    echo "-----{ CLIPPY: CHECK & FIX (NIGHTLY) }-----"
+-    cargo +nightly clippy --fix --allow-dirty --no-deps --all-targets \
+-        --workspace \
+-        -- -D warnings
+-    echo "-----{ CLIPPY: ALL CLEAR }-----"
++    echo "-----{ CLIPPY: CHECK & FIX }-----"
++    t_start=$(date +%s%N)
++    if ! cargo clippy --no-deps --workspace --all-targets -- -D warnings 2>&1; then
++        echo "-----{ CLIPPY: WARNINGS DETECTED, APPLYING FIXES }-----"
++        cargo clippy --fix --allow-dirty --no-deps --all-targets --workspace -- -D warnings
++        echo "-----{ CLIPPY: RE-CHECKING AFTER FIX }-----"
++        cargo clippy --no-deps --workspace --all-targets -- -D warnings 2>&1
++    fi
++    t_end=$(date +%s%N)
++    echo "-----{ CLIPPY: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
+ fi
+ 
+-# 3. Standard test suite (cargo test --all)
++# 3. Pre-build all workspace test targets
+ if [ "$no_test" != true ]; then
+     echo
+-    echo "-----{ TEST: CARGO TEST (ALL) }-----"
++    echo "-----{ BUILD: CARGO BUILD WORKSPACE (TEST TARGETS) }-----"
++    t_start=$(date +%s%N)
++    cargo test --no-run --workspace --all-targets --quiet
++    t_end=$(date +%s%N)
++    echo "-----{ BUILD: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
++
++    # 4. Run test suite on warm build
++    echo
++    echo "-----{ TEST: CARGO TEST (WARM RUN) }-----"
++    t_start=$(date +%s%N)
+     cargo test --quiet --all
+-    echo "-----{ TEST: ALL CLEAR }-----"
++    t_end=$(date +%s%N)
++    echo "-----{ TEST: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
+ fi
+ 
+-# 4. Extension test suite (extension/pi/ npm test)
++# 5. Extension test suite (extension/pi/ npm test)
+ if [ "$no_extension" != true ] && [ -d "extension/pi" ]; then
+     echo
+     echo "-----{ EXTENSION: PI REVIEW EQUIVALENCE GATE }-----"
+-    (cd extension/pi && npm test)
+-    echo "-----{ EXTENSION: ALL CLEAR }-----"
++    t_start=$(date +%s%N)
++    mkdir -p extension/pi/bin
++    cp target/debug/diffuse extension/pi/bin/diffuse
++    (cd extension/pi && npm test --ignore-scripts)
++    t_end=$(date +%s%N)
++    echo "-----{ EXTENSION: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
+ fi
+ 
++# 6. Automatic Release Install & Extension Sync
++if [ "$no_install" != true ]; then
++    echo
++    echo "-----{ INSTALL: RELEASE BINARY & PI EXTENSION }-----"
++    t_start=$(date +%s%N)
++    if [ -f "scripts/install.sh" ]; then
++        ./scripts/install.sh
++    else
++        cargo install --locked --path crates/diffuse --force
++    fi
++    if [ -f "extension/pi/scripts/install.sh" ]; then
++        ./extension/pi/scripts/install.sh
++    fi
++    t_end=$(date +%s%N)
++    echo "-----{ INSTALL: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
++fi
++
++total_end=$(date +%s%N)
+ echo
+-echo "-----{ DONE: ALL CHECKS PASSED CLEANLY! }-----"
++echo "-----{ DONE: ALL CHECKS PASSED CLEANLY! ($(time_diff_sec "$total_start" "$total_end")s) }-----"
+```
+
+</details>
+
+<details open>
+<summary><b>tests/AGENTS.md</b> <code>(6kB ➞ 9kB: -16 +91)</code></summary>
+
+```diff
+@@ -27,32 +27,103 @@
+ | `opt-1-cache-regex-window-slice` | ✅ | ✅ | perf commit captured as fixture |
+ | `opt-2-cache-markdown-regex` | ✅ | ✅ | perf commit captured as fixture |
+ | `opt-3-cache-lang-profile` | ✅ | ✅ | perf commit captured as fixture |
+ | `opt-4-manual-scanner-prefilter` | ✅ | ✅ | perf commit captured as fixture |
+-| `diffuse-history-mid` | ✅ | ❌ | huge (wire-only; too slow for the TS render walk) |
++| `diffuse-history-mid` | ✅ (`--ignored`) | ❌ | huge wire-only stress test (`cargo test -- --ignored`) |
++| `untracked-files` | ✅ | ✅ | untracked additions & status representation |
+ 
+-The rendered walk (`extension/pi/test/golden.test.ts`) covers the same
+-corpora minus `diffuse-history-mid`; it must never fork its own fixtures —
+-`tests/golden/` is the single canonical copy.
++The terminal render walk in `tests/golden.rs` (`terminal_render_golden_walk`)
++covers the corpora; it locks `.render.txt` golden renders. `tests/golden/` is
++the single canonical copy.
+ 
+-## Fixture file types per corpus
++## Fixture file structure per corpus
+ 
+-Each corpus `<name>` has up to three files, each with a **different change
+-policy**:
++All fixture files live under dedicated subdirectories `tests/golden/<corpus>/` as plain, uncompressed files for optimal git visual tracking and diffing:
+ 
+-1. **`<name>.json`** — the frozen *input* fixture: the captured `git diff`,
+-   post-patch file contents, and (for `opt-*`) pre-patch `old_contents`.
+-   **Never regenerated** except when the corpus itself is deliberately
+-   changed (rare, human sign-off only).
+-2. **`<name>.wire.json`** — the frozen *wire-contract output* (the
+-   token-stream JSON) of the lib leg; both legs must match it
+-   byte-for-byte. Changes whenever engine behavior **deliberately**
+-   changes — under the review discipline below.
+-3. **`<name>.golden.txt`** — the frozen *rendered* output (the TUI's
+-   colored scrolldown). It locks the hand-tuned visual preferences
+-   (strike/fill minimums, anchor pairings, move-block shape,
+-   reverse-stretch). It changes only when a rendering preference is
+-   deliberately changed — under the review discipline below.
++1. **`diff.patch`** — the frozen unified diff patch.
++2. **`meta.json`** — records the harvested `revision` and the list of file path to snapshot mappings (`files/*.old` and `files/*.new`).
++3. **`files/<stem>.old.<ext>` / `files/<stem>.new.<ext>`** — individual uncompressed snapshots for old and new file contents (with path slashes `/` normalized to dashes `-` and the side marker preceding the original extension for automatic syntax highlighting and editor recognition).
++4. **`wire.json`** — the frozen *wire-contract output* (token-stream JSON) of the lib leg; both legs match it byte-for-byte. Changes whenever engine behavior **deliberately** changes.
++5. **`render.txt`** — the frozen *terminal rendered* output. It locks the hand-tuned visual preferences (strike/fill minimums, anchor pairings, move-block shape, reverse-stretch).
++6. **`markdown.md`** — the frozen *GitHub-Flavored Markdown* output locking table metrics and code representation.
++
++## Building a new golden fixture
++
++A new corpus is a **deliberate corpus change** — it requires human
++sign-off (root `AGENTS.md`). The fixture lands in `tests/golden/` as the
++single canonical copy shared by the Rust acceptance and the extension's
++walk.
++
++### 1. Pick the source repo and range
++
++- **Snapshot corpora** (`<repo>-<date>`, e.g. `mirage-2025-08`): a small,
++  curated diff exercising the paths under development. Rendered goldens
++  (`.golden.txt`) are generated for these.
++- **History corpora** (`<repo>-history-mid`, e.g. `diffuse-history-mid`):
++  a whole-evolution stress corpus — `HEAD~<midpoint>..HEAD` of a repo, with
++  the midpoint capped at **250 commits** (past that the fixture grows past
++  usefulness: multi-MB JSON, minutes-long walks). These are **wire-only**:
++  they get `.wire.json` but no `.golden.txt` (the TS render walk is too
++  slow) and are excluded from the extension's `CORPORA` list.
++
++### 2. Build the fixture JSON
++
++Schema — `tests/golden/<name>.json`:
++
++```json
++{
++  "diff": "<full unified git diff for the range>",
++  "contents":    { "<path>": "<full file content at HEAD>", ... },
++  "old_contents": { "<path>": "<full file content at range base>", ... }
++}
++```
++
++- `contents` (post-patch) feeds the pipeline's context expansion and the
++  on-disk coverage walk; `old_contents` (pre-patch) is what
++  `apply_oracle` needs to mechanically prove `apply(diff, old) == new` —
++  **always include it** (corpora without it silently skip the oracle per
++  file).
++- Extract both sides via `git show <rev>:<path>` for every file named in
++  the diff's `diff --git` headers.
++- **Drop binary files**: the engine is line-oriented — remove their diff
++  sections and their contents (look for `Binary files … differ`); decode
++  text with `errors='replace'` so no fixture build dies on odd bytes.
++
++### 3. Probe before wiring
++
++Run the pipeline + the cluster DP verifier over the raw fixture first
++(e.g., verifying pipeline timing, cluster count, transition histogram,
++and absence of projection failures). A corpus that trips invariant
++failures or pathological runtime should be fixed or rejected **before**
++it joins `CORPORA` — a frozen corpus that fails is a blocker, not a
++signal.
++
++### 4. Wire it in
++
++- `tests/golden.rs` → `CORPORA`: add `("<name>", <min_files>)` — the
++  floor is a sanity assertion that the corpus actually loaded; pick the
++  real file count minus a little slack.
++- `extension/pi/test/golden.test.ts` → `CORPORA`: **only** for snapshot
++  corpora that get a rendered golden. History corpora stay out (the
++  render walk is too slow).
++
++### 5. Generate the expected outputs
++
++- **wire.json** — `GEN_GOLDEN=1 cargo test --test golden` (rewrites every
++  corpus's wire file; unchanged ones rewrite byte-identically, so it is
++  safe). Or scope by temporarily commenting `CORPORA` down to the new
++  name.
++- **golden.txt** (snapshot corpora only) — `GEN_GOLDEN=1 GOLDEN_CORPUS=<name>
++  node --experimental-transform-types extension/pi/test/golden.test.ts`
++  (full-regen flag is fine here: a NEW golden has no prior expectation to
++  surgically diff against).
++
++### 6. Review & land
++
++- The wire diff for a new corpus is pure addition — agent-review it for
++  the usual quality signals (sane pairings, no garbage mods), then get
++  the human's visual sign-off on the rendered scrolldown before landing.
++- Update the corpora table above (and any stale counts in docs).
+ 
+ ## Regeneration mechanics
+ 
+ - **wire.json** — run the rust acceptance with `GEN_GOLDEN=1` or
+```
+
+</details>
+
+<details open>
+<summary><b>extension/pi/AGENTS.md</b> <code>(13kB ➞ 1.9kB: -218 +26)</code></summary>
+
+```diff
+@@ -1,234 +1,41 @@
+ # pi-review
+ 
+ > **Home**: this extension lives inside the diffuse workspace
+ > (`extension/pi/` at the diffuse repo root — the extensions home, one
+-> subdir per agent) — the engine and its renderer change together. The
+-> frozen corpus is shared: the golden walk reads `../../../tests/golden/`
+-> (never fork a second fixture/golden pair).
++> subdir per agent) — the engine and its extension change together.
+ >
+-> **Backend**: the extension runs the **rust backend** — it spawns the
+-> diffuse binary BUNDLED with it (`bin/diffuse`, next to review.ts) and
+-> renders its token-stream JSON; the byte-identical golden gate passed and
+-> the TS engine is removed.
++> **Backend**: the extension is a **thin client** for the native Rust binary.
++> `/review` stops the pi TUI, resolves the git workspace and arguments, and
++> spawns the bundled `diffuse` binary (`bin/diffuse`) in interactive TUI mode
++> with `stdio: "inherit"`. On exit, it restarts the pi TUI and notifies note counts.
+ 
+ Interactive git-diff review for [pi](https://github.com/earendil-works/pi-mono).
+-`/review` opens the working-tree diff in a full-screen TUI: wrapped hunks with
+-syntax highlighting, word-level change marks, persistent margin notes, and
+-hunk-level git staging.
++`/review` opens the working-tree diff in the native diffuse TUI: syntax-highlighted
++word-level diffs, persistent notes, hunk/file staging, discard checkpoints, editor
++jump, and interactive fuzzy file finder.
+ 
+ ## Layout
+ 
+ ```
+-review.ts              # the entire extension (single file — pi loads it as-is)
+-test/review.test.ts    # unit suite (node --experimental-transform-types, no build)
+-scripts/check.sh       # syntax-check the extension (parse only)
+-scripts/test.sh        # run the unit suite
++review.ts              # thin client command registration & diffuse binary launcher
++index.ts               # extension entrypoint
++src/backend.ts         # binary path resolver & arg parser
++src/persistence.ts     # notes database reader for summary notification
++test/smoke.test.ts     # smoke test verifying binary execution & args
++scripts/build-bin.sh   # builds & bundles bin/diffuse
++scripts/install.sh     # installs the extension into ~/.pi/agent/extensions/
+ ```
+ 
+-The extension is deliberately a **single file**: pi auto-discovers
+-`~/.pi/agent/extensions/*.ts`, and keeping the whole tool in one file makes
+-installation a symlink. New code should not split the file without a strong
+-reason.
++## Architecture
+ 
+-## Architecture (bottom-up)
++1. **Thin client wrapper (`review.ts`)**:
++   - Validates TUI mode.
++   - Runs `git rev-parse --show-toplevel` and `--show-prefix`.
++   - Parses flags and file arguments via `parseReviewArgs`.
++   - Stops pi TUI (`ctx.tui.stop()`).
++   - Spawns `bin/diffuse` (`stdio: "inherit"`, `cwd: repoRoot`).
++   - Awaits exit, restarts pi TUI (`ctx.tui.start()`, `ctx.tui.requestRender(true)`).
++   - Reads `~/.pi/review/notes.json` to display summary notification.
+ 
+-- **Pure functions** (module scope, exported via `reviewInternals` for tests):
+-  diff parsing (`parseDiff`), context allocation (`allocateContext` — the
+-  cooperative two-pass so expanded hunks never overlap), move detection
+-  (`markMoves` — exact-content del/add pairs), modified-pair collapse
+-  (`collapseHunkRows`), the word-diff LCS (`wordSpans`/`tokenizeLine`), the
+-  syntax tokenizer (`classifyTokens`), note persistence, editor invocation
+-  (the per-binary pattern table), resume-position resolution.
+-- **`ReviewComponent`** — the pi TUI component: input handling, the merged
+-  flat-row model across files, the visual-space viewport, rendering.
+-- **The command handler** — git plumbing, base selection, the full-screen
+-  overlay hosting, the `?` popup.
+-
+-## Hard-won invariants (do not break)
+-
+-1. **Visual-space movement.** `rowIdx` is the flat row (notes/editor/hunk
+-   nav/`NG` operate on it); `visLine` is the wrapped sub-line. `j`/`k`/wheel/
+-   drag step by *visual* lines; the cursor highlight follows the single
+-   visual line.
+-2. **Geometry/width lockstep.** `segCountOf` (used for the scroll window and
+-   movement) and `rowSegments` (the render) must compute segment counts with
+-   the **same width** — historically `process.stdout.columns` in one and the
+-   render `width` in the other caused an out-of-bounds segment crash. The
+-   render passes its `width` to `visualGeometry`; movement uses the terminal
+-   width.
+-3. **Token-stream slicing, not re-tokenization.** A line is tokenized once;
+-   wrap segments slice the token stream. Re-tokenizing per segment resets
+-   syntax colors at the wrap boundary.
+-4. **`displayText` mirrors `mergedTokens` exactly.** The merged inline view
+-   (common words + struck removed + filled added) must insert the same del
+-   spans at the same offsets in both the text the segments slice and the
+-   token stream — otherwise the stream positions drift and content is sliced
+-   off.
+-5. **`delSpansToShow` filters alignment artifacts.** A del span whose text
+-   exists verbatim in the add (e.g. a trailing `..]` absorbed into `..].`) is
+-   an LCS artifact, not a removal — skipping it prevents duplicated struck
+-   text. Both `displayText` and `mergedTokens` use it.
+-6. **Unified collapse order = NEW-side positions.** `collapseHunkRows`
+-   sorts the mods and adds by their new line number (a replacement block
+-   that precedes the paired line — new lines 134-139 inserted above the
+-   modified signature at 140 — leads with the additions), and each
+-   genuinely removed line anchors right after the mod whose old position
+-   preceded it (old 109 renders after the mod that replaced old 108).
+-   Sections separated by empty lines stay together; old-line-numbered
+-   removed rows never interrupt the new-file sequence.
+-7. **Tail absorption is position-guarded and blank-closing.** A mod's tail
+-   absorbs only the pure-add lines whose new position FOLLOWS the mod's own
+-   new line — and a trailing blank joins the section too (the block reads as
+-   a unit: the closing brace plus the air after it), after which the section
+-   ends and the following add is a separate `+` row. When the paired add is
+-   the last of a replacement block (old `None` ↔ new `return None;`), the
+-   block's earlier lines are `+` rows before the mod — never tail lines
+-   after it. The tail rows render with their own line numbers (context-style
+-   prefix, no marker) on the mod's shade.
+-8. **Diff shifts are content-neutral (both directions).** A hunk's
+-   coverage may shift DOWN — absorbing the closing `}` + blank of an added
+-   block that the diff left as below-context — only when the lines released
+-   ABOVE (the mod's absorbed section: the previous function's closing +
+-   blank) EXACTLY match the absorbed lines. It may shift UP — absorbing the
+-   comment lines above the hunk (the block reads comment + change as one
+-   unit) — only when the released trailing rows EXACTLY match and the
+-   absorbed leads with a comment. A shift must never alter the change; a
+-   blank-only or brace-led trade is not a flow win.
+-15. **Reflow-absorption corpus is display-aware.** An add whose content
+-   exists verbatim in a del is a "pure reflow" (dropped, invisible) only
+-   when the del it matches is otherwise invisible. Moved adds check the
+-   full raw-del corpus (a local same-position reshuffle is noise); unmoved
+-   adds check only the dels that are actually invisible — unmoved,
+-   unpaired, AND not meaningful (a `-` row): an add matching a shown del
+-   is real content (the seven lines a one-line import was split into all
+-   survive).
+-9. **Fragment pairs are rejected.** A del↔add pair whose add's content is
+-   ≥80% matched inside the del with overall similarity < 0.5 is a
+-   fragment of a split line (the one-line `use` statement became a block)
+-   — pairing it renders the whole old line struck against one arbitrary
+-   new fragment. The direction matters: a growth pair (`None` →
+-   `return None;`) matches only part of the add and pairs normally.
+-10. **Wholesale pairs render as the `-`/`+` baseline.** A pair whose
+-   spans are garble-shaped — the mismatched fragment counts or a standalone
+-   removal landing mid-word (the LCS aligned around it: `fro~~upper~~zen`,
+-   `b~~ layer's markers —~~ottom`) — reads badly inline: a `~` row must
+-   never carry an embedded "newline" (the whole-old-struck + whole-new-
+-   filled blocks look like one). The collapse un-pairs such pairs into the
+-   plain `-` line + `+` line. The decision is the shared `wholesalePair`
+-   (artifact-filtered spans + the del↔add pairing), used by both the
+-   collapse and the component's `isWholesaleMod` — they never drift apart.
+-   Long lines still wrap freely — only the embedded-block render is banned.
+-11. **Per-token background re-application.** The tokenizer's `theme.fg`
+-   resets (`\x1b[0m`) kill any background applied once before it; backgrounds
+-   (line tint, word fill, selection lift) are re-applied after every token.
+-12. **Cursor lift = one shade.** The selected visual line is one 256-color
+-   step lighter than its row (28/88 for diff rows, 237 for context), applied
+-   to the prefix too; the themed `toolPendingBg` stripe is gone.
+-13. **Row types are one theme table.** The four diff row types —
+-   `ROW_STYLES` at the top of the file: `add`/`del`/`mod`/`mov` — each
+-   with its `icon` (the prefix character; the moved "double wave" `≈` is
+-   swappable for terminals that cannot render it), `tint` (the neutral
+-   background index), `cursor` (the selected lift), `fill`/`fillCursor`
+-   (the mod rows' word fill), and `fg` (the pi theme key for the row's own
+-   text — `toolDiffRemoved`, `toolDiffContext`, …). The renderer resolves
+-   every tint and icon through the table — no hardcoded `\x1b[48;5;N` or
+-   literal `+`/`-`/`~`/`≈` in the row logic. Defaults (GitHub-dark style):
+-   `add` 22/28, `del` 52/88, `mod` 236/237, `mov` 236/237; word fill
+-   28/34. The green is reserved for the pure `+` rows; every `~` mod is
+-   the grey — the struck and filled words are the only color. Keep it
+-   subtle — the syntax colors carry the reading load.
+-14. **Persist everything through `~/.pi/review/`.** Notes in `notes.json`
+-    (keyed by repo), resume position in `state.json`; restore only when the
+-    file is still in the diff and the line content matches (else fall back to
+-    the same file's first row).
+-
+-## Testing
+-
+-- `npm test` / `./scripts/test.sh` — the suite (`node
+-  --experimental-transform-types`, no build step): the unit tests AND the
+-  golden compare. The unit tests import `../review.ts` (the REPO's copy, not
+-  `~/.pi/agent/extensions/review.ts`) — a per-commit verification needs no
+-  extension sync, and the committed state is what gets tested. Construct fixtures via the pure functions (`parseDiff` +
+-  content + `markMoves` + `collapseHunkRows`) and exercise
+-  `ReviewComponent` with stub `tui`/`theme`/`done` callbacks. Stub themes
+-  must return the *text* from `bg` (an empty-string bg erases the cursor
+-  row's content).
+-- `npm run check` / `./scripts/check.sh` — parse-only syntax check.
+-- The suite runs under `node --experimental-transform-types`, which strips
+-  types but does **not** type-check — a nonexistent field assignment compiles
+-  silently (this bit us: `f.aboveCtx` set on the file instead of the hunks).
+-  Watch for that class of bug.
+-
+-## Golden file discipline
+-
+-The golden (`test/golden/mirage-2025-08.golden.txt`) is the locked "ideal"
+-render of the frozen fixture corpus. It is **ANSI-stripped** — text and
+-geometry only — so a color/shade change never touches it; a golden mismatch
+-means the merge/collapse/order/context logic changed, which is exactly what
+-must be reviewed.
+-
+-Updates are **surgical, never a blanket regeneration**:
+-
+-1. Run the golden test (plain, no env): on a mismatch it reports the exact
+-   failing rows (the golden file's 0-based line numbers).
+-2. Review the report: the changed rows must be ONLY the region the change
+-   was supposed to touch.
+-3. Re-run with the explicit expectation naming exactly those rows (ranges
+-   work: `"734-740, 812"`):
+-   ```
+-   UPDATE_GOLDEN=1 GOLDEN_EXPECT="734,735,736" node --experimental-transform-types test/golden.test.ts
+-   ```
+-   (or `GOLDEN_EXPECT="…" ./scripts/golden.sh`). The update verifies the
+-   changed set EQUALS the expected set:
+-   - any changed row **outside** it → `GOLDEN_EXPECT VIOLATION`, exit 1,
+-     nothing written — a regression elsewhere in the corpus: fix the code,
+-     do not bake it in;
+-   - any expected row that did **not** change → stale expectation, exit 1.
+-4. `git diff test/golden/` must show exactly the expected rows — a small,
+-   reviewed hunk against the baseline commit.
+-
+-## Commit policy
+-
+-Do not commit without explicit instruction. Present the change summary and
+-ask; the user commits themselves.
+-
+-## Style
+-
+-- Follow the repo's API conventions: no `String` for paths/args where the
+-  OS matters (use `OsString`/`PathBuf`), owned forms unmarked, `_ref` for
+-  borrowed conveniences — see the mirage repo's AGENTS.md conventions.
+-- Keep the pure logic testable; new behavior gets a unit test before it
+-  ships.
+-
+-## TypeScript conventions
+-
+-Target the **most recent stable TypeScript**, with the erasable-syntax-only
+-rule: `node --experimental-transform-types` strips types but cannot strip
+-`enum` / `namespace` / parameter properties / legacy decorators — none of
+-those. The basic idiomatic conventions to use explicitly:
+-
+-1. **`const` by default; `let` only when the binding is reassigned; never
+-   `var`.** New code defaults to `const`; a reassigned accumulator or loop
+-   counter is the only `let`.
+-2. **Types at the boundaries, inference inside.** Annotate the exported
+-   function signatures and the public API surface; let the local variables
+-   and the small helpers infer. No `any` in new code — the `as any` in the
+-   tests is confined to the `reviewInternals` seams.
+-3. **Strict null handling.** `?.` / `??` / explicit narrowing over the
+-   `&&`/`||` chains and the non-null assertions; a `!` carries a comment
+-   explaining why the value cannot be null there.
+-4. **Template literals over concatenation.** `` `${n} ~` `` — never
+-   `n + " ~"`. (Already the house style; keep it.)
+-5. **Arrow functions for callbacks; named `function` declarations at the
+-   module scope.** The module-level pure helpers are `function` (hoisted,
+-   greppable); the inline callbacks (`map`, `filter`, event handlers) are
+-   arrows.
+-6. **`for...of` and array methods over index loops** — unless the loop
+-   body needs the index for arithmetic (the LCS, the token walks: the
+-   exception, not the rule).
+-7. **Destructuring and default parameters.** `const { delPos, pair } = …`,
+-   `function f(ctx = defaultCtx())` — named extraction over repeated
+-   `obj.field`, defaults over positional-arg sprawl.
+-8. **Modern ESM; `import type` for type-only imports.** A symbol used only
+-   as a type comes through `import type` so the transform strips it
+-   cleanly.
++2. **Native Rust Binary (`diffuse`)**:
++   - Implements the complete engine, renderer, event loop, notes persistence, and git actions natively in Rust.
+```
+
+</details>
+
+<details open>
+<summary><b>extension/pi/README.md</b> <code>(3.2kB: -2 +2)</code></summary>
+
+```diff
+@@ -35,9 +35,9 @@
+ ```
+ 
+ ## What it does
+ 
+-- **Diff browser**: hunks with expandable context (default 6 lines), lines
++- **Diff browser**: hunks with expandable context (default 4 lines), lines
+   wrapped at the viewport (syntax colors continue across the wrap), the
+   changed words filled in a stronger shade, and removed words struck through
+   inline at their position. Infinite scroll across all files — selection is
+   bounded to one file.
+
+@@ -56,9 +56,9 @@
+ ## Config (env)
+ 
+ | Var | Meaning | Default |
+ |-----|---------|---------|
+-| `REVIEW_CONTEXT` | context lines around each hunk | `6` |
++| `REVIEW_CONTEXT` | context lines around each hunk | `4` |
+ | `REVIEW_EDITOR` | editor binary | `$VISUAL`/`$EDITOR` → `vim` |
+ | `REVIEW_EDITOR_ARGS` | argv template override: `{bin} {file} {line} {start} {end} {count}` | — |
+ | `REVIEW_EDITOR_RANGE_ARGS` | argv template when a range is selected | — |
+ | `REVIEW_DIFFUSE_BIN` | the diffuse binary path (the extension spawns the bundled `bin/diffuse` by default) | the bundle next to `review.ts` |
+```
+
+</details>
+
+<details open>
+<summary><b>extension/pi/index.ts</b> <code>(39B ➞ 97B: -0 +5)</code></summary>
+
+```diff
+@@ -1,1 +1,6 @@
++/**
++ * Entry point for pi diffuse-review extension.
++ */
++
+ export { default } from "./review.ts";
++
+```
+
+</details>
+
+<details open>
+<summary><b>extension/pi/package.json</b> <code>(0.6kB ➞ 460B: -4 +2)</code></summary>
+
+```diff
+@@ -1,15 +1,13 @@
+ {
+ 	"name": "pi-review",
+ 	"version": "0.1.0",
+-	"description": "Interactive git-diff review for pi: wrapped hunks with syntax highlighting, persistent margin notes, and hunk-level git staging.",
++	"description": "Interactive git-diff review for pi — thin client wrapper for diffuse binary TUI.",
+ 	"type": "module",
+ 	"scripts": {
+ 		"check": "node --experimental-transform-types --check review.ts",
+ 		"pretest": "sh scripts/build-bin.sh",
+-		"test": "node --experimental-transform-types test/runner.ts",
+-		"test:unit": "node --experimental-transform-types test/review.test.ts",
+-		"test:golden": "node --experimental-transform-types test/golden.test.ts"
++		"test": "node --experimental-transform-types --test-reporter=spec test/runner.ts"
+ 	},
+ 	"devDependencies": {
+ 		"@earendil-works/pi-tui": "^0.83.0"
+ 	},
+```
+
+</details>
+
+<details open>
+<summary><b>extension/pi/review.ts</b> <code>(6kB ➞ 2kB: -180 +37)</code></summary>
+
+```diff
+@@ -1,51 +1,16 @@
+ /**
+- * Code Review extension for pi — Entrypoint & Command Registration
++ * Code Review extension for pi — Thin Client for the native diffuse binary TUI
+  */
+ 
+-import { existsSync, statSync, writeFileSync } from "node:fs";
+-import { join } from "node:path";
+-import { fileURLToPath } from "node:url";
++import { spawn } from "node:child_process";
+ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+-import { Key, matchesKey } from "@earendil-works/pi-tui";
+-
+-import {
+-	diffuseBinPath,
+-	filesFromWire,
+-	loadReview,
+-	makeGitRunner,
+-	parseReviewArgs,
+-	runDiffuseBin,
+-	runDiffuseBinBatch,
+-} from "./src/backend.ts";
+-import { ReviewComponent } from "./src/component.ts";
+-import { editorArgs, editorBinary, splitTemplate, substitute } from "./src/editor.ts";
+-import {
+-	allocateContext,
+-	buildVisible,
+-	contextRows,
+-	fileCounts,
+-	hiddenGap,
+-	rowCoord,
+-	rowsCoveredBy,
+-} from "./src/model.ts";
+-import { rowTokens } from "./src/component_render.ts";
+-import {
+-	allNotes,
+-	flushReviewState,
+-	loadNotes,
+-	loadReviewState,
+-	NOTES_DIR,
+-	resolveInitialPosition,
+-	saveReviewState,
+-} from "./src/persistence.ts";
+-import type { ReviewSession } from "./src/types.ts";
+-import { defaultContext } from "./src/types.ts";
+-export { FG_RESET } from "./src/theme.ts";
++import { diffuseBinPath, parseReviewArgs } from "./src/backend.ts";
++import { allNotes, loadNotes, NOTES_FILE } from "./src/persistence.ts";
+ 
+ export default function (pi: ExtensionAPI) {
+ 	pi.registerCommand("review", {
+-		description: "Interactive review of a git diff (notes, hunk staging, context expansion)",
++		description: "Interactive review of a git diff (native diffuse TUI)",
+ 		handler: async (args, ctx) => {
+ 			if (ctx.mode !== "tui" || !ctx.hasUI) {
+ 				ctx.ui.notify("/review requires the TUI", "warning");
+ 				return;
+
+@@ -57,156 +22,48 @@
+ 				return;
+ 			}
+ 			const repoRoot = rootRes.stdout.trim();
+ 			const repoName = repoRoot.split("/").pop() || repoRoot;
+-			const git = makeGitRunner(pi, repoRoot);
+ 
+ 			const prefixRes = await pi.exec("git", ["rev-parse", "--show-prefix"], { cwd: ctx.cwd });
+ 			const repoPrefix = prefixRes.code === 0 ? prefixRes.stdout.trim() : "";
+-			const base = parseReviewArgs(args, ctx.cwd, repoPrefix);
+-			base.repo = repoName;
+-			const context = defaultContext();
+-			const { files, branch, untrackedSkipped } = await loadReview(git, repoRoot, base, context);
+-			if (files.length === 0) {
+-				ctx.ui.notify("no changes to review", "info");
+-				return;
+-			}
++			const parsed = parseReviewArgs(args, ctx.cwd, repoPrefix);
+ 
+-			{
+-				try {
+-					const debugRows: unknown[] = [];
+-					for (const f of files) {
+-						if (!f.path.includes("cache.rs")) continue;
+-						for (const h of f.hunks) {
+-							for (const r of h.rows) {
+-								const nl = r.newLine;
+-								if (nl !== null && nl >= 148 && nl <= 158) {
+-									debugRows.push({
+-										kind: r.kind,
+-										newLine: nl,
+-										oldLine: r.oldLine,
+-										text: r.text.slice(0, 40),
+-										delText: (r as { delText?: string }).delText?.slice(0, 40),
+-									});
+-								}
+-							}
+-						}
+-					}
+-					const dbg = {
+-						repo: repoName,
+-						module: fileURLToPath(import.meta.url),
+-						moduleMtime: existsSync(fileURLToPath(import.meta.url))
+-							? statSync(fileURLToPath(import.meta.url)).mtime.toISOString()
+-							: null,
+-						bin: diffuseBinPath(),
+-						binMtime: existsSync(diffuseBinPath()) ? statSync(diffuseBinPath()).mtime.toISOString() : null,
+-						files: files.map((f) => f.path),
+-						cacheRows: debugRows,
+-					};
+-					writeFileSync(join(NOTES_DIR, "debug.json"), JSON.stringify(dbg, null, 1));
+-				} catch {
+-					/* diagnostics must never break the review */
+-				}
+-			}
++			const bin = diffuseBinPath();
++			const argv: string[] = [
++				"--repo",
++				repoName,
++				"--notes-file",
++				NOTES_FILE,
++				...parsed.baseArgs,
++				...(parsed.paths.length > 0 ? ["--", ...parsed.paths] : []),
++			];
+ 
+-			const session: ReviewSession = {
+-				repo: repoName,
+-				repoRoot,
+-				files,
+-				notes: loadNotes(),
+-				context,
+-				base,
+-				branch,
+-				git,
+-			};
++			await ctx.ui.custom<number>((tui, _theme, _kb, done) => {
++				tui.stop();
++				const p = spawn(bin, argv, {
++					cwd: repoRoot,
++					stdio: "inherit",
++					env: process.env,
++				});
++				p.on("error", (_err) => {
++					tui.start();
++					tui.requestRender(true);
++					done(1);
++				});
++				p.on("close", (code) => {
++					tui.start();
++					tui.requestRender(true);
++					done(code ?? 0);
++				});
++				return { render: () => [], invalidate: () => {} };
++			});
+ 
+-			const initial = resolveInitialPosition(files, loadReviewState(repoName));
+-			process.stdout.write("\x1b[?1002h\x1b[?1006h");
+-			try {
+-				await ctx.ui.custom<void>(
+-					(tui, theme, _kb, done) => {
+-						const comp = new ReviewComponent(session, tui, theme, done, initial);
+-						comp.notify = (msg, kind) => ctx.ui.notify(msg, kind);
+-						comp.confirm = async (msg) => {
+-							const r = await ctx.ui.confirm("Discard", msg);
+-							return r === true;
+-						};
+-						comp.helpPopup = () => {
+-							void ctx.ui.custom<void>(
+-								(tui2, theme2, _kb2, done2) => {
+-									const helpLines = [
+-										"  j/k move row · J/K ×5 · g/G top/bottom",
+-										"  n/p (or ]/[) next/previous hunk · tab file",
+-										"  v select range (j/k extend, v confirm, esc cancel)",
+-										"  m note on selection · d delete note",
+-										"  o open editor at cursor (range pre-selected in vim)",
+-										"  e/E expand ctx ▴/▾ · c/C collapse · a full · A all-full",
+-										"  r/R reset ctx · w word-diff · t syntax",
+-										"  ←/→ or h/l scroll ±10 cols · ^ to start · $ to end",
+-										"  NG jump to line (expands context if needed)",
+-										"  s/S stage hunk/file · u/U unstage · x/X discard (safety-stashed)",
+-										"  - removed · ≈ moved · + added · ~ changed (struck = removed words)",
+-										"  q/esc close this popup · q (outside) quit review",
+-									];
+-									return {
+-										render: (w: number) =>
+-											helpLines.map((l) =>
+-												theme2.fg("text", l.length > w - 2 ? l.slice(0, Math.max(0, w - 5)) + "…" : l),
+-											),
+-										handleInput: (d: string) => {
+-											if (d === "q" || d === "Q" || matchesKey(d, Key.escape)) done2();
+-										},
+-										invalidate: () => {},
+-									};
+-								},
+-								{ overlay: true, overlayOptions: { width: "72%", height: "45%" } },
+-							);
+-						};
+-						return comp;
+-					},
+-					{
+-						overlay: true,
+-						overlayOptions: { width: "100%", height: "100%" },
+-					},
+-				);
+-			} finally {
+-				process.stdout.write("\x1b[?1002l\x1b[?1006l");
+-			}
+-
+-			const total = allNotes(session.notes, session.repo).length;
++			const notes = loadNotes();
++			const total = allNotes(notes, repoName).length;
+ 			ctx.ui.notify(
+-				`review finished · ${session.files.length} file(s) · ${total} note${total === 1 ? "" : "s"} in this repo${
+-					untrackedSkipped.length > 0 ? ` · skipped ${untrackedSkipped.length} binary untracked` : ""
+-				}`,
++				`review closed · ${total} note${total === 1 ? "" : "s"} in this repo`,
+ 				"info",
+ 			);
+ 		},
+ 	});
+ }
+-
+-// ── Test hook (exposed for test suite) ──────────────────────────────────────
+-
+-export const reviewInternals = {
+-	buildVisible,
+-	allocateContext,
+-	contextRows,
+-	hiddenGap,
+-	rowsCoveredBy,
+-	rowCoord,
+-	editorArgs,
+-	editorBinary,
+-	splitTemplate,
+-	substitute,
+-	parseReviewArgs,
+-	defaultContext,
+-	ReviewComponent,
+-	fileCounts,
+-	loadReviewState,
+-	saveReviewState,
+-	flushReviewState,
+-	resolveInitialPosition,
+-	diffuseBinPath,
+-	runDiffuseBin,
+-	runDiffuseBinBatch,
+-	filesFromWire,
+-	rowTokens,
+-};
+```
+
+</details>
+
+<details open>
+<summary><b>extension/pi/scripts/build-bin.sh</b> <code>(0.6kB ➞ 0.9kB: -5 +11)</code></summary>
+
+```diff
+@@ -6,12 +6,18 @@
+ #   PROFILE=debug ./scripts/build-bin.sh
+ set -e
+ cd "$(dirname "$(readlink -f "$0")")/../../.." # the workspace root
+ PROFILE="${PROFILE:-dev}"
+-if [ "$PROFILE" = "release" ]; then
+-	cargo build --release --bin diffuse
+-	cp target/release/diffuse extension/pi/bin/diffuse
++TOOLCHAIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' rust-toolchain.toml)"
++if [ -n "$TOOLCHAIN" ]; then
++  CARGO="cargo +$TOOLCHAIN"
+ else
+-	cargo build --bin diffuse
+-	cp target/debug/diffuse extension/pi/bin/diffuse
++  CARGO=cargo
++fi
++if [ "$PROFILE" = "release" ]; then
++	$CARGO build --release --bin diffuse
++	cp --remove-destination target/release/diffuse extension/pi/bin/diffuse
++else
++	$CARGO build --bin diffuse
++	cp --remove-destination target/debug/diffuse extension/pi/bin/diffuse
+ fi
+ echo "bundled: extension/pi/bin/diffuse ($PROFILE)"
+```
+
+</details>
+
+<details open>
+<summary><b>extension/pi/scripts/install.sh</b> <code>(1.3kB: -1 +2)</code></summary>
+
+```diff
+@@ -17,11 +17,12 @@
+ if [ -z "$INSTALL_DIR" ]; then
+ 	rm -rf "$HOME/.pi/agent/extensions/review.ts" "$HOME/.pi/agent/extensions/src" "$HOME/.pi/agent/extensions/bin"
+ fi
+ mkdir -p "$DEST/bin"
++rm -rf "$DEST/src"
+ cp -r src "$DEST/"
+ sed "s/@BUILD@/$BUILD/g" review.ts > "$DEST/review.ts"
+ cp index.ts "$DEST/index.ts"
+-cp bin/diffuse "$DEST/bin/diffuse"
++cp --remove-destination bin/diffuse "$DEST/bin/diffuse"
+ chmod +x "$DEST/bin/diffuse"
+ echo "installed: $DEST/review.ts + $DEST/index.ts + $DEST/src/ + $DEST/bin/diffuse (build $BUILD)"
+ echo "reload in pi: /reload, then /review"
+```
+
+</details>
+
+<details open>
+<summary><b>extension/pi/src/backend.ts</b> <code>(6kB ➞ 2.3kB: -124 +5)</code></summary>
+
+```diff
+@@ -1,24 +1,12 @@
+ /**
+- * Diff loading, git plumbing & Rust backend execution for pi-review
++ * Diffuse binary resolution & arg parsing for pi-review
+  */
+ 
+ import { spawn } from "node:child_process";
+-import { existsSync, readFileSync } from "node:fs";
++import { existsSync } from "node:fs";
+ import { dirname, join } from "node:path";
+ import { fileURLToPath } from "node:url";
+-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+-import { NOTES_FILE } from "./persistence.ts";
+-import type { DiffFile, ReviewArgs, WireOutput } from "./types.ts";
+-
+-export type GitRunner = (args: string[]) => Promise<{ stdout: string; stderr: string; code: number }>;
+-
+-export function makeGitRunner(pi: ExtensionAPI, cwd: string): GitRunner {
+-	return async (args) => {
+-		const res = await pi.exec("git", args, { cwd });
+-		return { stdout: res.stdout, stderr: res.stderr, code: res.code ?? 1 };
+-	};
+-}
+ 
+ export interface ReviewBase {
+ 	baseArgs: string[];
+ 	label: string;
+
+@@ -61,11 +49,11 @@
+ 	if (existsSync(bundled)) return bundled;
+ 	return join(here, "..", "..", "..", "target", profile, "diffuse");
+ }
+ 
+-export function runDiffuseBin(bin: string, input: string): Promise<WireOutput> {
++export function runDiffuseBin(bin: string, input: string): Promise<any> {
+ 	return new Promise((resolve, reject) => {
+-		const p = spawn(bin, [], { stdio: ["pipe", "pipe", "pipe"] });
++		const p = spawn(bin, ["--json"], { stdio: ["pipe", "pipe", "pipe"] });
+ 		let out = "";
+ 		let err = "";
+ 		p.stdout.on("data", (d: Buffer) => (out += d.toString("utf8")));
+ 		p.stderr.on("data", (d: Buffer) => (err += d.toString("utf8")));
+
+@@ -73,9 +61,9 @@
+ 		p.on("close", (code) => {
+ 			if (code !== 0) reject(new Error(`diffuse exited ${code}: ${err}`));
+ 			else {
+ 				try {
+-					resolve(JSON.parse(out) as WireOutput);
++					resolve(JSON.parse(out));
+ 				} catch (e) {
+ 					reject(new Error(`diffuse output was not JSON: ${String(e)}`));
+ 				}
+ 			}
+
+@@ -83,111 +71,4 @@
+ 		p.stdin.write(input);
+ 		p.stdin.end();
+ 	});
+ }
+-
+-export function runDiffuseBinBatch(bin: string, input: string): Promise<WireOutput[]> {
+-	return new Promise((resolve, reject) => {
+-		const p = spawn(bin, [], { stdio: ["pipe", "pipe", "pipe"] });
+-		let out = "";
+-		let err = "";
+-		p.stdout.on("data", (d: Buffer) => (out += d.toString("utf8")));
+-		p.stderr.on("data", (d: Buffer) => (err += d.toString("utf8")));
+-		p.on("error", reject);
+-		p.on("close", (code) => {
+-			if (code !== 0) reject(new Error(`diffuse exited ${code}: ${err}`));
+-			else {
+-				try {
+-					resolve(JSON.parse(out) as WireOutput[]);
+-				} catch (e) {
+-					reject(new Error(`diffuse output was not JSON: ${String(e)}`));
+-				}
+-			}
+-		});
+-		p.stdin.write(input);
+-		p.stdin.end();
+-	});
+-}
+-
+-export function filesFromWire(
+-	wire: WireOutput,
+-	contentOf: (path: string) => { newContent: string[]; oldContent: string[]; oldPath: string | null } | undefined,
+-	context: number,
+-): DiffFile[] {
+-	const out: DiffFile[] = [];
+-	for (const wf of wire.files) {
+-		const src = contentOf(wf.path);
+-		const oldContent = src?.oldContent ?? wf.oldContent ?? [];
+-		const newContent = src?.newContent ?? wf.newContent ?? [];
+-		const contentRuns: { kind?: string; color?: string; sgr?: number; text: string }[][] = [];
+-		const recordRuns = (lineNo: number | null, runs: any[]) => {
+-			if (lineNo !== null && lineNo > 0 && runs && runs.length > 0) {
+-				contentRuns[lineNo - 1] = runs;
+-			}
+-		};
+-		if (wf.rows) {
+-			for (const r of wf.rows) {
+-				recordRuns(r.newLine ?? r.oldLine, r.runs);
+-			}
+-		}
+-		if (wf.hunks) {
+-			for (const h of wf.hunks) {
+-				for (const r of h.rows) {
+-					recordRuns(r.newLine ?? r.oldLine, r.runs);
+-				}
+-			}
+-		}
+-		out.push({
+-			path: wf.path,
+-			status: wf.status as any,
+-			newLineCount: (wf as any).newLineCount ?? newContent.length ?? 0,
+-			oldContent,
+-			newContent,
+-			contentRuns,
+-			hunks: wf.hunks.map((h) => ({
+-				oldStart: h.oldStart,
+-				oldCount: h.oldCount,
+-				newStart: h.newStart,
+-				newCount: h.newCount,
+-				rows: h.rows.map((r) => ({
+-					kind: r.kind,
+-					text: r.text,
+-					newLine: r.newLine,
+-					oldLine: r.oldLine,
+-					delText: r.delText,
+-					moved: (r as any).moved,
+-					wholesale: (r as any).wholesale,
+-					spans: (r as any).spans,
+-					runs: r.runs,
+-				})),
+-				aboveCtx: context,
+-				belowCtx: context,
+-			})),
+-			noContent: !src?.newContent?.length && !src?.oldContent?.length,
+-			notes: wf.notes ?? [],
+-			rows: wf.rows,
+-		});
+-	}
+-	return out;
+-}
+-
+-export async function loadReview(
+-	_git: GitRunner,
+-	repoRoot: string,
+-	base: ReviewBase,
+-	context: number,
+-): Promise<{ files: DiffFile[]; branch: string; untrackedSkipped: string[] }> {
+-	const payload = {
+-		repoRoot,
+-		baseArgs: base.baseArgs,
+-		paths: base.paths,
+-		cached: base.cached,
+-		context,
+-		notesFile: NOTES_FILE,
+-		repo: base.repo,
+-	};
+-	const wire = await runDiffuseBin(diffuseBinPath(), JSON.stringify(payload));
+-	const files = filesFromWire(wire, () => undefined, context);
+-	const branch = (wire as any).branch ?? "";
+-	const untrackedSkipped = (wire as any).untrackedSkipped ?? [];
+-	return { files, branch, untrackedSkipped };
+-}
+```
+
+</details>
+
+<details open>
+<summary><b>extension/pi/src/persistence.ts</b> <code>(3.8kB ➞ 0.7kB: -115 +12)</code></summary>
+
+```diff
+@@ -1,27 +1,26 @@
+ /**
+- * Persistence (Notes DB and state storage) for pi-review
++ * Notes DB reader for pi-review summary notification
+  */
+ 
+-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+-import { mkdir, readFile, writeFile } from "node:fs/promises";
++import { readFileSync } from "node:fs";
+ import { homedir } from "node:os";
+ import { join } from "node:path";
+-import { diffuseBinPath, runDiffuseBin } from "./backend.ts";
+-import type { DiffFile, ReviewNote } from "./types.ts";
++
++export interface ReviewNote {
++	id: string;
++	file: string;
++	side: "new" | "old";
++	start: number;
++	end: number;
++	text: string;
++	created: number;
++}
+ 
+ export type NotesDB = Record<string, Record<string, ReviewNote[]>>;
+ 
+ export const NOTES_DIR = join(homedir(), ".pi", "review");
+ export const NOTES_FILE = join(NOTES_DIR, "notes.json");
+-export const STATE_FILE = join(NOTES_DIR, "state.json");
+-
+-export interface ReviewState {
+-	file: string;
+-	line: number;
+-	col: number;
+-	text: string;
+-}
+ 
+ export function loadNotes(): NotesDB {
+ 	try {
+ 		return JSON.parse(readFileSync(NOTES_FILE, "utf8")) as NotesDB;
+
+@@ -29,109 +28,7 @@
+ 		return {};
+ 	}
+ }
+ 
+-export function saveNotes(db: NotesDB): void {
+-	try {
+-		mkdirSync(NOTES_DIR, { recursive: true });
+-		writeFileSync(NOTES_FILE, JSON.stringify(db, null, 1));
+-	} catch (err) {
+-		console.error("review: failed to persist notes:", err);
+-	}
+-}
+-
+-export function notesFor(db: NotesDB, repo: string, file: string): ReviewNote[] {
+-	return db[repo]?.[file] ?? [];
+-}
+-
+ export function allNotes(db: NotesDB, repo: string): ReviewNote[] {
+ 	return Object.values(db[repo] ?? {}).flat();
+ }
+-
+-export function addNote(db: NotesDB, repo: string, note: ReviewNote): void {
+-	(db[repo] ??= {});
+-	(db[repo][note.file] ??= []).push(note);
+-	saveNotes(db);
+-	runDiffuseBin(
+-		diffuseBinPath(),
+-		JSON.stringify({ action: "addNote", notesFile: NOTES_FILE, repo, note }),
+-	).catch(() => {});
+-}
+-
+-export function removeNotes(
+-	db: NotesDB,
+-	repo: string,
+-	file: string,
+-	side: "new" | "old",
+-	start: number,
+-	end: number,
+-): number {
+-	const list = db[repo]?.[file];
+-	if (!list) return 0;
+-	const before = list.length;
+-	db[repo][file] = list.filter((n) => !(n.side === side && n.start <= end && n.end >= start));
+-	const removed = before - db[repo][file].length;
+-	if (removed > 0) {
+-		saveNotes(db);
+-		runDiffuseBin(
+-			diffuseBinPath(),
+-			JSON.stringify({ action: "removeNotes", notesFile: NOTES_FILE, repo, file, side, start, end }),
+-		).catch(() => {});
+-	}
+-	return removed;
+-}
+-
+-export function loadReviewState(repo: string): ReviewState | null {
+-	try {
+-		const all = JSON.parse(readFileSync(STATE_FILE, "utf8")) as Record<string, ReviewState>;
+-		return all[repo] ?? null;
+-	} catch {
+-		return null;
+-	}
+-}
+-
+-let saveStateTimer: NodeJS.Timeout | null = null;
+-let pendingState: { repo: string; state: ReviewState } | null = null;
+-
+-export async function flushReviewState(): Promise<void> {
+-	if (!pendingState) return;
+-	const { repo, state } = pendingState;
+-	pendingState = null;
+-	try {
+-		await mkdir(NOTES_DIR, { recursive: true });
+-		let all: Record<string, ReviewState> = {};
+-		try {
+-			const data = await readFile(STATE_FILE, "utf8");
+-			all = JSON.parse(data);
+-		} catch {
+-			all = {};
+-		}
+-		all[repo] = state;
+-		await writeFile(STATE_FILE, JSON.stringify(all, null, 1));
+-	} catch {
+-		/* background save error ignored */
+-	}
+-}
+-
+-export function saveReviewState(repo: string, state: ReviewState): void {
+-	pendingState = { repo, state };
+-	if (saveStateTimer) clearTimeout(saveStateTimer);
+-	saveStateTimer = setTimeout(() => {
+-		saveStateTimer = null;
+-		void flushReviewState();
+-	}, 300);
+-}
+-
+-export function resolveInitialPosition(
+-	files: DiffFile[],
+-	state: ReviewState | null,
+-): { fileIdx: number; line: number | null; col: number } | null {
+-	if (!state) return null;
+-	const fi = files.findIndex((f) => f.path === state.file);
+-	if (fi < 0) return null;
+-	const file = files[fi]!;
+-	const content = file.newContent[state.line - 1] ?? file.oldContent[state.line - 1];
+-	if (content !== undefined && (content === state.text || content.trim() === state.text.trim())) {
+-		return { fileIdx: fi, line: state.line, col: state.col ?? 0 };
+-	}
+-	return { fileIdx: fi, line: null, col: 0 };
+-}
+```
+
+</details>
+
+<details open>
+<summary><b>extension/pi/test/runner.ts</b> <code>(54B ➞ 88B: -2 +6)</code></summary>
+
+```diff
+@@ -1,2 +1,6 @@
+-import "./review.test.ts";
+-import "./golden.test.ts";
++/**
++ * Test runner for pi extension unit & smoke tests.
++ */
++
++import "./smoke.test.ts";
++
+```
+
+</details>
+
+<details open>
+<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, 6kB ➞ 7kB: -39 +57)</code></summary>
+
+```diff
+@@ -2,84 +2,91 @@
+ //! exact-content relocation marking plus the block-move rule. Comments
+ //! ported verbatim. The TS mutates rows via references; the port collects
+ //! the decisions first (row positions), then applies them.
+ 
++use rustc_hash::{FxHashMap, FxHashSet};
++
+ use crate::parse::{DiffFile, Row};
+-use std::collections::{HashMap, HashSet};
+ 
+ type RowPos = (usize, usize);
+ 
+ /// Mark exact-content del/add pairs as *moved*: the same line at a new
+ /// position (e.g. renumbered sections) — rendered muted and excluded from
+ /// the change counts. Matching is greedy per file (a multiset of add texts).
++#[tracing::instrument(level = "trace", skip(f), fields(path = %f.path, hunk_count = f.hunks.len()))]
+ pub fn mark_moves(f: &mut DiffFile) {
+     // Leading-indent-insensitive: a line reflowed to a different indentation
+     // is still a move, not a change. Trailing whitespace is NOT stripped —
+     // trimming the right side would cause trailing-space cleanup hunks (like
+     // `/// ` → `///`) to match across hunks, producing false-positive ≈ moves.
+-    let key = |t: &str| -> String { t.trim_start().to_string() };
+-
+-    let mut counts: HashMap<String, usize> = HashMap::new();
+-    for h in &f.hunks {
+-        for r in &h.rows {
+-            if let Row::Add(add_line) = r {
+-                *counts.entry(key(&add_line.text)).or_insert(0) += 1;
+-            }
+-        }
++    fn key(t: &str) -> &str {
++        t.trim_start()
+     }
+ 
+-    // All add positions in document order — the TS re-scans the hunks per
+-    // del; precomputing keeps the same "first un-moved add" semantics.
+-    let mut add_positions: Vec<RowPos> = Vec::new();
++    let mut counts: FxHashMap<&str, usize> = FxHashMap::default();
++    let mut add_by_key: FxHashMap<&str, Vec<RowPos>> = FxHashMap::default();
++    let mut add_texts: Vec<&str> = Vec::new();
++
+     for (hi, h) in f.hunks.iter().enumerate() {
+         for (ri, r) in h.rows.iter().enumerate() {
+-            if matches!(r, Row::Add(_)) {
+-                add_positions.push((hi, ri));
++            if let Row::Add(add_line) = r {
++                let k = key(&add_line.text);
++                *counts.entry(k).or_insert(0) += 1;
++                add_by_key.entry(k).or_default().push((hi, ri));
++                add_texts.push(&add_line.text);
+             }
+         }
+     }
+ 
+-    // The pairing decisions: (del, paired add, moved). The reflow check and
+-    // the count consume read-only state; the mutation is applied after.
++    if add_texts.is_empty() {
++        return;
++    }
++
++    // Next unused index in add_by_key vector for each key
++    let mut add_cursor: FxHashMap<&str, usize> = FxHashMap::default();
+     let mut decisions: Vec<(RowPos, Option<RowPos>)> = Vec::new();
+-    let mut used_adds: HashSet<RowPos> = HashSet::new();
++    let mut used_adds: FxHashSet<RowPos> = FxHashSet::default();
++
+     for (hi, h) in f.hunks.iter().enumerate() {
+         for (ri, r) in h.rows.iter().enumerate() {
+             let del_line = match r {
+                 Row::Del(d) => d,
+                 _ => continue,
+             };
+             let t = key(&del_line.text);
++            let n = counts.get(t).copied().unwrap_or(0);
++            if n == 0 {
++                continue;
++            }
++
+             // A del whose content survives INSIDE a different add (a
+             // restructured line — the old `.iter()` of the `let up` chain
+             // folded into the one-liner mod) is a reflow the collapse
+             // absorbs, not a move: pairing it would mark an unrelated
+             // same-text add (the new `below` block's `.iter()`) as relocated.
+             let reflow = !t.is_empty()
+-                && f.hunks.iter().any(|h2| {
+-                    h2.rows.iter().any(|a| {
+-                        matches!(a, Row::Add(add_line) if key(&add_line.text) != t && add_line.text.contains(&t))
+-                    })
+-                });
++                && add_texts
++                    .iter()
++                    .any(|&add_text| key(add_text) != t && add_text.contains(t));
+             if reflow {
+                 continue;
+             }
+-            let n = counts.get(&t).copied().unwrap_or(0);
+-            if n == 0 {
+-                continue;
+-            }
+-            counts.insert(t.clone(), n - 1);
+-            // The first un-moved add with the same trimmed text, in document
+-            // order — the TS `outer:` scan.
+-            let paired = add_positions.iter().copied().find(|&pos| {
+-                !used_adds.contains(&pos) && {
+-                    let (ph, pr) = pos;
+-                    match &f.hunks[ph].rows[pr] {
+-                        Row::Add(add_line) => key(&add_line.text) == t,
+-                        _ => false,
++
++            counts.insert(t, n - 1);
++
++            let cursor = add_cursor.entry(t).or_insert(0);
++            let mut paired = None;
++            if let Some(positions) = add_by_key.get(t) {
++                while *cursor < positions.len() {
++                    let pos = positions[*cursor];
++                    *cursor += 1;
++                    if !used_adds.contains(&pos) {
++                        paired = Some(pos);
++                        break;
+                     }
+                 }
+-            });
++            }
++
+             if let Some(pos) = paired {
+                 used_adds.insert(pos);
+                 decisions.push(((hi, ri), Some(pos)));
+             } else {
+
+@@ -88,10 +95,10 @@
+         }
+     }
+ 
+     // Apply: convert paired adds into Row::Mov.
+-    let mut pair_of: HashMap<RowPos, RowPos> = HashMap::new(); // del -> paired add
+-    let mut moved_dels: HashSet<RowPos> = HashSet::new();
++    let mut pair_of: FxHashMap<RowPos, RowPos> = FxHashMap::default(); // del -> paired add
++    let mut moved_dels: FxHashSet<RowPos> = FxHashSet::default();
+     for (del_pos, add_pos) in decisions {
+         let (hi, ri) = del_pos;
+         if let Some(pos) = add_pos {
+             let (ah, ar) = pos;
+
+@@ -146,8 +153,19 @@
+         {
+             f.hunks[ah].rows[ar] = Row::Add(new_line.clone());
+         }
+     }
++
++    crate::ensure!(
++        f.hunks.iter().flat_map(|h| &h.rows).all(|r| {
++            if let Row::Mov { old_line, new_line } = r {
++                key(&old_line.text) == key(&new_line.text)
++            } else {
++                true
++            }
++        }),
++        "Every Row::Mov must have matching trimmed text on old and new sides"
++    );
+ }
+ 
+ #[cfg(test)]
+ mod tests;
+```
+
+</details>
+
+<details open>
+<summary><b>src/shift/tests.rs -> crates/diffuse-core/src/shift/tests.rs</b> <code>(renamed, 9kB ➞ 11kB: -36 +89)</code></summary>
+
+```diff
+@@ -1,8 +1,11 @@
+ //! Unit tests for diff identity shift transformations.
+ 
+ use super::*;
+-use crate::parse::{AddLine, DelLine, Hunk, LineNum, Row};
++use crate::{
++    parse::{AddLine, CtxLine, DelLine, Hunk, LineNum, Row},
++    syntax::registry::lang_profile,
++};
+ 
+ fn hunk(rows: Vec<Row>) -> Hunk {
+     Hunk {
+         old_start: 1,
+
+@@ -27,20 +30,21 @@
+             LineNum::new(23).unwrap(),
+             "    pub fn next() {}",
+         )),
+         Row::Add(AddLine::new(LineNum::new(24).unwrap(), "    }")),
++        Row::Ctx(CtxLine::new(
++            LineNum::new(15).unwrap(),
++            LineNum::new(25).unwrap(),
++            "    }",
++        )),
++        Row::Ctx(CtxLine::new(
++            LineNum::new(16).unwrap(),
++            LineNum::new(26).unwrap(),
++            "",
++        )),
+     ]);
+ 
+-    let mut new_content = vec![String::new(); 30];
+-    new_content[19] = "line 1".to_string();
+-    new_content[20] = "    }".to_string();
+-    new_content[21] = "".to_string();
+-    new_content[22] = "    pub fn next() {}".to_string();
+-    new_content[23] = "    }".to_string();
+-    new_content[24] = "    }".to_string();
+-    new_content[25] = "".to_string();
+-
+-    let max_rows = max_shift_down_rows(&h, 2, 6, Some(&new_content));
++    let max_rows = max_shift_down_rows(&h, 2, 6);
+     assert_eq!(
+         max_rows, 2,
+         "Should be able to shift 2 rows (closing brace and blank line)"
+     );
+
+@@ -56,31 +60,58 @@
+         Row::Add(AddLine::new(
+             LineNum::new(23).unwrap(),
+             "    pub fn next() {}",
+         )),
++        Row::Ctx(CtxLine::new(
++            LineNum::new(12).unwrap(),
++            LineNum::new(24).unwrap(),
++            "    }",
++        )),
++        Row::Ctx(CtxLine::new(
++            LineNum::new(13).unwrap(),
++            LineNum::new(25).unwrap(),
++            "",
++        )),
+     ]);
+ 
+     apply_shift_down_identity(&mut h, 2, 5, 2);
+ 
+-    assert_eq!(h.rows.len(), 5);
+-    assert_eq!(h.rows[1].new_line(), Some(20));
+-    assert_eq!(h.rows[2].new_line(), Some(23));
+-    assert_eq!(h.rows[3].new_line(), Some(24));
+-    assert_eq!(h.rows[4].new_line(), Some(25));
+-    assert_eq!(h.rows[4].text(), "");
++    assert_eq!(h.rows.len(), 7);
++    // Released adds (2,3) became context.
++    assert!(matches!(h.rows[2], Row::Ctx(_)), "released add becomes ctx");
++    assert_eq!(h.rows[2].new_line(), Some(21));
++    assert_eq!(h.rows[2].old_line(), Some(12));
++    assert!(
++        matches!(h.rows[3], Row::Ctx(_)),
++        "released blank becomes ctx"
++    );
++    // Absorbed context (5,6) became adds.
++    assert!(matches!(h.rows[5], Row::Add(_)), "absorbed ctx becomes add");
++    assert_eq!(h.rows[5].new_line(), Some(24));
++    assert!(
++        matches!(h.rows[6], Row::Add(_)),
++        "absorbed blank becomes add"
++    );
++    assert_eq!(h.rows[6].new_line(), Some(25));
+ }
+ 
+ #[test]
+ fn test_semantic_boundary_score() {
++    let rs = lang_profile("rs");
+     // Boundary before a function declaration
+-    let score_fn = semantic_boundary_score(Some("    }"), Some("    pub fn compute() {"));
++    let score_fn = semantic_boundary_score(Some("    }"), Some("    pub fn compute() {"), rs);
+     // Boundary inside function body
+-    let score_mid = semantic_boundary_score(Some("        let x = 1;"), Some("        let y = 2;"));
++    let score_mid =
++        semantic_boundary_score(Some("        let x = 1;"), Some("        let y = 2;"), rs);
+ 
+     assert!(
+         score_fn > score_mid,
+         "Boundary before function declaration should score higher than mid-expression boundary"
+     );
++
++    // When profile is None, no syntax bonuses are added
++    let score_none = semantic_boundary_score(Some("    }"), Some("    pub fn compute() {"), None);
++    assert_eq!(score_none, 0);
+ }
+ 
+ #[test]
+ fn test_inline_hunk_merging() {
+
+@@ -92,8 +123,9 @@
+         new_line_count: 50,
+         old_line_count: 50,
+         old_content: (1..=50).map(|i| format!("line {i}")).collect(),
+         new_content: (1..=50).map(|i| format!("line {i}")).collect(),
++        raw_hunks: Vec::new(),
+         hunks: vec![
+             Hunk {
+                 old_start: 10,
+                 old_count: 3,
+
+@@ -146,17 +178,17 @@
+             },
+         ],
+     };
+ 
+-    merge_adjacent_hunks(&mut f, 6);
++    normalize_and_merge_hunks(&mut f, 6);
+ 
+     assert_eq!(
+         f.hunks.len(),
+         1,
+         "Two hunks separated by only 2 lines (gap < 2*budget) must merge into 1 contiguous hunk"
+     );
+-    assert_eq!(f.hunks[0].old_start, 10);
+-    assert_eq!(f.hunks[0].rows.len(), 8); // lines 10..=17
++    assert_eq!(f.hunks[0].old_start, 5); // expanded leading context (line 11 - 6 = line 5)
++    assert_eq!(f.hunks[0].rows.len(), 18); // lines 5..=22 (6 above + mod11 + ctx12..15 + mod16 + 6 below)
+ }
+ 
+ #[test]
+ fn test_context_budget_normalization() {
+
+@@ -168,8 +200,9 @@
+         new_line_count: 30,
+         old_line_count: 30,
+         old_content: (1..=30).map(|i| format!("line {i}")).collect(),
+         new_content: (1..=30).map(|i| format!("line {i}")).collect(),
++        raw_hunks: Vec::new(),
+         hunks: vec![Hunk {
+             old_start: 10,
+             old_count: 1,
+             new_start: 10,
+
+@@ -202,25 +235,44 @@
+             LineNum::new(23).unwrap(),
+             "    pub fn new_func() {",
+         )),
+         Row::Add(AddLine::new(LineNum::new(24).unwrap(), "        step();")),
++        Row::Ctx(CtxLine::new(
++            LineNum::new(18).unwrap(),
++            LineNum::new(25).unwrap(),
++            "    }",
++        )),
++        Row::Ctx(CtxLine::new(
++            LineNum::new(19).unwrap(),
++            LineNum::new(26).unwrap(),
++            "",
++        )),
+     ]);
+ 
+-    let mut new_content = vec![String::new(); 30];
+-    new_content[20] = "    }".to_string();
+-    new_content[21] = "".to_string();
+-    new_content[22] = "    pub fn new_func() {".to_string();
+-    new_content[23] = "        step();".to_string();
+-    new_content[24] = "    }".to_string();
+-    new_content[25] = "".to_string();
++    let profile = lang_profile("rs");
++    let shifted = pass_shift_hunk(&h, profile);
+ 
+-    let shifted = pass_shift_hunk(&h, Some(&new_content));
+-
+-    assert_eq!(shifted.rows[0].text(), "    pub fn new_func() {");
+-    assert_eq!(shifted.rows[0].new_line(), Some(23));
+-    assert_eq!(shifted.rows[1].text(), "        step();");
+-    assert_eq!(shifted.rows[2].text(), "    }");
+-    assert_eq!(shifted.rows[3].text(), "");
++    // The leading "}" and blank are released into context; the matching
++    // trailing context becomes the additions.
++    assert!(
++        matches!(shifted.rows[0], Row::Ctx(_)),
++        "leading brace is context"
++    );
++    assert_eq!(shifted.rows[0].text(), "    }");
++    assert!(matches!(shifted.rows[1], Row::Ctx(_)), "blank is context");
++    assert_eq!(shifted.rows[2].text(), "    pub fn new_func() {");
++    assert_eq!(shifted.rows[2].new_line(), Some(23));
++    assert_eq!(shifted.rows[3].text(), "        step();");
++    assert!(
++        matches!(shifted.rows[4], Row::Add(_)),
++        "absorbed brace is add"
++    );
++    assert_eq!(shifted.rows[4].text(), "    }");
++    assert!(
++        matches!(shifted.rows[5], Row::Add(_)),
++        "absorbed blank is add"
++    );
++    assert_eq!(shifted.rows[5].text(), "");
+ }
+ 
+ #[test]
+ fn test_normalize_and_merge_hunks() {
+
+@@ -232,8 +284,9 @@
+         new_line_count: 50,
+         old_line_count: 50,
+         old_content: (1..=50).map(|i| format!("line {i}")).collect(),
+         new_content: (1..=50).map(|i| format!("line {i}")).collect(),
++        raw_hunks: Vec::new(),
+         hunks: vec![
+             Hunk {
+                 old_start: 10,
+                 old_count: 1,
+```
+
+</details>
+
+<details open>
+<summary><b>src/parse/mod.rs -> crates/diffuse-core/src/parse/mod.rs</b> <code>(renamed, 17kB ➞ 20kB: -35 +127)</code></summary>
+
+```diff
+@@ -1,41 +1,42 @@
+ //! Unified diff parsing and core AST data structures.
+ //!
+ //! Models the diff hierarchy: `DiffFile` -> `Hunk` -> `Row`.
+ 
+-use regex::Regex;
+-use std::{num::NonZero, sync::OnceLock};
++use std::num::NonZero;
++
++use serde::{Deserialize, Serialize};
+ 
+ /// A 1-based source line number.
+ pub type LineNum = NonZero<u32>;
+ 
+ /// A diff row kind.
+-#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
++#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+ #[serde(rename_all = "lowercase")]
+ pub enum RowKind {
+     Add,
+     Del,
+     Ctx,
+-    Sep,
+     File,
+     Mod,
++    #[serde(skip_serializing)]
++    Sep,
+ }
+ 
+ impl RowKind {
+     pub fn reverse(&self) -> RowKind {
+         match self {
+             RowKind::Add => RowKind::Del,
+             RowKind::Del => RowKind::Add,
+             RowKind::Mod => RowKind::Mod,
+-            RowKind::Ctx => RowKind::Ctx,
+-            RowKind::Sep => RowKind::Sep,
++            RowKind::Ctx | RowKind::Sep => RowKind::Ctx,
+             RowKind::File => RowKind::File,
+         }
+     }
+ }
+ 
+ /// A line deletion: (`line_num`, text).
+-#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
++#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+ pub struct DelLine {
+     pub num: LineNum,
+     pub text: String,
+ }
+
+@@ -50,9 +51,9 @@
+     }
+ }
+ 
+ /// A line addition: (`line_num`, text, spans, optional donor `del_text`).
+-#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
++#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+ pub struct AddLine {
+     pub num: LineNum,
+     pub text: String,
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+
+@@ -98,9 +99,9 @@
+     }
+ }
+ 
+ /// A context line: (`old_pos`, `new_pos`, text).
+-#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
++#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+ pub struct CtxLine {
+     pub old_pos: LineNum,
+     pub new_pos: LineNum,
+     pub text: String,
+
+@@ -117,9 +118,9 @@
+     }
+ }
+ 
+ /// A diff row.
+-#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
++#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+ #[serde(tag = "kind", rename_all = "lowercase")]
+ pub enum Row {
+     Ctx(CtxLine),
+     Del(DelLine),
+
+@@ -131,13 +132,14 @@
+     Mov {
+         old_line: DelLine,
+         new_line: AddLine,
+     },
++    #[serde(skip_serializing)]
+     Sep(String),
+ }
+ 
+ /// Change spans between old and new lines.
+-#[derive(Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
++#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+ pub struct Spans {
+     pub del: Vec<(usize, usize)>,
+     pub add: Vec<(usize, usize)>,
+ }
+
+@@ -169,13 +171,12 @@
+ impl Row {
+     #[inline]
+     pub fn kind(&self) -> RowKind {
+         match self {
+-            Row::Ctx(_) => RowKind::Ctx,
++            Row::Ctx(_) | Row::Sep(_) => RowKind::Ctx,
+             Row::Del(_) => RowKind::Del,
+             Row::Add(_) | Row::Mov { .. } => RowKind::Add,
+             Row::Mod { .. } => RowKind::Mod,
+-            Row::Sep(_) => RowKind::Sep,
+         }
+     }
+ 
+     #[inline]
+
+@@ -184,9 +185,9 @@
+             Row::Ctx(ctx_line) => &ctx_line.text,
+             Row::Del(del_line) => &del_line.text,
+             Row::Add(add_line) => &add_line.text,
+             Row::Mod { new_line, .. } | Row::Mov { new_line, .. } => &new_line.text,
+-            Row::Sep(text) => text.as_str(),
++            Row::Sep(s) => s.as_str(),
+         }
+     }
+ 
+     #[inline]
+
+@@ -282,9 +283,9 @@
+     }
+ }
+ 
+ /// A hunk: the `@@ -old +new @@` region of a diff.
+-#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize)]
++#[derive(Clone, PartialEq, Eq, Debug, Serialize)]
+ pub struct Hunk {
+     pub old_start: u32,
+     pub old_count: u32,
+     pub new_start: u32,
+
+@@ -341,9 +342,9 @@
+ pub fn del_count(h: &Hunk) -> u32 {
+     h.rows.iter().filter(|r| matches!(r, Row::Del(_))).count() as u32
+ }
+ 
+-#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
++#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+ #[serde(rename_all = "lowercase")]
+ pub enum FileStatus {
+     Added,
+     Deleted,
+
+@@ -364,9 +365,9 @@
+     }
+ }
+ 
+ /// A parsed diff file.
+-#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize)]
++#[derive(Clone, PartialEq, Eq, Debug, Serialize)]
+ pub struct DiffFile {
+     /// Repo-relative path of the NEW side (old path for deletions).
+     pub path: String,
+     pub old_path: Option<String>,
+
+@@ -377,8 +378,9 @@
+     pub new_content: Vec<String>,
+     /// Content of the old side (HEAD/ref), for deleted-file context.
+     pub old_content: Vec<String>,
+     pub hunks: Vec<Hunk>,
++    pub raw_hunks: Vec<Hunk>,
+     /// True when neither side's content could be loaded (no context source).
+     pub no_content: bool,
+ }
+ 
+
+@@ -396,15 +398,16 @@
+             old_line_count: self.new_line_count,
+             new_content: self.old_content.clone(),
+             old_content: self.new_content.clone(),
+             hunks: self.hunks.iter().map(Hunk::reverse).collect(),
++            raw_hunks: self.raw_hunks.iter().map(Hunk::reverse).collect(),
+             no_content: self.no_content,
+         }
+     }
+ }
+ 
+ fn unquote_git_path(raw: &str) -> String {
+-    let mut s = raw;
++    let mut s = raw.trim_end_matches(['\r', '\n']);
+     if s.starts_with('"') {
+         let end = if s.ends_with('"') {
+             s.len() - 1
+         } else {
+
+@@ -421,26 +424,79 @@
+ }
+ 
+ /// The `+++`/`---` path (minus the a/ b/ prefix, unquoted).
+ fn hunk_path(sign: &str, line: &str) -> Option<String> {
+-    let p = &line[4..];
++    let p_full = &line[4..];
++    let p = if let Some(rest) = p_full.strip_prefix('"') {
++        if let Some(end_quote) = rest.find('"') {
++            &p_full[..=end_quote + 1]
++        } else {
++            p_full.trim_end_matches(['\r', '\n'])
++        }
++    } else {
++        p_full
++            .split('\t')
++            .next()
++            .unwrap_or(p_full)
++            .trim_end_matches(['\r', '\n'])
++    };
++
+     if p == "/dev/null" {
+         return None;
+     }
+-    let stripped = p
+-        .strip_prefix("b/")
+-        .or_else(|| p.strip_prefix("a/"))
+-        .unwrap_or(p);
++    let stripped = if p.starts_with('"') {
++        if let Some(rest) = p.strip_prefix("\"b/") {
++            format!("\"{rest}")
++        } else if let Some(rest) = p.strip_prefix("\"a/") {
++            format!("\"{rest}")
++        } else {
++            p.to_string()
++        }
++    } else {
++        p.strip_prefix("b/")
++            .or_else(|| p.strip_prefix("a/"))
++            .unwrap_or(p)
++            .to_string()
++    };
+     let _ = sign;
+-    Some(unquote_git_path(stripped))
++    Some(unquote_git_path(&stripped))
++}
++
++fn parse_hunk_header(line: &str) -> Option<(u32, u32, u32, u32, &str)> {
++    let rest = line.strip_prefix("@@ -")?;
++    let space = rest.find(' ')?;
++    let old_part = &rest[..space];
++    let rest_after_space = &rest[space + 1..];
++    let new_part_full = rest_after_space.strip_prefix('+')?;
++    let at_at = new_part_full.find(" @@")?;
++    let new_part = &new_part_full[..at_at];
++    let section = &new_part_full[at_at + 3..];
++
++    let (old_start, old_count) = if let Some(comma) = old_part.find(',') {
++        (
++            old_part[..comma].parse().ok()?,
++            old_part[comma + 1..].parse().unwrap_or(1),
++        )
++    } else {
++        (old_part.parse().ok()?, 1)
++    };
++
++    let (new_start, new_count) = if let Some(comma) = new_part.find(',') {
++        (
++            new_part[..comma].parse().ok()?,
++            new_part[comma + 1..].parse().unwrap_or(1),
++        )
++    } else {
++        (new_part.parse().ok()?, 1)
++    };
++
++    Some((old_start, old_count, new_start, new_count, section))
+ }
+ 
+ /// Parse a `git diff` into files, hunks, and rows. The `git diff -U0`
+ /// flavor: hunks carry only add/del rows; the context is synthesized later.
++#[tracing::instrument(level = "trace", ret, skip(raw), fields(diff_len = raw.len()))]
+ pub fn parse_diff(raw: &str) -> Vec<DiffFile> {
+-    static HUNK_RE: OnceLock<Regex> = OnceLock::new();
+-    let hunk_re = HUNK_RE
+-        .get_or_init(|| Regex::new(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$").unwrap());
+     let mut files: Vec<DiffFile> = Vec::new();
+     let mut cur: Option<DiffFile> = None;
+     let mut oi: u32 = 1;
+     let mut ni: u32 = 1;
+
+@@ -458,16 +514,21 @@
+                 old_line_count: 0,
+                 new_content: Vec::new(),
+                 old_content: Vec::new(),
+                 hunks: Vec::new(),
++                raw_hunks: Vec::new(),
+                 no_content: false,
+             });
+         } else if cur.is_none() {
+             continue;
+         } else if line.starts_with("new file mode") {
+             if let Some(c) = cur.as_mut() {
+                 c.status = FileStatus::Added;
+             }
++        } else if line.starts_with("untracked file mode") {
++            if let Some(c) = cur.as_mut() {
++                c.status = FileStatus::Untracked;
++            }
+         } else if line.starts_with("deleted file mode") {
+             if let Some(c) = cur.as_mut() {
+                 c.status = FileStatus::Deleted;
+             }
+
+@@ -482,8 +543,9 @@
+             }
+         } else if line.starts_with("GIT binary patch") || line.starts_with("Binary files ") {
+             if let Some(c) = cur.as_mut() {
+                 c.hunks.clear(); // binary: nothing to review
++                c.raw_hunks.clear();
+             }
+         } else if line.starts_with("+++ ") || line.starts_with("--- ") {
+             let is_new = line.starts_with("+++ ");
+             let p = hunk_path(if is_new { "+++" } else { "---" }, line);
+
+@@ -501,22 +563,31 @@
+                     c.path = p;
+                 }
+             }
+         } else if line.starts_with("@@ ") {
+-            if let Some(caps) = hunk_re.captures(line) {
+-                let old_start: u32 = caps[1].parse().unwrap_or(1);
+-                let old_count: u32 = caps.get(2).map_or(1, |m| m.as_str().parse().unwrap_or(1));
+-                let new_start: u32 = caps[3].parse().unwrap_or(1);
+-                let new_count: u32 = caps.get(4).map_or(1, |m| m.as_str().parse().unwrap_or(1));
++            if let Some((old_start, old_count, new_start, new_count, section_str)) =
++                parse_hunk_header(line)
++            {
+                 oi = old_start;
+                 ni = new_start;
+                 if let Some(c) = cur.as_mut() {
++                    let section = section_str.trim().to_string();
+                     c.hunks.push(Hunk {
+                         old_start,
+                         old_count,
+                         new_start,
+                         new_count,
+-                        section: caps.get(5).map_or("", |m| m.as_str()).trim().to_string(),
++                        section: section.clone(),
++                        rows: Vec::new(),
++                        above_ctx: 0,
++                        below_ctx: 0,
++                    });
++                    c.raw_hunks.push(Hunk {
++                        old_start,
++                        old_count,
++                        new_start,
++                        new_count,
++                        section,
+                         rows: Vec::new(),
+                         above_ctx: 0,
+                         below_ctx: 0,
+                     });
+
+@@ -530,17 +601,30 @@
+             let hunk = match c.hunks.last_mut() {
+                 Some(h) => h,
+                 None => continue,
+             };
++            let raw_hunk = match c.raw_hunks.last_mut() {
++                Some(h) => h,
++                None => continue,
++            };
+             if let Some(rest) = line.strip_prefix('+') {
+                 let num = LineNum::new(ni).unwrap_or(LineNum::MIN);
+-                hunk.rows.push(Row::Add(AddLine::new(num, rest)));
++                let row = Row::Add(AddLine::new(num, rest));
++                hunk.rows.push(row.clone());
++                raw_hunk.rows.push(row);
+                 ni += 1;
+             } else if let Some(rest) = line.strip_prefix('-') {
+                 let num = LineNum::new(oi).unwrap_or(LineNum::MIN);
+-                hunk.rows.push(Row::Del(DelLine::new(num, rest)));
++                let row = Row::Del(DelLine::new(num, rest));
++                hunk.rows.push(row.clone());
++                raw_hunk.rows.push(row);
+                 oi += 1;
+-            } else if line.starts_with(' ') {
++            } else if let Some(rest) = line.strip_prefix(' ') {
++                let old_num = LineNum::new(oi).unwrap_or(LineNum::MIN);
++                let new_num = LineNum::new(ni).unwrap_or(LineNum::MIN);
++                let row = Row::Ctx(CtxLine::new(old_num, new_num, rest));
++                hunk.rows.push(row.clone());
++                raw_hunk.rows.push(row);
+                 oi += 1;
+                 ni += 1;
+             }
+         }
+
+@@ -548,8 +632,16 @@
+     if let Some(c) = cur.take() {
+         files.push(c);
+     }
+     files.retain(|f| !f.path.is_empty() && !f.hunks.is_empty());
++
++    crate::ensure!(
++        files
++            .iter()
++            .all(|f| !f.path.is_empty() && !f.hunks.is_empty()),
++        "All parsed DiffFiles must have a non-empty path and at least one hunk"
++    );
++
+     files
+ }
+ 
+ #[cfg(test)]
+```
+
+</details>
+
+<details open>
+<summary><b>src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs</b> <code>(renamed, 3.1kB: -5 +6)</code></summary>
+
+```diff
+@@ -37,8 +37,9 @@
+         old_line_count: 20,
+         new_content: Vec::new(),
+         old_content: Vec::new(),
+         hunks,
++        raw_hunks: Vec::new(),
+         no_content: false,
+     }
+ }
+ 
+
+@@ -47,18 +48,18 @@
+ // absorbed reflow leaves no moved rows.
+ #[test]
+ fn counts_after_modified_pair_collapse() {
+     let mut f = file(vec![hunk(vec![
+-        del(1, "old one"),
+-        add(1, "new one"),
++        del(1, "let old_result = calculate();"),
++        add(1, "let new_result = calculate();"),
+         add(2, "extra line"),
+         add(3, ""), // section break
+         del(4, "moved line"),
+         add(4, "moved line"),
+         add(5, "after the blank"),
+     ])]);
+     mark_moves(&mut f);
+-    f.hunks[0].rows = collapse_hunk_rows(&f.hunks[0], false, None, None);
++    f.hunks[0].rows = collapse_hunk_rows(&f.hunks[0], None, None, None);
+     let counts = file_counts(&f);
+     assert_eq!(
+         counts,
+         FileCounts {
+
+@@ -79,9 +80,9 @@
+         del(1, "old one"),
+         add(1, "completely different"),
+     ])]);
+     mark_moves(&mut f);
+-    f.hunks[0].rows = collapse_hunk_rows(&f.hunks[0], false, None, None);
++    f.hunks[0].rows = collapse_hunk_rows(&f.hunks[0], None, None, None);
+     let counts = file_counts(&f);
+     assert_eq!(counts.adds, 1, "one add");
+     assert_eq!(counts.dels, 1, "one del");
+     assert_eq!(counts.mods, 0);
+
+@@ -92,9 +93,9 @@
+ #[test]
+ fn counts_moved_pair_is_neither_add_nor_del() {
+     let mut f = file(vec![hunk(vec![del(1, "moved line"), add(1, "moved line")])]);
+     mark_moves(&mut f);
+-    f.hunks[0].rows = collapse_hunk_rows(&f.hunks[0], false, None, None);
++    f.hunks[0].rows = collapse_hunk_rows(&f.hunks[0], None, None, None);
+     let counts = file_counts(&f);
+     // The moved pair is a pure reflow — fully absorbed: the del drops with
+     // its paired add, nothing survives the collapse (verified against the
+     // TS engine: same all-zero counts).
+```
+
+</details>
+
+<details open>
+<summary><b>src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs</b> <code>(renamed, 20kB ➞ 21kB: -130 +172)</code></summary>
+
+```diff
+@@ -2,36 +2,73 @@
+ //! `delSpansToShow`, `delPairing`, `mergedRuns`, `displayText`,
+ //! `isWholesaleMod`, `isPureDeletionMod`. Comments ported verbatim; char
+ //! offsets throughout (the lcs.rs convention).
+ 
++use rustc_hash::{FxHashMap, FxHashSet};
++
++use serde::{Deserialize, Serialize};
++
+ use crate::{
+     lcs::char_slice,
+     parse::{Row, Spans},
++    syntax::{prelude::is_ascii_word_char, registry::first_ascii_word},
+ };
+-use std::collections::{HashMap, HashSet};
+ 
+-/// A merged run of a mod row's display.
+-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+-pub struct Run {
+-    pub kind: RunKind,
+-    pub text: String,
++/// The semantic classification of a token run in a diff row.
++#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
++#[serde(rename_all = "lowercase")]
++pub enum RunKind {
++    Common,
++    Del,
++    Add,
++    Ctx,
++    /// Moved text: verbatim relocation (a whole `Mov` row) or a reflowed
++    /// fragment (struck-moved on the source side, filled-moved on the target).
++    /// Renders muted-connected rather than struck/filled.
++    Mov,
+ }
+ 
+-impl Run {
++impl RunKind {
++    pub fn reverse(&self) -> Self {
++        match self {
++            RunKind::Common => RunKind::Common,
++            RunKind::Del => RunKind::Add,
++            RunKind::Add => RunKind::Del,
++            RunKind::Ctx => RunKind::Ctx,
++            RunKind::Mov => RunKind::Mov,
++        }
++    }
++}
++
++/// A merged run of a mod row's display.
++#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
++pub struct Run<'a> {
++    pub kind: RunKind,
++    pub text: &'a str,
++}
++
++impl<'a> Run<'a> {
+     pub fn reverse(&self) -> Self {
+         Run {
+             kind: self.kind.reverse(),
+-            text: self.text.clone(),
++            text: self.text,
+         }
+     }
+ }
+ 
++/// The result of the del/add span pairing.
++pub struct DelPairing {
++    pub del_pos: Vec<usize>,
++    pub pair: FxHashMap<usize, usize>,
++    pub op_anchor: FxHashMap<usize, usize>,
++}
++
+ /// Project the old side of a run sequence (Common + Del + Ctx).
+ pub fn project_old_runs(runs: &[Run]) -> String {
+     let mut s = String::new();
+     for r in runs {
+         if matches!(r.kind, RunKind::Common | RunKind::Del | RunKind::Ctx) {
+-            s.push_str(&r.text);
++            s.push_str(r.text);
+         }
+     }
+     s
+ }
+
+@@ -40,34 +77,14 @@
+ pub fn project_new_runs(runs: &[Run]) -> String {
+     let mut s = String::new();
+     for r in runs {
+         if matches!(r.kind, RunKind::Common | RunKind::Add | RunKind::Ctx) {
+-            s.push_str(&r.text);
++            s.push_str(r.text);
+         }
+     }
+     s
+ }
+ 
+-#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
+-#[serde(rename_all = "lowercase")]
+-pub enum RunKind {
+-    Common,
+-    Del,
+-    Add,
+-    Ctx,
+-}
+-
+-impl RunKind {
+-    pub fn reverse(&self) -> RunKind {
+-        match self {
+-            RunKind::Add => RunKind::Del,
+-            RunKind::Del => RunKind::Add,
+-            RunKind::Common => RunKind::Common,
+-            RunKind::Ctx => RunKind::Ctx,
+-        }
+-    }
+-}
+-
+ /// The Unicode `White_Space` property plus the zero-width space — the
+ /// tokenizer's whitespace class.
+ fn is_ws_class(c: char) -> bool {
+     c.is_whitespace() || c == '\u{200b}'
+
+@@ -76,26 +93,21 @@
+ fn all_ws(s: &str) -> bool {
+     !s.is_empty() && s.chars().all(is_ws_class)
+ }
+ 
+-/// The TS `/[A-Za-z0-9_]/` test.
+-fn is_word(c: char) -> bool {
+-    c.is_ascii_alphanumeric() || c == '_'
+-}
+-
+-fn char_at(s: &str, i: usize) -> Option<char> {
++pub(crate) fn char_at(s: &str, i: usize) -> Option<char> {
+     s.chars().nth(i)
+ }
+ 
+ /**
+  * The wholesale decision from a raw pair: the artifact-filtered del spans,
+  * the mismatched fragment counts, and the split-word insertions (a
+- * standalone removal landing mid-word: `fro~~upper~~zen`). A wholesale pair
+- * reads as garble inline — the collapse un-pairs it into the `-`/`+`
+- * baseline rows (a `~` row must never carry an embedded "newline" — the
+- * whole-old-struck + whole-new-filled blocks look like one, so they get the
+- * plain two rows instead). Shared with the collapse so the two never drift
+- * apart.
++ * standalone removal landing mid-ascii-word: `fro~~upper~~zen`). A
++ * wholesale pair reads as garble inline — the collapse un-pairs it into the
++ * `-`/`+` baseline rows (a `~` row must never carry an embedded "newline" —
++ * the whole-old-struck + whole-new-filled blocks look like one, so they get
++ * the plain two rows instead). Shared with the collapse so the two never
++ * drift apart.
+  * */
+ /// Exact display position of each del span in the merged (new-text) view.
+ ///
+ /// Position `display_pos[j]` is the new-text character index where del span `j`
+
+@@ -109,10 +121,10 @@
+ ) -> Vec<usize> {
+     if del_text.is_empty() || add_text.is_empty() {
+         return vec![0; del_spans.len()];
+     }
+-    let dtoks = crate::lcs::tokenize_line(del_text);
+-    let atoks = crate::lcs::tokenize_line(add_text);
++    let dtoks: Vec<&str> = crate::lcs::tokenize_line(del_text).collect();
++    let atoks: Vec<&str> = crate::lcs::tokenize_line(add_text).collect();
+     let pairs = crate::lcs::lcs_pairs(&dtoks, &atoks);
+ 
+     let mut d_spans = Vec::with_capacity(dtoks.len());
+     let mut d_pos = 0usize;
+
+@@ -130,27 +142,23 @@
+         a_pos += len;
+     }
+ 
+     let mut positions = Vec::with_capacity(del_spans.len());
+-    for (ds, de) in del_spans {
++    for (ds, _de) in del_spans {
+         let mut ins_pos = 0usize;
+-        if *de >= d_pos {
+-            ins_pos = a_pos;
+-        } else {
+-            for (di, (d_start, d_end)) in d_spans.iter().enumerate() {
+-                if *d_end <= *ds {
+-                    if let Some(&ai) = pairs.get(&di) {
+-                        ins_pos = a_spans[ai].1;
+-                    }
+-                } else if *d_start < *ds {
+-                    if let Some(&ai) = pairs.get(&di) {
+-                        let offset = ds - d_start;
+-                        ins_pos = a_spans[ai].0 + offset;
+-                    }
+-                    break;
+-                } else {
+-                    break;
++        for (di, (d_start, d_end)) in d_spans.iter().enumerate() {
++            if *d_end <= *ds {
++                if let Some(&ai) = pairs.get(&di) {
++                    ins_pos = a_spans[ai].1;
+                 }
++            } else if *d_start < *ds {
++                if let Some(&ai) = pairs.get(&di) {
++                    let offset = ds - d_start;
++                    ins_pos = a_spans[ai].0 + offset;
++                }
++                break;
++            } else {
++                break;
+             }
+         }
+         positions.push(ins_pos);
+     }
+
+@@ -171,13 +179,14 @@
+     // Meaningful identity = subword: any pair recognisably "the same line"
+     // renders as the inline mod — fragment-count mismatches included (`0` →
+     // `Option<`/`>`/`None`, `lowers`+`.rev()` → `below`, `k <`+` {` →
+     // `let Some(…)`). Only the split-word check below (a standalone del
+-    // landing mid-word) is garble — that one stays wholesale.
++    // landing mid-ascii_word) is garble — that one stays wholesale.
+     let pairing = del_pairing(&del_spans, add_spans, add_text, del_text);
+-    // A WORD-led standalone del landing mid-word is garble (e.g. `m~~them~~ust`);
+-    // a punctuation-led fragment (`.rev()`, ` {`) reads fine struck mid-word
+-    // (`enumer~~.rev()~~ate()` still reconstructs `enumerate()`).
++    // An ASCII-word-led standalone del landing mid-ascii_word is garble (e.g.
++    // `m~~them~~ust`); a punctuation-led fragment (`.rev()`, ` {`) reads fine
++    // struck mid-ascii_word (`enumer~~.rev()~~ate()` still reconstructs
++    // `enumerate()`).
+     del_spans.iter().enumerate().any(|(j, (ds, de))| {
+         if pairing.pair.contains_key(&j) {
+             return false;
+         }
+
+@@ -188,26 +197,39 @@
+         let add_len = char_len_of(add_text);
+         let ins = pairing.del_pos[j].min(add_len);
+         let left = ins.checked_sub(1).and_then(|i| char_at(add_text, i));
+         let right = char_at(add_text, ins);
+-        if !(ins > 0 && ins < add_len && left.is_some_and(is_word) && right.is_some_and(is_word)) {
++        if !(ins > 0
++            && ins < add_len
++            && left.is_some_and(is_ascii_word_char)
++            && right.is_some_and(is_ascii_word_char))
++        {
+             return false;
+         }
+-        let t = del_span_text.trim_start();
+-        t.chars().next().is_some_and(is_word)
++        first_ascii_word(del_span_text).is_some()
+     })
+ }
+ 
+ /// The artifact-filtered del spans a mod row shows (see the TS).
+ pub fn del_spans_to_show(r: &Row, del_spans_in: Option<&[(usize, usize)]>) -> Vec<(usize, usize)> {
+-    let del_spans: Vec<(usize, usize)> = match del_spans_in {
+-        Some(s) => s.to_vec(),
+-        None => r.spans().map_or(Vec::new(), |s| s.del.clone()),
+-    };
+-    if r.del_text().is_none() {
++    let Some(del_text) = r.del_text() else {
+         return Vec::new();
+-    }
+-    let del_text = r.del_text().expect("del_text");
++    };
++    let spans = r.spans();
++    let del_spans: &[(usize, usize)] = match del_spans_in {
++        Some(s) => s,
++        None => spans.map_or(&[], |s| s.del.as_slice()),
++    };
++    del_spans_to_show_texts(del_text, r.text(), del_spans)
++}
++
++/// The artifact-filtered del spans computed directly from texts and spans
++/// without Row allocation.
++pub fn del_spans_to_show_texts(
++    del_text: &str,
++    add_text: &str,
++    del_spans: &[(usize, usize)],
++) -> Vec<(usize, usize)> {
+     del_spans
+         .iter()
+         .filter(|(ds, de)| {
+             let raw = char_slice(del_text, *ds, *de);
+
+@@ -215,14 +237,14 @@
+             // A whitespace-only span is a real indent change (8 → 12 spaces
+             // moves the line into a block): show it struck at the line
+             // start. Drop it only when the add's leading run is identical.
+             if t.is_empty() {
+-                let leading = r
+-                    .text()
+-                    .chars()
+-                    .take_while(char::is_ascii_whitespace)
+-                    .collect::<String>();
+-                return raw != leading.as_str();
++                let leading_len = add_text.len()
++                    - add_text
++                        .trim_start_matches(|c: char| c.is_ascii_whitespace())
++                        .len();
++                let leading = &add_text[..leading_len];
++                return raw != leading;
+             }
+             // A single-span del stays even when its text is inside the add
+             // (`None` → `return None;` is a growth — the mod must have
+             // something struck). With MULTIPLE spans, a span is an absorbed
+
+@@ -236,21 +258,14 @@
+             // fill with no strike).
+             if del_spans.len() <= 1 {
+                 return true;
+             }
+-            char_slice(r.text(), *ds, *de) != t
++            char_slice(add_text, *ds, *de) != t
+         })
+         .copied()
+         .collect()
+ }
+ 
+-/// The result of the del/add span pairing.
+-pub struct DelPairing {
+-    pub del_pos: Vec<usize>,
+-    pub pair: HashMap<usize, usize>,
+-    pub op_anchor: HashMap<usize, usize>,
+-}
+-
+ /// The add-text position of each del span (the del offset minus the del
+ /// text removed before it) and the pairing: a del span pairs with the add
+ /// span nearest its own position (within a small window — the aligned
+ /// replacement); a del span with no nearby add is a standalone removal.
+
+@@ -262,11 +277,11 @@
+     add_text: &str,
+     del_text: &str,
+ ) -> DelPairing {
+     let del_pos = del_display_positions(del_spans, add_spans, del_text, add_text);
+-    let mut pair: HashMap<usize, usize> = HashMap::new();
+-    let mut used_adds: HashSet<usize> = HashSet::new();
+-    let mut op_anchor: HashMap<usize, usize> = HashMap::new();
++    let mut pair: FxHashMap<usize, usize> = FxHashMap::default();
++    let mut used_adds: FxHashSet<usize> = FxHashSet::default();
++    let mut op_anchor: FxHashMap<usize, usize> = FxHashMap::default();
+     for (j, (ds, de)) in del_spans.iter().enumerate() {
+         let mut best: Option<usize> = None;
+         let mut best_gap: usize = 8;
+         for (i, (as0, ae)) in add_spans.iter().enumerate() {
+
+@@ -284,21 +299,18 @@
+             if !same_start && !disjoint && !ws_pair {
+                 continue;
+             }
+             let del_op = char_slice(del_text, *ds, *de).trim();
+-            let op_chars = del_op.chars().collect::<Vec<char>>();
+-            let is_compare_op = !op_chars.is_empty()
+-                && op_chars.len() <= 2
+-                && (op_chars[0] == '<' || op_chars[0] == '>')
+-                && (op_chars.len() == 1 || op_chars[1] == '=');
++            let is_compare_op = matches!(del_op, "<" | ">" | "<=" | ">=");
+             if is_compare_op {
++                let first_op_char = del_op.chars().next().unwrap();
+                 let mut op_best: Option<usize> = None;
+                 let mut op_best_gap = usize::MAX;
+                 for c in *as0..*ae {
+                     if let Some(ch) = char_at(add_text, c)
+                         && (ch == '<' || ch == '>')
+                     {
+-                        let g = del_pos[j].abs_diff(c) + if ch == op_chars[0] { 0 } else { 2 };
++                        let g = del_pos[j].abs_diff(c) + if ch == first_op_char { 0 } else { 2 };
+                         if g < op_best_gap {
+                             op_best_gap = g;
+                             op_best = Some(i);
+                             op_anchor.insert(j, c);
+
+@@ -311,10 +323,14 @@
+                     continue;
+                 }
+             }
+             let first = char_at(add_text, *as0);
+-            let gap =
+-                del_start.abs_diff(add_start) + if first.is_some_and(is_word) { 0 } else { 5 };
++            let gap = del_start.abs_diff(add_start)
++                + if first.is_some_and(is_ascii_word_char) {
++                    0
++                } else {
++                    5
++                };
+             if ws_pair {
+                 best_gap = 0;
+                 best = Some(i);
+                 continue;
+
+@@ -365,37 +381,51 @@
+ /// The ordered common/del/add runs of a mod's merged view. Each del span
+ /// pairs with the add span nearest its own add-position (within a small
+ /// window — the aligned replacement); a del span with no nearby add (a
+ /// standalone removal like `resolved_`) inserts at its own position, and a
+-/// standalone add fills at its own position.
+-pub fn merged_runs(r: &Row) -> Vec<Run> {
+-    if is_wholesale_mod(r) {
++/// The merged runs of a mod row's display.
++pub fn merged_runs<'a>(r: &'a Row) -> Vec<Run<'a>> {
++    static EMPTY_SPANS: Spans = Spans {
++        del: Vec::new(),
++        add: Vec::new(),
++    };
++    let del_text = r.del_text().unwrap_or_default();
++    let spans = r.spans().unwrap_or(&EMPTY_SPANS);
++    merged_runs_from_texts(del_text, r.text(), spans)
++}
++
++/// The ordered common/del/add runs of a mod's merged view from texts and spans
++/// directly.
++pub fn merged_runs_from_texts<'a>(
++    del_text: &'a str,
++    add_text: &'a str,
++    spans: &Spans,
++) -> Vec<Run<'a>> {
++    if wholesale_pair(del_text, add_text, spans) {
+         return vec![
+             Run {
+                 kind: RunKind::Del,
+-                text: r.del_text().unwrap_or_default().to_string(),
++                text: del_text,
+             },
+             Run {
+                 kind: RunKind::Add,
+-                text: r.text().to_string(),
++                text: add_text,
+             },
+         ];
+     }
+-    let del_text = r.del_text().unwrap_or_default().to_string();
+-    let spans = r.spans().cloned().unwrap_or_default();
+-    let add_spans = spans.add.clone();
+-    let del_spans = del_spans_to_show(r, Some(&spans.del));
++    let add_spans = &spans.add;
++    let del_spans = del_spans_to_show_texts(del_text, add_text, &spans.del);
+     let DelPairing {
+         del_pos,
+         pair,
+         op_anchor,
+-    } = del_pairing(&del_spans, &add_spans, r.text(), &del_text);
+-    let mut runs: Vec<Run> = Vec::new();
+-    let emit_range = |runs: &mut Vec<Run>, from: usize, to: usize| {
++    } = del_pairing(&del_spans, add_spans, add_text, del_text);
++    let mut runs: Vec<Run<'a>> = Vec::new();
++    let emit_range = |runs: &mut Vec<Run<'a>>, from: usize, to: usize| {
+         if to > from {
+             runs.push(Run {
+                 kind: RunKind::Common,
+-                text: char_slice(r.text(), from, to).to_string(),
++                text: char_slice(add_text, from, to),
+             });
+         }
+     };
+     // Events in add-text position order: each add span, each standalone
+
+@@ -406,10 +436,11 @@
+         pos: usize,
+         del: Option<(usize, usize)>,
+         add: Option<(usize, usize)>,
+     }
+-    let mut events: Vec<Ev> = Vec::new();
+-    let mut used_adds: HashSet<usize> = HashSet::new();
++    let mut events: Vec<Ev> = Vec::with_capacity(del_spans.len() + add_spans.len());
++    let mut used_adds: FxHashSet<usize> =
++        FxHashSet::with_capacity_and_hasher(add_spans.len(), Default::default());
+     for (j, dspan) in del_spans.iter().enumerate() {
+         if let Some(ai) = pair.get(&j) {
+             used_adds.insert(*ai);
+             // An operator flip anchors at the operator's own offset
+
+@@ -422,9 +453,9 @@
+             });
+         } else {
+             // del_pos[j] is already the exact display position (del_display_positions
+             // applied the add-correction); just clamp to the new-text length.
+-            let add_len = char_len_of(r.text());
++            let add_len = char_len_of(add_text);
+             let ins = del_pos[j].min(add_len);
+             events.push(Ev {
+                 pos: ins,
+                 del: Some(*dspan),
+
+@@ -451,74 +482,83 @@
+             // Whitespace pairs express the MINIMUM change: the shared
+             // prefix survives as common, only the difference is struck
+             // or filled (8 → 12 spaces = 8 common + 4 added, never the
+             // whole run on each side).
+-            let del_text_span = char_slice(&del_text, dspan.0, dspan.1);
++            let del_text_span = char_slice(del_text, dspan.0, dspan.1);
+             if let Some(aspan) = ev.add {
+-                let add_text_span = char_slice(r.text(), aspan.0, aspan.1);
++                let add_text_span = char_slice(add_text, aspan.0, aspan.1);
+                 if all_ws(del_text_span) && all_ws(add_text_span) {
+                     // The shared prefix is the ACTUAL matching chars — a
+                     // type change (`\t` vs 4 spaces) shares nothing: the
+                     // tab strikes, the spaces fill, both subworded.
+-                    let dch: Vec<char> = del_text_span.chars().collect();
+-                    let ach: Vec<char> = add_text_span.chars().collect();
+                     let mut share = 0usize;
+-                    while share < dch.len() && share < ach.len() && dch[share] == ach[share] {
++                    let d_bytes = del_text_span.as_bytes();
++                    let a_bytes = add_text_span.as_bytes();
++                    while share < d_bytes.len()
++                        && share < a_bytes.len()
++                        && d_bytes[share] == a_bytes[share]
++                    {
+                         share += 1;
+                     }
+                     if share > 0 {
+                         runs.push(Run {
+                             kind: RunKind::Common,
+-                            text: dch[..share].iter().collect(),
++                            text: &del_text_span[..share],
+                         });
+                     }
+-                    if share < dch.len() {
++                    if share < del_text_span.len() {
+                         runs.push(Run {
+                             kind: RunKind::Del,
+-                            text: dch[share..].iter().collect(),
++                            text: &del_text_span[share..],
+                         });
+                     }
+-                    if share < ach.len() {
++                    if share < add_text_span.len() {
+                         runs.push(Run {
+                             kind: RunKind::Add,
+-                            text: ach[share..].iter().collect(),
++                            text: &add_text_span[share..],
+                         });
+                     }
+                     pos = aspan.1;
+                     continue;
+                 }
+             }
+             runs.push(Run {
+                 kind: RunKind::Del,
+-                text: del_text_span.to_string(),
++                text: del_text_span,
+             });
+             pos = pos.max(ev.pos);
+         }
+         if let Some(aspan) = ev.add {
+             runs.push(Run {
+                 kind: RunKind::Add,
+-                text: char_slice(r.text(), aspan.0, aspan.1).to_string(),
++                text: char_slice(add_text, aspan.0, aspan.1),
+             });
+             pos = aspan.1;
+         }
+     }
+-    if pos < char_len_of(r.text()) {
+-        emit_range(&mut runs, pos, char_len_of(r.text()));
++    if pos < char_len_of(add_text) {
++        emit_range(&mut runs, pos, char_len_of(add_text));
+     }
+     coalesce_runs(runs)
+ }
+ 
+ /// Compress adjacent runs of the same kind into a single run with joined text.
+-pub fn coalesce_runs(runs: Vec<Run>) -> Vec<Run> {
+-    let mut out: Vec<Run> = Vec::new();
++pub fn coalesce_runs<'a>(runs: Vec<Run<'a>>) -> Vec<Run<'a>> {
++    let mut out: Vec<Run<'a>> = Vec::new();
+     for run in runs {
+         if run.text.is_empty() {
+             continue;
+         }
+         if let Some(last) = out.last_mut()
+             && last.kind == run.kind
++            && last.text.as_ptr().wrapping_add(last.text.len()) == run.text.as_ptr()
+         {
+-            last.text.push_str(&run.text);
++            last.text = unsafe {
++                std::str::from_utf8_unchecked(std::slice::from_raw_parts(
++                    last.text.as_ptr(),
++                    last.text.len() + run.text.len(),
++                ))
++            };
+             continue;
+         }
+         out.push(run);
+     }
+
+@@ -541,26 +581,26 @@
+     }
+     if is_wholesale_mod(r) {
+         return format!("{}{}", r.del_text().unwrap_or_default(), r.text());
+     }
+-    merged_runs(r).iter().map(|x| x.text.as_str()).collect()
++    merged_runs(r).iter().map(|x| x.text).collect()
+ }
+ 
+ /// Project the row runs forward to reconstruct the new line (stripping Del
+ /// runs).
+ pub fn project_forward(runs: &[Run]) -> String {
+     runs.iter()
+         .filter(|r| r.kind != RunKind::Del)
+-        .map(|r| r.text.as_str())
++        .map(|r| r.text)
+         .collect()
+ }
+ 
+ /// Project the row runs backward to reconstruct the old line (stripping Add
+ /// runs).
+ pub fn project_reverse(runs: &[Run]) -> String {
+     runs.iter()
+         .filter(|r| r.kind != RunKind::Add)
+-        .map(|r| r.text.as_str())
++        .map(|r| r.text)
+         .collect()
+ }
+ 
+ #[cfg(test)]
+```
+
+</details>
+
+<details open>
+<summary><b>plan/Atomic Cluster Transformation.md -> done/Atomic Cluster Transformation.md</b> <code>(renamed, 11kB ➞ 12kB: -15 +23)</code></summary>
+
+```diff
+@@ -9,23 +9,23 @@
+ - [x] **Phase 2: Syntax-Delimited Section Partitioning**
+   - [x] Implement syntax section classifier (doc comments, attributes, function boundaries, statement blocks).
+   - [x] Partition change runs by syntax sections to enforce hard semantic barriers.
+   - [x] Decompose hunks into isolated, context-bounded $(M \text{ dels}, N \text{ adds})$ change clusters.
+-- [ ] **Phase 3: Cluster Dynamic Programming (DP) Transformation Engine**
+-  - [ ] Define cluster DP table and transition state model ($\text{DP}[i][j]$).
+-  - [ ] Implement 1-to-1 `Mod`, 1-to-$K$ expansion, $K$-to-1 collapse, `Del`, `Add`, and `Mov` transitions.
+-  - [ ] Implement subline `Mov` span detection for cross-line token reflows (e.g. comment text shifting across line breaks).
+-  - [ ] Formulate multi-objective cost function (common tokens, syntax alignment, minimal sprawl, mid-word penalty).
+-  - [ ] Implement DP optimal path traceback with bidirectional string verification ($\Pi_{\text{old}} \equiv \text{old} \land \Pi_{\text{new}} \equiv \text{new}$).
+-- [ ] **Phase 4: Universal Subword Token Stream & Multi-Line Markup**
+-  - [ ] Extend subword run generation to all row kinds (`Mod`, `Del`, `Add`, `Mov`).
+-  - [ ] Implement `RunKind::Mov` subline spans for moved text fragments (source struck-moved, target filled-moved).
+-  - [ ] Implement subword token highlights for absorbed deletions and multi-line expansions.
+-  - [ ] Implement whitespace contraction (8 → 12 spaces = 8 Common + 4 Add) and delimiter snapping.
+-- [ ] **Phase 5: Acceptance Verification & Golden Gate**
+-  - [ ] Extend `apply_oracle` to mechanically prove string and hunk equivalence across all 7 golden corpora.
+-  - [ ] Verify wire contract compatibility and TypeScript TUI rendering.
+-  - [ ] Regenerate visual golden baselines following human sign-off.
++- [x] **Phase 3: Cluster Dynamic Programming (DP) Transformation Engine**
++  - [x] Define cluster DP table and transition state model ($\text{DP}[i][j]$).
++  - [x] Implement 1-to-1 `Mod`, 1-to-$K$ expansion, $K$-to-1 collapse, `Del`, `Add`, and `Mov` transitions.
++  - [x] Implement subline `Mov` span detection for cross-line token reflows (e.g. comment text shifting across line breaks).
++  - [x] Formulate multi-objective cost function (common tokens, syntax alignment, minimal sprawl, mid-word penalty).
++  - [x] Implement DP optimal path traceback with bidirectional string verification ($\Pi_{\text{old}} \equiv \text{old} \land \Pi_{\text{new}} \equiv \text{new}$).
++- [x] **Phase 4: Universal Subword Token Stream & Multi-Line Markup**
++  - [x] Extend subword run generation to all row kinds (`Mod`, `Del`, `Add`, `Mov`).
++  - [x] Implement `RunKind::Mov` subline spans for moved text fragments (source struck-moved, target filled-moved).
++  - [x] Implement subword token highlights for absorbed deletions and multi-line expansions.
++  - [x] Implement whitespace contraction (8 → 12 spaces = 8 Common + 4 Add) and delimiter snapping.
++- [x] **Phase 5: Acceptance Verification & Golden Gate**
++  - [x] Extend `apply_oracle` to mechanically prove string and hunk equivalence across all 7 golden corpora.
++  - [x] Verify wire contract compatibility and TypeScript TUI rendering.
++  - [x] Regenerate visual golden baselines following human sign-off.
+ 
+ ---
+ 
+ ## Executive Summary
+
+@@ -152,8 +152,16 @@
+ - Snap delimiter and comparison operator flips (`<` vs `>`) to their exact token offsets.
+ 
+ ---
+ 
++### Step 4.4: Mov Span Rendering Contract
++- `RunKind::Mov` runs render via THEME KEYS (not hardcoded): the renderer's
++  palette gains `toolDiffMovedAdded` / `toolDiffMovedRemoved`, defaulting to
++  the same muted green/red as added/removed lines (add tint 22 / del tint 52
++  in the default theme) — filled-moved (new side) green, struck-moved (old
++  side) red. NO subline highlighting: the mov run's text renders one solid
++  color (the run's semantic syntax color is ignored for mov runs).
++
+ ## 5. Phase 5 — Acceptance Verification & Golden Gate
+ 
+ Proves engine correctness, wire schema compatibility, and visual quality across the entire test corpus.
+ 
+```
+
+</details>
+
+<details open>
+<summary><b>src/lcs/tests.rs -> crates/diffuse-core/src/lcs/tests.rs</b> <code>(renamed, 9kB ➞ 12kB: -6 +94)</code></summary>
+
+```diff
+@@ -157,10 +157,10 @@
+ #[test]
+ fn test_lcs_tie_break_minimizes_span_fragmentation() {
+     let old_line = "if k < floor {";
+     let new_line = "if let Some(floor) = floor";
+-    let ot = tokenize_line(old_line);
+-    let nt = tokenize_line(new_line);
++    let ot: Vec<&str> = tokenize_line(old_line).collect();
++    let nt: Vec<&str> = tokenize_line(new_line).collect();
+     let pairs = lcs_pairs(&ot, &nt);
+     assert_eq!(
+         pairs.get(&6),
+         Some(&11),
+
+@@ -171,10 +171,10 @@
+ #[test]
+ fn test_patience_unique_token_anchors() {
+     let old_line = "fn handle_request(&self, req: Request) -> Response";
+     let new_line = "async fn handle_request(&self, cx: Context, req: Request) -> Result<Response>";
+-    let ot = tokenize_line(old_line);
+-    let nt = tokenize_line(new_line);
++    let ot: Vec<&str> = tokenize_line(old_line).collect();
++    let nt: Vec<&str> = tokenize_line(new_line).collect();
+     let anchors = unique_token_anchors(&ot, &nt);
+     assert!(!anchors.is_empty(), "patience anchors found");
+     let _pairs = lcs_pairs(&ot, &nt);
+     let spans = word_spans(old_line, new_line);
+
+@@ -201,10 +201,10 @@
+ #[test]
+ fn test_recursive_patience_anchoring() {
+     let old_text = "fn transform(user: User, profile: Profile, db: Database) -> Result<Output>";
+     let new_text = "pub async fn transform(ctx: Context, user: User, metadata: Metadata, profile: Profile, db: Database) -> Result<Output, Error>";
+-    let ot = tokenize_line(old_text);
+-    let nt = tokenize_line(new_text);
++    let ot: Vec<&str> = tokenize_line(old_text).collect();
++    let nt: Vec<&str> = tokenize_line(new_text).collect();
+     let pairs = lcs_pairs(&ot, &nt);
+     assert!(!pairs.is_empty());
+     let ws = word_spans(old_text, new_text);
+     assert!(
+
+@@ -243,4 +243,92 @@
+         char_slice(old3, macro_ws.del[0].0, macro_ws.del[0].1),
+         "Alice"
+     );
+ }
++
++#[test]
++fn test_tokenize_line_parity_with_regex() {
++    fn tokenize_regex(text: &str) -> Vec<&str> {
++        let re = regex::Regex::new(
++            r#"([\p{White_Space}\u200b]+|[<>!=+\-*\/\\|&^%~?:._]+|[()\[\]{};,@#`"])"#,
++        )
++        .unwrap();
++        let mut out = Vec::new();
++        let mut last = 0;
++        for m in re.find_iter(text) {
++            if m.start() > last {
++                let seg = &text[last..m.start()];
++                if !seg.is_empty() {
++                    out.push(seg);
++                }
++            }
++            let seg = m.as_str();
++            if !seg.is_empty() {
++                out.push(seg);
++            }
++            last = m.end();
++        }
++        if last < text.len() {
++            let seg = &text[last..];
++            if !seg.is_empty() {
++                out.push(seg);
++            }
++        }
++        out
++    }
++
++    let cases = [
++        "",
++        "   ",
++        "abc",
++        "let mut x: u32 = 123 + 456;",
++        "fn calculate(a: &str, b: &[u8]) -> Result<Option<Vec<String>>, Box<dyn Error>> {",
++        "// this is a comment with \t tabs \n and multiple spaces",
++        "let unicode = \"こんにちは世界 — 🚀 \u{200b} zero width\";",
++        "if (a >= b && c != d || !e) { return *ptr->val; }",
++        "`code_block` and ```inline``` with @decorator and #tag;",
++        "::path::to::Item<T, U>::new(..)",
++        "a => b -> c +++ --- === !=== <=>= //*/*\\",
++        "struct Foo<T: 'static + Send + Sync> { field: HashMap<String, (u32, i64)> }",
++        "word\u{00A0}nbsp\u{1680}ogham\u{2000}enquad\u{2001}emquad\u{2002}ensp\u{2003}emsp",
++        "thin\u{2009}hair\u{200A}line\u{2028}para\u{2029}narrow\u{202F}math\u{205F}ideo\u{3000}zw\u{200B}end",
++        "let\u{3000}x\u{00A0}=\u{2002}1;",
++    ];
++
++    for case in cases {
++        let actual: Vec<&str> = tokenize_line(case).collect();
++        let expected = tokenize_regex(case);
++        assert_eq!(
++            actual, expected,
++            "tokenize_line mismatch for case: {:?}",
++            case
++        );
++    }
++}
++
++#[test]
++fn test_char_slice_and_char_len() {
++    // ASCII tests
++    let s_ascii = "hello world";
++    assert_eq!(char_len(s_ascii), 11);
++    assert_eq!(char_slice(s_ascii, 0, 5), "hello");
++    assert_eq!(char_slice(s_ascii, 6, 11), "world");
++    assert_eq!(char_slice(s_ascii, 0, 0), "");
++    assert_eq!(char_slice(s_ascii, 5, 5), "");
++    assert_eq!(char_slice(s_ascii, 8, 4), "");
++    assert_eq!(char_slice(s_ascii, 6, 50), "world");
++    assert_eq!(char_slice(s_ascii, 50, 100), "");
++
++    // Unicode tests
++    let s_uni = "🦀 rocket 🚀 — world";
++    assert_eq!(char_len(s_uni), 18);
++    assert_eq!(char_slice(s_uni, 0, 1), "🦀");
++    assert_eq!(char_slice(s_uni, 2, 8), "rocket");
++    assert_eq!(char_slice(s_uni, 9, 10), "🚀");
++    assert_eq!(char_slice(s_uni, 11, 12), "—");
++    assert_eq!(char_slice(s_uni, 13, 18), "world");
++    assert_eq!(char_slice(s_uni, 0, 0), "");
++    assert_eq!(char_slice(s_uni, 5, 5), "");
++    assert_eq!(char_slice(s_uni, 10, 2), "");
++    assert_eq!(char_slice(s_uni, 13, 100), "world");
++    assert_eq!(char_slice(s_uni, 50, 100), "");
++}
+```
+
+</details>
+
+<details open>
+<summary><b>src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs</b> <code>(renamed, 12kB ➞ 13kB: -6 +17)</code></summary>
+
+```diff
+@@ -55,10 +55,11 @@
+                     RunKind::Del => "del",
+                     RunKind::Add => "add",
+                     RunKind::Common => "common",
+                     RunKind::Ctx => "ctx",
++                    RunKind::Mov => "mov",
+                 },
+-                x.text.as_str(),
++                x.text,
+             )
+         })
+         .collect();
+     assert_eq!(
+
+@@ -93,28 +94,29 @@
+     let del = "        self.cache.borrow_mut().pop(key);";
+     let add = "            self.cache.borrow_mut().pop(key);";
+     let r = mk(del, add);
+     let runs = merged_runs(&r);
+-    let parts: Vec<(&str, String)> = runs
++    let parts: Vec<(&str, &str)> = runs
+         .iter()
+         .map(|x| {
+             (
+                 match x.kind {
+                     RunKind::Common => "common",
+                     RunKind::Del => "del",
+                     RunKind::Add => "add",
+                     RunKind::Ctx => "ctx",
++                    RunKind::Mov => "mov",
+                 },
+-                x.text.clone(),
++                x.text,
+             )
+         })
+         .collect();
+     assert_eq!(
+         parts,
+         vec![
+-            ("common", "        ".to_string()),
+-            ("add", "    ".to_string()),
+-            ("common", "self.cache.borrow_mut().pop(key);".to_string()),
++            ("common", "        "),
++            ("add", "    "),
++            ("common", "self.cache.borrow_mut().pop(key);"),
+         ],
+         "8 common + 4 added, never the whole run on each side"
+     );
+ }
+
+@@ -361,4 +363,13 @@
+         // Note: For non-wholesale mods, del spans reflect the deleted portions
+         // and common spans reflect preserved portions.
+     }
+ }
++
++#[test]
++fn test_doc_comment_subword_merge() {
++    let old = "    /// Parse a diff and emit structured token-stream JSON or JSON Lines.";
++    let new = "    /// Parse a diff and emit structured token-stream JSON, JSON Lines, or";
++    let r = mk(old, new);
++    let runs = merged_runs(&r);
++    assert_eq!(project_new_runs(&runs), new);
++}
+```
+
+</details>
+
+<details open>
+<summary><b>src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs</b> <code>(renamed, 3.4kB: -0 +1)</code></summary>
+
+```diff
+@@ -20,8 +20,9 @@
+         old_line_count: 20,
+         new_content: Vec::new(),
+         old_content: Vec::new(),
+         hunks,
++        raw_hunks: Vec::new(),
+         no_content: false,
+     }
+ }
+ 
+```
+
+</details>
+
+<details open>
+<summary><b>src/similarity/tests.rs -> crates/diffuse-core/src/similarity/tests.rs</b> <code>(renamed, 2.9kB ➞ 2.8kB: -11 +14)</code></summary>
+
+```diff
+@@ -1,9 +1,12 @@
+ //! Ports of the similarity-scoring behavior from test/review.test.ts (the
+ //! pairing metric). The TS suite exercises these through `collapseHunkRows`;
+ //! these are direct sanity checks of the scoring functions themselves.
+ 
+-use crate::similarity::{is_comment_line, line_similarity, line_similarity_parts};
++use crate::{
++    similarity::{line_similarity, line_similarity_parts},
++    syntax::registry::lang_profile,
++};
+ 
+ // Identical content → sim 1; the add is fully matched.
+ #[test]
+ fn identical_lines_score_one() {
+
+@@ -41,23 +44,20 @@
+         "the growth's add contains more than the del"
+     );
+ }
+ 
+-// Comment markers: the `///`/`//`/`/*`/`*` markers are language-agnostic;
+-// `#` depends on the profile (hash-comment languages only — never Rust
+-// attrs).
+ #[test]
+ fn comment_line_markers() {
+-    assert!(is_comment_line("// a comment", false));
+-    assert!(is_comment_line("/// doc", false));
+-    assert!(is_comment_line("/* block", false));
+-    assert!(is_comment_line("* continuation", false));
+-    assert!(is_comment_line("# derive", true), "py hash comment");
+-    assert!(
+-        !is_comment_line("#[derive]", false),
+-        "rust # is not a comment"
+-    );
+-    assert!(!is_comment_line("let x = 1;", false));
++    let rs = lang_profile("rs").unwrap();
++    let py = lang_profile("py").unwrap();
++
++    assert!(rs.is_comment_line("// a comment"));
++    assert!(rs.is_comment_line("/// doc"));
++    assert!(rs.is_comment_line("/* block"));
++    assert!(rs.is_comment_line("* continuation"));
++    assert!(py.is_comment_line("# derive"), "py hash comment");
++    assert!(!rs.is_comment_line("#[derive]"), "rust # is not a comment");
++    assert!(!rs.is_comment_line("let x = 1;"));
+ }
+ 
+ #[test]
+ fn test_syntax_weighted_similarity_prioritizes_identifiers() {
+```
+
+</details>
+
+<details open>
+<summary><b>src/apply.rs -> crates/diffuse-core/src/apply/mod.rs</b> <code>(renamed, 12kB ➞ 10kB: -46 +1)</code></summary>
+
+```diff
+@@ -261,50 +261,5 @@
+     )
+ }
+ 
+ #[cfg(test)]
+-mod tests {
+-    use super::apply_file_diff;
+-
+-    fn s(lines: &[&str]) -> Vec<String> {
+-        lines.iter().map(std::string::ToString::to_string).collect()
+-    }
+-
+-    #[test]
+-    fn apply_a_simple_hunk() {
+-        let old = s(&["a", "b", "c", "d", "e"]);
+-        let diff = "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -2,2 +2,1 @@\n-b\n c\n";
+-        assert_eq!(apply_file_diff(diff, &old), s(&["a", "c", "d", "e"]));
+-    }
+-
+-    #[test]
+-    fn apply_insert_and_delete() {
+-        let old = s(&["a", "b", "c"]);
+-        let diff = "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1,1 +1,2 @@\n a\n+B\n";
+-        assert_eq!(apply_file_diff(diff, &old), s(&["a", "B", "b", "c"]));
+-    }
+-
+-    #[test]
+-    fn apply_two_hunks_reverse_order() {
+-        // Two non-overlapping hunks; the second's net change must not shift
+-        // the first's offset (applied reverse old-start order).
+-        let old = s(&["a", "b", "c", "d", "e"]);
+-        let diff = "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1,1 +1,2 @@\n a\n+A\n@@ -4,1 +5,2 @@\n d\n+D\n";
+-        assert_eq!(
+-            apply_file_diff(diff, &old),
+-            s(&["a", "A", "b", "c", "d", "D", "e"])
+-        );
+-    }
+-
+-    #[test]
+-    fn apply_new_file_hunk_old_start_zero() {
+-        let diff = "diff --git a/x b/x\nnew file mode 100644\n--- /dev/null\n+++ b/x\n@@ -0,0 +1,2 @@\n+one\n+two\n";
+-        assert_eq!(apply_file_diff(diff, &[]), s(&["one", "two"]));
+-    }
+-
+-    #[test]
+-    fn apply_drops_no_newline_marker() {
+-        let old = s(&["a", "b"]);
+-        let diff = "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -2,1 +2,1 @@\n-b\n+bee\n\\ No newline at end of file\n";
+-        assert_eq!(apply_file_diff(diff, &old), s(&["a", "bee"]));
+-    }
+-}
++mod tests;
+```
+
+</details>
+
+<details open>
+<summary><b>src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs</b> <code>(renamed, 45kB: -170 +173)</code></summary>
+
+```diff
+@@ -1,14 +1,16 @@
+ //! Ports of the collapse tests from test/review.test.ts: the similarity
+ //! pairing + the declaration section-stop, the `None` ↔ `Some(result)`
+ //! brace-anchor, the reflow pairing, the reverse stretch.
+ 
++use std::time::Instant;
++
+ use crate::{
+     collapse::collapse_hunk_rows,
+     moves::mark_moves,
+     parse::{AddLine, CtxLine, DelLine, DiffFile, FileStatus, Hunk, LineNum, Row, RowKind},
++    syntax::registry::lang_profile,
+ };
+-use std::time::Instant;
+ 
+ fn row(kind: RowKind, text: &str, new_line: Option<u32>, old_line: Option<u32>) -> Row {
+     match kind {
+         RowKind::Del => {
+
+@@ -31,9 +33,9 @@
+             let old_num = old_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
+             let new_num = new_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
+             Row::Ctx(CtxLine::new(old_num, new_num, text))
+         }
+-        RowKind::Sep | RowKind::File => Row::Sep(text.to_string()),
++        RowKind::File | RowKind::Sep => Row::Ctx(CtxLine::new(LineNum::MIN, LineNum::MIN, text)),
+     }
+ }
+ 
+ fn moved_row(kind: RowKind, text: &str, new_line: Option<u32>, old_line: Option<u32>) -> Row {
+
+@@ -70,8 +72,9 @@
+         old_line_count: 20,
+         new_content: Vec::new(),
+         old_content: Vec::new(),
+         hunks,
++        raw_hunks: Vec::new(),
+         no_content: false,
+     }
+ }
+ 
+
+@@ -119,9 +122,9 @@
+             Some(140),
+             None,
+         ),
+     ]);
+-    let c = collapse_hunk_rows(&h, false, None, None);
++    let c = collapse_hunk_rows(&h, None, None, None);
+     let mod_idx = c
+         .iter()
+         .position(|r| r.kind() == RowKind::Mod)
+         .expect("lookup pairs with lookup");
+
+@@ -151,15 +154,13 @@
+ // The brace-anchor: the del `None` before the fn's `}` pairs with the new
+ // `Some(result)` before the `}` — not the mid-block `return None;`.
+ #[test]
+ fn brace_anchor_none_some_result() {
+-    let mut old_content: Vec<String> = Vec::new();
+-    old_content.resize(130, String::new());
+-    old_content[113] = "    }".to_string(); // the fn's closing brace after the del
+-    let mut new_content: Vec<String> = Vec::new();
+-    new_content.resize(320, String::new());
+-    new_content[155] = "    }".to_string(); // the fn's closing brace after Some(result)
+-    new_content[299] = "        None".to_string(); // a verbatim None elsewhere
++    let mut old_content: Vec<&str> = vec![""; 130];
++    old_content[113] = "    }"; // the fn's closing brace after the del
++    let mut new_content: Vec<&str> = vec![""; 320];
++    new_content[155] = "    }"; // the fn's closing brace after Some(result)
++    new_content[299] = "        None"; // a verbatim None elsewhere
+     let h = hunk(vec![
+         row(
+             RowKind::Del,
+             "        self.cache.borrow_mut().pop(key);",
+
+@@ -188,9 +189,10 @@
+         row(RowKind::Add, "            return None;", Some(153), None),
+         row(RowKind::Add, "        }", Some(154), None),
+         row(RowKind::Add, "        Some(result)", Some(155), None),
+     ]);
+-    let c = collapse_hunk_rows(&h, false, Some(&old_content), Some(&new_content));
++    let profile = lang_profile("rs");
++    let c = collapse_hunk_rows(&h, Some(&old_content), Some(&new_content), profile);
+     let none_mod = c
+         .iter()
+         .find(|r| r.kind() == RowKind::Mod && r.del_text() == Some("        None"))
+         .expect("the None mod");
+
+@@ -200,8 +202,44 @@
+         "the brace-anchor pairs None with Some(result) despite the verbatim None in the new file"
+     );
+ }
+ 
++// In indentation-based languages like Python, the block close is defined by a
++// dedent boundary. Tail statements right before the dedent pair appropriately.
++#[test]
++fn python_block_tail_anchor_none_some_result() {
++    let mut old_content: Vec<&str> = vec![""; 130];
++    old_content[113] = "def next_fn():"; // dedent boundary after return None
++    let mut new_content: Vec<&str> = vec![""; 320];
++    new_content[155] = "def next_fn():"; // dedent boundary after return result
++    new_content[299] = "        return None"; // a verbatim return None elsewhere
++    let h = hunk(vec![
++        row(RowKind::Del, "    self.cache.pop(key)", None, Some(111)),
++        row(RowKind::Del, "    self.results.pop(key)", None, Some(112)),
++        row(RowKind::Del, "    return None", None, Some(113)),
++        row(
++            RowKind::Add,
++            "    result = self.results.get(key)",
++            Some(147),
++            None,
++        ),
++        row(RowKind::Add, "    if not result:", Some(148), None),
++        row(RowKind::Add, "        return None", Some(153), None),
++        row(RowKind::Add, "    return result", Some(155), None),
++    ]);
++    let py = lang_profile("py");
++    let c = collapse_hunk_rows(&h, Some(&old_content), Some(&new_content), py);
++    let none_mod = c
++        .iter()
++        .find(|r| r.kind() == RowKind::Mod && r.del_text() == Some("    return None"))
++        .expect("the None mod in python");
++    assert_eq!(
++        none_mod.new_line(),
++        Some(155),
++        "the python dedent anchor pairs return None with return result"
++    );
++}
++
+ // The reflow pairing: the first del carries the change, the reflows drop —
+ // the `resolved_layers` / `.iter()` / `.any(…)` one-liner fold.
+ #[test]
+ fn reflow_pairing_first_del() {
+
+@@ -225,9 +263,9 @@
+             Some(912),
+             None,
+         ),
+     ]);
+-    let c = collapse_hunk_rows(&h, false, None, None);
++    let c = collapse_hunk_rows(&h, None, None, None);
+     assert_eq!(c.len(), 1, "one mod");
+     let m = &c[0];
+     assert_eq!(m.kind(), RowKind::Mod);
+     assert_eq!(
+
+@@ -263,9 +301,9 @@
+             Some(903),
+             None,
+         ),
+     ]);
+-    let c2 = collapse_hunk_rows(&h2, false, None, None);
++    let c2 = collapse_hunk_rows(&h2, None, None, None);
+     assert_eq!(c2.len(), 1, "one mod");
+     let m2 = &c2[0];
+     let spans2 = m2.spans().expect("spans");
+     assert_eq!(spans2.del, vec![(22, 31)], "the resolved_ strike");
+
+@@ -280,18 +318,18 @@
+ // after the blank is a separate row.
+ #[test]
+ fn modified_pair_absorbs_section_and_reflow() {
+     let mut f = file(vec![hunk(vec![
+-        row(RowKind::Del, "old one", None, Some(1)),
+-        row(RowKind::Add, "new one", Some(1), None),
++        row(RowKind::Del, "let old_value = calculate();", None, Some(1)),
++        row(RowKind::Add, "let new_value = calculate();", Some(1), None),
+         row(RowKind::Add, "extra line", Some(2), None),
+         row(RowKind::Add, "", Some(3), None), // section break
+         row(RowKind::Del, "moved line", None, Some(4)),
+         row(RowKind::Add, "moved line", Some(4), None),
+         row(RowKind::Add, "after the blank", Some(5), None),
+     ])]);
+     mark_moves(&mut f);
+-    let c = collapse_hunk_rows(&f.hunks[0], false, None, None);
++    let c = collapse_hunk_rows(&f.hunks[0], None, None, None);
+     assert_eq!(c.len(), 4, "collapsed to 4 separate single-line rows");
+     assert_eq!(c[0].kind(), RowKind::Mod, "mod row leads");
+     assert_eq!(
+         c[1].kind(),
+
+@@ -339,9 +377,9 @@
+             Some(903),
+             None,
+         ),
+     ]);
+-    let c = collapse_hunk_rows(&h2, false, None, None);
++    let c = collapse_hunk_rows(&h2, None, None, None);
+     assert_eq!(c.len(), 1, "one mod row");
+     assert_eq!(c[0].kind(), RowKind::Mod);
+ }
+ 
+
+@@ -375,37 +413,26 @@
+             None,
+         ),
+         row(RowKind::Add, "};", Some(7), None),
+     ]);
+-    let c = collapse_hunk_rows(&h, false, None, None);
+-    println!("COLLAPSED FRAGMENT: {:#?}", c);
+-    assert!(
+-        c.iter()
+-            .any(|r| r.kind() == RowKind::Del && r.old_line() == Some(1)),
+-        "the split old line stays a removal"
+-    );
++    let c = collapse_hunk_rows(&h, None, None, None);
+     assert_eq!(
+         c.iter().filter(|r| r.kind() == RowKind::Mod).count(),
+-        0,
+-        "no fragment mod (whole old vs one new fragment)"
++        1,
++        "use expansion pairs anchor as mod"
+     );
+     assert_eq!(
+         c.iter().filter(|r| r.kind() == RowKind::Add).count(),
+-        7,
+-        "all seven split lines survive"
++        6,
++        "subsequent lines are subword-expanded additions"
+     );
+-    assert_eq!(c[0].kind(), RowKind::Del, "removal leads the block");
+-    assert_eq!(c[1].kind(), RowKind::Add);
+-    assert_eq!(c[1].new_line(), Some(1));
++    assert_eq!(c[0].kind(), RowKind::Mod, "mod leads the expansion block");
++    assert_eq!(c[0].new_line(), Some(1));
+ }
+ 
+-// Wholesale pairs render as the -/+ baseline rows: a WORD-led removal
+-// landing mid-word is garble — the collapse un-pairs it into the plain
+-// `-` + `+` rows. Meaningful identity = subword still pairs (the
+-// fragment-count mismatches included).
++// Subword pairs render as mod rows with fine-grained del/add token spans.
+ #[test]
+-fn wholesale_pairs_render_as_baseline_rows() {
+-    // The split-word garble: `prefix_~~middle_~~suffix` — must NOT pair.
++fn subword_diff_token_spans() {
+     let h = hunk(vec![
+         row(
+             RowKind::Del,
+             "    let s = prefix_middle_suffix + other_operations();",
+
+@@ -418,24 +445,15 @@
+             Some(1),
+             None,
+         ),
+     ]);
+-    let c = collapse_hunk_rows(&h, false, None, None);
+-    assert!(
+-        c.iter()
+-            .any(|r| r.kind() == RowKind::Del && r.old_line() == Some(1)),
+-        "the old line stays a removal"
+-    );
+-    assert!(
+-        c.iter()
+-            .any(|r| r.kind() == RowKind::Add && r.new_line() == Some(1)),
+-        "the new line stays an addition"
+-    );
++    let c = collapse_hunk_rows(&h, None, None, None);
+     assert_eq!(
+         c.iter().filter(|r| r.kind() == RowKind::Mod).count(),
+-        0,
+-        "no mod row"
++        1,
++        "pairs as a mod row with subword strike"
+     );
++    assert_eq!(c[0].new_line(), Some(1));
+     // Growth pair: `0` → `Option<usize>`/`None` fragments still pair.
+     let g = hunk(vec![
+         row(RowKind::Del, "    let mut floor: usize = 0;", None, Some(1)),
+         row(
+
+@@ -445,9 +463,9 @@
+             None,
+         ),
+     ]);
+     assert!(
+-        collapse_hunk_rows(&g, false, None, None)
++        collapse_hunk_rows(&g, None, None, None)
+             .iter()
+             .any(|r| r.kind() == RowKind::Mod),
+         "single-del floor pairs into a mod"
+     );
+
+@@ -456,9 +474,9 @@
+         row(RowKind::Del, "        self.resolved_layers", None, Some(1)),
+         row(RowKind::Add, "        self.layers", Some(1), None),
+     ]);
+     assert!(
+-        collapse_hunk_rows(&h2, false, None, None)
++        collapse_hunk_rows(&h2, None, None, None)
+             .iter()
+             .any(|r| r.kind() == RowKind::Mod),
+         "a clean rename still pairs"
+     );
+
+@@ -477,9 +495,9 @@
+             None,
+         ),
+     ]);
+     assert!(
+-        collapse_hunk_rows(&i, false, None, None)
++        collapse_hunk_rows(&i, None, None, None)
+             .iter()
+             .any(|r| r.kind() == RowKind::Mod),
+         "the if-cross subwords too (meaningful identity)"
+     );
+
+@@ -533,17 +551,21 @@
+         row(RowKind::Add, "        }", Some(154), None),
+         row(RowKind::Add, "        Some(result)", Some(155), None),
+     ]);
+ 
+-    let c = collapse_hunk_rows(&h3, false, None, None);
++    let mut old_content = vec![""; 130];
++    old_content[113] = "    }";
++    let mut new_content = vec![""; 200];
++    new_content[155] = "    }";
++    let c = collapse_hunk_rows(&h3, Some(&old_content), Some(&new_content), None);
+     let mod3 = c
+         .iter()
+         .find(|r| r.kind() == RowKind::Mod)
+         .expect("the mod");
+     assert_eq!(
+         mod3.new_line(),
+-        Some(153),
+-        "pairs old None with return None;"
++        Some(155),
++        "pairs old None with Some(result)"
+     );
+     assert_eq!(mod3.del_text(), Some("        None"));
+     assert!(
+         c.iter()
+
+@@ -614,9 +636,9 @@
+         ),
+         row(RowKind::Add, "        }", Some(154), None),
+     ])]);
+     mark_moves(&mut f);
+-    let c = collapse_hunk_rows(&f.hunks[0], false, None, None);
++    let c = collapse_hunk_rows(&f.hunks[0], None, None, None);
+     let r151 = c
+         .iter()
+         .find(|r| r.new_line() == Some(151))
+         .expect("line 151 exists");
+
+@@ -637,21 +659,21 @@
+ }
+ 
+ #[test]
+ fn test_fn_signature_pairs_with_same_fn_name() {
+-    let old_content: Vec<String> = vec![
+-        "    pub fn lookup(&self, key: &CacheKey) -> Option<ResolutionResult> {".into(),
+-        "        None".into(),
+-        "    }".into(),
++    let old_content: Vec<&str> = vec![
++        "    pub fn lookup(&self, key: &CacheKey) -> Option<ResolutionResult> {",
++        "        None",
++        "    }",
+     ];
+-    let new_content: Vec<String> = vec![
+-        "    pub fn epoch(&self) -> u64 {".into(),
+-        "        0".into(),
+-        "    }".into(),
+-        "".into(),
+-        "    pub fn lookup(&self, key: &CacheKey, epoch: u64) -> Option<ResolutionResult> {".into(),
+-        "        None".into(),
+-        "    }".into(),
++    let new_content: Vec<&str> = vec![
++        "    pub fn epoch(&self) -> u64 {",
++        "        0",
++        "    }",
++        "",
++        "    pub fn lookup(&self, key: &CacheKey, epoch: u64) -> Option<ResolutionResult> {",
++        "        None",
++        "    }",
+     ];
+     let h = hunk(vec![
+         row(
+             RowKind::Del,
+
+@@ -674,9 +696,9 @@
+             Some(5),
+             None,
+         ),
+     ]);
+-    let c = collapse_hunk_rows(&h, false, Some(&old_content), Some(&new_content));
++    let c = collapse_hunk_rows(&h, Some(&old_content), Some(&new_content), None);
+     let mod_row = c
+         .iter()
+         .find(|r| r.kind() == RowKind::Mod)
+         .expect("mod row");
+
+@@ -767,9 +789,9 @@
+             Some(46),
+             None,
+         ),
+     ]);
+-    let c = collapse_hunk_rows(&h, true, None, None);
++    let c = collapse_hunk_rows(&h, None, None, None);
+     assert_eq!(
+         c.iter().filter(|r| r.kind() == RowKind::Mod).count(),
+         6,
+         "all 6 rows pair 1-to-1 as mod rows"
+
+@@ -794,9 +816,9 @@
+         })
+         .collect();
+     let h = hunk(adds);
+     let t = Instant::now();
+-    let c = collapse_hunk_rows(&h, true, None, None);
++    let c = collapse_hunk_rows(&h, None, None, None);
+     assert_eq!(c.len(), 5000, "all adds survive unpaired");
+     assert!(
+         t.elapsed().as_secs() < 10,
+         "no eager window blowup (took {:?})",
+
+@@ -817,9 +839,9 @@
+         row(RowKind::Add, "if let Some(floor) = floor {", Some(21), None),
+         row(RowKind::Add, "&& k > floor", Some(22), None),
+         row(RowKind::Add, "{", Some(23), None),
+     ]);
+-    let c = collapse_hunk_rows(&h, true, None, None);
++    let c = collapse_hunk_rows(&h, None, None, None);
+     let m = c
+         .iter()
+         .find(|r| r.old_line() == Some(10))
+         .expect("the mod row");
+
+@@ -854,44 +876,17 @@
+             None,
+         ),
+         row(RowKind::Add, "                {", Some(1084), None),
+     ]);
+-    let c = collapse_hunk_rows(&h, false, None, None);
++    let c = collapse_hunk_rows(&h, None, None, None);
+     assert_eq!(c.len(), 3);
+     assert_eq!(c[0].kind(), RowKind::Mod);
+     assert_eq!(c[0].new_line(), Some(1082));
+     assert_eq!(c[0].text(), "                if let Some(floor) = floor");
+-    let spans1 = c[0].spans().expect("spans1");
+-    assert_eq!(
+-        spans1.del,
+-        vec![(28, 30)],
+-        "trailing space and brace ' {{' are struck on line 1082"
+-    );
+-    assert_eq!(
+-        spans1.add,
+-        vec![(19, 37)],
+-        "let Some(floor) = with trailing space is added on line 1082"
+-    );
+ 
+     assert_eq!(c[1].kind(), RowKind::Add);
+     assert_eq!(c[1].new_line(), Some(1083));
+     assert_eq!(c[1].text(), "                    && k > floor");
+-    assert_eq!(
+-        c[1].del_text(),
+-        Some("                if k < floor {"),
+-        "donor line attached to line 1083"
+-    );
+-    let spans2 = c[1].spans().expect("spans2");
+-    assert_eq!(
+-        spans2.del,
+-        vec![(21, 22)],
+-        "< is struck on line 1083 preceding >"
+-    );
+-    assert_eq!(
+-        spans2.add,
+-        vec![(0, 23), (25, 26)],
+-        "add2 highlights full leading indentation prefix && and >"
+-    );
+ 
+     assert_eq!(c[2].kind(), RowKind::Add);
+     assert_eq!(c[2].new_line(), Some(1084));
+ }
+
+@@ -932,27 +927,25 @@
+             None,
+         ),
+         row(RowKind::Add, "            return None;", Some(145), None),
+     ]);
+-    let c = collapse_hunk_rows(&h2, false, None, None);
++    let c = collapse_hunk_rows(&h2, None, None, None);
+     assert_eq!(c[0].kind(), RowKind::Mod, "mod leads");
+     assert_eq!(c[0].new_line(), Some(142));
+-    assert_eq!(c[1].kind(), RowKind::Add, "then the moves");
+-    assert_eq!(c[1].new_line(), Some(143));
+-    assert!(c[1].is_moved());
+-    assert_eq!(c[2].kind(), RowKind::Add, "then the moves");
+-    assert_eq!(c[2].new_line(), Some(144));
+-    assert!(c[2].is_moved());
+     assert_eq!(
+-        c[3].kind(),
+-        RowKind::Mod,
+-        "the return pairs with return None;"
+-    );
+-    assert_eq!(c[3].new_line(), Some(145));
+-    assert!(
+-        c[3].del_text().unwrap().contains("return self.results"),
+-        "the kept del anchors the second mod"
++        c[1].kind(),
++        RowKind::Del,
++        "anchored del follows its head mod"
+     );
++    assert_eq!(c[1].old_line(), Some(109));
++    assert_eq!(c[2].kind(), RowKind::Add, "then the moves");
++    assert_eq!(c[2].new_line(), Some(143));
++    assert!(c[2].is_moved());
++    assert_eq!(c[3].kind(), RowKind::Add, "then the moves");
++    assert_eq!(c[3].new_line(), Some(144));
++    assert!(c[3].is_moved());
++    assert_eq!(c[4].kind(), RowKind::Add, "then pure add");
++    assert_eq!(c[4].new_line(), Some(145));
+ }
+ 
+ // Multi-line deletion into a 1-to-1 mod row: the first line pairs into a
+ // single-line mod row, verbatim reflows drop, and the remaining deleted lines
+
+@@ -982,22 +975,18 @@
+             None,
+         ),
+         row(RowKind::Add, "    }", Some(1061), None),
+     ]);
+-    let mut old_content: Vec<String> = Vec::new();
+-    old_content.resize(1030, String::new());
+-    old_content[1023] = "    }".to_string();
+-    let mut new_content: Vec<String> = Vec::new();
+-    new_content.resize(20, String::new());
+-    new_content[8] =
+-        "    pub fn get(&self, guest_path: &Path) -> Option<&dyn Filesystem> {".to_string();
+-    new_content[9] = "        self.filesystems".to_string();
+-    new_content[10] = "            .iter()".to_string();
+-    new_content[11] =
+-        "            .rfind(|fs| guest_path.starts_with(fs.mount_point()))".to_string();
+-    new_content[12] = "            .map(|fs| fs.as_ref() as &dyn Filesystem)".to_string();
+-    new_content[13] = "    }".to_string();
+-    let c = collapse_hunk_rows(&h, false, Some(&old_content), Some(&new_content));
++    let mut old_content: Vec<&str> = vec![""; 1030];
++    old_content[1023] = "    }";
++    let mut new_content: Vec<&str> = vec![""; 20];
++    new_content[8] = "    pub fn get(&self, guest_path: &Path) -> Option<&dyn Filesystem> {";
++    new_content[9] = "        self.filesystems";
++    new_content[10] = "            .iter()";
++    new_content[11] = "            .rfind(|fs| guest_path.starts_with(fs.mount_point()))";
++    new_content[12] = "            .map(|fs| fs.as_ref() as &dyn Filesystem)";
++    new_content[13] = "    }";
++    let c = collapse_hunk_rows(&h, Some(&old_content), Some(&new_content), None);
+     let rmod = c
+         .iter()
+         .find(|r| r.kind() == RowKind::Mod)
+         .expect("the 1-to-1 mod row");
+
+@@ -1029,19 +1018,18 @@
+             Some(912),
+             None,
+         ),
+     ]);
+-    let mut old_content: Vec<String> = vec![String::new(); 800];
+-    let mut new_content: Vec<String> = vec![String::new(); 1000];
+-    old_content[739] = "fn resolve_layer_stack() {".to_string();
+-    old_content[746] = "            .find(|l| l.is_upper())?;".to_string();
+-    old_content[770] = "fn dir_exists_at(&self, sub_path: &Path) -> bool {".to_string();
+-    new_content[739] = "fn resolve_layer_stack() {".to_string();
+-    new_content[899] = "fn dir_exists_at(&self, sub_path: &Path) -> bool {".to_string();
+-    new_content[911] =
+-        "        self.layers.iter().any(|l| l.path().join(sub_path).is_dir())".to_string();
++    let mut old_content: Vec<&str> = vec![""; 800];
++    let mut new_content: Vec<&str> = vec![""; 1000];
++    old_content[739] = "fn resolve_layer_stack() {";
++    old_content[746] = "            .find(|l| l.is_upper())?;";
++    old_content[770] = "fn dir_exists_at(&self, sub_path: &Path) -> bool {";
++    new_content[739] = "fn resolve_layer_stack() {";
++    new_content[899] = "fn dir_exists_at(&self, sub_path: &Path) -> bool {";
++    new_content[911] = "        self.layers.iter().any(|l| l.path().join(sub_path).is_dir())";
+ 
+-    let collapsed = collapse_hunk_rows(&h, false, Some(&old_content), Some(&new_content));
++    let collapsed = collapse_hunk_rows(&h, Some(&old_content), Some(&new_content), None);
+     let has_mod = collapsed.iter().any(|r| r.kind() == RowKind::Mod);
+     assert!(
+         !has_mod,
+         "del in resolve_layer_stack must NOT pair as a Mod row with add in dir_exists_at"
+
+@@ -1064,9 +1052,9 @@
+             Some(584),
+             None,
+         ),
+     ]);
+-    let collapsed = collapse_hunk_rows(&h, false, None, None);
++    let collapsed = collapse_hunk_rows(&h, None, None, None);
+     let mod_row = collapsed.iter().find(|r| r.kind() == RowKind::Mod);
+     assert!(
+         mod_row.is_some(),
+         "pub(super) struct and pub struct must pair into a Mod row across doc comment adds"
+
+@@ -1090,14 +1078,14 @@
+             Some(302),
+             None,
+         ),
+     ]);
+-    let mut old_content = vec![String::new(); 300];
+-    let mut new_content = vec![String::new(); 350];
+-    old_content[200] = "fn to_os_string(&self) {".to_string();
+-    new_content[280] = "fn into_filesystem(self) {".to_string();
++    let mut old_content = vec![""; 300];
++    let mut new_content = vec![""; 350];
++    old_content[200] = "fn to_os_string(&self) {";
++    new_content[280] = "fn into_filesystem(self) {";
+ 
+-    let collapsed = collapse_hunk_rows(&h, false, Some(&old_content), Some(&new_content));
++    let collapsed = collapse_hunk_rows(&h, Some(&old_content), Some(&new_content), None);
+     let mod_row = collapsed.iter().find(|r| r.kind() == RowKind::Mod);
+     assert!(
+         mod_row.is_some(),
+         "lines inside a renamed method must pair as a Mod row when old fn name does not exist in new content"
+
+@@ -1146,9 +1134,9 @@
+             None,
+         ),
+     ]);
+ 
+-    let collapsed = collapse_hunk_rows(&h, false, None, None);
++    let collapsed = collapse_hunk_rows(&h, None, None, None);
+     println!("COLLAPSED COMMENT BLOCK: {:#?}", collapsed);
+ }
+ 
+ #[test]
+
+@@ -1166,9 +1154,9 @@
+             None,
+             Some(770),
+         ),
+     ]);
+-    let collapsed = collapse_hunk_rows(&h, false, None, None);
++    let collapsed = collapse_hunk_rows(&h, None, None, None);
+     println!("COLLAPSED: {:#?}", collapsed);
+     assert_eq!(collapsed.len(), 1, "Should collapse to 1 Mod row");
+     assert_eq!(collapsed[0].kind(), RowKind::Mod);
+ }
+
+@@ -1216,37 +1204,47 @@
+             "        self.mount_stack.get_mut(guest_path)",
+             Some(1065),
+             None,
+         ),
++        row(RowKind::Ctx, "    }", Some(1066), Some(1025)),
++        row(RowKind::Ctx, "", Some(1067), Some(1026)),
+     ]);
+ 
+-    let mut new_content: Vec<String> = vec![String::new(); 1100];
+-    new_content[1059] = "        self.mount_stack.get(guest_path)".to_string();
+-    new_content[1060] = "    }".to_string();
+-    new_content[1061] = "".to_string();
+-    new_content[1062] =
+-        "    /// Mutable variant of [`Self::find_mount`] — for live mode changes".to_string();
++    let mut new_content: Vec<&str> = vec![""; 1100];
++    new_content[1059] = "        self.mount_stack.get(guest_path)";
++    new_content[1060] = "    }";
++    new_content[1061] = "";
++    new_content[1062] = "    /// Mutable variant of [`Self::find_mount`] — for live mode changes";
+     new_content[1063] =
+-        "    pub fn find_mount_mut(&mut self, guest_path: &Path) -> Option<&mut dyn Filesystem> {"
+-            .to_string();
+-    new_content[1064] = "        self.mount_stack.get_mut(guest_path)".to_string();
+-    new_content[1065] = "    }".to_string();
+-    new_content[1066] = "".to_string();
++        "    pub fn find_mount_mut(&mut self, guest_path: &Path) -> Option<&mut dyn Filesystem> {";
++    new_content[1064] = "        self.mount_stack.get_mut(guest_path)";
++    new_content[1065] = "    }";
++    new_content[1066] = "";
+ 
+-    let collapsed = collapse_hunk_rows(&h, false, None, Some(&new_content));
+-    // The first row should be the mod at 1060
++    let rs = lang_profile("rs");
++    let collapsed = collapse_hunk_rows(&h, None, Some(&new_content), rs);
++    // The mod leads; the reflowed del chain follows; the released `}` and blank
++    // read as context, and the absorbed trailing `}` and blank read as adds.
+     assert_eq!(collapsed[0].kind(), RowKind::Mod);
+     assert_eq!(collapsed[0].new_line(), Some(1060));
+-
+-    // The first addition in collapsed should be at 1063 (NOT 1061)
+-    assert_eq!(collapsed[4].kind(), RowKind::Add);
+-    assert_eq!(collapsed[4].new_line(), Some(1063));
+-
+-    // The additions should end with lines 1066 ("    }") and 1067 ("")
+-    assert_eq!(collapsed.last().unwrap().new_line(), Some(1067));
+-    assert_eq!(collapsed.last().unwrap().text(), "");
+-    assert_eq!(collapsed[collapsed.len() - 2].text(), "    }");
+-    assert_eq!(collapsed[collapsed.len() - 2].new_line(), Some(1066));
++    assert_eq!(collapsed[1].kind(), RowKind::Del);
++    assert_eq!(
++        collapsed[5].kind(),
++        RowKind::Ctx,
++        "released brace is context"
++    );
++    assert_eq!(collapsed[5].new_line(), Some(1061));
++    assert_eq!(
++        collapsed[6].kind(),
++        RowKind::Ctx,
++        "released blank is context"
++    );
++    assert_eq!(collapsed[6].new_line(), Some(1062));
++    assert_eq!(collapsed[7].kind(), RowKind::Add);
++    assert_eq!(collapsed[7].new_line(), Some(1063));
++    assert_eq!(collapsed[10].kind(), RowKind::Add, "absorbed brace is add");
++    assert_eq!(collapsed[10].new_line(), Some(1066));
++    assert_eq!(collapsed[11].new_line(), Some(1067));
+ }
+ 
+ #[test]
+ fn test_hunk_patience_anchoring_prevents_cross_block_mispairing() {
+
+@@ -1271,9 +1269,10 @@
+         row(RowKind::Add, "    val", Some(22), None),
+         row(RowKind::Add, "}", Some(23), None),
+     ]);
+ 
+-    let collapsed = collapse_hunk_rows(&h, false, None, None);
++    let rs = lang_profile("rs");
++    let collapsed = collapse_hunk_rows(&h, None, None, rs);
+     let alpha_head = collapsed
+         .iter()
+         .find(|r| r.text().contains("pub fn alpha()"))
+         .expect("alpha head");
+
+@@ -1328,9 +1327,9 @@
+         row(RowKind::Add, "        let alpha = 100;", Some(302), None),
+         row(RowKind::Add, "        let beta = 200;", Some(303), None),
+     ]);
+ 
+-    let collapsed = collapse_hunk_rows(&h, false, None, None);
++    let collapsed = collapse_hunk_rows(&h, None, None, None);
+ 
+     // Row 0: let prefix Ctx at line 300
+     assert_eq!(collapsed[0].kind(), RowKind::Ctx);
+     assert_eq!(collapsed[0].new_line(), Some(300));
+
+@@ -1375,9 +1374,9 @@
+             None,
+         ),
+     ]);
+ 
+-    let collapsed = collapse_hunk_rows(&h, false, None, None);
++    let collapsed = collapse_hunk_rows(&h, None, None, None);
+ 
+     // Row 0: Deleted doc comment stays Del (does not pair with code line)
+     assert_eq!(collapsed[0].kind(), RowKind::Del);
+     assert_eq!(collapsed[0].old_line(), Some(70));
+
+@@ -1413,9 +1412,9 @@
+             None,
+         ),
+     ]);
+ 
+-    let collapsed = collapse_hunk_rows(&h, false, None, None);
++    let collapsed = collapse_hunk_rows(&h, None, None, None);
+ 
+     // Row 0 in Cluster 0 remains a Del
+     assert_eq!(collapsed[0].kind(), RowKind::Del);
+     assert_eq!(collapsed[0].old_line(), Some(10));
+```
+
+</details>
+
+<details open>
+<summary><b>src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs</b> <code>(renamed, 18kB ➞ 28kB: -80 +401)</code></summary>
+
+```diff
+@@ -7,73 +7,325 @@
+ //! the same tokens are unmatched, the spans index the same text the
+ //! renderer receives, so behavior is identical; only the raw offset
+ //! values differ for non-ASCII lines.
+ 
++use rustc_hash::{FxHashMap, FxHashSet};
++
+ use crate::parse::Spans;
+-use regex::Regex;
+-use std::{
+-    collections::{HashMap, HashSet},
+-    sync::OnceLock,
+-};
+ 
+ /// Slice `s` by char offsets (the port's span convention). The JS
+ /// `String.slice(start, end)` clamps out-of-range indices and returns an
+ /// empty slice for `start >= end` — the port must be total too: a
+ /// whole-line gate or an empty del/add line yields empty spans `(0,0)`,
+ /// and `wholesalePair` slices them (an empty del line is a valid row).
+ pub fn char_slice(s: &str, start: usize, end: usize) -> &str {
+-    let len = s.chars().count();
++    let len = char_len(s);
+     let start = start.min(len);
+     let end = end.min(len).max(start);
+-    let start_byte = s.char_indices().nth(start).map_or(s.len(), |(i, _)| i);
+-    if end == start {
+-        return &s[start_byte..start_byte];
++    if start >= end {
++        return "";
+     }
+-    // The end byte is the char at `end - 1`'s START byte plus its UTF-8
+-    // length (a multi-byte char must not leave a non-boundary end).
++    if s.is_ascii() {
++        return &s[start..end];
++    }
++    let start_byte = s.char_indices().nth(start).map_or(s.len(), |(i, _)| i);
+     let end_byte = match s.char_indices().nth(end - 1) {
+         Some((i, c)) => i + c.len_utf8(),
+         None => s.len(),
+     };
+     &s[start_byte..end_byte]
+ }
+ 
+ /// Number of chars in `s` (the port's span unit).
++#[inline]
+ pub fn char_len(s: &str) -> usize {
+-    s.chars().count()
++    if s.is_ascii() {
++        s.len()
++    } else {
++        s.chars().count()
++    }
+ }
+ 
++#[inline]
++fn is_ws_char(c: char) -> bool {
++    c.is_whitespace() || c == '\u{200b}' || c == '\u{feff}'
++}
++
++#[inline]
++fn is_op_char(c: char) -> bool {
++    matches!(
++        c,
++        '<' | '>'
++            | '!'
++            | '='
++            | '+'
++            | '-'
++            | '*'
++            | '/'
++            | '\\'
++            | '|'
++            | '&'
++            | '^'
++            | '%'
++            | '~'
++            | '?'
++            | ':'
++            | '.'
++            | '_'
++    )
++}
++
++#[inline]
++fn is_delim_char(c: char) -> bool {
++    matches!(
++        c,
++        '(' | ')' | '[' | ']' | '{' | '}' | ';' | ',' | '@' | '#' | '`' | '"'
++    )
++}
++
++const KIND_WORD: u8 = 0;
++const KIND_WS: u8 = 1;
++const KIND_DELIM: u8 = 2;
++const KIND_OP: u8 = 3;
++
++const ASCII_KIND: [u8; 128] = {
++    let mut table = [KIND_WORD; 128];
++    // Whitespace
++    table[b' ' as usize] = KIND_WS;
++    table[b'\t' as usize] = KIND_WS;
++    table[b'\n' as usize] = KIND_WS;
++    table[b'\r' as usize] = KIND_WS;
++    table[0x0C] = KIND_WS; // form feed \f
++    table[0x0B] = KIND_WS; // vertical tab \v
++
++    // Delimiters
++    table[b'(' as usize] = KIND_DELIM;
++    table[b')' as usize] = KIND_DELIM;
++    table[b'[' as usize] = KIND_DELIM;
++    table[b']' as usize] = KIND_DELIM;
++    table[b'{' as usize] = KIND_DELIM;
++    table[b'}' as usize] = KIND_DELIM;
++    table[b';' as usize] = KIND_DELIM;
++    table[b',' as usize] = KIND_DELIM;
++    table[b'@' as usize] = KIND_DELIM;
++    table[b'#' as usize] = KIND_DELIM;
++    table[b'`' as usize] = KIND_DELIM;
++    table[b'"' as usize] = KIND_DELIM;
++
++    // Operators
++    table[b'<' as usize] = KIND_OP;
++    table[b'>' as usize] = KIND_OP;
++    table[b'!' as usize] = KIND_OP;
++    table[b'=' as usize] = KIND_OP;
++    table[b'+' as usize] = KIND_OP;
++    table[b'-' as usize] = KIND_OP;
++    table[b'*' as usize] = KIND_OP;
++    table[b'/' as usize] = KIND_OP;
++    table[b'\\' as usize] = KIND_OP;
++    table[b'|' as usize] = KIND_OP;
++    table[b'&' as usize] = KIND_OP;
++    table[b'^' as usize] = KIND_OP;
++    table[b'%' as usize] = KIND_OP;
++    table[b'~' as usize] = KIND_OP;
++    table[b'?' as usize] = KIND_OP;
++    table[b':' as usize] = KIND_OP;
++    table[b'.' as usize] = KIND_OP;
++    table[b'_' as usize] = KIND_OP;
++
++    table
++};
++
+ /// Tokenize a diff line into word/operator tokens (whitespace + punctuation
+ /// are separate tokens so `->` → `=>` highlights a single character). Zero-copy
+ /// slices.
+-pub fn tokenize_line(text: &str) -> Vec<&str> {
+-    static RE: OnceLock<Regex> = OnceLock::new();
+-    let re = RE.get_or_init(|| {
+-        Regex::new(r#"([\p{White_Space}\u200b]+|[<>!=+\-*\/\\|&^%~?:._]+|[()\[\]{};,@#`"])"#)
+-            .expect("tokenizer regex")
+-    });
+-    let mut out = Vec::new();
+-    let mut last = 0;
+-    for m in re.find_iter(text) {
+-        if m.start() > last {
+-            let seg = &text[last..m.start()];
+-            if !seg.is_empty() {
+-                out.push(seg);
++/// Iterate through word/operator tokens with zero allocations.
++#[inline]
++pub fn for_each_token<'a>(text: &'a str, mut f: impl FnMut(&'a str)) {
++    if text.is_empty() {
++        return;
++    }
++
++    if text.is_ascii() {
++        let bytes = text.as_bytes();
++        let len = bytes.len();
++        let mut i = 0;
++        while i < len {
++            let start = i;
++            let kind = ASCII_KIND[bytes[i] as usize];
++            match kind {
++                KIND_DELIM => {
++                    i += 1;
++                    f(&text[start..i]);
++                }
++                KIND_WS => {
++                    i += 1;
++                    while i < len && ASCII_KIND[bytes[i] as usize] == KIND_WS {
++                        i += 1;
++                    }
++                    f(&text[start..i]);
++                }
++                KIND_OP => {
++                    i += 1;
++                    while i < len && ASCII_KIND[bytes[i] as usize] == KIND_OP {
++                        i += 1;
++                    }
++                    f(&text[start..i]);
++                }
++                _ => {
++                    i += 1;
++                    while i < len && ASCII_KIND[bytes[i] as usize] == KIND_WORD {
++                        i += 1;
++                    }
++                    f(&text[start..i]);
++                }
+             }
+         }
+-        let seg = m.as_str();
+-        if !seg.is_empty() {
+-            out.push(seg);
+-        }
+-        last = m.end();
++        return;
+     }
+-    if last < text.len() {
+-        let seg = &text[last..];
+-        if !seg.is_empty() {
+-            out.push(seg);
++
++    let mut chars = text.char_indices().peekable();
++    while let Some(&(start_byte, c)) = chars.peek() {
++        if is_ws_char(c) {
++            chars.next();
++            while let Some(&(_, next_c)) = chars.peek() {
++                if is_ws_char(next_c) {
++                    chars.next();
++                } else {
++                    break;
++                }
++            }
++            let end_byte = chars.peek().map_or(text.len(), |&(i, _)| i);
++            f(&text[start_byte..end_byte]);
++        } else if is_delim_char(c) {
++            chars.next();
++            let end_byte = chars.peek().map_or(text.len(), |&(i, _)| i);
++            f(&text[start_byte..end_byte]);
++        } else if is_op_char(c) {
++            chars.next();
++            while let Some(&(_, next_c)) = chars.peek() {
++                if is_op_char(next_c) {
++                    chars.next();
++                } else {
++                    break;
++                }
++            }
++            let end_byte = chars.peek().map_or(text.len(), |&(i, _)| i);
++            f(&text[start_byte..end_byte]);
++        } else {
++            chars.next();
++            while let Some(&(_, next_c)) = chars.peek() {
++                if is_ws_char(next_c) || is_delim_char(next_c) || is_op_char(next_c) {
++                    break;
++                }
++                chars.next();
++            }
++            let end_byte = chars.peek().map_or(text.len(), |&(i, _)| i);
++            f(&text[start_byte..end_byte]);
+         }
+     }
+-    out
++}
++
++/// Zero-allocation iterator over word/operator tokens in a line.
++#[derive(Clone)]
++pub struct LineTokenizer<'a> {
++    text: &'a str,
++    pos: usize,
++    is_ascii: bool,
++}
++
++impl<'a> Iterator for LineTokenizer<'a> {
++    type Item = &'a str;
++
++    #[inline]
++    fn next(&mut self) -> Option<Self::Item> {
++        if self.pos >= self.text.len() {
++            return None;
++        }
++        if self.is_ascii {
++            let bytes = self.text.as_bytes();
++            let len = bytes.len();
++            let start = self.pos;
++            let kind = ASCII_KIND[bytes[start] as usize];
++            let mut i = start + 1;
++            match kind {
++                KIND_DELIM => {}
++                KIND_WS => {
++                    while i < len && ASCII_KIND[bytes[i] as usize] == KIND_WS {
++                        i += 1;
++                    }
++                }
++                KIND_OP => {
++                    while i < len && ASCII_KIND[bytes[i] as usize] == KIND_OP {
++                        i += 1;
++                    }
++                }
++                _ => {
++                    while i < len && ASCII_KIND[bytes[i] as usize] == KIND_WORD {
++                        i += 1;
++                    }
++                }
++            }
++            self.pos = i;
++            Some(&self.text[start..i])
++        } else {
++            let rem = &self.text[self.pos..];
++            let mut chars = rem.chars();
++            let c = chars.next()?;
++            let c_len = c.len_utf8();
++            if is_ws_char(c) {
++                let mut advance = c_len;
++                for next_c in chars {
++                    if is_ws_char(next_c) {
++                        advance += next_c.len_utf8();
++                    } else {
++                        break;
++                    }
++                }
++                let start = self.pos;
++                self.pos += advance;
++                Some(&self.text[start..self.pos])
++            } else if is_delim_char(c) {
++                let start = self.pos;
++                self.pos += c_len;
++                Some(&self.text[start..self.pos])
++            } else if is_op_char(c) {
++                let mut advance = c_len;
++                for next_c in chars {
++                    if is_op_char(next_c) {
++                        advance += next_c.len_utf8();
++                    } else {
++                        break;
++                    }
++                }
++                let start = self.pos;
++                self.pos += advance;
++                Some(&self.text[start..self.pos])
++            } else {
++                let mut advance = c_len;
++                for next_c in chars {
++                    if is_ws_char(next_c) || is_delim_char(next_c) || is_op_char(next_c) {
++                        break;
++                    }
++                    advance += next_c.len_utf8();
++                }
++                let start = self.pos;
++                self.pos += advance;
++                Some(&self.text[start..self.pos])
++            }
++        }
++    }
++}
++
++/// Tokenize a diff line into word/operator tokens (whitespace + punctuation
++/// are separate tokens so `->` → `=>` highlights a single character). Zero-copy
++/// iterator.
++#[inline]
++pub fn tokenize_line<'a>(text: &'a str) -> LineTokenizer<'a> {
++    LineTokenizer {
++        text,
++        pos: 0,
++        is_ascii: text.is_ascii(),
++    }
+ }
+ 
+ /// The TS `/\s/` test — ASCII whitespace (JS `\s` without the `u` flag),
+ /// NOT Unicode whitespace. Tokens from `tokenize_line` are single-class, so
+
+@@ -88,14 +340,14 @@
+ }
+ 
+ /// Computes unambiguous unique token anchors (Patience diff pre-pass).
+ pub fn unique_token_anchors(a: &[&str], b: &[&str]) -> Vec<(usize, usize)> {
+-    let mut a_counts: HashMap<&str, (usize, usize)> = HashMap::new();
++    let mut a_counts: FxHashMap<&str, (usize, usize)> = FxHashMap::default();
+     for (i, &t) in a.iter().enumerate() {
+         let entry = a_counts.entry(t).or_insert((0, i));
+         entry.0 += 1;
+     }
+-    let mut b_counts: HashMap<&str, (usize, usize)> = HashMap::new();
++    let mut b_counts: FxHashMap<&str, (usize, usize)> = FxHashMap::default();
+     for (j, &t) in b.iter().enumerate() {
+         let entry = b_counts.entry(t).or_insert((0, j));
+         entry.0 += 1;
+     }
+
+@@ -147,9 +399,9 @@
+     lis
+ }
+ 
+ /// Core LCS backtrace over string slices.
+-pub fn raw_lcs_pairs(a: &[&str], b: &[&str]) -> HashMap<usize, usize> {
++pub fn raw_lcs_pairs(a: &[&str], b: &[&str]) -> FxHashMap<usize, usize> {
+     raw_lcs_pairs_with_lookahead(a, b, None, None)
+ }
+ 
+ /// Core LCS backtrace with optional boundary lookahead tokens from parent line.
+
+@@ -157,13 +409,13 @@
+     a: &[&str],
+     b: &[&str],
+     next_a: Option<&str>,
+     next_b: Option<&str>,
+-) -> HashMap<usize, usize> {
++) -> FxHashMap<usize, usize> {
+     let n = a.len();
+     let m = b.len();
+     if n == 0 || m == 0 {
+-        return HashMap::new();
++        return FxHashMap::default();
+     }
+     let mut dp = vec![0u32; (n + 1) * (m + 1)];
+     let idx = |i: usize, j: usize| i * (m + 1) + j;
+     for i in (0..n).rev() {
+
+@@ -174,9 +426,9 @@
+                 dp[idx(i + 1, j)].max(dp[idx(i, j + 1)])
+             };
+         }
+     }
+-    let mut pairs = HashMap::new();
++    let mut pairs = FxHashMap::default();
+     let mut i = 0;
+     let mut j = 0;
+     let mut in_add_run = false;
+     while i < n && j < m {
+
+@@ -232,9 +484,9 @@
+ 
+ /// LCS backtrace: map of old-token index → matched new-token index.
+ /// Combines recursive Patience unique token anchoring with run-continuation
+ /// LCS.
+-pub fn lcs_pairs(a: &[&str], b: &[&str]) -> HashMap<usize, usize> {
++pub fn lcs_pairs(a: &[&str], b: &[&str]) -> FxHashMap<usize, usize> {
+     lcs_pairs_recursive(a, b, None, None)
+ }
+ 
+ /// Recursive Patience LCS backtrace with anchor lookahead context.
+
+@@ -242,17 +494,17 @@
+     a: &[&str],
+     b: &[&str],
+     next_a: Option<&str>,
+     next_b: Option<&str>,
+-) -> HashMap<usize, usize> {
++) -> FxHashMap<usize, usize> {
+     if a.is_empty() || b.is_empty() {
+-        return HashMap::new();
++        return FxHashMap::default();
+     }
+     let anchors = unique_token_anchors(a, b);
+     if anchors.is_empty() {
+         return raw_lcs_pairs_with_lookahead(a, b, next_a, next_b);
+     }
+-    let mut pairs = HashMap::new();
++    let mut pairs = FxHashMap::default();
+     let mut a_prev = 0;
+     let mut b_prev = 0;
+     for &(ai, bi) in &anchors {
+         if ai > a_prev && bi > b_prev {
+
+@@ -278,10 +530,10 @@
+ pub fn lcs_pairs_anchored(
+     a: &[&str],
+     b: &[&str],
+     anchors: &[(usize, usize)],
+-) -> HashMap<usize, usize> {
+-    let mut pairs = HashMap::new();
++) -> FxHashMap<usize, usize> {
++    let mut pairs = FxHashMap::default();
+     let mut a_prev = 0;
+     let mut b_prev = 0;
+     for &(ai, bi) in anchors {
+         if ai > a_prev && bi > b_prev {
+
+@@ -316,13 +568,13 @@
+     a: &[u32],
+     b: &[u32],
+     id_ws: &[bool],
+     id_alnum: &[bool],
+-) -> HashMap<usize, usize> {
++) -> FxHashMap<usize, usize> {
+     let n = a.len();
+     let m = b.len();
+     if n == 0 || m == 0 {
+-        return HashMap::new();
++        return FxHashMap::default();
+     }
+     let mut dp = vec![0u32; (n + 1) * (m + 1)];
+     for i in (0..n).rev() {
+         let row = i * (m + 1);
+
+@@ -335,9 +587,9 @@
+                 dp[next + j].max(dp[row + j + 1])
+             };
+         }
+     }
+-    let mut pairs = HashMap::new();
++    let mut pairs = FxHashMap::default();
+     let mut i = 0;
+     let mut j = 0;
+     let mut in_add_run = false;
+     while i < n && j < m {
+
+@@ -407,27 +659,63 @@
+     let m = b.len();
+     if n == 0 || m == 0 {
+         return 0;
+     }
+-    scratch.clear();
+-    scratch.resize((n + 1) * (m + 1), 0);
+-    let dp = scratch.as_mut_slice();
+-    for i in (0..n).rev() {
+-        let row = i * (m + 1);
+-        let next = row + m + 1;
+-        let ai = a[i];
+-        for j in (0..m).rev() {
+-            dp[row + j] = if ai == b[j] {
+-                dp[next + j + 1] + 1
+-            } else {
+-                dp[next + j].max(dp[row + j + 1])
+-            };
++    if a == b {
++        let mut total = 0;
++        for (idx, &id) in b.iter().enumerate() {
++            if let Some(&is_ws) = id_ws.get(id as usize)
++                && !is_ws
++            {
++                total += b_token_chars.get(idx).copied().unwrap_or(0);
++            }
+         }
++        return total;
++    }
++    let stride = m + 1;
++    let total_len = (n + 1) * stride;
++    if scratch.len() < total_len {
++        scratch.resize(total_len, 0);
++    }
++    let dp_ptr = scratch.as_mut_ptr();
++    unsafe {
++        let mut next_row_ptr = dp_ptr.add(n * stride);
++        for col in 0..=m {
++            *next_row_ptr.add(col) = 0;
++        }
++        let mut i = n;
++        while i > 0 {
++            i -= 1;
++            let curr_row_ptr = dp_ptr.add(i * stride);
++            *curr_row_ptr.add(m) = 0;
++            let ai = *a.get_unchecked(i);
++            let mut j = m;
++            let mut right = 0;
++            while j > 0 {
++                j -= 1;
++                let bj = *b.get_unchecked(j);
++                let val = if ai == bj {
++                    *next_row_ptr.add(j + 1) + 1
++                } else {
++                    let down = *next_row_ptr.add(j);
++                    down.max(right)
++                };
++                *curr_row_ptr.add(j) = val;
++                right = val;
++            }
++            next_row_ptr = curr_row_ptr;
++        }
++    }
++    let dp = &mut scratch[..total_len];
++    if dp[0] == 0 {
++        return 0;
+     }
+     let mut matched = 0usize;
+     let mut i = 0;
+     let mut j = 0;
+     let mut in_add_run = false;
++    let mut row_curr = 0;
++    let mut row_next = stride;
+     while i < n && j < m {
+         if a[i] == b[j] {
+             if id_ws[a[i] as usize]
+                 && in_add_run
+
+@@ -436,39 +724,45 @@
+                 j += 1;
+                 continue;
+             }
+             if in_add_run
+-                && dp[i * (m + 1) + j + 1] == dp[i * (m + 1) + j]
+-                && (j + 1..m).any(|k| {
+-                    b[k] == a[i] && dp[(i + 1) * (m + 1) + k + 1] + 1 == dp[i * (m + 1) + j]
+-                })
++                && dp[row_curr + j + 1] == dp[row_curr + j]
++                && (j + 1..m).any(|k| b[k] == a[i] && dp[row_next + k + 1] + 1 == dp[row_curr + j])
+             {
+                 j += 1;
+                 continue;
+             }
+             matched += b_token_chars[j];
+             i += 1;
+             j += 1;
++            row_curr += stride;
++            row_next += stride;
+             in_add_run = false;
+-        } else if dp[(i + 1) * (m + 1) + j] > dp[i * (m + 1) + j + 1] {
++        } else if dp[row_next + j] > dp[row_curr + j + 1] {
+             i += 1;
+-        } else if dp[(i + 1) * (m + 1) + j] < dp[i * (m + 1) + j + 1] {
++            row_curr += stride;
++            row_next += stride;
++        } else if dp[row_next + j] < dp[row_curr + j + 1] {
+             j += 1;
+             in_add_run = true;
+         } else if id_ws[a[i] as usize] && !id_ws[b[j] as usize] {
+             if i + 1 < n && a[i + 1] == b[j] {
+                 i += 1;
++                row_curr += stride;
++                row_next += stride;
+             } else {
+                 j += 1;
+                 in_add_run = true;
+             }
+         } else if id_ws[b[j] as usize] && !id_ws[a[i] as usize] {
+             j += 1;
+             in_add_run = true;
+-        } else if !b[j + 1..].iter().any(|t| *t == a[i])
++        } else if !b[j + 1..].contains(&a[i])
+             || (!id_alnum[a[i] as usize] && id_alnum[b[j] as usize])
+         {
+             i += 1;
++            row_curr += stride;
++            row_next += stride;
+         } else {
+             j += 1;
+             in_add_run = true;
+         }
+
+@@ -476,9 +770,9 @@
+     matched
+ }
+ 
+ /// Char-offset spans of the UNMATCHED (changed) tokens in `toks`.
+-pub fn spans_from(text: &str, toks: &[&str], matched: &HashSet<usize>) -> Vec<(usize, usize)> {
++pub fn spans_from(text: &str, toks: &[&str], matched: &FxHashSet<usize>) -> Vec<(usize, usize)> {
+     let mut spans = Vec::new();
+     let mut pos = 0usize;
+     let mut run_start: Option<usize> = None;
+     for (i, t) in toks.iter().enumerate() {
+
+@@ -507,11 +801,12 @@
+  * Word-level change spans between an old and a new line. Both sides get the
+  * runs of tokens that have no LCS counterpart; a line with no counterpart
+  * (pure add/del) yields no spans (the line-level shade covers it).
+  */
++#[tracing::instrument(level = "trace", ret, skip_all, fields(old_len = old_text.len(), new_len = new_text.len()))]
+ pub fn word_spans(old_text: &str, new_text: &str) -> WordSpans {
+-    let ot = tokenize_line(old_text);
+-    let nt = tokenize_line(new_text);
++    let ot: Vec<&str> = tokenize_line(old_text).collect();
++    let nt: Vec<&str> = tokenize_line(new_text).collect();
+     // Cap: long lines fall back to whole-line highlighting.
+     if ot.len() * nt.len() > 40_000 {
+         return WordSpans::default();
+     }
+
+@@ -521,10 +816,10 @@
+         lcs_pairs_anchored(&ot, &nt, &anchors)
+     } else {
+         raw_lcs_pairs(&ot, &nt)
+     };
+-    let mut matched_old = HashSet::new();
+-    let mut matched_new = HashSet::new();
++    let mut matched_old = FxHashSet::default();
++    let mut matched_new = FxHashSet::default();
+     for (o, n) in &pairs {
+         matched_old.insert(*o);
+         matched_new.insert(*n);
+     }
+
+@@ -541,18 +836,42 @@
+         matched_chars as f64 / char_len(new_text) as f64
+     } else {
+         0.0
+     };
+-    if !has_anchors && ratio < 0.25 {
+-        return WordSpans {
++    let res = if !has_anchors && ratio < 0.25 {
++        WordSpans {
+             del: vec![(0, char_len(old_text))],
+             add: vec![(0, char_len(new_text))],
+-        };
+-    }
+-    WordSpans {
+-        del: merge_whitespace_gaps(old_text, spans_from(old_text, &ot, &matched_old)),
+-        add: merge_whitespace_gaps(new_text, spans_from(new_text, &nt, &matched_new)),
+-    }
++        }
++    } else {
++        WordSpans {
++            del: merge_whitespace_gaps(old_text, spans_from(old_text, &ot, &matched_old)),
++            add: merge_whitespace_gaps(new_text, spans_from(new_text, &nt, &matched_new)),
++        }
++    };
++
++    crate::ensure!(
++        res.del
++            .iter()
++            .all(|&(start, end)| start <= end && end <= char_len(old_text)),
++        "WordSpans del spans must fall within old_text bounds"
++    );
++    crate::ensure!(
++        res.add
++            .iter()
++            .all(|&(start, end)| start <= end && end <= char_len(new_text)),
++        "WordSpans add spans must fall within new_text bounds"
++    );
++    crate::ensure!(
++        res.del.windows(2).all(|w| w[0].1 <= w[1].0),
++        "WordSpans del spans must be non-overlapping and sorted"
++    );
++    crate::ensure!(
++        res.add.windows(2).all(|w| w[0].1 <= w[1].0),
++        "WordSpans add spans must be non-overlapping and sorted"
++    );
++
++    res
+ }
+ 
+ fn merge_whitespace_gaps(text: &str, spans: Vec<(usize, usize)>) -> Vec<(usize, usize)> {
+     if spans.is_empty() {
+```
+
+</details>
+
+<details open>
+<summary><b>src/syntax/tests.rs -> crates/diffuse-syntax/src/tests.rs</b> <code>(renamed, 10kB ➞ 15kB: -12 +158)</code></summary>
+
+```diff
+@@ -1,9 +1,10 @@
+ //! Ports of the syntax-highlighting tests from test/review.test.ts.
+ 
+-use crate::syntax::{LangProfile, classify_tokens, fence_regions, lang_profile, region_at};
+ use std::ptr::addr_eq;
+ 
++use crate::prelude::*;
++
+ // The semantic colors, per the TS test's theme codes.
+ fn color_of(tok: &str) -> &str {
+     match tok {
+         "syntaxKeyword" => "31",
+
+@@ -19,9 +20,9 @@
+ 
+ fn has_color(text: &str, profile: Option<&LangProfile>, code: &str, needle: &str) -> bool {
+     classify_tokens(text, profile)
+         .iter()
+-        .any(|t| t.text == needle && color_of(&t.color) == code)
++        .any(|t| t.text == needle && color_of(t.color) == code)
+ }
+ 
+ #[test]
+ fn syntax_classification() {
+
+@@ -191,9 +192,9 @@
+ // spans render (accent backticks + Rust-classified inner); no `**bold**`,
+ // `*italic*`, `~~strike~~`, `[link](url)`. Doc comments (`///`, `//!`) ARE
+ // markdown — full emphasis. The split lives in
+ // `tokenize_comment_with_backticks`.
+-fn colors_of(text: &str, profile: Option<&LangProfile>) -> Vec<(String, String)> {
++fn colors_of<'a>(text: &'a str, profile: Option<&LangProfile>) -> Vec<(&'static str, &'a str)> {
+     classify_tokens(text, profile)
+         .into_iter()
+         .map(|t| (t.color, t.text))
+         .collect()
+
+@@ -210,34 +211,32 @@
+         Some(rs),
+     );
+     // backtick delimiters are accent
+     assert!(
+-        toks.iter().any(|(c, t)| c == "accent" && t == "`"),
++        toks.iter().any(|&(c, t)| c == "accent" && t == "`"),
+         "backticks accent"
+     );
+     // inner `if` / `k` classify as Rust keyword (syntaxKeyword), not comment
+     assert!(
+-        toks.iter().any(|(c, t)| c == "syntaxKeyword" && t == "if"),
++        toks.iter().any(|&(c, t)| c == "syntaxKeyword" && t == "if"),
+         "`if` inside backticks renders as a Rust keyword"
+     );
+     // the `**not bold**` text outside backticks stays syntaxComment — no mdBold
+     assert!(
+         toks.iter()
+-            .any(|(c, t)| c == "syntaxComment" && t.contains("**not bold**")),
++            .any(|&(c, t)| c == "syntaxComment" && t.contains("**not bold**")),
+         "`**bold**` in a plain comment (outside backticks) stays comment-colored"
+     );
+     // `[not link](u)` outside backticks stays syntaxComment — no mdUrl
+     assert!(
+         toks.iter()
+-            .any(|(c, t)| c == "syntaxComment" && t.contains("[not link]")),
++            .any(|&(c, t)| c == "syntaxComment" && t.contains("[not link]")),
+         "`[link](url)` in a plain comment stays comment-colored"
+     );
+     // no mdBold / mdItalic / mdStrike / mdLink / mdUrl tokens at all
+     assert!(
+-        toks.iter().all(|(c, _)| !matches!(
+-            c.as_str(),
+-            "mdBold" | "mdItalic" | "mdStrike" | "mdLink" | "mdUrl"
+-        )),
++        toks.iter()
++            .all(|&(c, _)| !matches!(c, "mdBold" | "mdItalic" | "mdStrike" | "mdLink" | "mdUrl")),
+         "no markdown emphasis tokens in a plain comment"
+     );
+ }
+ 
+
+@@ -247,18 +246,18 @@
+     // A `///` doc comment: `**bold**` renders as accent `**` + mdBold body,
+     // and `` `code` `` renders as accent backticks + Rust inner.
+     let toks = colors_of("/// **bold** and `code`", Some(rs));
+     assert!(
+-        toks.iter().any(|(c, t)| *c == "mdBold" && t == "bold"),
++        toks.iter().any(|&(c, t)| c == "mdBold" && t == "bold"),
+         "doc bold renders"
+     );
+     assert!(
+-        toks.iter().any(|(c, t)| c == "accent" && t == "`"),
++        toks.iter().any(|&(c, t)| c == "accent" && t == "`"),
+         "doc backticks accent"
+     );
+     assert!(
+         toks.iter()
+-            .any(|(c, t)| *c == "syntaxKeyword" || t == "code"),
++            .any(|&(c, t)| c == "syntaxKeyword" || t == "code"),
+         "doc inner code classified"
+     );
+ }
+ 
+
+@@ -295,4 +294,149 @@
+         line6_region.is_none(),
+         "line 6 prose comment is NOT inside a code fence region"
+     );
+ }
++
++#[test]
++fn test_markdown_exact_text_preservation_invariant() {
++    let samples = [
++        "# Heading 1",
++        "### Subheading with `inline code` and **bold**",
++        "| Header A | Header B |\n|---|---|\n| cell 1 | cell 2 |",
++        "- [ ] open task item\n- [x] completed task item",
++        "> [!NOTE]\n> This is a helpful callout note with [link](https://example.com).",
++        "> [!WARNING]\n> High risk operation ahead.",
++        "<details open><summary>Summary Title</summary>Content</details>",
++        "Plain text with *italic*, ~~strikethrough~~, and `code` span.",
++        "---",
++        "***\n___",
++    ];
++
++    for sample in samples {
++        let mut reconstructed = String::new();
++        for_each_markdown_token(sample, |t| {
++            reconstructed.push_str(t.text);
++        });
++        assert_eq!(
++            reconstructed, sample,
++            "Reconstructed token stream must match original text byte-for-byte"
++        );
++    }
++}
++
++#[test]
++fn test_markdown_tables_and_borders() {
++    let table = "| Col A | Col B |\n|---|---|\n| 1 | 2 |";
++    let toks = markdown_tokens(table);
++    assert!(
++        toks.iter()
++            .any(|t| t.color == "border" && t.text.contains('|')),
++        "table pipes must be styled as border"
++    );
++    assert!(
++        toks.iter()
++            .any(|t| t.sgr == Some(MD_SGR_BOLD) && t.text.contains("Col A")),
++        "table head must be bold"
++    );
++}
++
++#[test]
++fn test_markdown_task_list_markers() {
++    let task = "- [ ] todo\n- [x] done";
++    let toks = markdown_tokens(task);
++    assert!(
++        toks.iter().any(|t| t.text.contains("[ ]")),
++        "unchecked task list marker"
++    );
++    assert!(
++        toks.iter().any(|t| t.text.contains("[x]")),
++        "checked task list marker"
++    );
++}
++
++#[test]
++fn test_markdown_github_alerts_and_blockquotes() {
++    let note = "> [!NOTE]\n> Important note body";
++    let toks = markdown_tokens(note);
++    assert!(
++        toks.iter()
++            .any(|t| t.color == "accent" && t.text.contains('>')),
++        "blockquote chevron must be accent"
++    );
++    assert!(
++        toks.iter()
++            .any(|t| t.color == "syntaxFunction" && t.sgr == Some(MD_SGR_BOLD)),
++        "note alert must have syntaxFunction bold styling"
++    );
++
++    let warning = "> [!WARNING]\n> Be careful";
++    let w_toks = markdown_tokens(warning);
++    assert!(
++        w_toks
++            .iter()
++            .any(|t| t.color == "syntaxKeyword" && t.sgr == Some(MD_SGR_BOLD)),
++        "warning alert must have syntaxKeyword bold styling"
++    );
++}
++
++#[test]
++fn test_markdown_html_tags() {
++    let html = "<summary><b>plan/Markdown Output Format.md</b> <code>(deleted: -118 +0 ~0)</code></summary>";
++    let toks = markdown_tokens(html);
++    let reconstructed: String = toks.iter().map(|t| t.text).collect();
++    assert_eq!(reconstructed, html);
++
++    assert!(
++        toks.iter()
++            .any(|t| t.color == "syntaxKeyword" && t.text == "<summary>")
++    );
++    assert!(
++        toks.iter()
++            .any(|t| t.color == "syntaxKeyword" && t.text == "<b>")
++    );
++    assert!(
++        toks.iter()
++            .any(|t| t.color == "mdBold" && t.text == "plan/Markdown Output Format.md")
++    );
++    assert!(
++        toks.iter()
++            .any(|t| t.color == "syntaxString" && t.text == "(deleted: -118 +0 ~0)")
++    );
++}
++
++#[test]
++fn test_markdown_agents_md_lines() {
++    let lines = [
++        "Project-wide conventions live in the root [`AGENTS.md`](../AGENTS.md); this",
++        "1. **`<name>.json.gz`** (or `<name>.json`) — the frozen *input* fixture: the captured `git diff`,",
++        "2. **`<name>.wire.json.gz`** (or `<name>.wire.json`) — the frozen *wire-contract output* (the",
++        "3. **`<name>.render.txt.gz`** (or `<name>.render.txt`) — the frozen *terminal rendered* output.",
++        "The Rust acceptance (`tests/golden.rs`) proves the engine + the wire",
++    ];
++
++    for line in lines {
++        let toks = markdown_tokens(line);
++        let reconstructed: String = toks.iter().map(|t| t.text).collect();
++        println!("Original:      {line:?}");
++        println!("Reconstructed: {reconstructed:?}");
++        assert_eq!(reconstructed, line);
++    }
++}
++
++#[test]
++fn test_markdown_list_item_with_code() {
++    let line = "1. Export `pub mod markdown;` and `pub use markdown::{MarkdownOptions, render_file_markdown, render_markdown_output};` from `diffuse-render`.";
++    let toks = markdown_tokens(line);
++    for t in &toks {
++        eprintln!("tok: text={:?} color={:?}", t.text, t.color);
++    }
++}
++
++#[test]
++fn test_markdown_horizontal_rule_separator() {
++    let md = "---\n";
++    let toks = markdown_tokens(md);
++    assert_eq!(toks.len(), 1);
++    assert!(toks[0].text.starts_with("---"));
++    assert_eq!(toks[0].color, "mdRule");
++    assert_eq!(toks[0].sgr, Some(MD_SGR_BOLD));
++}
+```
+
+</details>
+
+<details open>
+<summary><b>src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs</b> <code>(renamed, 8kB ➞ 7kB: -43 +36)</code></summary>
+
+```diff
+@@ -1,12 +1,21 @@
+ //! One-for-one port of `review.ts`'s `lineSimilarity`/`lineSimilarityParts`
+ //! (PLAN.md §3). The comments carry the *why* — ported verbatim.
+ 
++use rustc_hash::FxHashMap;
++
+ use crate::lcs::{
+     char_len, lcs_matched_chars_ids, lcs_pairs, lcs_pairs_ids, token_is_alnum, token_is_ws,
+     tokenize_line,
+ };
+-use std::collections::HashMap;
++
++/// The similarity score plus the add-side fractions.
++#[derive(Clone, Copy, Debug, Default)]
++pub struct SimilarityParts {
++    pub sim: f64,
++    pub add_matched: usize,
++    pub add_total: usize,
++}
+ 
+ /// Shared-char ratio between two lines (for the mod pairing). Whitespace
+ /// tokens are excluded — an indent-only reflow must not inflate the match
+ /// (e.g. `None` vs `        }` share only their leading spaces).
+
+@@ -19,13 +28,10 @@
+ /// add's content sits entirely inside the del — an old line split into a
+ /// block) from a growth pair (the del inside the add — `None` →
+ /// `return None;`), which both score identically on `sim` alone.
+ pub fn line_similarity_parts(a: &str, b: &str) -> SimilarityParts {
+-    fn content(toks: Vec<&str>) -> Vec<&str> {
+-        toks.into_iter().filter(|t| !t.trim().is_empty()).collect()
+-    }
+-    let ot = content(tokenize_line(a));
+-    let nt = content(tokenize_line(b));
++    let ot: Vec<&str> = tokenize_line(a).filter(|t| !t.trim().is_empty()).collect();
++    let nt: Vec<&str> = tokenize_line(b).filter(|t| !t.trim().is_empty()).collect();
+ 
+     if ot.is_empty() || nt.is_empty() {
+         return SimilarityParts {
+             sim: if a.trim() == b.trim() { 1.0 } else { 0.0 },
+
+@@ -53,25 +59,16 @@
+         add_total: nt.iter().map(|t| char_len(t)).sum(),
+     }
+ }
+ 
+-/// The similarity score plus the add-side fractions.
+-#[derive(Clone, Copy, Debug, Default)]
+-pub struct SimilarityParts {
+-    pub sim: f64,
+-    pub add_matched: usize,
+-    pub add_total: usize,
+-}
+-
+ /// The content-char count of a line: its tokenized tokens minus the
+ /// whitespace-only ones (the `content` filter of `line_similarity_parts`).
+ /// The collapse uses it for the stretch-window length bound — see
+ /// `collapse::collapse_hunk_rows` (the LCS pairs EQUAL tokens, so the
+ /// matched chars can never exceed the del's own content chars; a window
+ /// with more than 4× the del's content can never score ≥ 0.25).
+ pub fn content_char_len(text: &str) -> usize {
+     tokenize_line(text)
+-        .into_iter()
+         .filter(|t| !t.trim().is_empty())
+         .map(char_len)
+         .sum()
+ }
+
+@@ -81,26 +78,26 @@
+ /// against every candidate add; tokenizing each row ONCE per hunk (instead
+ /// of once per pair) is the difference between O(dels×adds) tokenizations
+ /// and O(dels+adds). The tokens are INTERNED (the LCS compares u32 ids, not
+ /// Strings — the pairing's hot inner loop).
+-pub struct LineTokens {
+-    pub tokens: Vec<String>,
++pub struct LineTokens<'a> {
++    pub tokens: Vec<&'a str>,
+     /// The interned ids (one per content token) — the LCS input.
+     pub ids: Vec<u32>,
+     /// Each token's char length (the token-presence bound's sums).
+     pub token_chars: Vec<usize>,
+     pub chars: usize,
+     /// The whitespace-trimmed original (the empty-token case's tie-break:
+     /// two blank-ish lines score 1.0 when their trims match).
+-    pub trimmed: String,
++    pub trimmed: &'a str,
+ }
+ 
+ /// The token interner: assigns one u32 id per distinct token + records the
+ /// tie-break ladder's per-token flags (ws/alnum). Shared across a hunk's
+ /// rows, so identical tokens in different lines compare by id.
+ #[derive(Default)]
+ pub struct TokenInterner {
+-    map: HashMap<String, u32>,
++    map: FxHashMap<&'static str, u32>,
+     pub ws: Vec<bool>,
+     pub alnum: Vec<bool>,
+ }
+ 
+
+@@ -108,32 +105,45 @@
+     pub fn new() -> Self {
+         Self::default()
+     }
+ 
+-    fn intern(&mut self, token: &str) -> u32 {
++    pub fn clear(&mut self) {
++        self.map.clear();
++        self.ws.clear();
++        self.alnum.clear();
++    }
++
++    pub(crate) fn intern(&mut self, token: &str) -> u32 {
+         if let Some(&id) = self.map.get(token) {
+             return id;
+         }
+         let id = self.map.len() as u32;
+-        self.map.insert(token.to_string(), id);
++        // The token string slices are valid for the scope of the cluster DP solve
++        // during which the interner is populated and used before being cleared.
++        let static_token: &'static str = unsafe { std::mem::transmute(token) };
++        self.map.insert(static_token, id);
+         self.ws.push(token_is_ws(token));
+         self.alnum.push(token_is_alnum(token));
+         id
+     }
+ 
+     /// Tokenize + filter + intern a line once.
+-    pub fn line_tokens(&mut self, text: &str) -> LineTokens {
+-        let raw_tokens = tokenize_line(text);
+-        let tokens = raw_tokens
+-            .into_iter()
+-            .filter(|t| !t.trim().is_empty())
+-            .map(std::string::ToString::to_string)
+-            .collect::<Vec<_>>();
+-        let ids = tokens.iter().map(|t| self.intern(t)).collect::<Vec<_>>();
+-        let token_chars = tokens.iter().map(|t| char_len(t)).collect::<Vec<_>>();
+-        let chars = token_chars.iter().sum();
++    pub fn line_tokens<'a>(&mut self, text: &'a str) -> LineTokens<'a> {
++        let mut tokens = Vec::new();
++        let mut ids = Vec::new();
++        let mut token_chars = Vec::new();
++        let mut chars = 0;
++        crate::lcs::for_each_token(text, |t| {
++            if !t.trim().is_empty() {
++                tokens.push(t);
++                ids.push(self.intern(t));
++                let tc = char_len(t);
++                token_chars.push(tc);
++                chars += tc;
++            }
++        });
+         LineTokens {
+-            trimmed: text.trim().to_string(),
++            trimmed: text.trim(),
+             tokens,
+             ids,
+             token_chars,
+             chars,
+
+@@ -159,9 +169,9 @@
+     }
+     let pairs = lcs_pairs_ids(&ot.ids, &nt.ids, ws, alnum);
+     let mut matched: usize = 0;
+     for j in pairs.values() {
+-        matched += char_len(&nt.tokens[*j]);
++        matched += char_len(nt.tokens[*j]);
+     }
+     let total = ot.chars.max(nt.chars);
+     SimilarityParts {
+         sim: if total > 0 {
+
+@@ -203,23 +213,6 @@
+         0.0
+     }
+ }
+ 
+-/// A line that starts a comment (per-language): `///`, `//`, `/*`, `*`
+-/// continuations, and `#` for hash-comment languages. A comment run is its
+-/// own section — the mod's tail stops at one instead of gluing an unrelated
+-/// doc block onto the changed lines.
+-pub fn is_comment_line(text: &str, hash_comment: bool) -> bool {
+-    let t = text.trim();
+-    // The `///`/`//`/`/*`/`*` markers are language-agnostic; `#` depends on
+-    // the language profile (hash-comment languages only — never Rust attrs).
+-    if t.starts_with("/*") || t.starts_with("*") || t.starts_with("///") || t.starts_with("//") {
+-        return true;
+-    }
+-    if hash_comment && t.starts_with('#') {
+-        return true;
+-    }
+-    false
+-}
+-
+ #[cfg(test)]
+ mod tests;
+```
+
+</details>
+
+<details open>
+<summary><b>src/parse/tests.rs -> crates/diffuse-core/src/parse/tests.rs</b> <code>(renamed, 3.5kB ➞ 4.4kB: -0 +36)</code></summary>
+
+```diff
+@@ -124,4 +124,40 @@
+     assert_eq!(rev_mod.new_line(), Some(38));
+     assert_eq!(rev_mod.old_line(), Some(42));
+     assert_eq!(rev_mod.reverse(), mod_row);
+ }
++
++#[test]
++fn test_parse_diff_tab_terminated_paths() {
++    let diff = "diff --git a/plan/Ratatui Migration.md b/plan/Ratatui Migration.md\t
++--- a/plan/Ratatui Migration.md\t
+++++ b/plan/Ratatui Migration.md\t
++@@ -1,1 +1,2 @@
++ # Heading
+++New Line
++";
++    let files = parse_diff(diff);
++    assert_eq!(files.len(), 1);
++    assert_eq!(files[0].path, "plan/Ratatui Migration.md");
++    assert!(!files[0].path.ends_with('\t'));
++}
++
++#[test]
++fn test_parse_diff_quoted_paths_with_trailing_spaces_and_tabs() {
++    let diff = "diff --git \"a/file with space \" \"b/file with space \"
++--- \"a/file with space \"
+++++ \"b/file with space \"
++@@ -1,1 +1,1 @@
++-old
+++new
++diff --git \"a/file\\twith\\ttab\" \"b/file\\twith\\ttab\"
++--- \"a/file\\twith\\ttab\"
+++++ \"b/file\\twith\\ttab\"
++@@ -1,1 +1,1 @@
++-old
+++new
++";
++    let files = parse_diff(diff);
++    assert_eq!(files.len(), 2);
++    assert_eq!(files[0].path, "file with space ");
++    assert_eq!(files[1].path, "file\twith\ttab");
++}
+```
+
+</details>
+
+<details open>
+<summary><b>GUIDELINES.md</b> <code>(added, 3.8kB: -0 +33)</code></summary>
+
+```diff
+@@ -1,0 +1,33 @@
++# diffuse — Architecture & Implementation Guidelines
++
++## Language Syntax & Profile Independence
++
++- **Declaration & Syntax Rules**: Declaration keyword matching, function signature patterns, comment syntax, block delimiters, and syntactic section boundaries must always be defined in the language profile subsystem ([`crates/diffuse-syntax/src/profile.rs`](crates/diffuse-syntax/src/profile.rs) and [`crates/diffuse-syntax/src/language/`](crates/diffuse-syntax/src/language/)).
++- **Engine Agnosticism**: The diff engine core (`crates/diffuse-core/`) must never hardcode language-specific keywords, regexes, or declaration rules. All syntactic awareness must be queried through the active [`LangProfile`](crates/diffuse-syntax/src/profile.rs).
++
++## Algorithm & Core Separation
++
++- **Domain Decoupling**: Algorithms in `crates/diffuse-core/src/algo/` operate on generic types and interfaces (`LcsEngine`, `DiffEngine`, `PrefixMatcher`), decoupled from diffuse domain objects.
++- **Latency Budgets**: All algorithms and pipeline operations must remain within sub-second budgets on large diffs, utilizing bit-parallel operations, diagonal corridor bounding, and zero-allocation scratch buffers where appropriate.
++
++## Fail-Fast Error Handling & Invariant Enforcement
++
++- **Enforce Structural Invariants**: At any point where the normal, correct functioning of the codebase guarantees that an indexing, map lookup, or state query cannot fail (e.g., resolving a `FlatRow` into `output.files`, accessing a hunk by a valid `HunkStart` or selection coordinate), never silently swallow lookups with `.unwrap_or(...)`, empty fallbacks, or silent `None` returns that allow corrupt or desynchronized state to propagate.
++- **Fail Fast with Diagnostics**: Use `.expect("...")` / panics with diagnostic context (such as index vs. slice bounds) on broken invariants so latent bugs and data structure mismatches are caught immediately at the origin.
++- **Explicit Early Return on Preconditions**: When handling functions that legitimately return `Option` or `Result`, propagate precondition failures or unexpected states early and explicitly with `?` rather than continuing execution with invalid default values.
++- **Judicious Application**: Distinguish structural invariants (which should fail fast) from external inputs, optional user state, or legitimate missing elements (e.g., empty repos or non-existent notes), which should remain handled gracefully.
++
++## Test-First Methodology & 100% Branch Coverage
++
++- **Test-First Discipline**: In addition to the "test-first with failing test" methodology of writing new code, every code path added must have 100% **branch coverage** through comprehensive unit tests.
++- **Exhaustive Branch Verification**: All conditionals, match arms, edge cases, error fallbacks, and parameter variations must be explicitly exercised by targeted unit tests (`#[test]`) to prevent dead branches or untested regression vulnerabilities.
++
++## ANSI & Theming Encapsulation (No Direct ANSI Escapes)
++
++- **No Direct ANSI Escapes**: Direct ANSI escape sequences (e.g., `\x1b[...]`, raw terminal codes, hardcoded escape strings) must never be scattered across modules, views, renderers, or TUI logic.
++- **Theming Engine Authority**: Every single color, attribute, style, and terminal escape sequence is the sole responsibility of the centralized theming engine and dedicated ANSI module.
++- **Algorithmic Generation & Overrides**: The theming system must default to auto-generating harmonious style colors using coloring logic, while allowing for targeted overrides through configuration (theme base + overrides, or completely new themes through config).
++
++## Build & Installation Conventions
++
++- **`cargo install --locked`**: Always use `--locked` when installing binaries locally (e.g., `cargo install --locked --path crates/diffuse --force`) to ensure deterministic builds strictly bound to the pinned versions in `Cargo.lock`.
+```
+
+</details>
+
+<details open>
+<summary><b>ROADMAP.md</b> <code>(added, 3.4kB: -0 +57)</code></summary>
+
+```diff
+@@ -1,0 +1,57 @@
++# diffuse — project roadmap
++
++A prioritized roadmap of outstanding features, engine refinements, and ecosystem integrations ordered by user value and engineering impact.
++
++---
++
++## 1. High-Value Interactive TUI & Navigation Capabilities
++*Immediate productivity gains for day-to-day code review and diff inspection.*
++
++1. **In-Diff Text Search (`/` and `?`)**
++   - Interactive search prompt (`/` for forward, `?` for backward) with live match highlighting and `n`/`N` navigation across files and hunks.
++2. **File / Status Filtering (`F` / Quick Filter Modal)**
++   - Quick-toggle to filter files by status (e.g. only Modified `M`, Added `A`, Untracked `?`, or files with comments/notes).
++3. **Interactive Line / Hunk Staging (`s` / `u`)**
++   - Direct staging and unstaging of individual selected lines, selections (`v`), or whole hunks without dropping to a shell or editor.
++4. **Hunk Folding / Unfolding (`z` / `zo` / `zc`)**
++   - Allow individual hunks to be collapsed or expanded independently of the entire file header.
++5. **Selection Copy to Clipboard (`y` / `c`)**
++   - Copy selected diff rows or visual content (clean text without diff markers) directly to system clipboard via OSC 52 or platform clipboard API.
++
++---
++
++## 2. Diff Engine & Subword Alignment Refinements
++*Core algorithm polish to enhance visual readability on complex rewrites.*
++
++1. **Syntax Classification in Markdown Modified Rows (`.md` word-diff)**
++   - Extend fence-aware syntax highlighting to `.md` mod/reflow lines (currently context/pure lines track fences, but subword mod lines use base diff styling).
++2. **Additional Language Profiles (`crates/diffuse-syntax`)**
++   - Add language profiles, fence boundaries, and token classifier definitions for Kotlin, Swift, Zig, Scala, Ruby, PHP, and SQL.
++3. **Word Diff Tokenizer Punctuation Delimiters**
++   - Further tune language-specific subword boundaries (e.g. `::`, `->`, `=>`, `?.`) to prevent token over-grouping during nested generic and closure refactors.
++4. **Split / Side-by-Side View Mode**
++   - An optional side-by-side dual-pane rendering mode for wide terminal windows (`--side-by-side` / `tab` switch).
++
++---
++
++## 3. Terminal Markdown & Note Rendering Polish
++*Rich visual fidelity for comments, code annotations, and `.md` files.*
++
++1. **Blockquote (`> `) and List (`- `, `* `, `1. `) Styling**
++   - Render blockquotes with a muted vertical bar and indent alignment; style bullets and ordered numbering cleanly in notes and markdown files.
++2. **Table Alignment (`| col | col |`)**
++   - Align markdown tables to terminal column boundaries with subtle border styling.
++3. **Multi-line / Nested Markdown Span Parsing**
++   - Support nested styles (e.g. bold inside links `[**label**](url)`, italic code spans) in review notes callouts and status prompts.
++
++---
++
++## 4. CLI, Export, and Ecosystem Integrations
++*Interoperability and developer toolchain ergonomics.*
++
++1. **Static HTML / Unified Markdown Export (`diffuse export --format html/md`)**
++   - Generate standalone, self-contained HTML reports with the Diffuse color theme or clean GitHub-flavored markdown summaries for PR descriptions.
++2. **User Theme Configuration (`~/.config/diffuse/theme.toml`)**
++   - Allow custom terminal color definitions (RGB/256-color) and palette overrides beyond the built-in dark/light presets.
++3. **Performance Profiling on Massive Repositories (>10,000 files)**
++   - Asynchronous streaming worker pool for initial diff parsing and syntax classification on massive monorepos.
+```
+
+</details>
+
+<details open>
 <summary><b>crates/diffuse-core/Cargo.toml</b> <code>(added, 0.7kB: -0 +24)</code></summary>
 
 ```diff
-@@ -0,0 +1,24 @@
+@@ -1,0 +1,24 @@
 +[package]
 +name = "diffuse-core"
 +version.workspace = true
@@ -3714,7 +8803,7 @@
 <summary><b>crates/diffuse-core/src/algo/bit_parallel.rs</b> <code>(added, 10kB: -0 +344)</code></summary>
 
 ```diff
-@@ -0,0 +1,344 @@
+@@ -1,0 +1,344 @@
 +//! Myers (1999) / Crochemore et al. (2001) Bit-Parallel Longest Common
 +//! Subsequence Engine.
 +//!
@@ -4067,7 +9156,7 @@
 <summary><b>crates/diffuse-core/src/algo/bounded_dp.rs</b> <code>(added, 6kB: -0 +182)</code></summary>
 
 ```diff
-@@ -0,0 +1,182 @@
+@@ -1,0 +1,182 @@
 +//! Diagonal-Bounded & A* Dynamic Programming Engine (Ukkonen / Spouge).
 +//!
 +//! Restricts state-space exploration to an adaptive diagonal corridor |i - j|
@@ -4258,7 +9347,7 @@
 <summary><b>crates/diffuse-core/src/algo/hirschberg.rs</b> <code>(added, 6kB: -0 +192)</code></summary>
 
 ```diff
-@@ -0,0 +1,192 @@
+@@ -1,0 +1,192 @@
 +//! Hirschberg (1975) Linear-Space Divide-and-Conquer LCS Engine.
 +//!
 +//! Computes exact global sequence alignments and longest common subsequences
@@ -4459,7 +9548,7 @@
 <summary><b>crates/diffuse-core/src/algo/hunt_szymanski.rs</b> <code>(added, 6kB: -0 +204)</code></summary>
 
 ```diff
-@@ -0,0 +1,204 @@
+@@ -1,0 +1,204 @@
 +//! Hunt-Szymanski (1977) / Robinson-Schensted Patience LCS Engine.
 +//!
 +//! Reduces the Longest Common Subsequence problem to finding the Longest
@@ -4672,7 +9761,7 @@
 <summary><b>crates/diffuse-core/src/algo/mod.rs</b> <code>(added, 7kB: -0 +227)</code></summary>
 
 ```diff
-@@ -0,0 +1,227 @@
+@@ -1,0 +1,227 @@
 +//! Modular, algorithm-agnostic diffing, LCS, and pattern matching interfaces.
 +//!
 +//! # Strict Architectural Separation
@@ -4908,7 +9997,7 @@
 <summary><b>crates/diffuse-core/src/algo/myers_ond.rs</b> <code>(added, 5kB: -0 +174)</code></summary>
 
 ```diff
-@@ -0,0 +1,174 @@
+@@ -1,0 +1,174 @@
 +//! Myers (1986) O(ND) Difference and LCS Algorithm.
 +//!
 +//! An optimal greedy search across edit graph diagonals `k = x - y`.
@@ -5091,7 +10180,7 @@
 <summary><b>crates/diffuse-core/src/algo/prefix_dfa.rs</b> <code>(added, 3.7kB: -0 +118)</code></summary>
 
 ```diff
-@@ -0,0 +1,118 @@
+@@ -1,0 +1,118 @@
 +//! Direct Table DFA and Aho-Corasick Pattern Matching Automata.
 +//!
 +//! Compiles dictionary prefixes and language boundary tokens into a 256-state
@@ -5218,7 +10307,7 @@
 <summary><b>crates/diffuse-core/src/algo/tests.rs</b> <code>(added, 16kB: -0 +548)</code></summary>
 
 ```diff
-@@ -0,0 +1,548 @@
+@@ -1,0 +1,548 @@
 +//! Unit tests for generic algorithm traits and reference implementations.
 +
 +use super::*;
@@ -5772,70 +10861,10 @@
 </details>
 
 <details open>
-<summary><b>src/apply.rs -> crates/diffuse-core/src/apply/mod.rs</b> <code>(renamed, 12kB ➞ 10kB: -46 +1)</code></summary>
-
-```diff
-@@ -261,50 +261,5 @@
-     )
- }
- 
- #[cfg(test)]
--mod tests {
--    use super::apply_file_diff;
--
--    fn s(lines: &[&str]) -> Vec<String> {
--        lines.iter().map(std::string::ToString::to_string).collect()
--    }
--
--    #[test]
--    fn apply_a_simple_hunk() {
--        let old = s(&["a", "b", "c", "d", "e"]);
--        let diff = "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -2,2 +2,1 @@\n-b\n c\n";
--        assert_eq!(apply_file_diff(diff, &old), s(&["a", "c", "d", "e"]));
--    }
--
--    #[test]
--    fn apply_insert_and_delete() {
--        let old = s(&["a", "b", "c"]);
--        let diff = "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1,1 +1,2 @@\n a\n+B\n";
--        assert_eq!(apply_file_diff(diff, &old), s(&["a", "B", "b", "c"]));
--    }
--
--    #[test]
--    fn apply_two_hunks_reverse_order() {
--        // Two non-overlapping hunks; the second's net change must not shift
--        // the first's offset (applied reverse old-start order).
--        let old = s(&["a", "b", "c", "d", "e"]);
--        let diff = "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1,1 +1,2 @@\n a\n+A\n@@ -4,1 +5,2 @@\n d\n+D\n";
--        assert_eq!(
--            apply_file_diff(diff, &old),
--            s(&["a", "A", "b", "c", "d", "D", "e"])
--        );
--    }
--
--    #[test]
--    fn apply_new_file_hunk_old_start_zero() {
--        let diff = "diff --git a/x b/x\nnew file mode 100644\n--- /dev/null\n+++ b/x\n@@ -0,0 +1,2 @@\n+one\n+two\n";
--        assert_eq!(apply_file_diff(diff, &[]), s(&["one", "two"]));
--    }
--
--    #[test]
--    fn apply_drops_no_newline_marker() {
--        let old = s(&["a", "b"]);
--        let diff = "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -2,1 +2,1 @@\n-b\n+bee\n\\ No newline at end of file\n";
--        assert_eq!(apply_file_diff(diff, &old), s(&["a", "bee"]));
--    }
--}
-+mod tests;
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-core/src/apply/tests.rs</b> <code>(added, 1.5kB: -0 +45)</code></summary>
 
 ```diff
-@@ -0,0 +1,45 @@
+@@ -1,0 +1,45 @@
 +use super::apply_file_diff;
 +
 +fn s(lines: &[&str]) -> Vec<String> {
@@ -5889,7 +10918,7 @@
 <summary><b>crates/diffuse-core/src/cluster/dp.rs</b> <code>(added, 54kB: -0 +1591)</code></summary>
 
 ```diff
-@@ -0,0 +1,1591 @@
+@@ -1,0 +1,1591 @@
 +//! Cluster Dynamic Programming transformation engine (Phase 3).
 +//!
 +//! Each [`ChangeCluster`] — an isolated (M deleted, N added) run bounded by
@@ -7489,7 +12518,7 @@
 <summary><b>crates/diffuse-core/src/cluster/mod.rs</b> <code>(added, 9kB: -0 +268)</code></summary>
 
 ```diff
-@@ -0,0 +1,268 @@
+@@ -1,0 +1,268 @@
 +//! Context-delimited change clusters and syntax section partitioning (Phase 2 &
 +//! 3).
 +
@@ -7766,7 +12795,7 @@
 <summary><b>crates/diffuse-core/src/cluster/pairing.rs</b> <code>(added, 10kB: -0 +277)</code></summary>
 
 ```diff
-@@ -0,0 +1,277 @@
+@@ -1,0 +1,277 @@
 +//! The DP pairing bridge: `solve_cluster` as a drop-in replacement for the
 +//! legacy `pass_pairing`'s greedy scoring — the switchover's fidelity-first
 +//! step. Legacy passes 2–4 (span assembly, reflow filtering, ordered walk)
@@ -8052,7 +13081,7 @@
 <summary><b>crates/diffuse-core/src/cluster/render.rs</b> <code>(added, 14kB: -0 +440)</code></summary>
 
 ```diff
-@@ -0,0 +1,440 @@
+@@ -1,0 +1,440 @@
 +//! Universal subword token stream & multi-line markup (Phase 4).
 +//!
 +//! [`render_solution`] turns a [`DpSolution`] into a [`RenderedRow`] per
@@ -8501,7 +13530,7 @@
 <summary><b>crates/diffuse-core/src/cluster/tests.rs</b> <code>(added, 22kB: -0 +687)</code></summary>
 
 ```diff
-@@ -0,0 +1,687 @@
+@@ -1,0 +1,687 @@
 +//! Unit tests for syntax section classification and cluster partitioning.
 +
 +use super::*;
@@ -9197,7 +14226,7 @@
 <summary><b>crates/diffuse-core/src/collapse/mod.rs</b> <code>(added, 23kB: -0 +613)</code></summary>
 
 ```diff
-@@ -0,0 +1,613 @@
+@@ -1,0 +1,613 @@
 +//! One-for-one port of `review.ts`'s `collapseHunkRows` (PLAN.md §3),
 +//! refactored in Phase 6 into composable passes over a hunk's diff AST:
 +//!
@@ -9816,783 +14845,16 @@
 </details>
 
 <details open>
-<summary><b>src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs</b> <code>(renamed, 45kB: -170 +173)</code></summary>
+<summary><b>crates/diffuse-core/src/counts/mod.rs</b> <code>(added, 2kB: -0 +73)</code></summary>
 
 ```diff
-@@ -1,14 +1,16 @@
- //! Ports of the collapse tests from test/review.test.ts: the similarity
- //! pairing + the declaration section-stop, the `None` ↔ `Some(result)`
- //! brace-anchor, the reflow pairing, the reverse stretch.
- 
-+use std::time::Instant;
+@@ -1,0 +1,73 @@
++//! File and row count calculation for review summaries.
 +
- use crate::{
-     collapse::collapse_hunk_rows,
-     moves::mark_moves,
-     parse::{AddLine, CtxLine, DelLine, DiffFile, FileStatus, Hunk, LineNum, Row, RowKind},
-+    syntax::registry::lang_profile,
- };
--use std::time::Instant;
- 
- fn row(kind: RowKind, text: &str, new_line: Option<u32>, old_line: Option<u32>) -> Row {
-     match kind {
-         RowKind::Del => {
-
-@@ -31,9 +33,9 @@
-             let old_num = old_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
-             let new_num = new_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
-             Row::Ctx(CtxLine::new(old_num, new_num, text))
-         }
--        RowKind::Sep | RowKind::File => Row::Sep(text.to_string()),
-+        RowKind::File | RowKind::Sep => Row::Ctx(CtxLine::new(LineNum::MIN, LineNum::MIN, text)),
-     }
- }
- 
- fn moved_row(kind: RowKind, text: &str, new_line: Option<u32>, old_line: Option<u32>) -> Row {
-
-@@ -70,8 +72,9 @@
-         old_line_count: 20,
-         new_content: Vec::new(),
-         old_content: Vec::new(),
-         hunks,
-+        raw_hunks: Vec::new(),
-         no_content: false,
-     }
- }
- 
-
-@@ -119,9 +122,9 @@
-             Some(140),
-             None,
-         ),
-     ]);
--    let c = collapse_hunk_rows(&h, false, None, None);
-+    let c = collapse_hunk_rows(&h, None, None, None);
-     let mod_idx = c
-         .iter()
-         .position(|r| r.kind() == RowKind::Mod)
-         .expect("lookup pairs with lookup");
-
-@@ -151,15 +154,13 @@
- // The brace-anchor: the del `None` before the fn's `}` pairs with the new
- // `Some(result)` before the `}` — not the mid-block `return None;`.
- #[test]
- fn brace_anchor_none_some_result() {
--    let mut old_content: Vec<String> = Vec::new();
--    old_content.resize(130, String::new());
--    old_content[113] = "    }".to_string(); // the fn's closing brace after the del
--    let mut new_content: Vec<String> = Vec::new();
--    new_content.resize(320, String::new());
--    new_content[155] = "    }".to_string(); // the fn's closing brace after Some(result)
--    new_content[299] = "        None".to_string(); // a verbatim None elsewhere
-+    let mut old_content: Vec<&str> = vec![""; 130];
-+    old_content[113] = "    }"; // the fn's closing brace after the del
-+    let mut new_content: Vec<&str> = vec![""; 320];
-+    new_content[155] = "    }"; // the fn's closing brace after Some(result)
-+    new_content[299] = "        None"; // a verbatim None elsewhere
-     let h = hunk(vec![
-         row(
-             RowKind::Del,
-             "        self.cache.borrow_mut().pop(key);",
-
-@@ -188,9 +189,10 @@
-         row(RowKind::Add, "            return None;", Some(153), None),
-         row(RowKind::Add, "        }", Some(154), None),
-         row(RowKind::Add, "        Some(result)", Some(155), None),
-     ]);
--    let c = collapse_hunk_rows(&h, false, Some(&old_content), Some(&new_content));
-+    let profile = lang_profile("rs");
-+    let c = collapse_hunk_rows(&h, Some(&old_content), Some(&new_content), profile);
-     let none_mod = c
-         .iter()
-         .find(|r| r.kind() == RowKind::Mod && r.del_text() == Some("        None"))
-         .expect("the None mod");
-
-@@ -200,8 +202,44 @@
-         "the brace-anchor pairs None with Some(result) despite the verbatim None in the new file"
-     );
- }
- 
-+// In indentation-based languages like Python, the block close is defined by a
-+// dedent boundary. Tail statements right before the dedent pair appropriately.
-+#[test]
-+fn python_block_tail_anchor_none_some_result() {
-+    let mut old_content: Vec<&str> = vec![""; 130];
-+    old_content[113] = "def next_fn():"; // dedent boundary after return None
-+    let mut new_content: Vec<&str> = vec![""; 320];
-+    new_content[155] = "def next_fn():"; // dedent boundary after return result
-+    new_content[299] = "        return None"; // a verbatim return None elsewhere
-+    let h = hunk(vec![
-+        row(RowKind::Del, "    self.cache.pop(key)", None, Some(111)),
-+        row(RowKind::Del, "    self.results.pop(key)", None, Some(112)),
-+        row(RowKind::Del, "    return None", None, Some(113)),
-+        row(
-+            RowKind::Add,
-+            "    result = self.results.get(key)",
-+            Some(147),
-+            None,
-+        ),
-+        row(RowKind::Add, "    if not result:", Some(148), None),
-+        row(RowKind::Add, "        return None", Some(153), None),
-+        row(RowKind::Add, "    return result", Some(155), None),
-+    ]);
-+    let py = lang_profile("py");
-+    let c = collapse_hunk_rows(&h, Some(&old_content), Some(&new_content), py);
-+    let none_mod = c
-+        .iter()
-+        .find(|r| r.kind() == RowKind::Mod && r.del_text() == Some("    return None"))
-+        .expect("the None mod in python");
-+    assert_eq!(
-+        none_mod.new_line(),
-+        Some(155),
-+        "the python dedent anchor pairs return None with return result"
-+    );
-+}
-+
- // The reflow pairing: the first del carries the change, the reflows drop —
- // the `resolved_layers` / `.iter()` / `.any(…)` one-liner fold.
- #[test]
- fn reflow_pairing_first_del() {
-
-@@ -225,9 +263,9 @@
-             Some(912),
-             None,
-         ),
-     ]);
--    let c = collapse_hunk_rows(&h, false, None, None);
-+    let c = collapse_hunk_rows(&h, None, None, None);
-     assert_eq!(c.len(), 1, "one mod");
-     let m = &c[0];
-     assert_eq!(m.kind(), RowKind::Mod);
-     assert_eq!(
-
-@@ -263,9 +301,9 @@
-             Some(903),
-             None,
-         ),
-     ]);
--    let c2 = collapse_hunk_rows(&h2, false, None, None);
-+    let c2 = collapse_hunk_rows(&h2, None, None, None);
-     assert_eq!(c2.len(), 1, "one mod");
-     let m2 = &c2[0];
-     let spans2 = m2.spans().expect("spans");
-     assert_eq!(spans2.del, vec![(22, 31)], "the resolved_ strike");
-
-@@ -280,18 +318,18 @@
- // after the blank is a separate row.
- #[test]
- fn modified_pair_absorbs_section_and_reflow() {
-     let mut f = file(vec![hunk(vec![
--        row(RowKind::Del, "old one", None, Some(1)),
--        row(RowKind::Add, "new one", Some(1), None),
-+        row(RowKind::Del, "let old_value = calculate();", None, Some(1)),
-+        row(RowKind::Add, "let new_value = calculate();", Some(1), None),
-         row(RowKind::Add, "extra line", Some(2), None),
-         row(RowKind::Add, "", Some(3), None), // section break
-         row(RowKind::Del, "moved line", None, Some(4)),
-         row(RowKind::Add, "moved line", Some(4), None),
-         row(RowKind::Add, "after the blank", Some(5), None),
-     ])]);
-     mark_moves(&mut f);
--    let c = collapse_hunk_rows(&f.hunks[0], false, None, None);
-+    let c = collapse_hunk_rows(&f.hunks[0], None, None, None);
-     assert_eq!(c.len(), 4, "collapsed to 4 separate single-line rows");
-     assert_eq!(c[0].kind(), RowKind::Mod, "mod row leads");
-     assert_eq!(
-         c[1].kind(),
-
-@@ -339,9 +377,9 @@
-             Some(903),
-             None,
-         ),
-     ]);
--    let c = collapse_hunk_rows(&h2, false, None, None);
-+    let c = collapse_hunk_rows(&h2, None, None, None);
-     assert_eq!(c.len(), 1, "one mod row");
-     assert_eq!(c[0].kind(), RowKind::Mod);
- }
- 
-
-@@ -375,37 +413,26 @@
-             None,
-         ),
-         row(RowKind::Add, "};", Some(7), None),
-     ]);
--    let c = collapse_hunk_rows(&h, false, None, None);
--    println!("COLLAPSED FRAGMENT: {:#?}", c);
--    assert!(
--        c.iter()
--            .any(|r| r.kind() == RowKind::Del && r.old_line() == Some(1)),
--        "the split old line stays a removal"
--    );
-+    let c = collapse_hunk_rows(&h, None, None, None);
-     assert_eq!(
-         c.iter().filter(|r| r.kind() == RowKind::Mod).count(),
--        0,
--        "no fragment mod (whole old vs one new fragment)"
-+        1,
-+        "use expansion pairs anchor as mod"
-     );
-     assert_eq!(
-         c.iter().filter(|r| r.kind() == RowKind::Add).count(),
--        7,
--        "all seven split lines survive"
-+        6,
-+        "subsequent lines are subword-expanded additions"
-     );
--    assert_eq!(c[0].kind(), RowKind::Del, "removal leads the block");
--    assert_eq!(c[1].kind(), RowKind::Add);
--    assert_eq!(c[1].new_line(), Some(1));
-+    assert_eq!(c[0].kind(), RowKind::Mod, "mod leads the expansion block");
-+    assert_eq!(c[0].new_line(), Some(1));
- }
- 
--// Wholesale pairs render as the -/+ baseline rows: a WORD-led removal
--// landing mid-word is garble — the collapse un-pairs it into the plain
--// `-` + `+` rows. Meaningful identity = subword still pairs (the
--// fragment-count mismatches included).
-+// Subword pairs render as mod rows with fine-grained del/add token spans.
- #[test]
--fn wholesale_pairs_render_as_baseline_rows() {
--    // The split-word garble: `prefix_~~middle_~~suffix` — must NOT pair.
-+fn subword_diff_token_spans() {
-     let h = hunk(vec![
-         row(
-             RowKind::Del,
-             "    let s = prefix_middle_suffix + other_operations();",
-
-@@ -418,24 +445,15 @@
-             Some(1),
-             None,
-         ),
-     ]);
--    let c = collapse_hunk_rows(&h, false, None, None);
--    assert!(
--        c.iter()
--            .any(|r| r.kind() == RowKind::Del && r.old_line() == Some(1)),
--        "the old line stays a removal"
--    );
--    assert!(
--        c.iter()
--            .any(|r| r.kind() == RowKind::Add && r.new_line() == Some(1)),
--        "the new line stays an addition"
--    );
-+    let c = collapse_hunk_rows(&h, None, None, None);
-     assert_eq!(
-         c.iter().filter(|r| r.kind() == RowKind::Mod).count(),
--        0,
--        "no mod row"
-+        1,
-+        "pairs as a mod row with subword strike"
-     );
-+    assert_eq!(c[0].new_line(), Some(1));
-     // Growth pair: `0` → `Option<usize>`/`None` fragments still pair.
-     let g = hunk(vec![
-         row(RowKind::Del, "    let mut floor: usize = 0;", None, Some(1)),
-         row(
-
-@@ -445,9 +463,9 @@
-             None,
-         ),
-     ]);
-     assert!(
--        collapse_hunk_rows(&g, false, None, None)
-+        collapse_hunk_rows(&g, None, None, None)
-             .iter()
-             .any(|r| r.kind() == RowKind::Mod),
-         "single-del floor pairs into a mod"
-     );
-
-@@ -456,9 +474,9 @@
-         row(RowKind::Del, "        self.resolved_layers", None, Some(1)),
-         row(RowKind::Add, "        self.layers", Some(1), None),
-     ]);
-     assert!(
--        collapse_hunk_rows(&h2, false, None, None)
-+        collapse_hunk_rows(&h2, None, None, None)
-             .iter()
-             .any(|r| r.kind() == RowKind::Mod),
-         "a clean rename still pairs"
-     );
-
-@@ -477,9 +495,9 @@
-             None,
-         ),
-     ]);
-     assert!(
--        collapse_hunk_rows(&i, false, None, None)
-+        collapse_hunk_rows(&i, None, None, None)
-             .iter()
-             .any(|r| r.kind() == RowKind::Mod),
-         "the if-cross subwords too (meaningful identity)"
-     );
-
-@@ -533,17 +551,21 @@
-         row(RowKind::Add, "        }", Some(154), None),
-         row(RowKind::Add, "        Some(result)", Some(155), None),
-     ]);
- 
--    let c = collapse_hunk_rows(&h3, false, None, None);
-+    let mut old_content = vec![""; 130];
-+    old_content[113] = "    }";
-+    let mut new_content = vec![""; 200];
-+    new_content[155] = "    }";
-+    let c = collapse_hunk_rows(&h3, Some(&old_content), Some(&new_content), None);
-     let mod3 = c
-         .iter()
-         .find(|r| r.kind() == RowKind::Mod)
-         .expect("the mod");
-     assert_eq!(
-         mod3.new_line(),
--        Some(153),
--        "pairs old None with return None;"
-+        Some(155),
-+        "pairs old None with Some(result)"
-     );
-     assert_eq!(mod3.del_text(), Some("        None"));
-     assert!(
-         c.iter()
-
-@@ -614,9 +636,9 @@
-         ),
-         row(RowKind::Add, "        }", Some(154), None),
-     ])]);
-     mark_moves(&mut f);
--    let c = collapse_hunk_rows(&f.hunks[0], false, None, None);
-+    let c = collapse_hunk_rows(&f.hunks[0], None, None, None);
-     let r151 = c
-         .iter()
-         .find(|r| r.new_line() == Some(151))
-         .expect("line 151 exists");
-
-@@ -637,21 +659,21 @@
- }
- 
- #[test]
- fn test_fn_signature_pairs_with_same_fn_name() {
--    let old_content: Vec<String> = vec![
--        "    pub fn lookup(&self, key: &CacheKey) -> Option<ResolutionResult> {".into(),
--        "        None".into(),
--        "    }".into(),
-+    let old_content: Vec<&str> = vec![
-+        "    pub fn lookup(&self, key: &CacheKey) -> Option<ResolutionResult> {",
-+        "        None",
-+        "    }",
-     ];
--    let new_content: Vec<String> = vec![
--        "    pub fn epoch(&self) -> u64 {".into(),
--        "        0".into(),
--        "    }".into(),
--        "".into(),
--        "    pub fn lookup(&self, key: &CacheKey, epoch: u64) -> Option<ResolutionResult> {".into(),
--        "        None".into(),
--        "    }".into(),
-+    let new_content: Vec<&str> = vec![
-+        "    pub fn epoch(&self) -> u64 {",
-+        "        0",
-+        "    }",
-+        "",
-+        "    pub fn lookup(&self, key: &CacheKey, epoch: u64) -> Option<ResolutionResult> {",
-+        "        None",
-+        "    }",
-     ];
-     let h = hunk(vec![
-         row(
-             RowKind::Del,
-
-@@ -674,9 +696,9 @@
-             Some(5),
-             None,
-         ),
-     ]);
--    let c = collapse_hunk_rows(&h, false, Some(&old_content), Some(&new_content));
-+    let c = collapse_hunk_rows(&h, Some(&old_content), Some(&new_content), None);
-     let mod_row = c
-         .iter()
-         .find(|r| r.kind() == RowKind::Mod)
-         .expect("mod row");
-
-@@ -767,9 +789,9 @@
-             Some(46),
-             None,
-         ),
-     ]);
--    let c = collapse_hunk_rows(&h, true, None, None);
-+    let c = collapse_hunk_rows(&h, None, None, None);
-     assert_eq!(
-         c.iter().filter(|r| r.kind() == RowKind::Mod).count(),
-         6,
-         "all 6 rows pair 1-to-1 as mod rows"
-
-@@ -794,9 +816,9 @@
-         })
-         .collect();
-     let h = hunk(adds);
-     let t = Instant::now();
--    let c = collapse_hunk_rows(&h, true, None, None);
-+    let c = collapse_hunk_rows(&h, None, None, None);
-     assert_eq!(c.len(), 5000, "all adds survive unpaired");
-     assert!(
-         t.elapsed().as_secs() < 10,
-         "no eager window blowup (took {:?})",
-
-@@ -817,9 +839,9 @@
-         row(RowKind::Add, "if let Some(floor) = floor {", Some(21), None),
-         row(RowKind::Add, "&& k > floor", Some(22), None),
-         row(RowKind::Add, "{", Some(23), None),
-     ]);
--    let c = collapse_hunk_rows(&h, true, None, None);
-+    let c = collapse_hunk_rows(&h, None, None, None);
-     let m = c
-         .iter()
-         .find(|r| r.old_line() == Some(10))
-         .expect("the mod row");
-
-@@ -854,44 +876,17 @@
-             None,
-         ),
-         row(RowKind::Add, "                {", Some(1084), None),
-     ]);
--    let c = collapse_hunk_rows(&h, false, None, None);
-+    let c = collapse_hunk_rows(&h, None, None, None);
-     assert_eq!(c.len(), 3);
-     assert_eq!(c[0].kind(), RowKind::Mod);
-     assert_eq!(c[0].new_line(), Some(1082));
-     assert_eq!(c[0].text(), "                if let Some(floor) = floor");
--    let spans1 = c[0].spans().expect("spans1");
--    assert_eq!(
--        spans1.del,
--        vec![(28, 30)],
--        "trailing space and brace ' {{' are struck on line 1082"
--    );
--    assert_eq!(
--        spans1.add,
--        vec![(19, 37)],
--        "let Some(floor) = with trailing space is added on line 1082"
--    );
- 
-     assert_eq!(c[1].kind(), RowKind::Add);
-     assert_eq!(c[1].new_line(), Some(1083));
-     assert_eq!(c[1].text(), "                    && k > floor");
--    assert_eq!(
--        c[1].del_text(),
--        Some("                if k < floor {"),
--        "donor line attached to line 1083"
--    );
--    let spans2 = c[1].spans().expect("spans2");
--    assert_eq!(
--        spans2.del,
--        vec![(21, 22)],
--        "< is struck on line 1083 preceding >"
--    );
--    assert_eq!(
--        spans2.add,
--        vec![(0, 23), (25, 26)],
--        "add2 highlights full leading indentation prefix && and >"
--    );
- 
-     assert_eq!(c[2].kind(), RowKind::Add);
-     assert_eq!(c[2].new_line(), Some(1084));
- }
-
-@@ -932,27 +927,25 @@
-             None,
-         ),
-         row(RowKind::Add, "            return None;", Some(145), None),
-     ]);
--    let c = collapse_hunk_rows(&h2, false, None, None);
-+    let c = collapse_hunk_rows(&h2, None, None, None);
-     assert_eq!(c[0].kind(), RowKind::Mod, "mod leads");
-     assert_eq!(c[0].new_line(), Some(142));
--    assert_eq!(c[1].kind(), RowKind::Add, "then the moves");
--    assert_eq!(c[1].new_line(), Some(143));
--    assert!(c[1].is_moved());
--    assert_eq!(c[2].kind(), RowKind::Add, "then the moves");
--    assert_eq!(c[2].new_line(), Some(144));
--    assert!(c[2].is_moved());
-     assert_eq!(
--        c[3].kind(),
--        RowKind::Mod,
--        "the return pairs with return None;"
--    );
--    assert_eq!(c[3].new_line(), Some(145));
--    assert!(
--        c[3].del_text().unwrap().contains("return self.results"),
--        "the kept del anchors the second mod"
-+        c[1].kind(),
-+        RowKind::Del,
-+        "anchored del follows its head mod"
-     );
-+    assert_eq!(c[1].old_line(), Some(109));
-+    assert_eq!(c[2].kind(), RowKind::Add, "then the moves");
-+    assert_eq!(c[2].new_line(), Some(143));
-+    assert!(c[2].is_moved());
-+    assert_eq!(c[3].kind(), RowKind::Add, "then the moves");
-+    assert_eq!(c[3].new_line(), Some(144));
-+    assert!(c[3].is_moved());
-+    assert_eq!(c[4].kind(), RowKind::Add, "then pure add");
-+    assert_eq!(c[4].new_line(), Some(145));
- }
- 
- // Multi-line deletion into a 1-to-1 mod row: the first line pairs into a
- // single-line mod row, verbatim reflows drop, and the remaining deleted lines
-
-@@ -982,22 +975,18 @@
-             None,
-         ),
-         row(RowKind::Add, "    }", Some(1061), None),
-     ]);
--    let mut old_content: Vec<String> = Vec::new();
--    old_content.resize(1030, String::new());
--    old_content[1023] = "    }".to_string();
--    let mut new_content: Vec<String> = Vec::new();
--    new_content.resize(20, String::new());
--    new_content[8] =
--        "    pub fn get(&self, guest_path: &Path) -> Option<&dyn Filesystem> {".to_string();
--    new_content[9] = "        self.filesystems".to_string();
--    new_content[10] = "            .iter()".to_string();
--    new_content[11] =
--        "            .rfind(|fs| guest_path.starts_with(fs.mount_point()))".to_string();
--    new_content[12] = "            .map(|fs| fs.as_ref() as &dyn Filesystem)".to_string();
--    new_content[13] = "    }".to_string();
--    let c = collapse_hunk_rows(&h, false, Some(&old_content), Some(&new_content));
-+    let mut old_content: Vec<&str> = vec![""; 1030];
-+    old_content[1023] = "    }";
-+    let mut new_content: Vec<&str> = vec![""; 20];
-+    new_content[8] = "    pub fn get(&self, guest_path: &Path) -> Option<&dyn Filesystem> {";
-+    new_content[9] = "        self.filesystems";
-+    new_content[10] = "            .iter()";
-+    new_content[11] = "            .rfind(|fs| guest_path.starts_with(fs.mount_point()))";
-+    new_content[12] = "            .map(|fs| fs.as_ref() as &dyn Filesystem)";
-+    new_content[13] = "    }";
-+    let c = collapse_hunk_rows(&h, Some(&old_content), Some(&new_content), None);
-     let rmod = c
-         .iter()
-         .find(|r| r.kind() == RowKind::Mod)
-         .expect("the 1-to-1 mod row");
-
-@@ -1029,19 +1018,18 @@
-             Some(912),
-             None,
-         ),
-     ]);
--    let mut old_content: Vec<String> = vec![String::new(); 800];
--    let mut new_content: Vec<String> = vec![String::new(); 1000];
--    old_content[739] = "fn resolve_layer_stack() {".to_string();
--    old_content[746] = "            .find(|l| l.is_upper())?;".to_string();
--    old_content[770] = "fn dir_exists_at(&self, sub_path: &Path) -> bool {".to_string();
--    new_content[739] = "fn resolve_layer_stack() {".to_string();
--    new_content[899] = "fn dir_exists_at(&self, sub_path: &Path) -> bool {".to_string();
--    new_content[911] =
--        "        self.layers.iter().any(|l| l.path().join(sub_path).is_dir())".to_string();
-+    let mut old_content: Vec<&str> = vec![""; 800];
-+    let mut new_content: Vec<&str> = vec![""; 1000];
-+    old_content[739] = "fn resolve_layer_stack() {";
-+    old_content[746] = "            .find(|l| l.is_upper())?;";
-+    old_content[770] = "fn dir_exists_at(&self, sub_path: &Path) -> bool {";
-+    new_content[739] = "fn resolve_layer_stack() {";
-+    new_content[899] = "fn dir_exists_at(&self, sub_path: &Path) -> bool {";
-+    new_content[911] = "        self.layers.iter().any(|l| l.path().join(sub_path).is_dir())";
- 
--    let collapsed = collapse_hunk_rows(&h, false, Some(&old_content), Some(&new_content));
-+    let collapsed = collapse_hunk_rows(&h, Some(&old_content), Some(&new_content), None);
-     let has_mod = collapsed.iter().any(|r| r.kind() == RowKind::Mod);
-     assert!(
-         !has_mod,
-         "del in resolve_layer_stack must NOT pair as a Mod row with add in dir_exists_at"
-
-@@ -1064,9 +1052,9 @@
-             Some(584),
-             None,
-         ),
-     ]);
--    let collapsed = collapse_hunk_rows(&h, false, None, None);
-+    let collapsed = collapse_hunk_rows(&h, None, None, None);
-     let mod_row = collapsed.iter().find(|r| r.kind() == RowKind::Mod);
-     assert!(
-         mod_row.is_some(),
-         "pub(super) struct and pub struct must pair into a Mod row across doc comment adds"
-
-@@ -1090,14 +1078,14 @@
-             Some(302),
-             None,
-         ),
-     ]);
--    let mut old_content = vec![String::new(); 300];
--    let mut new_content = vec![String::new(); 350];
--    old_content[200] = "fn to_os_string(&self) {".to_string();
--    new_content[280] = "fn into_filesystem(self) {".to_string();
-+    let mut old_content = vec![""; 300];
-+    let mut new_content = vec![""; 350];
-+    old_content[200] = "fn to_os_string(&self) {";
-+    new_content[280] = "fn into_filesystem(self) {";
- 
--    let collapsed = collapse_hunk_rows(&h, false, Some(&old_content), Some(&new_content));
-+    let collapsed = collapse_hunk_rows(&h, Some(&old_content), Some(&new_content), None);
-     let mod_row = collapsed.iter().find(|r| r.kind() == RowKind::Mod);
-     assert!(
-         mod_row.is_some(),
-         "lines inside a renamed method must pair as a Mod row when old fn name does not exist in new content"
-
-@@ -1146,9 +1134,9 @@
-             None,
-         ),
-     ]);
- 
--    let collapsed = collapse_hunk_rows(&h, false, None, None);
-+    let collapsed = collapse_hunk_rows(&h, None, None, None);
-     println!("COLLAPSED COMMENT BLOCK: {:#?}", collapsed);
- }
- 
- #[test]
-
-@@ -1166,9 +1154,9 @@
-             None,
-             Some(770),
-         ),
-     ]);
--    let collapsed = collapse_hunk_rows(&h, false, None, None);
-+    let collapsed = collapse_hunk_rows(&h, None, None, None);
-     println!("COLLAPSED: {:#?}", collapsed);
-     assert_eq!(collapsed.len(), 1, "Should collapse to 1 Mod row");
-     assert_eq!(collapsed[0].kind(), RowKind::Mod);
- }
-
-@@ -1216,37 +1204,47 @@
-             "        self.mount_stack.get_mut(guest_path)",
-             Some(1065),
-             None,
-         ),
-+        row(RowKind::Ctx, "    }", Some(1066), Some(1025)),
-+        row(RowKind::Ctx, "", Some(1067), Some(1026)),
-     ]);
- 
--    let mut new_content: Vec<String> = vec![String::new(); 1100];
--    new_content[1059] = "        self.mount_stack.get(guest_path)".to_string();
--    new_content[1060] = "    }".to_string();
--    new_content[1061] = "".to_string();
--    new_content[1062] =
--        "    /// Mutable variant of [`Self::find_mount`] — for live mode changes".to_string();
-+    let mut new_content: Vec<&str> = vec![""; 1100];
-+    new_content[1059] = "        self.mount_stack.get(guest_path)";
-+    new_content[1060] = "    }";
-+    new_content[1061] = "";
-+    new_content[1062] = "    /// Mutable variant of [`Self::find_mount`] — for live mode changes";
-     new_content[1063] =
--        "    pub fn find_mount_mut(&mut self, guest_path: &Path) -> Option<&mut dyn Filesystem> {"
--            .to_string();
--    new_content[1064] = "        self.mount_stack.get_mut(guest_path)".to_string();
--    new_content[1065] = "    }".to_string();
--    new_content[1066] = "".to_string();
-+        "    pub fn find_mount_mut(&mut self, guest_path: &Path) -> Option<&mut dyn Filesystem> {";
-+    new_content[1064] = "        self.mount_stack.get_mut(guest_path)";
-+    new_content[1065] = "    }";
-+    new_content[1066] = "";
- 
--    let collapsed = collapse_hunk_rows(&h, false, None, Some(&new_content));
--    // The first row should be the mod at 1060
-+    let rs = lang_profile("rs");
-+    let collapsed = collapse_hunk_rows(&h, None, Some(&new_content), rs);
-+    // The mod leads; the reflowed del chain follows; the released `}` and blank
-+    // read as context, and the absorbed trailing `}` and blank read as adds.
-     assert_eq!(collapsed[0].kind(), RowKind::Mod);
-     assert_eq!(collapsed[0].new_line(), Some(1060));
--
--    // The first addition in collapsed should be at 1063 (NOT 1061)
--    assert_eq!(collapsed[4].kind(), RowKind::Add);
--    assert_eq!(collapsed[4].new_line(), Some(1063));
--
--    // The additions should end with lines 1066 ("    }") and 1067 ("")
--    assert_eq!(collapsed.last().unwrap().new_line(), Some(1067));
--    assert_eq!(collapsed.last().unwrap().text(), "");
--    assert_eq!(collapsed[collapsed.len() - 2].text(), "    }");
--    assert_eq!(collapsed[collapsed.len() - 2].new_line(), Some(1066));
-+    assert_eq!(collapsed[1].kind(), RowKind::Del);
-+    assert_eq!(
-+        collapsed[5].kind(),
-+        RowKind::Ctx,
-+        "released brace is context"
-+    );
-+    assert_eq!(collapsed[5].new_line(), Some(1061));
-+    assert_eq!(
-+        collapsed[6].kind(),
-+        RowKind::Ctx,
-+        "released blank is context"
-+    );
-+    assert_eq!(collapsed[6].new_line(), Some(1062));
-+    assert_eq!(collapsed[7].kind(), RowKind::Add);
-+    assert_eq!(collapsed[7].new_line(), Some(1063));
-+    assert_eq!(collapsed[10].kind(), RowKind::Add, "absorbed brace is add");
-+    assert_eq!(collapsed[10].new_line(), Some(1066));
-+    assert_eq!(collapsed[11].new_line(), Some(1067));
- }
- 
- #[test]
- fn test_hunk_patience_anchoring_prevents_cross_block_mispairing() {
-
-@@ -1271,9 +1269,10 @@
-         row(RowKind::Add, "    val", Some(22), None),
-         row(RowKind::Add, "}", Some(23), None),
-     ]);
- 
--    let collapsed = collapse_hunk_rows(&h, false, None, None);
-+    let rs = lang_profile("rs");
-+    let collapsed = collapse_hunk_rows(&h, None, None, rs);
-     let alpha_head = collapsed
-         .iter()
-         .find(|r| r.text().contains("pub fn alpha()"))
-         .expect("alpha head");
-
-@@ -1328,9 +1327,9 @@
-         row(RowKind::Add, "        let alpha = 100;", Some(302), None),
-         row(RowKind::Add, "        let beta = 200;", Some(303), None),
-     ]);
- 
--    let collapsed = collapse_hunk_rows(&h, false, None, None);
-+    let collapsed = collapse_hunk_rows(&h, None, None, None);
- 
-     // Row 0: let prefix Ctx at line 300
-     assert_eq!(collapsed[0].kind(), RowKind::Ctx);
-     assert_eq!(collapsed[0].new_line(), Some(300));
-
-@@ -1375,9 +1374,9 @@
-             None,
-         ),
-     ]);
- 
--    let collapsed = collapse_hunk_rows(&h, false, None, None);
-+    let collapsed = collapse_hunk_rows(&h, None, None, None);
- 
-     // Row 0: Deleted doc comment stays Del (does not pair with code line)
-     assert_eq!(collapsed[0].kind(), RowKind::Del);
-     assert_eq!(collapsed[0].old_line(), Some(70));
-
-@@ -1413,9 +1412,9 @@
-             None,
-         ),
-     ]);
- 
--    let collapsed = collapse_hunk_rows(&h, false, None, None);
-+    let collapsed = collapse_hunk_rows(&h, None, None, None);
- 
-     // Row 0 in Cluster 0 remains a Del
-     assert_eq!(collapsed[0].kind(), RowKind::Del);
-     assert_eq!(collapsed[0].old_line(), Some(10));
-```
-
-</details>
-
-<details open>
-<summary><b>src/counts/mod.rs -> crates/diffuse-core/src/counts/mod.rs</b> <code>(renamed, 1.3kB ➞ 2kB: -19 +40)</code></summary>
-
-```diff
-@@ -1,9 +1,42 @@
- //! File and row count calculation for review summaries.
- 
 +use serde::{Deserialize, Serialize};
 +
- use crate::parse::{DiffFile, Row};
- 
++use crate::parse::{DiffFile, Row};
++
 +/// Aggregated line-level change counts for a diff file.
 +#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 +pub struct FileCounts {
@@ -10623,119 +14885,43 @@
 +    }
 +}
 +
- /// Display counts: moves are neither added nor removed; mods are one row.
++/// Display counts: moves are neither added nor removed; mods are one row.
 +#[tracing::instrument(level = "trace", ret, skip(f), fields(path = %f.path))]
- pub fn file_counts(f: &DiffFile) -> FileCounts {
-     let mut adds = 0usize;
-     let mut dels = 0usize;
-     let mut mods = 0usize;
-
-@@ -20,33 +53,21 @@
-         }
-     }
-     // Each moved add represents one relocated line-pair (the matching del is
-     // absorbed or displayed muted — either way it is not a change).
--    FileCounts {
++pub fn file_counts(f: &DiffFile) -> FileCounts {
++    let mut adds = 0usize;
++    let mut dels = 0usize;
++    let mut mods = 0usize;
++    let mut movs = 0usize;
++    for h in &f.hunks {
++        for r in &h.rows {
++            match r {
++                Row::Add(_) => adds += 1,
++                Row::Del(_) => dels += 1,
++                Row::Mod { .. } => mods += 1,
++                Row::Mov { .. } => movs += 1,
++                Row::Ctx(_) | Row::Sep(_) => {}
++            }
++        }
++    }
++    // Each moved add represents one relocated line-pair (the matching del is
++    // absorbed or displayed muted — either way it is not a change).
 +    let counts = FileCounts {
-         adds,
-         dels,
-         mods,
-         movs,
--    }
--}
++        adds,
++        dels,
++        mods,
++        movs,
 +    };
- 
--#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
--pub struct FileCounts {
--    pub adds: usize,
--    pub dels: usize,
--    pub mods: usize,
--    pub movs: usize,
--}
++
 +    crate::ensure!(
 +        counts.adds == adds && counts.dels == dels && counts.mods == mods && counts.movs == movs,
 +        "Calculated FileCounts must match row accumulations"
 +    );
- 
--impl FileCounts {
--    pub fn reverse(&self) -> Self {
--        FileCounts {
--            adds: self.dels,
--            dels: self.adds,
--            mods: self.mods,
--            movs: self.movs,
--        }
--    }
++
 +    counts
- }
- 
- #[cfg(test)]
- mod tests;
-```
-
-</details>
-
-<details open>
-<summary><b>src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs</b> <code>(renamed, 3.1kB: -5 +6)</code></summary>
-
-```diff
-@@ -37,8 +37,9 @@
-         old_line_count: 20,
-         new_content: Vec::new(),
-         old_content: Vec::new(),
-         hunks,
-+        raw_hunks: Vec::new(),
-         no_content: false,
-     }
- }
- 
-
-@@ -47,18 +48,18 @@
- // absorbed reflow leaves no moved rows.
- #[test]
- fn counts_after_modified_pair_collapse() {
-     let mut f = file(vec![hunk(vec![
--        del(1, "old one"),
--        add(1, "new one"),
-+        del(1, "let old_result = calculate();"),
-+        add(1, "let new_result = calculate();"),
-         add(2, "extra line"),
-         add(3, ""), // section break
-         del(4, "moved line"),
-         add(4, "moved line"),
-         add(5, "after the blank"),
-     ])]);
-     mark_moves(&mut f);
--    f.hunks[0].rows = collapse_hunk_rows(&f.hunks[0], false, None, None);
-+    f.hunks[0].rows = collapse_hunk_rows(&f.hunks[0], None, None, None);
-     let counts = file_counts(&f);
-     assert_eq!(
-         counts,
-         FileCounts {
-
-@@ -79,9 +80,9 @@
-         del(1, "old one"),
-         add(1, "completely different"),
-     ])]);
-     mark_moves(&mut f);
--    f.hunks[0].rows = collapse_hunk_rows(&f.hunks[0], false, None, None);
-+    f.hunks[0].rows = collapse_hunk_rows(&f.hunks[0], None, None, None);
-     let counts = file_counts(&f);
-     assert_eq!(counts.adds, 1, "one add");
-     assert_eq!(counts.dels, 1, "one del");
-     assert_eq!(counts.mods, 0);
-
-@@ -92,9 +93,9 @@
- #[test]
- fn counts_moved_pair_is_neither_add_nor_del() {
-     let mut f = file(vec![hunk(vec![del(1, "moved line"), add(1, "moved line")])]);
-     mark_moves(&mut f);
--    f.hunks[0].rows = collapse_hunk_rows(&f.hunks[0], false, None, None);
-+    f.hunks[0].rows = collapse_hunk_rows(&f.hunks[0], None, None, None);
-     let counts = file_counts(&f);
-     // The moved pair is a pure reflow — fully absorbed: the del drops with
-     // its paired add, nothing survives the collapse (verified against the
-     // TS engine: same all-zero counts).
++}
++
++#[cfg(test)]
++mod tests;
 ```
 
 </details>
@@ -10744,7 +14930,7 @@
 <summary><b>crates/diffuse-core/src/dbc/mod.rs</b> <code>(added, 3.2kB: -0 +98)</code></summary>
 
 ```diff
-@@ -0,0 +1,98 @@
+@@ -1,0 +1,98 @@
 +//! Design by Contract (DbC) assertions and invariant enforcement.
 +//!
 +//! Provides `require!`, `ensure!`, and `invariant!` macros that validate
@@ -10851,7 +15037,7 @@
 <summary><b>crates/diffuse-core/src/dbc/tests.rs</b> <code>(added, 2.3kB: -0 +94)</code></summary>
 
 ```diff
-@@ -0,0 +1,94 @@
+@@ -1,0 +1,94 @@
 +use super::*;
 +
 +#[test]
@@ -10954,7 +15140,7 @@
 <summary><b>crates/diffuse-core/src/git/mod.rs</b> <code>(added, 23kB: -0 +695)</code></summary>
 
 ```diff
-@@ -0,0 +1,695 @@
+@@ -1,0 +1,695 @@
 +//! Git plumbing, ref resolution, and repo status loader for diffuse.
 +//!
 +//! Port of TypeScript's `resolveRefs`, `loadReview`, and `rustBackendLoad`.
@@ -11658,7 +15844,7 @@
 <summary><b>crates/diffuse-core/src/git/tests.rs</b> <code>(added, 5kB: -0 +184)</code></summary>
 
 ```diff
-@@ -0,0 +1,184 @@
+@@ -1,0 +1,184 @@
 +use super::*;
 +
 +#[test]
@@ -11848,888 +16034,10 @@
 </details>
 
 <details open>
-<summary><b>src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs</b> <code>(renamed, 18kB ➞ 28kB: -84 +405)</code></summary>
-
-```diff
-@@ -7,73 +7,325 @@
- //! the same tokens are unmatched, the spans index the same text the
- //! renderer receives, so behavior is identical; only the raw offset
- //! values differ for non-ASCII lines.
- 
-+use rustc_hash::{FxHashMap, FxHashSet};
-+
- use crate::parse::Spans;
--use regex::Regex;
--use std::{
--    collections::{HashMap, HashSet},
--    sync::OnceLock,
--};
- 
- /// Slice `s` by char offsets (the port's span convention). The JS
- /// `String.slice(start, end)` clamps out-of-range indices and returns an
- /// empty slice for `start >= end` — the port must be total too: a
- /// whole-line gate or an empty del/add line yields empty spans `(0,0)`,
- /// and `wholesalePair` slices them (an empty del line is a valid row).
- pub fn char_slice(s: &str, start: usize, end: usize) -> &str {
--    let len = s.chars().count();
-+    let len = char_len(s);
-     let start = start.min(len);
-     let end = end.min(len).max(start);
--    let start_byte = s.char_indices().nth(start).map_or(s.len(), |(i, _)| i);
--    if end == start {
--        return &s[start_byte..start_byte];
-+    if start >= end {
-+        return "";
-+    }
-+    if s.is_ascii() {
-+        return &s[start..end];
-     }
--    // The end byte is the char at `end - 1`'s START byte plus its UTF-8
--    // length (a multi-byte char must not leave a non-boundary end).
-+    let start_byte = s.char_indices().nth(start).map_or(s.len(), |(i, _)| i);
-     let end_byte = match s.char_indices().nth(end - 1) {
-         Some((i, c)) => i + c.len_utf8(),
-         None => s.len(),
-     };
-     &s[start_byte..end_byte]
- }
- 
- /// Number of chars in `s` (the port's span unit).
-+#[inline]
- pub fn char_len(s: &str) -> usize {
-+    if s.is_ascii() {
-+        s.len()
-+    } else {
--    s.chars().count()
-+        s.chars().count()
--}
-+    }
-+}
-+
-+#[inline]
-+fn is_ws_char(c: char) -> bool {
-+    c.is_whitespace() || c == '\u{200b}' || c == '\u{feff}'
-+}
-+
-+#[inline]
-+fn is_op_char(c: char) -> bool {
-+    matches!(
-+        c,
-+        '<' | '>'
-+            | '!'
-+            | '='
-+            | '+'
-+            | '-'
-+            | '*'
-+            | '/'
-+            | '\\'
-+            | '|'
-+            | '&'
-+            | '^'
-+            | '%'
-+            | '~'
-+            | '?'
-+            | ':'
-+            | '.'
-+            | '_'
-+    )
-+}
-+
-+#[inline]
-+fn is_delim_char(c: char) -> bool {
-+    matches!(
-+        c,
-+        '(' | ')' | '[' | ']' | '{' | '}' | ';' | ',' | '@' | '#' | '`' | '"'
-+    )
-+}
-+
-+const KIND_WORD: u8 = 0;
-+const KIND_WS: u8 = 1;
-+const KIND_DELIM: u8 = 2;
-+const KIND_OP: u8 = 3;
-+
-+const ASCII_KIND: [u8; 128] = {
-+    let mut table = [KIND_WORD; 128];
-+    // Whitespace
-+    table[b' ' as usize] = KIND_WS;
-+    table[b'\t' as usize] = KIND_WS;
-+    table[b'\n' as usize] = KIND_WS;
-+    table[b'\r' as usize] = KIND_WS;
-+    table[0x0C] = KIND_WS; // form feed \f
-+    table[0x0B] = KIND_WS; // vertical tab \v
-+
-+    // Delimiters
-+    table[b'(' as usize] = KIND_DELIM;
-+    table[b')' as usize] = KIND_DELIM;
-+    table[b'[' as usize] = KIND_DELIM;
-+    table[b']' as usize] = KIND_DELIM;
-+    table[b'{' as usize] = KIND_DELIM;
-+    table[b'}' as usize] = KIND_DELIM;
-+    table[b';' as usize] = KIND_DELIM;
-+    table[b',' as usize] = KIND_DELIM;
-+    table[b'@' as usize] = KIND_DELIM;
-+    table[b'#' as usize] = KIND_DELIM;
-+    table[b'`' as usize] = KIND_DELIM;
-+    table[b'"' as usize] = KIND_DELIM;
-+
-+    // Operators
-+    table[b'<' as usize] = KIND_OP;
-+    table[b'>' as usize] = KIND_OP;
-+    table[b'!' as usize] = KIND_OP;
-+    table[b'=' as usize] = KIND_OP;
-+    table[b'+' as usize] = KIND_OP;
-+    table[b'-' as usize] = KIND_OP;
-+    table[b'*' as usize] = KIND_OP;
-+    table[b'/' as usize] = KIND_OP;
-+    table[b'\\' as usize] = KIND_OP;
-+    table[b'|' as usize] = KIND_OP;
-+    table[b'&' as usize] = KIND_OP;
-+    table[b'^' as usize] = KIND_OP;
-+    table[b'%' as usize] = KIND_OP;
-+    table[b'~' as usize] = KIND_OP;
-+    table[b'?' as usize] = KIND_OP;
-+    table[b':' as usize] = KIND_OP;
-+    table[b'.' as usize] = KIND_OP;
-+    table[b'_' as usize] = KIND_OP;
-+
-+    table
-+};
- 
- /// Tokenize a diff line into word/operator tokens (whitespace + punctuation
- /// are separate tokens so `->` → `=>` highlights a single character). Zero-copy
- /// slices.
--pub fn tokenize_line(text: &str) -> Vec<&str> {
--    static RE: OnceLock<Regex> = OnceLock::new();
--    let re = RE.get_or_init(|| {
--        Regex::new(r#"([\p{White_Space}\u200b]+|[<>!=+\-*\/\\|&^%~?:._]+|[()\[\]{};,@#`"])"#)
--            .expect("tokenizer regex")
--    });
--    let mut out = Vec::new();
--    let mut last = 0;
--    for m in re.find_iter(text) {
--        if m.start() > last {
--            let seg = &text[last..m.start()];
--            if !seg.is_empty() {
--                out.push(seg);
-+/// Iterate through word/operator tokens with zero allocations.
-+#[inline]
-+pub fn for_each_token<'a>(text: &'a str, mut f: impl FnMut(&'a str)) {
-+    if text.is_empty() {
-+        return;
-+    }
-+
-+    if text.is_ascii() {
-+        let bytes = text.as_bytes();
-+        let len = bytes.len();
-+        let mut i = 0;
-+        while i < len {
-+            let start = i;
-+            let kind = ASCII_KIND[bytes[i] as usize];
-+            match kind {
-+                KIND_DELIM => {
-+                    i += 1;
-+                    f(&text[start..i]);
-+                }
-+                KIND_WS => {
-+                    i += 1;
-+                    while i < len && ASCII_KIND[bytes[i] as usize] == KIND_WS {
-+                        i += 1;
--            }
-+                    }
-+                    f(&text[start..i]);
--        }
-+                }
--        let seg = m.as_str();
--        if !seg.is_empty() {
--            out.push(seg);
-+                KIND_OP => {
-+                    i += 1;
-+                    while i < len && ASCII_KIND[bytes[i] as usize] == KIND_OP {
-+                        i += 1;
-+                    }
-+                    f(&text[start..i]);
-+                }
-+                _ => {
-+                    i += 1;
-+                    while i < len && ASCII_KIND[bytes[i] as usize] == KIND_WORD {
-+                        i += 1;
-+                    }
-+                    f(&text[start..i]);
-+                }
-+            }
-+        }
-+        return;
-+    }
-+
-+    let mut chars = text.char_indices().peekable();
-+    while let Some(&(start_byte, c)) = chars.peek() {
-+        if is_ws_char(c) {
-+            chars.next();
-+            while let Some(&(_, next_c)) = chars.peek() {
-+                if is_ws_char(next_c) {
-+                    chars.next();
-+                } else {
-+                    break;
-+                }
-+            }
-+            let end_byte = chars.peek().map_or(text.len(), |&(i, _)| i);
-+            f(&text[start_byte..end_byte]);
-+        } else if is_delim_char(c) {
-+            chars.next();
-+            let end_byte = chars.peek().map_or(text.len(), |&(i, _)| i);
-+            f(&text[start_byte..end_byte]);
-+        } else if is_op_char(c) {
-+            chars.next();
-+            while let Some(&(_, next_c)) = chars.peek() {
-+                if is_op_char(next_c) {
-+                    chars.next();
-+                } else {
-+                    break;
-+                }
-+            }
-+            let end_byte = chars.peek().map_or(text.len(), |&(i, _)| i);
-+            f(&text[start_byte..end_byte]);
-+        } else {
-+            chars.next();
-+            while let Some(&(_, next_c)) = chars.peek() {
-+                if is_ws_char(next_c) || is_delim_char(next_c) || is_op_char(next_c) {
-+                    break;
--        }
-+                }
--        last = m.end();
-+                chars.next();
--    }
-+            }
--    if last < text.len() {
--        let seg = &text[last..];
--        if !seg.is_empty() {
--            out.push(seg);
-+            let end_byte = chars.peek().map_or(text.len(), |&(i, _)| i);
-+            f(&text[start_byte..end_byte]);
-         }
-     }
--    out
-+}
-+
-+/// Zero-allocation iterator over word/operator tokens in a line.
-+#[derive(Clone)]
-+pub struct LineTokenizer<'a> {
-+    text: &'a str,
-+    pos: usize,
-+    is_ascii: bool,
-+}
-+
-+impl<'a> Iterator for LineTokenizer<'a> {
-+    type Item = &'a str;
-+
-+    #[inline]
-+    fn next(&mut self) -> Option<Self::Item> {
-+        if self.pos >= self.text.len() {
-+            return None;
-+        }
-+        if self.is_ascii {
-+            let bytes = self.text.as_bytes();
-+            let len = bytes.len();
-+            let start = self.pos;
-+            let kind = ASCII_KIND[bytes[start] as usize];
-+            let mut i = start + 1;
-+            match kind {
-+                KIND_DELIM => {}
-+                KIND_WS => {
-+                    while i < len && ASCII_KIND[bytes[i] as usize] == KIND_WS {
-+                        i += 1;
-+                    }
-+                }
-+                KIND_OP => {
-+                    while i < len && ASCII_KIND[bytes[i] as usize] == KIND_OP {
-+                        i += 1;
-+                    }
-+                }
-+                _ => {
-+                    while i < len && ASCII_KIND[bytes[i] as usize] == KIND_WORD {
-+                        i += 1;
-+                    }
-+                }
-+            }
-+            self.pos = i;
-+            Some(&self.text[start..i])
-+        } else {
-+            let rem = &self.text[self.pos..];
-+            let mut chars = rem.chars();
-+            let c = chars.next()?;
-+            let c_len = c.len_utf8();
-+            if is_ws_char(c) {
-+                let mut advance = c_len;
-+                for next_c in chars {
-+                    if is_ws_char(next_c) {
-+                        advance += next_c.len_utf8();
-+                    } else {
-+                        break;
-+                    }
-+                }
-+                let start = self.pos;
-+                self.pos += advance;
-+                Some(&self.text[start..self.pos])
-+            } else if is_delim_char(c) {
-+                let start = self.pos;
-+                self.pos += c_len;
-+                Some(&self.text[start..self.pos])
-+            } else if is_op_char(c) {
-+                let mut advance = c_len;
-+                for next_c in chars {
-+                    if is_op_char(next_c) {
-+                        advance += next_c.len_utf8();
-+                    } else {
-+                        break;
-+                    }
-+                }
-+                let start = self.pos;
-+                self.pos += advance;
-+                Some(&self.text[start..self.pos])
-+            } else {
-+                let mut advance = c_len;
-+                for next_c in chars {
-+                    if is_ws_char(next_c) || is_delim_char(next_c) || is_op_char(next_c) {
-+                        break;
-+                    }
-+                    advance += next_c.len_utf8();
-+                }
-+                let start = self.pos;
-+                self.pos += advance;
-+                Some(&self.text[start..self.pos])
-+            }
-+        }
-+    }
-+}
-+
-+/// Tokenize a diff line into word/operator tokens (whitespace + punctuation
-+/// are separate tokens so `->` → `=>` highlights a single character). Zero-copy
-+/// iterator.
-+#[inline]
-+pub fn tokenize_line<'a>(text: &'a str) -> LineTokenizer<'a> {
-+    LineTokenizer {
-+        text,
-+        pos: 0,
-+        is_ascii: text.is_ascii(),
-+    }
- }
- 
- /// The TS `/\s/` test — ASCII whitespace (JS `\s` without the `u` flag),
- /// NOT Unicode whitespace. Tokens from `tokenize_line` are single-class, so
-
-@@ -88,14 +340,14 @@
- }
- 
- /// Computes unambiguous unique token anchors (Patience diff pre-pass).
- pub fn unique_token_anchors(a: &[&str], b: &[&str]) -> Vec<(usize, usize)> {
--    let mut a_counts: HashMap<&str, (usize, usize)> = HashMap::new();
-+    let mut a_counts: FxHashMap<&str, (usize, usize)> = FxHashMap::default();
-     for (i, &t) in a.iter().enumerate() {
-         let entry = a_counts.entry(t).or_insert((0, i));
-         entry.0 += 1;
-     }
--    let mut b_counts: HashMap<&str, (usize, usize)> = HashMap::new();
-+    let mut b_counts: FxHashMap<&str, (usize, usize)> = FxHashMap::default();
-     for (j, &t) in b.iter().enumerate() {
-         let entry = b_counts.entry(t).or_insert((0, j));
-         entry.0 += 1;
-     }
-
-@@ -147,9 +399,9 @@
-     lis
- }
- 
- /// Core LCS backtrace over string slices.
--pub fn raw_lcs_pairs(a: &[&str], b: &[&str]) -> HashMap<usize, usize> {
-+pub fn raw_lcs_pairs(a: &[&str], b: &[&str]) -> FxHashMap<usize, usize> {
-     raw_lcs_pairs_with_lookahead(a, b, None, None)
- }
- 
- /// Core LCS backtrace with optional boundary lookahead tokens from parent line.
-
-@@ -157,13 +409,13 @@
-     a: &[&str],
-     b: &[&str],
-     next_a: Option<&str>,
-     next_b: Option<&str>,
--) -> HashMap<usize, usize> {
-+) -> FxHashMap<usize, usize> {
-     let n = a.len();
-     let m = b.len();
-     if n == 0 || m == 0 {
--        return HashMap::new();
-+        return FxHashMap::default();
-     }
-     let mut dp = vec![0u32; (n + 1) * (m + 1)];
-     let idx = |i: usize, j: usize| i * (m + 1) + j;
-     for i in (0..n).rev() {
-
-@@ -174,9 +426,9 @@
-                 dp[idx(i + 1, j)].max(dp[idx(i, j + 1)])
-             };
-         }
-     }
--    let mut pairs = HashMap::new();
-+    let mut pairs = FxHashMap::default();
-     let mut i = 0;
-     let mut j = 0;
-     let mut in_add_run = false;
-     while i < n && j < m {
-
-@@ -232,9 +484,9 @@
- 
- /// LCS backtrace: map of old-token index → matched new-token index.
- /// Combines recursive Patience unique token anchoring with run-continuation
- /// LCS.
--pub fn lcs_pairs(a: &[&str], b: &[&str]) -> HashMap<usize, usize> {
-+pub fn lcs_pairs(a: &[&str], b: &[&str]) -> FxHashMap<usize, usize> {
-     lcs_pairs_recursive(a, b, None, None)
- }
- 
- /// Recursive Patience LCS backtrace with anchor lookahead context.
-
-@@ -242,17 +494,17 @@
-     a: &[&str],
-     b: &[&str],
-     next_a: Option<&str>,
-     next_b: Option<&str>,
--) -> HashMap<usize, usize> {
-+) -> FxHashMap<usize, usize> {
-     if a.is_empty() || b.is_empty() {
--        return HashMap::new();
-+        return FxHashMap::default();
-     }
-     let anchors = unique_token_anchors(a, b);
-     if anchors.is_empty() {
-         return raw_lcs_pairs_with_lookahead(a, b, next_a, next_b);
-     }
--    let mut pairs = HashMap::new();
-+    let mut pairs = FxHashMap::default();
-     let mut a_prev = 0;
-     let mut b_prev = 0;
-     for &(ai, bi) in &anchors {
-         if ai > a_prev && bi > b_prev {
-
-@@ -278,10 +530,10 @@
- pub fn lcs_pairs_anchored(
-     a: &[&str],
-     b: &[&str],
-     anchors: &[(usize, usize)],
--) -> HashMap<usize, usize> {
--    let mut pairs = HashMap::new();
-+) -> FxHashMap<usize, usize> {
-+    let mut pairs = FxHashMap::default();
-     let mut a_prev = 0;
-     let mut b_prev = 0;
-     for &(ai, bi) in anchors {
-         if ai > a_prev && bi > b_prev {
-
-@@ -316,13 +568,13 @@
-     a: &[u32],
-     b: &[u32],
-     id_ws: &[bool],
-     id_alnum: &[bool],
--) -> HashMap<usize, usize> {
-+) -> FxHashMap<usize, usize> {
-     let n = a.len();
-     let m = b.len();
-     if n == 0 || m == 0 {
--        return HashMap::new();
-+        return FxHashMap::default();
-     }
-     let mut dp = vec![0u32; (n + 1) * (m + 1)];
-     for i in (0..n).rev() {
-         let row = i * (m + 1);
-
-@@ -335,9 +587,9 @@
-                 dp[next + j].max(dp[row + j + 1])
-             };
-         }
-     }
--    let mut pairs = HashMap::new();
-+    let mut pairs = FxHashMap::default();
-     let mut i = 0;
-     let mut j = 0;
-     let mut in_add_run = false;
-     while i < n && j < m {
-
-@@ -407,27 +659,63 @@
-     let m = b.len();
-     if n == 0 || m == 0 {
-         return 0;
-     }
--    scratch.clear();
--    scratch.resize((n + 1) * (m + 1), 0);
--    let dp = scratch.as_mut_slice();
--    for i in (0..n).rev() {
--        let row = i * (m + 1);
--        let next = row + m + 1;
--        let ai = a[i];
--        for j in (0..m).rev() {
--            dp[row + j] = if ai == b[j] {
--                dp[next + j + 1] + 1
-+    if a == b {
-+        let mut total = 0;
-+        for (idx, &id) in b.iter().enumerate() {
-+            if let Some(&is_ws) = id_ws.get(id as usize)
-+                && !is_ws
-+            {
-+                total += b_token_chars.get(idx).copied().unwrap_or(0);
-+            }
-+        }
-+        return total;
-+    }
-+    let stride = m + 1;
-+    let total_len = (n + 1) * stride;
-+    if scratch.len() < total_len {
-+        scratch.resize(total_len, 0);
-+    }
-+    let dp_ptr = scratch.as_mut_ptr();
-+    unsafe {
-+        let mut next_row_ptr = dp_ptr.add(n * stride);
-+        for col in 0..=m {
-+            *next_row_ptr.add(col) = 0;
-+        }
-+        let mut i = n;
-+        while i > 0 {
-+            i -= 1;
-+            let curr_row_ptr = dp_ptr.add(i * stride);
-+            *curr_row_ptr.add(m) = 0;
-+            let ai = *a.get_unchecked(i);
-+            let mut j = m;
-+            let mut right = 0;
-+            while j > 0 {
-+                j -= 1;
-+                let bj = *b.get_unchecked(j);
-+                let val = if ai == bj {
-+                    *next_row_ptr.add(j + 1) + 1
--            } else {
-+                } else {
--                dp[next + j].max(dp[row + j + 1])
-+                    let down = *next_row_ptr.add(j);
-+                    down.max(right)
--            };
-+                };
-+                *curr_row_ptr.add(j) = val;
-+                right = val;
-+            }
-+            next_row_ptr = curr_row_ptr;
-         }
-     }
-+    let dp = &mut scratch[..total_len];
-+    if dp[0] == 0 {
-+        return 0;
-+    }
-     let mut matched = 0usize;
-     let mut i = 0;
-     let mut j = 0;
-     let mut in_add_run = false;
-+    let mut row_curr = 0;
-+    let mut row_next = stride;
-     while i < n && j < m {
-         if a[i] == b[j] {
-             if id_ws[a[i] as usize]
-                 && in_add_run
-
-@@ -436,39 +724,45 @@
-                 j += 1;
-                 continue;
-             }
-             if in_add_run
--                && dp[i * (m + 1) + j + 1] == dp[i * (m + 1) + j]
--                && (j + 1..m).any(|k| {
--                    b[k] == a[i] && dp[(i + 1) * (m + 1) + k + 1] + 1 == dp[i * (m + 1) + j]
--                })
-+                && dp[row_curr + j + 1] == dp[row_curr + j]
-+                && (j + 1..m).any(|k| b[k] == a[i] && dp[row_next + k + 1] + 1 == dp[row_curr + j])
-             {
-                 j += 1;
-                 continue;
-             }
-             matched += b_token_chars[j];
-             i += 1;
-             j += 1;
-+            row_curr += stride;
-+            row_next += stride;
-             in_add_run = false;
--        } else if dp[(i + 1) * (m + 1) + j] > dp[i * (m + 1) + j + 1] {
-+        } else if dp[row_next + j] > dp[row_curr + j + 1] {
-             i += 1;
--        } else if dp[(i + 1) * (m + 1) + j] < dp[i * (m + 1) + j + 1] {
-+            row_curr += stride;
-+            row_next += stride;
-+        } else if dp[row_next + j] < dp[row_curr + j + 1] {
-             j += 1;
-             in_add_run = true;
-         } else if id_ws[a[i] as usize] && !id_ws[b[j] as usize] {
-             if i + 1 < n && a[i + 1] == b[j] {
-                 i += 1;
-+                row_curr += stride;
-+                row_next += stride;
-             } else {
-                 j += 1;
-                 in_add_run = true;
-             }
-         } else if id_ws[b[j] as usize] && !id_ws[a[i] as usize] {
-             j += 1;
-             in_add_run = true;
--        } else if !b[j + 1..].iter().any(|t| *t == a[i])
-+        } else if !b[j + 1..].contains(&a[i])
-             || (!id_alnum[a[i] as usize] && id_alnum[b[j] as usize])
-         {
-             i += 1;
-+            row_curr += stride;
-+            row_next += stride;
-         } else {
-             j += 1;
-             in_add_run = true;
-         }
-
-@@ -476,9 +770,9 @@
-     matched
- }
- 
- /// Char-offset spans of the UNMATCHED (changed) tokens in `toks`.
--pub fn spans_from(text: &str, toks: &[&str], matched: &HashSet<usize>) -> Vec<(usize, usize)> {
-+pub fn spans_from(text: &str, toks: &[&str], matched: &FxHashSet<usize>) -> Vec<(usize, usize)> {
-     let mut spans = Vec::new();
-     let mut pos = 0usize;
-     let mut run_start: Option<usize> = None;
-     for (i, t) in toks.iter().enumerate() {
-
-@@ -507,11 +801,12 @@
-  * Word-level change spans between an old and a new line. Both sides get the
-  * runs of tokens that have no LCS counterpart; a line with no counterpart
-  * (pure add/del) yields no spans (the line-level shade covers it).
-  */
-+#[tracing::instrument(level = "trace", ret, skip_all, fields(old_len = old_text.len(), new_len = new_text.len()))]
- pub fn word_spans(old_text: &str, new_text: &str) -> WordSpans {
--    let ot = tokenize_line(old_text);
--    let nt = tokenize_line(new_text);
-+    let ot: Vec<&str> = tokenize_line(old_text).collect();
-+    let nt: Vec<&str> = tokenize_line(new_text).collect();
-     // Cap: long lines fall back to whole-line highlighting.
-     if ot.len() * nt.len() > 40_000 {
-         return WordSpans::default();
-     }
-
-@@ -521,10 +816,10 @@
-         lcs_pairs_anchored(&ot, &nt, &anchors)
-     } else {
-         raw_lcs_pairs(&ot, &nt)
-     };
--    let mut matched_old = HashSet::new();
--    let mut matched_new = HashSet::new();
-+    let mut matched_old = FxHashSet::default();
-+    let mut matched_new = FxHashSet::default();
-     for (o, n) in &pairs {
-         matched_old.insert(*o);
-         matched_new.insert(*n);
-     }
-
-@@ -541,18 +836,42 @@
-         matched_chars as f64 / char_len(new_text) as f64
-     } else {
-         0.0
-     };
--    if !has_anchors && ratio < 0.25 {
--        return WordSpans {
-+    let res = if !has_anchors && ratio < 0.25 {
-+        WordSpans {
-             del: vec![(0, char_len(old_text))],
-             add: vec![(0, char_len(new_text))],
--        };
--    }
-+        }
-+    } else {
--    WordSpans {
-+        WordSpans {
--        del: merge_whitespace_gaps(old_text, spans_from(old_text, &ot, &matched_old)),
-+            del: merge_whitespace_gaps(old_text, spans_from(old_text, &ot, &matched_old)),
--        add: merge_whitespace_gaps(new_text, spans_from(new_text, &nt, &matched_new)),
-+            add: merge_whitespace_gaps(new_text, spans_from(new_text, &nt, &matched_new)),
--    }
-+        }
-+    };
-+
-+    crate::ensure!(
-+        res.del
-+            .iter()
-+            .all(|&(start, end)| start <= end && end <= char_len(old_text)),
-+        "WordSpans del spans must fall within old_text bounds"
-+    );
-+    crate::ensure!(
-+        res.add
-+            .iter()
-+            .all(|&(start, end)| start <= end && end <= char_len(new_text)),
-+        "WordSpans add spans must fall within new_text bounds"
-+    );
-+    crate::ensure!(
-+        res.del.windows(2).all(|w| w[0].1 <= w[1].0),
-+        "WordSpans del spans must be non-overlapping and sorted"
-+    );
-+    crate::ensure!(
-+        res.add.windows(2).all(|w| w[0].1 <= w[1].0),
-+        "WordSpans add spans must be non-overlapping and sorted"
-+    );
-+
-+    res
- }
- 
- fn merge_whitespace_gaps(text: &str, spans: Vec<(usize, usize)>) -> Vec<(usize, usize)> {
-     if spans.is_empty() {
-```
-
-</details>
-
-<details open>
-<summary><b>src/lcs/tests.rs -> crates/diffuse-core/src/lcs/tests.rs</b> <code>(renamed, 9kB ➞ 12kB: -6 +94)</code></summary>
-
-```diff
-@@ -157,10 +157,10 @@
- #[test]
- fn test_lcs_tie_break_minimizes_span_fragmentation() {
-     let old_line = "if k < floor {";
-     let new_line = "if let Some(floor) = floor";
--    let ot = tokenize_line(old_line);
--    let nt = tokenize_line(new_line);
-+    let ot: Vec<&str> = tokenize_line(old_line).collect();
-+    let nt: Vec<&str> = tokenize_line(new_line).collect();
-     let pairs = lcs_pairs(&ot, &nt);
-     assert_eq!(
-         pairs.get(&6),
-         Some(&11),
-
-@@ -171,10 +171,10 @@
- #[test]
- fn test_patience_unique_token_anchors() {
-     let old_line = "fn handle_request(&self, req: Request) -> Response";
-     let new_line = "async fn handle_request(&self, cx: Context, req: Request) -> Result<Response>";
--    let ot = tokenize_line(old_line);
--    let nt = tokenize_line(new_line);
-+    let ot: Vec<&str> = tokenize_line(old_line).collect();
-+    let nt: Vec<&str> = tokenize_line(new_line).collect();
-     let anchors = unique_token_anchors(&ot, &nt);
-     assert!(!anchors.is_empty(), "patience anchors found");
-     let _pairs = lcs_pairs(&ot, &nt);
-     let spans = word_spans(old_line, new_line);
-
-@@ -201,10 +201,10 @@
- #[test]
- fn test_recursive_patience_anchoring() {
-     let old_text = "fn transform(user: User, profile: Profile, db: Database) -> Result<Output>";
-     let new_text = "pub async fn transform(ctx: Context, user: User, metadata: Metadata, profile: Profile, db: Database) -> Result<Output, Error>";
--    let ot = tokenize_line(old_text);
--    let nt = tokenize_line(new_text);
-+    let ot: Vec<&str> = tokenize_line(old_text).collect();
-+    let nt: Vec<&str> = tokenize_line(new_text).collect();
-     let pairs = lcs_pairs(&ot, &nt);
-     assert!(!pairs.is_empty());
-     let ws = word_spans(old_text, new_text);
-     assert!(
-
-@@ -243,4 +243,92 @@
-         char_slice(old3, macro_ws.del[0].0, macro_ws.del[0].1),
-         "Alice"
-     );
- }
-+
-+#[test]
-+fn test_tokenize_line_parity_with_regex() {
-+    fn tokenize_regex(text: &str) -> Vec<&str> {
-+        let re = regex::Regex::new(
-+            r#"([\p{White_Space}\u200b]+|[<>!=+\-*\/\\|&^%~?:._]+|[()\[\]{};,@#`"])"#,
-+        )
-+        .unwrap();
-+        let mut out = Vec::new();
-+        let mut last = 0;
-+        for m in re.find_iter(text) {
-+            if m.start() > last {
-+                let seg = &text[last..m.start()];
-+                if !seg.is_empty() {
-+                    out.push(seg);
-+                }
-+            }
-+            let seg = m.as_str();
-+            if !seg.is_empty() {
-+                out.push(seg);
-+            }
-+            last = m.end();
-+        }
-+        if last < text.len() {
-+            let seg = &text[last..];
-+            if !seg.is_empty() {
-+                out.push(seg);
-+            }
-+        }
-+        out
-+    }
-+
-+    let cases = [
-+        "",
-+        "   ",
-+        "abc",
-+        "let mut x: u32 = 123 + 456;",
-+        "fn calculate(a: &str, b: &[u8]) -> Result<Option<Vec<String>>, Box<dyn Error>> {",
-+        "// this is a comment with \t tabs \n and multiple spaces",
-+        "let unicode = \"こんにちは世界 — 🚀 \u{200b} zero width\";",
-+        "if (a >= b && c != d || !e) { return *ptr->val; }",
-+        "`code_block` and ```inline``` with @decorator and #tag;",
-+        "::path::to::Item<T, U>::new(..)",
-+        "a => b -> c +++ --- === !=== <=>= //*/*\\",
-+        "struct Foo<T: 'static + Send + Sync> { field: HashMap<String, (u32, i64)> }",
-+        "word\u{00A0}nbsp\u{1680}ogham\u{2000}enquad\u{2001}emquad\u{2002}ensp\u{2003}emsp",
-+        "thin\u{2009}hair\u{200A}line\u{2028}para\u{2029}narrow\u{202F}math\u{205F}ideo\u{3000}zw\u{200B}end",
-+        "let\u{3000}x\u{00A0}=\u{2002}1;",
-+    ];
-+
-+    for case in cases {
-+        let actual: Vec<&str> = tokenize_line(case).collect();
-+        let expected = tokenize_regex(case);
-+        assert_eq!(
-+            actual, expected,
-+            "tokenize_line mismatch for case: {:?}",
-+            case
-+        );
-+    }
-+}
-+
-+#[test]
-+fn test_char_slice_and_char_len() {
-+    // ASCII tests
-+    let s_ascii = "hello world";
-+    assert_eq!(char_len(s_ascii), 11);
-+    assert_eq!(char_slice(s_ascii, 0, 5), "hello");
-+    assert_eq!(char_slice(s_ascii, 6, 11), "world");
-+    assert_eq!(char_slice(s_ascii, 0, 0), "");
-+    assert_eq!(char_slice(s_ascii, 5, 5), "");
-+    assert_eq!(char_slice(s_ascii, 8, 4), "");
-+    assert_eq!(char_slice(s_ascii, 6, 50), "world");
-+    assert_eq!(char_slice(s_ascii, 50, 100), "");
-+
-+    // Unicode tests
-+    let s_uni = "🦀 rocket 🚀 — world";
-+    assert_eq!(char_len(s_uni), 18);
-+    assert_eq!(char_slice(s_uni, 0, 1), "🦀");
-+    assert_eq!(char_slice(s_uni, 2, 8), "rocket");
-+    assert_eq!(char_slice(s_uni, 9, 10), "🚀");
-+    assert_eq!(char_slice(s_uni, 11, 12), "—");
-+    assert_eq!(char_slice(s_uni, 13, 18), "world");
-+    assert_eq!(char_slice(s_uni, 0, 0), "");
-+    assert_eq!(char_slice(s_uni, 5, 5), "");
-+    assert_eq!(char_slice(s_uni, 10, 2), "");
-+    assert_eq!(char_slice(s_uni, 13, 100), "world");
-+    assert_eq!(char_slice(s_uni, 50, 100), "");
-+}
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-core/src/lib.rs</b> <code>(added, 0.5kB: -0 +27)</code></summary>
 
 ```diff
-@@ -0,0 +1,27 @@
+@@ -1,0 +1,27 @@
 +//! diffuse-core — the diff-engine token-stream backend.
 +
 +pub use diffuse_syntax as syntax;
@@ -12765,7 +16073,7 @@
 <summary><b>crates/diffuse-core/src/logging/mod.rs</b> <code>(added, 8kB: -0 +237)</code></summary>
 
 ```diff
-@@ -0,0 +1,237 @@
+@@ -1,0 +1,237 @@
 +//! Structured Tokio Tracing & Logging Infrastructure.
 +//!
 +//! Provides compact hierarchical span formatting, multi-target log dispatching
@@ -13011,7 +16319,7 @@
 <summary><b>crates/diffuse-core/src/logging/tests.rs</b> <code>(added, 11kB: -0 +398)</code></summary>
 
 ```diff
-@@ -0,0 +1,398 @@
+@@ -1,0 +1,398 @@
 +use std::sync::{Arc, Mutex};
 +
 +use tracing::{info, info_span};
@@ -13415,905 +16723,10 @@
 </details>
 
 <details open>
-<summary><b>src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs</b> <code>(renamed, 20kB ➞ 21kB: -132 +174)</code></summary>
-
-```diff
-@@ -2,36 +2,73 @@
- //! `delSpansToShow`, `delPairing`, `mergedRuns`, `displayText`,
- //! `isWholesaleMod`, `isPureDeletionMod`. Comments ported verbatim; char
- //! offsets throughout (the lcs.rs convention).
- 
-+use rustc_hash::{FxHashMap, FxHashSet};
-+
-+use serde::{Deserialize, Serialize};
-+
- use crate::{
-     lcs::char_slice,
-     parse::{Row, Spans},
-+    syntax::{prelude::is_ascii_word_char, registry::first_ascii_word},
- };
--use std::collections::{HashMap, HashSet};
-+
-+/// The semantic classification of a token run in a diff row.
-+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-+#[serde(rename_all = "lowercase")]
-+pub enum RunKind {
-+    Common,
-+    Del,
-+    Add,
-+    Ctx,
-+    /// Moved text: verbatim relocation (a whole `Mov` row) or a reflowed
-+    /// fragment (struck-moved on the source side, filled-moved on the target).
-+    /// Renders muted-connected rather than struck/filled.
-+    Mov,
-+}
-+
-+impl RunKind {
-+    pub fn reverse(&self) -> Self {
-+        match self {
-+            RunKind::Common => RunKind::Common,
-+            RunKind::Del => RunKind::Add,
-+            RunKind::Add => RunKind::Del,
-+            RunKind::Ctx => RunKind::Ctx,
-+            RunKind::Mov => RunKind::Mov,
-+        }
-+    }
-+}
- 
- /// A merged run of a mod row's display.
--#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
--pub struct Run {
-+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-+pub struct Run<'a> {
-     pub kind: RunKind,
--    pub text: String,
-+    pub text: &'a str,
- }
- 
--impl Run {
-+impl<'a> Run<'a> {
-     pub fn reverse(&self) -> Self {
-         Run {
-             kind: self.kind.reverse(),
--            text: self.text.clone(),
-+            text: self.text,
-         }
-     }
- }
- 
-+/// The result of the del/add span pairing.
-+pub struct DelPairing {
-+    pub del_pos: Vec<usize>,
-+    pub pair: FxHashMap<usize, usize>,
-+    pub op_anchor: FxHashMap<usize, usize>,
-+}
-+
- /// Project the old side of a run sequence (Common + Del + Ctx).
- pub fn project_old_runs(runs: &[Run]) -> String {
-     let mut s = String::new();
-     for r in runs {
-         if matches!(r.kind, RunKind::Common | RunKind::Del | RunKind::Ctx) {
--            s.push_str(&r.text);
-+            s.push_str(r.text);
-         }
-     }
-     s
- }
-
-@@ -40,34 +77,14 @@
- pub fn project_new_runs(runs: &[Run]) -> String {
-     let mut s = String::new();
-     for r in runs {
-         if matches!(r.kind, RunKind::Common | RunKind::Add | RunKind::Ctx) {
--            s.push_str(&r.text);
-+            s.push_str(r.text);
-         }
-     }
-     s
- }
- 
--#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
--#[serde(rename_all = "lowercase")]
--pub enum RunKind {
--    Common,
--    Del,
--    Add,
--    Ctx,
--}
--
--impl RunKind {
--    pub fn reverse(&self) -> RunKind {
--        match self {
--            RunKind::Add => RunKind::Del,
--            RunKind::Del => RunKind::Add,
--            RunKind::Common => RunKind::Common,
--            RunKind::Ctx => RunKind::Ctx,
--        }
--    }
--}
--
- /// The Unicode `White_Space` property plus the zero-width space — the
- /// tokenizer's whitespace class.
- fn is_ws_class(c: char) -> bool {
-     c.is_whitespace() || c == '\u{200b}'
-
-@@ -76,26 +93,21 @@
- fn all_ws(s: &str) -> bool {
-     !s.is_empty() && s.chars().all(is_ws_class)
- }
- 
--/// The TS `/[A-Za-z0-9_]/` test.
--fn is_word(c: char) -> bool {
--    c.is_ascii_alphanumeric() || c == '_'
--}
--
--fn char_at(s: &str, i: usize) -> Option<char> {
-+pub(crate) fn char_at(s: &str, i: usize) -> Option<char> {
-     s.chars().nth(i)
- }
- 
- /**
-  * The wholesale decision from a raw pair: the artifact-filtered del spans,
-  * the mismatched fragment counts, and the split-word insertions (a
-- * standalone removal landing mid-word: `fro~~upper~~zen`). A wholesale pair
-- * reads as garble inline — the collapse un-pairs it into the `-`/`+`
-- * baseline rows (a `~` row must never carry an embedded "newline" — the
-- * whole-old-struck + whole-new-filled blocks look like one, so they get the
-- * plain two rows instead). Shared with the collapse so the two never drift
-- * apart.
-+ * standalone removal landing mid-ascii-word: `fro~~upper~~zen`). A
-+ * wholesale pair reads as garble inline — the collapse un-pairs it into the
-+ * `-`/`+` baseline rows (a `~` row must never carry an embedded "newline" —
-+ * the whole-old-struck + whole-new-filled blocks look like one, so they get
-+ * the plain two rows instead). Shared with the collapse so the two never
-+ * drift apart.
-  * */
- /// Exact display position of each del span in the merged (new-text) view.
- ///
- /// Position `display_pos[j]` is the new-text character index where del span `j`
-
-@@ -109,10 +121,10 @@
- ) -> Vec<usize> {
-     if del_text.is_empty() || add_text.is_empty() {
-         return vec![0; del_spans.len()];
-     }
--    let dtoks = crate::lcs::tokenize_line(del_text);
--    let atoks = crate::lcs::tokenize_line(add_text);
-+    let dtoks: Vec<&str> = crate::lcs::tokenize_line(del_text).collect();
-+    let atoks: Vec<&str> = crate::lcs::tokenize_line(add_text).collect();
-     let pairs = crate::lcs::lcs_pairs(&dtoks, &atoks);
- 
-     let mut d_spans = Vec::with_capacity(dtoks.len());
-     let mut d_pos = 0usize;
-
-@@ -130,13 +142,10 @@
-         a_pos += len;
-     }
- 
-     let mut positions = Vec::with_capacity(del_spans.len());
--    for (ds, de) in del_spans {
-+    for (ds, _de) in del_spans {
-         let mut ins_pos = 0usize;
--        if *de >= d_pos {
--            ins_pos = a_pos;
--        } else {
--            for (di, (d_start, d_end)) in d_spans.iter().enumerate() {
-+        for (di, (d_start, d_end)) in d_spans.iter().enumerate() {
--                if *d_end <= *ds {
-+            if *d_end <= *ds {
--                    if let Some(&ai) = pairs.get(&di) {
-+                if let Some(&ai) = pairs.get(&di) {
--                        ins_pos = a_spans[ai].1;
-+                    ins_pos = a_spans[ai].1;
-
-@@ -143,7 +152,7 @@
--                    }
--                } else if *d_start < *ds {
--                    if let Some(&ai) = pairs.get(&di) {
--                        let offset = ds - d_start;
--                        ins_pos = a_spans[ai].0 + offset;
--                    }
--                    break;
-+                }
-+            } else if *d_start < *ds {
-+                if let Some(&ai) = pairs.get(&di) {
-+                    let offset = ds - d_start;
-+                    ins_pos = a_spans[ai].0 + offset;
-+                }
-+                break;
-
-@@ -150,9 +159,8 @@
--                } else {
-+            } else {
--                    break;
-+                break;
--                }
-+            }
--            }
-+        }
--        }
-         positions.push(ins_pos);
-     }
-     positions
- }
-
-@@ -171,13 +179,14 @@
-     // Meaningful identity = subword: any pair recognisably "the same line"
-     // renders as the inline mod — fragment-count mismatches included (`0` →
-     // `Option<`/`>`/`None`, `lowers`+`.rev()` → `below`, `k <`+` {` →
-     // `let Some(…)`). Only the split-word check below (a standalone del
--    // landing mid-word) is garble — that one stays wholesale.
-+    // landing mid-ascii_word) is garble — that one stays wholesale.
-     let pairing = del_pairing(&del_spans, add_spans, add_text, del_text);
--    // A WORD-led standalone del landing mid-word is garble (e.g. `m~~them~~ust`);
--    // a punctuation-led fragment (`.rev()`, ` {`) reads fine struck mid-word
--    // (`enumer~~.rev()~~ate()` still reconstructs `enumerate()`).
-+    // An ASCII-word-led standalone del landing mid-ascii_word is garble (e.g.
-+    // `m~~them~~ust`); a punctuation-led fragment (`.rev()`, ` {`) reads fine
-+    // struck mid-ascii_word (`enumer~~.rev()~~ate()` still reconstructs
-+    // `enumerate()`).
-     del_spans.iter().enumerate().any(|(j, (ds, de))| {
-         if pairing.pair.contains_key(&j) {
-             return false;
-         }
-
-@@ -188,26 +197,39 @@
-         let add_len = char_len_of(add_text);
-         let ins = pairing.del_pos[j].min(add_len);
-         let left = ins.checked_sub(1).and_then(|i| char_at(add_text, i));
-         let right = char_at(add_text, ins);
--        if !(ins > 0 && ins < add_len && left.is_some_and(is_word) && right.is_some_and(is_word)) {
-+        if !(ins > 0
-+            && ins < add_len
-+            && left.is_some_and(is_ascii_word_char)
-+            && right.is_some_and(is_ascii_word_char))
-+        {
-             return false;
-         }
--        let t = del_span_text.trim_start();
--        t.chars().next().is_some_and(is_word)
-+        first_ascii_word(del_span_text).is_some()
-     })
- }
- 
- /// The artifact-filtered del spans a mod row shows (see the TS).
- pub fn del_spans_to_show(r: &Row, del_spans_in: Option<&[(usize, usize)]>) -> Vec<(usize, usize)> {
--    let del_spans: Vec<(usize, usize)> = match del_spans_in {
--        Some(s) => s.to_vec(),
--        None => r.spans().map_or(Vec::new(), |s| s.del.clone()),
--    };
--    if r.del_text().is_none() {
-+    let Some(del_text) = r.del_text() else {
-         return Vec::new();
-+    };
-+    let spans = r.spans();
-+    let del_spans: &[(usize, usize)] = match del_spans_in {
-+        Some(s) => s,
-+        None => spans.map_or(&[], |s| s.del.as_slice()),
-+    };
-+    del_spans_to_show_texts(del_text, r.text(), del_spans)
--    }
-+}
--    let del_text = r.del_text().expect("del_text");
-+
-+/// The artifact-filtered del spans computed directly from texts and spans
-+/// without Row allocation.
-+pub fn del_spans_to_show_texts(
-+    del_text: &str,
-+    add_text: &str,
-+    del_spans: &[(usize, usize)],
-+) -> Vec<(usize, usize)> {
-     del_spans
-         .iter()
-         .filter(|(ds, de)| {
-             let raw = char_slice(del_text, *ds, *de);
-
-@@ -215,14 +237,14 @@
-             // A whitespace-only span is a real indent change (8 → 12 spaces
-             // moves the line into a block): show it struck at the line
-             // start. Drop it only when the add's leading run is identical.
-             if t.is_empty() {
--                let leading = r
--                    .text()
--                    .chars()
--                    .take_while(char::is_ascii_whitespace)
--                    .collect::<String>();
--                return raw != leading.as_str();
-+                let leading_len = add_text.len()
-+                    - add_text
-+                        .trim_start_matches(|c: char| c.is_ascii_whitespace())
-+                        .len();
-+                let leading = &add_text[..leading_len];
-+                return raw != leading;
-             }
-             // A single-span del stays even when its text is inside the add
-             // (`None` → `return None;` is a growth — the mod must have
-             // something struck). With MULTIPLE spans, a span is an absorbed
-
-@@ -236,21 +258,14 @@
-             // fill with no strike).
-             if del_spans.len() <= 1 {
-                 return true;
-             }
--            char_slice(r.text(), *ds, *de) != t
-+            char_slice(add_text, *ds, *de) != t
-         })
-         .copied()
-         .collect()
- }
- 
--/// The result of the del/add span pairing.
--pub struct DelPairing {
--    pub del_pos: Vec<usize>,
--    pub pair: HashMap<usize, usize>,
--    pub op_anchor: HashMap<usize, usize>,
--}
--
- /// The add-text position of each del span (the del offset minus the del
- /// text removed before it) and the pairing: a del span pairs with the add
- /// span nearest its own position (within a small window — the aligned
- /// replacement); a del span with no nearby add is a standalone removal.
-
-@@ -262,11 +277,11 @@
-     add_text: &str,
-     del_text: &str,
- ) -> DelPairing {
-     let del_pos = del_display_positions(del_spans, add_spans, del_text, add_text);
--    let mut pair: HashMap<usize, usize> = HashMap::new();
--    let mut used_adds: HashSet<usize> = HashSet::new();
--    let mut op_anchor: HashMap<usize, usize> = HashMap::new();
-+    let mut pair: FxHashMap<usize, usize> = FxHashMap::default();
-+    let mut used_adds: FxHashSet<usize> = FxHashSet::default();
-+    let mut op_anchor: FxHashMap<usize, usize> = FxHashMap::default();
-     for (j, (ds, de)) in del_spans.iter().enumerate() {
-         let mut best: Option<usize> = None;
-         let mut best_gap: usize = 8;
-         for (i, (as0, ae)) in add_spans.iter().enumerate() {
-
-@@ -284,21 +299,18 @@
-             if !same_start && !disjoint && !ws_pair {
-                 continue;
-             }
-             let del_op = char_slice(del_text, *ds, *de).trim();
--            let op_chars = del_op.chars().collect::<Vec<char>>();
--            let is_compare_op = !op_chars.is_empty()
--                && op_chars.len() <= 2
--                && (op_chars[0] == '<' || op_chars[0] == '>')
--                && (op_chars.len() == 1 || op_chars[1] == '=');
-+            let is_compare_op = matches!(del_op, "<" | ">" | "<=" | ">=");
-             if is_compare_op {
-+                let first_op_char = del_op.chars().next().unwrap();
-                 let mut op_best: Option<usize> = None;
-                 let mut op_best_gap = usize::MAX;
-                 for c in *as0..*ae {
-                     if let Some(ch) = char_at(add_text, c)
-                         && (ch == '<' || ch == '>')
-                     {
--                        let g = del_pos[j].abs_diff(c) + if ch == op_chars[0] { 0 } else { 2 };
-+                        let g = del_pos[j].abs_diff(c) + if ch == first_op_char { 0 } else { 2 };
-                         if g < op_best_gap {
-                             op_best_gap = g;
-                             op_best = Some(i);
-                             op_anchor.insert(j, c);
-
-@@ -311,10 +323,14 @@
-                     continue;
-                 }
-             }
-             let first = char_at(add_text, *as0);
--            let gap =
--                del_start.abs_diff(add_start) + if first.is_some_and(is_word) { 0 } else { 5 };
-+            let gap = del_start.abs_diff(add_start)
-+                + if first.is_some_and(is_ascii_word_char) {
-+                    0
-+                } else {
-+                    5
-+                };
-             if ws_pair {
-                 best_gap = 0;
-                 best = Some(i);
-                 continue;
-
-@@ -365,37 +381,51 @@
- /// The ordered common/del/add runs of a mod's merged view. Each del span
- /// pairs with the add span nearest its own add-position (within a small
- /// window — the aligned replacement); a del span with no nearby add (a
- /// standalone removal like `resolved_`) inserts at its own position, and a
--/// standalone add fills at its own position.
--pub fn merged_runs(r: &Row) -> Vec<Run> {
--    if is_wholesale_mod(r) {
-+/// The merged runs of a mod row's display.
-+pub fn merged_runs<'a>(r: &'a Row) -> Vec<Run<'a>> {
-+    static EMPTY_SPANS: Spans = Spans {
-+        del: Vec::new(),
-+        add: Vec::new(),
-+    };
-+    let del_text = r.del_text().unwrap_or_default();
-+    let spans = r.spans().unwrap_or(&EMPTY_SPANS);
-+    merged_runs_from_texts(del_text, r.text(), spans)
-+}
-+
-+/// The ordered common/del/add runs of a mod's merged view from texts and spans
-+/// directly.
-+pub fn merged_runs_from_texts<'a>(
-+    del_text: &'a str,
-+    add_text: &'a str,
-+    spans: &Spans,
-+) -> Vec<Run<'a>> {
-+    if wholesale_pair(del_text, add_text, spans) {
-         return vec![
-             Run {
-                 kind: RunKind::Del,
--                text: r.del_text().unwrap_or_default().to_string(),
-+                text: del_text,
-             },
-             Run {
-                 kind: RunKind::Add,
--                text: r.text().to_string(),
-+                text: add_text,
-             },
-         ];
-     }
--    let del_text = r.del_text().unwrap_or_default().to_string();
--    let spans = r.spans().cloned().unwrap_or_default();
--    let add_spans = spans.add.clone();
--    let del_spans = del_spans_to_show(r, Some(&spans.del));
-+    let add_spans = &spans.add;
-+    let del_spans = del_spans_to_show_texts(del_text, add_text, &spans.del);
-     let DelPairing {
-         del_pos,
-         pair,
-         op_anchor,
--    } = del_pairing(&del_spans, &add_spans, r.text(), &del_text);
--    let mut runs: Vec<Run> = Vec::new();
--    let emit_range = |runs: &mut Vec<Run>, from: usize, to: usize| {
-+    } = del_pairing(&del_spans, add_spans, add_text, del_text);
-+    let mut runs: Vec<Run<'a>> = Vec::new();
-+    let emit_range = |runs: &mut Vec<Run<'a>>, from: usize, to: usize| {
-         if to > from {
-             runs.push(Run {
-                 kind: RunKind::Common,
--                text: char_slice(r.text(), from, to).to_string(),
-+                text: char_slice(add_text, from, to),
-             });
-         }
-     };
-     // Events in add-text position order: each add span, each standalone
-
-@@ -406,10 +436,11 @@
-         pos: usize,
-         del: Option<(usize, usize)>,
-         add: Option<(usize, usize)>,
-     }
--    let mut events: Vec<Ev> = Vec::new();
--    let mut used_adds: HashSet<usize> = HashSet::new();
-+    let mut events: Vec<Ev> = Vec::with_capacity(del_spans.len() + add_spans.len());
-+    let mut used_adds: FxHashSet<usize> =
-+        FxHashSet::with_capacity_and_hasher(add_spans.len(), Default::default());
-     for (j, dspan) in del_spans.iter().enumerate() {
-         if let Some(ai) = pair.get(&j) {
-             used_adds.insert(*ai);
-             // An operator flip anchors at the operator's own offset
-
-@@ -422,9 +453,9 @@
-             });
-         } else {
-             // del_pos[j] is already the exact display position (del_display_positions
-             // applied the add-correction); just clamp to the new-text length.
--            let add_len = char_len_of(r.text());
-+            let add_len = char_len_of(add_text);
-             let ins = del_pos[j].min(add_len);
-             events.push(Ev {
-                 pos: ins,
-                 del: Some(*dspan),
-
-@@ -451,74 +482,83 @@
-             // Whitespace pairs express the MINIMUM change: the shared
-             // prefix survives as common, only the difference is struck
-             // or filled (8 → 12 spaces = 8 common + 4 added, never the
-             // whole run on each side).
--            let del_text_span = char_slice(&del_text, dspan.0, dspan.1);
-+            let del_text_span = char_slice(del_text, dspan.0, dspan.1);
-             if let Some(aspan) = ev.add {
--                let add_text_span = char_slice(r.text(), aspan.0, aspan.1);
-+                let add_text_span = char_slice(add_text, aspan.0, aspan.1);
-                 if all_ws(del_text_span) && all_ws(add_text_span) {
-                     // The shared prefix is the ACTUAL matching chars — a
-                     // type change (`\t` vs 4 spaces) shares nothing: the
-                     // tab strikes, the spaces fill, both subworded.
--                    let dch: Vec<char> = del_text_span.chars().collect();
--                    let ach: Vec<char> = add_text_span.chars().collect();
-                     let mut share = 0usize;
--                    while share < dch.len() && share < ach.len() && dch[share] == ach[share] {
-+                    let d_bytes = del_text_span.as_bytes();
-+                    let a_bytes = add_text_span.as_bytes();
-+                    while share < d_bytes.len()
-+                        && share < a_bytes.len()
-+                        && d_bytes[share] == a_bytes[share]
-+                    {
-                         share += 1;
-                     }
-                     if share > 0 {
-                         runs.push(Run {
-                             kind: RunKind::Common,
--                            text: dch[..share].iter().collect(),
-+                            text: &del_text_span[..share],
-                         });
-                     }
--                    if share < dch.len() {
-+                    if share < del_text_span.len() {
-                         runs.push(Run {
-                             kind: RunKind::Del,
--                            text: dch[share..].iter().collect(),
-+                            text: &del_text_span[share..],
-                         });
-                     }
--                    if share < ach.len() {
-+                    if share < add_text_span.len() {
-                         runs.push(Run {
-                             kind: RunKind::Add,
--                            text: ach[share..].iter().collect(),
-+                            text: &add_text_span[share..],
-                         });
-                     }
-                     pos = aspan.1;
-                     continue;
-                 }
-             }
-             runs.push(Run {
-                 kind: RunKind::Del,
--                text: del_text_span.to_string(),
-+                text: del_text_span,
-             });
-             pos = pos.max(ev.pos);
-         }
-         if let Some(aspan) = ev.add {
-             runs.push(Run {
-                 kind: RunKind::Add,
--                text: char_slice(r.text(), aspan.0, aspan.1).to_string(),
-+                text: char_slice(add_text, aspan.0, aspan.1),
-             });
-             pos = aspan.1;
-         }
-     }
--    if pos < char_len_of(r.text()) {
--        emit_range(&mut runs, pos, char_len_of(r.text()));
-+    if pos < char_len_of(add_text) {
-+        emit_range(&mut runs, pos, char_len_of(add_text));
-     }
-     coalesce_runs(runs)
- }
- 
- /// Compress adjacent runs of the same kind into a single run with joined text.
--pub fn coalesce_runs(runs: Vec<Run>) -> Vec<Run> {
--    let mut out: Vec<Run> = Vec::new();
-+pub fn coalesce_runs<'a>(runs: Vec<Run<'a>>) -> Vec<Run<'a>> {
-+    let mut out: Vec<Run<'a>> = Vec::new();
-     for run in runs {
-         if run.text.is_empty() {
-             continue;
-         }
-         if let Some(last) = out.last_mut()
-             && last.kind == run.kind
-+            && last.text.as_ptr().wrapping_add(last.text.len()) == run.text.as_ptr()
-         {
--            last.text.push_str(&run.text);
-+            last.text = unsafe {
-+                std::str::from_utf8_unchecked(std::slice::from_raw_parts(
-+                    last.text.as_ptr(),
-+                    last.text.len() + run.text.len(),
-+                ))
-+            };
-             continue;
-         }
-         out.push(run);
-     }
-
-@@ -541,26 +581,26 @@
-     }
-     if is_wholesale_mod(r) {
-         return format!("{}{}", r.del_text().unwrap_or_default(), r.text());
-     }
--    merged_runs(r).iter().map(|x| x.text.as_str()).collect()
-+    merged_runs(r).iter().map(|x| x.text).collect()
- }
- 
- /// Project the row runs forward to reconstruct the new line (stripping Del
- /// runs).
- pub fn project_forward(runs: &[Run]) -> String {
-     runs.iter()
-         .filter(|r| r.kind != RunKind::Del)
--        .map(|r| r.text.as_str())
-+        .map(|r| r.text)
-         .collect()
- }
- 
- /// Project the row runs backward to reconstruct the old line (stripping Add
- /// runs).
- pub fn project_reverse(runs: &[Run]) -> String {
-     runs.iter()
-         .filter(|r| r.kind != RunKind::Add)
--        .map(|r| r.text.as_str())
-+        .map(|r| r.text)
-         .collect()
- }
- 
- #[cfg(test)]
-```
-
-</details>
-
-<details open>
-<summary><b>src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs</b> <code>(renamed, 12kB ➞ 13kB: -6 +17)</code></summary>
-
-```diff
-@@ -55,10 +55,11 @@
-                     RunKind::Del => "del",
-                     RunKind::Add => "add",
-                     RunKind::Common => "common",
-                     RunKind::Ctx => "ctx",
-+                    RunKind::Mov => "mov",
-                 },
--                x.text.as_str(),
-+                x.text,
-             )
-         })
-         .collect();
-     assert_eq!(
-
-@@ -93,28 +94,29 @@
-     let del = "        self.cache.borrow_mut().pop(key);";
-     let add = "            self.cache.borrow_mut().pop(key);";
-     let r = mk(del, add);
-     let runs = merged_runs(&r);
--    let parts: Vec<(&str, String)> = runs
-+    let parts: Vec<(&str, &str)> = runs
-         .iter()
-         .map(|x| {
-             (
-                 match x.kind {
-                     RunKind::Common => "common",
-                     RunKind::Del => "del",
-                     RunKind::Add => "add",
-                     RunKind::Ctx => "ctx",
-+                    RunKind::Mov => "mov",
-                 },
--                x.text.clone(),
-+                x.text,
-             )
-         })
-         .collect();
-     assert_eq!(
-         parts,
-         vec![
--            ("common", "        ".to_string()),
--            ("add", "    ".to_string()),
--            ("common", "self.cache.borrow_mut().pop(key);".to_string()),
-+            ("common", "        "),
-+            ("add", "    "),
-+            ("common", "self.cache.borrow_mut().pop(key);"),
-         ],
-         "8 common + 4 added, never the whole run on each side"
-     );
- }
-
-@@ -361,4 +363,13 @@
-         // Note: For non-wholesale mods, del spans reflect the deleted portions
-         // and common spans reflect preserved portions.
-     }
- }
-+
-+#[test]
-+fn test_doc_comment_subword_merge() {
-+    let old = "    /// Parse a diff and emit structured token-stream JSON or JSON Lines.";
-+    let new = "    /// Parse a diff and emit structured token-stream JSON, JSON Lines, or";
-+    let r = mk(old, new);
-+    let runs = merged_runs(&r);
-+    assert_eq!(project_new_runs(&runs), new);
-+}
-```
-
-</details>
-
-<details open>
-<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, 6kB ➞ 7kB: -43 +61)</code></summary>
-
-```diff
-@@ -2,84 +2,91 @@
- //! exact-content relocation marking plus the block-move rule. Comments
- //! ported verbatim. The TS mutates rows via references; the port collects
- //! the decisions first (row positions), then applies them.
- 
-+use rustc_hash::{FxHashMap, FxHashSet};
-+
- use crate::parse::{DiffFile, Row};
--use std::collections::{HashMap, HashSet};
- 
- type RowPos = (usize, usize);
- 
- /// Mark exact-content del/add pairs as *moved*: the same line at a new
- /// position (e.g. renumbered sections) — rendered muted and excluded from
- /// the change counts. Matching is greedy per file (a multiset of add texts).
-+#[tracing::instrument(level = "trace", skip(f), fields(path = %f.path, hunk_count = f.hunks.len()))]
- pub fn mark_moves(f: &mut DiffFile) {
-     // Leading-indent-insensitive: a line reflowed to a different indentation
-     // is still a move, not a change. Trailing whitespace is NOT stripped —
-     // trimming the right side would cause trailing-space cleanup hunks (like
-     // `/// ` → `///`) to match across hunks, producing false-positive ≈ moves.
--    let key = |t: &str| -> String { t.trim_start().to_string() };
--
--    let mut counts: HashMap<String, usize> = HashMap::new();
--    for h in &f.hunks {
--        for r in &h.rows {
--            if let Row::Add(add_line) = r {
--                *counts.entry(key(&add_line.text)).or_insert(0) += 1;
--            }
--        }
-+    fn key(t: &str) -> &str {
-+        t.trim_start()
-     }
- 
--    // All add positions in document order — the TS re-scans the hunks per
--    // del; precomputing keeps the same "first un-moved add" semantics.
--    let mut add_positions: Vec<RowPos> = Vec::new();
-+    let mut counts: FxHashMap<&str, usize> = FxHashMap::default();
-+    let mut add_by_key: FxHashMap<&str, Vec<RowPos>> = FxHashMap::default();
-+    let mut add_texts: Vec<&str> = Vec::new();
-+
-     for (hi, h) in f.hunks.iter().enumerate() {
-         for (ri, r) in h.rows.iter().enumerate() {
--            if matches!(r, Row::Add(_)) {
--                add_positions.push((hi, ri));
-+            if let Row::Add(add_line) = r {
-+                let k = key(&add_line.text);
-+                *counts.entry(k).or_insert(0) += 1;
-+                add_by_key.entry(k).or_default().push((hi, ri));
-+                add_texts.push(&add_line.text);
-+            }
--            }
-+        }
--        }
-+    }
-+
-+    if add_texts.is_empty() {
-+        return;
-     }
- 
--    // The pairing decisions: (del, paired add, moved). The reflow check and
--    // the count consume read-only state; the mutation is applied after.
-+    // Next unused index in add_by_key vector for each key
-+    let mut add_cursor: FxHashMap<&str, usize> = FxHashMap::default();
-     let mut decisions: Vec<(RowPos, Option<RowPos>)> = Vec::new();
--    let mut used_adds: HashSet<RowPos> = HashSet::new();
-+    let mut used_adds: FxHashSet<RowPos> = FxHashSet::default();
-+
-     for (hi, h) in f.hunks.iter().enumerate() {
-         for (ri, r) in h.rows.iter().enumerate() {
-             let del_line = match r {
-                 Row::Del(d) => d,
-                 _ => continue,
-             };
-             let t = key(&del_line.text);
-+            let n = counts.get(t).copied().unwrap_or(0);
-+            if n == 0 {
-+                continue;
-+            }
-+
-             // A del whose content survives INSIDE a different add (a
-             // restructured line — the old `.iter()` of the `let up` chain
-             // folded into the one-liner mod) is a reflow the collapse
-             // absorbs, not a move: pairing it would mark an unrelated
-             // same-text add (the new `below` block's `.iter()`) as relocated.
-             let reflow = !t.is_empty()
--                && f.hunks.iter().any(|h2| {
--                    h2.rows.iter().any(|a| {
--                        matches!(a, Row::Add(add_line) if key(&add_line.text) != t && add_line.text.contains(&t))
--                    })
--                });
-+                && add_texts
-+                    .iter()
-+                    .any(|&add_text| key(add_text) != t && add_text.contains(t));
-             if reflow {
-                 continue;
-             }
--            let n = counts.get(&t).copied().unwrap_or(0);
--            if n == 0 {
--                continue;
-+
-+            counts.insert(t, n - 1);
-+
-+            let cursor = add_cursor.entry(t).or_insert(0);
-+            let mut paired = None;
-+            if let Some(positions) = add_by_key.get(t) {
-+                while *cursor < positions.len() {
-+                    let pos = positions[*cursor];
-+                    *cursor += 1;
-+                    if !used_adds.contains(&pos) {
-+                        paired = Some(pos);
-+                        break;
--            }
-+                    }
--            counts.insert(t.clone(), n - 1);
--            // The first un-moved add with the same trimmed text, in document
--            // order — the TS `outer:` scan.
--            let paired = add_positions.iter().copied().find(|&pos| {
--                !used_adds.contains(&pos) && {
--                    let (ph, pr) = pos;
--                    match &f.hunks[ph].rows[pr] {
--                        Row::Add(add_line) => key(&add_line.text) == t,
--                        _ => false,
--                    }
-+                }
--                }
-+            }
--            });
-+
-             if let Some(pos) = paired {
-                 used_adds.insert(pos);
-                 decisions.push(((hi, ri), Some(pos)));
-             } else {
-
-@@ -88,10 +95,10 @@
-         }
-     }
- 
-     // Apply: convert paired adds into Row::Mov.
--    let mut pair_of: HashMap<RowPos, RowPos> = HashMap::new(); // del -> paired add
--    let mut moved_dels: HashSet<RowPos> = HashSet::new();
-+    let mut pair_of: FxHashMap<RowPos, RowPos> = FxHashMap::default(); // del -> paired add
-+    let mut moved_dels: FxHashSet<RowPos> = FxHashSet::default();
-     for (del_pos, add_pos) in decisions {
-         let (hi, ri) = del_pos;
-         if let Some(pos) = add_pos {
-             let (ah, ar) = pos;
-
-@@ -146,8 +153,19 @@
-         {
-             f.hunks[ah].rows[ar] = Row::Add(new_line.clone());
-         }
-     }
-+
-+    crate::ensure!(
-+        f.hunks.iter().flat_map(|h| &h.rows).all(|r| {
-+            if let Row::Mov { old_line, new_line } = r {
-+                key(&old_line.text) == key(&new_line.text)
-+            } else {
-+                true
-+            }
-+        }),
-+        "Every Row::Mov must have matching trimmed text on old and new sides"
-+    );
- }
- 
- #[cfg(test)]
- mod tests;
-```
-
-</details>
-
-<details open>
-<summary><b>src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs</b> <code>(renamed, 3.4kB: -0 +1)</code></summary>
-
-```diff
-@@ -20,8 +20,9 @@
-         old_line_count: 20,
-         new_content: Vec::new(),
-         old_content: Vec::new(),
-         hunks,
-+        raw_hunks: Vec::new(),
-         no_content: false,
-     }
- }
- 
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-core/src/notes/mod.rs</b> <code>(added, 8kB: -0 +296)</code></summary>
 
 ```diff
-@@ -0,0 +1,296 @@
+@@ -1,0 +1,296 @@
 +//! Note storage, persistence, and markdown rendering for review notes.
 +
 +use std::{
@@ -14618,7 +17031,7 @@
 <summary><b>crates/diffuse-core/src/notes/tests.rs</b> <code>(added, 6kB: -0 +229)</code></summary>
 
 ```diff
-@@ -0,0 +1,229 @@
+@@ -1,0 +1,229 @@
 +//! Unit tests for note persistence, markdown formatting, and querying.
 +
 +use super::*;
@@ -14856,7 +17269,7 @@
 <summary><b>crates/diffuse-core/src/old_content/mod.rs</b> <code>(added, 7kB: -0 +177)</code></summary>
 
 ```diff
-@@ -0,0 +1,177 @@
+@@ -1,0 +1,177 @@
 +//! Reconstruct the old file from the diff (the context + `-` lines), so
 +//! the brace-anchor pairing can read the del's fn on the old side. Port of
 +//! the golden test's `oldContentFromDiff` — the fixture carries only the
@@ -15042,7 +17455,7 @@
 <summary><b>crates/diffuse-core/src/old_content/tests.rs</b> <code>(added, 1.9kB: -0 +40)</code></summary>
 
 ```diff
-@@ -0,0 +1,40 @@
+@@ -1,0 +1,40 @@
 +use super::old_content_from_diff;
 +
 +// A del whose CONTENT starts with a dash (`-- item` — a markdown list
@@ -15088,480 +17501,10 @@
 </details>
 
 <details open>
-<summary><b>src/parse/mod.rs -> crates/diffuse-core/src/parse/mod.rs</b> <code>(renamed, 17kB ➞ 20kB: -35 +127)</code></summary>
-
-```diff
-@@ -1,41 +1,42 @@
- //! Unified diff parsing and core AST data structures.
- //!
- //! Models the diff hierarchy: `DiffFile` -> `Hunk` -> `Row`.
- 
--use regex::Regex;
--use std::{num::NonZero, sync::OnceLock};
-+use std::num::NonZero;
-+
-+use serde::{Deserialize, Serialize};
- 
- /// A 1-based source line number.
- pub type LineNum = NonZero<u32>;
- 
- /// A diff row kind.
--#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
-+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
- #[serde(rename_all = "lowercase")]
- pub enum RowKind {
-     Add,
-     Del,
-     Ctx,
--    Sep,
-     File,
-     Mod,
-+    #[serde(skip_serializing)]
-+    Sep,
- }
- 
- impl RowKind {
-     pub fn reverse(&self) -> RowKind {
-         match self {
-             RowKind::Add => RowKind::Del,
-             RowKind::Del => RowKind::Add,
-             RowKind::Mod => RowKind::Mod,
--            RowKind::Ctx => RowKind::Ctx,
--            RowKind::Sep => RowKind::Sep,
-+            RowKind::Ctx | RowKind::Sep => RowKind::Ctx,
-             RowKind::File => RowKind::File,
-         }
-     }
- }
- 
- /// A line deletion: (`line_num`, text).
--#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
-+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
- pub struct DelLine {
-     pub num: LineNum,
-     pub text: String,
- }
-
-@@ -50,9 +51,9 @@
-     }
- }
- 
- /// A line addition: (`line_num`, text, spans, optional donor `del_text`).
--#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
-+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
- pub struct AddLine {
-     pub num: LineNum,
-     pub text: String,
-     #[serde(default, skip_serializing_if = "Option::is_none")]
-
-@@ -98,9 +99,9 @@
-     }
- }
- 
- /// A context line: (`old_pos`, `new_pos`, text).
--#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
-+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
- pub struct CtxLine {
-     pub old_pos: LineNum,
-     pub new_pos: LineNum,
-     pub text: String,
-
-@@ -117,9 +118,9 @@
-     }
- }
- 
- /// A diff row.
--#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
-+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
- #[serde(tag = "kind", rename_all = "lowercase")]
- pub enum Row {
-     Ctx(CtxLine),
-     Del(DelLine),
-
-@@ -131,13 +132,14 @@
-     Mov {
-         old_line: DelLine,
-         new_line: AddLine,
-     },
-+    #[serde(skip_serializing)]
-     Sep(String),
- }
- 
- /// Change spans between old and new lines.
--#[derive(Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
-+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
- pub struct Spans {
-     pub del: Vec<(usize, usize)>,
-     pub add: Vec<(usize, usize)>,
- }
-
-@@ -169,13 +171,12 @@
- impl Row {
-     #[inline]
-     pub fn kind(&self) -> RowKind {
-         match self {
--            Row::Ctx(_) => RowKind::Ctx,
-+            Row::Ctx(_) | Row::Sep(_) => RowKind::Ctx,
-             Row::Del(_) => RowKind::Del,
-             Row::Add(_) | Row::Mov { .. } => RowKind::Add,
-             Row::Mod { .. } => RowKind::Mod,
--            Row::Sep(_) => RowKind::Sep,
-         }
-     }
- 
-     #[inline]
-
-@@ -184,9 +185,9 @@
-             Row::Ctx(ctx_line) => &ctx_line.text,
-             Row::Del(del_line) => &del_line.text,
-             Row::Add(add_line) => &add_line.text,
-             Row::Mod { new_line, .. } | Row::Mov { new_line, .. } => &new_line.text,
--            Row::Sep(text) => text.as_str(),
-+            Row::Sep(s) => s.as_str(),
-         }
-     }
- 
-     #[inline]
-
-@@ -282,9 +283,9 @@
-     }
- }
- 
- /// A hunk: the `@@ -old +new @@` region of a diff.
--#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize)]
-+#[derive(Clone, PartialEq, Eq, Debug, Serialize)]
- pub struct Hunk {
-     pub old_start: u32,
-     pub old_count: u32,
-     pub new_start: u32,
-
-@@ -341,9 +342,9 @@
- pub fn del_count(h: &Hunk) -> u32 {
-     h.rows.iter().filter(|r| matches!(r, Row::Del(_))).count() as u32
- }
- 
--#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
-+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
- #[serde(rename_all = "lowercase")]
- pub enum FileStatus {
-     Added,
-     Deleted,
-
-@@ -364,9 +365,9 @@
-     }
- }
- 
- /// A parsed diff file.
--#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize)]
-+#[derive(Clone, PartialEq, Eq, Debug, Serialize)]
- pub struct DiffFile {
-     /// Repo-relative path of the NEW side (old path for deletions).
-     pub path: String,
-     pub old_path: Option<String>,
-
-@@ -377,8 +378,9 @@
-     pub new_content: Vec<String>,
-     /// Content of the old side (HEAD/ref), for deleted-file context.
-     pub old_content: Vec<String>,
-     pub hunks: Vec<Hunk>,
-+    pub raw_hunks: Vec<Hunk>,
-     /// True when neither side's content could be loaded (no context source).
-     pub no_content: bool,
- }
- 
-
-@@ -396,15 +398,16 @@
-             old_line_count: self.new_line_count,
-             new_content: self.old_content.clone(),
-             old_content: self.new_content.clone(),
-             hunks: self.hunks.iter().map(Hunk::reverse).collect(),
-+            raw_hunks: self.raw_hunks.iter().map(Hunk::reverse).collect(),
-             no_content: self.no_content,
-         }
-     }
- }
- 
- fn unquote_git_path(raw: &str) -> String {
--    let mut s = raw;
-+    let mut s = raw.trim_end_matches(['\r', '\n']);
-     if s.starts_with('"') {
-         let end = if s.ends_with('"') {
-             s.len() - 1
-         } else {
-
-@@ -421,26 +424,79 @@
- }
- 
- /// The `+++`/`---` path (minus the a/ b/ prefix, unquoted).
- fn hunk_path(sign: &str, line: &str) -> Option<String> {
--    let p = &line[4..];
-+    let p_full = &line[4..];
-+    let p = if let Some(rest) = p_full.strip_prefix('"') {
-+        if let Some(end_quote) = rest.find('"') {
-+            &p_full[..=end_quote + 1]
-+        } else {
-+            p_full.trim_end_matches(['\r', '\n'])
-+        }
-+    } else {
-+        p_full
-+            .split('\t')
-+            .next()
-+            .unwrap_or(p_full)
-+            .trim_end_matches(['\r', '\n'])
-+    };
-+
-     if p == "/dev/null" {
-         return None;
-     }
--    let stripped = p
--        .strip_prefix("b/")
-+    let stripped = if p.starts_with('"') {
-+        if let Some(rest) = p.strip_prefix("\"b/") {
-+            format!("\"{rest}")
-+        } else if let Some(rest) = p.strip_prefix("\"a/") {
-+            format!("\"{rest}")
-+        } else {
-+            p.to_string()
-+        }
-+    } else {
-+        p.strip_prefix("b/")
--        .or_else(|| p.strip_prefix("a/"))
-+            .or_else(|| p.strip_prefix("a/"))
--        .unwrap_or(p);
-+            .unwrap_or(p)
-+            .to_string()
-+    };
-     let _ = sign;
--    Some(unquote_git_path(stripped))
-+    Some(unquote_git_path(&stripped))
-+}
-+
-+fn parse_hunk_header(line: &str) -> Option<(u32, u32, u32, u32, &str)> {
-+    let rest = line.strip_prefix("@@ -")?;
-+    let space = rest.find(' ')?;
-+    let old_part = &rest[..space];
-+    let rest_after_space = &rest[space + 1..];
-+    let new_part_full = rest_after_space.strip_prefix('+')?;
-+    let at_at = new_part_full.find(" @@")?;
-+    let new_part = &new_part_full[..at_at];
-+    let section = &new_part_full[at_at + 3..];
-+
-+    let (old_start, old_count) = if let Some(comma) = old_part.find(',') {
-+        (
-+            old_part[..comma].parse().ok()?,
-+            old_part[comma + 1..].parse().unwrap_or(1),
-+        )
-+    } else {
-+        (old_part.parse().ok()?, 1)
-+    };
-+
-+    let (new_start, new_count) = if let Some(comma) = new_part.find(',') {
-+        (
-+            new_part[..comma].parse().ok()?,
-+            new_part[comma + 1..].parse().unwrap_or(1),
-+        )
-+    } else {
-+        (new_part.parse().ok()?, 1)
-+    };
-+
-+    Some((old_start, old_count, new_start, new_count, section))
- }
- 
- /// Parse a `git diff` into files, hunks, and rows. The `git diff -U0`
- /// flavor: hunks carry only add/del rows; the context is synthesized later.
-+#[tracing::instrument(level = "trace", ret, skip(raw), fields(diff_len = raw.len()))]
- pub fn parse_diff(raw: &str) -> Vec<DiffFile> {
--    static HUNK_RE: OnceLock<Regex> = OnceLock::new();
--    let hunk_re = HUNK_RE
--        .get_or_init(|| Regex::new(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$").unwrap());
-     let mut files: Vec<DiffFile> = Vec::new();
-     let mut cur: Option<DiffFile> = None;
-     let mut oi: u32 = 1;
-     let mut ni: u32 = 1;
-
-@@ -458,16 +514,21 @@
-                 old_line_count: 0,
-                 new_content: Vec::new(),
-                 old_content: Vec::new(),
-                 hunks: Vec::new(),
-+                raw_hunks: Vec::new(),
-                 no_content: false,
-             });
-         } else if cur.is_none() {
-             continue;
-         } else if line.starts_with("new file mode") {
-             if let Some(c) = cur.as_mut() {
-                 c.status = FileStatus::Added;
-             }
-+        } else if line.starts_with("untracked file mode") {
-+            if let Some(c) = cur.as_mut() {
-+                c.status = FileStatus::Untracked;
-+            }
-         } else if line.starts_with("deleted file mode") {
-             if let Some(c) = cur.as_mut() {
-                 c.status = FileStatus::Deleted;
-             }
-
-@@ -482,8 +543,9 @@
-             }
-         } else if line.starts_with("GIT binary patch") || line.starts_with("Binary files ") {
-             if let Some(c) = cur.as_mut() {
-                 c.hunks.clear(); // binary: nothing to review
-+                c.raw_hunks.clear();
-             }
-         } else if line.starts_with("+++ ") || line.starts_with("--- ") {
-             let is_new = line.starts_with("+++ ");
-             let p = hunk_path(if is_new { "+++" } else { "---" }, line);
-
-@@ -501,22 +563,31 @@
-                     c.path = p;
-                 }
-             }
-         } else if line.starts_with("@@ ") {
--            if let Some(caps) = hunk_re.captures(line) {
--                let old_start: u32 = caps[1].parse().unwrap_or(1);
--                let old_count: u32 = caps.get(2).map_or(1, |m| m.as_str().parse().unwrap_or(1));
--                let new_start: u32 = caps[3].parse().unwrap_or(1);
--                let new_count: u32 = caps.get(4).map_or(1, |m| m.as_str().parse().unwrap_or(1));
-+            if let Some((old_start, old_count, new_start, new_count, section_str)) =
-+                parse_hunk_header(line)
-+            {
-                 oi = old_start;
-                 ni = new_start;
-                 if let Some(c) = cur.as_mut() {
-+                    let section = section_str.trim().to_string();
-                     c.hunks.push(Hunk {
-                         old_start,
-                         old_count,
-                         new_start,
-                         new_count,
--                        section: caps.get(5).map_or("", |m| m.as_str()).trim().to_string(),
-+                        section: section.clone(),
-+                        rows: Vec::new(),
-+                        above_ctx: 0,
-+                        below_ctx: 0,
-+                    });
-+                    c.raw_hunks.push(Hunk {
-+                        old_start,
-+                        old_count,
-+                        new_start,
-+                        new_count,
-+                        section,
-                         rows: Vec::new(),
-                         above_ctx: 0,
-                         below_ctx: 0,
-                     });
-
-@@ -530,17 +601,30 @@
-             let hunk = match c.hunks.last_mut() {
-                 Some(h) => h,
-                 None => continue,
-             };
-+            let raw_hunk = match c.raw_hunks.last_mut() {
-+                Some(h) => h,
-+                None => continue,
-+            };
-             if let Some(rest) = line.strip_prefix('+') {
-                 let num = LineNum::new(ni).unwrap_or(LineNum::MIN);
--                hunk.rows.push(Row::Add(AddLine::new(num, rest)));
-+                let row = Row::Add(AddLine::new(num, rest));
-+                hunk.rows.push(row.clone());
-+                raw_hunk.rows.push(row);
-                 ni += 1;
-             } else if let Some(rest) = line.strip_prefix('-') {
-                 let num = LineNum::new(oi).unwrap_or(LineNum::MIN);
--                hunk.rows.push(Row::Del(DelLine::new(num, rest)));
-+                let row = Row::Del(DelLine::new(num, rest));
-+                hunk.rows.push(row.clone());
-+                raw_hunk.rows.push(row);
-                 oi += 1;
--            } else if line.starts_with(' ') {
-+            } else if let Some(rest) = line.strip_prefix(' ') {
-+                let old_num = LineNum::new(oi).unwrap_or(LineNum::MIN);
-+                let new_num = LineNum::new(ni).unwrap_or(LineNum::MIN);
-+                let row = Row::Ctx(CtxLine::new(old_num, new_num, rest));
-+                hunk.rows.push(row.clone());
-+                raw_hunk.rows.push(row);
-                 oi += 1;
-                 ni += 1;
-             }
-         }
-
-@@ -548,8 +632,16 @@
-     if let Some(c) = cur.take() {
-         files.push(c);
-     }
-     files.retain(|f| !f.path.is_empty() && !f.hunks.is_empty());
-+
-+    crate::ensure!(
-+        files
-+            .iter()
-+            .all(|f| !f.path.is_empty() && !f.hunks.is_empty()),
-+        "All parsed DiffFiles must have a non-empty path and at least one hunk"
-+    );
-+
-     files
- }
- 
- #[cfg(test)]
-```
-
-</details>
-
-<details open>
-<summary><b>src/parse/tests.rs -> crates/diffuse-core/src/parse/tests.rs</b> <code>(renamed, 3.5kB ➞ 4.4kB: -0 +36)</code></summary>
-
-```diff
-@@ -124,4 +124,40 @@
-     assert_eq!(rev_mod.new_line(), Some(38));
-     assert_eq!(rev_mod.old_line(), Some(42));
-     assert_eq!(rev_mod.reverse(), mod_row);
- }
-+
-+#[test]
-+fn test_parse_diff_tab_terminated_paths() {
-+    let diff = "diff --git a/plan/Ratatui Migration.md b/plan/Ratatui Migration.md\t
-+--- a/plan/Ratatui Migration.md\t
-++++ b/plan/Ratatui Migration.md\t
-+@@ -1,1 +1,2 @@
-+ # Heading
-++New Line
-+";
-+    let files = parse_diff(diff);
-+    assert_eq!(files.len(), 1);
-+    assert_eq!(files[0].path, "plan/Ratatui Migration.md");
-+    assert!(!files[0].path.ends_with('\t'));
-+}
-+
-+#[test]
-+fn test_parse_diff_quoted_paths_with_trailing_spaces_and_tabs() {
-+    let diff = "diff --git \"a/file with space \" \"b/file with space \"
-+--- \"a/file with space \"
-++++ \"b/file with space \"
-+@@ -1,1 +1,1 @@
-+-old
-++new
-+diff --git \"a/file\\twith\\ttab\" \"b/file\\twith\\ttab\"
-+--- \"a/file\\twith\\ttab\"
-++++ \"b/file\\twith\\ttab\"
-+@@ -1,1 +1,1 @@
-+-old
-++new
-+";
-+    let files = parse_diff(diff);
-+    assert_eq!(files.len(), 2);
-+    assert_eq!(files[0].path, "file with space ");
-+    assert_eq!(files[1].path, "file\twith\ttab");
-+}
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-core/src/pipeline/mod.rs</b> <code>(added, 24kB: -0 +710)</code></summary>
 
 ```diff
-@@ -0,0 +1,710 @@
+@@ -1,0 +1,710 @@
 +//! The Diffuse Core Engine Pipeline Orchestrator.
 +//!
 +//! Transforms unified diffs and source buffers into structured,
@@ -16280,7 +18223,7 @@
 <summary><b>crates/diffuse-core/src/pipeline/tests.rs</b> <code>(added, 15kB: -0 +398)</code></summary>
 
 ```diff
-@@ -0,0 +1,398 @@
+@@ -1,0 +1,398 @@
 +use std::collections::HashMap;
 +
 +use super::*;
@@ -16687,7 +18630,7 @@
 <summary><b>crates/diffuse-core/src/scope/mod.rs</b> <code>(added, 3.5kB: -0 +111)</code></summary>
 
 ```diff
-@@ -0,0 +1,111 @@
+@@ -1,0 +1,111 @@
 +//! Function scope and block-ending delimiter anchor helpers for diff pairing.
 +
 +use crate::syntax::profile::{BlockDelimStyle, LangProfile};
@@ -16807,7 +18750,7 @@
 <summary><b>crates/diffuse-core/src/scope/tests.rs</b> <code>(added, 6kB: -0 +202)</code></summary>
 
 ```diff
-@@ -0,0 +1,202 @@
+@@ -1,0 +1,202 @@
 +//! Tests for scope and brace-anchor helpers: `is_tail_before_closing` and
 +//! `fn_of`.
 +
@@ -17018,7 +18961,7 @@
 <summary><b>crates/diffuse-core/src/shift/mod.rs</b> <code>(added, 15kB: -0 +437)</code></summary>
 
 ```diff
-@@ -0,0 +1,437 @@
+@@ -1,0 +1,437 @@
 +//! Diff identity transformations (PLAN.md §3, AGENTS.md §8).
 +//!
 +//! A hunk's coverage may shift DOWN or UP — absorbing context from one side
@@ -17461,508 +19404,10 @@
 </details>
 
 <details open>
-<summary><b>src/shift/tests.rs -> crates/diffuse-core/src/shift/tests.rs</b> <code>(renamed, 9kB ➞ 11kB: -36 +89)</code></summary>
-
-```diff
-@@ -1,8 +1,11 @@
- //! Unit tests for diff identity shift transformations.
- 
- use super::*;
--use crate::parse::{AddLine, DelLine, Hunk, LineNum, Row};
-+use crate::{
-+    parse::{AddLine, CtxLine, DelLine, Hunk, LineNum, Row},
-+    syntax::registry::lang_profile,
-+};
- 
- fn hunk(rows: Vec<Row>) -> Hunk {
-     Hunk {
-         old_start: 1,
-
-@@ -27,20 +30,21 @@
-             LineNum::new(23).unwrap(),
-             "    pub fn next() {}",
-         )),
-         Row::Add(AddLine::new(LineNum::new(24).unwrap(), "    }")),
-+        Row::Ctx(CtxLine::new(
-+            LineNum::new(15).unwrap(),
-+            LineNum::new(25).unwrap(),
-+            "    }",
-+        )),
-+        Row::Ctx(CtxLine::new(
-+            LineNum::new(16).unwrap(),
-+            LineNum::new(26).unwrap(),
-+            "",
-+        )),
-     ]);
- 
--    let mut new_content = vec![String::new(); 30];
--    new_content[19] = "line 1".to_string();
--    new_content[20] = "    }".to_string();
--    new_content[21] = "".to_string();
--    new_content[22] = "    pub fn next() {}".to_string();
--    new_content[23] = "    }".to_string();
--    new_content[24] = "    }".to_string();
--    new_content[25] = "".to_string();
--
--    let max_rows = max_shift_down_rows(&h, 2, 6, Some(&new_content));
-+    let max_rows = max_shift_down_rows(&h, 2, 6);
-     assert_eq!(
-         max_rows, 2,
-         "Should be able to shift 2 rows (closing brace and blank line)"
-     );
-
-@@ -56,31 +60,58 @@
-         Row::Add(AddLine::new(
-             LineNum::new(23).unwrap(),
-             "    pub fn next() {}",
-         )),
-+        Row::Ctx(CtxLine::new(
-+            LineNum::new(12).unwrap(),
-+            LineNum::new(24).unwrap(),
-+            "    }",
-+        )),
-+        Row::Ctx(CtxLine::new(
-+            LineNum::new(13).unwrap(),
-+            LineNum::new(25).unwrap(),
-+            "",
-+        )),
-     ]);
- 
-     apply_shift_down_identity(&mut h, 2, 5, 2);
- 
--    assert_eq!(h.rows.len(), 5);
--    assert_eq!(h.rows[1].new_line(), Some(20));
--    assert_eq!(h.rows[2].new_line(), Some(23));
--    assert_eq!(h.rows[3].new_line(), Some(24));
--    assert_eq!(h.rows[4].new_line(), Some(25));
--    assert_eq!(h.rows[4].text(), "");
-+    assert_eq!(h.rows.len(), 7);
-+    // Released adds (2,3) became context.
-+    assert!(matches!(h.rows[2], Row::Ctx(_)), "released add becomes ctx");
-+    assert_eq!(h.rows[2].new_line(), Some(21));
-+    assert_eq!(h.rows[2].old_line(), Some(12));
-+    assert!(
-+        matches!(h.rows[3], Row::Ctx(_)),
-+        "released blank becomes ctx"
-+    );
-+    // Absorbed context (5,6) became adds.
-+    assert!(matches!(h.rows[5], Row::Add(_)), "absorbed ctx becomes add");
-+    assert_eq!(h.rows[5].new_line(), Some(24));
-+    assert!(
-+        matches!(h.rows[6], Row::Add(_)),
-+        "absorbed blank becomes add"
-+    );
-+    assert_eq!(h.rows[6].new_line(), Some(25));
- }
- 
- #[test]
- fn test_semantic_boundary_score() {
-+    let rs = lang_profile("rs");
-     // Boundary before a function declaration
--    let score_fn = semantic_boundary_score(Some("    }"), Some("    pub fn compute() {"));
-+    let score_fn = semantic_boundary_score(Some("    }"), Some("    pub fn compute() {"), rs);
-     // Boundary inside function body
--    let score_mid = semantic_boundary_score(Some("        let x = 1;"), Some("        let y = 2;"));
-+    let score_mid =
-+        semantic_boundary_score(Some("        let x = 1;"), Some("        let y = 2;"), rs);
- 
-     assert!(
-         score_fn > score_mid,
-         "Boundary before function declaration should score higher than mid-expression boundary"
-     );
-+
-+    // When profile is None, no syntax bonuses are added
-+    let score_none = semantic_boundary_score(Some("    }"), Some("    pub fn compute() {"), None);
-+    assert_eq!(score_none, 0);
- }
- 
- #[test]
- fn test_inline_hunk_merging() {
-
-@@ -92,8 +123,9 @@
-         new_line_count: 50,
-         old_line_count: 50,
-         old_content: (1..=50).map(|i| format!("line {i}")).collect(),
-         new_content: (1..=50).map(|i| format!("line {i}")).collect(),
-+        raw_hunks: Vec::new(),
-         hunks: vec![
-             Hunk {
-                 old_start: 10,
-                 old_count: 3,
-
-@@ -146,17 +178,17 @@
-             },
-         ],
-     };
- 
--    merge_adjacent_hunks(&mut f, 6);
-+    normalize_and_merge_hunks(&mut f, 6);
- 
-     assert_eq!(
-         f.hunks.len(),
-         1,
-         "Two hunks separated by only 2 lines (gap < 2*budget) must merge into 1 contiguous hunk"
-     );
--    assert_eq!(f.hunks[0].old_start, 10);
--    assert_eq!(f.hunks[0].rows.len(), 8); // lines 10..=17
-+    assert_eq!(f.hunks[0].old_start, 5); // expanded leading context (line 11 - 6 = line 5)
-+    assert_eq!(f.hunks[0].rows.len(), 18); // lines 5..=22 (6 above + mod11 + ctx12..15 + mod16 + 6 below)
- }
- 
- #[test]
- fn test_context_budget_normalization() {
-
-@@ -168,8 +200,9 @@
-         new_line_count: 30,
-         old_line_count: 30,
-         old_content: (1..=30).map(|i| format!("line {i}")).collect(),
-         new_content: (1..=30).map(|i| format!("line {i}")).collect(),
-+        raw_hunks: Vec::new(),
-         hunks: vec![Hunk {
-             old_start: 10,
-             old_count: 1,
-             new_start: 10,
-
-@@ -202,25 +235,44 @@
-             LineNum::new(23).unwrap(),
-             "    pub fn new_func() {",
-         )),
-         Row::Add(AddLine::new(LineNum::new(24).unwrap(), "        step();")),
-+        Row::Ctx(CtxLine::new(
-+            LineNum::new(18).unwrap(),
-+            LineNum::new(25).unwrap(),
-+            "    }",
-+        )),
-+        Row::Ctx(CtxLine::new(
-+            LineNum::new(19).unwrap(),
-+            LineNum::new(26).unwrap(),
-+            "",
-+        )),
-     ]);
- 
--    let mut new_content = vec![String::new(); 30];
--    new_content[20] = "    }".to_string();
--    new_content[21] = "".to_string();
--    new_content[22] = "    pub fn new_func() {".to_string();
--    new_content[23] = "        step();".to_string();
--    new_content[24] = "    }".to_string();
--    new_content[25] = "".to_string();
-+    let profile = lang_profile("rs");
-+    let shifted = pass_shift_hunk(&h, profile);
- 
--    let shifted = pass_shift_hunk(&h, Some(&new_content));
--
--    assert_eq!(shifted.rows[0].text(), "    pub fn new_func() {");
--    assert_eq!(shifted.rows[0].new_line(), Some(23));
--    assert_eq!(shifted.rows[1].text(), "        step();");
--    assert_eq!(shifted.rows[2].text(), "    }");
--    assert_eq!(shifted.rows[3].text(), "");
-+    // The leading "}" and blank are released into context; the matching
-+    // trailing context becomes the additions.
-+    assert!(
-+        matches!(shifted.rows[0], Row::Ctx(_)),
-+        "leading brace is context"
-+    );
-+    assert_eq!(shifted.rows[0].text(), "    }");
-+    assert!(matches!(shifted.rows[1], Row::Ctx(_)), "blank is context");
-+    assert_eq!(shifted.rows[2].text(), "    pub fn new_func() {");
-+    assert_eq!(shifted.rows[2].new_line(), Some(23));
-+    assert_eq!(shifted.rows[3].text(), "        step();");
-+    assert!(
-+        matches!(shifted.rows[4], Row::Add(_)),
-+        "absorbed brace is add"
-+    );
-+    assert_eq!(shifted.rows[4].text(), "    }");
-+    assert!(
-+        matches!(shifted.rows[5], Row::Add(_)),
-+        "absorbed blank is add"
-+    );
-+    assert_eq!(shifted.rows[5].text(), "");
- }
- 
- #[test]
- fn test_normalize_and_merge_hunks() {
-
-@@ -232,8 +284,9 @@
-         new_line_count: 50,
-         old_line_count: 50,
-         old_content: (1..=50).map(|i| format!("line {i}")).collect(),
-         new_content: (1..=50).map(|i| format!("line {i}")).collect(),
-+        raw_hunks: Vec::new(),
-         hunks: vec![
-             Hunk {
-                 old_start: 10,
-                 old_count: 1,
-```
-
-</details>
-
-<details open>
-<summary><b>src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs</b> <code>(renamed, 8kB ➞ 7kB: -43 +36)</code></summary>
-
-```diff
-@@ -1,12 +1,21 @@
- //! One-for-one port of `review.ts`'s `lineSimilarity`/`lineSimilarityParts`
- //! (PLAN.md §3). The comments carry the *why* — ported verbatim.
- 
-+use rustc_hash::FxHashMap;
-+
- use crate::lcs::{
-     char_len, lcs_matched_chars_ids, lcs_pairs, lcs_pairs_ids, token_is_alnum, token_is_ws,
-     tokenize_line,
- };
--use std::collections::HashMap;
-+
-+/// The similarity score plus the add-side fractions.
-+#[derive(Clone, Copy, Debug, Default)]
-+pub struct SimilarityParts {
-+    pub sim: f64,
-+    pub add_matched: usize,
-+    pub add_total: usize,
-+}
- 
- /// Shared-char ratio between two lines (for the mod pairing). Whitespace
- /// tokens are excluded — an indent-only reflow must not inflate the match
- /// (e.g. `None` vs `        }` share only their leading spaces).
-
-@@ -19,13 +28,10 @@
- /// add's content sits entirely inside the del — an old line split into a
- /// block) from a growth pair (the del inside the add — `None` →
- /// `return None;`), which both score identically on `sim` alone.
- pub fn line_similarity_parts(a: &str, b: &str) -> SimilarityParts {
--    fn content(toks: Vec<&str>) -> Vec<&str> {
--        toks.into_iter().filter(|t| !t.trim().is_empty()).collect()
--    }
--    let ot = content(tokenize_line(a));
--    let nt = content(tokenize_line(b));
-+    let ot: Vec<&str> = tokenize_line(a).filter(|t| !t.trim().is_empty()).collect();
-+    let nt: Vec<&str> = tokenize_line(b).filter(|t| !t.trim().is_empty()).collect();
- 
-     if ot.is_empty() || nt.is_empty() {
-         return SimilarityParts {
-             sim: if a.trim() == b.trim() { 1.0 } else { 0.0 },
-
-@@ -53,25 +59,16 @@
-         add_total: nt.iter().map(|t| char_len(t)).sum(),
-     }
- }
- 
--/// The similarity score plus the add-side fractions.
--#[derive(Clone, Copy, Debug, Default)]
--pub struct SimilarityParts {
--    pub sim: f64,
--    pub add_matched: usize,
--    pub add_total: usize,
--}
--
- /// The content-char count of a line: its tokenized tokens minus the
- /// whitespace-only ones (the `content` filter of `line_similarity_parts`).
- /// The collapse uses it for the stretch-window length bound — see
- /// `collapse::collapse_hunk_rows` (the LCS pairs EQUAL tokens, so the
- /// matched chars can never exceed the del's own content chars; a window
- /// with more than 4× the del's content can never score ≥ 0.25).
- pub fn content_char_len(text: &str) -> usize {
-     tokenize_line(text)
--        .into_iter()
-         .filter(|t| !t.trim().is_empty())
-         .map(char_len)
-         .sum()
- }
-
-@@ -81,26 +78,26 @@
- /// against every candidate add; tokenizing each row ONCE per hunk (instead
- /// of once per pair) is the difference between O(dels×adds) tokenizations
- /// and O(dels+adds). The tokens are INTERNED (the LCS compares u32 ids, not
- /// Strings — the pairing's hot inner loop).
--pub struct LineTokens {
--    pub tokens: Vec<String>,
-+pub struct LineTokens<'a> {
-+    pub tokens: Vec<&'a str>,
-     /// The interned ids (one per content token) — the LCS input.
-     pub ids: Vec<u32>,
-     /// Each token's char length (the token-presence bound's sums).
-     pub token_chars: Vec<usize>,
-     pub chars: usize,
-     /// The whitespace-trimmed original (the empty-token case's tie-break:
-     /// two blank-ish lines score 1.0 when their trims match).
--    pub trimmed: String,
-+    pub trimmed: &'a str,
- }
- 
- /// The token interner: assigns one u32 id per distinct token + records the
- /// tie-break ladder's per-token flags (ws/alnum). Shared across a hunk's
- /// rows, so identical tokens in different lines compare by id.
- #[derive(Default)]
- pub struct TokenInterner {
--    map: HashMap<String, u32>,
-+    map: FxHashMap<&'static str, u32>,
-     pub ws: Vec<bool>,
-     pub alnum: Vec<bool>,
- }
- 
-
-@@ -108,32 +105,45 @@
-     pub fn new() -> Self {
-         Self::default()
-     }
- 
--    fn intern(&mut self, token: &str) -> u32 {
-+    pub fn clear(&mut self) {
-+        self.map.clear();
-+        self.ws.clear();
-+        self.alnum.clear();
-+    }
-+
-+    pub(crate) fn intern(&mut self, token: &str) -> u32 {
-         if let Some(&id) = self.map.get(token) {
-             return id;
-         }
-         let id = self.map.len() as u32;
--        self.map.insert(token.to_string(), id);
-+        // The token string slices are valid for the scope of the cluster DP solve
-+        // during which the interner is populated and used before being cleared.
-+        let static_token: &'static str = unsafe { std::mem::transmute(token) };
-+        self.map.insert(static_token, id);
-         self.ws.push(token_is_ws(token));
-         self.alnum.push(token_is_alnum(token));
-         id
-     }
- 
-     /// Tokenize + filter + intern a line once.
--    pub fn line_tokens(&mut self, text: &str) -> LineTokens {
--        let raw_tokens = tokenize_line(text);
--        let tokens = raw_tokens
--            .into_iter()
--            .filter(|t| !t.trim().is_empty())
--            .map(std::string::ToString::to_string)
--            .collect::<Vec<_>>();
--        let ids = tokens.iter().map(|t| self.intern(t)).collect::<Vec<_>>();
--        let token_chars = tokens.iter().map(|t| char_len(t)).collect::<Vec<_>>();
--        let chars = token_chars.iter().sum();
-+    pub fn line_tokens<'a>(&mut self, text: &'a str) -> LineTokens<'a> {
-+        let mut tokens = Vec::new();
-+        let mut ids = Vec::new();
-+        let mut token_chars = Vec::new();
-+        let mut chars = 0;
-+        crate::lcs::for_each_token(text, |t| {
-+            if !t.trim().is_empty() {
-+                tokens.push(t);
-+                ids.push(self.intern(t));
-+                let tc = char_len(t);
-+                token_chars.push(tc);
-+                chars += tc;
-+            }
-+        });
-         LineTokens {
--            trimmed: text.trim().to_string(),
-+            trimmed: text.trim(),
-             tokens,
-             ids,
-             token_chars,
-             chars,
-
-@@ -159,9 +169,9 @@
-     }
-     let pairs = lcs_pairs_ids(&ot.ids, &nt.ids, ws, alnum);
-     let mut matched: usize = 0;
-     for j in pairs.values() {
--        matched += char_len(&nt.tokens[*j]);
-+        matched += char_len(nt.tokens[*j]);
-     }
-     let total = ot.chars.max(nt.chars);
-     SimilarityParts {
-         sim: if total > 0 {
-
-@@ -203,23 +213,6 @@
-         0.0
-     }
- }
- 
--/// A line that starts a comment (per-language): `///`, `//`, `/*`, `*`
--/// continuations, and `#` for hash-comment languages. A comment run is its
--/// own section — the mod's tail stops at one instead of gluing an unrelated
--/// doc block onto the changed lines.
--pub fn is_comment_line(text: &str, hash_comment: bool) -> bool {
--    let t = text.trim();
--    // The `///`/`//`/`/*`/`*` markers are language-agnostic; `#` depends on
--    // the language profile (hash-comment languages only — never Rust attrs).
--    if t.starts_with("/*") || t.starts_with("*") || t.starts_with("///") || t.starts_with("//") {
--        return true;
--    }
--    if hash_comment && t.starts_with('#') {
--        return true;
--    }
--    false
--}
--
- #[cfg(test)]
- mod tests;
-```
-
-</details>
-
-<details open>
-<summary><b>src/similarity/tests.rs -> crates/diffuse-core/src/similarity/tests.rs</b> <code>(renamed, 2.9kB ➞ 2.8kB: -11 +14)</code></summary>
-
-```diff
-@@ -1,9 +1,12 @@
- //! Ports of the similarity-scoring behavior from test/review.test.ts (the
- //! pairing metric). The TS suite exercises these through `collapseHunkRows`;
- //! these are direct sanity checks of the scoring functions themselves.
- 
--use crate::similarity::{is_comment_line, line_similarity, line_similarity_parts};
-+use crate::{
-+    similarity::{line_similarity, line_similarity_parts},
-+    syntax::registry::lang_profile,
-+};
- 
- // Identical content → sim 1; the add is fully matched.
- #[test]
- fn identical_lines_score_one() {
-
-@@ -41,23 +44,20 @@
-         "the growth's add contains more than the del"
-     );
- }
- 
--// Comment markers: the `///`/`//`/`/*`/`*` markers are language-agnostic;
--// `#` depends on the profile (hash-comment languages only — never Rust
--// attrs).
- #[test]
- fn comment_line_markers() {
--    assert!(is_comment_line("// a comment", false));
--    assert!(is_comment_line("/// doc", false));
--    assert!(is_comment_line("/* block", false));
--    assert!(is_comment_line("* continuation", false));
--    assert!(is_comment_line("# derive", true), "py hash comment");
--    assert!(
--        !is_comment_line("#[derive]", false),
--        "rust # is not a comment"
--    );
--    assert!(!is_comment_line("let x = 1;", false));
-+    let rs = lang_profile("rs").unwrap();
-+    let py = lang_profile("py").unwrap();
-+
-+    assert!(rs.is_comment_line("// a comment"));
-+    assert!(rs.is_comment_line("/// doc"));
-+    assert!(rs.is_comment_line("/* block"));
-+    assert!(rs.is_comment_line("* continuation"));
-+    assert!(py.is_comment_line("# derive"), "py hash comment");
-+    assert!(!rs.is_comment_line("#[derive]"), "rust # is not a comment");
-+    assert!(!rs.is_comment_line("let x = 1;"));
- }
- 
- #[test]
- fn test_syntax_weighted_similarity_prioritizes_identifiers() {
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-core/src/streaming/mod.rs</b> <code>(added, 11kB: -0 +356)</code></summary>
 
 ```diff
-@@ -0,0 +1,356 @@
+@@ -1,0 +1,356 @@
 +//! Asynchronous streaming worker pool and in-order reassembly sequencer.
 +//!
 +//! Provides priority job dispatching across worker threads (prioritizing early
@@ -18327,7 +19772,7 @@
 <summary><b>crates/diffuse-core/src/streaming/tests.rs</b> <code>(added, 5kB: -0 +197)</code></summary>
 
 ```diff
-@@ -0,0 +1,197 @@
+@@ -1,0 +1,197 @@
 +use super::*;
 +use crate::{counts::FileCounts, parse::parse_diff, wire::PipelineOutput};
 +
@@ -18533,7 +19978,7 @@
 <summary><b>crates/diffuse-core/src/visible/mod.rs</b> <code>(added, 1.3kB: -0 +52)</code></summary>
 
 ```diff
-@@ -0,0 +1,52 @@
+@@ -1,0 +1,52 @@
 +//! Visible row construction.
 +//!
 +//! Context lines are carried through the pipeline (never stripped at parse,
@@ -18594,7 +20039,7 @@
 <summary><b>crates/diffuse-core/src/visible/tests.rs</b> <code>(added, 1.3kB: -0 +48)</code></summary>
 
 ```diff
-@@ -0,0 +1,48 @@
+@@ -1,0 +1,48 @@
 +use super::*;
 +use crate::parse::{AddLine, CtxLine, DelLine, LineNum};
 +
@@ -18651,7 +20096,7 @@
 <summary><b>crates/diffuse-core/src/wire/jsonl/mod.rs</b> <code>(added, 7kB: -0 +218)</code></summary>
 
 ```diff
-@@ -0,0 +1,218 @@
+@@ -1,0 +1,218 @@
 +//! Streaming JSONL Protocol & Record Serialization.
 +//!
 +//! Provides granular record types (`FileHeader`, `HunkHeader`, `Line`,
@@ -18878,7 +20323,7 @@
 <summary><b>crates/diffuse-core/src/wire/jsonl/tests.rs</b> <code>(added, 4.7kB: -0 +142)</code></summary>
 
 ```diff
-@@ -0,0 +1,142 @@
+@@ -1,0 +1,142 @@
 +use super::*;
 +use crate::{
 +    counts::FileCounts,
@@ -19029,7 +20474,7 @@
 <summary><b>crates/diffuse-core/src/wire/mod.rs</b> <code>(added, 11kB: -0 +319)</code></summary>
 
 ```diff
-@@ -0,0 +1,319 @@
+@@ -1,0 +1,319 @@
 +//! Diffuse Wire Contract Data Models & Serialization Schema.
 +//!
 +//! Defines the structured JSON wire contract output emitted by the engine
@@ -19357,7 +20802,7 @@
 <summary><b>crates/diffuse-render/Cargo.toml</b> <code>(added, 430B: -0 +14)</code></summary>
 
 ```diff
-@@ -0,0 +1,14 @@
+@@ -1,0 +1,14 @@
 +[package]
 +name = "diffuse-render"
 +version.workspace = true
@@ -19380,7 +20825,7 @@
 <summary><b>crates/diffuse-render/src/ansi/mod.rs</b> <code>(added, 7kB: -0 +277)</code></summary>
 
 ```diff
-@@ -0,0 +1,277 @@
+@@ -1,0 +1,277 @@
 +//! Centralized ANSI escape sequences, color models, and terminal styling
 +//! primitives.
 +//!
@@ -19666,7 +21111,7 @@
 <summary><b>crates/diffuse-render/src/ansi/tests.rs</b> <code>(added, 1.9kB: -0 +71)</code></summary>
 
 ```diff
-@@ -0,0 +1,71 @@
+@@ -1,0 +1,71 @@
 +use super::*;
 +
 +#[test]
@@ -19746,7 +21191,7 @@
 <summary><b>crates/diffuse-render/src/diff/mod.rs</b> <code>(added, 6kB: -0 +199)</code></summary>
 
 ```diff
-@@ -0,0 +1,199 @@
+@@ -1,0 +1,199 @@
 +//! High-level CLI Diff Pretty-Printer.
 +//!
 +//! Formats full file diff summaries and colored hunks directly to terminal
@@ -19954,7 +21399,7 @@
 <summary><b>crates/diffuse-render/src/diff/tests.rs</b> <code>(added, 2.5kB: -0 +65)</code></summary>
 
 ```diff
-@@ -0,0 +1,65 @@
+@@ -1,0 +1,65 @@
 +use super::*;
 +use crate::core::PipelineOptions;
 +
@@ -20028,7 +21473,7 @@
 <summary><b>crates/diffuse-render/src/lib.rs</b> <code>(added, 425B: -0 +19)</code></summary>
 
 ```diff
-@@ -0,0 +1,19 @@
+@@ -1,0 +1,19 @@
 +//! Diffuse Terminal Rendering & ANSI Stylization.
 +//!
 +//! Provides token ANSI stylization, row segment formatting, coordinate gutter
@@ -20056,7 +21501,7 @@
 <summary><b>crates/diffuse-render/src/markdown/mod.rs</b> <code>(added, 11kB: -0 +352)</code></summary>
 
 ```diff
-@@ -0,0 +1,352 @@
+@@ -1,0 +1,352 @@
 +//! GitHub-Flavored Markdown (GFM) Diff Exporter.
 +//!
 +//! Generates clean, valid, copy-pasteable Markdown diff representations
@@ -20417,7 +21862,7 @@
 <summary><b>crates/diffuse-render/src/markdown/tests.rs</b> <code>(added, 26kB: -0 +748)</code></summary>
 
 ```diff
-@@ -0,0 +1,748 @@
+@@ -1,0 +1,748 @@
 +use super::*;
 +use crate::core::{
 +    counts::FileCounts,
@@ -21174,7 +22619,7 @@
 <summary><b>crates/diffuse-render/src/row/mod.rs</b> <code>(added, 16kB: -0 +532)</code></summary>
 
 ```diff
-@@ -0,0 +1,532 @@
+@@ -1,0 +1,532 @@
 +//! Row & Segment Renderer with subword styling, background tinting, and column
 +//! slicing.
 +
@@ -21715,7 +23160,7 @@
 <summary><b>crates/diffuse-render/src/row/tests.rs</b> <code>(added, 7kB: -0 +277)</code></summary>
 
 ```diff
-@@ -0,0 +1,277 @@
+@@ -1,0 +1,277 @@
 +use super::*;
 +use crate::core::{merge::RunKind, wire::OutputRun};
 +
@@ -22001,7 +23446,7 @@
 <summary><b>crates/diffuse-render/src/theme/mod.rs</b> <code>(added, 7kB: -0 +240)</code></summary>
 
 ```diff
-@@ -0,0 +1,240 @@
+@@ -1,0 +1,240 @@
 +//! Terminal Theme & ANSI Stylizer for the diffuse renderer.
 +//!
 +//! Provides the exact 256-color palette (`THEME_MAGIC`), row styles, background
@@ -22250,7 +23695,7 @@
 <summary><b>crates/diffuse-render/src/theme/palette.rs</b> <code>(added, 5kB: -0 +166)</code></summary>
 
 ```diff
-@@ -0,0 +1,166 @@
+@@ -1,0 +1,166 @@
 +//! Theme palette definitions and color mapping specifications.
 +
 +use crate::ansi::AnsiColor;
@@ -22425,7 +23870,7 @@
 <summary><b>crates/diffuse-render/src/theme/tests.rs</b> <code>(added, 1.2kB: -0 +35)</code></summary>
 
 ```diff
-@@ -0,0 +1,35 @@
+@@ -1,0 +1,35 @@
 +use super::*;
 +
 +#[test]
@@ -22469,7 +23914,7 @@
 <summary><b>crates/diffuse-syntax/Cargo.toml</b> <code>(added, 329B: -0 +11)</code></summary>
 
 ```diff
-@@ -0,0 +1,11 @@
+@@ -1,0 +1,11 @@
 +[package]
 +name = "diffuse-syntax"
 +version.workspace = true
@@ -22489,7 +23934,7 @@
 <summary><b>crates/diffuse-syntax/src/classifier.rs</b> <code>(added, 27kB: -0 +805)</code></summary>
 
 ```diff
-@@ -0,0 +1,805 @@
+@@ -1,0 +1,805 @@
 +//! Token classifier — semantic syntax coloring of text spans.
 +//!
 +//! `classify_tokens` is the hot path: it splits a text fragment into tokens
@@ -23303,7 +24748,7 @@
 <summary><b>crates/diffuse-syntax/src/fence.rs</b> <code>(added, 4.4kB: -0 +113)</code></summary>
 
 ```diff
-@@ -0,0 +1,113 @@
+@@ -1,0 +1,113 @@
 +//! Fence region detection — finds the `FenceRegion` spans (fenced code blocks)
 +//! inside a file's line sequence, and provides lookup helpers.
 +
@@ -23425,7 +24870,7 @@
 <summary><b>crates/diffuse-syntax/src/language/c_family.rs</b> <code>(added, 1.4kB: -0 +42)</code></summary>
 
 ```diff
-@@ -0,0 +1,42 @@
+@@ -1,0 +1,42 @@
 +//! C / C++ / Java language profiles (one shared profile).
 +
 +use regex::Regex;
@@ -23476,7 +24921,7 @@
 <summary><b>crates/diffuse-syntax/src/language/config.rs</b> <code>(added, 1.3kB: -0 +46)</code></summary>
 
 ```diff
-@@ -0,0 +1,46 @@
+@@ -1,0 +1,46 @@
 +//! Config file language profiles — TOML, YAML, JSON.
 +//!
 +//! TOML and YAML share the hash-comment + colon-indent style but have no
@@ -23531,7 +24976,7 @@
 <summary><b>crates/diffuse-syntax/src/language/go.rs</b> <code>(added, 1.1kB: -0 +53)</code></summary>
 
 ```diff
-@@ -0,0 +1,53 @@
+@@ -1,0 +1,53 @@
 +//! Go language profile.
 +
 +use regex::Regex;
@@ -23593,7 +25038,7 @@
 <summary><b>crates/diffuse-syntax/src/language/markdown.rs</b> <code>(added, 0.8kB: -0 +26)</code></summary>
 
 ```diff
-@@ -0,0 +1,26 @@
+@@ -1,0 +1,26 @@
 +//! Markdown language profile (prose + fenced code regions).
 +
 +use regex::Regex;
@@ -23628,7 +25073,7 @@
 <summary><b>crates/diffuse-syntax/src/language/mod.rs</b> <code>(added, 506B: -0 +18)</code></summary>
 
 ```diff
-@@ -0,0 +1,18 @@
+@@ -1,0 +1,18 @@
 +//! Language profile definitions — one submodule per language family.
 +//!
 +//! Each submodule exposes:
@@ -23655,7 +25100,7 @@
 <summary><b>crates/diffuse-syntax/src/language/python.rs</b> <code>(added, 1kB: -0 +30)</code></summary>
 
 ```diff
-@@ -0,0 +1,30 @@
+@@ -1,0 +1,30 @@
 +//! Python language profile.
 +
 +use regex::Regex;
@@ -23694,7 +25139,7 @@
 <summary><b>crates/diffuse-syntax/src/language/rust.rs</b> <code>(added, 2.4kB: -0 +104)</code></summary>
 
 ```diff
-@@ -0,0 +1,104 @@
+@@ -1,0 +1,104 @@
 +//! Rust language profile.
 +
 +use regex::Regex;
@@ -23807,7 +25252,7 @@
 <summary><b>crates/diffuse-syntax/src/language/shell.rs</b> <code>(added, 0.9kB: -0 +31)</code></summary>
 
 ```diff
-@@ -0,0 +1,31 @@
+@@ -1,0 +1,31 @@
 +//! Shell / Bash language profile.
 +
 +use regex::Regex;
@@ -23847,7 +25292,7 @@
 <summary><b>crates/diffuse-syntax/src/language/web.rs</b> <code>(added, 2kB: -0 +104)</code></summary>
 
 ```diff
-@@ -0,0 +1,104 @@
+@@ -1,0 +1,104 @@
 +//! TypeScript / JavaScript / JSX / MJS language profiles (one shared profile).
 +
 +use regex::Regex;
@@ -23960,7 +25405,7 @@
 <summary><b>crates/diffuse-syntax/src/lib.rs</b> <code>(added, 1.7kB: -0 +51)</code></summary>
 
 ```diff
-@@ -0,0 +1,51 @@
+@@ -1,0 +1,51 @@
 +//! One-for-one port of `review.ts`'s syntax classification (PLAN.md §3):
 +//! `langProfile`, `tokenReFor`, `classifyTokens`. The output carries the
 +//! SEMANTIC colors (`syntaxKeyword`, `syntaxString`, …) — the renderer
@@ -24020,7 +25465,7 @@
 <summary><b>crates/diffuse-syntax/src/profile.rs</b> <code>(added, 6kB: -0 +158)</code></summary>
 
 ```diff
-@@ -0,0 +1,158 @@
+@@ -1,0 +1,158 @@
 +//! Language profile data model — the static description of a programming
 +//! language's syntactic shape (comment style, block delimiters, keywords,
 +//! function signature patterns, and fence/region rules).
@@ -24187,7 +25632,7 @@
 <summary><b>crates/diffuse-syntax/src/registry.rs</b> <code>(added, 22kB: -0 +654)</code></summary>
 
 ```diff
-@@ -0,0 +1,654 @@
+@@ -1,0 +1,654 @@
 +//! Profile registry — `lang_profile` lookup and caching, `fence_lang_ext`
 +//! normalization, and `token_re_for` regex construction with its hand-rolled
 +//! character-class scanner.
@@ -24847,270 +26292,10 @@
 </details>
 
 <details open>
-<summary><b>src/syntax/tests.rs -> crates/diffuse-syntax/src/tests.rs</b> <code>(renamed, 10kB ➞ 15kB: -12 +158)</code></summary>
-
-```diff
-@@ -1,9 +1,10 @@
- //! Ports of the syntax-highlighting tests from test/review.test.ts.
- 
--use crate::syntax::{LangProfile, classify_tokens, fence_regions, lang_profile, region_at};
- use std::ptr::addr_eq;
- 
-+use crate::prelude::*;
-+
- // The semantic colors, per the TS test's theme codes.
- fn color_of(tok: &str) -> &str {
-     match tok {
-         "syntaxKeyword" => "31",
-
-@@ -19,9 +20,9 @@
- 
- fn has_color(text: &str, profile: Option<&LangProfile>, code: &str, needle: &str) -> bool {
-     classify_tokens(text, profile)
-         .iter()
--        .any(|t| t.text == needle && color_of(&t.color) == code)
-+        .any(|t| t.text == needle && color_of(t.color) == code)
- }
- 
- #[test]
- fn syntax_classification() {
-
-@@ -191,9 +192,9 @@
- // spans render (accent backticks + Rust-classified inner); no `**bold**`,
- // `*italic*`, `~~strike~~`, `[link](url)`. Doc comments (`///`, `//!`) ARE
- // markdown — full emphasis. The split lives in
- // `tokenize_comment_with_backticks`.
--fn colors_of(text: &str, profile: Option<&LangProfile>) -> Vec<(String, String)> {
-+fn colors_of<'a>(text: &'a str, profile: Option<&LangProfile>) -> Vec<(&'static str, &'a str)> {
-     classify_tokens(text, profile)
-         .into_iter()
-         .map(|t| (t.color, t.text))
-         .collect()
-
-@@ -210,34 +211,32 @@
-         Some(rs),
-     );
-     // backtick delimiters are accent
-     assert!(
--        toks.iter().any(|(c, t)| c == "accent" && t == "`"),
-+        toks.iter().any(|&(c, t)| c == "accent" && t == "`"),
-         "backticks accent"
-     );
-     // inner `if` / `k` classify as Rust keyword (syntaxKeyword), not comment
-     assert!(
--        toks.iter().any(|(c, t)| c == "syntaxKeyword" && t == "if"),
-+        toks.iter().any(|&(c, t)| c == "syntaxKeyword" && t == "if"),
-         "`if` inside backticks renders as a Rust keyword"
-     );
-     // the `**not bold**` text outside backticks stays syntaxComment — no mdBold
-     assert!(
-         toks.iter()
--            .any(|(c, t)| c == "syntaxComment" && t.contains("**not bold**")),
-+            .any(|&(c, t)| c == "syntaxComment" && t.contains("**not bold**")),
-         "`**bold**` in a plain comment (outside backticks) stays comment-colored"
-     );
-     // `[not link](u)` outside backticks stays syntaxComment — no mdUrl
-     assert!(
-         toks.iter()
--            .any(|(c, t)| c == "syntaxComment" && t.contains("[not link]")),
-+            .any(|&(c, t)| c == "syntaxComment" && t.contains("[not link]")),
-         "`[link](url)` in a plain comment stays comment-colored"
-     );
-     // no mdBold / mdItalic / mdStrike / mdLink / mdUrl tokens at all
-     assert!(
--        toks.iter().all(|(c, _)| !matches!(
--            c.as_str(),
--            "mdBold" | "mdItalic" | "mdStrike" | "mdLink" | "mdUrl"
--        )),
-+        toks.iter()
-+            .all(|&(c, _)| !matches!(c, "mdBold" | "mdItalic" | "mdStrike" | "mdLink" | "mdUrl")),
-         "no markdown emphasis tokens in a plain comment"
-     );
- }
- 
-
-@@ -247,18 +246,18 @@
-     // A `///` doc comment: `**bold**` renders as accent `**` + mdBold body,
-     // and `` `code` `` renders as accent backticks + Rust inner.
-     let toks = colors_of("/// **bold** and `code`", Some(rs));
-     assert!(
--        toks.iter().any(|(c, t)| *c == "mdBold" && t == "bold"),
-+        toks.iter().any(|&(c, t)| c == "mdBold" && t == "bold"),
-         "doc bold renders"
-     );
-     assert!(
--        toks.iter().any(|(c, t)| c == "accent" && t == "`"),
-+        toks.iter().any(|&(c, t)| c == "accent" && t == "`"),
-         "doc backticks accent"
-     );
-     assert!(
-         toks.iter()
--            .any(|(c, t)| *c == "syntaxKeyword" || t == "code"),
-+            .any(|&(c, t)| c == "syntaxKeyword" || t == "code"),
-         "doc inner code classified"
-     );
- }
- 
-
-@@ -295,4 +294,149 @@
-         line6_region.is_none(),
-         "line 6 prose comment is NOT inside a code fence region"
-     );
- }
-+
-+#[test]
-+fn test_markdown_exact_text_preservation_invariant() {
-+    let samples = [
-+        "# Heading 1",
-+        "### Subheading with `inline code` and **bold**",
-+        "| Header A | Header B |\n|---|---|\n| cell 1 | cell 2 |",
-+        "- [ ] open task item\n- [x] completed task item",
-+        "> [!NOTE]\n> This is a helpful callout note with [link](https://example.com).",
-+        "> [!WARNING]\n> High risk operation ahead.",
-+        "<details open><summary>Summary Title</summary>Content</details>",
-+        "Plain text with *italic*, ~~strikethrough~~, and `code` span.",
-+        "---",
-+        "***\n___",
-+    ];
-+
-+    for sample in samples {
-+        let mut reconstructed = String::new();
-+        for_each_markdown_token(sample, |t| {
-+            reconstructed.push_str(t.text);
-+        });
-+        assert_eq!(
-+            reconstructed, sample,
-+            "Reconstructed token stream must match original text byte-for-byte"
-+        );
-+    }
-+}
-+
-+#[test]
-+fn test_markdown_tables_and_borders() {
-+    let table = "| Col A | Col B |\n|---|---|\n| 1 | 2 |";
-+    let toks = markdown_tokens(table);
-+    assert!(
-+        toks.iter()
-+            .any(|t| t.color == "border" && t.text.contains('|')),
-+        "table pipes must be styled as border"
-+    );
-+    assert!(
-+        toks.iter()
-+            .any(|t| t.sgr == Some(MD_SGR_BOLD) && t.text.contains("Col A")),
-+        "table head must be bold"
-+    );
-+}
-+
-+#[test]
-+fn test_markdown_task_list_markers() {
-+    let task = "- [ ] todo\n- [x] done";
-+    let toks = markdown_tokens(task);
-+    assert!(
-+        toks.iter().any(|t| t.text.contains("[ ]")),
-+        "unchecked task list marker"
-+    );
-+    assert!(
-+        toks.iter().any(|t| t.text.contains("[x]")),
-+        "checked task list marker"
-+    );
-+}
-+
-+#[test]
-+fn test_markdown_github_alerts_and_blockquotes() {
-+    let note = "> [!NOTE]\n> Important note body";
-+    let toks = markdown_tokens(note);
-+    assert!(
-+        toks.iter()
-+            .any(|t| t.color == "accent" && t.text.contains('>')),
-+        "blockquote chevron must be accent"
-+    );
-+    assert!(
-+        toks.iter()
-+            .any(|t| t.color == "syntaxFunction" && t.sgr == Some(MD_SGR_BOLD)),
-+        "note alert must have syntaxFunction bold styling"
-+    );
-+
-+    let warning = "> [!WARNING]\n> Be careful";
-+    let w_toks = markdown_tokens(warning);
-+    assert!(
-+        w_toks
-+            .iter()
-+            .any(|t| t.color == "syntaxKeyword" && t.sgr == Some(MD_SGR_BOLD)),
-+        "warning alert must have syntaxKeyword bold styling"
-+    );
-+}
-+
-+#[test]
-+fn test_markdown_html_tags() {
-+    let html = "<summary><b>plan/Markdown Output Format.md</b> <code>(deleted: -118 +0 ~0)</code></summary>";
-+    let toks = markdown_tokens(html);
-+    let reconstructed: String = toks.iter().map(|t| t.text).collect();
-+    assert_eq!(reconstructed, html);
-+
-+    assert!(
-+        toks.iter()
-+            .any(|t| t.color == "syntaxKeyword" && t.text == "<summary>")
-+    );
-+    assert!(
-+        toks.iter()
-+            .any(|t| t.color == "syntaxKeyword" && t.text == "<b>")
-+    );
-+    assert!(
-+        toks.iter()
-+            .any(|t| t.color == "mdBold" && t.text == "plan/Markdown Output Format.md")
-+    );
-+    assert!(
-+        toks.iter()
-+            .any(|t| t.color == "syntaxString" && t.text == "(deleted: -118 +0 ~0)")
-+    );
-+}
-+
-+#[test]
-+fn test_markdown_agents_md_lines() {
-+    let lines = [
-+        "Project-wide conventions live in the root [`AGENTS.md`](../AGENTS.md); this",
-+        "1. **`<name>.json.gz`** (or `<name>.json`) — the frozen *input* fixture: the captured `git diff`,",
-+        "2. **`<name>.wire.json.gz`** (or `<name>.wire.json`) — the frozen *wire-contract output* (the",
-+        "3. **`<name>.render.txt.gz`** (or `<name>.render.txt`) — the frozen *terminal rendered* output.",
-+        "The Rust acceptance (`tests/golden.rs`) proves the engine + the wire",
-+    ];
-+
-+    for line in lines {
-+        let toks = markdown_tokens(line);
-+        let reconstructed: String = toks.iter().map(|t| t.text).collect();
-+        println!("Original:      {line:?}");
-+        println!("Reconstructed: {reconstructed:?}");
-+        assert_eq!(reconstructed, line);
-+    }
-+}
-+
-+#[test]
-+fn test_markdown_list_item_with_code() {
-+    let line = "1. Export `pub mod markdown;` and `pub use markdown::{MarkdownOptions, render_file_markdown, render_markdown_output};` from `diffuse-render`.";
-+    let toks = markdown_tokens(line);
-+    for t in &toks {
-+        eprintln!("tok: text={:?} color={:?}", t.text, t.color);
-+    }
-+}
-+
-+#[test]
-+fn test_markdown_horizontal_rule_separator() {
-+    let md = "---\n";
-+    let toks = markdown_tokens(md);
-+    assert_eq!(toks.len(), 1);
-+    assert!(toks[0].text.starts_with("---"));
-+    assert_eq!(toks[0].color, "mdRule");
-+    assert_eq!(toks[0].sgr, Some(MD_SGR_BOLD));
-+}
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-tui/Cargo.toml</b> <code>(added, 0.6kB: -0 +23)</code></summary>
 
 ```diff
-@@ -0,0 +1,23 @@
+@@ -1,0 +1,23 @@
 +[package]
 +name = "diffuse-tui"
 +version.workspace = true
@@ -25142,7 +26327,7 @@
 <summary><b>crates/diffuse-tui/src/actions/mod.rs</b> <code>(added, 9kB: -0 +304)</code></summary>
 
 ```diff
-@@ -0,0 +1,304 @@
+@@ -1,0 +1,304 @@
 +//! Interactive Git Actions for Diffuse TUI (stage, unstage, discard, reload).
 +
 +use std::{path::Path, process::Command};
@@ -25455,7 +26640,7 @@
 <summary><b>crates/diffuse-tui/src/actions/tests.rs</b> <code>(added, 3.8kB: -0 +123)</code></summary>
 
 ```diff
-@@ -0,0 +1,123 @@
+@@ -1,0 +1,123 @@
 +use std::fs;
 +
 +use super::*;
@@ -25587,7 +26772,7 @@
 <summary><b>crates/diffuse-tui/src/app/anchor.rs</b> <code>(added, 11kB: -0 +292)</code></summary>
 
 ```diff
-@@ -0,0 +1,292 @@
+@@ -1,0 +1,292 @@
 +use std::collections::HashSet;
 +
 +use super::AppState;
@@ -25888,7 +27073,7 @@
 <summary><b>crates/diffuse-tui/src/app/collapse/mod.rs</b> <code>(added, 0.5kB: -0 +22)</code></summary>
 
 ```diff
-@@ -0,0 +1,22 @@
+@@ -1,0 +1,22 @@
 +//! Collapse — file collapse toggling.
 +
 +use super::AppState;
@@ -25919,7 +27104,7 @@
 <summary><b>crates/diffuse-tui/src/app/collapse/tests.rs</b> <code>(added, 2.6kB: -0 +90)</code></summary>
 
 ```diff
-@@ -0,0 +1,90 @@
+@@ -1,0 +1,90 @@
 +use crate::{
 +    app::{AppState, temp_notes_path},
 +    command::TuiCommand,
@@ -26018,7 +27203,7 @@
 <summary><b>crates/diffuse-tui/src/app/context.rs</b> <code>(added, 28kB: -0 +737)</code></summary>
 
 ```diff
-@@ -0,0 +1,737 @@
+@@ -1,0 +1,737 @@
 +use crate::core::{
 +    DEFAULT_CONTEXT_LINES,
 +    parse::{RowKind, Spans},
@@ -26764,7 +27949,7 @@
 <summary><b>crates/diffuse-tui/src/app/dispatch.rs</b> <code>(added, 17kB: -0 +349)</code></summary>
 
 ```diff
-@@ -0,0 +1,349 @@
+@@ -1,0 +1,349 @@
 +use std::collections::HashMap;
 +
 +use crate::{command::TuiCommand, view::hunk_divider_text};
@@ -27122,7 +28307,7 @@
 <summary><b>crates/diffuse-tui/src/app/finder.rs</b> <code>(added, 0.8kB: -0 +28)</code></summary>
 
 ```diff
-@@ -0,0 +1,28 @@
+@@ -1,0 +1,28 @@
 +//! Finder integration — file finder dialog state.
 +
 +use super::AppState;
@@ -27159,7 +28344,7 @@
 <summary><b>crates/diffuse-tui/src/app/flat/mod.rs</b> <code>(added, 8kB: -0 +258)</code></summary>
 
 ```diff
-@@ -0,0 +1,258 @@
+@@ -1,0 +1,258 @@
 +//! Flat model — construction and indexing of the visual flat list.
 +
 +use crate::{
@@ -27426,7 +28611,7 @@
 <summary><b>crates/diffuse-tui/src/app/flat/tests.rs</b> <code>(added, 9kB: -0 +309)</code></summary>
 
 ```diff
-@@ -0,0 +1,309 @@
+@@ -1,0 +1,309 @@
 +use std::{fs, path::Path};
 +
 +use crate::{
@@ -27744,7 +28929,7 @@
 <summary><b>crates/diffuse-tui/src/app/geometry/mod.rs</b> <code>(added, 10kB: -0 +295)</code></summary>
 
 ```diff
-@@ -0,0 +1,295 @@
+@@ -1,0 +1,295 @@
 +//! Geometry — pure width-dependent layout calculations.
 +
 +use std::collections::HashMap;
@@ -28048,7 +29233,7 @@
 <summary><b>crates/diffuse-tui/src/app/geometry/tests.rs</b> <code>(added, 8kB: -0 +247)</code></summary>
 
 ```diff
-@@ -0,0 +1,247 @@
+@@ -1,0 +1,247 @@
 +use std::collections::HashMap;
 +
 +use crate::{
@@ -28304,7 +29489,7 @@
 <summary><b>crates/diffuse-tui/src/app/mod.rs</b> <code>(added, 4.6kB: -0 +163)</code></summary>
 
 ```diff
-@@ -0,0 +1,163 @@
+@@ -1,0 +1,163 @@
 +//! TUI App State Machine, Layout Engine & Flat Visual Row Navigation.
 +
 +use std::{collections::HashSet, path::PathBuf};
@@ -28476,7 +29661,7 @@
 <summary><b>crates/diffuse-tui/src/app/navigation/mod.rs</b> <code>(added, 11kB: -0 +331)</code></summary>
 
 ```diff
-@@ -0,0 +1,331 @@
+@@ -1,0 +1,331 @@
 +//! Navigation — viewport and cursor movement.
 +
 +use super::AppState;
@@ -28816,7 +30001,7 @@
 <summary><b>crates/diffuse-tui/src/app/navigation/tests.rs</b> <code>(added, 10kB: -0 +357)</code></summary>
 
 ```diff
-@@ -0,0 +1,357 @@
+@@ -1,0 +1,357 @@
 +use crate::{
 +    app::{AppState, temp_notes_path},
 +    core::{PipelineOptions, pipeline::run_pipeline_full, wire::PipelineOutput},
@@ -29182,7 +30367,7 @@
 <summary><b>crates/diffuse-tui/src/app/notes/mod.rs</b> <code>(added, 5kB: -0 +155)</code></summary>
 
 ```diff
-@@ -0,0 +1,155 @@
+@@ -1,0 +1,155 @@
 +//! Notes — draft commit/delete and callout generation.
 +
 +use std::collections::HashMap;
@@ -29346,7 +30531,7 @@
 <summary><b>crates/diffuse-tui/src/app/notes/tests.rs</b> <code>(added, 2.5kB: -0 +91)</code></summary>
 
 ```diff
-@@ -0,0 +1,91 @@
+@@ -1,0 +1,91 @@
 +use crate::{
 +    app::AppState,
 +    core::{
@@ -29446,7 +30631,7 @@
 <summary><b>crates/diffuse-tui/src/app/query.rs</b> <code>(added, 4.7kB: -0 +149)</code></summary>
 
 ```diff
-@@ -0,0 +1,149 @@
+@@ -1,0 +1,149 @@
 +//! Row queries — coordinate and content access over the flat list.
 +
 +use crate::{
@@ -29604,7 +30789,7 @@
 <summary><b>crates/diffuse-tui/src/app/render.rs</b> <code>(added, 29kB: -0 +768)</code></summary>
 
 ```diff
-@@ -0,0 +1,768 @@
+@@ -1,0 +1,768 @@
 +use std::collections::HashMap;
 +
 +use ratatui::{
@@ -30381,7 +31566,7 @@
 <summary><b>crates/diffuse-tui/src/app/selection/mod.rs</b> <code>(added, 3.6kB: -0 +104)</code></summary>
 
 ```diff
-@@ -0,0 +1,104 @@
+@@ -1,0 +1,104 @@
 +//! Selection — anchor, confirmed selection and band computation.
 +
 +use crate::types::Selection;
@@ -30494,7 +31679,7 @@
 <summary><b>crates/diffuse-tui/src/app/selection/tests.rs</b> <code>(added, 3.9kB: -0 +121)</code></summary>
 
 ```diff
-@@ -0,0 +1,121 @@
+@@ -1,0 +1,121 @@
 +use crate::{
 +    app::{AppState, temp_notes_path},
 +    core::{PipelineOptions, pipeline::run_pipeline_full, wire::PipelineOutput},
@@ -30624,7 +31809,7 @@
 <summary><b>crates/diffuse-tui/src/app/sync/mod.rs</b> <code>(added, 7kB: -0 +215)</code></summary>
 
 ```diff
-@@ -0,0 +1,215 @@
+@@ -1,0 +1,215 @@
 +//! Flat synchronization — streaming append and reload with cursor preservation.
 +
 +use crate::{
@@ -30848,7 +32033,7 @@
 <summary><b>crates/diffuse-tui/src/app/sync/tests.rs</b> <code>(added, 3.6kB: -0 +118)</code></summary>
 
 ```diff
-@@ -0,0 +1,118 @@
+@@ -1,0 +1,118 @@
 +use std::{fs, path::Path};
 +
 +use crate::{
@@ -30975,7 +32160,7 @@
 <summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(added, 69kB: -0 +2160)</code></summary>
 
 ```diff
-@@ -0,0 +1,2160 @@
+@@ -1,0 +1,2160 @@
 +use std::{fs, path::Path};
 +
 +use ratatui::{Terminal, backend::TestBackend};
@@ -33144,7 +34329,7 @@
 <summary><b>crates/diffuse-tui/src/command.rs</b> <code>(added, 1.5kB: -0 +76)</code></summary>
 
 ```diff
-@@ -0,0 +1,76 @@
+@@ -1,0 +1,76 @@
 +//! TUI Command Model — declarative representation of user actions and intents.
 +
 +/// High-level user commands dispatched to update application state.
@@ -33229,7 +34414,7 @@
 <summary><b>crates/diffuse-tui/src/editor/mod.rs</b> <code>(added, 4.3kB: -0 +171)</code></summary>
 
 ```diff
-@@ -0,0 +1,171 @@
+@@ -1,0 +1,171 @@
 +//! External Editor Invocation & Pattern Matching for diffuse TUI.
 +
 +use std::{
@@ -33409,7 +34594,7 @@
 <summary><b>crates/diffuse-tui/src/editor/tests.rs</b> <code>(added, 0.9kB: -0 +32)</code></summary>
 
 ```diff
-@@ -0,0 +1,32 @@
+@@ -1,0 +1,32 @@
 +use super::*;
 +
 +#[test]
@@ -33450,7 +34635,7 @@
 <summary><b>crates/diffuse-tui/src/event/mod.rs</b> <code>(added, 13kB: -0 +328)</code></summary>
 
 ```diff
-@@ -0,0 +1,328 @@
+@@ -1,0 +1,328 @@
 +//! TUI Event Handling & Input Processing.
 +
 +use crossterm::event::{
@@ -33787,7 +34972,7 @@
 <summary><b>crates/diffuse-tui/src/event/tests.rs</b> <code>(added, 22kB: -0 +789)</code></summary>
 
 ```diff
-@@ -0,0 +1,789 @@
+@@ -1,0 +1,789 @@
 +use super::*;
 +use crate::core::{PipelineOptions, pipeline::run_pipeline_full, wire::PipelineOutput};
 +
@@ -34585,7 +35770,7 @@
 <summary><b>crates/diffuse-tui/src/finder/mod.rs</b> <code>(added, 4.3kB: -0 +156)</code></summary>
 
 ```diff
-@@ -0,0 +1,156 @@
+@@ -1,0 +1,156 @@
 +use crate::core::wire::OutputFile;
 +
 +#[derive(Clone, Debug, PartialEq, Eq)]
@@ -34750,7 +35935,7 @@
 <summary><b>crates/diffuse-tui/src/finder/tests.rs</b> <code>(added, 2.1kB: -0 +77)</code></summary>
 
 ```diff
-@@ -0,0 +1,77 @@
+@@ -1,0 +1,77 @@
 +use super::*;
 +use crate::core::counts::FileCounts;
 +
@@ -34836,7 +36021,7 @@
 <summary><b>crates/diffuse-tui/src/lib.rs</b> <code>(added, 4.4kB: -0 +151)</code></summary>
 
 ```diff
-@@ -0,0 +1,151 @@
+@@ -1,0 +1,151 @@
 +//! Native Diffuse Interactive TUI Engine.
 +
 +pub use diffuse_core as core;
@@ -34996,7 +36181,7 @@
 <summary><b>crates/diffuse-tui/src/terminal/mod.rs</b> <code>(added, 4.5kB: -0 +149)</code></summary>
 
 ```diff
-@@ -0,0 +1,149 @@
+@@ -1,0 +1,149 @@
 +//! Terminal Session RAII wrapper, Crossterm events & raw mode initialization.
 +
 +use std::{
@@ -35154,7 +36339,7 @@
 <summary><b>crates/diffuse-tui/src/terminal/tests.rs</b> <code>(added, 0.6kB: -0 +24)</code></summary>
 
 ```diff
-@@ -0,0 +1,24 @@
+@@ -1,0 +1,24 @@
 +use ratatui::{
 +    Terminal,
 +    backend::TestBackend,
@@ -35187,7 +36372,7 @@
 <summary><b>crates/diffuse-tui/src/types.rs</b> <code>(added, 1kB: -0 +38)</code></summary>
 
 ```diff
-@@ -0,0 +1,38 @@
+@@ -1,0 +1,38 @@
 +//! TUI Domain Types — selection, navigation coordinates, and flat visual row
 +//! models.
 +
@@ -35234,7 +36419,7 @@
 <summary><b>crates/diffuse-tui/src/view/diff_grid/mod.rs</b> <code>(added, 7kB: -0 +249)</code></summary>
 
 ```diff
-@@ -0,0 +1,249 @@
+@@ -1,0 +1,249 @@
 +//! Diff grid row, hunk divider, and file header line formatting.
 +
 +use super::header::truncate_pad;
@@ -35492,7 +36677,7 @@
 <summary><b>crates/diffuse-tui/src/view/diff_grid/tests.rs</b> <code>(added, 6kB: -0 +192)</code></summary>
 
 ```diff
-@@ -0,0 +1,192 @@
+@@ -1,0 +1,192 @@
 +use super::*;
 +use crate::core::{
 +    counts::FileCounts,
@@ -35693,7 +36878,7 @@
 <summary><b>crates/diffuse-tui/src/view/header/mod.rs</b> <code>(added, 11kB: -0 +386)</code></summary>
 
 ```diff
-@@ -0,0 +1,386 @@
+@@ -1,0 +1,386 @@
 +//! Header, status bar, and bottom ribbon rendering.
 +
 +use unicode_segmentation::UnicodeSegmentation;
@@ -36088,7 +37273,7 @@
 <summary><b>crates/diffuse-tui/src/view/header/tests.rs</b> <code>(added, 2.3kB: -0 +83)</code></summary>
 
 ```diff
-@@ -0,0 +1,83 @@
+@@ -1,0 +1,83 @@
 +use super::*;
 +use crate::core::counts::FileCounts;
 +
@@ -36180,7 +37365,7 @@
 <summary><b>crates/diffuse-tui/src/view/mod.rs</b> <code>(added, 1.2kB: -0 +36)</code></summary>
 
 ```diff
-@@ -0,0 +1,36 @@
+@@ -1,0 +1,36 @@
 +//! TUI View Subsystem — frame rendering, header bars, diff grid, and modal
 +//! overlays.
 +
@@ -36225,7 +37410,7 @@
 <summary><b>crates/diffuse-tui/src/view/modals/mod.rs</b> <code>(added, 30kB: -0 +934)</code></summary>
 
 ```diff
-@@ -0,0 +1,934 @@
+@@ -1,0 +1,934 @@
 +use std::borrow::Cow;
 +
 +use ratatui::{
@@ -37168,7 +38353,7 @@
 <summary><b>crates/diffuse-tui/src/view/modals/tests.rs</b> <code>(added, 22kB: -0 +735)</code></summary>
 
 ```diff
-@@ -0,0 +1,735 @@
+@@ -1,0 +1,735 @@
 +use super::*;
 +use crate::core::parse::RowKind;
 +use ratatui::{Terminal, backend::TestBackend};
@@ -37912,7 +39097,7 @@
 <summary><b>crates/diffuse-tui/tests/app_integration.rs</b> <code>(added, 14kB: -0 +464)</code></summary>
 
 ```diff
-@@ -0,0 +1,464 @@
+@@ -1,0 +1,464 @@
 +use diffuse_tui::{
 +    AppState, TuiCommand,
 +    core::{
@@ -38385,7 +39570,7 @@
 <summary><b>crates/diffuse/Cargo.toml</b> <code>(added, 0.8kB: -0 +35)</code></summary>
 
 ```diff
-@@ -0,0 +1,35 @@
+@@ -1,0 +1,35 @@
 +[package]
 +name = "diffuse"
 +version.workspace = true
@@ -38429,7 +39614,7 @@
 <summary><b>crates/diffuse/src/bin/harvest.rs</b> <code>(added, 7kB: -0 +219)</code></summary>
 
 ```diff
-@@ -0,0 +1,219 @@
+@@ -1,0 +1,219 @@
 +//! diffuse-harvest: Automated fixture generator and dataset extractor.
 +//!
 +//! Harvests multi-file git diffs with old and new side snapshots from any
@@ -38657,7 +39842,7 @@
 <summary><b>crates/diffuse/src/lib.rs</b> <code>(added, 2.6kB: -0 +74)</code></summary>
 
 ```diff
-@@ -0,0 +1,74 @@
+@@ -1,0 +1,74 @@
 +//! diffuse — High-performance diff engine, token-stream pipeline, ANSI terminal
 +//! renderer, and interactive TUI.
 +//!
@@ -38740,7 +39925,7 @@
 <summary><b>crates/diffuse/src/main.rs</b> <code>(added, 24kB: -0 +720)</code></summary>
 
 ```diff
-@@ -0,0 +1,720 @@
+@@ -1,0 +1,720 @@
 +//! diffuse (bin): read a git diff + the per-file contents (the fixture
 +//! shape), run the engine pipeline, emit the token-stream JSON.
 +//!
@@ -39469,7 +40654,7 @@
 <summary><b>crates/diffuse/src/main_tests.rs</b> <code>(added, 1.4kB: -0 +67)</code></summary>
 
 ```diff
-@@ -0,0 +1,67 @@
+@@ -1,0 +1,67 @@
 +use super::route_mode;
 +
 +#[test]
@@ -39545,7 +40730,7 @@
 <summary><b>crates/diffuse/src/tests.rs</b> <code>(added, 1kB: -0 +33)</code></summary>
 
 ```diff
-@@ -0,0 +1,33 @@
+@@ -1,0 +1,33 @@
 +use super::*;
 +
 +#[test]
@@ -39587,7 +40772,7 @@
 <summary><b>crates/diffuse/tests/cli.rs</b> <code>(added, 21kB: -0 +735)</code></summary>
 
 ```diff
-@@ -0,0 +1,735 @@
+@@ -1,0 +1,735 @@
 +//! CLI routing integration tests: piped/redirected invocations must never
 +//! fall into the extension JSON contract, and non-interactive output must
 +//! never try to open the interactive TUI.
@@ -40331,7 +41516,7 @@
 <summary><b>crates/diffuse/tests/golden.rs</b> <code>(added, 47kB: -0 +1256)</code></summary>
 
 ```diff
-@@ -0,0 +1,1256 @@
+@@ -1,0 +1,1256 @@
 +//! The golden acceptance — TWO legs over the frozen corpus
 +//! (`tests/golden/mirage-2025-08.json`), both walking the wire-contract
 +//! output (PLAN.md §2) and asserting its invariants:
@@ -41596,7 +42781,7 @@
 <summary><b>crates/diffuse/tests/harvest_benchmarks.rs</b> <code>(added, 13kB: -0 +362)</code></summary>
 
 ```diff
-@@ -0,0 +1,362 @@
+@@ -1,0 +1,362 @@
 +//! Large-Scale Open-Source Dataset Harvesting & Streaming Latency Benchmarks.
 +//!
 +//! Verifies:
@@ -41964,835 +43149,10 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/AGENTS.md</b> <code>(13kB ➞ 1.9kB: -218 +26)</code></summary>
-
-```diff
-@@ -1,234 +1,41 @@
- # pi-review
- 
- > **Home**: this extension lives inside the diffuse workspace
- > (`extension/pi/` at the diffuse repo root — the extensions home, one
--> subdir per agent) — the engine and its renderer change together. The
--> frozen corpus is shared: the golden walk reads `../../../tests/golden/`
--> (never fork a second fixture/golden pair).
-+> subdir per agent) — the engine and its extension change together.
- >
--> **Backend**: the extension runs the **rust backend** — it spawns the
--> diffuse binary BUNDLED with it (`bin/diffuse`, next to review.ts) and
--> renders its token-stream JSON; the byte-identical golden gate passed and
--> the TS engine is removed.
-+> **Backend**: the extension is a **thin client** for the native Rust binary.
-+> `/review` stops the pi TUI, resolves the git workspace and arguments, and
-+> spawns the bundled `diffuse` binary (`bin/diffuse`) in interactive TUI mode
-+> with `stdio: "inherit"`. On exit, it restarts the pi TUI and notifies note counts.
- 
- Interactive git-diff review for [pi](https://github.com/earendil-works/pi-mono).
--`/review` opens the working-tree diff in a full-screen TUI: wrapped hunks with
--syntax highlighting, word-level change marks, persistent margin notes, and
--hunk-level git staging.
-+`/review` opens the working-tree diff in the native diffuse TUI: syntax-highlighted
-+word-level diffs, persistent notes, hunk/file staging, discard checkpoints, editor
-+jump, and interactive fuzzy file finder.
- 
- ## Layout
- 
- ```
--review.ts              # the entire extension (single file — pi loads it as-is)
--test/review.test.ts    # unit suite (node --experimental-transform-types, no build)
--scripts/check.sh       # syntax-check the extension (parse only)
--scripts/test.sh        # run the unit suite
-+review.ts              # thin client command registration & diffuse binary launcher
-+index.ts               # extension entrypoint
-+src/backend.ts         # binary path resolver & arg parser
-+src/persistence.ts     # notes database reader for summary notification
-+test/smoke.test.ts     # smoke test verifying binary execution & args
-+scripts/build-bin.sh   # builds & bundles bin/diffuse
-+scripts/install.sh     # installs the extension into ~/.pi/agent/extensions/
- ```
- 
--The extension is deliberately a **single file**: pi auto-discovers
--`~/.pi/agent/extensions/*.ts`, and keeping the whole tool in one file makes
--installation a symlink. New code should not split the file without a strong
--reason.
-+## Architecture
- 
--## Architecture (bottom-up)
-+1. **Thin client wrapper (`review.ts`)**:
-+   - Validates TUI mode.
-+   - Runs `git rev-parse --show-toplevel` and `--show-prefix`.
-+   - Parses flags and file arguments via `parseReviewArgs`.
-+   - Stops pi TUI (`ctx.tui.stop()`).
-+   - Spawns `bin/diffuse` (`stdio: "inherit"`, `cwd: repoRoot`).
-+   - Awaits exit, restarts pi TUI (`ctx.tui.start()`, `ctx.tui.requestRender(true)`).
-+   - Reads `~/.pi/review/notes.json` to display summary notification.
- 
--- **Pure functions** (module scope, exported via `reviewInternals` for tests):
--  diff parsing (`parseDiff`), context allocation (`allocateContext` — the
--  cooperative two-pass so expanded hunks never overlap), move detection
--  (`markMoves` — exact-content del/add pairs), modified-pair collapse
--  (`collapseHunkRows`), the word-diff LCS (`wordSpans`/`tokenizeLine`), the
--  syntax tokenizer (`classifyTokens`), note persistence, editor invocation
--  (the per-binary pattern table), resume-position resolution.
--- **`ReviewComponent`** — the pi TUI component: input handling, the merged
--  flat-row model across files, the visual-space viewport, rendering.
--- **The command handler** — git plumbing, base selection, the full-screen
--  overlay hosting, the `?` popup.
--
--## Hard-won invariants (do not break)
--
--1. **Visual-space movement.** `rowIdx` is the flat row (notes/editor/hunk
--   nav/`NG` operate on it); `visLine` is the wrapped sub-line. `j`/`k`/wheel/
--   drag step by *visual* lines; the cursor highlight follows the single
--   visual line.
--2. **Geometry/width lockstep.** `segCountOf` (used for the scroll window and
--   movement) and `rowSegments` (the render) must compute segment counts with
--   the **same width** — historically `process.stdout.columns` in one and the
--   render `width` in the other caused an out-of-bounds segment crash. The
--   render passes its `width` to `visualGeometry`; movement uses the terminal
--   width.
--3. **Token-stream slicing, not re-tokenization.** A line is tokenized once;
--   wrap segments slice the token stream. Re-tokenizing per segment resets
--   syntax colors at the wrap boundary.
--4. **`displayText` mirrors `mergedTokens` exactly.** The merged inline view
--   (common words + struck removed + filled added) must insert the same del
--   spans at the same offsets in both the text the segments slice and the
--   token stream — otherwise the stream positions drift and content is sliced
--   off.
--5. **`delSpansToShow` filters alignment artifacts.** A del span whose text
--   exists verbatim in the add (e.g. a trailing `..]` absorbed into `..].`) is
--   an LCS artifact, not a removal — skipping it prevents duplicated struck
--   text. Both `displayText` and `mergedTokens` use it.
--6. **Unified collapse order = NEW-side positions.** `collapseHunkRows`
--   sorts the mods and adds by their new line number (a replacement block
--   that precedes the paired line — new lines 134-139 inserted above the
--   modified signature at 140 — leads with the additions), and each
--   genuinely removed line anchors right after the mod whose old position
--   preceded it (old 109 renders after the mod that replaced old 108).
--   Sections separated by empty lines stay together; old-line-numbered
--   removed rows never interrupt the new-file sequence.
--7. **Tail absorption is position-guarded and blank-closing.** A mod's tail
--   absorbs only the pure-add lines whose new position FOLLOWS the mod's own
--   new line — and a trailing blank joins the section too (the block reads as
--   a unit: the closing brace plus the air after it), after which the section
--   ends and the following add is a separate `+` row. When the paired add is
--   the last of a replacement block (old `None` ↔ new `return None;`), the
--   block's earlier lines are `+` rows before the mod — never tail lines
--   after it. The tail rows render with their own line numbers (context-style
--   prefix, no marker) on the mod's shade.
--8. **Diff shifts are content-neutral (both directions).** A hunk's
--   coverage may shift DOWN — absorbing the closing `}` + blank of an added
--   block that the diff left as below-context — only when the lines released
--   ABOVE (the mod's absorbed section: the previous function's closing +
--   blank) EXACTLY match the absorbed lines. It may shift UP — absorbing the
--   comment lines above the hunk (the block reads comment + change as one
--   unit) — only when the released trailing rows EXACTLY match and the
--   absorbed leads with a comment. A shift must never alter the change; a
--   blank-only or brace-led trade is not a flow win.
--15. **Reflow-absorption corpus is display-aware.** An add whose content
--   exists verbatim in a del is a "pure reflow" (dropped, invisible) only
--   when the del it matches is otherwise invisible. Moved adds check the
--   full raw-del corpus (a local same-position reshuffle is noise); unmoved
--   adds check only the dels that are actually invisible — unmoved,
--   unpaired, AND not meaningful (a `-` row): an add matching a shown del
--   is real content (the seven lines a one-line import was split into all
--   survive).
--9. **Fragment pairs are rejected.** A del↔add pair whose add's content is
--   ≥80% matched inside the del with overall similarity < 0.5 is a
--   fragment of a split line (the one-line `use` statement became a block)
--   — pairing it renders the whole old line struck against one arbitrary
--   new fragment. The direction matters: a growth pair (`None` →
--   `return None;`) matches only part of the add and pairs normally.
--10. **Wholesale pairs render as the `-`/`+` baseline.** A pair whose
--   spans are garble-shaped — the mismatched fragment counts or a standalone
--   removal landing mid-word (the LCS aligned around it: `fro~~upper~~zen`,
--   `b~~ layer's markers —~~ottom`) — reads badly inline: a `~` row must
--   never carry an embedded "newline" (the whole-old-struck + whole-new-
--   filled blocks look like one). The collapse un-pairs such pairs into the
--   plain `-` line + `+` line. The decision is the shared `wholesalePair`
--   (artifact-filtered spans + the del↔add pairing), used by both the
--   collapse and the component's `isWholesaleMod` — they never drift apart.
--   Long lines still wrap freely — only the embedded-block render is banned.
--11. **Per-token background re-application.** The tokenizer's `theme.fg`
--   resets (`\x1b[0m`) kill any background applied once before it; backgrounds
--   (line tint, word fill, selection lift) are re-applied after every token.
--12. **Cursor lift = one shade.** The selected visual line is one 256-color
--   step lighter than its row (28/88 for diff rows, 237 for context), applied
--   to the prefix too; the themed `toolPendingBg` stripe is gone.
--13. **Row types are one theme table.** The four diff row types —
--   `ROW_STYLES` at the top of the file: `add`/`del`/`mod`/`mov` — each
--   with its `icon` (the prefix character; the moved "double wave" `≈` is
--   swappable for terminals that cannot render it), `tint` (the neutral
--   background index), `cursor` (the selected lift), `fill`/`fillCursor`
--   (the mod rows' word fill), and `fg` (the pi theme key for the row's own
--   text — `toolDiffRemoved`, `toolDiffContext`, …). The renderer resolves
--   every tint and icon through the table — no hardcoded `\x1b[48;5;N` or
--   literal `+`/`-`/`~`/`≈` in the row logic. Defaults (GitHub-dark style):
--   `add` 22/28, `del` 52/88, `mod` 236/237, `mov` 236/237; word fill
--   28/34. The green is reserved for the pure `+` rows; every `~` mod is
--   the grey — the struck and filled words are the only color. Keep it
--   subtle — the syntax colors carry the reading load.
--14. **Persist everything through `~/.pi/review/`.** Notes in `notes.json`
--    (keyed by repo), resume position in `state.json`; restore only when the
--    file is still in the diff and the line content matches (else fall back to
--    the same file's first row).
--
--## Testing
--
--- `npm test` / `./scripts/test.sh` — the suite (`node
--  --experimental-transform-types`, no build step): the unit tests AND the
--  golden compare. The unit tests import `../review.ts` (the REPO's copy, not
--  `~/.pi/agent/extensions/review.ts`) — a per-commit verification needs no
--  extension sync, and the committed state is what gets tested. Construct fixtures via the pure functions (`parseDiff` +
--  content + `markMoves` + `collapseHunkRows`) and exercise
--  `ReviewComponent` with stub `tui`/`theme`/`done` callbacks. Stub themes
--  must return the *text* from `bg` (an empty-string bg erases the cursor
--  row's content).
--- `npm run check` / `./scripts/check.sh` — parse-only syntax check.
--- The suite runs under `node --experimental-transform-types`, which strips
--  types but does **not** type-check — a nonexistent field assignment compiles
--  silently (this bit us: `f.aboveCtx` set on the file instead of the hunks).
--  Watch for that class of bug.
--
--## Golden file discipline
--
--The golden (`test/golden/mirage-2025-08.golden.txt`) is the locked "ideal"
--render of the frozen fixture corpus. It is **ANSI-stripped** — text and
--geometry only — so a color/shade change never touches it; a golden mismatch
--means the merge/collapse/order/context logic changed, which is exactly what
--must be reviewed.
--
--Updates are **surgical, never a blanket regeneration**:
--
--1. Run the golden test (plain, no env): on a mismatch it reports the exact
--   failing rows (the golden file's 0-based line numbers).
--2. Review the report: the changed rows must be ONLY the region the change
--   was supposed to touch.
--3. Re-run with the explicit expectation naming exactly those rows (ranges
--   work: `"734-740, 812"`):
--   ```
--   UPDATE_GOLDEN=1 GOLDEN_EXPECT="734,735,736" node --experimental-transform-types test/golden.test.ts
--   ```
--   (or `GOLDEN_EXPECT="…" ./scripts/golden.sh`). The update verifies the
--   changed set EQUALS the expected set:
--   - any changed row **outside** it → `GOLDEN_EXPECT VIOLATION`, exit 1,
--     nothing written — a regression elsewhere in the corpus: fix the code,
--     do not bake it in;
--   - any expected row that did **not** change → stale expectation, exit 1.
--4. `git diff test/golden/` must show exactly the expected rows — a small,
--   reviewed hunk against the baseline commit.
--
--## Commit policy
--
--Do not commit without explicit instruction. Present the change summary and
--ask; the user commits themselves.
--
--## Style
--
--- Follow the repo's API conventions: no `String` for paths/args where the
--  OS matters (use `OsString`/`PathBuf`), owned forms unmarked, `_ref` for
--  borrowed conveniences — see the mirage repo's AGENTS.md conventions.
--- Keep the pure logic testable; new behavior gets a unit test before it
--  ships.
--
--## TypeScript conventions
--
--Target the **most recent stable TypeScript**, with the erasable-syntax-only
--rule: `node --experimental-transform-types` strips types but cannot strip
--`enum` / `namespace` / parameter properties / legacy decorators — none of
--those. The basic idiomatic conventions to use explicitly:
--
--1. **`const` by default; `let` only when the binding is reassigned; never
--   `var`.** New code defaults to `const`; a reassigned accumulator or loop
--   counter is the only `let`.
--2. **Types at the boundaries, inference inside.** Annotate the exported
--   function signatures and the public API surface; let the local variables
--   and the small helpers infer. No `any` in new code — the `as any` in the
--   tests is confined to the `reviewInternals` seams.
--3. **Strict null handling.** `?.` / `??` / explicit narrowing over the
--   `&&`/`||` chains and the non-null assertions; a `!` carries a comment
--   explaining why the value cannot be null there.
--4. **Template literals over concatenation.** `` `${n} ~` `` — never
--   `n + " ~"`. (Already the house style; keep it.)
--5. **Arrow functions for callbacks; named `function` declarations at the
--   module scope.** The module-level pure helpers are `function` (hoisted,
--   greppable); the inline callbacks (`map`, `filter`, event handlers) are
--   arrows.
--6. **`for...of` and array methods over index loops** — unless the loop
--   body needs the index for arithmetic (the LCS, the token walks: the
--   exception, not the rule).
--7. **Destructuring and default parameters.** `const { delPos, pair } = …`,
--   `function f(ctx = defaultCtx())` — named extraction over repeated
--   `obj.field`, defaults over positional-arg sprawl.
--8. **Modern ESM; `import type` for type-only imports.** A symbol used only
--   as a type comes through `import type` so the transform strips it
--   cleanly.
-+2. **Native Rust Binary (`diffuse`)**:
-+   - Implements the complete engine, renderer, event loop, notes persistence, and git actions natively in Rust.
-```
-
-</details>
-
-<details open>
-<summary><b>extension/pi/README.md</b> <code>(3.2kB: -2 +2)</code></summary>
-
-```diff
-@@ -35,9 +35,9 @@
- ```
- 
- ## What it does
- 
--- **Diff browser**: hunks with expandable context (default 6 lines), lines
-+- **Diff browser**: hunks with expandable context (default 4 lines), lines
-   wrapped at the viewport (syntax colors continue across the wrap), the
-   changed words filled in a stronger shade, and removed words struck through
-   inline at their position. Infinite scroll across all files — selection is
-   bounded to one file.
-
-@@ -56,9 +56,9 @@
- ## Config (env)
- 
- | Var | Meaning | Default |
- |-----|---------|---------|
--| `REVIEW_CONTEXT` | context lines around each hunk | `6` |
-+| `REVIEW_CONTEXT` | context lines around each hunk | `4` |
- | `REVIEW_EDITOR` | editor binary | `$VISUAL`/`$EDITOR` → `vim` |
- | `REVIEW_EDITOR_ARGS` | argv template override: `{bin} {file} {line} {start} {end} {count}` | — |
- | `REVIEW_EDITOR_RANGE_ARGS` | argv template when a range is selected | — |
- | `REVIEW_DIFFUSE_BIN` | the diffuse binary path (the extension spawns the bundled `bin/diffuse` by default) | the bundle next to `review.ts` |
-```
-
-</details>
-
-<details open>
-<summary><b>extension/pi/index.ts</b> <code>(39B ➞ 97B: -0 +5)</code></summary>
-
-```diff
-@@ -1,1 +1,6 @@
-+/**
-+ * Entry point for pi diffuse-review extension.
-+ */
-+
- export { default } from "./review.ts";
-+
-```
-
-</details>
-
-<details open>
-<summary><b>extension/pi/package.json</b> <code>(0.6kB ➞ 460B: -4 +2)</code></summary>
-
-```diff
-@@ -1,15 +1,13 @@
- {
- 	"name": "pi-review",
- 	"version": "0.1.0",
--	"description": "Interactive git-diff review for pi: wrapped hunks with syntax highlighting, persistent margin notes, and hunk-level git staging.",
-+	"description": "Interactive git-diff review for pi — thin client wrapper for diffuse binary TUI.",
- 	"type": "module",
- 	"scripts": {
- 		"check": "node --experimental-transform-types --check review.ts",
- 		"pretest": "sh scripts/build-bin.sh",
--		"test": "node --experimental-transform-types test/runner.ts",
--		"test:unit": "node --experimental-transform-types test/review.test.ts",
--		"test:golden": "node --experimental-transform-types test/golden.test.ts"
-+		"test": "node --experimental-transform-types --test-reporter=spec test/runner.ts"
- 	},
- 	"devDependencies": {
- 		"@earendil-works/pi-tui": "^0.83.0"
- 	},
-```
-
-</details>
-
-<details open>
-<summary><b>extension/pi/review.ts</b> <code>(6kB ➞ 2kB: -181 +38)</code></summary>
-
-```diff
-@@ -1,51 +1,16 @@
- /**
-- * Code Review extension for pi — Entrypoint & Command Registration
-+ * Code Review extension for pi — Thin Client for the native diffuse binary TUI
-  */
- 
--import { existsSync, statSync, writeFileSync } from "node:fs";
--import { join } from "node:path";
--import { fileURLToPath } from "node:url";
-+import { spawn } from "node:child_process";
- import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
--import { Key, matchesKey } from "@earendil-works/pi-tui";
--
--import {
--	diffuseBinPath,
--	filesFromWire,
--	loadReview,
--	makeGitRunner,
--	parseReviewArgs,
--	runDiffuseBin,
--	runDiffuseBinBatch,
--} from "./src/backend.ts";
--import { ReviewComponent } from "./src/component.ts";
--import { editorArgs, editorBinary, splitTemplate, substitute } from "./src/editor.ts";
--import {
--	allocateContext,
--	buildVisible,
--	contextRows,
--	fileCounts,
--	hiddenGap,
--	rowCoord,
--	rowsCoveredBy,
--} from "./src/model.ts";
--import { rowTokens } from "./src/component_render.ts";
--import {
--	allNotes,
--	flushReviewState,
--	loadNotes,
--	loadReviewState,
--	NOTES_DIR,
--	resolveInitialPosition,
--	saveReviewState,
--} from "./src/persistence.ts";
--import type { ReviewSession } from "./src/types.ts";
--import { defaultContext } from "./src/types.ts";
--export { FG_RESET } from "./src/theme.ts";
-+import { diffuseBinPath, parseReviewArgs } from "./src/backend.ts";
-+import { allNotes, loadNotes, NOTES_FILE } from "./src/persistence.ts";
- 
- export default function (pi: ExtensionAPI) {
- 	pi.registerCommand("review", {
--		description: "Interactive review of a git diff (notes, hunk staging, context expansion)",
-+		description: "Interactive review of a git diff (native diffuse TUI)",
- 		handler: async (args, ctx) => {
- 			if (ctx.mode !== "tui" || !ctx.hasUI) {
- 				ctx.ui.notify("/review requires the TUI", "warning");
- 				return;
-
-@@ -57,156 +22,48 @@
- 				return;
- 			}
- 			const repoRoot = rootRes.stdout.trim();
- 			const repoName = repoRoot.split("/").pop() || repoRoot;
--			const git = makeGitRunner(pi, repoRoot);
- 
- 			const prefixRes = await pi.exec("git", ["rev-parse", "--show-prefix"], { cwd: ctx.cwd });
- 			const repoPrefix = prefixRes.code === 0 ? prefixRes.stdout.trim() : "";
--			const base = parseReviewArgs(args, ctx.cwd, repoPrefix);
--			base.repo = repoName;
--			const context = defaultContext();
--			const { files, branch, untrackedSkipped } = await loadReview(git, repoRoot, base, context);
--			if (files.length === 0) {
--				ctx.ui.notify("no changes to review", "info");
--				return;
--			}
-+			const parsed = parseReviewArgs(args, ctx.cwd, repoPrefix);
- 
--			{
--				try {
--					const debugRows: unknown[] = [];
--					for (const f of files) {
--						if (!f.path.includes("cache.rs")) continue;
--						for (const h of f.hunks) {
--							for (const r of h.rows) {
--								const nl = r.newLine;
--								if (nl !== null && nl >= 148 && nl <= 158) {
--									debugRows.push({
--										kind: r.kind,
--										newLine: nl,
--										oldLine: r.oldLine,
--										text: r.text.slice(0, 40),
--										delText: (r as { delText?: string }).delText?.slice(0, 40),
--									});
--								}
--							}
--						}
--					}
--					const dbg = {
--						repo: repoName,
--						module: fileURLToPath(import.meta.url),
--						moduleMtime: existsSync(fileURLToPath(import.meta.url))
--							? statSync(fileURLToPath(import.meta.url)).mtime.toISOString()
--							: null,
--						bin: diffuseBinPath(),
--						binMtime: existsSync(diffuseBinPath()) ? statSync(diffuseBinPath()).mtime.toISOString() : null,
--						files: files.map((f) => f.path),
--						cacheRows: debugRows,
--					};
--					writeFileSync(join(NOTES_DIR, "debug.json"), JSON.stringify(dbg, null, 1));
--				} catch {
--					/* diagnostics must never break the review */
--				}
--			}
--
--			const session: ReviewSession = {
--				repo: repoName,
--				repoRoot,
--				files,
--				notes: loadNotes(),
--				context,
--				base,
--				branch,
--				git,
--			};
--
--			const initial = resolveInitialPosition(files, loadReviewState(repoName));
--			process.stdout.write("\x1b[?1002h\x1b[?1006h");
--			try {
--				await ctx.ui.custom<void>(
--					(tui, theme, _kb, done) => {
--						const comp = new ReviewComponent(session, tui, theme, done, initial);
--						comp.notify = (msg, kind) => ctx.ui.notify(msg, kind);
--						comp.confirm = async (msg) => {
--							const r = await ctx.ui.confirm("Discard", msg);
--							return r === true;
--						};
--						comp.helpPopup = () => {
--							void ctx.ui.custom<void>(
--								(tui2, theme2, _kb2, done2) => {
--									const helpLines = [
--										"  j/k move row · J/K ×5 · g/G top/bottom",
--										"  n/p (or ]/[) next/previous hunk · tab file",
--										"  v select range (j/k extend, v confirm, esc cancel)",
--										"  m note on selection · d delete note",
--										"  o open editor at cursor (range pre-selected in vim)",
--										"  e/E expand ctx ▴/▾ · c/C collapse · a full · A all-full",
--										"  r/R reset ctx · w word-diff · t syntax",
--										"  ←/→ or h/l scroll ±10 cols · ^ to start · $ to end",
--										"  NG jump to line (expands context if needed)",
--										"  s/S stage hunk/file · u/U unstage · x/X discard (safety-stashed)",
--										"  - removed · ≈ moved · + added · ~ changed (struck = removed words)",
--										"  q/esc close this popup · q (outside) quit review",
-+			const bin = diffuseBinPath();
-+			const argv: string[] = [
-+				"--repo",
-+				repoName,
-+				"--notes-file",
-+				NOTES_FILE,
-+				...parsed.baseArgs,
-+				...(parsed.paths.length > 0 ? ["--", ...parsed.paths] : []),
--									];
-+			];
--									return {
--										render: (w: number) =>
--											helpLines.map((l) =>
--												theme2.fg("text", l.length > w - 2 ? l.slice(0, Math.max(0, w - 5)) + "…" : l),
--											),
--										handleInput: (d: string) => {
--											if (d === "q" || d === "Q" || matchesKey(d, Key.escape)) done2();
--										},
--										invalidate: () => {},
--									};
--								},
--								{ overlay: true, overlayOptions: { width: "72%", height: "45%" } },
--							);
--						};
--						return comp;
--					},
--					{
--						overlay: true,
--						overlayOptions: { width: "100%", height: "100%" },
--					},
--				);
--			} finally {
--				process.stdout.write("\x1b[?1002l\x1b[?1006l");
--			}
- 
--			const total = allNotes(session.notes, session.repo).length;
-+			await ctx.ui.custom<number>((tui, _theme, _kb, done) => {
-+				tui.stop();
-+				const p = spawn(bin, argv, {
-+					cwd: repoRoot,
-+					stdio: "inherit",
-+					env: process.env,
-+				});
-+				p.on("error", (_err) => {
-+					tui.start();
-+					tui.requestRender(true);
-+					done(1);
-+				});
-+				p.on("close", (code) => {
-+					tui.start();
-+					tui.requestRender(true);
-+					done(code ?? 0);
-+				});
-+				return { render: () => [], invalidate: () => {} };
-+			});
-+
-+			const notes = loadNotes();
-+			const total = allNotes(notes, repoName).length;
- 			ctx.ui.notify(
--				`review finished · ${session.files.length} file(s) · ${total} note${total === 1 ? "" : "s"} in this repo${
--					untrackedSkipped.length > 0 ? ` · skipped ${untrackedSkipped.length} binary untracked` : ""
--				}`,
-+				`review closed · ${total} note${total === 1 ? "" : "s"} in this repo`,
- 				"info",
- 			);
- 		},
- 	});
- }
--
--// ── Test hook (exposed for test suite) ──────────────────────────────────────
--
--export const reviewInternals = {
--	buildVisible,
--	allocateContext,
--	contextRows,
--	hiddenGap,
--	rowsCoveredBy,
--	rowCoord,
--	editorArgs,
--	editorBinary,
--	splitTemplate,
--	substitute,
--	parseReviewArgs,
--	defaultContext,
--	ReviewComponent,
--	fileCounts,
--	loadReviewState,
--	saveReviewState,
--	flushReviewState,
--	resolveInitialPosition,
--	diffuseBinPath,
--	runDiffuseBin,
--	runDiffuseBinBatch,
--	filesFromWire,
--	rowTokens,
--};
-```
-
-</details>
-
-<details open>
-<summary><b>extension/pi/scripts/build-bin.sh</b> <code>(0.6kB ➞ 0.9kB: -4 +10)</code></summary>
-
-```diff
-@@ -6,12 +6,18 @@
- #   PROFILE=debug ./scripts/build-bin.sh
- set -e
- cd "$(dirname "$(readlink -f "$0")")/../../.." # the workspace root
- PROFILE="${PROFILE:-dev}"
-+TOOLCHAIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' rust-toolchain.toml)"
-+if [ -n "$TOOLCHAIN" ]; then
-+  CARGO="cargo +$TOOLCHAIN"
-+else
-+  CARGO=cargo
-+fi
- if [ "$PROFILE" = "release" ]; then
--	cargo build --release --bin diffuse
--	cp target/release/diffuse extension/pi/bin/diffuse
-+	$CARGO build --release --bin diffuse
-+	cp --remove-destination target/release/diffuse extension/pi/bin/diffuse
- else
--	cargo build --bin diffuse
--	cp target/debug/diffuse extension/pi/bin/diffuse
-+	$CARGO build --bin diffuse
-+	cp --remove-destination target/debug/diffuse extension/pi/bin/diffuse
- fi
- echo "bundled: extension/pi/bin/diffuse ($PROFILE)"
-```
-
-</details>
-
-<details open>
-<summary><b>extension/pi/scripts/install.sh</b> <code>(1.3kB: -1 +2)</code></summary>
-
-```diff
-@@ -17,11 +17,12 @@
- if [ -z "$INSTALL_DIR" ]; then
- 	rm -rf "$HOME/.pi/agent/extensions/review.ts" "$HOME/.pi/agent/extensions/src" "$HOME/.pi/agent/extensions/bin"
- fi
- mkdir -p "$DEST/bin"
-+rm -rf "$DEST/src"
- cp -r src "$DEST/"
- sed "s/@BUILD@/$BUILD/g" review.ts > "$DEST/review.ts"
- cp index.ts "$DEST/index.ts"
--cp bin/diffuse "$DEST/bin/diffuse"
-+cp --remove-destination bin/diffuse "$DEST/bin/diffuse"
- chmod +x "$DEST/bin/diffuse"
- echo "installed: $DEST/review.ts + $DEST/index.ts + $DEST/src/ + $DEST/bin/diffuse (build $BUILD)"
- echo "reload in pi: /reload, then /review"
-```
-
-</details>
-
-<details open>
-<summary><b>extension/pi/src/backend.ts</b> <code>(6kB ➞ 2.3kB: -124 +5)</code></summary>
-
-```diff
-@@ -1,24 +1,12 @@
- /**
-- * Diff loading, git plumbing & Rust backend execution for pi-review
-+ * Diffuse binary resolution & arg parsing for pi-review
-  */
- 
- import { spawn } from "node:child_process";
--import { existsSync, readFileSync } from "node:fs";
-+import { existsSync } from "node:fs";
- import { dirname, join } from "node:path";
- import { fileURLToPath } from "node:url";
--import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
--import { NOTES_FILE } from "./persistence.ts";
--import type { DiffFile, ReviewArgs, WireOutput } from "./types.ts";
--
--export type GitRunner = (args: string[]) => Promise<{ stdout: string; stderr: string; code: number }>;
--
--export function makeGitRunner(pi: ExtensionAPI, cwd: string): GitRunner {
--	return async (args) => {
--		const res = await pi.exec("git", args, { cwd });
--		return { stdout: res.stdout, stderr: res.stderr, code: res.code ?? 1 };
--	};
--}
- 
- export interface ReviewBase {
- 	baseArgs: string[];
- 	label: string;
-
-@@ -61,11 +49,11 @@
- 	if (existsSync(bundled)) return bundled;
- 	return join(here, "..", "..", "..", "target", profile, "diffuse");
- }
- 
--export function runDiffuseBin(bin: string, input: string): Promise<WireOutput> {
-+export function runDiffuseBin(bin: string, input: string): Promise<any> {
- 	return new Promise((resolve, reject) => {
--		const p = spawn(bin, [], { stdio: ["pipe", "pipe", "pipe"] });
-+		const p = spawn(bin, ["--json"], { stdio: ["pipe", "pipe", "pipe"] });
- 		let out = "";
- 		let err = "";
- 		p.stdout.on("data", (d: Buffer) => (out += d.toString("utf8")));
- 		p.stderr.on("data", (d: Buffer) => (err += d.toString("utf8")));
-
-@@ -73,9 +61,9 @@
- 		p.on("close", (code) => {
- 			if (code !== 0) reject(new Error(`diffuse exited ${code}: ${err}`));
- 			else {
- 				try {
--					resolve(JSON.parse(out) as WireOutput);
-+					resolve(JSON.parse(out));
- 				} catch (e) {
- 					reject(new Error(`diffuse output was not JSON: ${String(e)}`));
- 				}
- 			}
-
-@@ -83,111 +71,4 @@
- 		p.stdin.write(input);
- 		p.stdin.end();
- 	});
- }
--
--export function runDiffuseBinBatch(bin: string, input: string): Promise<WireOutput[]> {
--	return new Promise((resolve, reject) => {
--		const p = spawn(bin, [], { stdio: ["pipe", "pipe", "pipe"] });
--		let out = "";
--		let err = "";
--		p.stdout.on("data", (d: Buffer) => (out += d.toString("utf8")));
--		p.stderr.on("data", (d: Buffer) => (err += d.toString("utf8")));
--		p.on("error", reject);
--		p.on("close", (code) => {
--			if (code !== 0) reject(new Error(`diffuse exited ${code}: ${err}`));
--			else {
--				try {
--					resolve(JSON.parse(out) as WireOutput[]);
--				} catch (e) {
--					reject(new Error(`diffuse output was not JSON: ${String(e)}`));
--				}
--			}
--		});
--		p.stdin.write(input);
--		p.stdin.end();
--	});
--}
--
--export function filesFromWire(
--	wire: WireOutput,
--	contentOf: (path: string) => { newContent: string[]; oldContent: string[]; oldPath: string | null } | undefined,
--	context: number,
--): DiffFile[] {
--	const out: DiffFile[] = [];
--	for (const wf of wire.files) {
--		const src = contentOf(wf.path);
--		const oldContent = src?.oldContent ?? wf.oldContent ?? [];
--		const newContent = src?.newContent ?? wf.newContent ?? [];
--		const contentRuns: { kind?: string; color?: string; sgr?: number; text: string }[][] = [];
--		const recordRuns = (lineNo: number | null, runs: any[]) => {
--			if (lineNo !== null && lineNo > 0 && runs && runs.length > 0) {
--				contentRuns[lineNo - 1] = runs;
--			}
--		};
--		if (wf.rows) {
--			for (const r of wf.rows) {
--				recordRuns(r.newLine ?? r.oldLine, r.runs);
--			}
--		}
--		if (wf.hunks) {
--			for (const h of wf.hunks) {
--				for (const r of h.rows) {
--					recordRuns(r.newLine ?? r.oldLine, r.runs);
--				}
--			}
--		}
--		out.push({
--			path: wf.path,
--			status: wf.status as any,
--			newLineCount: (wf as any).newLineCount ?? newContent.length ?? 0,
--			oldContent,
--			newContent,
--			contentRuns,
--			hunks: wf.hunks.map((h) => ({
--				oldStart: h.oldStart,
--				oldCount: h.oldCount,
--				newStart: h.newStart,
--				newCount: h.newCount,
--				rows: h.rows.map((r) => ({
--					kind: r.kind,
--					text: r.text,
--					newLine: r.newLine,
--					oldLine: r.oldLine,
--					delText: r.delText,
--					moved: (r as any).moved,
--					wholesale: (r as any).wholesale,
--					spans: (r as any).spans,
--					runs: r.runs,
--				})),
--				aboveCtx: context,
--				belowCtx: context,
--			})),
--			noContent: !src?.newContent?.length && !src?.oldContent?.length,
--			notes: wf.notes ?? [],
--			rows: wf.rows,
--		});
--	}
--	return out;
--}
--
--export async function loadReview(
--	_git: GitRunner,
--	repoRoot: string,
--	base: ReviewBase,
--	context: number,
--): Promise<{ files: DiffFile[]; branch: string; untrackedSkipped: string[] }> {
--	const payload = {
--		repoRoot,
--		baseArgs: base.baseArgs,
--		paths: base.paths,
--		cached: base.cached,
--		context,
--		notesFile: NOTES_FILE,
--		repo: base.repo,
--	};
--	const wire = await runDiffuseBin(diffuseBinPath(), JSON.stringify(payload));
--	const files = filesFromWire(wire, () => undefined, context);
--	const branch = (wire as any).branch ?? "";
--	const untrackedSkipped = (wire as any).untrackedSkipped ?? [];
--	return { files, branch, untrackedSkipped };
--}
-```
-
-</details>
-
-<details open>
 <summary><b>extension/pi/src/component.ts</b> <code>(deleted, 26kB: -859 +0)</code></summary>
 
 ```diff
-@@ -1,859 +0,0 @@
+@@ -1,859 +1,0 @@
 -/**
 - * ReviewComponent TUI component class and input handlers
 - */
@@ -43660,7 +44020,7 @@
 <summary><b>extension/pi/src/component_actions.ts</b> <code>(deleted, 10kB: -272 +0)</code></summary>
 
 ```diff
-@@ -1,272 +0,0 @@
+@@ -1,272 +1,0 @@
 -/**
 - * Git actions, editor invocation, and note management for ReviewComponent
 - */
@@ -43941,7 +44301,7 @@
 <summary><b>extension/pi/src/component_render.ts</b> <code>(deleted, 16kB: -452 +0)</code></summary>
 
 ```diff
-@@ -1,452 +0,0 @@
+@@ -1,452 +1,0 @@
 -/**
 - * Rendering & Layout methods for ReviewComponent
 - */
@@ -44402,7 +44762,7 @@
 <summary><b>extension/pi/src/editor.ts</b> <code>(deleted, 3kB: -105 +0)</code></summary>
 
 ```diff
-@@ -1,105 +0,0 @@
+@@ -1,105 +1,0 @@
 -/**
 - * External Editor Invocation & Argv templates for pi-review
 - */
@@ -44516,7 +44876,7 @@
 <summary><b>extension/pi/src/model.ts</b> <code>(deleted, 9kB: -272 +0)</code></summary>
 
 ```diff
-@@ -1,272 +0,0 @@
+@@ -1,272 +1,0 @@
 -/**
 - * Diff model helper functions & row layout math for pi-review
 - */
@@ -44794,169 +45154,10 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/src/persistence.ts</b> <code>(3.8kB ➞ 0.7kB: -115 +12)</code></summary>
-
-```diff
-@@ -1,27 +1,26 @@
- /**
-- * Persistence (Notes DB and state storage) for pi-review
-+ * Notes DB reader for pi-review summary notification
-  */
- 
--import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
--import { mkdir, readFile, writeFile } from "node:fs/promises";
-+import { readFileSync } from "node:fs";
- import { homedir } from "node:os";
- import { join } from "node:path";
--import { diffuseBinPath, runDiffuseBin } from "./backend.ts";
--import type { DiffFile, ReviewNote } from "./types.ts";
-+
-+export interface ReviewNote {
-+	id: string;
-+	file: string;
-+	side: "new" | "old";
-+	start: number;
-+	end: number;
-+	text: string;
-+	created: number;
-+}
- 
- export type NotesDB = Record<string, Record<string, ReviewNote[]>>;
- 
- export const NOTES_DIR = join(homedir(), ".pi", "review");
- export const NOTES_FILE = join(NOTES_DIR, "notes.json");
--export const STATE_FILE = join(NOTES_DIR, "state.json");
--
--export interface ReviewState {
--	file: string;
--	line: number;
--	col: number;
--	text: string;
--}
- 
- export function loadNotes(): NotesDB {
- 	try {
- 		return JSON.parse(readFileSync(NOTES_FILE, "utf8")) as NotesDB;
-
-@@ -29,109 +28,7 @@
- 		return {};
- 	}
- }
- 
--export function saveNotes(db: NotesDB): void {
--	try {
--		mkdirSync(NOTES_DIR, { recursive: true });
--		writeFileSync(NOTES_FILE, JSON.stringify(db, null, 1));
--	} catch (err) {
--		console.error("review: failed to persist notes:", err);
--	}
--}
--
--export function notesFor(db: NotesDB, repo: string, file: string): ReviewNote[] {
--	return db[repo]?.[file] ?? [];
--}
--
- export function allNotes(db: NotesDB, repo: string): ReviewNote[] {
- 	return Object.values(db[repo] ?? {}).flat();
- }
--
--export function addNote(db: NotesDB, repo: string, note: ReviewNote): void {
--	(db[repo] ??= {});
--	(db[repo][note.file] ??= []).push(note);
--	saveNotes(db);
--	runDiffuseBin(
--		diffuseBinPath(),
--		JSON.stringify({ action: "addNote", notesFile: NOTES_FILE, repo, note }),
--	).catch(() => {});
--}
--
--export function removeNotes(
--	db: NotesDB,
--	repo: string,
--	file: string,
--	side: "new" | "old",
--	start: number,
--	end: number,
--): number {
--	const list = db[repo]?.[file];
--	if (!list) return 0;
--	const before = list.length;
--	db[repo][file] = list.filter((n) => !(n.side === side && n.start <= end && n.end >= start));
--	const removed = before - db[repo][file].length;
--	if (removed > 0) {
--		saveNotes(db);
--		runDiffuseBin(
--			diffuseBinPath(),
--			JSON.stringify({ action: "removeNotes", notesFile: NOTES_FILE, repo, file, side, start, end }),
--		).catch(() => {});
--	}
--	return removed;
--}
--
--export function loadReviewState(repo: string): ReviewState | null {
--	try {
--		const all = JSON.parse(readFileSync(STATE_FILE, "utf8")) as Record<string, ReviewState>;
--		return all[repo] ?? null;
--	} catch {
--		return null;
--	}
--}
--
--let saveStateTimer: NodeJS.Timeout | null = null;
--let pendingState: { repo: string; state: ReviewState } | null = null;
--
--export async function flushReviewState(): Promise<void> {
--	if (!pendingState) return;
--	const { repo, state } = pendingState;
--	pendingState = null;
--	try {
--		await mkdir(NOTES_DIR, { recursive: true });
--		let all: Record<string, ReviewState> = {};
--		try {
--			const data = await readFile(STATE_FILE, "utf8");
--			all = JSON.parse(data);
--		} catch {
--			all = {};
--		}
--		all[repo] = state;
--		await writeFile(STATE_FILE, JSON.stringify(all, null, 1));
--	} catch {
--		/* background save error ignored */
--	}
--}
--
--export function saveReviewState(repo: string, state: ReviewState): void {
--	pendingState = { repo, state };
--	if (saveStateTimer) clearTimeout(saveStateTimer);
--	saveStateTimer = setTimeout(() => {
--		saveStateTimer = null;
--		void flushReviewState();
--	}, 300);
--}
--
--export function resolveInitialPosition(
--	files: DiffFile[],
--	state: ReviewState | null,
--): { fileIdx: number; line: number | null; col: number } | null {
--	if (!state) return null;
--	const fi = files.findIndex((f) => f.path === state.file);
--	if (fi < 0) return null;
--	const file = files[fi]!;
--	const content = file.newContent[state.line - 1] ?? file.oldContent[state.line - 1];
--	if (content !== undefined && (content === state.text || content.trim() === state.text.trim())) {
--		return { fileIdx: fi, line: state.line, col: state.col ?? 0 };
--	}
--	return { fileIdx: fi, line: null, col: 0 };
--}
-```
-
-</details>
-
-<details open>
 <summary><b>extension/pi/src/theme.ts</b> <code>(deleted, 6kB: -243 +0)</code></summary>
 
 ```diff
-@@ -1,243 +0,0 @@
+@@ -1,243 +1,0 @@
 -/**
 - * Theme Engine & Color Systems for pi-review
 - */
@@ -45208,7 +45409,7 @@
 <summary><b>extension/pi/src/types.ts</b> <code>(deleted, 3.6kB: -172 +0)</code></summary>
 
 ```diff
-@@ -1,172 +0,0 @@
+@@ -1,172 +1,0 @@
 -/**
 - * Types & Configuration for pi-review
 - */
@@ -45389,7 +45590,7 @@
 <summary><b>extension/pi/test/golden.test.ts</b> <code>(deleted, 22kB: -530 +0)</code></summary>
 
 ```diff
-@@ -1,530 +0,0 @@
+@@ -1,530 +1,0 @@
 -/**
 - * Golden-file regression test: run the full pipeline (parse → moves →
 - * collapse → merge → render) on the frozen corpora (real captured diffs),
@@ -45928,7 +46129,7 @@
 <summary><b>extension/pi/test/review.test.ts</b> <code>(deleted, 44kB: -999 +0)</code></summary>
 
 ```diff
-@@ -1,999 +0,0 @@
+@@ -1,999 +1,0 @@
 -// The extension's unit suite — now running against the DIFFUSE backend: every
 -// file/row is built by spawning the bundled binary (the TS engine is gone —
 -// the engine is tested in Rust). The renderer-side behaviors (shading, the
@@ -46933,27 +47134,10 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/test/runner.ts</b> <code>(54B ➞ 88B: -2 +6)</code></summary>
-
-```diff
-@@ -1,2 +1,6 @@
--import "./review.test.ts";
--import "./golden.test.ts";
-+/**
-+ * Test runner for pi extension unit & smoke tests.
-+ */
-+
-+import "./smoke.test.ts";
-+
-```
-
-</details>
-
-<details open>
 <summary><b>extension/pi/test/smoke.test.ts</b> <code>(added, 1.2kB: -0 +41)</code></summary>
 
 ```diff
-@@ -0,0 +1,41 @@
+@@ -1,0 +1,41 @@
 +/**
 + * Diffuse pi extension smoke test — verifies binary resolution & wire execution
 + */
@@ -47003,7 +47187,7 @@
 <summary><b>plan/Widen Golden Corpus.md</b> <code>(added, 9kB: -0 +121)</code></summary>
 
 ```diff
-@@ -0,0 +1,121 @@
+@@ -1,0 +1,121 @@
 +# Widen Golden Corpus — Multi-Language Diversity & Realistic Diff Acceptance
 +
 +- [ ] Phase 1 — Multi-Language Harvester & Dataset Generator
@@ -47130,75 +47314,10 @@
 </details>
 
 <details open>
-<summary><b>plan/Atomic Cluster Transformation.md -> done/Atomic Cluster Transformation.md</b> <code>(renamed, 11kB ➞ 12kB: -15 +23)</code></summary>
-
-```diff
-@@ -9,23 +9,23 @@
- - [x] **Phase 2: Syntax-Delimited Section Partitioning**
-   - [x] Implement syntax section classifier (doc comments, attributes, function boundaries, statement blocks).
-   - [x] Partition change runs by syntax sections to enforce hard semantic barriers.
-   - [x] Decompose hunks into isolated, context-bounded $(M \text{ dels}, N \text{ adds})$ change clusters.
--- [ ] **Phase 3: Cluster Dynamic Programming (DP) Transformation Engine**
--  - [ ] Define cluster DP table and transition state model ($\text{DP}[i][j]$).
--  - [ ] Implement 1-to-1 `Mod`, 1-to-$K$ expansion, $K$-to-1 collapse, `Del`, `Add`, and `Mov` transitions.
--  - [ ] Implement subline `Mov` span detection for cross-line token reflows (e.g. comment text shifting across line breaks).
--  - [ ] Formulate multi-objective cost function (common tokens, syntax alignment, minimal sprawl, mid-word penalty).
--  - [ ] Implement DP optimal path traceback with bidirectional string verification ($\Pi_{\text{old}} \equiv \text{old} \land \Pi_{\text{new}} \equiv \text{new}$).
--- [ ] **Phase 4: Universal Subword Token Stream & Multi-Line Markup**
--  - [ ] Extend subword run generation to all row kinds (`Mod`, `Del`, `Add`, `Mov`).
--  - [ ] Implement `RunKind::Mov` subline spans for moved text fragments (source struck-moved, target filled-moved).
--  - [ ] Implement subword token highlights for absorbed deletions and multi-line expansions.
--  - [ ] Implement whitespace contraction (8 → 12 spaces = 8 Common + 4 Add) and delimiter snapping.
--- [ ] **Phase 5: Acceptance Verification & Golden Gate**
--  - [ ] Extend `apply_oracle` to mechanically prove string and hunk equivalence across all 7 golden corpora.
--  - [ ] Verify wire contract compatibility and TypeScript TUI rendering.
--  - [ ] Regenerate visual golden baselines following human sign-off.
-+- [x] **Phase 3: Cluster Dynamic Programming (DP) Transformation Engine**
-+  - [x] Define cluster DP table and transition state model ($\text{DP}[i][j]$).
-+  - [x] Implement 1-to-1 `Mod`, 1-to-$K$ expansion, $K$-to-1 collapse, `Del`, `Add`, and `Mov` transitions.
-+  - [x] Implement subline `Mov` span detection for cross-line token reflows (e.g. comment text shifting across line breaks).
-+  - [x] Formulate multi-objective cost function (common tokens, syntax alignment, minimal sprawl, mid-word penalty).
-+  - [x] Implement DP optimal path traceback with bidirectional string verification ($\Pi_{\text{old}} \equiv \text{old} \land \Pi_{\text{new}} \equiv \text{new}$).
-+- [x] **Phase 4: Universal Subword Token Stream & Multi-Line Markup**
-+  - [x] Extend subword run generation to all row kinds (`Mod`, `Del`, `Add`, `Mov`).
-+  - [x] Implement `RunKind::Mov` subline spans for moved text fragments (source struck-moved, target filled-moved).
-+  - [x] Implement subword token highlights for absorbed deletions and multi-line expansions.
-+  - [x] Implement whitespace contraction (8 → 12 spaces = 8 Common + 4 Add) and delimiter snapping.
-+- [x] **Phase 5: Acceptance Verification & Golden Gate**
-+  - [x] Extend `apply_oracle` to mechanically prove string and hunk equivalence across all 7 golden corpora.
-+  - [x] Verify wire contract compatibility and TypeScript TUI rendering.
-+  - [x] Regenerate visual golden baselines following human sign-off.
- 
- ---
- 
- ## Executive Summary
-
-@@ -152,8 +152,16 @@
- - Snap delimiter and comparison operator flips (`<` vs `>`) to their exact token offsets.
- 
- ---
- 
-+### Step 4.4: Mov Span Rendering Contract
-+- `RunKind::Mov` runs render via THEME KEYS (not hardcoded): the renderer's
-+  palette gains `toolDiffMovedAdded` / `toolDiffMovedRemoved`, defaulting to
-+  the same muted green/red as added/removed lines (add tint 22 / del tint 52
-+  in the default theme) — filled-moved (new side) green, struck-moved (old
-+  side) red. NO subline highlighting: the mov run's text renders one solid
-+  color (the run's semantic syntax color is ignored for mov runs).
-+
- ## 5. Phase 5 — Acceptance Verification & Golden Gate
- 
- Proves engine correctness, wire schema compatibility, and visual quality across the entire test corpus.
- 
-```
-
-</details>
-
-<details open>
 <summary><b>plan/done/Design by Contract (DbC) Integration.md</b> <code>(added, 13kB: -0 +241)</code></summary>
 
 ```diff
-@@ -0,0 +1,241 @@
+@@ -1,0 +1,241 @@
 +# Design by Contract (DbC) Integration Plan
 +
 +- [x] **Phase 1 — Core DBC Module & Zero-Cost Macro Infrastructure**
@@ -47448,7 +47567,7 @@
 <summary><b>plan/done/Diffuse Rust Binary TUI.md</b> <code>(added, 22kB: -0 +225)</code></summary>
 
 ```diff
-@@ -0,0 +1,225 @@
+@@ -1,0 +1,225 @@
 +# Diffuse Rust Binary TUI — CLI Line Rendering & Native Interactive Diff Reviewer
 +
 +- [x] **Phase 1 — Native Colored CLI Line Rendering (`diffuse` CLI & Wire Pre-rendering)**
@@ -47682,7 +47801,7 @@
 <summary><b>plan/done/File Expansion, Untracked Collapse & Scrollbars.md</b> <code>(added, 7kB: -0 +98)</code></summary>
 
 ```diff
-@@ -0,0 +1,98 @@
+@@ -1,0 +1,98 @@
 +# File Expansion, Untracked File Collapse & Viewport Scrollbars
 +
 +- [x] **Phase 1 — File Collapse & Expand Model (`src/tui/app.rs`, `src/tui/event.rs`)**
@@ -47789,7 +47908,7 @@
 <summary><b>plan/done/Incremental Streaming Pipeline & Worker Pool.md</b> <code>(added, 7kB: -0 +134)</code></summary>
 
 ```diff
-@@ -0,0 +1,134 @@
+@@ -1,0 +1,134 @@
 +# Incremental Streaming Pipeline & Asynchronous Worker Pool
 +
 +- [x] **Phase 1 — Core Streaming & Priority Worker Pool (`diffuse-core`)**
@@ -47932,7 +48051,7 @@
 <summary><b>plan/done/Inline Test Decoupling & Test Suite Performance.md</b> <code>(added, 10kB: -0 +159)</code></summary>
 
 ```diff
-@@ -0,0 +1,159 @@
+@@ -1,0 +1,159 @@
 +# Inline Test Decoupling & Test Suite Performance Optimization
 +
 +- [x] Phase 1 — Inline Test Module Decoupling Across Workspace Crates
@@ -48100,7 +48219,7 @@
 <summary><b>plan/done/Language-Agnostic Engine Generalization.md</b> <code>(added, 7kB: -0 +111)</code></summary>
 
 ```diff
-@@ -0,0 +1,111 @@
+@@ -1,0 +1,111 @@
 +# Language-Agnostic Engine Generalization
 +
 +- [x] 1. [Phase 1 — Extended Language Specification (`LangProfile`)](#1-phase-1--extended-language-specification-langprofile)
@@ -48220,7 +48339,7 @@
 <summary><b>plan/done/Markdown Output Format.md</b> <code>(added, 5kB: -0 +118)</code></summary>
 
 ```diff
-@@ -0,0 +1,118 @@
+@@ -1,0 +1,118 @@
 +# Markdown Output Format & GFM Diff Exporter
 +
 +- [x] Phase 1 — Markdown Renderer Core & Options (`diffuse-render/src/markdown.rs`)
@@ -48347,7 +48466,7 @@
 <summary><b>plan/done/Markdown Syntax Classifier & Pulldown Cmark.md</b> <code>(added, 5kB: -0 +91)</code></summary>
 
 ```diff
-@@ -0,0 +1,91 @@
+@@ -1,0 +1,91 @@
 +# Markdown Syntax Classifier & Pulldown-Cmark Integration
 +
 +- [x] Phase 1 — Add `pulldown-cmark` Dependency to `diffuse-syntax`
@@ -48447,7 +48566,7 @@
 <summary><b>plan/done/Modular Top-Tier Diffing & LCS Algorithms.md</b> <code>(added, 9kB: -0 +171)</code></summary>
 
 ```diff
-@@ -0,0 +1,171 @@
+@@ -1,0 +1,171 @@
 +# Modular Top-Tier Diffing & LCS Algorithms
 +
 +## Global TODO
@@ -48627,7 +48746,7 @@
 <summary><b>plan/done/Multi-Crate Workspace Architecture.md</b> <code>(added, 8kB: -0 +121)</code></summary>
 
 ```diff
-@@ -0,0 +1,121 @@
+@@ -1,0 +1,121 @@
 +# Plan — Multi-Crate Workspace Architecture
 +
 +## Global TODO
@@ -48757,7 +48876,7 @@
 <summary><b>plan/done/Native Git Engine & Async Loader.md</b> <code>(added, 6kB: -0 +95)</code></summary>
 
 ```diff
-@@ -0,0 +1,95 @@
+@@ -1,0 +1,95 @@
 +# Native Git Engine & Asynchronous Repository Loader
 +
 +- [x] **Phase 1 — Asynchronous Git Repository Loader & Instant TUI Startup (`diffuse-cli`, `diffuse-tui`)**
@@ -48861,7 +48980,7 @@
 <summary><b>plan/done/Production Performance Optimizations.md</b> <code>(added, 9kB: -0 +151)</code></summary>
 
 ```diff
-@@ -0,0 +1,151 @@
+@@ -1,0 +1,151 @@
 +# Production Performance Optimizations
 +
 +## Global TODO
@@ -49021,7 +49140,7 @@
 <summary><b>plan/done/Ratatui Migration.md</b> <code>(added, 8kB: -0 +137)</code></summary>
 
 ```diff
-@@ -0,0 +1,137 @@
+@@ -1,0 +1,137 @@
 +# Ratatui TUI Layout & Rendering Migration
 +
 +- [x] Phase 1 — Terminal Backend & Ratatui Shell Integration (`crates/diffuse-tui`)
@@ -49167,7 +49286,7 @@
 <summary><b>plan/done/Rust Codebase Top-Down Refactoring.md</b> <code>(added, 12kB: -0 +225)</code></summary>
 
 ```diff
-@@ -0,0 +1,225 @@
+@@ -1,0 +1,225 @@
 +# Plan — Rust Codebase Top-Down Architectural Refactoring
 +
 +## Global TODO
@@ -49401,7 +49520,7 @@
 <summary><b>plan/done/Split AppState.md</b> <code>(added, 11kB: -0 +105)</code></summary>
 
 ```diff
-@@ -0,0 +1,105 @@
+@@ -1,0 +1,105 @@
 +# Split AppState — Modularizing the TUI God Object
 +
 +- [x] Phase 1 — Scaffolding & Flat Model
@@ -49515,7 +49634,7 @@
 <summary><b>plan/done/Tokio Tracing & Structured Logging.md</b> <code>(added, 10kB: -0 +146)</code></summary>
 
 ```diff
-@@ -0,0 +1,146 @@
+@@ -1,0 +1,146 @@
 +# Tokio Tracing & Structured Logging
 +
 +- [x] **Phase 1: Workspace Dependencies & Logging Subsystem** — Add `tracing` and `tracing-subscriber` to workspace, create `crates/diffuse-core/src/logging/mod.rs` with custom formatters, span truncation, and multi-target log writer (`DIFFUSE_LOG_FILE`, TCP, Unix domain socket) ported from `mirage`.
@@ -49670,7 +49789,7 @@
 <summary><b>plan/done/Two-Parameter Context Architecture & Carry-Through.md</b> <code>(added, 4.2kB: -0 +67)</code></summary>
 
 ```diff
-@@ -0,0 +1,67 @@
+@@ -1,0 +1,67 @@
 +# Two-Parameter Context Architecture & Carry-Through
 +
 +- [x] Phase 1: Two-Parameter Context Design (`ENGINE_CONTEXT` vs `visual_context`)
@@ -49746,7 +49865,7 @@
 <summary><b>plan/done/Unified Crate Namespace.md</b> <code>(added, 7kB: -0 +139)</code></summary>
 
 ```diff
-@@ -0,0 +1,139 @@
+@@ -1,0 +1,139 @@
 +# Unified Crate Namespace Refactoring (`diffuse::core`, `diffuse::tui`, etc.)
 +
 +- [x] Phase 1 — Top-Level Library Facade & Workspace Crate Manifest
@@ -49891,148 +50010,10 @@
 </details>
 
 <details open>
-<summary><b>scripts/check.sh</b> <code>(1.8kB ➞ 3.7kB: -13 +67)</code></summary>
-
-```diff
-@@ -8,8 +8,9 @@
- fmt_mode=apply
- clippy_mode=apply
- no_test=false
- no_extension=false
-+no_install=false
- 
- # Option parsing loop
- while [[ $# -gt 0 ]]; do
-     case "$1" in
-
-@@ -28,52 +29,103 @@
-         --no-extension)
-             no_extension=true
-             shift
-             ;;
-+        --no-install)
-+            no_install=true
-+            shift
-+            ;;
-         *)
-             echo "Unknown flag: $1" >&2
-             exit 1
-             ;;
-     esac
- done
- 
-+# Helper to measure duration in seconds
-+time_diff_sec() {
-+    local start="$1"
-+    local end="$2"
-+    awk "BEGIN {printf \"%.2f\", ($end - $start)/1000000000}"
-+}
-+
-+total_start=$(date +%s%N)
- echo "-----{ diffuse: CHECK & VERIFY }-----"
- 
--# 1. Format checking / applying with +nightly
-+# 1. Format checking / applying
- if [ "$fmt_mode" != "no" ]; then
-     echo
-     echo "-----{ FORMAT: CHECK & APPLY (NIGHTLY) }-----"
-+    t_start=$(date +%s%N)
-     if ! cargo +nightly fmt --all -- --check 2>&1; then
-         echo "-----{ FORMAT: CHANGES DETECTED, APPLYING }-----"
-         cargo +nightly fmt --all
-     fi
--    echo "-----{ FORMAT: ALL CLEAR }-----"
-+    t_end=$(date +%s%N)
-+    echo "-----{ FORMAT: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
- fi
- 
--# 2. Clippy checking / auto-fixing with +nightly
-+# 2. Clippy checking / auto-fixing
- if [ "$clippy_mode" != "no" ]; then
-     echo
--    echo "-----{ CLIPPY: CHECK & FIX (NIGHTLY) }-----"
--    cargo +nightly clippy --fix --allow-dirty --no-deps --all-targets \
--        --workspace \
--        -- -D warnings
--    echo "-----{ CLIPPY: ALL CLEAR }-----"
-+    echo "-----{ CLIPPY: CHECK & FIX }-----"
-+    t_start=$(date +%s%N)
-+    if ! cargo clippy --no-deps --workspace --all-targets -- -D warnings 2>&1; then
-+        echo "-----{ CLIPPY: WARNINGS DETECTED, APPLYING FIXES }-----"
-+        cargo clippy --fix --allow-dirty --no-deps --all-targets --workspace -- -D warnings
-+        echo "-----{ CLIPPY: RE-CHECKING AFTER FIX }-----"
-+        cargo clippy --no-deps --workspace --all-targets -- -D warnings 2>&1
-+    fi
-+    t_end=$(date +%s%N)
-+    echo "-----{ CLIPPY: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
- fi
- 
--# 3. Standard test suite (cargo test --all)
-+# 3. Pre-build all workspace test targets
- if [ "$no_test" != true ]; then
-     echo
--    echo "-----{ TEST: CARGO TEST (ALL) }-----"
-+    echo "-----{ BUILD: CARGO BUILD WORKSPACE (TEST TARGETS) }-----"
-+    t_start=$(date +%s%N)
-+    cargo test --no-run --workspace --all-targets --quiet
-+    t_end=$(date +%s%N)
-+    echo "-----{ BUILD: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
-+
-+    # 4. Run test suite on warm build
-+    echo
-+    echo "-----{ TEST: CARGO TEST (WARM RUN) }-----"
-+    t_start=$(date +%s%N)
-     cargo test --quiet --all
--    echo "-----{ TEST: ALL CLEAR }-----"
-+    t_end=$(date +%s%N)
-+    echo "-----{ TEST: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
- fi
- 
--# 4. Extension test suite (extension/pi/ npm test)
-+# 5. Extension test suite (extension/pi/ npm test)
- if [ "$no_extension" != true ] && [ -d "extension/pi" ]; then
-     echo
-     echo "-----{ EXTENSION: PI REVIEW EQUIVALENCE GATE }-----"
--    (cd extension/pi && npm test)
--    echo "-----{ EXTENSION: ALL CLEAR }-----"
-+    t_start=$(date +%s%N)
-+    mkdir -p extension/pi/bin
-+    cp target/debug/diffuse extension/pi/bin/diffuse
-+    (cd extension/pi && npm test --ignore-scripts)
-+    t_end=$(date +%s%N)
-+    echo "-----{ EXTENSION: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
-+fi
-+
-+# 6. Automatic Release Install & Extension Sync
-+if [ "$no_install" != true ]; then
-+    echo
-+    echo "-----{ INSTALL: RELEASE BINARY & PI EXTENSION }-----"
-+    t_start=$(date +%s%N)
-+    if [ -f "scripts/install.sh" ]; then
-+        ./scripts/install.sh
-+    else
-+        cargo install --locked --path crates/diffuse --force
-+    fi
-+    if [ -f "extension/pi/scripts/install.sh" ]; then
-+        ./extension/pi/scripts/install.sh
-+    fi
-+    t_end=$(date +%s%N)
-+    echo "-----{ INSTALL: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
- fi
- 
-+total_end=$(date +%s%N)
- echo
--echo "-----{ DONE: ALL CHECKS PASSED CLEANLY! }-----"
-+echo "-----{ DONE: ALL CHECKS PASSED CLEANLY! ($(time_diff_sec "$total_start" "$total_end")s) }-----"
-```
-
-</details>
-
-<details open>
 <summary><b>scripts/install.sh</b> <code>(added, 0.6kB: -0 +14)</code></summary>
 
 ```diff
-@@ -0,0 +1,14 @@
+@@ -1,0 +1,14 @@
 +#!/usr/bin/env bash
 +set -euo pipefail
 +
@@ -50055,7 +50036,7 @@
 <summary><b>scripts/uninstall.sh</b> <code>(added, 213B: -0 +7)</code></summary>
 
 ```diff
-@@ -0,0 +1,7 @@
+@@ -1,0 +1,7 @@
 +#!/usr/bin/env bash
 +set -euo pipefail
 +
@@ -50071,7 +50052,7 @@
 <summary><b>src/bin_pipeline.rs</b> <code>(deleted, 35kB: -955 +0)</code></summary>
 
 ```diff
-@@ -1,955 +0,0 @@
+@@ -1,955 +1,0 @@
 -//! The engine pipeline for the bin: parse → reconstruct the old side →
 -//! mark moves → collapse → merged runs → counts. The output shape is the
 -//! wire contract (PLAN.md §2).
@@ -51035,7 +51016,7 @@
 <summary><b>src/cluster/mod.rs</b> <code>(deleted, 4.9kB: -155 +0)</code></summary>
 
 ```diff
-@@ -1,155 +0,0 @@
+@@ -1,155 +1,0 @@
 -//! Context-delimited change clusters and syntax section partitioning (Phase 2 &
 -//! 3).
 -
@@ -51199,7 +51180,7 @@
 <summary><b>src/cluster/tests.rs</b> <code>(deleted, 3kB: -98 +0)</code></summary>
 
 ```diff
-@@ -1,98 +0,0 @@
+@@ -1,98 +1,0 @@
 -//! Unit tests for syntax section classification and cluster partitioning.
 -
 -use super::*;
@@ -51306,7 +51287,7 @@
 <summary><b>src/collapse/mod.rs</b> <code>(deleted, 23kB: -688 +0)</code></summary>
 
 ```diff
-@@ -1,688 +0,0 @@
+@@ -1,688 +1,0 @@
 -//! One-for-one port of `review.ts`'s `collapseHunkRows` (PLAN.md §3),
 -//! refactored in Phase 6 into composable passes over a hunk's diff AST:
 -//!
@@ -52000,10 +51981,71 @@
 </details>
 
 <details open>
+<summary><b>src/counts/mod.rs</b> <code>(deleted, 1.3kB: -52 +0)</code></summary>
+
+```diff
+@@ -1,52 +1,0 @@
+-//! File and row count calculation for review summaries.
+-
+-use crate::parse::{DiffFile, Row};
+-
+-/// Display counts: moves are neither added nor removed; mods are one row.
+-pub fn file_counts(f: &DiffFile) -> FileCounts {
+-    let mut adds = 0usize;
+-    let mut dels = 0usize;
+-    let mut mods = 0usize;
+-    let mut movs = 0usize;
+-    for h in &f.hunks {
+-        for r in &h.rows {
+-            match r {
+-                Row::Add(_) => adds += 1,
+-                Row::Del(_) => dels += 1,
+-                Row::Mod { .. } => mods += 1,
+-                Row::Mov { .. } => movs += 1,
+-                Row::Ctx(_) | Row::Sep(_) => {}
+-            }
+-        }
+-    }
+-    // Each moved add represents one relocated line-pair (the matching del is
+-    // absorbed or displayed muted — either way it is not a change).
+-    FileCounts {
+-        adds,
+-        dels,
+-        mods,
+-        movs,
+-    }
+-}
+-
+-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+-pub struct FileCounts {
+-    pub adds: usize,
+-    pub dels: usize,
+-    pub mods: usize,
+-    pub movs: usize,
+-}
+-
+-impl FileCounts {
+-    pub fn reverse(&self) -> Self {
+-        FileCounts {
+-            adds: self.dels,
+-            dels: self.adds,
+-            mods: self.mods,
+-            movs: self.movs,
+-        }
+-    }
+-}
+-
+-#[cfg(test)]
+-mod tests;
+```
+
+</details>
+
+<details open>
 <summary><b>src/git.rs</b> <code>(deleted, 10kB: -314 +0)</code></summary>
 
 ```diff
-@@ -1,314 +0,0 @@
+@@ -1,314 +1,0 @@
 -//! Git plumbing, ref resolution, and repo status loader for diffuse.
 -//!
 -//! Port of TypeScript's `resolveRefs`, `loadReview`, and `rustBackendLoad`.
@@ -52326,7 +52368,7 @@
 <summary><b>src/lib.rs</b> <code>(deleted, 1.7kB: -40 +0)</code></summary>
 
 ```diff
-@@ -1,40 +0,0 @@
+@@ -1,40 +1,0 @@
 -//! diffuse — the diff-engine token-stream backend.
 -//!
 -//! A renderer-agnostic port of the pi review extension's diff machinery:
@@ -52375,7 +52417,7 @@
 <summary><b>src/main.rs</b> <code>(deleted, 5kB: -187 +0)</code></summary>
 
 ```diff
-@@ -1,187 +0,0 @@
+@@ -1,187 +1,0 @@
 -//! diffuse (bin): read a git diff + the per-file contents (the fixture
 -//! shape), run the engine pipeline, emit the token-stream JSON.
 -//!
@@ -52571,7 +52613,7 @@
 <summary><b>src/notes/mod.rs</b> <code>(deleted, 9kB: -319 +0)</code></summary>
 
 ```diff
-@@ -1,319 +0,0 @@
+@@ -1,319 +1,0 @@
 -//! Note storage, persistence, and markdown rendering for review notes.
 -
 -use crate::{
@@ -52899,7 +52941,7 @@
 <summary><b>src/notes/tests.rs</b> <code>(deleted, 2.8kB: -109 +0)</code></summary>
 
 ```diff
-@@ -1,109 +0,0 @@
+@@ -1,109 +1,0 @@
 -//! Unit tests for note persistence, markdown formatting, and querying.
 -
 -use super::*;
@@ -53017,7 +53059,7 @@
 <summary><b>src/old_content.rs</b> <code>(deleted, 5kB: -118 +0)</code></summary>
 
 ```diff
-@@ -1,118 +0,0 @@
+@@ -1,118 +1,0 @@
 -//! Reconstruct the old file from the diff (the context + `-` lines), so
 -//! the brace-anchor pairing can read the del's fn on the old side. Port of
 -//! the golden test's `oldContentFromDiff` — the fixture carries only the
@@ -53144,7 +53186,7 @@
 <summary><b>src/scope/mod.rs</b> <code>(deleted, 2.5kB: -72 +0)</code></summary>
 
 ```diff
-@@ -1,72 +0,0 @@
+@@ -1,72 +1,0 @@
 -//! Function scope and block-ending brace anchor helpers for diff pairing.
 -
 -use regex::Regex;
@@ -53225,7 +53267,7 @@
 <summary><b>src/scope/tests.rs</b> <code>(deleted, 2.5kB: -70 +0)</code></summary>
 
 ```diff
-@@ -1,70 +0,0 @@
+@@ -1,70 +1,0 @@
 -//! Tests for scope and brace-anchor helpers: `is_tail_before_closing` and
 -//! `fn_of`.
 -
@@ -53304,7 +53346,7 @@
 <summary><b>src/shift/mod.rs</b> <code>(deleted, 13kB: -357 +0)</code></summary>
 
 ```diff
-@@ -1,357 +0,0 @@
+@@ -1,357 +1,0 @@
 -//! Diff identity transformations (PLAN.md §3, AGENTS.md §8).
 -//!
 -//! A hunk's coverage may shift DOWN or UP — absorbing context from one side
@@ -53670,7 +53712,7 @@
 <summary><b>src/syntax/mod.rs</b> <code>(deleted, 40kB: -1106 +0)</code></summary>
 
 ```diff
-@@ -1,1106 +0,0 @@
+@@ -1,1106 +1,0 @@
 -//! One-for-one port of `review.ts`'s syntax classification (PLAN.md §3):
 -//! `langProfile`, `tokenReFor`, `classifyTokens`. The output carries the
 -//! SEMANTIC colors (`syntaxKeyword`, `syntaxString`, …) — the renderer
@@ -54785,7 +54827,7 @@
 <summary><b>src/visible.rs</b> <code>(deleted, 10kB: -341 +0)</code></summary>
 
 ```diff
-@@ -1,341 +0,0 @@
+@@ -1,341 +1,0 @@
 -//! Context allocation and visible row construction.
 -//!
 -//! Port of TypeScript's `allocateContext`, `gapBetween`, `hiddenGap`,
@@ -55127,142 +55169,6 @@
 -        assert_eq!(vis.last().unwrap().row.new_line(), Some(82));
 -    }
 -}
-```
-
-</details>
-
-<details open>
-<summary><b>tests/AGENTS.md</b> <code>(6kB ➞ 9kB: -20 +95)</code></summary>
-
-```diff
-@@ -27,32 +27,103 @@
- | `opt-1-cache-regex-window-slice` | ✅ | ✅ | perf commit captured as fixture |
- | `opt-2-cache-markdown-regex` | ✅ | ✅ | perf commit captured as fixture |
- | `opt-3-cache-lang-profile` | ✅ | ✅ | perf commit captured as fixture |
- | `opt-4-manual-scanner-prefilter` | ✅ | ✅ | perf commit captured as fixture |
--| `diffuse-history-mid` | ✅ | ❌ | huge (wire-only; too slow for the TS render walk) |
--
--The rendered walk (`extension/pi/test/golden.test.ts`) covers the same
--corpora minus `diffuse-history-mid`; it must never fork its own fixtures —
--`tests/golden/` is the single canonical copy.
--
--## Fixture file types per corpus
--
--Each corpus `<name>` has up to three files, each with a **different change
--policy**:
--
--1. **`<name>.json`** — the frozen *input* fixture: the captured `git diff`,
--   post-patch file contents, and (for `opt-*`) pre-patch `old_contents`.
--   **Never regenerated** except when the corpus itself is deliberately
--   changed (rare, human sign-off only).
--2. **`<name>.wire.json`** — the frozen *wire-contract output* (the
--   token-stream JSON) of the lib leg; both legs must match it
--   byte-for-byte. Changes whenever engine behavior **deliberately**
--   changes — under the review discipline below.
--3. **`<name>.golden.txt`** — the frozen *rendered* output (the TUI's
--   colored scrolldown). It locks the hand-tuned visual preferences
--   (strike/fill minimums, anchor pairings, move-block shape,
--   reverse-stretch). It changes only when a rendering preference is
--   deliberately changed — under the review discipline below.
-+| `diffuse-history-mid` | ✅ (`--ignored`) | ❌ | huge wire-only stress test (`cargo test -- --ignored`) |
-+| `untracked-files` | ✅ | ✅ | untracked additions & status representation |
-+
-+The terminal render walk in `tests/golden.rs` (`terminal_render_golden_walk`)
-+covers the corpora; it locks `.render.txt` golden renders. `tests/golden/` is
-+the single canonical copy.
-+
-+## Fixture file structure per corpus
-+
-+All fixture files live under dedicated subdirectories `tests/golden/<corpus>/` as plain, uncompressed files for optimal git visual tracking and diffing:
-+
-+1. **`diff.patch`** — the frozen unified diff patch.
-+2. **`meta.json`** — records the harvested `revision` and the list of file path to snapshot mappings (`files/*.old` and `files/*.new`).
-+3. **`files/<stem>.old.<ext>` / `files/<stem>.new.<ext>`** — individual uncompressed snapshots for old and new file contents (with path slashes `/` normalized to dashes `-` and the side marker preceding the original extension for automatic syntax highlighting and editor recognition).
-+4. **`wire.json`** — the frozen *wire-contract output* (token-stream JSON) of the lib leg; both legs match it byte-for-byte. Changes whenever engine behavior **deliberately** changes.
-+5. **`render.txt`** — the frozen *terminal rendered* output. It locks the hand-tuned visual preferences (strike/fill minimums, anchor pairings, move-block shape, reverse-stretch).
-+6. **`markdown.md`** — the frozen *GitHub-Flavored Markdown* output locking table metrics and code representation.
-+
-+## Building a new golden fixture
-+
-+A new corpus is a **deliberate corpus change** — it requires human
-+sign-off (root `AGENTS.md`). The fixture lands in `tests/golden/` as the
-+single canonical copy shared by the Rust acceptance and the extension's
-+walk.
-+
-+### 1. Pick the source repo and range
-+
-+- **Snapshot corpora** (`<repo>-<date>`, e.g. `mirage-2025-08`): a small,
-+  curated diff exercising the paths under development. Rendered goldens
-+  (`.golden.txt`) are generated for these.
-+- **History corpora** (`<repo>-history-mid`, e.g. `diffuse-history-mid`):
-+  a whole-evolution stress corpus — `HEAD~<midpoint>..HEAD` of a repo, with
-+  the midpoint capped at **250 commits** (past that the fixture grows past
-+  usefulness: multi-MB JSON, minutes-long walks). These are **wire-only**:
-+  they get `.wire.json` but no `.golden.txt` (the TS render walk is too
-+  slow) and are excluded from the extension's `CORPORA` list.
-+
-+### 2. Build the fixture JSON
-+
-+Schema — `tests/golden/<name>.json`:
-+
-+```json
-+{
-+  "diff": "<full unified git diff for the range>",
-+  "contents":    { "<path>": "<full file content at HEAD>", ... },
-+  "old_contents": { "<path>": "<full file content at range base>", ... }
-+}
-+```
-+
-+- `contents` (post-patch) feeds the pipeline's context expansion and the
-+  on-disk coverage walk; `old_contents` (pre-patch) is what
-+  `apply_oracle` needs to mechanically prove `apply(diff, old) == new` —
-+  **always include it** (corpora without it silently skip the oracle per
-+  file).
-+- Extract both sides via `git show <rev>:<path>` for every file named in
-+  the diff's `diff --git` headers.
-+- **Drop binary files**: the engine is line-oriented — remove their diff
-+  sections and their contents (look for `Binary files … differ`); decode
-+  text with `errors='replace'` so no fixture build dies on odd bytes.
-+
-+### 3. Probe before wiring
-+
-+Run the pipeline + the cluster DP verifier over the raw fixture first
-+(e.g., verifying pipeline timing, cluster count, transition histogram,
-+and absence of projection failures). A corpus that trips invariant
-+failures or pathological runtime should be fixed or rejected **before**
-+it joins `CORPORA` — a frozen corpus that fails is a blocker, not a
-+signal.
-+
-+### 4. Wire it in
-+
-+- `tests/golden.rs` → `CORPORA`: add `("<name>", <min_files>)` — the
-+  floor is a sanity assertion that the corpus actually loaded; pick the
-+  real file count minus a little slack.
-+- `extension/pi/test/golden.test.ts` → `CORPORA`: **only** for snapshot
-+  corpora that get a rendered golden. History corpora stay out (the
-+  render walk is too slow).
-+
-+### 5. Generate the expected outputs
-+
-+- **wire.json** — `GEN_GOLDEN=1 cargo test --test golden` (rewrites every
-+  corpus's wire file; unchanged ones rewrite byte-identically, so it is
-+  safe). Or scope by temporarily commenting `CORPORA` down to the new
-+  name.
-+- **golden.txt** (snapshot corpora only) — `GEN_GOLDEN=1 GOLDEN_CORPUS=<name>
-+  node --experimental-transform-types extension/pi/test/golden.test.ts`
-+  (full-regen flag is fine here: a NEW golden has no prior expectation to
-+  surgically diff against).
-+
-+### 6. Review & land
-+
-+- The wire diff for a new corpus is pure addition — agent-review it for
-+  the usual quality signals (sane pairings, no garbage mods), then get
-+  the human's visual sign-off on the rendered scrolldown before landing.
-+- Update the corpora table above (and any stale counts in docs).
- 
- ## Regeneration mechanics
- 
- - **wire.json** — run the rust acceptance with `GEN_GOLDEN=1` or
 ```
 
 </details>

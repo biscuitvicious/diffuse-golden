@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**42 files changed**: **-759** deletions, **+3237** additions
+**42 files changed**: **-766** deletions, **+3244** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -9,42 +9,42 @@
 | `crates/diffuse-render/Cargo.toml` | `491B ➞ 0.6kB` | -0 | +5 |
 | `crates/diffuse-render/src/counts.rs` | `2.1kB ➞ 2.9kB` | -27 | +51 |
 | `crates/diffuse-render/src/diff.rs` | `7kB` | -14 | +27 |
-| `crates/diffuse-render/src/diff/tests.rs` | `9kB ➞ 10kB` | -5 | +28 |
 | `crates/diffuse-render/src/row.rs` | `25kB ➞ 24kB` | -47 | +8 |
-| `crates/diffuse-render/src/row/tests.rs` | `16kB ➞ 17kB` | -5 | +48 |
 | `crates/diffuse-render/src/theme.rs` | `8kB ➞ 9kB` | -16 | +24 |
-| `crates/diffuse-render/src/theme/detect.rs` | `added, 6kB` | -0 | +197 |
+| `crates/diffuse-tui/src/app.rs` | `14kB` | -2 | +7 |
+| `crates/diffuse-tui/src/command.rs` | `1.5kB ➞ 1.6kB` | -0 | +2 |
+| `crates/diffuse-tui/src/editor.rs` | `32kB` | -6 | +7 |
+| `crates/diffuse-tui/src/event.rs` | `13kB` | -1 | +7 |
+| `crates/diffuse-tui/src/lib.rs` | `5kB` | -3 | +2 |
+| `crates/diffuse-tui/src/view.rs` | `3.4kB ➞ 3.3kB` | -5 | +5 |
+| `crates/diffuse-tui/tests/app_integration.rs` | `24kB ➞ 25kB` | -22 | +112 |
+| `crates/diffuse/src/main.rs` | `31kB` | -5 | +7 |
+| `crates/diffuse/src/main_tests.rs` | `3.8kB ➞ 4kB` | -0 | +3 |
+| `crates/diffuse-render/src/diff/tests.rs` | `9kB ➞ 10kB` | -5 | +28 |
+| `crates/diffuse-render/src/row/tests.rs` | `16kB ➞ 17kB` | -5 | +48 |
 | `crates/diffuse-render/src/theme/palette.rs` | `10kB ➞ 21kB` | -18 | +295 |
 | `crates/diffuse-render/src/theme/tests.rs` | `8kB ➞ 18kB` | -8 | +309 |
 | `crates/diffuse-tui/src/actions/tests.rs` | `6kB` | -6 | +21 |
-| `crates/diffuse-tui/src/app.rs` | `14kB` | -2 | +7 |
-| `crates/diffuse-tui/src/app/collapse/tests.rs` | `23kB` | -5 | +32 |
 | `crates/diffuse-tui/src/app/dispatch.rs` | `21kB` | -0 | +11 |
+| `crates/diffuse-tui/src/app/render.rs` | `39kB ➞ 41kB` | -36 | +73 |
+| `crates/diffuse-tui/src/app/tests.rs` | `141kB ➞ 148kB` | -97 | +481 |
+| `crates/diffuse-tui/src/editor/tests.rs` | `15kB` | -3 | +3 |
+| `crates/diffuse-tui/src/event/tests.rs` | `26kB` | -5 | +14 |
+| `crates/diffuse-tui/src/view/diff_grid.rs` | `21kB ➞ 19kB` | -129 | +26 |
+| `crates/diffuse-tui/src/view/header.rs` | `18kB ➞ 20kB` | -76 | +121 |
+| `crates/diffuse-tui/src/view/modals.rs` | `30kB ➞ 32kB` | -77 | +135 |
+| `crates/diffuse-tui/src/view/status_layout.rs` | `9kB ➞ 10kB` | -20 | +26 |
+| `crates/diffuse-tui/src/app/collapse/tests.rs` | `23kB` | -5 | +32 |
 | `crates/diffuse-tui/src/app/flat/tests.rs` | `18kB` | -7 | +43 |
 | `crates/diffuse-tui/src/app/geometry/tests.rs` | `13kB ➞ 14kB` | -6 | +37 |
 | `crates/diffuse-tui/src/app/navigation/tests.rs` | `36kB ➞ 37kB` | -7 | +54 |
 | `crates/diffuse-tui/src/app/notes/tests.rs` | `29kB ➞ 30kB` | -16 | +96 |
-| `crates/diffuse-tui/src/app/render.rs` | `39kB ➞ 41kB` | -36 | +73 |
 | `crates/diffuse-tui/src/app/selection/tests.rs` | `4kB ➞ 4.3kB` | -4 | +24 |
 | `crates/diffuse-tui/src/app/sync/tests.rs` | `3.7kB ➞ 3.9kB` | -2 | +12 |
-| `crates/diffuse-tui/src/app/tests.rs` | `141kB ➞ 148kB` | -97 | +481 |
-| `crates/diffuse-tui/src/command.rs` | `1.5kB ➞ 1.6kB` | -0 | +2 |
-| `crates/diffuse-tui/src/editor.rs` | `32kB` | -6 | +7 |
-| `crates/diffuse-tui/src/editor/tests.rs` | `15kB` | -3 | +3 |
-| `crates/diffuse-tui/src/event.rs` | `13kB` | -1 | +7 |
-| `crates/diffuse-tui/src/event/tests.rs` | `26kB` | -5 | +14 |
-| `crates/diffuse-tui/src/lib.rs` | `5kB` | -3 | +2 |
-| `crates/diffuse-tui/src/view.rs` | `3.4kB ➞ 3.3kB` | -5 | +5 |
-| `crates/diffuse-tui/src/view/diff_grid.rs` | `21kB ➞ 19kB` | -122 | +19 |
 | `crates/diffuse-tui/src/view/diff_grid/tests.rs` | `25kB ➞ 27kB` | -36 | +165 |
-| `crates/diffuse-tui/src/view/header.rs` | `18kB ➞ 20kB` | -76 | +121 |
 | `crates/diffuse-tui/src/view/header/tests.rs` | `44kB ➞ 48kB` | -32 | +231 |
-| `crates/diffuse-tui/src/view/modals.rs` | `30kB ➞ 32kB` | -77 | +135 |
 | `crates/diffuse-tui/src/view/modals/tests.rs` | `23kB ➞ 24kB` | -17 | +46 |
-| `crates/diffuse-tui/src/view/status_layout.rs` | `9kB ➞ 10kB` | -20 | +26 |
-| `crates/diffuse-tui/tests/app_integration.rs` | `24kB ➞ 25kB` | -22 | +112 |
-| `crates/diffuse/src/main.rs` | `31kB` | -5 | +7 |
-| `crates/diffuse/src/main_tests.rs` | `3.8kB ➞ 4kB` | -0 | +3 |
+| `crates/diffuse-render/src/theme/detect.rs` | `added, 6kB` | -0 | +197 |
 | `plan/Light Theme & Automatic Terminal Mode Detection.md` | `added, 29kB` | -0 | +442 |
 
 <details open>
@@ -197,20 +197,20 @@
      #[test]
      fn test_count_cells_order_and_colors() {
 -        let cells = count_cells(&FileCounts {
+-            dels: 7,
+-            adds: 3,
+-            mods: 1,
+-            movs: 2,
+-            notes: 4,
+-        });
 +        let palette = ThemePalette::default_palette();
 +        let cells = count_cells(
 +            &FileCounts {
--            dels: 7,
 +                dels: 7,
--            adds: 3,
 +                adds: 3,
--            mods: 1,
 +                mods: 1,
--            movs: 2,
 +                movs: 2,
--            notes: 4,
 +                notes: 4,
--        });
 +            },
 +            &palette,
 +        );
@@ -237,20 +237,20 @@
      #[test]
      fn test_count_cells_zero_counts_omitted() {
 -        let cells = count_cells(&FileCounts {
+-            dels: 0,
+-            adds: 5,
+-            mods: 0,
+-            movs: 0,
+-            notes: 0,
+-        });
 +        let palette = ThemePalette::default_palette();
 +        let cells = count_cells(
 +            &FileCounts {
--            dels: 0,
 +                dels: 0,
--            adds: 5,
 +                adds: 5,
--            mods: 0,
 +                mods: 0,
--            movs: 0,
 +                movs: 0,
--            notes: 0,
 +                notes: 0,
--        });
 +            },
 +            &palette,
 +        );
@@ -395,102 +395,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/diff/tests.rs</b> <code>(9kB ➞ 10kB: -5 +28)</code></summary>
-
-```diff
-@@ -38,9 +38,9 @@
-         Some(new_content),
-         Some(old_content),
-         PipelineOptions::default(),
-     );
--    let rendered = render_raw_pipeline_output(&out);
-+    let rendered = render_raw_pipeline_output(&out, &DiffuseTheme::DEFAULT);
-     assert!(rendered.ends_with("\x1b[0m"));
-     assert!(rendered.contains("a.txt"));
-     // Must contain @@ hunk header
-     assert!(rendered.contains("@@ -1,2 +1,2 @@"));
-
-@@ -58,9 +58,9 @@
-     let mut file_fallback = out.files[0].clone();
-     file_fallback.raw_hunks.clear();
-     file_fallback.counts.mods = 1;
-     file_fallback.counts.movs = 1;
--    let single_raw = render_raw_file_diff(&file_fallback, None);
-+    let single_raw = render_raw_file_diff(&file_fallback, None, &DiffuseTheme::DEFAULT);
-     assert!(single_raw.contains("~1"));
-     assert!(single_raw.contains("moved"));
-     assert!(single_raw.contains("@@ -1,2 +1,2 @@"));
- }
-
-@@ -94,9 +94,9 @@
-         crate::ansi::strip_ansi(&visual).contains("src/old.rs -> new.rs (renamed, 0B)"),
-         "zero counts omitted, status parens follow the path: {visual:?}"
-     );
- 
--    let raw = render_raw_file_diff(&file, None);
-+    let raw = render_raw_file_diff(&file, None, &DiffuseTheme::DEFAULT);
-     assert!(
-         crate::ansi::strip_ansi(&raw).contains("src/old.rs -> new.rs (renamed, 0B)"),
-         "zero counts omitted, status parens follow the path: {raw:?}"
-     );
-
-@@ -123,9 +123,9 @@
-         !rendered.contains("0 note"),
-         "styled render must not show '0 notes' when there are no notes"
-     );
-     // Raw render: same requirement.
--    let raw = render_raw_file_diff(&out.files[0], None);
-+    let raw = render_raw_file_diff(&out.files[0], None, &DiffuseTheme::DEFAULT);
-     assert!(
-         !raw.contains("0 note"),
-         "raw render must not show '0 notes' when there are no notes"
-     );
-
-@@ -169,9 +169,9 @@
-     assert!(
-         rendered.contains("1 note"),
-         "styled render must show '1 note' when there is 1 note"
-     );
--    let raw = render_raw_file_diff(&file, None);
-+    let raw = render_raw_file_diff(&file, None, &DiffuseTheme::DEFAULT);
-     assert!(
-         raw.contains("1 note"),
-         "raw render must show '1 note' when there is 1 note"
-     );
-
-@@ -261,4 +261,27 @@
-             "each diff line must reset background/SGR at end of line to prevent margin color bleeding, but got: {line:?}"
-         );
-     }
- }
-+
-+#[test]
-+fn test_render_file_diff_light_theme() {
-+    let diff = "diff --git a/a.txt b/a.txt\n--- a/a.txt\n+++ b/a.txt\n@@ -1,2 +1,2 @@\n-old line\n+new line\n";
-+    let new_content = [("a.txt".to_string(), "new line\n".to_string())]
-+        .into_iter()
-+        .collect();
-+    let old_content = [("a.txt".to_string(), "old line\n".to_string())]
-+        .into_iter()
-+        .collect();
-+    let out = crate::core::pipeline::run_pipeline_full(
-+        diff,
-+        Some(new_content),
-+        Some(old_content),
-+        PipelineOptions::default(),
-+    );
-+    let rendered_dark = render_file_diff(&out.files[0], None, &DiffuseTheme::DEFAULT, true);
-+    let rendered_light = render_file_diff(&out.files[0], None, &DiffuseTheme::LIGHT, true);
-+
-+    assert_ne!(rendered_dark, rendered_light);
-+    assert!(rendered_light.contains("48;2;"));
-+    assert!(rendered_light.contains("235;238;242"));
-+}
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-render/src/row.rs</b> <code>(25kB ➞ 24kB: -47 +8)</code></summary>
 
 ```diff
@@ -611,6 +515,787 @@
 </details>
 
 <details open>
+<summary><b>crates/diffuse-render/src/theme.rs</b> <code>(8kB ➞ 9kB: -16 +24)</code></summary>
+
+```diff
+@@ -5,8 +5,11 @@
+ 
+ pub mod palette;
+ pub use palette::*;
+ 
++pub mod detect;
++pub use detect::*;
++
+ pub use crate::ansi::{
+     Color, ColorExt, FG_RESET, Style, decode_sgr, encode_sgr, sgr_off, sgr_on_str, strip_ansi,
+ };
+ 
+
+@@ -96,8 +99,13 @@
+         name: "default",
+         palette: ThemePalette::default_palette(),
+     };
+ 
++    pub const LIGHT: Self = Self {
++        name: "light",
++        palette: ThemePalette::light_palette(),
++    };
++
+     /// Get the row background and icon style for the specified diff row kind
+     /// under this theme.
+     #[must_use]
+     pub fn row_style(&self, kind: diffuse_core::parse::RowKind) -> RowStyle {
+
+@@ -251,39 +259,39 @@
+     pub fn fallback_color(&self, name: &str) -> Option<Color> {
+         self.palette.named_color(name)
+     }
+ 
+-    pub fn fallback_named_color(name: &str) -> Option<&'static str> {
+-        match name {
+-            "toolDiffAdded" => Some("\x1b[38;5;120m"),
+-            "toolDiffRemoved" => Some("\x1b[38;5;203m"),
+-            "toolDiffContext" | "muted" => Some("\x1b[38;5;243m"),
+-            "warning" | "note" => Some("\x1b[38;5;220m"),
+-            "note_tint_bg" => Some("\x1b[48;2;76;64;20m"),
+-            "border" => Some("\x1b[38;5;243m"),
+-            _ => None,
++    /// Automatically detect the theme based on the terminal's background mode.
++    /// Falls back to `DiffuseTheme::DEFAULT` when detection is unavailable.
++    #[must_use]
++    pub fn auto_detect() -> Self {
++        match detect_terminal_mode() {
++            Some(TerminalMode::Light) => Self::LIGHT,
++            Some(TerminalMode::Dark) | None => Self::DEFAULT,
+         }
+     }
+ 
+-    /// Resolve a theme by name (`"default"`, `"dark"`, `"black"`).
++    /// Resolve a theme by name (`"default"`, `"dark"`, `"black"`, `"light"`,
++    /// `"white"`, `"auto"`).
+     #[must_use]
+     pub fn from_name(name: &str) -> Option<Self> {
+         match name.trim().to_lowercase().as_str() {
+             "default" | "dark" | "black" => Some(Self::DEFAULT),
++            "light" | "white" => Some(Self::LIGHT),
++            "auto" => Some(Self::auto_detect()),
+             _ => None,
+         }
+     }
+ 
+     /// Resolve the active theme from the `DIFFUSE_THEME` environment variable,
+-    /// falling back to `default` if unset or invalid.
++    /// falling back to automated detection if unset or `auto`, and defaulting
++    /// to `default` if invalid.
+     #[must_use]
+     pub fn from_env() -> Self {
+-        if let Ok(val) = std::env::var("DIFFUSE_THEME")
+-            && let Some(theme) = Self::from_name(&val)
+-        {
+-            theme
++        if let Ok(val) = std::env::var("DIFFUSE_THEME") {
++            Self::from_name(&val).unwrap_or_else(Self::auto_detect)
+         } else {
+-            Self::DEFAULT
++            Self::auto_detect()
+         }
+     }
+ }
+ 
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app.rs</b> <code>(14kB: -2 +7)</code></summary>
+
+```diff
+@@ -93,9 +93,14 @@
+     pub(crate) geo_cache: [Option<geometry::CachedGeometry>; 2],
+ }
+ 
+ impl AppState {
+-    pub fn new(output: PipelineOutput, repo: String, notes_path: PathBuf) -> Self {
++    pub fn new(
++        output: PipelineOutput,
++        repo: String,
++        notes_path: PathBuf,
++        theme: DiffuseTheme,
++    ) -> Self {
+         let mut collapsed_files = std::collections::HashSet::new();
+         for (fi, f) in output.files.iter().enumerate() {
+             let has_content_changes = f.counts.adds > 0 || f.counts.dels > 0 || f.counts.mods > 0;
+             if f.is_binary
+
+@@ -142,9 +147,9 @@
+             editing_note_id: None,
+             anchor: None,
+             sel_pivot: None,
+             confirmed_sel: None,
+-            theme: DiffuseTheme::from_env(),
++            theme,
+             repo: repo.clone(),
+             notes_key: repo.clone(),
+             target: diffuse_core::ReviewTarget::from_repo(diffuse_core::Repo::from_name(repo)),
+             should_quit: false,
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/command.rs</b> <code>(1.5kB ➞ 1.6kB: -0 +2)</code></summary>
+
+```diff
+@@ -30,9 +30,11 @@
+     ToggleSyntax,
+     ToggleWordDiff,
+     ToggleRawDiff,
+     ToggleHelp,
++    ToggleTheme,
+     ToggleStaged,
++
+     ToggleCollapseFile(Option<usize>),
+     ExpandAllHidden,
+     ResetCurrentHunkContext,
+     ResetAllContext,
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/editor.rs</b> <code>(32kB: -6 +7)</code></summary>
+
+```diff
+@@ -817,14 +817,12 @@
+             Vec::new()
+         };
+ 
+         for (l_idx, line) in self.lines.iter().enumerate() {
+-            let spans = all_spans.get(l_idx).cloned().unwrap_or_else(|| {
+-                vec![Span::styled(
+-                    line.to_string(),
+-                    ratatui::style::Style::default().fg(ratatui::style::Color::Indexed(231)),
+-                )]
+-            });
++            let spans = all_spans
++                .get(l_idx)
++                .cloned()
++                .unwrap_or_else(|| vec![Span::raw(line.to_string())]);
+ 
+             let seg_count = Self::line_seg_count(line, width);
+             if l_idx == self.cursor_row {
+                 let disp_col = Self::cursor_display_col(line, self.cursor_col);
+
+@@ -886,11 +884,13 @@
+         }
+         while out.len() < lines.len() {
+             out.push(vec![Span::styled(
+                 lines[out.len()].clone(),
+-                ratatui::style::Style::default().fg(ratatui::style::Color::Indexed(231)),
++                ratatui::style::Style::default()
++                    .fg(crate::view::to_color(theme.palette.modal_text)),
+             )]);
+         }
++
+         out
+     })
+ }
+ 
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/event.rs</b> <code>(13kB: -1 +7)</code></summary>
+
+```diff
+@@ -251,11 +251,17 @@
+         }
+         (KeyModifiers::NONE, KeyCode::Char('s')) => {
+             state.execute(TuiCommand::Stage);
+         }
+-        (KeyModifiers::NONE, KeyCode::Char('t')) | (KeyModifiers::SHIFT, KeyCode::Char('T')) => {
++        (KeyModifiers::NONE, KeyCode::Char('t')) => {
+             state.execute(TuiCommand::ToggleStaged);
+         }
++        (KeyModifiers::SHIFT, KeyCode::Char('T'))
++        | (KeyModifiers::CONTROL, KeyCode::Char('t'))
++        | (KeyModifiers::NONE, KeyCode::F(2)) => {
++            state.execute(TuiCommand::ToggleTheme);
++        }
++
+         (KeyModifiers::SHIFT, KeyCode::Char('S')) => {
+             let repo_root = state.repo_root.clone();
+             let git_args = state.git_args.clone();
+             match super::actions::stage_action(state, &repo_root, &git_args, true) {
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/lib.rs</b> <code>(5kB: -3 +2)</code></summary>
+
+```diff
+@@ -54,12 +54,11 @@
+         diffuse_core::Repo::from_root(repo_root).with_name(repo.clone()),
+         git_args,
+         staged,
+     );
+-    let mut state = AppState::new(initial_output, repo, notes_path)
++    let mut state = AppState::new(initial_output, repo, notes_path, theme)
+         .with_target(target)
+-        .with_expand_lines(expand_lines)
+-        .with_theme(theme);
++        .with_expand_lines(expand_lines);
+     state.enable_async_on_demand();
+     if streaming_rx.is_some() {
+         state.is_streaming = true;
+     }
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/view.rs</b> <code>(3.4kB ➞ 3.3kB: -5 +5)</code></summary>
+
+```diff
+@@ -6,18 +6,17 @@
+ pub mod modals;
+ pub mod status_layout;
+ 
+ pub use diff_grid::{
+-    bottom_gap_divider_line, bottom_gap_divider_line_themed, bottom_gap_divider_text,
+-    file_header_line, file_header_text, hunk_divider_line, hunk_divider_text,
+-    render_bottom_gap_divider, render_bottom_gap_divider_segment,
+-    render_bottom_gap_divider_segment_themed, render_file_header, render_file_header_segment,
++    bottom_gap_divider_line, bottom_gap_divider_text, file_header_line, file_header_text,
++    hunk_divider_line, hunk_divider_text, render_bottom_gap_divider,
++    render_bottom_gap_divider_segment, render_file_header, render_file_header_segment,
+     render_hunk_divider, render_hunk_divider_segment, wrapped_glyph_hit,
+ };
+ pub use header::{
+     StatusBarContext, bottom_ribbon_lines, clamp_or_pad_ansi, header_bar_line,
+-    header_bar_line_themed, render_bottom_ribbon, render_header_bar, render_status_bar,
+-    status_bar_line, truncate_pad, visible_width, wrap_text_by_visual_width,
++    render_bottom_ribbon, render_header_bar, render_status_bar, status_bar_line, truncate_pad,
++    visible_width, wrap_text_by_visual_width,
+ };
+ pub use modals::{
+     ansi_to_ratatui_line, render_finder_modal, render_finder_modal_widget, render_help_modal,
+     render_help_modal_widget, render_note_modal_widget,
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/tests/app_integration.rs</b> <code>(24kB ➞ 25kB: -22 +112)</code></summary>
+
+```diff
+@@ -151,9 +151,14 @@
+ 
+ // 1. Rendering — header, status, viewport, scrollbar agnostic to syntax
+ #[test]
+ fn test_render_frame_header_and_viewport() {
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    );
+     let frame = state.render_frame(120, 30);
+     assert!(
+         frame.contains("filesystem.rs"),
+         "header must show file path"
+
+@@ -168,9 +173,14 @@
+ 
+ // 2. File collapse — toggle via API and via header triangle click
+ #[test]
+ fn test_file_collapse_toggle_and_click() {
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    );
+     state.render_frame(120, 30);
+     assert!(!state.collapsed_files.contains(&0));
+     let full_len = state.flat.len();
+ 
+
+@@ -196,9 +206,14 @@
+ 
+ // 3. Navigation — move, page, jump between hunks and files
+ #[test]
+ fn test_navigation_moves_and_hunk_jumps() {
+-    let mut state = AppState::new(multi_file_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        multi_file_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    );
+     state.render_frame(80, 20);
+     let start = state.row_idx;
+     state.move_down();
+     assert_ne!(state.row_idx, start);
+
+@@ -228,9 +243,14 @@
+ 
+ // 4. Selection — anchor, band, confirm, clear (black-box via render)
+ #[test]
+ fn test_selection_anchor_band_and_confirm() {
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    );
+     // walk to first coordinate row then anchor
+     for _ in 0..3 {
+         state.move_down();
+     }
+
+@@ -266,9 +286,14 @@
+ #[test]
+ fn test_notes_commit_and_delete_via_public_api() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), path.clone());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        path.clone(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     let file = state.current_file().unwrap().path.clone();
+     state.note_draft = Some("review this".into());
+     state.commit_note_draft();
+
+@@ -286,10 +311,15 @@
+ #[test]
+ fn test_notes_key_scopes_state_to_head() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), path.clone())
+-        .with_notes_key("test_repo@abc123".into());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        path.clone(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    )
++    .with_notes_key("test_repo@abc123".into());
+ 
+     let file = state.current_file().unwrap().path.clone();
+     state.note_draft = Some("head-scoped note".into());
+     state.commit_note_draft();
+
+@@ -310,9 +340,14 @@
+ 
+ // 6. Finder — open, query, confirm, cancel
+ #[test]
+ fn test_finder_open_query_and_confirm() {
+-    let mut state = AppState::new(multi_file_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        multi_file_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    );
+     assert!(state.file_finder.is_none());
+     state.open_file_finder();
+     assert!(state.file_finder.is_some());
+ 
+
+@@ -330,9 +365,14 @@
+ 
+ // 7. Raw diff — toggle via execute, cursor anchoring
+ #[test]
+ fn test_raw_diff_toggle_and_cursor_preserved() {
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    );
+     for _ in 0..4 {
+         state.move_down();
+     }
+     let coord_before = state.flat_row_coord(&state.flat[state.row_idx]);
+
+@@ -350,10 +390,15 @@
+ 
+ // 8. Context expansion via public API — below/above, gap shrinks
+ #[test]
+ fn test_context_expand_below_and_above_shrinks_gap() {
+-    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
+-        .with_expand_lines(6);
++    let mut state = AppState::new(
++        two_hunk_gap_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    )
++    .with_expand_lines(6);
+     let fi = 0;
+     assert_eq!(state.output.files[fi].hunks.len(), 2);
+     let gap_before = state.hunk_leading_gap(fi, 1);
+     assert!(gap_before > 0);
+
+@@ -369,10 +414,15 @@
+ 
+ // 9. Hunk divider click — expand via hit-testing, divider stays pinned
+ #[test]
+ fn test_hunk_divider_click_expands_and_stays_pinned() {
+-    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
+-        .with_expand_lines(6);
++    let mut state = AppState::new(
++        two_hunk_gap_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    )
++    .with_expand_lines(6);
+     state.render_frame(140, 80);
+     let fi = 0;
+     let gap_before = state.hunk_leading_gap(fi, 1);
+     assert!(gap_before > 0);
+
+@@ -425,10 +475,15 @@
+ 
+ // 10. Expand all merges and reset restores
+ #[test]
+ fn test_expand_all_merges_and_reset_restores() {
+-    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
+-        .with_expand_lines(12);
++    let mut state = AppState::new(
++        two_hunk_gap_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    )
++    .with_expand_lines(12);
+     let fi = 0;
+     assert_eq!(state.output.files[fi].hunks.len(), 2);
+     state.expand_all_hidden();
+     assert_eq!(
+
+@@ -455,9 +510,14 @@
+ 
+ // 11. Streaming append — live file ingestion
+ #[test]
+ fn test_streaming_append_new_file() {
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    );
+     let before_files = state.output.files.len();
+     let diff = r#"diff --git a/new_stream.rs b/new_stream.rs
+ new file mode 100644
+ --- /dev/null
+
+@@ -486,9 +546,14 @@
+ 
+ // 12. Help modal — toggles and overlays
+ #[test]
+ fn test_help_modal_toggle_and_frame_contains_bindings() {
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    );
+     let plain = state.render_frame(100, 30);
+     assert!(!plain.contains("KEY BINDINGS"));
+     state.execute(TuiCommand::ToggleHelp);
+     let with_help = state.render_frame(100, 30);
+
+@@ -502,9 +567,14 @@
+ #[test]
+ fn test_initial_screen_rendered_visual_frame() {
+     use ratatui::{Terminal, backend::TestBackend};
+ 
+-    let mut state = AppState::new(sample_output(), "diffuse".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "diffuse".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    );
+     let width = 80;
+     let height = 18;
+     let backend = TestBackend::new(width as u16, height as u16);
+     let mut terminal = Terminal::new(backend).unwrap();
+
+@@ -589,9 +659,14 @@
+ +#[test]
+ +fn test_new() {}
+ "#;
+     let out = run_pipeline_full(diff, None, None, PipelineOptions::default());
+-    let mut state = AppState::new(out, "diffuse".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "diffuse".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     let width = 100;
+     let height = 20;
+     let backend = TestBackend::new(width as u16, height as u16);
+
+@@ -642,9 +717,14 @@
+ fn test_long_note_with_emoji_stays_within_viewport_width() {
+     use diffuse_tui::view::visible_width;
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), path);
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        path,
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    );
+     state.note_draft = Some(
+         "renders the identical golden (the extension's golden walk's rust leg \u{2014} \u{2705} passed); A/B on the real repo with a fairly long trailing tail to push past the edge".into(),
+     );
+     state.commit_note_draft();
+
+@@ -668,9 +748,14 @@
+     let diff = format!(
+         "diff --git a/big.rs b/big.rs\n--- a/big.rs\n+++ b/big.rs\n@@ -0,0 +1,400 @@\n{body}"
+     );
+     let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
+-    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     // Scroll deep and render: the window must show deep content, every
+     // line within the frame width. The cursor travels with the scroll, as
+     // in real scrolling, so scroll-follow keeps the window in place.
+
+@@ -713,9 +798,14 @@
+     let diff = format!(
+         "diff --git a/big.rs b/big.rs\n--- a/big.rs\n+++ b/big.rs\n@@ -0,0 +1,7001 @@\n{body}"
+     );
+     let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
+-    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        diffuse_tui::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     for scroll in [0, 1000, 3000, 6000] {
+         state.scroll = scroll;
+         let start = std::time::Instant::now();
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse/src/main.rs</b> <code>(31kB: -5 +7)</code></summary>
+
+```diff
+@@ -101,11 +101,13 @@
+     color: String,
+     /// Disable ANSI colorization (equivalent to --color=never).
+     #[arg(long, global = true)]
+     no_color: bool,
+-    /// Color theme (`default`, `dark`, `black`). Overrides `DIFFUSE_THEME`.
++    /// Color theme ('auto', 'default'/'dark', 'light'). Defaults to 'auto',
++    /// selecting based on terminal background mode. Overrides `DIFFUSE_THEME`.
+     #[arg(long, value_name = "NAME", global = true)]
+     theme: Option<String>,
++
+     /// Run in non-interactive pager mode (print colored diff to terminal).
+     #[arg(short = 'p', long, global = true)]
+     pager: bool,
+     /// Disable interactive TUI mode (alias for --pager).
+
+@@ -590,9 +592,9 @@
+             }
+             let mut stdout = io::stdout().lock();
+             if is_raw {
+                 for file in consumer {
+-                    let mut rendered = render_raw_file_diff(&file, None);
++                    let mut rendered = render_raw_file_diff(&file, None, &theme);
+                     if !colorize {
+                         rendered = diffuse::render::ansi::strip_ansi(&rendered).to_string();
+                     }
+                     if let Err(e) = stdout.write_all(rendered.as_bytes()) {
+
+@@ -669,9 +671,9 @@
+         }
+         if is_raw {
+             let mut stdout = io::stdout().lock();
+             for file in consumer {
+-                let rendered = render_raw_file_diff(&file, None);
++                let rendered = render_raw_file_diff(&file, None, &theme);
+                 if let Err(e) = stdout.write_all(rendered.as_bytes()) {
+                     if e.kind() == io::ErrorKind::BrokenPipe {
+                         return Ok(());
+                     }
+
+@@ -777,9 +779,9 @@
+                 let _ = stdout.flush();
+             } else if is_raw {
+                 let mut stdout = io::stdout().lock();
+                 for out in &outputs {
+-                    let mut rendered = render_raw_pipeline_output(out);
++                    let mut rendered = render_raw_pipeline_output(out, &theme);
+                     if !colorize {
+                         rendered = diffuse::render::ansi::strip_ansi(&rendered).to_string();
+                     }
+                     if let Err(e) = stdout.write_all(rendered.as_bytes()) {
+
+@@ -822,9 +824,9 @@
+                 }
+                 let _ = stdout.flush();
+             } else if is_raw {
+                 let output = process_input(*input, &args);
+-                let mut rendered = render_raw_pipeline_output(&output);
++                let mut rendered = render_raw_pipeline_output(&output, &theme);
+                 if !colorize {
+                     rendered = diffuse::render::ansi::strip_ansi(&rendered).to_string();
+                 }
+                 let mut stdout = io::stdout().lock();
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse/src/main_tests.rs</b> <code>(3.8kB ➞ 4kB: -0 +3)</code></summary>
+
+```diff
+@@ -126,8 +126,11 @@
+ #[test]
+ fn test_resolve_theme_prefers_cli_flag() {
+     unsafe { env::remove_var("DIFFUSE_THEME") };
+     assert_eq!(super::resolve_theme(Some("dark")), DiffuseTheme::DEFAULT);
++    assert_eq!(super::resolve_theme(Some("light")), DiffuseTheme::LIGHT);
++    let auto_theme = super::resolve_theme(Some("auto"));
++    assert!(auto_theme == DiffuseTheme::DEFAULT || auto_theme == DiffuseTheme::LIGHT);
+     assert_eq!(super::resolve_theme(None), DiffuseTheme::from_env());
+ }
+ 
+ #[test]
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-render/src/diff/tests.rs</b> <code>(9kB ➞ 10kB: -5 +28)</code></summary>
+
+```diff
+@@ -38,9 +38,9 @@
+         Some(new_content),
+         Some(old_content),
+         PipelineOptions::default(),
+     );
+-    let rendered = render_raw_pipeline_output(&out);
++    let rendered = render_raw_pipeline_output(&out, &DiffuseTheme::DEFAULT);
+     assert!(rendered.ends_with("\x1b[0m"));
+     assert!(rendered.contains("a.txt"));
+     // Must contain @@ hunk header
+     assert!(rendered.contains("@@ -1,2 +1,2 @@"));
+
+@@ -58,9 +58,9 @@
+     let mut file_fallback = out.files[0].clone();
+     file_fallback.raw_hunks.clear();
+     file_fallback.counts.mods = 1;
+     file_fallback.counts.movs = 1;
+-    let single_raw = render_raw_file_diff(&file_fallback, None);
++    let single_raw = render_raw_file_diff(&file_fallback, None, &DiffuseTheme::DEFAULT);
+     assert!(single_raw.contains("~1"));
+     assert!(single_raw.contains("moved"));
+     assert!(single_raw.contains("@@ -1,2 +1,2 @@"));
+ }
+
+@@ -94,9 +94,9 @@
+         crate::ansi::strip_ansi(&visual).contains("src/old.rs -> new.rs (renamed, 0B)"),
+         "zero counts omitted, status parens follow the path: {visual:?}"
+     );
+ 
+-    let raw = render_raw_file_diff(&file, None);
++    let raw = render_raw_file_diff(&file, None, &DiffuseTheme::DEFAULT);
+     assert!(
+         crate::ansi::strip_ansi(&raw).contains("src/old.rs -> new.rs (renamed, 0B)"),
+         "zero counts omitted, status parens follow the path: {raw:?}"
+     );
+
+@@ -123,9 +123,9 @@
+         !rendered.contains("0 note"),
+         "styled render must not show '0 notes' when there are no notes"
+     );
+     // Raw render: same requirement.
+-    let raw = render_raw_file_diff(&out.files[0], None);
++    let raw = render_raw_file_diff(&out.files[0], None, &DiffuseTheme::DEFAULT);
+     assert!(
+         !raw.contains("0 note"),
+         "raw render must not show '0 notes' when there are no notes"
+     );
+
+@@ -169,9 +169,9 @@
+     assert!(
+         rendered.contains("1 note"),
+         "styled render must show '1 note' when there is 1 note"
+     );
+-    let raw = render_raw_file_diff(&file, None);
++    let raw = render_raw_file_diff(&file, None, &DiffuseTheme::DEFAULT);
+     assert!(
+         raw.contains("1 note"),
+         "raw render must show '1 note' when there is 1 note"
+     );
+
+@@ -261,4 +261,27 @@
+             "each diff line must reset background/SGR at end of line to prevent margin color bleeding, but got: {line:?}"
+         );
+     }
+ }
++
++#[test]
++fn test_render_file_diff_light_theme() {
++    let diff = "diff --git a/a.txt b/a.txt\n--- a/a.txt\n+++ b/a.txt\n@@ -1,2 +1,2 @@\n-old line\n+new line\n";
++    let new_content = [("a.txt".to_string(), "new line\n".to_string())]
++        .into_iter()
++        .collect();
++    let old_content = [("a.txt".to_string(), "old line\n".to_string())]
++        .into_iter()
++        .collect();
++    let out = crate::core::pipeline::run_pipeline_full(
++        diff,
++        Some(new_content),
++        Some(old_content),
++        PipelineOptions::default(),
++    );
++    let rendered_dark = render_file_diff(&out.files[0], None, &DiffuseTheme::DEFAULT, true);
++    let rendered_light = render_file_diff(&out.files[0], None, &DiffuseTheme::LIGHT, true);
++
++    assert_ne!(rendered_dark, rendered_light);
++    assert!(rendered_light.contains("48;2;"));
++    assert!(rendered_light.contains("235;238;242"));
++}
+```
+
+</details>
+
+<details open>
 <summary><b>crates/diffuse-render/src/row/tests.rs</b> <code>(16kB ➞ 17kB: -5 +48)</code></summary>
 
 ```diff
@@ -704,304 +1389,6 @@
      assert!(del_trailing.contains("\x1b[38;5;203mfoo();"));
      // del_cursor_bg is Rgb(68,24,26), del_gutter_num is Fixed(203)
      assert!(
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-render/src/theme.rs</b> <code>(8kB ➞ 9kB: -16 +24)</code></summary>
-
-```diff
-@@ -5,8 +5,11 @@
- 
- pub mod palette;
- pub use palette::*;
- 
-+pub mod detect;
-+pub use detect::*;
-+
- pub use crate::ansi::{
-     Color, ColorExt, FG_RESET, Style, decode_sgr, encode_sgr, sgr_off, sgr_on_str, strip_ansi,
- };
- 
-
-@@ -96,8 +99,13 @@
-         name: "default",
-         palette: ThemePalette::default_palette(),
-     };
- 
-+    pub const LIGHT: Self = Self {
-+        name: "light",
-+        palette: ThemePalette::light_palette(),
-+    };
-+
-     /// Get the row background and icon style for the specified diff row kind
-     /// under this theme.
-     #[must_use]
-     pub fn row_style(&self, kind: diffuse_core::parse::RowKind) -> RowStyle {
-
-@@ -251,39 +259,39 @@
-     pub fn fallback_color(&self, name: &str) -> Option<Color> {
-         self.palette.named_color(name)
-     }
- 
--    pub fn fallback_named_color(name: &str) -> Option<&'static str> {
--        match name {
--            "toolDiffAdded" => Some("\x1b[38;5;120m"),
--            "toolDiffRemoved" => Some("\x1b[38;5;203m"),
--            "toolDiffContext" | "muted" => Some("\x1b[38;5;243m"),
--            "warning" | "note" => Some("\x1b[38;5;220m"),
--            "note_tint_bg" => Some("\x1b[48;2;76;64;20m"),
--            "border" => Some("\x1b[38;5;243m"),
--            _ => None,
-+    /// Automatically detect the theme based on the terminal's background mode.
-+    /// Falls back to `DiffuseTheme::DEFAULT` when detection is unavailable.
-+    #[must_use]
-+    pub fn auto_detect() -> Self {
-+        match detect_terminal_mode() {
-+            Some(TerminalMode::Light) => Self::LIGHT,
-+            Some(TerminalMode::Dark) | None => Self::DEFAULT,
-         }
-     }
- 
--    /// Resolve a theme by name (`"default"`, `"dark"`, `"black"`).
-+    /// Resolve a theme by name (`"default"`, `"dark"`, `"black"`, `"light"`,
-+    /// `"white"`, `"auto"`).
-     #[must_use]
-     pub fn from_name(name: &str) -> Option<Self> {
-         match name.trim().to_lowercase().as_str() {
-             "default" | "dark" | "black" => Some(Self::DEFAULT),
-+            "light" | "white" => Some(Self::LIGHT),
-+            "auto" => Some(Self::auto_detect()),
-             _ => None,
-         }
-     }
- 
-     /// Resolve the active theme from the `DIFFUSE_THEME` environment variable,
--    /// falling back to `default` if unset or invalid.
-+    /// falling back to automated detection if unset or `auto`, and defaulting
-+    /// to `default` if invalid.
-     #[must_use]
-     pub fn from_env() -> Self {
--        if let Ok(val) = std::env::var("DIFFUSE_THEME")
--            && let Some(theme) = Self::from_name(&val)
--        {
--            theme
-+        if let Ok(val) = std::env::var("DIFFUSE_THEME") {
-+            Self::from_name(&val).unwrap_or_else(Self::auto_detect)
-         } else {
--            Self::DEFAULT
-+            Self::auto_detect()
-         }
-     }
- }
- 
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-render/src/theme/detect.rs</b> <code>(added, 6kB: -0 +197)</code></summary>
-
-```diff
-@@ -0,0 +1,197 @@
-+//! Dynamic terminal mode and background luminance detection subsystem.
-+
-+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-+pub enum TerminalMode {
-+    Dark,
-+    Light,
-+}
-+
-+/// Parse `COLORFGBG` environment variable into a [`TerminalMode`].
-+///
-+/// Follows standard xterm conventions: `"fg;bg"` or `"fg;extra;bg"`.
-+/// ANSI color numbers 0..=6 and 8 indicate dark backgrounds.
-+/// ANSI color numbers 7 and 11..=15 indicate light backgrounds.
-+#[must_use]
-+pub fn parse_colorfgbg(val: &str) -> Option<TerminalMode> {
-+    let parts: Vec<&str> = val.split(';').collect();
-+    let bg_str = parts.last()?.trim();
-+    let bg = bg_str.parse::<u8>().ok()?;
-+    match bg {
-+        0..=6 | 8 => Some(TerminalMode::Dark),
-+        7 | 11..=15 => Some(TerminalMode::Light),
-+        232..=243 => Some(TerminalMode::Dark),
-+        244..=255 => Some(TerminalMode::Light),
-+        _ => None,
-+    }
-+}
-+
-+/// Parse `TERM_BACKGROUND` environment variable into a [`TerminalMode`].
-+#[must_use]
-+pub fn parse_term_background(val: &str) -> Option<TerminalMode> {
-+    match val.trim().to_lowercase().as_str() {
-+        "light" | "white" => Some(TerminalMode::Light),
-+        "dark" | "black" => Some(TerminalMode::Dark),
-+        _ => None,
-+    }
-+}
-+
-+fn parse_hex_component(hex: &str) -> Option<u16> {
-+    if hex.is_empty() || hex.len() > 4 {
-+        return None;
-+    }
-+    let val = u16::from_str_radix(hex, 16).ok()?;
-+    match hex.len() {
-+        1 => Some(val * 0x1111),
-+        2 => Some(val * 0x0101),
-+        3 => Some((val << 4) | (val >> 8)),
-+        4 => Some(val),
-+        _ => None,
-+    }
-+}
-+
-+/// Parse an OSC 11 terminal response string (e.g.
-+/// `\x1b]11;rgb:rrrr/gggg/bbbb\x1b\\` or `\x1b]11;rgb:rr/gg/bb\x07`) into
-+/// 16-bit RGB components.
-+#[must_use]
-+pub fn parse_osc11_response(resp: &str) -> Option<(u16, u16, u16)> {
-+    let rgb_idx = resp.find("rgb:")?;
-+    let rest = &resp[rgb_idx + 4..];
-+    let end_idx = rest.find(['\x1b', '\x07']).unwrap_or(rest.len());
-+    let spec = &rest[..end_idx];
-+    let parts: Vec<&str> = spec.split('/').collect();
-+    if parts.len() != 3 {
-+        return None;
-+    }
-+    let r = parse_hex_component(parts[0])?;
-+    let g = parse_hex_component(parts[1])?;
-+    let b = parse_hex_component(parts[2])?;
-+    Some((r, g, b))
-+}
-+
-+/// Calculate perceived relative luminance using ITU-R BT.709 formula
-+/// (`Y = 0.2126R + 0.7152G + 0.0722B`) over normalized 16-bit RGB values.
-+#[must_use]
-+pub fn relative_luminance(r: u16, g: u16, b: u16) -> f64 {
-+    let r_norm = r as f64 / 65535.0;
-+    let g_norm = g as f64 / 65535.0;
-+    let b_norm = b as f64 / 65535.0;
-+    0.2126 * r_norm + 0.7152 * g_norm + 0.0722 * b_norm
-+}
-+
-+/// Classify 16-bit RGB background into [`TerminalMode::Light`] or
-+/// [`TerminalMode::Dark`].
-+#[must_use]
-+pub fn classify_luminance(r: u16, g: u16, b: u16) -> TerminalMode {
-+    if relative_luminance(r, g, b) > 0.5 {
-+        TerminalMode::Light
-+    } else {
-+        TerminalMode::Dark
-+    }
-+}
-+
-+#[cfg(unix)]
-+struct RawModeGuard;
-+
-+#[cfg(unix)]
-+impl RawModeGuard {
-+    fn acquire() -> Option<Self> {
-+        crossterm::terminal::enable_raw_mode().ok().map(|()| Self)
-+    }
-+}
-+
-+#[cfg(unix)]
-+impl Drop for RawModeGuard {
-+    fn drop(&mut self) {
-+        let _ = crossterm::terminal::disable_raw_mode();
-+    }
-+}
-+
-+#[cfg(unix)]
-+fn poll_stdin(timeout_ms: i32) -> bool {
-+    let mut fds = [libc::pollfd {
-+        fd: libc::STDIN_FILENO,
-+        events: libc::POLLIN,
-+        revents: 0,
-+    }];
-+    let ret = unsafe { libc::poll(fds.as_mut_ptr(), 1, timeout_ms) };
-+    ret > 0 && (fds[0].revents & libc::POLLIN) != 0
-+}
-+
-+#[cfg(unix)]
-+fn query_terminal_mode_osc11() -> Option<TerminalMode> {
-+    let _guard = RawModeGuard::acquire()?;
-+
-+    use std::io::{Read, Write};
-+    let mut stdout = std::io::stdout().lock();
-+    stdout.write_all(b"\x1b]11;?\x1b\\").ok()?;
-+    stdout.flush().ok()?;
-+
-+    let start = std::time::Instant::now();
-+    let timeout = std::time::Duration::from_millis(30);
-+    let mut buf = Vec::with_capacity(64);
-+    let mut byte = [0u8; 1];
-+
-+    while start.elapsed() < timeout {
-+        let remaining_ms = timeout.saturating_sub(start.elapsed()).as_millis() as i32;
-+        if remaining_ms <= 0 || !poll_stdin(remaining_ms) {
-+            break;
-+        }
-+        if std::io::stdin().read_exact(&mut byte).is_ok() {
-+            buf.push(byte[0]);
-+            if byte[0] == 0x07
-+                || (buf.len() >= 2 && buf[buf.len() - 2] == 0x1b && buf[buf.len() - 1] == b'\\')
-+            {
-+                break;
-+            }
-+        } else {
-+            break;
-+        }
-+    }
-+
-+    let text = std::str::from_utf8(&buf).ok()?;
-+    let (r, g, b) = parse_osc11_response(text)?;
-+    Some(classify_luminance(r, g, b))
-+}
-+
-+#[cfg(not(unix))]
-+fn query_terminal_mode_osc11() -> Option<TerminalMode> {
-+    None
-+}
-+
-+/// Detect terminal background color mode across prioritized evaluation tiers:
-+/// 1. `DIFFUSE_THEME` environment override
-+/// 2. Non-TTY / dumb terminal bypass
-+/// 3. `TERM_BACKGROUND` and `COLORFGBG` environment indicators
-+/// 4. OSC 11 dynamic query sequence with non-blocking 30ms timeout
-+#[must_use]
-+pub fn detect_terminal_mode() -> Option<TerminalMode> {
-+    if let Ok(val) = std::env::var("DIFFUSE_THEME") {
-+        match val.trim().to_lowercase().as_str() {
-+            "light" | "white" => return Some(TerminalMode::Light),
-+            "dark" | "black" | "default" => return Some(TerminalMode::Dark),
-+            "auto" => {}
-+            _ => {}
-+        }
-+    }
-+
-+    use std::io::IsTerminal;
-+    if !std::io::stdin().is_terminal() || !std::io::stdout().is_terminal() {
-+        return None;
-+    }
-+    if std::env::var("TERM").as_deref() == Ok("dumb") {
-+        return None;
-+    }
-+
-+    if let Ok(val) = std::env::var("TERM_BACKGROUND")
-+        && let Some(mode) = parse_term_background(&val)
-+    {
-+        return Some(mode);
-+    }
-+    if let Ok(val) = std::env::var("COLORFGBG")
-+        && let Some(mode) = parse_colorfgbg(&val)
-+    {
-+        return Some(mode);
-+    }
-+
-+    query_terminal_mode_osc11()
-+}
 ```
 
 </details>
@@ -1804,156 +2191,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app.rs</b> <code>(14kB: -2 +7)</code></summary>
-
-```diff
-@@ -93,9 +93,14 @@
-     pub(crate) geo_cache: [Option<geometry::CachedGeometry>; 2],
- }
- 
- impl AppState {
--    pub fn new(output: PipelineOutput, repo: String, notes_path: PathBuf) -> Self {
-+    pub fn new(
-+        output: PipelineOutput,
-+        repo: String,
-+        notes_path: PathBuf,
-+        theme: DiffuseTheme,
-+    ) -> Self {
-         let mut collapsed_files = std::collections::HashSet::new();
-         for (fi, f) in output.files.iter().enumerate() {
-             let has_content_changes = f.counts.adds > 0 || f.counts.dels > 0 || f.counts.mods > 0;
-             if f.is_binary
-
-@@ -142,9 +147,9 @@
-             editing_note_id: None,
-             anchor: None,
-             sel_pivot: None,
-             confirmed_sel: None,
--            theme: DiffuseTheme::from_env(),
-+            theme,
-             repo: repo.clone(),
-             notes_key: repo.clone(),
-             target: diffuse_core::ReviewTarget::from_repo(diffuse_core::Repo::from_name(repo)),
-             should_quit: false,
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/collapse/tests.rs</b> <code>(23kB: -5 +32)</code></summary>
-
-```diff
-@@ -38,8 +38,9 @@
-             PipelineOptions::default(),
-         ),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
-     state.render_frame(120, 30);
- 
-     assert!(!state.collapsed_files.contains(&0), "starts expanded");
-
-@@ -141,9 +142,14 @@
-         Some(old_content),
-         PipelineOptions::default(),
-     );
- 
--    let state = AppState::new(output, "test_repo".into(), temp_notes_path());
-+    let state = AppState::new(
-+        output,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     // File 0: Pure rename -> collapsed by default
-     assert!(
-         state.collapsed_files.contains(&0),
-
-@@ -182,9 +188,14 @@
-     .collect();
- 
-     let output = run_pipeline_full(diff, None, Some(old_content), PipelineOptions::default());
- 
--    let mut state = AppState::new(output, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        output,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     // Deleted file starts collapsed by default
-     assert!(
-         state.collapsed_files.contains(&0),
-
-@@ -231,9 +242,14 @@
-         Some(old_content),
-         PipelineOptions::default(),
-     );
- 
--    let mut state = AppState::new(output, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        output,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     assert!(!state.collapsed_files.contains(&0));
-     assert!(state.output.files[0].is_loaded());
-     let initial_flat_len = state.flat.len();
-
-@@ -287,9 +303,14 @@
-         Some(old_content),
-         PipelineOptions::default(),
-     );
- 
--    let mut state = AppState::new(output, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        output,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     state.enable_async_on_demand();
- 
-     // Collapse to release memory
-     state.toggle_file_collapse(0);
-
-@@ -356,9 +377,14 @@
-         Some(old_map),
-         PipelineOptions::default(),
-     );
- 
--    let mut state = AppState::new(output, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        output,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     for i in 0..file_count {
-         state.collapsed_files.insert(i);
-         state.output.files[i].release_rendered_memory();
-     }
-
-@@ -696,8 +722,9 @@
-             PipelineOptions::default(),
-         ),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
-     // Render at width 40 so the long header wraps across at least 2 lines.
-     state.render_frame(40, 20);
- 
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-tui/src/app/dispatch.rs</b> <code>(21kB: -0 +11)</code></summary>
 
 ```diff
@@ -1977,800 +2214,6 @@
                  let repo_root = self.repo_root.clone();
                  let git_args = self.git_args.clone();
                  match crate::actions::toggle_staged_action(self, &repo_root, &git_args) {
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/flat/tests.rs</b> <code>(18kB: -7 +43)</code></summary>
-
-```diff
-@@ -59,8 +59,9 @@
-     let mut state = AppState::new(
-         sample_output_two_hunks(),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
-     assert_eq!(state.hunk_starts.len(), 2, "both hunks must be located");
-     // Start from file header (row 0): the banner counts as inside hunk 1,
-     // so next jumps to hunk 2's start
-
-@@ -148,9 +149,14 @@
-         new_bytes: Some(21),
-         raw_source: None,
-     });
- 
--    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     assert!(
-         state.collapsed_files.contains(&1),
-         "untracked file (index 1) must be collapsed by default"
-
-@@ -215,9 +221,14 @@
-     assert_eq!(out.files[0].old_path.as_deref(), Some("src/old.rs"));
-     assert_eq!(out.files[0].path, "src/new.rs");
-     assert_eq!(out.files[0].rows.len(), 3);
- 
--    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     assert!(
-         state.collapsed_files.contains(&0),
-         "renamed file (index 0) must be collapsed by default"
-     );
-
-@@ -275,9 +286,14 @@
-     assert!(out.files[1].is_binary);
-     assert_eq!(out.files[0].display_status(), "binary");
-     assert_eq!(out.files[1].display_status(), "binary");
- 
--    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     assert!(
-         state.collapsed_files.contains(&0) && state.collapsed_files.contains(&1),
-         "binary files must be collapsed by default"
-     );
-
-@@ -365,9 +381,14 @@
-         Some(new_content),
-         Some(old_content),
-         PipelineOptions::default(),
-     );
--    let mut state = AppState::new(output, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        output,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     assert_eq!(state.hunk_starts.len(), 2, "must find 2 hunk starts");
- 
-     // Jump to hunk 2
-
-@@ -417,9 +438,14 @@
-         files,
-         branch: String::new(),
-         untracked_skipped: vec![],
-     };
--    let mut state = AppState::new(output, "diffuse".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        output,
-+        "diffuse".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     // Find PLAN.md file index
-     let fi = state
-         .output
-
-@@ -537,9 +563,14 @@
-         branch: "work".into(),
-         untracked_skipped: vec![],
-     };
- 
--    let mut state = AppState::new(output, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        output,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     assert_eq!(state.hunk_starts.len(), 2);
-     assert_eq!(
-         state.hunk_starts[0].flat, 1,
-
-@@ -584,9 +615,14 @@
-     let pipeline_out = run_pipeline_full(&*diff_str, None, None, PipelineOptions::default());
-     if pipeline_out.files.is_empty() {
-         return;
-     }
--    let state = AppState::new(pipeline_out, "test_repo".into(), temp_notes_path());
-+    let state = AppState::new(
-+        pipeline_out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     let file = &state.output.files[0];
-     assert_eq!(state.hunk_starts.len(), file.hunks.len());
-     let mut expected_flat = 1;
-     for (hi, hunk) in file.hunks.iter().enumerate() {
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/geometry/tests.rs</b> <code>(13kB ➞ 14kB: -6 +37)</code></summary>
-
-```diff
-@@ -83,9 +83,14 @@
- fn test_word_wrap_and_visual_subline_navigation() {
-     let mut out = sample_output();
-     // Add a very long line to file 0 (row 1 in diff, not the hunk divider row)
-     out.files[0].rows[1].text = "A".repeat(150);
--    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     state.row_idx = 2;
-     // content_width = 80 - 1 (sb) = 79. text_cols = 79 - 6 = 73.
-     // 150 chars -> 3 segments (73 + 73 + 4).
-     let seg_count = state.row_seg_count(state.row_idx, 79);
-
-@@ -139,9 +144,14 @@
-         .into_iter()
-         .collect();
- 
-     let out = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
--    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     state.toggle_raw_diff();
-     assert!(state.raw_diff);
- 
-     // Find addition row
-
-@@ -175,8 +185,9 @@
-     let mut state = AppState::new(
-         sample_output_two_hunks(),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
- 
-     let frame = state.render_frame(120, 80);
-     assert!(
-
-@@ -212,9 +223,14 @@
- }
- 
- #[test]
- fn test_render_frame_lines_do_not_overflow_width() {
--    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     for width in [40, 60, 80, 100, 120] {
-         for height in [15, 24, 30, 40] {
-             let frame = state.render_frame(width, height);
-             for line in frame.lines() {
-
-@@ -229,9 +245,14 @@
- }
- 
- #[test]
- fn test_current_line_highlight_covers_gutter() {
--    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     // Context row selected (row 1, vis_line 1 following the hunk divider at
-     // vis_line 0)
-     state.row_idx = 1;
-     state.vis_line = 1;
-
-@@ -252,9 +273,14 @@
- #[test]
- fn test_file_header_wrapping_seg_count() {
-     let mut out = sample_output();
-     out.files[0].path = "crates/diffuse-core/src/very/long/nested/path/to/my_file.rs".to_string();
--    let state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     let header_idx = 0;
-     assert!(state.flat[header_idx].is_file_header);
- 
-     // At 120 width, fits in 1 visual line
-
-@@ -365,9 +391,14 @@
-         Some(new_content),
-         Some(old_content),
-         PipelineOptions::default(),
-     );
--    let mut state = AppState::new(output, "repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        output,
-+        "repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     let (grid_lines, has_sb, _thumb_off, _thumb_size, cw) =
-         state.render_diff_viewport_lines(50, 10, 10);
-     assert!(has_sb);
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/navigation/tests.rs</b> <code>(36kB ➞ 37kB: -7 +54)</code></summary>
-
-```diff
-@@ -68,9 +68,14 @@
-         Some(new_content),
-         Some(old_content),
-         PipelineOptions::default(),
-     );
--    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     // Step down through every single row and verify render_frame never panics
-     for _ in 0..state.flat.len() + 5 {
-         let frame = state.render_frame(100, 30);
-
-@@ -142,9 +147,14 @@
-     .into_iter()
-     .collect();
- 
-     let out = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
--    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     state.render_frame(80, 20);
-     assert_eq!(state.scroll, 0);
- 
-     // 1st pg down moves cursor to bottom of current visible page without
-
-@@ -203,8 +213,9 @@
-     let mut state = AppState::new(
-         run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
-     state.viewport_height = 20;
- 
-     // Jump to file 1 (file2.rs)
-
-@@ -243,8 +254,9 @@
-     let mut state = AppState::new(
-         run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
-     state.viewport_height = 20;
- 
-     state.goto_line(30);
-
-@@ -272,8 +284,9 @@
-     let mut state = AppState::new(
-         run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
-     state.viewport_height = 20;
- 
-     state.move_bottom();
-
-@@ -298,8 +311,9 @@
-             untracked_skipped: Vec::new(),
-         },
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
- 
-     state.viewport_height = 0;
-     assert_eq!(state.viewport_margin(), 1, "0 -> min 1");
-
-@@ -356,8 +370,9 @@
-     let mut state = AppState::new(
-         run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
-     state.viewport_height = 20;
- 
-     assert_eq!(state.current_file_idx(), 0, "starts on file 0 (a.rs)");
-
-@@ -461,8 +476,9 @@
-     let mut state = AppState::new(
-         run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
-     state.viewport_height = 20;
-     state.last_content_width = 80;
- 
-
-@@ -526,8 +542,9 @@
-     let mut state = AppState::new(
-         run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
-     state.viewport_height = 20;
-     state.last_content_width = 80;
- 
-
-@@ -586,8 +603,9 @@
-             PipelineOptions::default(),
-         ),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
-     state.viewport_height = 6;
-     state.last_content_width = 80;
-     let first = state.hunk_starts[0].flat;
-
-@@ -646,8 +664,9 @@
-             PipelineOptions::default(),
-         ),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
-     state.viewport_height = 6;
-     state.last_content_width = 80;
-     state.row_idx = 0;
-
-@@ -718,8 +737,9 @@
-             PipelineOptions::default(),
-         ),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
-     state.last_content_width = 80;
-     let last = state.flat.len() - 1;
-     assert!(last > 0, "fixture must have multiple rows");
-
-@@ -774,8 +794,9 @@
-     let mut state = AppState::new(
-         run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
-     state.viewport_height = 20;
-     state.last_content_width = 80;
-     state.row_idx = 0;
-
-@@ -855,8 +876,9 @@
-             PipelineOptions::default(),
-         ),
-         "test_repo".into(),
-         temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-     );
-     state.viewport_height = 6;
-     state.last_content_width = 80;
- 
-
-@@ -950,9 +972,14 @@
-             raw_source: None,
-         },
-     );
- 
--    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     state.viewport_height = 20;
-     state.last_content_width = 80;
-     // Untracked files collapse by default: banner only, no hunk starts.
-     assert!(state.collapsed_files.contains(&0));
-
-@@ -973,9 +1000,14 @@
- 
- #[test]
- fn test_sub_row_navigation_through_notes_and_wrapped_lines() {
-     let out = sample_output();
--    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     state.last_content_width = 80;
-     state.viewport_height = 20;
- 
-     // Position cursor on row 2 (code row without hunk divider)
-
-@@ -1034,9 +1066,14 @@
- 
- #[test]
- fn test_viewport_scrolling_through_tall_content_without_min_vis_snap() {
-     let out = sample_output();
--    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     state.last_content_width = 80;
-     state.viewport_height = 10;
- 
-     state.row_idx = 1;
-
-@@ -1067,9 +1104,14 @@
- #[test]
- fn test_viewport_scrolling_through_tall_wrapped_diff_line_without_min_vis_snap() {
-     let mut out = sample_output();
-     out.files[0].rows[0].text = "word ".repeat(300);
--    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     state.last_content_width = 80;
-     state.viewport_height = 10;
- 
-     let target_row = state.first_row_of_file(0) + 1;
-
-@@ -1096,9 +1138,14 @@
- 
- #[test]
- fn test_hunk_divider_selectable_navigation() {
-     let out = sample_output();
--    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     state.last_content_width = 80;
-     assert!(state.flat[0].is_file_header);
-     state.row_idx = 0;
-     state.vis_line = 0;
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/notes/tests.rs</b> <code>(29kB ➞ 30kB: -16 +96)</code></summary>
-
-```diff
-@@ -99,9 +99,14 @@
- #[test]
- fn test_note_commit_persists_and_deletes() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let notes_path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path.clone());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        notes_path.clone(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     let file = state.current_file().unwrap().path.clone();
-     state.note_draft = Some("check this **carefully**".into());
-     state.commit_note_draft();
-
-@@ -149,9 +154,14 @@
- #[test]
- fn test_note_commit_records_line_hash() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let notes_path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path);
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        notes_path,
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     let file = state.current_file().unwrap().path.clone();
-     state.note_draft = Some("note with hash".into());
-     state.commit_note_draft();
-
-@@ -169,9 +179,14 @@
- #[test]
- fn test_note_callout_anchoring_and_banner_placement() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let notes_path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path);
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        notes_path,
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     let file = state.current_file().unwrap().path.clone();
-     let banner_idx = state.first_row_of_file(state.current_file_idx());
- 
-     // 1. Note with matching line_hash anchors cleanly -> inline callout
-
-@@ -275,9 +290,14 @@
- #[test]
- fn test_notes_dynamic_sync_updates_counts_and_preserves_banner_notes() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let notes_path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path);
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        notes_path,
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     let file = state.current_file().unwrap().path.clone();
-     let banner_idx = state.first_row_of_file(state.current_file_idx());
- 
-     // Initially zero notes
-
-@@ -332,9 +352,14 @@
- #[test]
- fn test_note_callouts_render_across_all_files_and_banners() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let notes_path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(multi_file_output(), "test_repo".into(), notes_path);
-+    let mut state = AppState::new(
-+        multi_file_output(),
-+        "test_repo".into(),
-+        notes_path,
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     // Initial cursor is on file 0 (first.rs)
-     assert_eq!(state.current_file_idx(), 0);
- 
-
-@@ -379,9 +404,14 @@
- #[test]
- fn test_note_callouts_on_collapsed_file_render_on_banner() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let notes_path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(multi_file_output(), "test_repo".into(), notes_path);
-+    let mut state = AppState::new(
-+        multi_file_output(),
-+        "test_repo".into(),
-+        notes_path,
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     let matching_hash = hash_line_content("    let a = 20;");
-     add_note(
-         &mut state.notes,
-
-@@ -427,9 +457,14 @@
- #[test]
- fn test_note_callouts_full_markdown_multiline_and_wrap() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let notes_path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(multi_file_output(), "test_repo".into(), notes_path);
-+    let mut state = AppState::new(
-+        multi_file_output(),
-+        "test_repo".into(),
-+        notes_path,
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     let note_text = "Test *Markdown* **formatting:**\n\n`this is a code span` with a comment.\n\n* List item one\n* List item two with a very long line that should certainly wrap when the terminal width is constrained\n\n```bash\nif [ -f hello.txt ]; then\n  cat hello.txt\nfi\n```";
- 
-     let banner_idx = state.first_row_of_file(0);
-
-@@ -532,9 +567,14 @@
- #[test]
- fn test_note_callout_gutter_band_and_terminal_line() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let notes_path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(multi_file_output(), "test_repo".into(), notes_path);
-+    let mut state = AppState::new(
-+        multi_file_output(),
-+        "test_repo".into(),
-+        notes_path,
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     let banner_idx = state.first_row_of_file(0);
- 
-     add_note(
-         &mut state.notes,
-
-@@ -597,9 +637,14 @@
- #[test]
- fn test_note_callout_empty_text_renders_one_line() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let notes_path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(multi_file_output(), "test_repo".into(), notes_path);
-+    let mut state = AppState::new(
-+        multi_file_output(),
-+        "test_repo".into(),
-+        notes_path,
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     let banner_idx = state.first_row_of_file(0);
- 
-     add_note(
-         &mut state.notes,
-
-@@ -627,9 +672,14 @@
- #[test]
- fn test_note_callout_long_line_wrapping() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let notes_path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(multi_file_output(), "test_repo".into(), notes_path);
-+    let mut state = AppState::new(
-+        multi_file_output(),
-+        "test_repo".into(),
-+        notes_path,
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     let banner_idx = state.first_row_of_file(0);
- 
-     // A very long single line that will exceed the gutter + text_cols at
-     // content_width = 50
-
-@@ -682,9 +732,14 @@
- #[test]
- fn test_table_note_width_at_narrow_content_width() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let notes_path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path);
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        notes_path,
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     let banner_idx = state.first_row_of_file(0);
-     let table = "| State & Style | Alignment & Code | Metrics | Long Tokens & Wrapping |\n| :--- | :---: | ---: | :--- |\n| ✅ **Ready** | `cargo test` | 100.0% | Normal text with multiple wrapped words |\n| 🔄 *Active* | [diffuse](https://diffuse.rs) | +42 ms | Supercalifragilisticexpialidocious |\n| ⬜ Pending | ~~deprecated~~ | $1,234.56 | `diffuse::render::terminal::wrap_cell` |\n| 🦀 **Mixed** 🚀 | *italic* & **bold** | -99 | **Bold across multiple lines when squashed** |\n| ⚠️ Warning | | 0.00 | Unicode: 👩‍💻 and 🇩🇪 |";
-     add_note(
-         &mut state.notes,
-
-@@ -720,9 +775,14 @@
- #[test]
- fn test_targeted_note_deletion_multiple_notes_on_same_row() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let notes_path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path.clone());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        notes_path.clone(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     let file = state.current_file().unwrap().path.clone();
- 
-     // Commit two notes on the first code row
-     state.note_draft = Some("First note".into());
-
-@@ -764,9 +824,14 @@
- #[test]
- fn test_targeted_note_editing_preserves_id_and_updates_text() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let notes_path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path.clone());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        notes_path.clone(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     let file = state.current_file().unwrap().path.clone();
- 
-     state.note_draft = Some("Original comment text".into());
-     state.commit_note_draft();
-
-@@ -799,9 +864,14 @@
- #[test]
- fn test_delete_note_disabled_on_diff_row_without_selection() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let notes_path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path.clone());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        notes_path.clone(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     let file = state.current_file().unwrap().path.clone();
- 
-     state.note_draft = Some("Keep me safe".into());
-     state.commit_note_draft();
-
-@@ -821,9 +891,14 @@
- 
- #[test]
- fn test_style_focused_note_line() {
-     use crate::app::notes::style_focused_note_line;
--    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     state.note_draft = Some("test note".into());
-     state.commit_note_draft();
-     let callouts = state.note_callouts(80);
-     let note_line = callouts.values().next().unwrap().first().unwrap();
-
-@@ -860,9 +935,14 @@
- }
- 
- #[test]
- fn test_multiline_note_stripe_entirely_cyan_when_cursor_on_any_line() {
--    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     state.note_draft = Some("- First line\n- Second line\n- Third line".into());
-     state.commit_note_draft();
- 
-     // Row 1 has: vis_line 0 = hunk div, vis_line 1 = code seg,
 ```
 
 </details>
@@ -3079,27 +2522,25 @@
                              let text_cols = content_width.saturating_sub(6).max(1);
                              let seg_start = s_idx * text_cols;
 
-@@ -953,10 +989,9 @@
+@@ -953,17 +989,16 @@
                      if vis_i >= self.scroll && vis_i < self.scroll + max_rows {
                          let is_selected =
                              idx == self.row_idx && self.vis_line == bottom_div_vis_start + s_idx;
                          let seg_start = s_idx * text_cols;
 -                        let bottom_div =
 -                            crate::view::diff_grid::render_bottom_gap_divider_segment_themed(
-+                        let bottom_div = crate::view::diff_grid::render_bottom_gap_divider_segment(
 -                                gap,
-+                            gap,
 -                                is_cur,
-+                            is_cur,
 -                                is_selected,
-+                            is_selected,
 -                                seg_start,
-+                            seg_start,
-
-@@ -963,7 +998,7 @@
 -                                content_width,
 -                                &self.theme,
 -                            );
++                        let bottom_div = crate::view::diff_grid::render_bottom_gap_divider_segment(
++                            gap,
++                            is_cur,
++                            is_selected,
++                            seg_start,
 +                            content_width,
 +                            &self.theme,
 +                        );
@@ -3112,142 +2553,27 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/selection/tests.rs</b> <code>(4kB ➞ 4.3kB: -4 +24)</code></summary>
-
-```diff
-@@ -37,9 +37,14 @@
- }
- 
- #[test]
- fn test_selection_anchor_span_snaps_to_coord_rows() {
--    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     // flat[0] is the file header (no coordinate); AppState starts on the
-     // first coordinate row (1020). The engine pads the hunk with empty
-     // above-context rows (1022-1024), then the real rows: ctx
-     // " let x = 1;" (1025), the mod pair (1026), the add (1027). Walk to
-
-@@ -65,9 +70,14 @@
- }
- 
- #[test]
- fn test_selection_v_confirm_clears_anchor_and_band_renders() {
--    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     for _ in 0..3 {
-         state.move_down();
-     }
-     state.start_or_confirm_selection();
-
-@@ -96,9 +106,14 @@
- }
- 
- #[test]
- fn test_selection_requires_coord_rows() {
--    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     // Anchor on the file header (no coordinate) and confirm in place: the
-     // range collapses onto the header which carries no line number, so
-     // the reference computes no selection.
-     state.row_idx = 0;
-
-@@ -109,9 +124,14 @@
-     assert!(state.confirmed_sel.is_none(), "header has no coordinate");
- 
-     // Anchoring on the header then walking onto a coordinate row snaps
-     // the low end down to the first coordinate row of the file.
--    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     state.row_idx = 0;
-     state.vis_line = 0;
-     state.start_or_confirm_selection();
-     state.move_down();
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/sync/tests.rs</b> <code>(3.7kB ➞ 3.9kB: -2 +12)</code></summary>
-
-```diff
-@@ -31,9 +31,14 @@
-         branch: "main".into(),
-         untracked_skipped: Vec::new(),
-     };
- 
--    let mut state = AppState::new(initial_output, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        initial_output,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-     state.is_streaming = true;
-     assert_eq!(state.output.files.len(), 0);
- 
-     let files: Vec<OutputFile> = consumer.collect();
-
-@@ -77,9 +82,14 @@
- 
-     // Simulate streaming: start with empty AppState and append files one by one
-     let mut empty_output = output.clone();
-     empty_output.files.clear();
--    let mut state = AppState::new(empty_output, "diffuse".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        empty_output,
-+        "diffuse".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     for file in output.files {
-         state.append_file(file);
-     }
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(141kB ➞ 148kB: -97 +481)</code></summary>
 
 ```diff
-@@ -50,9 +50,14 @@
+@@ -50,10 +50,15 @@
  }
  
  #[test]
  fn test_with_theme_builder_sets_theme() {
 -    let state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path())
+-        .with_theme(crate::render::DiffuseTheme::DEFAULT);
 +    let state = AppState::new(
 +        sample_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
--        .with_theme(crate::render::DiffuseTheme::DEFAULT);
 +    .with_theme(crate::render::DiffuseTheme::DEFAULT);
      assert_eq!(state.theme, crate::render::DiffuseTheme::DEFAULT);
  }
  
+ #[test]
 
 @@ -90,8 +95,9 @@
              PipelineOptions::default(),
@@ -4123,23 +3449,24 @@
  
      terminal
 
-@@ -3304,9 +3563,14 @@
+@@ -3304,10 +3563,15 @@
          branch: "work".into(),
          untracked_skipped: vec![],
      };
  
 -    let mut state = AppState::new(output, "demo_repo".into(), temp_notes_path())
+-        .with_commit_range(Some("3f05a71..7e0caab".into()));
 +    let mut state = AppState::new(
 +        output,
 +        "demo_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
--        .with_commit_range(Some("3f05a71..7e0caab".into()));
 +    .with_commit_range(Some("3f05a71..7e0caab".into()));
  
      let frame = terminal
          .draw(|f| {
+             state.render_ratatui_frame(f);
 
 @@ -3349,9 +3613,15 @@
          diffuse_core::Repo::from_name("my_repo"),
@@ -4227,23 +3554,24 @@
      let fi = 0;
      let gap = state.hunk_trailing_gap(fi);
 
-@@ -3601,9 +3891,14 @@
+@@ -3601,10 +3891,15 @@
  }
  
  #[test]
  fn test_mouse_click_end_of_hunks_divider_arrow_expands() {
 -    let mut state = AppState::new(trailing_gap_output(), "test_repo".into(), temp_notes_path())
+-        .with_expand_lines(5);
 +    let mut state = AppState::new(
 +        trailing_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
--        .with_expand_lines(5);
 +    .with_expand_lines(5);
      state.render_frame(120, 40);
  
      let fi = 0;
+     let gap_before = state.hunk_trailing_gap(fi);
 
 @@ -3669,9 +3964,14 @@
  }
@@ -4273,149 +3601,157 @@
      assert_eq!(
          state.hunk_trailing_gap(fi),
 
-@@ -3727,9 +4028,14 @@
+@@ -3727,10 +4028,15 @@
  }
  
  #[test]
  fn test_is_cursor_on_bottom_divider_and_enter_key() {
 -    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
+-        .with_expand_lines(4);
 +    let mut state = AppState::new(
 +        two_hunk_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
--        .with_expand_lines(4);
 +    .with_expand_lines(4);
      let fi = 0;
      let gap_before = state.hunk_trailing_gap(fi);
      assert!(gap_before > 0);
+ 
 
-@@ -3822,9 +4128,14 @@
+@@ -3822,10 +4128,15 @@
  }
  
  #[test]
  fn test_hunk_bar_click_pivots_and_retains_cursor_visual_position() {
 -    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
+-        .with_expand_lines(4);
 +    let mut state = AppState::new(
 +        two_hunk_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
--        .with_expand_lines(4);
 +    .with_expand_lines(4);
      state.render_frame(120, 16);
      state.scroll = 2;
  
+     let fi = 0;
 
-@@ -3946,9 +4257,14 @@
+@@ -3946,10 +4257,15 @@
  }
  
  #[test]
  fn test_bottom_divider_click_pivots_and_retains_cursor_visual_position() {
 -    let mut state = AppState::new(trailing_gap_output(), "test_repo".into(), temp_notes_path())
+-        .with_expand_lines(4);
 +    let mut state = AppState::new(
 +        trailing_gap_output(),
 +        "test_repo".into(),
 +        temp_notes_path(),
 +        crate::render::DiffuseTheme::DEFAULT,
 +    )
--        .with_expand_lines(4);
 +    .with_expand_lines(4);
      state.render_frame(120, 8);
      state.scroll = 1;
  
+     let fi = 0;
 
-@@ -4011,9 +4327,14 @@
+@@ -4011,10 +4327,15 @@
      let fi = 0;
  
      // 1. Cursor is ABOVE the screen (scrolled off top)
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
+-            .with_expand_lines(4);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
--            .with_expand_lines(4);
 +        .with_expand_lines(4);
          state.render_frame(120, 16);
          state.scroll = 6;
  
+         let (starts, _, _, _) = state.visual_geometry(state.last_content_width);
 
-@@ -4070,9 +4391,14 @@
+@@ -4070,10 +4391,15 @@
      }
  
      // 2. Cursor is BELOW the screen (scrolled past bottom)
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
+-            .with_expand_lines(4);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
--            .with_expand_lines(4);
 +        .with_expand_lines(4);
          state.render_frame(120, 16);
          state.scroll = 2;
  
+         let (starts, _, _, _) = state.visual_geometry(state.last_content_width);
 
-@@ -4141,9 +4467,14 @@
+@@ -4141,10 +4467,15 @@
      let fi = 0;
  
      // 1. Cursor ON SCREEN when collapsing
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
+-            .with_expand_lines(8);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
--            .with_expand_lines(8);
 +        .with_expand_lines(8);
          state.render_frame(120, 20);
          state.expand_hunk_below(fi, 0);
  
+         state.scroll = 4;
 
-@@ -4162,9 +4493,14 @@
+@@ -4162,10 +4493,15 @@
      }
  
      // 2. Cursor ABOVE SCREEN when collapsing
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
+-            .with_expand_lines(8);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
--            .with_expand_lines(8);
 +        .with_expand_lines(8);
          state.render_frame(120, 10);
          state.expand_hunk_below(fi, 0);
  
+         state.scroll = 10;
 
-@@ -4184,9 +4520,14 @@
+@@ -4184,10 +4520,15 @@
      }
  
      // 3. Cursor BELOW SCREEN when collapsing
      {
 -        let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
+-            .with_expand_lines(8);
 +        let mut state = AppState::new(
 +            two_hunk_gap_output(),
 +            "test_repo".into(),
 +            temp_notes_path(),
 +            crate::render::DiffuseTheme::DEFAULT,
 +        )
--            .with_expand_lines(8);
 +        .with_expand_lines(8);
          state.render_frame(120, 16);
          state.expand_hunk_below(fi, 0);
  
+         state.scroll = 2;
 
 @@ -4217,11 +4558,21 @@
  fn test_expand_below_cursor_above_divider() {
@@ -4442,81 +3778,85 @@
          s.vis_line = 0;
          let cv = s.cursor_visual_line();
 
-@@ -4235,10 +4586,14 @@
+@@ -4235,11 +4586,15 @@
  
      for test_row in 0..base_state.flat.len() {
          // Test A: expand_hunk_below API retains visual cursor position
          {
 -            let mut state =
 -                AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
+-                    .with_expand_lines(4);
 +            let mut state = AppState::new(
 +                two_hunk_gap_output(),
 +                "test_repo".into(),
 +                temp_notes_path(),
 +                crate::render::DiffuseTheme::DEFAULT,
 +            )
--                    .with_expand_lines(4);
 +            .with_expand_lines(4);
              state.render_frame(120, 16);
              state.scroll = 2;
              state.row_idx = test_row;
+             state.vis_line = 0;
 
-@@ -4259,10 +4614,14 @@
+@@ -4259,11 +4614,15 @@
  
          // Test B: click ▼ (expand context below divider) retains visual cursor
          // position
          {
 -            let mut state =
 -                AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
+-                    .with_expand_lines(4);
 +            let mut state = AppState::new(
 +                two_hunk_gap_output(),
 +                "test_repo".into(),
 +                temp_notes_path(),
 +                crate::render::DiffuseTheme::DEFAULT,
 +            )
--                    .with_expand_lines(4);
 +            .with_expand_lines(4);
              state.render_frame(120, 16);
              state.scroll = 2;
              state.row_idx = test_row;
+             state.vis_line = 0;
 
-@@ -4302,10 +4661,14 @@
+@@ -4302,11 +4661,15 @@
          }
  
          // Test C: click ▲ on divider 1 retains visual cursor position
          {
 -            let mut state =
 -                AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
+-                    .with_expand_lines(4);
 +            let mut state = AppState::new(
 +                two_hunk_gap_output(),
 +                "test_repo".into(),
 +                temp_notes_path(),
 +                crate::render::DiffuseTheme::DEFAULT,
 +            )
--                    .with_expand_lines(4);
 +            .with_expand_lines(4);
              state.render_frame(120, 16);
              state.scroll = 2;
              state.row_idx = test_row;
+             state.vis_line = 0;
 
-@@ -4345,10 +4708,14 @@
+@@ -4345,11 +4708,15 @@
          }
  
          // Test D: click bottom divider retains visual cursor position
          {
 -            let mut state =
 -                AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
+-                    .with_expand_lines(4);
 +            let mut state = AppState::new(
 +                two_hunk_gap_output(),
 +                "test_repo".into(),
 +                temp_notes_path(),
 +                crate::render::DiffuseTheme::DEFAULT,
 +            )
--                    .with_expand_lines(4);
 +            .with_expand_lines(4);
              state.render_frame(120, 16);
              state.scroll = 10;
              state.row_idx = test_row;
+             state.vis_line = 0;
 
 @@ -4389,4 +4756,21 @@
              );
@@ -4540,69 +3880,6 @@
 +    state.execute(TuiCommand::ToggleTheme);
 +    assert_eq!(state.theme, crate::render::DiffuseTheme::DEFAULT);
 +}
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/command.rs</b> <code>(1.5kB ➞ 1.6kB: -0 +2)</code></summary>
-
-```diff
-@@ -30,9 +30,11 @@
-     ToggleSyntax,
-     ToggleWordDiff,
-     ToggleRawDiff,
-     ToggleHelp,
-+    ToggleTheme,
-     ToggleStaged,
-+
-     ToggleCollapseFile(Option<usize>),
-     ExpandAllHidden,
-     ResetCurrentHunkContext,
-     ResetAllContext,
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/editor.rs</b> <code>(32kB: -6 +7)</code></summary>
-
-```diff
-@@ -817,14 +817,12 @@
-             Vec::new()
-         };
- 
-         for (l_idx, line) in self.lines.iter().enumerate() {
--            let spans = all_spans.get(l_idx).cloned().unwrap_or_else(|| {
--                vec![Span::styled(
--                    line.to_string(),
--                    ratatui::style::Style::default().fg(ratatui::style::Color::Indexed(231)),
--                )]
--            });
-+            let spans = all_spans
-+                .get(l_idx)
-+                .cloned()
-+                .unwrap_or_else(|| vec![Span::raw(line.to_string())]);
- 
-             let seg_count = Self::line_seg_count(line, width);
-             if l_idx == self.cursor_row {
-                 let disp_col = Self::cursor_display_col(line, self.cursor_col);
-
-@@ -886,11 +884,13 @@
-         }
-         while out.len() < lines.len() {
-             out.push(vec![Span::styled(
-                 lines[out.len()].clone(),
--                ratatui::style::Style::default().fg(ratatui::style::Color::Indexed(231)),
-+                ratatui::style::Style::default()
-+                    .fg(crate::view::to_color(theme.palette.modal_text)),
-             )]);
-         }
-+
-         out
-     })
- }
- 
 ```
 
 </details>
@@ -4646,33 +3923,6 @@
      let lines = vec![
          "| **Name** | `Type` | Description |".to_string(),
          "|---|---|---|".to_string(),
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/event.rs</b> <code>(13kB: -1 +7)</code></summary>
-
-```diff
-@@ -251,11 +251,17 @@
-         }
-         (KeyModifiers::NONE, KeyCode::Char('s')) => {
-             state.execute(TuiCommand::Stage);
-         }
--        (KeyModifiers::NONE, KeyCode::Char('t')) | (KeyModifiers::SHIFT, KeyCode::Char('T')) => {
-+        (KeyModifiers::NONE, KeyCode::Char('t')) => {
-             state.execute(TuiCommand::ToggleStaged);
-         }
-+        (KeyModifiers::SHIFT, KeyCode::Char('T'))
-+        | (KeyModifiers::CONTROL, KeyCode::Char('t'))
-+        | (KeyModifiers::NONE, KeyCode::F(2)) => {
-+            state.execute(TuiCommand::ToggleTheme);
-+        }
-+
-         (KeyModifiers::SHIFT, KeyCode::Char('S')) => {
-             let repo_root = state.repo_root.clone();
-             let git_args = state.git_args.clone();
-             match super::actions::stage_action(state, &repo_root, &git_args, true) {
 ```
 
 </details>
@@ -4748,62 +3998,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/lib.rs</b> <code>(5kB: -3 +2)</code></summary>
-
-```diff
-@@ -54,12 +54,11 @@
-         diffuse_core::Repo::from_root(repo_root).with_name(repo.clone()),
-         git_args,
-         staged,
-     );
--    let mut state = AppState::new(initial_output, repo, notes_path)
-+    let mut state = AppState::new(initial_output, repo, notes_path, theme)
-         .with_target(target)
--        .with_expand_lines(expand_lines)
--        .with_theme(theme);
-+        .with_expand_lines(expand_lines);
-     state.enable_async_on_demand();
-     if streaming_rx.is_some() {
-         state.is_streaming = true;
-     }
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/view.rs</b> <code>(3.4kB ➞ 3.3kB: -5 +5)</code></summary>
-
-```diff
-@@ -6,18 +6,17 @@
- pub mod modals;
- pub mod status_layout;
- 
- pub use diff_grid::{
--    bottom_gap_divider_line, bottom_gap_divider_line_themed, bottom_gap_divider_text,
--    file_header_line, file_header_text, hunk_divider_line, hunk_divider_text,
--    render_bottom_gap_divider, render_bottom_gap_divider_segment,
--    render_bottom_gap_divider_segment_themed, render_file_header, render_file_header_segment,
-+    bottom_gap_divider_line, bottom_gap_divider_text, file_header_line, file_header_text,
-+    hunk_divider_line, hunk_divider_text, render_bottom_gap_divider,
-+    render_bottom_gap_divider_segment, render_file_header, render_file_header_segment,
-     render_hunk_divider, render_hunk_divider_segment, wrapped_glyph_hit,
- };
- pub use header::{
-     StatusBarContext, bottom_ribbon_lines, clamp_or_pad_ansi, header_bar_line,
--    header_bar_line_themed, render_bottom_ribbon, render_header_bar, render_status_bar,
--    status_bar_line, truncate_pad, visible_width, wrap_text_by_visual_width,
-+    render_bottom_ribbon, render_header_bar, render_status_bar, status_bar_line, truncate_pad,
-+    visible_width, wrap_text_by_visual_width,
- };
- pub use modals::{
-     ansi_to_ratatui_line, render_finder_modal, render_finder_modal_widget, render_help_modal,
-     render_help_modal_widget, render_note_modal_widget,
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/view/diff_grid.rs</b> <code>(21kB ➞ 19kB: -122 +19)</code></summary>
+<summary><b>crates/diffuse-tui/src/view/diff_grid.rs</b> <code>(21kB ➞ 19kB: -129 +26)</code></summary>
 
 ```diff
 @@ -202,9 +202,9 @@
@@ -4913,57 +4108,59 @@
      hidden_gap: usize,
      is_current: bool,
 
-@@ -443,42 +422,31 @@
+@@ -443,29 +422,8 @@
      };
      format!("{bg_code}\x1b[1m{fg_code}{bar_str}\x1b[0m")
  }
  
 -/// Render a specific visual segment of a hunk header divider.
 -pub fn render_hunk_divider_segment(
-+/// Render a hunk header divider with format `x-y → a-b`, hidden lines gap,
-+/// and context expansion buttons (`⬍ · ▲ · ▼` for interior hunks, or `▼` for H1
-+/// at top of file).
-+pub fn render_hunk_divider(
-     badge: Badge,
-     hunk: &OutputHunk,
-     hidden_gap: usize,
-     is_current: bool,
--    seg_start: usize,
-     content_width: usize,
-+    theme: &DiffuseTheme,
- ) -> String {
--    render_hunk_divider_segment_themed(
-+    render_hunk_divider_segment(
-         badge,
-         hunk,
-         hidden_gap,
-         is_current,
-         false,
--        seg_start,
-+        0,
-         content_width,
--        &DiffuseTheme::from_env(),
-+        theme,
-     )
- }
- 
--/// Render a hunk header divider with format `x-y → a-b`, hidden lines gap,
--/// and context expansion buttons (`⬍ · ▲ · ▼` for interior hunks, or `▼` for H1
--/// at top of file).
--pub fn render_hunk_divider(
 -    badge: Badge,
 -    hunk: &OutputHunk,
 -    hidden_gap: usize,
 -    is_current: bool,
+-    seg_start: usize,
 -    content_width: usize,
 -) -> String {
--    render_hunk_divider_segment(badge, hunk, hidden_gap, is_current, 0, content_width)
+-    render_hunk_divider_segment_themed(
+-        badge,
+-        hunk,
+-        hidden_gap,
+-        is_current,
+-        false,
+-        seg_start,
+-        content_width,
+-        &DiffuseTheme::from_env(),
+-    )
 -}
 -
+ /// Render a hunk header divider with format `x-y → a-b`, hidden lines gap,
+ /// and context expansion buttons (`⬍ · ▲ · ▼` for interior hunks, or `▼` for H1
+ /// at top of file).
+ pub fn render_hunk_divider(
+
+@@ -473,10 +431,20 @@
+     hunk: &OutputHunk,
+     hidden_gap: usize,
+     is_current: bool,
+     content_width: usize,
++    theme: &DiffuseTheme,
+ ) -> String {
+-    render_hunk_divider_segment(badge, hunk, hidden_gap, is_current, 0, content_width)
++    render_hunk_divider_segment(
++        badge,
++        hunk,
++        hidden_gap,
++        is_current,
++        false,
++        0,
++        content_width,
++        theme,
++    )
+ }
+ 
  /// Screen-space hit area for a divider arrow glyph: exactly the three
  /// cells holding `[' ', glyph, ' ']` after wrapping — the glyph's unwrapped
- /// strip neighbors mapped through the segment wrap. Content columns only;
- /// the scrollbar column can never match, so the bar keeps its column.
 
 @@ -499,9 +467,9 @@
      format!("──── {hidden_gap} more {unit}: ▲ ────")
@@ -5114,6 +4311,2415 @@
 -
  #[cfg(test)]
  mod tests;
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/view/header.rs</b> <code>(18kB ➞ 20kB: -76 +121)</code></summary>
+
+```diff
+@@ -2,14 +2,14 @@
+ 
+ use crate::{
+     core::{counts::FileCounts, wire::OutputFile},
+     render::{
+-        slice_by_visual_width,
++        ColorExt, slice_by_visual_width,
+         width::{display_width, grapheme_width},
+     },
+ };
+ use ratatui::{
+-    style::{Color, Modifier, Style},
++    style::{Modifier, Style},
+     text::{Line, Span},
+ };
+ use smallvec::SmallVec;
+ use unicode_segmentation::UnicodeSegmentation;
+
+@@ -195,27 +195,30 @@
+ /// Format mod counts as a plain text string (`−dels`, `+adds`, `~mods`,
+ /// `≈movs`, `💬 notes`), omitting zero counts. Returns an empty string when
+ /// all counts are zero.
+ pub fn format_counts_plain(counts: &FileCounts) -> String {
+-    count_cells(counts)
++    counts
++        .segments()
+         .iter()
+-        .map(|cell| format!("{}{}", cell.marker, cell.value))
++        .map(|seg| format!("{}{}", seg.marker, seg.value))
+         .collect::<Vec<_>>()
+         .join(" ")
+ }
+ 
+ /// Format mod counts as an ANSI-highlighted string (`−dels`, `+adds`, `~mods`,
+ /// `≈movs`, `💬 notes`), omitting zero counts. Returns an empty string when
+ /// all counts are zero.
+-pub fn format_counts_ansi(counts: &FileCounts) -> String {
+-    count_cells(counts)
++pub fn format_counts_ansi(counts: &FileCounts, palette: &crate::render::ThemePalette) -> String {
++    count_cells(counts, palette)
+         .iter()
+         .enumerate()
+         .map(|(i, cell)| {
+             let sep = if i == 0 { "" } else { " " };
+             format!(
+-                "{sep}\x1b[1m\x1b[38;5;{}m{}{}\x1b[0m",
+-                cell.color, cell.marker, cell.value
++                "{sep}\x1b[1m{}{}{}\x1b[0m",
++                cell.color.fg_code(),
++                cell.marker,
++                cell.value
+             )
+         })
+         .collect::<String>()
+ }
+
+@@ -223,16 +226,19 @@
+ /// Format mod counts as styled Ratatui [`Span`]s (`−dels`, `+adds`, `~mods`,
+ /// `≈movs`, `💬 notes`), omitting zero counts. At most five spans are ever
+ /// produced, stored inline without heap allocation. Returns an empty vec
+ /// when all counts are zero.
+-pub fn format_counts_spans(counts: &FileCounts) -> SmallVec<[Span<'static>; 5]> {
++pub fn format_counts_spans(
++    counts: &FileCounts,
++    palette: &crate::render::ThemePalette,
++) -> SmallVec<[Span<'static>; 5]> {
+     let mut spans: SmallVec<[Span<'static>; 5]> = SmallVec::new();
+-    for (i, cell) in count_cells(counts).iter().enumerate() {
++    for (i, cell) in count_cells(counts, palette).iter().enumerate() {
+         let prefix = if i == 0 { "" } else { " " };
+         spans.push(Span::styled(
+             format!("{prefix}{}{}", cell.marker, cell.value),
+             Style::default()
+-                .fg(Color::Indexed(cell.color))
++                .fg(crate::view::to_color(cell.color))
+                 .add_modifier(Modifier::BOLD),
+         ));
+     }
+     spans
+
+@@ -240,60 +246,89 @@
+ 
+ /// Render the top review header bar: repo name, branch/commit-range glyph,
+ /// global counts, and common directory prefix. Per-file path and counts live
+ /// in the secondary status bar.
++#[expect(clippy::too_many_arguments)]
+ pub fn render_header_bar(
+     repo: &str,
+     width: usize,
+     common_prefix: Option<&str>,
+     global_counts: Option<FileCounts>,
+     branch: Option<&str>,
+     commit_range: Option<&str>,
+     is_staged: bool,
++    palette: &crate::render::ThemePalette,
+ ) -> Vec<String> {
+     let branch_seg = if let Some(range) = commit_range
+         && !range.is_empty()
+     {
+-        format!(" \x1b[38;5;244m\u{2387}\x1b[0m\x1b[1m\x1b[38;5;252m{range}\x1b[0m")
++        format!(
++            " {}\u{2387}\x1b[0m\x1b[1m{}{range}\x1b[0m",
++            palette.header_dim.fg_code(),
++            palette.header_branch.fg_code()
++        )
+     } else if let Some(b) = branch.filter(|b| !b.is_empty()) {
+         let staged_badge = if is_staged {
+-            " \x1b[38;5;244m(\x1b[1m\x1b[38;5;120mstaged\x1b[0m\x1b[38;5;244m)\x1b[0m"
++            format!(
++                " {}(\x1b[1m{}staged\x1b[0m{})",
++                palette.header_dim.fg_code(),
++                palette.header_staged.fg_code(),
++                palette.header_dim.fg_code()
++            )
+         } else {
+-            ""
++            String::new()
+         };
+-        format!(" \x1b[38;5;244m\u{2387}\x1b[0m\x1b[1m\x1b[38;5;252m{b}\x1b[0m{staged_badge}")
++        format!(
++            " {}\u{2387}\x1b[0m\x1b[1m{}{b}\x1b[0m{staged_badge}",
++            palette.header_dim.fg_code(),
++            palette.header_branch.fg_code()
++        )
+     } else if is_staged {
+-        " \x1b[38;5;244m\u{2387}(\x1b[1m\x1b[38;5;120mstaged\x1b[0m\x1b[38;5;244m)\x1b[0m"
+-            .to_string()
++        format!(
++            " {}\u{2387}(\x1b[1m{}staged\x1b[0m{})",
++            palette.header_dim.fg_code(),
++            palette.header_staged.fg_code(),
++            palette.header_dim.fg_code()
++        )
+     } else {
+         String::new()
+     };
+     // No dot before the global counts: the branch glyph (or repo name)
+     // already separates them.
+     let global_counts_seg = match global_counts {
+         Some(ref gc) if !gc.is_empty() => {
+-            format!(" {}", format_counts_ansi(gc))
++            format!(" {}", format_counts_ansi(gc, palette))
+         }
+         _ => String::new(),
+     };
+ 
+     let prefix_seg = if let Some(pfx) = common_prefix
+         && !pfx.is_empty()
+     {
+-        format!(" \x1b[38;5;240m·\x1b[0m \x1b[1m\x1b[38;5;152m{pfx}\x1b[0m")
++        format!(
++            " {}·\x1b[0m \x1b[1m{}{pfx}\x1b[0m",
++            palette.header_dim.fg_code(),
++            palette.header_prefix.fg_code()
++        )
+     } else {
+         String::new()
+     };
+ 
+-    let head_raw =
+-        format!(" \x1b[1m\x1b[38;5;117m{repo}\x1b[0m{branch_seg}{global_counts_seg}{prefix_seg}");
++    let head_raw = format!(
++        " \x1b[1m{}{repo}\x1b[0m{branch_seg}{global_counts_seg}{prefix_seg}",
++        palette.header_repo.fg_code()
++    );
+     let wrapped = wrap_text_by_visual_width(&head_raw, width);
+     wrapped
+         .into_iter()
+         .map(|piece| {
+             let piece_vw = visible_width(&piece);
+             let pad = " ".repeat(width.saturating_sub(piece_vw));
+-            format!("\x1b[48;5;237m\x1b[1m\x1b[38;5;231m{piece}{pad}\x1b[0m")
++            format!(
++                "{}\x1b[1m{}{piece}{pad}\x1b[0m",
++                palette.header_bar_bg.bg_code(),
++                palette.header_bar_fg.fg_code()
++            )
+         })
+         .collect()
+ }
+ 
+
+@@ -314,8 +349,10 @@
+     /// Current file whose sub-path and counts lead the status bar.
+     pub file: Option<&'a OutputFile>,
+     /// Change counts of the current hunk, shown after the hunk badge.
+     pub hunk_counts: Option<FileCounts>,
++    /// Active theme for status bar styling.
++    pub theme: &'a crate::render::DiffuseTheme,
+ }
+ 
+ /// Current file path stripped of the shared directory prefix, rendering
+ /// renames as `old -> new`.
+
+@@ -358,53 +395,59 @@
+ /// abbreviated badges → path truncation → wrap) emitted as escape runs.
+ pub fn render_status_bar(ctx: StatusBarContext<'_>) -> Vec<String> {
+     use super::status_layout::{StatusSegment, status_layout};
+ 
++    let bg_code = ctx.theme.palette.status_bar_bg.bg_code();
++
+     let seg_ansi = |seg: &StatusSegment| -> String {
+         let bold = if seg.bold { "\x1b[1m" } else { "" };
+         let bold_off = if seg.bold { "\x1b[22m" } else { "" };
+         format!(
+-            "\x1b[38;5;{}m{bold}{}{bold_off}\x1b[0m",
+-            seg.color, seg.text
++            "{}{bold}{}{bold_off}\x1b[39m",
++            seg.color.fg_code(),
++            seg.text
+         )
+     };
++
+     let layout = status_layout(&ctx);
+     let line: String = layout.segments.iter().map(seg_ansi).collect();
+     if !layout.wraps {
+         let vw = visible_width(&line);
+         return vec![format!(
+-            "{line}{}\x1b[0m",
++            "{bg_code}{line}{}\x1b[0m",
+             " ".repeat(ctx.width.saturating_sub(vw))
+         )];
+     }
+     wrap_text_by_visual_width(&line, ctx.width)
+         .into_iter()
+         .map(|piece| {
+             let piece_vw = visible_width(&piece);
+             let pad = " ".repeat(ctx.width.saturating_sub(piece_vw));
+-            format!("{piece}{pad}\x1b[0m")
++            format!("{bg_code}{piece}{pad}\x1b[0m")
+         })
+         .collect()
+ }
+ 
+ /// Render the bottom navigation key-bindings ribbon.
+-pub fn render_bottom_ribbon(width: usize) -> (String, String) {
+-    let divider = format!(
+-        "\x1b[38;5;244m {}\x1b[39m",
+-        "─".repeat(width.saturating_sub(2).min(60))
+-    );
++pub fn render_bottom_ribbon(
++    width: usize,
++    palette: &crate::render::ThemePalette,
++) -> (String, String) {
++    let div_str = format!(" {}", "─".repeat(width.saturating_sub(2).min(60)));
++    let divider = format!("{}{div_str}\x1b[39m", palette.ribbon_divider.fg_code());
+     let ribbon_text = truncate_pad(
+-        " [?]help [q]uit [j/k]move [n/p]file [J/K]hunk [Enter]toggle [v]select [m]note [o]edit [s]tage [t]staged [x]discard",
++        " [?]help [q]uit [j/k]move [n/p]file [J/K]hunk [Enter]toggle [v]select [m]note [o]edit [s]tage [t]staged [T]theme [x]discard",
+         width.saturating_sub(1),
+     );
+-    let ribbon = format!("\x1b[38;5;244m{ribbon_text}\x1b[39m");
++
++    let ribbon = format!("{}{ribbon_text}\x1b[39m", palette.ribbon_text.fg_code());
+     (divider, ribbon)
+ }
+ 
+ /// Render the review header bar as a styled Ratatui [`Line`] with theme
+ /// support: repo name, branch/commit-range glyph, global counts, and common
+ /// directory prefix.
+-pub fn header_bar_line_themed(
++pub fn header_bar_line(
+     repo: &str,
+     theme: &crate::render::DiffuseTheme,
+     common_prefix: Option<&str>,
+     global_counts: Option<FileCounts>,
+
+@@ -416,9 +459,9 @@
+         Span::raw(" "),
+         Span::styled(
+             repo.to_string(),
+             Style::default()
+-                .fg(Color::Indexed(117))
++                .fg(crate::view::to_color(theme.palette.header_repo))
+                 .add_modifier(Modifier::BOLD),
+         ),
+     ];
+ 
+
+@@ -426,116 +469,110 @@
+         && !range.is_empty()
+     {
+         spans.push(Span::styled(
+             " \u{2387}",
+-            Style::default().fg(Color::Indexed(244)),
++            Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
+         ));
+         spans.push(Span::styled(
+             range.to_string(),
+             Style::default()
+-                .fg(Color::Indexed(252))
++                .fg(crate::view::to_color(theme.palette.header_branch))
+                 .add_modifier(Modifier::BOLD),
+         ));
+     } else if let Some(b) = branch.filter(|b| !b.is_empty()) {
+         spans.push(Span::styled(
+             " \u{2387}",
+-            Style::default().fg(Color::Indexed(244)),
++            Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
+         ));
+         spans.push(Span::styled(
+             b.to_string(),
+             Style::default()
+-                .fg(Color::Indexed(252))
++                .fg(crate::view::to_color(theme.palette.header_branch))
+                 .add_modifier(Modifier::BOLD),
+         ));
+         if is_staged {
+-            spans.push(Span::styled(" (", Style::default().fg(Color::Indexed(244))));
++            spans.push(Span::styled(
++                " (",
++                Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
++            ));
+             spans.push(Span::styled(
+                 "staged",
+                 Style::default()
+-                    .fg(Color::Indexed(120))
++                    .fg(crate::view::to_color(theme.palette.header_staged))
+                     .add_modifier(Modifier::BOLD),
+             ));
+-            spans.push(Span::styled(")", Style::default().fg(Color::Indexed(244))));
++            spans.push(Span::styled(
++                ")",
++                Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
++            ));
+         }
+     } else if is_staged {
+         spans.push(Span::styled(
+             " \u{2387}",
+-            Style::default().fg(Color::Indexed(244)),
++            Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
++        ));
++        spans.push(Span::styled(
++            "(",
++            Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
+         ));
+-        spans.push(Span::styled("(", Style::default().fg(Color::Indexed(244))));
+         spans.push(Span::styled(
+             "staged",
+             Style::default()
+-                .fg(Color::Indexed(120))
++                .fg(crate::view::to_color(theme.palette.header_staged))
+                 .add_modifier(Modifier::BOLD),
+         ));
+-        spans.push(Span::styled(")", Style::default().fg(Color::Indexed(244))));
++        spans.push(Span::styled(
++            ")",
++            Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
++        ));
+     }
+ 
+     if let Some(ref gc) = global_counts
+         && !gc.is_empty()
+     {
+         // No dot separator: the branch glyph (or repo name) already
+         // separates the global counts.
+         spans.push(Span::raw(" "));
+-        spans.extend(format_counts_spans(gc));
++        spans.extend(format_counts_spans(gc, &theme.palette));
+     }
+ 
+     if let Some(pfx) = common_prefix
+         && !pfx.is_empty()
+     {
+         spans.push(Span::styled(
+             " · ",
+-            Style::default().fg(Color::Indexed(240)),
++            Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
+         ));
+         spans.push(Span::styled(
+             pfx.to_string(),
+             Style::default()
+-                .fg(Color::Indexed(152))
++                .fg(crate::view::to_color(theme.palette.header_prefix))
+                 .add_modifier(Modifier::BOLD),
+         ));
+     }
+ 
+     let bg = crate::view::to_color(theme.palette.header_bar_bg);
+     Line::from(spans).style(Style::default().bg(bg))
+ }
+ 
+-/// Render the review header bar as a styled Ratatui [`Line`].
+-pub fn header_bar_line(
+-    repo: &str,
+-    common_prefix: Option<&str>,
+-    global_counts: Option<FileCounts>,
+-    branch: Option<&str>,
+-    commit_range: Option<&str>,
+-    is_staged: bool,
+-) -> Line<'static> {
+-    header_bar_line_themed(
+-        repo,
+-        &crate::render::DiffuseTheme::from_env(),
+-        common_prefix,
+-        global_counts,
+-        branch,
+-        commit_range,
+-        is_staged,
+-    )
+-}
+-
+ /// Render the secondary status bar as a styled Ratatui [`Line`], consuming
+ /// the same shared [`status_layout`](super::status_layout) cascade as the
+ /// ANSI path.
+ pub fn status_bar_line(ctx: StatusBarContext<'_>) -> Line<'static> {
+     use super::status_layout::{StatusSegment, status_layout};
+ 
+     let seg_span = |seg: &StatusSegment| -> Span<'static> {
+-        let mut style = Style::default().fg(Color::Indexed(seg.color));
++        let mut style = Style::default().fg(crate::view::to_color(seg.color));
+         if seg.bold {
+             style = style.add_modifier(Modifier::BOLD);
+         }
+         Span::styled(seg.text.to_string(), style)
+     };
++
+     let layout = status_layout(&ctx);
+     let spans: Vec<Span<'static>> = layout.segments.iter().map(seg_span).collect();
+-    padded_line(spans, ctx.width)
++    let bg = crate::view::to_color(ctx.theme.palette.status_bar_bg);
++    padded_line(spans, ctx.width).style(Style::default().bg(bg))
+ }
+ 
+ /// Pad spans with trailing spaces to `width` and wrap into a [`Line`].
+ fn padded_line(mut spans: Vec<Span<'static>>, width: usize) -> Line<'static> {
+
+@@ -547,25 +584,32 @@
+ }
+ 
+ /// Render the bottom navigation key-bindings ribbon as styled Ratatui
+ /// [`Line`]s.
+-pub fn bottom_ribbon_lines(width: usize) -> (Line<'static>, Line<'static>) {
++pub fn bottom_ribbon_lines(
++    width: usize,
++    palette: &crate::render::ThemePalette,
++) -> (Line<'static>, Line<'static>) {
++    let bg = crate::view::to_color(palette.bg_base);
+     let div_str = truncate_pad(
+         &format!(" {}", "─".repeat(width.saturating_sub(2).min(60))),
+         width,
+     );
+     let divider = Line::from(Span::styled(
+         div_str,
+-        Style::default().fg(Color::Indexed(244)),
+-    ));
++        Style::default().fg(crate::view::to_color(palette.ribbon_divider)),
++    ))
++    .style(Style::default().bg(bg));
+     let ribbon_text = truncate_pad(
+-        " [?]help [q]uit [j/k]move [n/p]file [J/K]hunk [Enter]toggle [v]select [m]note [o]edit [s]tage [x]discard",
++        " [?]help [q]uit [j/k]move [n/p]file [J/K]hunk [Enter]toggle [v]select [m]note [o]edit [s]tage [t]staged [T]theme [x]discard",
+         width,
+     );
++
+     let ribbon = Line::from(Span::styled(
+         ribbon_text,
+-        Style::default().fg(Color::Indexed(244)),
+-    ));
++        Style::default().fg(crate::view::to_color(palette.ribbon_text)),
++    ))
++    .style(Style::default().bg(bg));
+     (divider, ribbon)
+ }
+ 
+ #[cfg(test)]
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/view/modals.rs</b> <code>(30kB ➞ 32kB: -77 +135)</code></summary>
+
+```diff
+@@ -12,9 +12,9 @@
+ use crate::{
+     core::wire::PipelineOutput,
+     finder::FileFinderState,
+     render::{
+-        DiffuseTheme, render_row_segment, styled_prefix,
++        ColorExt, DiffuseTheme, render_row_segment, styled_prefix,
+         width::{char_width, display_width},
+     },
+ };
+ 
+
+@@ -30,9 +30,9 @@
+     }
+ }
+ 
+ /// Render the `?` key-bindings modal as full-screen overlay lines.
+-pub fn render_help_modal(width: usize, height: usize) -> Vec<String> {
++pub fn render_help_modal(width: usize, height: usize, theme: &DiffuseTheme) -> Vec<String> {
+     let key_w = if width < 48 {
+         16
+     } else if width < 58 {
+         22
+
+@@ -52,23 +52,31 @@
+         ("w", "toggle word diff"),
+         ("y", "toggle syntax highlight"),
+         ("R", "toggle raw diff view"),
+         ("t", "toggle staged / unstaged"),
++        ("T", "toggle light / dark theme"),
+         ("a · +", "expand all context lines"),
+         ("c / C", "reset hunk / all context"),
+         ("m", "new note"),
+         ("d", "delete note"),
+         ("?", "toggle help"),
+         ("q · Ctrl+c", "quit"),
+     ];
+ 
++    let p = &theme.palette;
++    let bg_code = p.modal_bg.bg_code();
++    let border_code = p.modal_border.fg_code();
++    let title_code = p.modal_title.fg_code();
++    let text_code = p.modal_text.fg_code();
++    let dim_code = p.modal_dim.fg_code();
++
+     let mut lines = Vec::new();
+     lines.push(format!(
+-        "\x1b[48;5;236m\x1b[1m\x1b[38;5;231m{}\x1b[0m",
++        "{bg_code}\x1b[1m{title_code}{}\x1b[0m",
+         truncate_pad("  KEY BINDINGS", width)
+     ));
+     lines.push(format!(
+-        "\x1b[48;5;236m\x1b[38;5;240m{}\x1b[0m",
++        "{bg_code}{border_code}{}\x1b[0m",
+         "─".repeat(width)
+     ));
+ 
+     for (key, desc) in entries {
+
+@@ -82,21 +90,21 @@
+             let d = wrapped_descs.get(i).map(|s| s.as_str()).unwrap_or("");
+             let k_str = truncate_pad(k, key_w);
+             let line_raw = format!("  {k_str} {d}");
+             lines.push(format!(
+-                "\x1b[48;5;236m\x1b[38;5;255m{}\x1b[0m",
++                "{bg_code}{text_code}{}\x1b[0m",
+                 truncate_pad(&line_raw, width)
+             ));
+         }
+     }
+ 
+     lines.push(format!(
+-        "\x1b[48;5;236m\x1b[38;5;244m{}\x1b[0m",
++        "{bg_code}{dim_code}{}\x1b[0m",
+         truncate_pad("  ? · Esc to close", width)
+     ));
+ 
+     while lines.len() < height {
+-        lines.push(format!("\x1b[48;5;236m{}\x1b[0m", " ".repeat(width)));
++        lines.push(format!("{bg_code}{}\x1b[0m", " ".repeat(width)));
+     }
+ 
+     lines
+ }
+
+@@ -150,9 +158,9 @@
+ }
+ 
+ /// Render the Help Modal directly as a full-screen Ratatui widget popup with
+ /// rounded borders.
+-pub fn render_help_modal_widget(f: &mut Frame, area: Rect) {
++pub fn render_help_modal_widget(f: &mut Frame, theme: &DiffuseTheme, area: Rect) {
+     let entries: &[(&str, &str)] = &[
+         ("j · ↓ / k · ↑", "next / prev line"),
+         ("J · } / K · {", "next / prev hunk"),
+         ("Space · PgDn · Ctrl+d · Ctrl+f", "page down"),
+
+@@ -164,8 +172,9 @@
+         ("w", "toggle word diff"),
+         ("y", "toggle syntax highlight"),
+         ("R", "toggle raw diff view"),
+         ("t", "toggle staged / unstaged"),
++        ("T", "toggle light / dark theme"),
+         ("a · +", "expand all context lines"),
+         ("c / C", "reset hunk / all context"),
+         ("m", "new note"),
+         ("d", "delete note"),
+
+@@ -174,22 +183,23 @@
+     ];
+ 
+     f.render_widget(Clear, area);
+ 
++    let p = &theme.palette;
+     let block = Block::default()
+         .borders(Borders::ALL)
+         .border_type(BorderType::Rounded)
+         .title(" KEY BINDINGS · ? / Esc close ")
+         .title_style(
+             Style::default()
+-                .fg(Color::Indexed(231))
++                .fg(crate::view::to_color(p.modal_title))
+                 .add_modifier(Modifier::BOLD),
+         )
+-        .border_style(Style::default().fg(Color::Indexed(240)))
++        .border_style(Style::default().fg(crate::view::to_color(p.modal_border)))
+         .style(
+             Style::default()
+-                .bg(Color::Indexed(236))
+-                .fg(Color::Indexed(252)),
++                .bg(crate::view::to_color(p.modal_bg))
++                .fg(crate::view::to_color(p.modal_text)),
+         );
+ 
+     let inner_w = area.width.saturating_sub(2) as usize;
+     let key_w = if inner_w < 44 {
+
+@@ -213,18 +223,21 @@
+             lines.push(Line::from(vec![
+                 Span::styled(
+                     format!(" {:<key_w$} ", k),
+                     Style::default()
+-                        .fg(Color::Indexed(51))
++                        .fg(crate::view::to_color(p.accent))
+                         .add_modifier(Modifier::BOLD),
+                 ),
+-                Span::styled(d.to_string(), Style::default().fg(Color::Indexed(252))),
++                Span::styled(
++                    d.to_string(),
++                    Style::default().fg(crate::view::to_color(p.modal_text)),
++                ),
+             ]));
+         }
+     }
+ 
+-    let p = Paragraph::new(lines).block(block);
+-    f.render_widget(p, area);
++    let p_widget = Paragraph::new(lines).block(block);
++    f.render_widget(p_widget, area);
+ }
+ 
+ /// Render the fuzzy file finder popup dialog covering the full screen with a
+ /// top finder list and bottom diff preview.
+
+@@ -232,9 +245,15 @@
+     output: &PipelineOutput,
+     finder: &FileFinderState,
+     width: usize,
+     height: usize,
++    theme: &DiffuseTheme,
+ ) -> Vec<String> {
++    let p = &theme.palette;
++    let bg_code = p.modal_bg.bg_code();
++    let border_code = p.modal_border.fg_code();
++    let title_code = p.modal_title.fg_code();
++
+     let mut lines = Vec::new();
+ 
+     let header_info = if width < 50 {
+         format!(
+
+@@ -257,31 +276,31 @@
+             finder.matches.len()
+         )
+     };
+     lines.push(format!(
+-        "\x1b[48;5;236m\x1b[1m\x1b[38;5;231m{}\x1b[0m",
++        "{bg_code}\x1b[1m{title_code}{}\x1b[0m",
+         truncate_pad(&header_info, width)
+     ));
+     lines.push(format!(
+-        "\x1b[48;5;236m\x1b[38;5;240m{}\x1b[0m",
++        "{bg_code}{border_code}{}\x1b[0m",
+         "─".repeat(width)
+     ));
+ 
+     let prompt = format!("  @ {}█", finder.query);
+     lines.push(format!(
+-        "\x1b[48;5;236m\x1b[1m\x1b[38;5;231m{}\x1b[0m",
++        "{bg_code}\x1b[1m{title_code}{}\x1b[0m",
+         truncate_pad(&prompt, width)
+     ));
+     lines.push(format!(
+-        "\x1b[48;5;236m\x1b[38;5;240m{}\x1b[0m",
++        "{bg_code}{border_code}{}\x1b[0m",
+         "─".repeat(width)
+     ));
+ 
+     let max_visible = 6.min(height.saturating_sub(10).max(3));
+     let total = finder.matches.len();
+     if total == 0 {
+         lines.push(format!(
+-            "\x1b[48;5;236m\x1b[38;5;240m{}\x1b[0m",
++            "{bg_code}{border_code}{}\x1b[0m",
+             truncate_pad("  No matching files in diff", width)
+         ));
+     } else {
+         let start = if total <= max_visible || finder.selected_idx < max_visible {
+
+@@ -297,46 +316,46 @@
+             let f = &output.files[m.file_idx];
+             let prefix = if is_sel { "▶ " } else { "  " };
+             let stats = format!("+{} -{} ~{}", f.counts.adds, f.counts.dels, f.counts.mods);
+ 
+-            let bg_code = if is_sel {
+-                "\x1b[48;5;239m"
++            let row_bg_code = if is_sel {
++                p.modal_selected_bg.bg_code()
+             } else {
+-                "\x1b[48;5;236m"
++                p.modal_bg.bg_code()
+             };
+             let stats_color = if is_sel {
+-                "\x1b[38;5;248m"
++                p.modal_selected_fg.fg_code()
+             } else {
+-                "\x1b[38;5;242m"
++                p.modal_dim.fg_code()
+             };
+             let prefix_color = if is_sel {
+-                "\x1b[1m\x1b[38;5;120m"
++                format!("\x1b[1m{}", p.count_adds.fg_code())
+             } else {
+-                "\x1b[38;5;244m"
++                p.modal_dim.fg_code()
+             };
+ 
+             let prefix_w = visible_width(prefix);
+             let stats_w = stats.len();
+             let right_margin = 2;
+             let avail_path_w = width.saturating_sub(prefix_w + 2 + stats_w + right_margin);
+ 
+             let (path_display, path_vis_w) =
+-                format_path_matches(&m.path, &m.match_indices, avail_path_w, is_sel);
++                format_path_matches(&m.path, &m.match_indices, avail_path_w, is_sel, p);
+ 
+             let used_w = prefix_w + path_vis_w + stats_w + right_margin;
+             let pad_w = width.saturating_sub(used_w);
+             let padding = " ".repeat(pad_w);
+ 
+             let line_raw = format!(
+-                "{bg_code}{prefix_color}{prefix}{path_display}{bg_code}{padding}{stats_color}{stats}  \x1b[0m"
++                "{row_bg_code}{prefix_color}{prefix}{path_display}{row_bg_code}{padding}{stats_color}{stats}  \x1b[0m"
+             );
+             lines.push(line_raw);
+         }
+     }
+ 
+     // Horizontal ruler dividing finder matches from the live diff preview
+     lines.push(format!(
+-        "\x1b[48;5;236m\x1b[38;5;240m{}\x1b[0m",
++        "{bg_code}{border_code}{}\x1b[0m",
+         "─".repeat(width)
+     ));
+ 
+     // Bottom Preview Section (rendered exactly like a real diff, without the
+
+@@ -346,17 +365,20 @@
+ 
+         let remaining = height.saturating_sub(lines.len());
+         if f.rows.is_empty() {
+             if remaining > 0 {
++                let dim_code = p.modal_dim.fg_code();
+                 lines.push(format!(
+-                    "\x1b[48;5;236m\x1b[38;5;242m{}\x1b[0m",
++                    "{bg_code}{dim_code}{}\x1b[0m",
+                     truncate_pad("      (No diff rows to display)", width)
+                 ));
+             }
+         } else {
+             let text_cols = width.saturating_sub(6).max(1);
+             for r in f.rows.iter().take(remaining) {
+-                let pfx = styled_prefix(r.kind, r.mov_side, r.new_line, r.old_line, &r.runs, true);
++                let pfx = styled_prefix(
++                    r.kind, r.mov_side, r.new_line, r.old_line, &r.runs, true, theme,
++                );
+                 let rendered_row = render_row_segment(
+                     &r.text,
+                     r.del_text.as_deref(),
+                     &r.spans,
+
+@@ -369,9 +391,9 @@
+                     false,
+                     0,
+                     true,
+                     true,
+-                    &DiffuseTheme::DEFAULT,
++                    theme,
+                 );
+                 let vis_w = visible_width(&rendered_row);
+                 let pad_str = if vis_w < width {
+                     " ".repeat(width - vis_w)
+
+@@ -383,9 +405,9 @@
+         }
+     }
+ 
+     while lines.len() < height {
+-        lines.push(format!("\x1b[48;5;236m{}\x1b[0m", " ".repeat(width)));
++        lines.push(format!("{bg_code}{}\x1b[0m", " ".repeat(width)));
+     }
+ 
+     lines
+ }
+
+@@ -395,12 +417,14 @@
+ pub fn render_finder_modal_widget(
+     f: &mut Frame,
+     output: &PipelineOutput,
+     finder: &FileFinderState,
++    theme: &DiffuseTheme,
+     area: Rect,
+ ) {
+     f.render_widget(Clear, area);
+ 
++    let p = &theme.palette;
+     let file_list_h = (area.height / 5).max(3);
+     let finder_h = (file_list_h + 4).min(area.height.saturating_sub(4)).max(4);
+     let chunks = Layout::default()
+         .direction(Direction::Vertical)
+
+@@ -423,12 +447,18 @@
+     let block = Block::default()
+         .borders(Borders::ALL)
+         .border_type(BorderType::Rounded)
+         .title(title)
++        .title_style(
++            Style::default()
++                .fg(crate::view::to_color(p.modal_title))
++                .add_modifier(Modifier::BOLD),
++        )
++        .border_style(Style::default().fg(crate::view::to_color(p.modal_border)))
+         .style(
+             Style::default()
+-                .bg(Color::Indexed(236))
+-                .fg(Color::Indexed(252)),
++                .bg(crate::view::to_color(p.modal_bg))
++                .fg(crate::view::to_color(p.modal_text)),
+         );
+ 
+     let inner_w = finder_area.width.saturating_sub(2) as usize;
+ 
+
+@@ -436,30 +466,30 @@
+     finder_lines.push(Line::from(vec![
+         Span::styled(
+             "@ ",
+             Style::default()
+-                .fg(Color::Indexed(220))
++                .fg(crate::view::to_color(p.status_bar_accent))
+                 .add_modifier(Modifier::BOLD),
+         ),
+         Span::styled(
+             finder.query.clone(),
+             Style::default()
+-                .fg(Color::Indexed(231))
++                .fg(crate::view::to_color(p.modal_title))
+                 .add_modifier(Modifier::BOLD),
+         ),
+-        Span::styled("█", Style::default().fg(Color::Indexed(51))),
++        Span::styled("█", Style::default().fg(crate::view::to_color(p.accent))),
+     ]));
+     finder_lines.push(Line::from(Span::styled(
+         "─".repeat(inner_w),
+-        Style::default().fg(Color::Indexed(240)),
++        Style::default().fg(crate::view::to_color(p.modal_border)),
+     )));
+ 
+     let max_visible = (finder_area.height.saturating_sub(4) as usize).max(1);
+     let total = finder.matches.len();
+     if total == 0 {
+         finder_lines.push(Line::from(Span::styled(
+             "  No matching files in diff",
+-            Style::default().fg(Color::Indexed(240)),
++            Style::default().fg(crate::view::to_color(p.modal_dim)),
+         )));
+     } else {
+         let start = if total <= max_visible || finder.selected_idx < max_visible {
+             0
+
+@@ -481,27 +511,27 @@
+             let mut spans = vec![Span::styled(
+                 prefix,
+                 if is_sel {
+                     Style::default()
+-                        .fg(Color::Indexed(120))
++                        .fg(crate::view::to_color(p.count_adds))
+                         .add_modifier(Modifier::BOLD)
+                 } else {
+-                    Style::default().fg(Color::Indexed(244))
++                    Style::default().fg(crate::view::to_color(p.modal_dim))
+                 },
+             )];
+ 
+             let prefix_w = display_width(prefix);
+             let stats_w = stats.len();
+             let avail_path_w = inner_w.saturating_sub(prefix_w + 2 + stats_w);
+             let path_spans =
+-                format_path_matches_spans(&m.path, &m.match_indices, avail_path_w, is_sel);
++                format_path_matches_spans(&m.path, &m.match_indices, avail_path_w, is_sel, p);
+             let path_len: usize = path_spans.iter().map(|s| display_width(&s.content)).sum();
+             spans.extend(path_spans);
+ 
+             let bg_color = if is_sel {
+-                Color::Indexed(239)
++                crate::view::to_color(p.modal_selected_bg)
+             } else {
+-                Color::Indexed(236)
++                crate::view::to_color(p.modal_bg)
+             };
+             let pad_style = Style::default().bg(bg_color);
+ 
+             let pad_w = inner_w.saturating_sub(prefix_w + path_len + stats_w);
+
+@@ -509,20 +539,20 @@
+             spans.push(Span::styled(
+                 stats,
+                 if is_sel {
+                     Style::default()
+-                        .fg(Color::Indexed(248))
+-                        .bg(Color::Indexed(239))
++                        .fg(crate::view::to_color(p.modal_selected_fg))
++                        .bg(crate::view::to_color(p.modal_selected_bg))
+                 } else {
+                     Style::default()
+-                        .fg(Color::Indexed(242))
+-                        .bg(Color::Indexed(236))
++                        .fg(crate::view::to_color(p.modal_dim))
++                        .bg(crate::view::to_color(p.modal_bg))
+                 },
+             ));
+ 
+             let mut line = Line::from(spans);
+             if is_sel {
+-                line = line.style(Style::default().bg(Color::Indexed(239)));
++                line = line.style(Style::default().bg(crate::view::to_color(p.modal_selected_bg)));
+             }
+             finder_lines.push(line);
+         }
+     }
+
+@@ -534,12 +564,18 @@
+     let preview_block = Block::default()
+         .borders(Borders::ALL)
+         .border_type(BorderType::Rounded)
+         .title(" PREVIEW ")
++        .title_style(
++            Style::default()
++                .fg(crate::view::to_color(p.modal_title))
++                .add_modifier(Modifier::BOLD),
++        )
++        .border_style(Style::default().fg(crate::view::to_color(p.modal_border)))
+         .style(
+             Style::default()
+-                .bg(Color::Indexed(236))
+-                .fg(Color::Indexed(252)),
++                .bg(crate::view::to_color(p.modal_bg))
++                .fg(crate::view::to_color(p.modal_text)),
+         );
+ 
+     let mut preview_lines = Vec::new();
+     if let Some(m) = finder.matches.get(finder.selected_idx) {
+
+@@ -550,13 +586,15 @@
+             .max(1);
+         if file.rows.is_empty() {
+             preview_lines.push(Line::from(Span::styled(
+                 "  (No diff lines to preview)",
+-                Style::default().fg(Color::Indexed(242)),
++                Style::default().fg(crate::view::to_color(p.modal_dim)),
+             )));
+         } else {
+             for r in file.rows.iter().take(max_preview_rows) {
+-                let pfx = styled_prefix(r.kind, r.mov_side, r.new_line, r.old_line, &r.runs, true);
++                let pfx = styled_prefix(
++                    r.kind, r.mov_side, r.new_line, r.old_line, &r.runs, true, theme,
++                );
+                 let rendered_row = render_row_segment(
+                     &r.text,
+                     r.del_text.as_deref(),
+                     &r.spans,
+
+@@ -569,9 +607,9 @@
+                     false,
+                     0,
+                     true,
+                     true,
+-                    &DiffuseTheme::DEFAULT,
++                    theme,
+                 );
+                 preview_lines.push(ansi_to_ratatui_line(&rendered_row));
+             }
+         }
+
+@@ -587,10 +625,12 @@
+     f: &mut Frame,
+     loc: &str,
+     draft: &str,
+     editor: Option<&mut crate::editor::Editor>,
++    theme: &DiffuseTheme,
+     area: Rect,
+ ) {
++    let p = &theme.palette;
+     let margin_w = if area.width <= 60 { 2 } else { 4 };
+     let modal_w = area.width.saturating_sub(margin_w).min(88);
+ 
+     let min_h = 7.min(area.height);
+
+@@ -632,12 +672,18 @@
+     let block = Block::default()
+         .borders(Borders::ALL)
+         .border_type(BorderType::Rounded)
+         .title(title)
++        .title_style(
++            Style::default()
++                .fg(crate::view::to_color(p.warning))
++                .add_modifier(Modifier::BOLD),
++        )
++        .border_style(Style::default().fg(crate::view::to_color(p.modal_border)))
+         .style(
+             Style::default()
+-                .bg(Color::Indexed(236))
+-                .fg(Color::Indexed(220)),
++                .bg(crate::view::to_color(p.modal_bg))
++                .fg(crate::view::to_color(p.modal_text)),
+         );
+ 
+     let inner = block.inner(modal_area);
+     f.render_widget(block, modal_area);
+
+@@ -746,8 +792,9 @@
+     path: &str,
+     indices: &[usize],
+     max_w: usize,
+     selected: bool,
++    palette: &crate::render::ThemePalette,
+ ) -> (String, usize) {
+     let clean = if path.contains('\t') {
+         Cow::Owned(path.replace('\t', "⇥"))
+     } else {
+
+@@ -755,15 +802,18 @@
+     };
+     let char_count = clean.chars().count();
+     if char_count <= max_w {
+         (
+-            highlight_path_matches(&clean, indices, selected),
++            highlight_path_matches(&clean, indices, selected, palette),
+             char_count,
+         )
+     } else if max_w <= 2 {
+         let truncated: String = clean.chars().take(max_w).collect();
+         let len = truncated.chars().count();
+-        (highlight_path_matches(&truncated, indices, selected), len)
++        (
++            highlight_path_matches(&truncated, indices, selected, palette),
++            len,
++        )
+     } else {
+         let keep_chars = max_w - 1;
+         let skip_chars = char_count - keep_chars;
+         let mut actual_skip = skip_chars;
+
+@@ -786,13 +836,13 @@
+             .filter(|&idx| idx >= actual_skip)
+             .map(|idx| idx - actual_skip)
+             .collect();
+         let default_color = if selected {
+-            "\x1b[1m\x1b[38;5;231m"
++            format!("\x1b[1m{}", palette.modal_title.fg_code())
+         } else {
+-            "\x1b[38;5;250m"
++            palette.modal_text.fg_code()
+         };
+-        let tail_highlighted = highlight_path_matches(&tail, &shifted_indices, selected);
++        let tail_highlighted = highlight_path_matches(&tail, &shifted_indices, selected, palette);
+         (
+             format!("{default_color}…{tail_highlighted}"),
+             1 + tail.chars().count(),
+         )
+
+@@ -803,20 +853,21 @@
+     path: &str,
+     indices: &[usize],
+     max_w: usize,
+     selected: bool,
++    palette: &crate::render::ThemePalette,
+ ) -> Vec<Span<'static>> {
+     let clean = if path.contains('\t') {
+         Cow::Owned(path.replace('\t', "⇥"))
+     } else {
+         Cow::Borrowed(path)
+     };
+     let char_count = clean.chars().count();
+     if char_count <= max_w {
+-        highlight_path_matches_spans(&clean, indices, selected)
++        highlight_path_matches_spans(&clean, indices, selected, palette)
+     } else if max_w <= 2 {
+         let truncated: String = clean.chars().take(max_w).collect();
+-        highlight_path_matches_spans(&truncated, indices, selected)
++        highlight_path_matches_spans(&truncated, indices, selected, palette)
+     } else {
+         let keep_chars = max_w - 1;
+         let skip_chars = char_count - keep_chars;
+         let mut actual_skip = skip_chars;
+
+@@ -840,18 +891,19 @@
+             .map(|idx| idx - actual_skip)
+             .collect();
+         let default_style = if selected {
+             Style::default()
+-                .fg(Color::Indexed(231))
++                .fg(crate::view::to_color(palette.modal_title))
+                 .add_modifier(Modifier::BOLD)
+         } else {
+-            Style::default().fg(Color::Indexed(250))
++            Style::default().fg(crate::view::to_color(palette.modal_text))
+         };
+         let mut spans = vec![Span::styled("…", default_style)];
+         spans.extend(highlight_path_matches_spans(
+             &tail,
+             &shifted_indices,
+             selected,
++            palette,
+         ));
+         spans
+     }
+ }
+
+@@ -859,19 +911,20 @@
+ fn highlight_path_matches_spans(
+     path: &str,
+     indices: &[usize],
+     selected: bool,
++    palette: &crate::render::ThemePalette,
+ ) -> Vec<Span<'static>> {
+     let mut spans = Vec::new();
+     let default_style = if selected {
+         Style::default()
+-            .fg(Color::Indexed(231))
++            .fg(crate::view::to_color(palette.modal_title))
+             .add_modifier(Modifier::BOLD)
+     } else {
+-        Style::default().fg(Color::Indexed(250))
++        Style::default().fg(crate::view::to_color(palette.modal_text))
+     };
+     let match_style = Style::default()
+-        .fg(Color::Indexed(51))
++        .fg(crate::view::to_color(palette.accent))
+         .add_modifier(Modifier::BOLD);
+ 
+     let mut cur_text = String::new();
+     let mut cur_matched = None;
+
+@@ -899,25 +952,30 @@
+     }
+     spans
+ }
+ 
+-fn highlight_path_matches(path: &str, indices: &[usize], selected: bool) -> String {
++fn highlight_path_matches(
++    path: &str,
++    indices: &[usize],
++    selected: bool,
++    palette: &crate::render::ThemePalette,
++) -> String {
+     let mut out = String::new();
+     let default_color = if selected {
+-        "\x1b[1m\x1b[38;5;231m"
++        format!("\x1b[1m{}", palette.modal_title.fg_code())
+     } else {
+-        "\x1b[38;5;250m"
++        palette.modal_text.fg_code()
+     };
+-    let match_color = "\x1b[1m\x1b[38;5;51m";
++    let match_color = format!("\x1b[1m{}", palette.accent.fg_code());
+ 
+     let mut cur_matched = None;
+     for (i, ch) in path.char_indices() {
+         let is_m = indices.contains(&i);
+         if Some(is_m) != cur_matched {
+             if is_m {
+-                out.push_str(match_color);
++                out.push_str(&match_color);
+             } else {
+-                out.push_str(default_color);
++                out.push_str(&default_color);
+             }
+             cur_matched = Some(is_m);
+         }
+         out.push(ch);
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/view/status_layout.rs</b> <code>(9kB ➞ 10kB: -20 +26)</code></summary>
+
+```diff
+@@ -2,9 +2,9 @@
+ //! cascade (full badges → abbreviated badges → path truncation) consumed by
+ //! both renderers — the ANSI string path and the ratatui span path — so
+ //! their decisions can never drift apart.
+ 
+-use crate::core::counts::FileCounts;
++use crate::{core::counts::FileCounts, render::Color};
+ 
+ use super::header::{
+     StatusBarContext, count_color, file_status_tag, stripped_file_path, truncate_status_path,
+ };
+
+@@ -13,9 +13,9 @@
+ /// One logical status-bar segment. Text is plain (no ANSI); `color` and
+ /// `bold` carry the styling both renderers apply.
+ pub struct StatusSegment {
+     pub text: String,
+-    pub color: u8,
++    pub color: Color,
+     pub bold: bool,
+ }
+ 
+ impl StatusSegment {
+
+@@ -50,9 +50,13 @@
+     };
+     Badges { files, hunk }
+ }
+ 
+-fn counts_segments(counts: &FileCounts, first_space: bool) -> Vec<StatusSegment> {
++fn counts_segments(
++    counts: &FileCounts,
++    first_space: bool,
++    palette: &crate::render::ThemePalette,
++) -> Vec<StatusSegment> {
+     counts
+         .segments()
+         .iter()
+         .enumerate()
+
+@@ -65,9 +69,9 @@
+                 " "
+             };
+             StatusSegment {
+                 text: format!("{sep}{}{}", seg.marker, seg.value),
+-                color: count_color(seg.kind),
++                color: count_color(seg.kind, palette),
+                 bold: true,
+             }
+         })
+         .collect()
+
+@@ -78,12 +82,13 @@
+     ctx: &StatusBarContext<'_>,
+     badges: &Badges,
+     path: Option<&str>,
+ ) -> Vec<StatusSegment> {
++    let p = &ctx.theme.palette;
+     let mut segs = Vec::new();
+     segs.push(StatusSegment {
+         text: format!(" {}", badges.files),
+-        color: 220,
++        color: p.status_bar_accent,
+         bold: true,
+     });
+     if ctx.is_streaming {
+         let dot = if ctx.streaming_dot.is_empty() {
+
+@@ -92,89 +97,89 @@
+             ctx.streaming_dot
+         };
+         segs.push(StatusSegment {
+             text: " \u{00b7} ".to_string(),
+-            color: 240,
++            color: p.status_bar_dim,
+             bold: false,
+         });
+         segs.push(StatusSegment {
+             text: format!("{dot} streaming..."),
+-            color: 117,
++            color: p.accent,
+             bold: true,
+         });
+     }
+     if let Some(f) = ctx.file
+         && !f.counts.is_empty()
+     {
+-        segs.extend(counts_segments(&f.counts, true));
++        segs.extend(counts_segments(&f.counts, true, p));
+     }
+     segs.push(StatusSegment {
+         text: " \u{00b7} ".to_string(),
+-        color: 240,
++        color: p.status_bar_dim,
+         bold: false,
+     });
+     segs.push(StatusSegment {
+         text: badges.hunk.clone(),
+-        color: 213,
++        color: p.hunk_divider_fg,
+         bold: true,
+     });
+     if let Some(c) = ctx.hunk_counts
+         && !c.is_empty()
+     {
+-        segs.extend(counts_segments(&c, true));
++        segs.extend(counts_segments(&c, true, p));
+     }
+     if ctx.raw_diff {
+         segs.push(StatusSegment {
+             text: " \u{00b7} ".to_string(),
+-            color: 240,
++            color: p.status_bar_dim,
+             bold: false,
+         });
+         segs.push(StatusSegment {
+             text: "raw diff".to_string(),
+-            color: 220,
++            color: p.status_bar_accent,
+             bold: true,
+         });
+     }
+     if ctx.col_offset > 0 {
+         segs.push(StatusSegment {
+             text: " \u{00b7} ".to_string(),
+-            color: 240,
++            color: p.status_bar_dim,
+             bold: false,
+         });
+         segs.push(StatusSegment {
+             text: format!("col {}+", ctx.col_offset),
+-            color: 244,
++            color: p.status_bar_dim,
+             bold: false,
+         });
+     }
+     if !ctx.num_buffer.is_empty() {
+         segs.push(StatusSegment {
+             text: " \u{00b7} ".to_string(),
+-            color: 240,
++            color: p.status_bar_dim,
+             bold: false,
+         });
+         segs.push(StatusSegment {
+             text: format!("go {}", ctx.num_buffer),
+-            color: 221,
++            color: p.warning,
+             bold: true,
+         });
+     }
+     if let (Some(f), Some(path)) = (ctx.file, path) {
+         segs.push(StatusSegment {
+             text: " \u{00b7} ".to_string(),
+-            color: 240,
++            color: p.status_bar_dim,
+             bold: false,
+         });
+         segs.push(StatusSegment {
+             text: path.to_string(),
+-            color: 231,
++            color: p.status_bar_fg,
+             bold: true,
+         });
+         let status = file_status_tag(f);
+         if !status.is_empty() {
+             segs.push(StatusSegment {
+                 text: status,
+-                color: 244,
++                color: p.status_bar_dim,
+                 bold: false,
+             });
+         }
+     }
+
+@@ -281,8 +286,9 @@
+                 is_streaming: false,
+                 streaming_dot: "●",
+                 file: None,
+                 hunk_counts: None,
++                theme: &crate::render::DiffuseTheme::DEFAULT,
+             },
+             file,
+         )
+     }
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/collapse/tests.rs</b> <code>(23kB: -5 +32)</code></summary>
+
+```diff
+@@ -38,8 +38,9 @@
+             PipelineOptions::default(),
+         ),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+     state.render_frame(120, 30);
+ 
+     assert!(!state.collapsed_files.contains(&0), "starts expanded");
+
+@@ -141,9 +142,14 @@
+         Some(old_content),
+         PipelineOptions::default(),
+     );
+ 
+-    let state = AppState::new(output, "test_repo".into(), temp_notes_path());
++    let state = AppState::new(
++        output,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     // File 0: Pure rename -> collapsed by default
+     assert!(
+         state.collapsed_files.contains(&0),
+
+@@ -182,9 +188,14 @@
+     .collect();
+ 
+     let output = run_pipeline_full(diff, None, Some(old_content), PipelineOptions::default());
+ 
+-    let mut state = AppState::new(output, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        output,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     // Deleted file starts collapsed by default
+     assert!(
+         state.collapsed_files.contains(&0),
+
+@@ -231,9 +242,14 @@
+         Some(old_content),
+         PipelineOptions::default(),
+     );
+ 
+-    let mut state = AppState::new(output, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        output,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     assert!(!state.collapsed_files.contains(&0));
+     assert!(state.output.files[0].is_loaded());
+     let initial_flat_len = state.flat.len();
+
+@@ -287,9 +303,14 @@
+         Some(old_content),
+         PipelineOptions::default(),
+     );
+ 
+-    let mut state = AppState::new(output, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        output,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     state.enable_async_on_demand();
+ 
+     // Collapse to release memory
+     state.toggle_file_collapse(0);
+
+@@ -356,9 +377,14 @@
+         Some(old_map),
+         PipelineOptions::default(),
+     );
+ 
+-    let mut state = AppState::new(output, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        output,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     for i in 0..file_count {
+         state.collapsed_files.insert(i);
+         state.output.files[i].release_rendered_memory();
+     }
+
+@@ -696,8 +722,9 @@
+             PipelineOptions::default(),
+         ),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+     // Render at width 40 so the long header wraps across at least 2 lines.
+     state.render_frame(40, 20);
+ 
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/flat/tests.rs</b> <code>(18kB: -7 +43)</code></summary>
+
+```diff
+@@ -59,8 +59,9 @@
+     let mut state = AppState::new(
+         sample_output_two_hunks(),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+     assert_eq!(state.hunk_starts.len(), 2, "both hunks must be located");
+     // Start from file header (row 0): the banner counts as inside hunk 1,
+     // so next jumps to hunk 2's start
+
+@@ -148,9 +149,14 @@
+         new_bytes: Some(21),
+         raw_source: None,
+     });
+ 
+-    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     assert!(
+         state.collapsed_files.contains(&1),
+         "untracked file (index 1) must be collapsed by default"
+
+@@ -215,9 +221,14 @@
+     assert_eq!(out.files[0].old_path.as_deref(), Some("src/old.rs"));
+     assert_eq!(out.files[0].path, "src/new.rs");
+     assert_eq!(out.files[0].rows.len(), 3);
+ 
+-    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     assert!(
+         state.collapsed_files.contains(&0),
+         "renamed file (index 0) must be collapsed by default"
+     );
+
+@@ -275,9 +286,14 @@
+     assert!(out.files[1].is_binary);
+     assert_eq!(out.files[0].display_status(), "binary");
+     assert_eq!(out.files[1].display_status(), "binary");
+ 
+-    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     assert!(
+         state.collapsed_files.contains(&0) && state.collapsed_files.contains(&1),
+         "binary files must be collapsed by default"
+     );
+
+@@ -365,9 +381,14 @@
+         Some(new_content),
+         Some(old_content),
+         PipelineOptions::default(),
+     );
+-    let mut state = AppState::new(output, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        output,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     assert_eq!(state.hunk_starts.len(), 2, "must find 2 hunk starts");
+ 
+     // Jump to hunk 2
+
+@@ -417,9 +438,14 @@
+         files,
+         branch: String::new(),
+         untracked_skipped: vec![],
+     };
+-    let mut state = AppState::new(output, "diffuse".into(), temp_notes_path());
++    let mut state = AppState::new(
++        output,
++        "diffuse".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     // Find PLAN.md file index
+     let fi = state
+         .output
+
+@@ -537,9 +563,14 @@
+         branch: "work".into(),
+         untracked_skipped: vec![],
+     };
+ 
+-    let mut state = AppState::new(output, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        output,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     assert_eq!(state.hunk_starts.len(), 2);
+     assert_eq!(
+         state.hunk_starts[0].flat, 1,
+
+@@ -584,9 +615,14 @@
+     let pipeline_out = run_pipeline_full(&*diff_str, None, None, PipelineOptions::default());
+     if pipeline_out.files.is_empty() {
+         return;
+     }
+-    let state = AppState::new(pipeline_out, "test_repo".into(), temp_notes_path());
++    let state = AppState::new(
++        pipeline_out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     let file = &state.output.files[0];
+     assert_eq!(state.hunk_starts.len(), file.hunks.len());
+     let mut expected_flat = 1;
+     for (hi, hunk) in file.hunks.iter().enumerate() {
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/geometry/tests.rs</b> <code>(13kB ➞ 14kB: -6 +37)</code></summary>
+
+```diff
+@@ -83,9 +83,14 @@
+ fn test_word_wrap_and_visual_subline_navigation() {
+     let mut out = sample_output();
+     // Add a very long line to file 0 (row 1 in diff, not the hunk divider row)
+     out.files[0].rows[1].text = "A".repeat(150);
+-    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     state.row_idx = 2;
+     // content_width = 80 - 1 (sb) = 79. text_cols = 79 - 6 = 73.
+     // 150 chars -> 3 segments (73 + 73 + 4).
+     let seg_count = state.row_seg_count(state.row_idx, 79);
+
+@@ -139,9 +144,14 @@
+         .into_iter()
+         .collect();
+ 
+     let out = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
+-    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     state.toggle_raw_diff();
+     assert!(state.raw_diff);
+ 
+     // Find addition row
+
+@@ -175,8 +185,9 @@
+     let mut state = AppState::new(
+         sample_output_two_hunks(),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+ 
+     let frame = state.render_frame(120, 80);
+     assert!(
+
+@@ -212,9 +223,14 @@
+ }
+ 
+ #[test]
+ fn test_render_frame_lines_do_not_overflow_width() {
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     for width in [40, 60, 80, 100, 120] {
+         for height in [15, 24, 30, 40] {
+             let frame = state.render_frame(width, height);
+             for line in frame.lines() {
+
+@@ -229,9 +245,14 @@
+ }
+ 
+ #[test]
+ fn test_current_line_highlight_covers_gutter() {
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     // Context row selected (row 1, vis_line 1 following the hunk divider at
+     // vis_line 0)
+     state.row_idx = 1;
+     state.vis_line = 1;
+
+@@ -252,9 +273,14 @@
+ #[test]
+ fn test_file_header_wrapping_seg_count() {
+     let mut out = sample_output();
+     out.files[0].path = "crates/diffuse-core/src/very/long/nested/path/to/my_file.rs".to_string();
+-    let state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     let header_idx = 0;
+     assert!(state.flat[header_idx].is_file_header);
+ 
+     // At 120 width, fits in 1 visual line
+
+@@ -365,9 +391,14 @@
+         Some(new_content),
+         Some(old_content),
+         PipelineOptions::default(),
+     );
+-    let mut state = AppState::new(output, "repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        output,
++        "repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     let (grid_lines, has_sb, _thumb_off, _thumb_size, cw) =
+         state.render_diff_viewport_lines(50, 10, 10);
+     assert!(has_sb);
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/navigation/tests.rs</b> <code>(36kB ➞ 37kB: -7 +54)</code></summary>
+
+```diff
+@@ -68,9 +68,14 @@
+         Some(new_content),
+         Some(old_content),
+         PipelineOptions::default(),
+     );
+-    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     // Step down through every single row and verify render_frame never panics
+     for _ in 0..state.flat.len() + 5 {
+         let frame = state.render_frame(100, 30);
+
+@@ -142,9 +147,14 @@
+     .into_iter()
+     .collect();
+ 
+     let out = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
+-    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     state.render_frame(80, 20);
+     assert_eq!(state.scroll, 0);
+ 
+     // 1st pg down moves cursor to bottom of current visible page without
+
+@@ -203,8 +213,9 @@
+     let mut state = AppState::new(
+         run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+     state.viewport_height = 20;
+ 
+     // Jump to file 1 (file2.rs)
+
+@@ -243,8 +254,9 @@
+     let mut state = AppState::new(
+         run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+     state.viewport_height = 20;
+ 
+     state.goto_line(30);
+
+@@ -272,8 +284,9 @@
+     let mut state = AppState::new(
+         run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+     state.viewport_height = 20;
+ 
+     state.move_bottom();
+
+@@ -298,8 +311,9 @@
+             untracked_skipped: Vec::new(),
+         },
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+ 
+     state.viewport_height = 0;
+     assert_eq!(state.viewport_margin(), 1, "0 -> min 1");
+
+@@ -356,8 +370,9 @@
+     let mut state = AppState::new(
+         run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+     state.viewport_height = 20;
+ 
+     assert_eq!(state.current_file_idx(), 0, "starts on file 0 (a.rs)");
+
+@@ -461,8 +476,9 @@
+     let mut state = AppState::new(
+         run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+     state.viewport_height = 20;
+     state.last_content_width = 80;
+ 
+
+@@ -526,8 +542,9 @@
+     let mut state = AppState::new(
+         run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+     state.viewport_height = 20;
+     state.last_content_width = 80;
+ 
+
+@@ -586,8 +603,9 @@
+             PipelineOptions::default(),
+         ),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+     state.viewport_height = 6;
+     state.last_content_width = 80;
+     let first = state.hunk_starts[0].flat;
+
+@@ -646,8 +664,9 @@
+             PipelineOptions::default(),
+         ),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+     state.viewport_height = 6;
+     state.last_content_width = 80;
+     state.row_idx = 0;
+
+@@ -718,8 +737,9 @@
+             PipelineOptions::default(),
+         ),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+     state.last_content_width = 80;
+     let last = state.flat.len() - 1;
+     assert!(last > 0, "fixture must have multiple rows");
+
+@@ -774,8 +794,9 @@
+     let mut state = AppState::new(
+         run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+     state.viewport_height = 20;
+     state.last_content_width = 80;
+     state.row_idx = 0;
+
+@@ -855,8 +876,9 @@
+             PipelineOptions::default(),
+         ),
+         "test_repo".into(),
+         temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
+     );
+     state.viewport_height = 6;
+     state.last_content_width = 80;
+ 
+
+@@ -950,9 +972,14 @@
+             raw_source: None,
+         },
+     );
+ 
+-    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     state.viewport_height = 20;
+     state.last_content_width = 80;
+     // Untracked files collapse by default: banner only, no hunk starts.
+     assert!(state.collapsed_files.contains(&0));
+
+@@ -973,9 +1000,14 @@
+ 
+ #[test]
+ fn test_sub_row_navigation_through_notes_and_wrapped_lines() {
+     let out = sample_output();
+-    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     state.last_content_width = 80;
+     state.viewport_height = 20;
+ 
+     // Position cursor on row 2 (code row without hunk divider)
+
+@@ -1034,9 +1066,14 @@
+ 
+ #[test]
+ fn test_viewport_scrolling_through_tall_content_without_min_vis_snap() {
+     let out = sample_output();
+-    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     state.last_content_width = 80;
+     state.viewport_height = 10;
+ 
+     state.row_idx = 1;
+
+@@ -1067,9 +1104,14 @@
+ #[test]
+ fn test_viewport_scrolling_through_tall_wrapped_diff_line_without_min_vis_snap() {
+     let mut out = sample_output();
+     out.files[0].rows[0].text = "word ".repeat(300);
+-    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     state.last_content_width = 80;
+     state.viewport_height = 10;
+ 
+     let target_row = state.first_row_of_file(0) + 1;
+
+@@ -1096,9 +1138,14 @@
+ 
+ #[test]
+ fn test_hunk_divider_selectable_navigation() {
+     let out = sample_output();
+-    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     state.last_content_width = 80;
+     assert!(state.flat[0].is_file_header);
+     state.row_idx = 0;
+     state.vis_line = 0;
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/notes/tests.rs</b> <code>(29kB ➞ 30kB: -16 +96)</code></summary>
+
+```diff
+@@ -99,9 +99,14 @@
+ #[test]
+ fn test_note_commit_persists_and_deletes() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let notes_path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path.clone());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        notes_path.clone(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     let file = state.current_file().unwrap().path.clone();
+     state.note_draft = Some("check this **carefully**".into());
+     state.commit_note_draft();
+
+@@ -149,9 +154,14 @@
+ #[test]
+ fn test_note_commit_records_line_hash() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let notes_path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path);
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        notes_path,
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     let file = state.current_file().unwrap().path.clone();
+     state.note_draft = Some("note with hash".into());
+     state.commit_note_draft();
+
+@@ -169,9 +179,14 @@
+ #[test]
+ fn test_note_callout_anchoring_and_banner_placement() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let notes_path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path);
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        notes_path,
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     let file = state.current_file().unwrap().path.clone();
+     let banner_idx = state.first_row_of_file(state.current_file_idx());
+ 
+     // 1. Note with matching line_hash anchors cleanly -> inline callout
+
+@@ -275,9 +290,14 @@
+ #[test]
+ fn test_notes_dynamic_sync_updates_counts_and_preserves_banner_notes() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let notes_path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path);
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        notes_path,
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     let file = state.current_file().unwrap().path.clone();
+     let banner_idx = state.first_row_of_file(state.current_file_idx());
+ 
+     // Initially zero notes
+
+@@ -332,9 +352,14 @@
+ #[test]
+ fn test_note_callouts_render_across_all_files_and_banners() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let notes_path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(multi_file_output(), "test_repo".into(), notes_path);
++    let mut state = AppState::new(
++        multi_file_output(),
++        "test_repo".into(),
++        notes_path,
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     // Initial cursor is on file 0 (first.rs)
+     assert_eq!(state.current_file_idx(), 0);
+ 
+
+@@ -379,9 +404,14 @@
+ #[test]
+ fn test_note_callouts_on_collapsed_file_render_on_banner() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let notes_path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(multi_file_output(), "test_repo".into(), notes_path);
++    let mut state = AppState::new(
++        multi_file_output(),
++        "test_repo".into(),
++        notes_path,
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     let matching_hash = hash_line_content("    let a = 20;");
+     add_note(
+         &mut state.notes,
+
+@@ -427,9 +457,14 @@
+ #[test]
+ fn test_note_callouts_full_markdown_multiline_and_wrap() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let notes_path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(multi_file_output(), "test_repo".into(), notes_path);
++    let mut state = AppState::new(
++        multi_file_output(),
++        "test_repo".into(),
++        notes_path,
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     let note_text = "Test *Markdown* **formatting:**\n\n`this is a code span` with a comment.\n\n* List item one\n* List item two with a very long line that should certainly wrap when the terminal width is constrained\n\n```bash\nif [ -f hello.txt ]; then\n  cat hello.txt\nfi\n```";
+ 
+     let banner_idx = state.first_row_of_file(0);
+
+@@ -532,9 +567,14 @@
+ #[test]
+ fn test_note_callout_gutter_band_and_terminal_line() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let notes_path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(multi_file_output(), "test_repo".into(), notes_path);
++    let mut state = AppState::new(
++        multi_file_output(),
++        "test_repo".into(),
++        notes_path,
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     let banner_idx = state.first_row_of_file(0);
+ 
+     add_note(
+         &mut state.notes,
+
+@@ -597,9 +637,14 @@
+ #[test]
+ fn test_note_callout_empty_text_renders_one_line() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let notes_path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(multi_file_output(), "test_repo".into(), notes_path);
++    let mut state = AppState::new(
++        multi_file_output(),
++        "test_repo".into(),
++        notes_path,
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     let banner_idx = state.first_row_of_file(0);
+ 
+     add_note(
+         &mut state.notes,
+
+@@ -627,9 +672,14 @@
+ #[test]
+ fn test_note_callout_long_line_wrapping() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let notes_path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(multi_file_output(), "test_repo".into(), notes_path);
++    let mut state = AppState::new(
++        multi_file_output(),
++        "test_repo".into(),
++        notes_path,
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     let banner_idx = state.first_row_of_file(0);
+ 
+     // A very long single line that will exceed the gutter + text_cols at
+     // content_width = 50
+
+@@ -682,9 +732,14 @@
+ #[test]
+ fn test_table_note_width_at_narrow_content_width() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let notes_path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path);
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        notes_path,
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     let banner_idx = state.first_row_of_file(0);
+     let table = "| State & Style | Alignment & Code | Metrics | Long Tokens & Wrapping |\n| :--- | :---: | ---: | :--- |\n| ✅ **Ready** | `cargo test` | 100.0% | Normal text with multiple wrapped words |\n| 🔄 *Active* | [diffuse](https://diffuse.rs) | +42 ms | Supercalifragilisticexpialidocious |\n| ⬜ Pending | ~~deprecated~~ | $1,234.56 | `diffuse::render::terminal::wrap_cell` |\n| 🦀 **Mixed** 🚀 | *italic* & **bold** | -99 | **Bold across multiple lines when squashed** |\n| ⚠️ Warning | | 0.00 | Unicode: 👩‍💻 and 🇩🇪 |";
+     add_note(
+         &mut state.notes,
+
+@@ -720,9 +775,14 @@
+ #[test]
+ fn test_targeted_note_deletion_multiple_notes_on_same_row() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let notes_path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path.clone());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        notes_path.clone(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     let file = state.current_file().unwrap().path.clone();
+ 
+     // Commit two notes on the first code row
+     state.note_draft = Some("First note".into());
+
+@@ -764,9 +824,14 @@
+ #[test]
+ fn test_targeted_note_editing_preserves_id_and_updates_text() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let notes_path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path.clone());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        notes_path.clone(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     let file = state.current_file().unwrap().path.clone();
+ 
+     state.note_draft = Some("Original comment text".into());
+     state.commit_note_draft();
+
+@@ -799,9 +864,14 @@
+ #[test]
+ fn test_delete_note_disabled_on_diff_row_without_selection() {
+     let notes_file = tempfile::NamedTempFile::new().unwrap();
+     let notes_path = notes_file.path().to_path_buf();
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), notes_path.clone());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        notes_path.clone(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     let file = state.current_file().unwrap().path.clone();
+ 
+     state.note_draft = Some("Keep me safe".into());
+     state.commit_note_draft();
+
+@@ -821,9 +891,14 @@
+ 
+ #[test]
+ fn test_style_focused_note_line() {
+     use crate::app::notes::style_focused_note_line;
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     state.note_draft = Some("test note".into());
+     state.commit_note_draft();
+     let callouts = state.note_callouts(80);
+     let note_line = callouts.values().next().unwrap().first().unwrap();
+
+@@ -860,9 +935,14 @@
+ }
+ 
+ #[test]
+ fn test_multiline_note_stripe_entirely_cyan_when_cursor_on_any_line() {
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     state.note_draft = Some("- First line\n- Second line\n- Third line".into());
+     state.commit_note_draft();
+ 
+     // Row 1 has: vis_line 0 = hunk div, vis_line 1 = code seg,
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/selection/tests.rs</b> <code>(4kB ➞ 4.3kB: -4 +24)</code></summary>
+
+```diff
+@@ -37,9 +37,14 @@
+ }
+ 
+ #[test]
+ fn test_selection_anchor_span_snaps_to_coord_rows() {
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     // flat[0] is the file header (no coordinate); AppState starts on the
+     // first coordinate row (1020). The engine pads the hunk with empty
+     // above-context rows (1022-1024), then the real rows: ctx
+     // " let x = 1;" (1025), the mod pair (1026), the add (1027). Walk to
+
+@@ -65,9 +70,14 @@
+ }
+ 
+ #[test]
+ fn test_selection_v_confirm_clears_anchor_and_band_renders() {
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     for _ in 0..3 {
+         state.move_down();
+     }
+     state.start_or_confirm_selection();
+
+@@ -96,9 +106,14 @@
+ }
+ 
+ #[test]
+ fn test_selection_requires_coord_rows() {
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     // Anchor on the file header (no coordinate) and confirm in place: the
+     // range collapses onto the header which carries no line number, so
+     // the reference computes no selection.
+     state.row_idx = 0;
+
+@@ -109,9 +124,14 @@
+     assert!(state.confirmed_sel.is_none(), "header has no coordinate");
+ 
+     // Anchoring on the header then walking onto a coordinate row snaps
+     // the low end down to the first coordinate row of the file.
+-    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        sample_output(),
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     state.row_idx = 0;
+     state.vis_line = 0;
+     state.start_or_confirm_selection();
+     state.move_down();
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/sync/tests.rs</b> <code>(3.7kB ➞ 3.9kB: -2 +12)</code></summary>
+
+```diff
+@@ -31,9 +31,14 @@
+         branch: "main".into(),
+         untracked_skipped: Vec::new(),
+     };
+ 
+-    let mut state = AppState::new(initial_output, "test_repo".into(), temp_notes_path());
++    let mut state = AppState::new(
++        initial_output,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+     state.is_streaming = true;
+     assert_eq!(state.output.files.len(), 0);
+ 
+     let files: Vec<OutputFile> = consumer.collect();
+
+@@ -77,9 +82,14 @@
+ 
+     // Simulate streaming: start with empty AppState and append files one by one
+     let mut empty_output = output.clone();
+     empty_output.files.clear();
+-    let mut state = AppState::new(empty_output, "diffuse".into(), temp_notes_path());
++    let mut state = AppState::new(
++        empty_output,
++        "diffuse".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
+ 
+     for file in output.files {
+         state.append_file(file);
+     }
 ```
 
 </details>
@@ -5620,480 +7226,6 @@
          Badge { idx: 0, total: 1 },
          false,
          true,
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/view/header.rs</b> <code>(18kB ➞ 20kB: -76 +121)</code></summary>
-
-```diff
-@@ -2,14 +2,14 @@
- 
- use crate::{
-     core::{counts::FileCounts, wire::OutputFile},
-     render::{
--        slice_by_visual_width,
-+        ColorExt, slice_by_visual_width,
-         width::{display_width, grapheme_width},
-     },
- };
- use ratatui::{
--    style::{Color, Modifier, Style},
-+    style::{Modifier, Style},
-     text::{Line, Span},
- };
- use smallvec::SmallVec;
- use unicode_segmentation::UnicodeSegmentation;
-
-@@ -195,27 +195,30 @@
- /// Format mod counts as a plain text string (`−dels`, `+adds`, `~mods`,
- /// `≈movs`, `💬 notes`), omitting zero counts. Returns an empty string when
- /// all counts are zero.
- pub fn format_counts_plain(counts: &FileCounts) -> String {
--    count_cells(counts)
-+    counts
-+        .segments()
-         .iter()
--        .map(|cell| format!("{}{}", cell.marker, cell.value))
-+        .map(|seg| format!("{}{}", seg.marker, seg.value))
-         .collect::<Vec<_>>()
-         .join(" ")
- }
- 
- /// Format mod counts as an ANSI-highlighted string (`−dels`, `+adds`, `~mods`,
- /// `≈movs`, `💬 notes`), omitting zero counts. Returns an empty string when
- /// all counts are zero.
--pub fn format_counts_ansi(counts: &FileCounts) -> String {
--    count_cells(counts)
-+pub fn format_counts_ansi(counts: &FileCounts, palette: &crate::render::ThemePalette) -> String {
-+    count_cells(counts, palette)
-         .iter()
-         .enumerate()
-         .map(|(i, cell)| {
-             let sep = if i == 0 { "" } else { " " };
-             format!(
--                "{sep}\x1b[1m\x1b[38;5;{}m{}{}\x1b[0m",
--                cell.color, cell.marker, cell.value
-+                "{sep}\x1b[1m{}{}{}\x1b[0m",
-+                cell.color.fg_code(),
-+                cell.marker,
-+                cell.value
-             )
-         })
-         .collect::<String>()
- }
-
-@@ -223,16 +226,19 @@
- /// Format mod counts as styled Ratatui [`Span`]s (`−dels`, `+adds`, `~mods`,
- /// `≈movs`, `💬 notes`), omitting zero counts. At most five spans are ever
- /// produced, stored inline without heap allocation. Returns an empty vec
- /// when all counts are zero.
--pub fn format_counts_spans(counts: &FileCounts) -> SmallVec<[Span<'static>; 5]> {
-+pub fn format_counts_spans(
-+    counts: &FileCounts,
-+    palette: &crate::render::ThemePalette,
-+) -> SmallVec<[Span<'static>; 5]> {
-     let mut spans: SmallVec<[Span<'static>; 5]> = SmallVec::new();
--    for (i, cell) in count_cells(counts).iter().enumerate() {
-+    for (i, cell) in count_cells(counts, palette).iter().enumerate() {
-         let prefix = if i == 0 { "" } else { " " };
-         spans.push(Span::styled(
-             format!("{prefix}{}{}", cell.marker, cell.value),
-             Style::default()
--                .fg(Color::Indexed(cell.color))
-+                .fg(crate::view::to_color(cell.color))
-                 .add_modifier(Modifier::BOLD),
-         ));
-     }
-     spans
-
-@@ -240,60 +246,89 @@
- 
- /// Render the top review header bar: repo name, branch/commit-range glyph,
- /// global counts, and common directory prefix. Per-file path and counts live
- /// in the secondary status bar.
-+#[expect(clippy::too_many_arguments)]
- pub fn render_header_bar(
-     repo: &str,
-     width: usize,
-     common_prefix: Option<&str>,
-     global_counts: Option<FileCounts>,
-     branch: Option<&str>,
-     commit_range: Option<&str>,
-     is_staged: bool,
-+    palette: &crate::render::ThemePalette,
- ) -> Vec<String> {
-     let branch_seg = if let Some(range) = commit_range
-         && !range.is_empty()
-     {
--        format!(" \x1b[38;5;244m\u{2387}\x1b[0m\x1b[1m\x1b[38;5;252m{range}\x1b[0m")
-+        format!(
-+            " {}\u{2387}\x1b[0m\x1b[1m{}{range}\x1b[0m",
-+            palette.header_dim.fg_code(),
-+            palette.header_branch.fg_code()
-+        )
-     } else if let Some(b) = branch.filter(|b| !b.is_empty()) {
-         let staged_badge = if is_staged {
--            " \x1b[38;5;244m(\x1b[1m\x1b[38;5;120mstaged\x1b[0m\x1b[38;5;244m)\x1b[0m"
-+            format!(
-+                " {}(\x1b[1m{}staged\x1b[0m{})",
-+                palette.header_dim.fg_code(),
-+                palette.header_staged.fg_code(),
-+                palette.header_dim.fg_code()
-+            )
-         } else {
--            ""
-+            String::new()
-         };
--        format!(" \x1b[38;5;244m\u{2387}\x1b[0m\x1b[1m\x1b[38;5;252m{b}\x1b[0m{staged_badge}")
-+        format!(
-+            " {}\u{2387}\x1b[0m\x1b[1m{}{b}\x1b[0m{staged_badge}",
-+            palette.header_dim.fg_code(),
-+            palette.header_branch.fg_code()
-+        )
-     } else if is_staged {
--        " \x1b[38;5;244m\u{2387}(\x1b[1m\x1b[38;5;120mstaged\x1b[0m\x1b[38;5;244m)\x1b[0m"
--            .to_string()
-+        format!(
-+            " {}\u{2387}(\x1b[1m{}staged\x1b[0m{})",
-+            palette.header_dim.fg_code(),
-+            palette.header_staged.fg_code(),
-+            palette.header_dim.fg_code()
-+        )
-     } else {
-         String::new()
-     };
-     // No dot before the global counts: the branch glyph (or repo name)
-     // already separates them.
-     let global_counts_seg = match global_counts {
-         Some(ref gc) if !gc.is_empty() => {
--            format!(" {}", format_counts_ansi(gc))
-+            format!(" {}", format_counts_ansi(gc, palette))
-         }
-         _ => String::new(),
-     };
- 
-     let prefix_seg = if let Some(pfx) = common_prefix
-         && !pfx.is_empty()
-     {
--        format!(" \x1b[38;5;240m·\x1b[0m \x1b[1m\x1b[38;5;152m{pfx}\x1b[0m")
-+        format!(
-+            " {}·\x1b[0m \x1b[1m{}{pfx}\x1b[0m",
-+            palette.header_dim.fg_code(),
-+            palette.header_prefix.fg_code()
-+        )
-     } else {
-         String::new()
-     };
- 
--    let head_raw =
--        format!(" \x1b[1m\x1b[38;5;117m{repo}\x1b[0m{branch_seg}{global_counts_seg}{prefix_seg}");
-+    let head_raw = format!(
-+        " \x1b[1m{}{repo}\x1b[0m{branch_seg}{global_counts_seg}{prefix_seg}",
-+        palette.header_repo.fg_code()
-+    );
-     let wrapped = wrap_text_by_visual_width(&head_raw, width);
-     wrapped
-         .into_iter()
-         .map(|piece| {
-             let piece_vw = visible_width(&piece);
-             let pad = " ".repeat(width.saturating_sub(piece_vw));
--            format!("\x1b[48;5;237m\x1b[1m\x1b[38;5;231m{piece}{pad}\x1b[0m")
-+            format!(
-+                "{}\x1b[1m{}{piece}{pad}\x1b[0m",
-+                palette.header_bar_bg.bg_code(),
-+                palette.header_bar_fg.fg_code()
-+            )
-         })
-         .collect()
- }
- 
-
-@@ -314,8 +349,10 @@
-     /// Current file whose sub-path and counts lead the status bar.
-     pub file: Option<&'a OutputFile>,
-     /// Change counts of the current hunk, shown after the hunk badge.
-     pub hunk_counts: Option<FileCounts>,
-+    /// Active theme for status bar styling.
-+    pub theme: &'a crate::render::DiffuseTheme,
- }
- 
- /// Current file path stripped of the shared directory prefix, rendering
- /// renames as `old -> new`.
-
-@@ -358,53 +395,59 @@
- /// abbreviated badges → path truncation → wrap) emitted as escape runs.
- pub fn render_status_bar(ctx: StatusBarContext<'_>) -> Vec<String> {
-     use super::status_layout::{StatusSegment, status_layout};
- 
-+    let bg_code = ctx.theme.palette.status_bar_bg.bg_code();
-+
-     let seg_ansi = |seg: &StatusSegment| -> String {
-         let bold = if seg.bold { "\x1b[1m" } else { "" };
-         let bold_off = if seg.bold { "\x1b[22m" } else { "" };
-         format!(
--            "\x1b[38;5;{}m{bold}{}{bold_off}\x1b[0m",
--            seg.color, seg.text
-+            "{}{bold}{}{bold_off}\x1b[39m",
-+            seg.color.fg_code(),
-+            seg.text
-         )
-     };
-+
-     let layout = status_layout(&ctx);
-     let line: String = layout.segments.iter().map(seg_ansi).collect();
-     if !layout.wraps {
-         let vw = visible_width(&line);
-         return vec![format!(
--            "{line}{}\x1b[0m",
-+            "{bg_code}{line}{}\x1b[0m",
-             " ".repeat(ctx.width.saturating_sub(vw))
-         )];
-     }
-     wrap_text_by_visual_width(&line, ctx.width)
-         .into_iter()
-         .map(|piece| {
-             let piece_vw = visible_width(&piece);
-             let pad = " ".repeat(ctx.width.saturating_sub(piece_vw));
--            format!("{piece}{pad}\x1b[0m")
-+            format!("{bg_code}{piece}{pad}\x1b[0m")
-         })
-         .collect()
- }
- 
- /// Render the bottom navigation key-bindings ribbon.
--pub fn render_bottom_ribbon(width: usize) -> (String, String) {
--    let divider = format!(
--        "\x1b[38;5;244m {}\x1b[39m",
--        "─".repeat(width.saturating_sub(2).min(60))
--    );
-+pub fn render_bottom_ribbon(
-+    width: usize,
-+    palette: &crate::render::ThemePalette,
-+) -> (String, String) {
-+    let div_str = format!(" {}", "─".repeat(width.saturating_sub(2).min(60)));
-+    let divider = format!("{}{div_str}\x1b[39m", palette.ribbon_divider.fg_code());
-     let ribbon_text = truncate_pad(
--        " [?]help [q]uit [j/k]move [n/p]file [J/K]hunk [Enter]toggle [v]select [m]note [o]edit [s]tage [t]staged [x]discard",
-+        " [?]help [q]uit [j/k]move [n/p]file [J/K]hunk [Enter]toggle [v]select [m]note [o]edit [s]tage [t]staged [T]theme [x]discard",
-         width.saturating_sub(1),
-     );
--    let ribbon = format!("\x1b[38;5;244m{ribbon_text}\x1b[39m");
-+
-+    let ribbon = format!("{}{ribbon_text}\x1b[39m", palette.ribbon_text.fg_code());
-     (divider, ribbon)
- }
- 
- /// Render the review header bar as a styled Ratatui [`Line`] with theme
- /// support: repo name, branch/commit-range glyph, global counts, and common
- /// directory prefix.
--pub fn header_bar_line_themed(
-+pub fn header_bar_line(
-     repo: &str,
-     theme: &crate::render::DiffuseTheme,
-     common_prefix: Option<&str>,
-     global_counts: Option<FileCounts>,
-
-@@ -416,9 +459,9 @@
-         Span::raw(" "),
-         Span::styled(
-             repo.to_string(),
-             Style::default()
--                .fg(Color::Indexed(117))
-+                .fg(crate::view::to_color(theme.palette.header_repo))
-                 .add_modifier(Modifier::BOLD),
-         ),
-     ];
- 
-
-@@ -426,116 +469,110 @@
-         && !range.is_empty()
-     {
-         spans.push(Span::styled(
-             " \u{2387}",
--            Style::default().fg(Color::Indexed(244)),
-+            Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
-         ));
-         spans.push(Span::styled(
-             range.to_string(),
-             Style::default()
--                .fg(Color::Indexed(252))
-+                .fg(crate::view::to_color(theme.palette.header_branch))
-                 .add_modifier(Modifier::BOLD),
-         ));
-     } else if let Some(b) = branch.filter(|b| !b.is_empty()) {
-         spans.push(Span::styled(
-             " \u{2387}",
--            Style::default().fg(Color::Indexed(244)),
-+            Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
-         ));
-         spans.push(Span::styled(
-             b.to_string(),
-             Style::default()
--                .fg(Color::Indexed(252))
-+                .fg(crate::view::to_color(theme.palette.header_branch))
-                 .add_modifier(Modifier::BOLD),
-         ));
-         if is_staged {
--            spans.push(Span::styled(" (", Style::default().fg(Color::Indexed(244))));
-+            spans.push(Span::styled(
-+                " (",
-+                Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
-+            ));
-             spans.push(Span::styled(
-                 "staged",
-                 Style::default()
--                    .fg(Color::Indexed(120))
-+                    .fg(crate::view::to_color(theme.palette.header_staged))
-                     .add_modifier(Modifier::BOLD),
-             ));
--            spans.push(Span::styled(")", Style::default().fg(Color::Indexed(244))));
-+            spans.push(Span::styled(
-+                ")",
-+                Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
-+            ));
-         }
-     } else if is_staged {
-         spans.push(Span::styled(
-             " \u{2387}",
--            Style::default().fg(Color::Indexed(244)),
-+            Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
-+        ));
-+        spans.push(Span::styled(
-+            "(",
-+            Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
-         ));
--        spans.push(Span::styled("(", Style::default().fg(Color::Indexed(244))));
-         spans.push(Span::styled(
-             "staged",
-             Style::default()
--                .fg(Color::Indexed(120))
-+                .fg(crate::view::to_color(theme.palette.header_staged))
-                 .add_modifier(Modifier::BOLD),
-         ));
--        spans.push(Span::styled(")", Style::default().fg(Color::Indexed(244))));
-+        spans.push(Span::styled(
-+            ")",
-+            Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
-+        ));
-     }
- 
-     if let Some(ref gc) = global_counts
-         && !gc.is_empty()
-     {
-         // No dot separator: the branch glyph (or repo name) already
-         // separates the global counts.
-         spans.push(Span::raw(" "));
--        spans.extend(format_counts_spans(gc));
-+        spans.extend(format_counts_spans(gc, &theme.palette));
-     }
- 
-     if let Some(pfx) = common_prefix
-         && !pfx.is_empty()
-     {
-         spans.push(Span::styled(
-             " · ",
--            Style::default().fg(Color::Indexed(240)),
-+            Style::default().fg(crate::view::to_color(theme.palette.header_dim)),
-         ));
-         spans.push(Span::styled(
-             pfx.to_string(),
-             Style::default()
--                .fg(Color::Indexed(152))
-+                .fg(crate::view::to_color(theme.palette.header_prefix))
-                 .add_modifier(Modifier::BOLD),
-         ));
-     }
- 
-     let bg = crate::view::to_color(theme.palette.header_bar_bg);
-     Line::from(spans).style(Style::default().bg(bg))
- }
- 
--/// Render the review header bar as a styled Ratatui [`Line`].
--pub fn header_bar_line(
--    repo: &str,
--    common_prefix: Option<&str>,
--    global_counts: Option<FileCounts>,
--    branch: Option<&str>,
--    commit_range: Option<&str>,
--    is_staged: bool,
--) -> Line<'static> {
--    header_bar_line_themed(
--        repo,
--        &crate::render::DiffuseTheme::from_env(),
--        common_prefix,
--        global_counts,
--        branch,
--        commit_range,
--        is_staged,
--    )
--}
--
- /// Render the secondary status bar as a styled Ratatui [`Line`], consuming
- /// the same shared [`status_layout`](super::status_layout) cascade as the
- /// ANSI path.
- pub fn status_bar_line(ctx: StatusBarContext<'_>) -> Line<'static> {
-     use super::status_layout::{StatusSegment, status_layout};
- 
-     let seg_span = |seg: &StatusSegment| -> Span<'static> {
--        let mut style = Style::default().fg(Color::Indexed(seg.color));
-+        let mut style = Style::default().fg(crate::view::to_color(seg.color));
-         if seg.bold {
-             style = style.add_modifier(Modifier::BOLD);
-         }
-         Span::styled(seg.text.to_string(), style)
-     };
-+
-     let layout = status_layout(&ctx);
-     let spans: Vec<Span<'static>> = layout.segments.iter().map(seg_span).collect();
--    padded_line(spans, ctx.width)
-+    let bg = crate::view::to_color(ctx.theme.palette.status_bar_bg);
-+    padded_line(spans, ctx.width).style(Style::default().bg(bg))
- }
- 
- /// Pad spans with trailing spaces to `width` and wrap into a [`Line`].
- fn padded_line(mut spans: Vec<Span<'static>>, width: usize) -> Line<'static> {
-
-@@ -547,25 +584,32 @@
- }
- 
- /// Render the bottom navigation key-bindings ribbon as styled Ratatui
- /// [`Line`]s.
--pub fn bottom_ribbon_lines(width: usize) -> (Line<'static>, Line<'static>) {
-+pub fn bottom_ribbon_lines(
-+    width: usize,
-+    palette: &crate::render::ThemePalette,
-+) -> (Line<'static>, Line<'static>) {
-+    let bg = crate::view::to_color(palette.bg_base);
-     let div_str = truncate_pad(
-         &format!(" {}", "─".repeat(width.saturating_sub(2).min(60))),
-         width,
-     );
-     let divider = Line::from(Span::styled(
-         div_str,
--        Style::default().fg(Color::Indexed(244)),
--    ));
-+        Style::default().fg(crate::view::to_color(palette.ribbon_divider)),
-+    ))
-+    .style(Style::default().bg(bg));
-     let ribbon_text = truncate_pad(
--        " [?]help [q]uit [j/k]move [n/p]file [J/K]hunk [Enter]toggle [v]select [m]note [o]edit [s]tage [x]discard",
-+        " [?]help [q]uit [j/k]move [n/p]file [J/K]hunk [Enter]toggle [v]select [m]note [o]edit [s]tage [t]staged [T]theme [x]discard",
-         width,
-     );
-+
-     let ribbon = Line::from(Span::styled(
-         ribbon_text,
--        Style::default().fg(Color::Indexed(244)),
--    ));
-+        Style::default().fg(crate::view::to_color(palette.ribbon_text)),
-+    ))
-+    .style(Style::default().bg(bg));
-     (divider, ribbon)
- }
- 
- #[cfg(test)]
 ```
 
 </details>
@@ -6843,725 +7975,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/view/modals.rs</b> <code>(30kB ➞ 32kB: -77 +135)</code></summary>
-
-```diff
-@@ -12,9 +12,9 @@
- use crate::{
-     core::wire::PipelineOutput,
-     finder::FileFinderState,
-     render::{
--        DiffuseTheme, render_row_segment, styled_prefix,
-+        ColorExt, DiffuseTheme, render_row_segment, styled_prefix,
-         width::{char_width, display_width},
-     },
- };
- 
-
-@@ -30,9 +30,9 @@
-     }
- }
- 
- /// Render the `?` key-bindings modal as full-screen overlay lines.
--pub fn render_help_modal(width: usize, height: usize) -> Vec<String> {
-+pub fn render_help_modal(width: usize, height: usize, theme: &DiffuseTheme) -> Vec<String> {
-     let key_w = if width < 48 {
-         16
-     } else if width < 58 {
-         22
-
-@@ -52,23 +52,31 @@
-         ("w", "toggle word diff"),
-         ("y", "toggle syntax highlight"),
-         ("R", "toggle raw diff view"),
-         ("t", "toggle staged / unstaged"),
-+        ("T", "toggle light / dark theme"),
-         ("a · +", "expand all context lines"),
-         ("c / C", "reset hunk / all context"),
-         ("m", "new note"),
-         ("d", "delete note"),
-         ("?", "toggle help"),
-         ("q · Ctrl+c", "quit"),
-     ];
- 
-+    let p = &theme.palette;
-+    let bg_code = p.modal_bg.bg_code();
-+    let border_code = p.modal_border.fg_code();
-+    let title_code = p.modal_title.fg_code();
-+    let text_code = p.modal_text.fg_code();
-+    let dim_code = p.modal_dim.fg_code();
-+
-     let mut lines = Vec::new();
-     lines.push(format!(
--        "\x1b[48;5;236m\x1b[1m\x1b[38;5;231m{}\x1b[0m",
-+        "{bg_code}\x1b[1m{title_code}{}\x1b[0m",
-         truncate_pad("  KEY BINDINGS", width)
-     ));
-     lines.push(format!(
--        "\x1b[48;5;236m\x1b[38;5;240m{}\x1b[0m",
-+        "{bg_code}{border_code}{}\x1b[0m",
-         "─".repeat(width)
-     ));
- 
-     for (key, desc) in entries {
-
-@@ -82,21 +90,21 @@
-             let d = wrapped_descs.get(i).map(|s| s.as_str()).unwrap_or("");
-             let k_str = truncate_pad(k, key_w);
-             let line_raw = format!("  {k_str} {d}");
-             lines.push(format!(
--                "\x1b[48;5;236m\x1b[38;5;255m{}\x1b[0m",
-+                "{bg_code}{text_code}{}\x1b[0m",
-                 truncate_pad(&line_raw, width)
-             ));
-         }
-     }
- 
-     lines.push(format!(
--        "\x1b[48;5;236m\x1b[38;5;244m{}\x1b[0m",
-+        "{bg_code}{dim_code}{}\x1b[0m",
-         truncate_pad("  ? · Esc to close", width)
-     ));
- 
-     while lines.len() < height {
--        lines.push(format!("\x1b[48;5;236m{}\x1b[0m", " ".repeat(width)));
-+        lines.push(format!("{bg_code}{}\x1b[0m", " ".repeat(width)));
-     }
- 
-     lines
- }
-
-@@ -150,9 +158,9 @@
- }
- 
- /// Render the Help Modal directly as a full-screen Ratatui widget popup with
- /// rounded borders.
--pub fn render_help_modal_widget(f: &mut Frame, area: Rect) {
-+pub fn render_help_modal_widget(f: &mut Frame, theme: &DiffuseTheme, area: Rect) {
-     let entries: &[(&str, &str)] = &[
-         ("j · ↓ / k · ↑", "next / prev line"),
-         ("J · } / K · {", "next / prev hunk"),
-         ("Space · PgDn · Ctrl+d · Ctrl+f", "page down"),
-
-@@ -164,8 +172,9 @@
-         ("w", "toggle word diff"),
-         ("y", "toggle syntax highlight"),
-         ("R", "toggle raw diff view"),
-         ("t", "toggle staged / unstaged"),
-+        ("T", "toggle light / dark theme"),
-         ("a · +", "expand all context lines"),
-         ("c / C", "reset hunk / all context"),
-         ("m", "new note"),
-         ("d", "delete note"),
-
-@@ -174,22 +183,23 @@
-     ];
- 
-     f.render_widget(Clear, area);
- 
-+    let p = &theme.palette;
-     let block = Block::default()
-         .borders(Borders::ALL)
-         .border_type(BorderType::Rounded)
-         .title(" KEY BINDINGS · ? / Esc close ")
-         .title_style(
-             Style::default()
--                .fg(Color::Indexed(231))
-+                .fg(crate::view::to_color(p.modal_title))
-                 .add_modifier(Modifier::BOLD),
-         )
--        .border_style(Style::default().fg(Color::Indexed(240)))
-+        .border_style(Style::default().fg(crate::view::to_color(p.modal_border)))
-         .style(
-             Style::default()
--                .bg(Color::Indexed(236))
--                .fg(Color::Indexed(252)),
-+                .bg(crate::view::to_color(p.modal_bg))
-+                .fg(crate::view::to_color(p.modal_text)),
-         );
- 
-     let inner_w = area.width.saturating_sub(2) as usize;
-     let key_w = if inner_w < 44 {
-
-@@ -213,18 +223,21 @@
-             lines.push(Line::from(vec![
-                 Span::styled(
-                     format!(" {:<key_w$} ", k),
-                     Style::default()
--                        .fg(Color::Indexed(51))
-+                        .fg(crate::view::to_color(p.accent))
-                         .add_modifier(Modifier::BOLD),
-                 ),
--                Span::styled(d.to_string(), Style::default().fg(Color::Indexed(252))),
-+                Span::styled(
-+                    d.to_string(),
-+                    Style::default().fg(crate::view::to_color(p.modal_text)),
-+                ),
-             ]));
-         }
-     }
- 
--    let p = Paragraph::new(lines).block(block);
--    f.render_widget(p, area);
-+    let p_widget = Paragraph::new(lines).block(block);
-+    f.render_widget(p_widget, area);
- }
- 
- /// Render the fuzzy file finder popup dialog covering the full screen with a
- /// top finder list and bottom diff preview.
-
-@@ -232,9 +245,15 @@
-     output: &PipelineOutput,
-     finder: &FileFinderState,
-     width: usize,
-     height: usize,
-+    theme: &DiffuseTheme,
- ) -> Vec<String> {
-+    let p = &theme.palette;
-+    let bg_code = p.modal_bg.bg_code();
-+    let border_code = p.modal_border.fg_code();
-+    let title_code = p.modal_title.fg_code();
-+
-     let mut lines = Vec::new();
- 
-     let header_info = if width < 50 {
-         format!(
-
-@@ -257,31 +276,31 @@
-             finder.matches.len()
-         )
-     };
-     lines.push(format!(
--        "\x1b[48;5;236m\x1b[1m\x1b[38;5;231m{}\x1b[0m",
-+        "{bg_code}\x1b[1m{title_code}{}\x1b[0m",
-         truncate_pad(&header_info, width)
-     ));
-     lines.push(format!(
--        "\x1b[48;5;236m\x1b[38;5;240m{}\x1b[0m",
-+        "{bg_code}{border_code}{}\x1b[0m",
-         "─".repeat(width)
-     ));
- 
-     let prompt = format!("  @ {}█", finder.query);
-     lines.push(format!(
--        "\x1b[48;5;236m\x1b[1m\x1b[38;5;231m{}\x1b[0m",
-+        "{bg_code}\x1b[1m{title_code}{}\x1b[0m",
-         truncate_pad(&prompt, width)
-     ));
-     lines.push(format!(
--        "\x1b[48;5;236m\x1b[38;5;240m{}\x1b[0m",
-+        "{bg_code}{border_code}{}\x1b[0m",
-         "─".repeat(width)
-     ));
- 
-     let max_visible = 6.min(height.saturating_sub(10).max(3));
-     let total = finder.matches.len();
-     if total == 0 {
-         lines.push(format!(
--            "\x1b[48;5;236m\x1b[38;5;240m{}\x1b[0m",
-+            "{bg_code}{border_code}{}\x1b[0m",
-             truncate_pad("  No matching files in diff", width)
-         ));
-     } else {
-         let start = if total <= max_visible || finder.selected_idx < max_visible {
-
-@@ -297,46 +316,46 @@
-             let f = &output.files[m.file_idx];
-             let prefix = if is_sel { "▶ " } else { "  " };
-             let stats = format!("+{} -{} ~{}", f.counts.adds, f.counts.dels, f.counts.mods);
- 
--            let bg_code = if is_sel {
--                "\x1b[48;5;239m"
-+            let row_bg_code = if is_sel {
-+                p.modal_selected_bg.bg_code()
-             } else {
--                "\x1b[48;5;236m"
-+                p.modal_bg.bg_code()
-             };
-             let stats_color = if is_sel {
--                "\x1b[38;5;248m"
-+                p.modal_selected_fg.fg_code()
-             } else {
--                "\x1b[38;5;242m"
-+                p.modal_dim.fg_code()
-             };
-             let prefix_color = if is_sel {
--                "\x1b[1m\x1b[38;5;120m"
-+                format!("\x1b[1m{}", p.count_adds.fg_code())
-             } else {
--                "\x1b[38;5;244m"
-+                p.modal_dim.fg_code()
-             };
- 
-             let prefix_w = visible_width(prefix);
-             let stats_w = stats.len();
-             let right_margin = 2;
-             let avail_path_w = width.saturating_sub(prefix_w + 2 + stats_w + right_margin);
- 
-             let (path_display, path_vis_w) =
--                format_path_matches(&m.path, &m.match_indices, avail_path_w, is_sel);
-+                format_path_matches(&m.path, &m.match_indices, avail_path_w, is_sel, p);
- 
-             let used_w = prefix_w + path_vis_w + stats_w + right_margin;
-             let pad_w = width.saturating_sub(used_w);
-             let padding = " ".repeat(pad_w);
- 
-             let line_raw = format!(
--                "{bg_code}{prefix_color}{prefix}{path_display}{bg_code}{padding}{stats_color}{stats}  \x1b[0m"
-+                "{row_bg_code}{prefix_color}{prefix}{path_display}{row_bg_code}{padding}{stats_color}{stats}  \x1b[0m"
-             );
-             lines.push(line_raw);
-         }
-     }
- 
-     // Horizontal ruler dividing finder matches from the live diff preview
-     lines.push(format!(
--        "\x1b[48;5;236m\x1b[38;5;240m{}\x1b[0m",
-+        "{bg_code}{border_code}{}\x1b[0m",
-         "─".repeat(width)
-     ));
- 
-     // Bottom Preview Section (rendered exactly like a real diff, without the
-
-@@ -346,17 +365,20 @@
- 
-         let remaining = height.saturating_sub(lines.len());
-         if f.rows.is_empty() {
-             if remaining > 0 {
-+                let dim_code = p.modal_dim.fg_code();
-                 lines.push(format!(
--                    "\x1b[48;5;236m\x1b[38;5;242m{}\x1b[0m",
-+                    "{bg_code}{dim_code}{}\x1b[0m",
-                     truncate_pad("      (No diff rows to display)", width)
-                 ));
-             }
-         } else {
-             let text_cols = width.saturating_sub(6).max(1);
-             for r in f.rows.iter().take(remaining) {
--                let pfx = styled_prefix(r.kind, r.mov_side, r.new_line, r.old_line, &r.runs, true);
-+                let pfx = styled_prefix(
-+                    r.kind, r.mov_side, r.new_line, r.old_line, &r.runs, true, theme,
-+                );
-                 let rendered_row = render_row_segment(
-                     &r.text,
-                     r.del_text.as_deref(),
-                     &r.spans,
-
-@@ -369,9 +391,9 @@
-                     false,
-                     0,
-                     true,
-                     true,
--                    &DiffuseTheme::DEFAULT,
-+                    theme,
-                 );
-                 let vis_w = visible_width(&rendered_row);
-                 let pad_str = if vis_w < width {
-                     " ".repeat(width - vis_w)
-
-@@ -383,9 +405,9 @@
-         }
-     }
- 
-     while lines.len() < height {
--        lines.push(format!("\x1b[48;5;236m{}\x1b[0m", " ".repeat(width)));
-+        lines.push(format!("{bg_code}{}\x1b[0m", " ".repeat(width)));
-     }
- 
-     lines
- }
-
-@@ -395,12 +417,14 @@
- pub fn render_finder_modal_widget(
-     f: &mut Frame,
-     output: &PipelineOutput,
-     finder: &FileFinderState,
-+    theme: &DiffuseTheme,
-     area: Rect,
- ) {
-     f.render_widget(Clear, area);
- 
-+    let p = &theme.palette;
-     let file_list_h = (area.height / 5).max(3);
-     let finder_h = (file_list_h + 4).min(area.height.saturating_sub(4)).max(4);
-     let chunks = Layout::default()
-         .direction(Direction::Vertical)
-
-@@ -423,12 +447,18 @@
-     let block = Block::default()
-         .borders(Borders::ALL)
-         .border_type(BorderType::Rounded)
-         .title(title)
-+        .title_style(
-+            Style::default()
-+                .fg(crate::view::to_color(p.modal_title))
-+                .add_modifier(Modifier::BOLD),
-+        )
-+        .border_style(Style::default().fg(crate::view::to_color(p.modal_border)))
-         .style(
-             Style::default()
--                .bg(Color::Indexed(236))
--                .fg(Color::Indexed(252)),
-+                .bg(crate::view::to_color(p.modal_bg))
-+                .fg(crate::view::to_color(p.modal_text)),
-         );
- 
-     let inner_w = finder_area.width.saturating_sub(2) as usize;
- 
-
-@@ -436,30 +466,30 @@
-     finder_lines.push(Line::from(vec![
-         Span::styled(
-             "@ ",
-             Style::default()
--                .fg(Color::Indexed(220))
-+                .fg(crate::view::to_color(p.status_bar_accent))
-                 .add_modifier(Modifier::BOLD),
-         ),
-         Span::styled(
-             finder.query.clone(),
-             Style::default()
--                .fg(Color::Indexed(231))
-+                .fg(crate::view::to_color(p.modal_title))
-                 .add_modifier(Modifier::BOLD),
-         ),
--        Span::styled("█", Style::default().fg(Color::Indexed(51))),
-+        Span::styled("█", Style::default().fg(crate::view::to_color(p.accent))),
-     ]));
-     finder_lines.push(Line::from(Span::styled(
-         "─".repeat(inner_w),
--        Style::default().fg(Color::Indexed(240)),
-+        Style::default().fg(crate::view::to_color(p.modal_border)),
-     )));
- 
-     let max_visible = (finder_area.height.saturating_sub(4) as usize).max(1);
-     let total = finder.matches.len();
-     if total == 0 {
-         finder_lines.push(Line::from(Span::styled(
-             "  No matching files in diff",
--            Style::default().fg(Color::Indexed(240)),
-+            Style::default().fg(crate::view::to_color(p.modal_dim)),
-         )));
-     } else {
-         let start = if total <= max_visible || finder.selected_idx < max_visible {
-             0
-
-@@ -481,27 +511,27 @@
-             let mut spans = vec![Span::styled(
-                 prefix,
-                 if is_sel {
-                     Style::default()
--                        .fg(Color::Indexed(120))
-+                        .fg(crate::view::to_color(p.count_adds))
-                         .add_modifier(Modifier::BOLD)
-                 } else {
--                    Style::default().fg(Color::Indexed(244))
-+                    Style::default().fg(crate::view::to_color(p.modal_dim))
-                 },
-             )];
- 
-             let prefix_w = display_width(prefix);
-             let stats_w = stats.len();
-             let avail_path_w = inner_w.saturating_sub(prefix_w + 2 + stats_w);
-             let path_spans =
--                format_path_matches_spans(&m.path, &m.match_indices, avail_path_w, is_sel);
-+                format_path_matches_spans(&m.path, &m.match_indices, avail_path_w, is_sel, p);
-             let path_len: usize = path_spans.iter().map(|s| display_width(&s.content)).sum();
-             spans.extend(path_spans);
- 
-             let bg_color = if is_sel {
--                Color::Indexed(239)
-+                crate::view::to_color(p.modal_selected_bg)
-             } else {
--                Color::Indexed(236)
-+                crate::view::to_color(p.modal_bg)
-             };
-             let pad_style = Style::default().bg(bg_color);
- 
-             let pad_w = inner_w.saturating_sub(prefix_w + path_len + stats_w);
-
-@@ -509,20 +539,20 @@
-             spans.push(Span::styled(
-                 stats,
-                 if is_sel {
-                     Style::default()
--                        .fg(Color::Indexed(248))
--                        .bg(Color::Indexed(239))
-+                        .fg(crate::view::to_color(p.modal_selected_fg))
-+                        .bg(crate::view::to_color(p.modal_selected_bg))
-                 } else {
-                     Style::default()
--                        .fg(Color::Indexed(242))
--                        .bg(Color::Indexed(236))
-+                        .fg(crate::view::to_color(p.modal_dim))
-+                        .bg(crate::view::to_color(p.modal_bg))
-                 },
-             ));
- 
-             let mut line = Line::from(spans);
-             if is_sel {
--                line = line.style(Style::default().bg(Color::Indexed(239)));
-+                line = line.style(Style::default().bg(crate::view::to_color(p.modal_selected_bg)));
-             }
-             finder_lines.push(line);
-         }
-     }
-
-@@ -534,12 +564,18 @@
-     let preview_block = Block::default()
-         .borders(Borders::ALL)
-         .border_type(BorderType::Rounded)
-         .title(" PREVIEW ")
-+        .title_style(
-+            Style::default()
-+                .fg(crate::view::to_color(p.modal_title))
-+                .add_modifier(Modifier::BOLD),
-+        )
-+        .border_style(Style::default().fg(crate::view::to_color(p.modal_border)))
-         .style(
-             Style::default()
--                .bg(Color::Indexed(236))
--                .fg(Color::Indexed(252)),
-+                .bg(crate::view::to_color(p.modal_bg))
-+                .fg(crate::view::to_color(p.modal_text)),
-         );
- 
-     let mut preview_lines = Vec::new();
-     if let Some(m) = finder.matches.get(finder.selected_idx) {
-
-@@ -550,13 +586,15 @@
-             .max(1);
-         if file.rows.is_empty() {
-             preview_lines.push(Line::from(Span::styled(
-                 "  (No diff lines to preview)",
--                Style::default().fg(Color::Indexed(242)),
-+                Style::default().fg(crate::view::to_color(p.modal_dim)),
-             )));
-         } else {
-             for r in file.rows.iter().take(max_preview_rows) {
--                let pfx = styled_prefix(r.kind, r.mov_side, r.new_line, r.old_line, &r.runs, true);
-+                let pfx = styled_prefix(
-+                    r.kind, r.mov_side, r.new_line, r.old_line, &r.runs, true, theme,
-+                );
-                 let rendered_row = render_row_segment(
-                     &r.text,
-                     r.del_text.as_deref(),
-                     &r.spans,
-
-@@ -569,9 +607,9 @@
-                     false,
-                     0,
-                     true,
-                     true,
--                    &DiffuseTheme::DEFAULT,
-+                    theme,
-                 );
-                 preview_lines.push(ansi_to_ratatui_line(&rendered_row));
-             }
-         }
-
-@@ -587,10 +625,12 @@
-     f: &mut Frame,
-     loc: &str,
-     draft: &str,
-     editor: Option<&mut crate::editor::Editor>,
-+    theme: &DiffuseTheme,
-     area: Rect,
- ) {
-+    let p = &theme.palette;
-     let margin_w = if area.width <= 60 { 2 } else { 4 };
-     let modal_w = area.width.saturating_sub(margin_w).min(88);
- 
-     let min_h = 7.min(area.height);
-
-@@ -632,12 +672,18 @@
-     let block = Block::default()
-         .borders(Borders::ALL)
-         .border_type(BorderType::Rounded)
-         .title(title)
-+        .title_style(
-+            Style::default()
-+                .fg(crate::view::to_color(p.warning))
-+                .add_modifier(Modifier::BOLD),
-+        )
-+        .border_style(Style::default().fg(crate::view::to_color(p.modal_border)))
-         .style(
-             Style::default()
--                .bg(Color::Indexed(236))
--                .fg(Color::Indexed(220)),
-+                .bg(crate::view::to_color(p.modal_bg))
-+                .fg(crate::view::to_color(p.modal_text)),
-         );
- 
-     let inner = block.inner(modal_area);
-     f.render_widget(block, modal_area);
-
-@@ -746,8 +792,9 @@
-     path: &str,
-     indices: &[usize],
-     max_w: usize,
-     selected: bool,
-+    palette: &crate::render::ThemePalette,
- ) -> (String, usize) {
-     let clean = if path.contains('\t') {
-         Cow::Owned(path.replace('\t', "⇥"))
-     } else {
-
-@@ -755,15 +802,18 @@
-     };
-     let char_count = clean.chars().count();
-     if char_count <= max_w {
-         (
--            highlight_path_matches(&clean, indices, selected),
-+            highlight_path_matches(&clean, indices, selected, palette),
-             char_count,
-         )
-     } else if max_w <= 2 {
-         let truncated: String = clean.chars().take(max_w).collect();
-         let len = truncated.chars().count();
--        (highlight_path_matches(&truncated, indices, selected), len)
-+        (
-+            highlight_path_matches(&truncated, indices, selected, palette),
-+            len,
-+        )
-     } else {
-         let keep_chars = max_w - 1;
-         let skip_chars = char_count - keep_chars;
-         let mut actual_skip = skip_chars;
-
-@@ -786,13 +836,13 @@
-             .filter(|&idx| idx >= actual_skip)
-             .map(|idx| idx - actual_skip)
-             .collect();
-         let default_color = if selected {
--            "\x1b[1m\x1b[38;5;231m"
-+            format!("\x1b[1m{}", palette.modal_title.fg_code())
-         } else {
--            "\x1b[38;5;250m"
-+            palette.modal_text.fg_code()
-         };
--        let tail_highlighted = highlight_path_matches(&tail, &shifted_indices, selected);
-+        let tail_highlighted = highlight_path_matches(&tail, &shifted_indices, selected, palette);
-         (
-             format!("{default_color}…{tail_highlighted}"),
-             1 + tail.chars().count(),
-         )
-
-@@ -803,20 +853,21 @@
-     path: &str,
-     indices: &[usize],
-     max_w: usize,
-     selected: bool,
-+    palette: &crate::render::ThemePalette,
- ) -> Vec<Span<'static>> {
-     let clean = if path.contains('\t') {
-         Cow::Owned(path.replace('\t', "⇥"))
-     } else {
-         Cow::Borrowed(path)
-     };
-     let char_count = clean.chars().count();
-     if char_count <= max_w {
--        highlight_path_matches_spans(&clean, indices, selected)
-+        highlight_path_matches_spans(&clean, indices, selected, palette)
-     } else if max_w <= 2 {
-         let truncated: String = clean.chars().take(max_w).collect();
--        highlight_path_matches_spans(&truncated, indices, selected)
-+        highlight_path_matches_spans(&truncated, indices, selected, palette)
-     } else {
-         let keep_chars = max_w - 1;
-         let skip_chars = char_count - keep_chars;
-         let mut actual_skip = skip_chars;
-
-@@ -840,18 +891,19 @@
-             .map(|idx| idx - actual_skip)
-             .collect();
-         let default_style = if selected {
-             Style::default()
--                .fg(Color::Indexed(231))
-+                .fg(crate::view::to_color(palette.modal_title))
-                 .add_modifier(Modifier::BOLD)
-         } else {
--            Style::default().fg(Color::Indexed(250))
-+            Style::default().fg(crate::view::to_color(palette.modal_text))
-         };
-         let mut spans = vec![Span::styled("…", default_style)];
-         spans.extend(highlight_path_matches_spans(
-             &tail,
-             &shifted_indices,
-             selected,
-+            palette,
-         ));
-         spans
-     }
- }
-
-@@ -859,19 +911,20 @@
- fn highlight_path_matches_spans(
-     path: &str,
-     indices: &[usize],
-     selected: bool,
-+    palette: &crate::render::ThemePalette,
- ) -> Vec<Span<'static>> {
-     let mut spans = Vec::new();
-     let default_style = if selected {
-         Style::default()
--            .fg(Color::Indexed(231))
-+            .fg(crate::view::to_color(palette.modal_title))
-             .add_modifier(Modifier::BOLD)
-     } else {
--        Style::default().fg(Color::Indexed(250))
-+        Style::default().fg(crate::view::to_color(palette.modal_text))
-     };
-     let match_style = Style::default()
--        .fg(Color::Indexed(51))
-+        .fg(crate::view::to_color(palette.accent))
-         .add_modifier(Modifier::BOLD);
- 
-     let mut cur_text = String::new();
-     let mut cur_matched = None;
-
-@@ -899,25 +952,30 @@
-     }
-     spans
- }
- 
--fn highlight_path_matches(path: &str, indices: &[usize], selected: bool) -> String {
-+fn highlight_path_matches(
-+    path: &str,
-+    indices: &[usize],
-+    selected: bool,
-+    palette: &crate::render::ThemePalette,
-+) -> String {
-     let mut out = String::new();
-     let default_color = if selected {
--        "\x1b[1m\x1b[38;5;231m"
-+        format!("\x1b[1m{}", palette.modal_title.fg_code())
-     } else {
--        "\x1b[38;5;250m"
-+        palette.modal_text.fg_code()
-     };
--    let match_color = "\x1b[1m\x1b[38;5;51m";
-+    let match_color = format!("\x1b[1m{}", palette.accent.fg_code());
- 
-     let mut cur_matched = None;
-     for (i, ch) in path.char_indices() {
-         let is_m = indices.contains(&i);
-         if Some(is_m) != cur_matched {
-             if is_m {
--                out.push_str(match_color);
-+                out.push_str(&match_color);
-             } else {
--                out.push_str(default_color);
-+                out.push_str(&default_color);
-             }
-             cur_matched = Some(is_m);
-         }
-         out.push(ch);
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-tui/src/view/modals/tests.rs</b> <code>(23kB ➞ 24kB: -17 +46)</code></summary>
 
 ```diff
@@ -7812,601 +8225,207 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/view/status_layout.rs</b> <code>(9kB ➞ 10kB: -20 +26)</code></summary>
+<summary><b>crates/diffuse-render/src/theme/detect.rs</b> <code>(added, 6kB: -0 +197)</code></summary>
 
 ```diff
-@@ -2,9 +2,9 @@
- //! cascade (full badges → abbreviated badges → path truncation) consumed by
- //! both renderers — the ANSI string path and the ratatui span path — so
- //! their decisions can never drift apart.
- 
--use crate::core::counts::FileCounts;
-+use crate::{core::counts::FileCounts, render::Color};
- 
- use super::header::{
-     StatusBarContext, count_color, file_status_tag, stripped_file_path, truncate_status_path,
- };
-
-@@ -13,9 +13,9 @@
- /// One logical status-bar segment. Text is plain (no ANSI); `color` and
- /// `bold` carry the styling both renderers apply.
- pub struct StatusSegment {
-     pub text: String,
--    pub color: u8,
-+    pub color: Color,
-     pub bold: bool,
- }
- 
- impl StatusSegment {
-
-@@ -50,9 +50,13 @@
-     };
-     Badges { files, hunk }
- }
- 
--fn counts_segments(counts: &FileCounts, first_space: bool) -> Vec<StatusSegment> {
-+fn counts_segments(
-+    counts: &FileCounts,
-+    first_space: bool,
-+    palette: &crate::render::ThemePalette,
-+) -> Vec<StatusSegment> {
-     counts
-         .segments()
-         .iter()
-         .enumerate()
-
-@@ -65,9 +69,9 @@
-                 " "
-             };
-             StatusSegment {
-                 text: format!("{sep}{}{}", seg.marker, seg.value),
--                color: count_color(seg.kind),
-+                color: count_color(seg.kind, palette),
-                 bold: true,
-             }
-         })
-         .collect()
-
-@@ -78,12 +82,13 @@
-     ctx: &StatusBarContext<'_>,
-     badges: &Badges,
-     path: Option<&str>,
- ) -> Vec<StatusSegment> {
-+    let p = &ctx.theme.palette;
-     let mut segs = Vec::new();
-     segs.push(StatusSegment {
-         text: format!(" {}", badges.files),
--        color: 220,
-+        color: p.status_bar_accent,
-         bold: true,
-     });
-     if ctx.is_streaming {
-         let dot = if ctx.streaming_dot.is_empty() {
-
-@@ -92,89 +97,89 @@
-             ctx.streaming_dot
-         };
-         segs.push(StatusSegment {
-             text: " \u{00b7} ".to_string(),
--            color: 240,
-+            color: p.status_bar_dim,
-             bold: false,
-         });
-         segs.push(StatusSegment {
-             text: format!("{dot} streaming..."),
--            color: 117,
-+            color: p.accent,
-             bold: true,
-         });
-     }
-     if let Some(f) = ctx.file
-         && !f.counts.is_empty()
-     {
--        segs.extend(counts_segments(&f.counts, true));
-+        segs.extend(counts_segments(&f.counts, true, p));
-     }
-     segs.push(StatusSegment {
-         text: " \u{00b7} ".to_string(),
--        color: 240,
-+        color: p.status_bar_dim,
-         bold: false,
-     });
-     segs.push(StatusSegment {
-         text: badges.hunk.clone(),
--        color: 213,
-+        color: p.hunk_divider_fg,
-         bold: true,
-     });
-     if let Some(c) = ctx.hunk_counts
-         && !c.is_empty()
-     {
--        segs.extend(counts_segments(&c, true));
-+        segs.extend(counts_segments(&c, true, p));
-     }
-     if ctx.raw_diff {
-         segs.push(StatusSegment {
-             text: " \u{00b7} ".to_string(),
--            color: 240,
-+            color: p.status_bar_dim,
-             bold: false,
-         });
-         segs.push(StatusSegment {
-             text: "raw diff".to_string(),
--            color: 220,
-+            color: p.status_bar_accent,
-             bold: true,
-         });
-     }
-     if ctx.col_offset > 0 {
-         segs.push(StatusSegment {
-             text: " \u{00b7} ".to_string(),
--            color: 240,
-+            color: p.status_bar_dim,
-             bold: false,
-         });
-         segs.push(StatusSegment {
-             text: format!("col {}+", ctx.col_offset),
--            color: 244,
-+            color: p.status_bar_dim,
-             bold: false,
-         });
-     }
-     if !ctx.num_buffer.is_empty() {
-         segs.push(StatusSegment {
-             text: " \u{00b7} ".to_string(),
--            color: 240,
-+            color: p.status_bar_dim,
-             bold: false,
-         });
-         segs.push(StatusSegment {
-             text: format!("go {}", ctx.num_buffer),
--            color: 221,
-+            color: p.warning,
-             bold: true,
-         });
-     }
-     if let (Some(f), Some(path)) = (ctx.file, path) {
-         segs.push(StatusSegment {
-             text: " \u{00b7} ".to_string(),
--            color: 240,
-+            color: p.status_bar_dim,
-             bold: false,
-         });
-         segs.push(StatusSegment {
-             text: path.to_string(),
--            color: 231,
-+            color: p.status_bar_fg,
-             bold: true,
-         });
-         let status = file_status_tag(f);
-         if !status.is_empty() {
-             segs.push(StatusSegment {
-                 text: status,
--                color: 244,
-+                color: p.status_bar_dim,
-                 bold: false,
-             });
-         }
-     }
-
-@@ -281,8 +286,9 @@
-                 is_streaming: false,
-                 streaming_dot: "●",
-                 file: None,
-                 hunk_counts: None,
-+                theme: &crate::render::DiffuseTheme::DEFAULT,
-             },
-             file,
-         )
-     }
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/tests/app_integration.rs</b> <code>(24kB ➞ 25kB: -22 +112)</code></summary>
-
-```diff
-@@ -151,9 +151,14 @@
- 
- // 1. Rendering — header, status, viewport, scrollbar agnostic to syntax
- #[test]
- fn test_render_frame_header_and_viewport() {
--    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    );
-     let frame = state.render_frame(120, 30);
-     assert!(
-         frame.contains("filesystem.rs"),
-         "header must show file path"
-
-@@ -168,9 +173,14 @@
- 
- // 2. File collapse — toggle via API and via header triangle click
- #[test]
- fn test_file_collapse_toggle_and_click() {
--    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    );
-     state.render_frame(120, 30);
-     assert!(!state.collapsed_files.contains(&0));
-     let full_len = state.flat.len();
- 
-
-@@ -196,9 +206,14 @@
- 
- // 3. Navigation — move, page, jump between hunks and files
- #[test]
- fn test_navigation_moves_and_hunk_jumps() {
--    let mut state = AppState::new(multi_file_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        multi_file_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    );
-     state.render_frame(80, 20);
-     let start = state.row_idx;
-     state.move_down();
-     assert_ne!(state.row_idx, start);
-
-@@ -228,9 +243,14 @@
- 
- // 4. Selection — anchor, band, confirm, clear (black-box via render)
- #[test]
- fn test_selection_anchor_band_and_confirm() {
--    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    );
-     // walk to first coordinate row then anchor
-     for _ in 0..3 {
-         state.move_down();
-     }
-
-@@ -266,9 +286,14 @@
- #[test]
- fn test_notes_commit_and_delete_via_public_api() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(sample_output(), "test_repo".into(), path.clone());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        path.clone(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     let file = state.current_file().unwrap().path.clone();
-     state.note_draft = Some("review this".into());
-     state.commit_note_draft();
-
-@@ -286,9 +311,14 @@
- #[test]
- fn test_notes_key_scopes_state_to_head() {
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(sample_output(), "test_repo".into(), path.clone())
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        path.clone(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    )
--        .with_notes_key("test_repo@abc123".into());
-+    .with_notes_key("test_repo@abc123".into());
- 
-     let file = state.current_file().unwrap().path.clone();
-     state.note_draft = Some("head-scoped note".into());
-
-@@ -310,9 +340,14 @@
- 
- // 6. Finder — open, query, confirm, cancel
- #[test]
- fn test_finder_open_query_and_confirm() {
--    let mut state = AppState::new(multi_file_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        multi_file_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    );
-     assert!(state.file_finder.is_none());
-     state.open_file_finder();
-     assert!(state.file_finder.is_some());
- 
-
-@@ -330,9 +365,14 @@
- 
- // 7. Raw diff — toggle via execute, cursor anchoring
- #[test]
- fn test_raw_diff_toggle_and_cursor_preserved() {
--    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    );
-     for _ in 0..4 {
-         state.move_down();
-     }
-     let coord_before = state.flat_row_coord(&state.flat[state.row_idx]);
-
-@@ -350,9 +390,14 @@
- 
- // 8. Context expansion via public API — below/above, gap shrinks
- #[test]
- fn test_context_expand_below_and_above_shrinks_gap() {
--    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
-+    let mut state = AppState::new(
-+        two_hunk_gap_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    )
--        .with_expand_lines(6);
-+    .with_expand_lines(6);
-     let fi = 0;
-     assert_eq!(state.output.files[fi].hunks.len(), 2);
-     let gap_before = state.hunk_leading_gap(fi, 1);
-
-@@ -369,9 +414,14 @@
- 
- // 9. Hunk divider click — expand via hit-testing, divider stays pinned
- #[test]
- fn test_hunk_divider_click_expands_and_stays_pinned() {
--    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
-+    let mut state = AppState::new(
-+        two_hunk_gap_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    )
--        .with_expand_lines(6);
-+    .with_expand_lines(6);
-     state.render_frame(140, 80);
-     let fi = 0;
-     let gap_before = state.hunk_leading_gap(fi, 1);
-
-@@ -425,9 +475,14 @@
- 
- // 10. Expand all merges and reset restores
- #[test]
- fn test_expand_all_merges_and_reset_restores() {
--    let mut state = AppState::new(two_hunk_gap_output(), "test_repo".into(), temp_notes_path())
-+    let mut state = AppState::new(
-+        two_hunk_gap_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    )
--        .with_expand_lines(12);
-+    .with_expand_lines(12);
-     let fi = 0;
-     assert_eq!(state.output.files[fi].hunks.len(), 2);
-     state.expand_all_hidden();
-
-@@ -455,9 +510,14 @@
- 
- // 11. Streaming append — live file ingestion
- #[test]
- fn test_streaming_append_new_file() {
--    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    );
-     let before_files = state.output.files.len();
-     let diff = r#"diff --git a/new_stream.rs b/new_stream.rs
- new file mode 100644
- --- /dev/null
-
-@@ -486,9 +546,14 @@
- 
- // 12. Help modal — toggles and overlays
- #[test]
- fn test_help_modal_toggle_and_frame_contains_bindings() {
--    let mut state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    );
-     let plain = state.render_frame(100, 30);
-     assert!(!plain.contains("KEY BINDINGS"));
-     state.execute(TuiCommand::ToggleHelp);
-     let with_help = state.render_frame(100, 30);
-
-@@ -502,9 +567,14 @@
- #[test]
- fn test_initial_screen_rendered_visual_frame() {
-     use ratatui::{Terminal, backend::TestBackend};
- 
--    let mut state = AppState::new(sample_output(), "diffuse".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "diffuse".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    );
-     let width = 80;
-     let height = 18;
-     let backend = TestBackend::new(width as u16, height as u16);
-     let mut terminal = Terminal::new(backend).unwrap();
-
-@@ -589,9 +659,14 @@
- +#[test]
- +fn test_new() {}
- "#;
-     let out = run_pipeline_full(diff, None, None, PipelineOptions::default());
--    let mut state = AppState::new(out, "diffuse".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "diffuse".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     let width = 100;
-     let height = 20;
-     let backend = TestBackend::new(width as u16, height as u16);
-
-@@ -642,9 +717,14 @@
- fn test_long_note_with_emoji_stays_within_viewport_width() {
-     use diffuse_tui::view::visible_width;
-     let notes_file = tempfile::NamedTempFile::new().unwrap();
-     let path = notes_file.path().to_path_buf();
--    let mut state = AppState::new(sample_output(), "test_repo".into(), path);
-+    let mut state = AppState::new(
-+        sample_output(),
-+        "test_repo".into(),
-+        path,
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    );
-     state.note_draft = Some(
-         "renders the identical golden (the extension's golden walk's rust leg \u{2014} \u{2705} passed); A/B on the real repo with a fairly long trailing tail to push past the edge".into(),
-     );
-     state.commit_note_draft();
-
-@@ -668,9 +748,14 @@
-     let diff = format!(
-         "diff --git a/big.rs b/big.rs\n--- a/big.rs\n+++ b/big.rs\n@@ -0,0 +1,400 @@\n{body}"
-     );
-     let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
--    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     // Scroll deep and render: the window must show deep content, every
-     // line within the frame width. The cursor travels with the scroll, as
-     // in real scrolling, so scroll-follow keeps the window in place.
-
-@@ -713,9 +798,14 @@
-     let diff = format!(
-         "diff --git a/big.rs b/big.rs\n--- a/big.rs\n+++ b/big.rs\n@@ -0,0 +1,7001 @@\n{body}"
-     );
-     let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
--    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        diffuse_tui::render::DiffuseTheme::DEFAULT,
-+    );
- 
-     for scroll in [0, 1000, 3000, 6000] {
-         state.scroll = scroll;
-         let start = std::time::Instant::now();
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse/src/main.rs</b> <code>(31kB: -5 +7)</code></summary>
-
-```diff
-@@ -101,11 +101,13 @@
-     color: String,
-     /// Disable ANSI colorization (equivalent to --color=never).
-     #[arg(long, global = true)]
-     no_color: bool,
--    /// Color theme (`default`, `dark`, `black`). Overrides `DIFFUSE_THEME`.
-+    /// Color theme ('auto', 'default'/'dark', 'light'). Defaults to 'auto',
-+    /// selecting based on terminal background mode. Overrides `DIFFUSE_THEME`.
-     #[arg(long, value_name = "NAME", global = true)]
-     theme: Option<String>,
+@@ -1,0 +1,197 @@
++//! Dynamic terminal mode and background luminance detection subsystem.
 +
-     /// Run in non-interactive pager mode (print colored diff to terminal).
-     #[arg(short = 'p', long, global = true)]
-     pager: bool,
-     /// Disable interactive TUI mode (alias for --pager).
-
-@@ -590,9 +592,9 @@
-             }
-             let mut stdout = io::stdout().lock();
-             if is_raw {
-                 for file in consumer {
--                    let mut rendered = render_raw_file_diff(&file, None);
-+                    let mut rendered = render_raw_file_diff(&file, None, &theme);
-                     if !colorize {
-                         rendered = diffuse::render::ansi::strip_ansi(&rendered).to_string();
-                     }
-                     if let Err(e) = stdout.write_all(rendered.as_bytes()) {
-
-@@ -669,9 +671,9 @@
-         }
-         if is_raw {
-             let mut stdout = io::stdout().lock();
-             for file in consumer {
--                let rendered = render_raw_file_diff(&file, None);
-+                let rendered = render_raw_file_diff(&file, None, &theme);
-                 if let Err(e) = stdout.write_all(rendered.as_bytes()) {
-                     if e.kind() == io::ErrorKind::BrokenPipe {
-                         return Ok(());
-                     }
-
-@@ -777,9 +779,9 @@
-                 let _ = stdout.flush();
-             } else if is_raw {
-                 let mut stdout = io::stdout().lock();
-                 for out in &outputs {
--                    let mut rendered = render_raw_pipeline_output(out);
-+                    let mut rendered = render_raw_pipeline_output(out, &theme);
-                     if !colorize {
-                         rendered = diffuse::render::ansi::strip_ansi(&rendered).to_string();
-                     }
-                     if let Err(e) = stdout.write_all(rendered.as_bytes()) {
-
-@@ -822,9 +824,9 @@
-                 }
-                 let _ = stdout.flush();
-             } else if is_raw {
-                 let output = process_input(*input, &args);
--                let mut rendered = render_raw_pipeline_output(&output);
-+                let mut rendered = render_raw_pipeline_output(&output, &theme);
-                 if !colorize {
-                     rendered = diffuse::render::ansi::strip_ansi(&rendered).to_string();
-                 }
-                 let mut stdout = io::stdout().lock();
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse/src/main_tests.rs</b> <code>(3.8kB ➞ 4kB: -0 +3)</code></summary>
-
-```diff
-@@ -126,8 +126,11 @@
- #[test]
- fn test_resolve_theme_prefers_cli_flag() {
-     unsafe { env::remove_var("DIFFUSE_THEME") };
-     assert_eq!(super::resolve_theme(Some("dark")), DiffuseTheme::DEFAULT);
-+    assert_eq!(super::resolve_theme(Some("light")), DiffuseTheme::LIGHT);
-+    let auto_theme = super::resolve_theme(Some("auto"));
-+    assert!(auto_theme == DiffuseTheme::DEFAULT || auto_theme == DiffuseTheme::LIGHT);
-     assert_eq!(super::resolve_theme(None), DiffuseTheme::from_env());
- }
- 
- #[test]
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum TerminalMode {
++    Dark,
++    Light,
++}
++
++/// Parse `COLORFGBG` environment variable into a [`TerminalMode`].
++///
++/// Follows standard xterm conventions: `"fg;bg"` or `"fg;extra;bg"`.
++/// ANSI color numbers 0..=6 and 8 indicate dark backgrounds.
++/// ANSI color numbers 7 and 11..=15 indicate light backgrounds.
++#[must_use]
++pub fn parse_colorfgbg(val: &str) -> Option<TerminalMode> {
++    let parts: Vec<&str> = val.split(';').collect();
++    let bg_str = parts.last()?.trim();
++    let bg = bg_str.parse::<u8>().ok()?;
++    match bg {
++        0..=6 | 8 => Some(TerminalMode::Dark),
++        7 | 11..=15 => Some(TerminalMode::Light),
++        232..=243 => Some(TerminalMode::Dark),
++        244..=255 => Some(TerminalMode::Light),
++        _ => None,
++    }
++}
++
++/// Parse `TERM_BACKGROUND` environment variable into a [`TerminalMode`].
++#[must_use]
++pub fn parse_term_background(val: &str) -> Option<TerminalMode> {
++    match val.trim().to_lowercase().as_str() {
++        "light" | "white" => Some(TerminalMode::Light),
++        "dark" | "black" => Some(TerminalMode::Dark),
++        _ => None,
++    }
++}
++
++fn parse_hex_component(hex: &str) -> Option<u16> {
++    if hex.is_empty() || hex.len() > 4 {
++        return None;
++    }
++    let val = u16::from_str_radix(hex, 16).ok()?;
++    match hex.len() {
++        1 => Some(val * 0x1111),
++        2 => Some(val * 0x0101),
++        3 => Some((val << 4) | (val >> 8)),
++        4 => Some(val),
++        _ => None,
++    }
++}
++
++/// Parse an OSC 11 terminal response string (e.g.
++/// `\x1b]11;rgb:rrrr/gggg/bbbb\x1b\\` or `\x1b]11;rgb:rr/gg/bb\x07`) into
++/// 16-bit RGB components.
++#[must_use]
++pub fn parse_osc11_response(resp: &str) -> Option<(u16, u16, u16)> {
++    let rgb_idx = resp.find("rgb:")?;
++    let rest = &resp[rgb_idx + 4..];
++    let end_idx = rest.find(['\x1b', '\x07']).unwrap_or(rest.len());
++    let spec = &rest[..end_idx];
++    let parts: Vec<&str> = spec.split('/').collect();
++    if parts.len() != 3 {
++        return None;
++    }
++    let r = parse_hex_component(parts[0])?;
++    let g = parse_hex_component(parts[1])?;
++    let b = parse_hex_component(parts[2])?;
++    Some((r, g, b))
++}
++
++/// Calculate perceived relative luminance using ITU-R BT.709 formula
++/// (`Y = 0.2126R + 0.7152G + 0.0722B`) over normalized 16-bit RGB values.
++#[must_use]
++pub fn relative_luminance(r: u16, g: u16, b: u16) -> f64 {
++    let r_norm = r as f64 / 65535.0;
++    let g_norm = g as f64 / 65535.0;
++    let b_norm = b as f64 / 65535.0;
++    0.2126 * r_norm + 0.7152 * g_norm + 0.0722 * b_norm
++}
++
++/// Classify 16-bit RGB background into [`TerminalMode::Light`] or
++/// [`TerminalMode::Dark`].
++#[must_use]
++pub fn classify_luminance(r: u16, g: u16, b: u16) -> TerminalMode {
++    if relative_luminance(r, g, b) > 0.5 {
++        TerminalMode::Light
++    } else {
++        TerminalMode::Dark
++    }
++}
++
++#[cfg(unix)]
++struct RawModeGuard;
++
++#[cfg(unix)]
++impl RawModeGuard {
++    fn acquire() -> Option<Self> {
++        crossterm::terminal::enable_raw_mode().ok().map(|()| Self)
++    }
++}
++
++#[cfg(unix)]
++impl Drop for RawModeGuard {
++    fn drop(&mut self) {
++        let _ = crossterm::terminal::disable_raw_mode();
++    }
++}
++
++#[cfg(unix)]
++fn poll_stdin(timeout_ms: i32) -> bool {
++    let mut fds = [libc::pollfd {
++        fd: libc::STDIN_FILENO,
++        events: libc::POLLIN,
++        revents: 0,
++    }];
++    let ret = unsafe { libc::poll(fds.as_mut_ptr(), 1, timeout_ms) };
++    ret > 0 && (fds[0].revents & libc::POLLIN) != 0
++}
++
++#[cfg(unix)]
++fn query_terminal_mode_osc11() -> Option<TerminalMode> {
++    let _guard = RawModeGuard::acquire()?;
++
++    use std::io::{Read, Write};
++    let mut stdout = std::io::stdout().lock();
++    stdout.write_all(b"\x1b]11;?\x1b\\").ok()?;
++    stdout.flush().ok()?;
++
++    let start = std::time::Instant::now();
++    let timeout = std::time::Duration::from_millis(30);
++    let mut buf = Vec::with_capacity(64);
++    let mut byte = [0u8; 1];
++
++    while start.elapsed() < timeout {
++        let remaining_ms = timeout.saturating_sub(start.elapsed()).as_millis() as i32;
++        if remaining_ms <= 0 || !poll_stdin(remaining_ms) {
++            break;
++        }
++        if std::io::stdin().read_exact(&mut byte).is_ok() {
++            buf.push(byte[0]);
++            if byte[0] == 0x07
++                || (buf.len() >= 2 && buf[buf.len() - 2] == 0x1b && buf[buf.len() - 1] == b'\\')
++            {
++                break;
++            }
++        } else {
++            break;
++        }
++    }
++
++    let text = std::str::from_utf8(&buf).ok()?;
++    let (r, g, b) = parse_osc11_response(text)?;
++    Some(classify_luminance(r, g, b))
++}
++
++#[cfg(not(unix))]
++fn query_terminal_mode_osc11() -> Option<TerminalMode> {
++    None
++}
++
++/// Detect terminal background color mode across prioritized evaluation tiers:
++/// 1. `DIFFUSE_THEME` environment override
++/// 2. Non-TTY / dumb terminal bypass
++/// 3. `TERM_BACKGROUND` and `COLORFGBG` environment indicators
++/// 4. OSC 11 dynamic query sequence with non-blocking 30ms timeout
++#[must_use]
++pub fn detect_terminal_mode() -> Option<TerminalMode> {
++    if let Ok(val) = std::env::var("DIFFUSE_THEME") {
++        match val.trim().to_lowercase().as_str() {
++            "light" | "white" => return Some(TerminalMode::Light),
++            "dark" | "black" | "default" => return Some(TerminalMode::Dark),
++            "auto" => {}
++            _ => {}
++        }
++    }
++
++    use std::io::IsTerminal;
++    if !std::io::stdin().is_terminal() || !std::io::stdout().is_terminal() {
++        return None;
++    }
++    if std::env::var("TERM").as_deref() == Ok("dumb") {
++        return None;
++    }
++
++    if let Ok(val) = std::env::var("TERM_BACKGROUND")
++        && let Some(mode) = parse_term_background(&val)
++    {
++        return Some(mode);
++    }
++    if let Ok(val) = std::env::var("COLORFGBG")
++        && let Some(mode) = parse_colorfgbg(&val)
++    {
++        return Some(mode);
++    }
++
++    query_terminal_mode_osc11()
++}
 ```
 
 </details>
@@ -8415,7 +8434,7 @@
 <summary><b>plan/Light Theme & Automatic Terminal Mode Detection.md</b> <code>(added, 29kB: -0 +442)</code></summary>
 
 ```diff
-@@ -0,0 +1,442 @@
+@@ -1,0 +1,442 @@
 +# Light Theme & Automatic Terminal Mode Detection
 +
 +- [x] **Phase 1: Architectural Refactoring & Semantic Palette Centralization**

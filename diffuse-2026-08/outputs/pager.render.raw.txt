@@ -80,11 +80,11 @@
 {48;5;233}{38;5;120}   84 +{39}{38;5;120}tokenizer's (the renderer re-derives{49}{39}
 {48;5;233}{38;5;120}   85 +{39}{38;5;120}colors with its own profile, so the gate proves the structure AND the{49}{39}
 {48;5;233}{38;5;120}   86 +{39}{38;5;120}classification separately).{49}{39}
-{48;5;233}{38;5;120}   87 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;245}   87  {39}{38;5;245}{49}{39}
+{48;5;233}{3;38;5;203}   68{23} -{39}{38;5;203}1. **lib leg** — embed the engine, run the full pipeline, compare.{49}{39}
 {48;5;233}{38;5;120}   88 +{39}{38;5;120}The Rust acceptance (`tests/golden.rs`) proves the engine + the wire{49}{39}
 {48;5;233}{38;5;120}   89 +{39}{38;5;120}contract over the same corpus, twice:{49}{39}
-{48;5;233}{38;5;245}   90  {39}{38;5;245}{49}{39}
-{48;5;233}{3;38;5;203}   68{23} -{39}{38;5;203}1. **lib leg** — embed the engine, run the full pipeline, compare.{49}{39}
+{48;5;233}{38;5;120}   90 +{39}{38;5;120}{49}{39}
 {48;5;233}{38;5;120}   91 +{39}{38;5;120}1. **lib leg** — embed the engine, run the full pipeline, walk the output.{49}{39}
 {48;5;233}{38;5;245}   92  {39}{38;5;245}2. **bin leg** — spawn the built binary, feed it the same input, decode{49}{39}
 {48;5;233}{38;5;245}   93  {39}{38;5;245}   its JSON, run the same walk, compare.{49}{39}
@@ -257,10 +257,7 @@
 {48;5;233}{38;5;245}  163  {39}{38;5;245}{49}{39}
 {48;5;233}{3;38;5;203}  158{23} -{39}{38;5;203}### Phase 1 — the one-for-one port{49}{39}
 {48;5;233}{3;38;5;203}  159{23} -{39}{38;5;203}- Port every function in the map, in dependency order (parse → lcs →{49}{39}
-{48;5;233}{38;5;120}  164 +{39}{38;5;120}### Phase 1 — the one-for-one port ✅{49}{39}
-{48;5;233}{38;5;120}  165 +{39}{38;5;120}- [x] Port every function in the map, in dependency order (parse → lcs →{49}{39}
 {48;5;233}{3;38;5;203}  160{23} -{39}{38;5;203}  similarity → moves → tail → collapse → merge → counts → syntax).{49}{39}
-{48;5;233}{38;5;120}  166 +{39}{38;5;120}      similarity → moves → tail → collapse → merge → counts → syntax).{49}{39}
 {48;5;233}{3;38;5;203}  161{23} -{39}{38;5;203}- **100% fidelity**: same names, same branches, same thresholds, same{49}{39}
 {48;5;233}{3;38;5;203}  162{23} -{39}{38;5;203}  fallbacks — the TypeScript is the spec. Rust idioms are FORBIDDEN here{49}{39}
 {48;5;233}{3;38;5;203}  163{23} -{39}{38;5;203}  (no iterator chains that change control flow, no enum-shaped rewrites).{49}{39}
@@ -272,39 +269,9 @@
 {48;5;233}{3;38;5;203}  169{23} -{39}{38;5;203}- The `.map`/`Map<number,number>` → `HashMap`/`BTreeMap` conversions are{49}{39}
 {48;5;233}{3;38;5;203}  170{23} -{39}{38;5;203}  fidelity-neutral as long as iteration order is preserved where it matters{49}{39}
 {48;5;233}{3;38;5;203}  171{23} -{39}{38;5;203}  (the ordered walk, the sort).{49}{39}
-{48;5;233}{3;38;5;203}  172{23} -{39}{38;5;203}{49}{39}
-{48;5;233}{3;38;5;203}  173{23} -{39}{38;5;203}### Phase 2 — the tests in Rust{49}{39}
-{48;5;233}{3;38;5;203}  174{23} -{39}{38;5;203}- Port every assertion in `test/review.test.ts` (1789 lines) into{49}{39}
-{48;5;233}{3;38;5;203}  175{23} -{39}{38;5;203}  `#[test]`s, one block per source block, same inputs, same expectations.{49}{39}
-{48;5;233}{3;38;5;203}  176{23} -{39}{38;5;203}- Port the golden walk as a **`tests/` e2e/acceptance test with two{49}{39}
-{48;5;233}{3;38;5;203}  177{23} -{39}{38;5;203}  legs**:{49}{39}
-{48;5;233}{3;38;5;203}  178{23} -{39}{38;5;203}  1. **lib leg** — embed the lib, run the full pipeline on the frozen{49}{39}
-{48;5;233}{3;38;5;203}  179{23} -{39}{38;5;203}     fixture, walk the output and compare against{49}{39}
-{48;5;233}{3;38;5;203}  180{23} -{39}{38;5;203}     `mirage-2025-08.golden.txt`.{49}{39}
-{48;5;233}{3;38;5;203}  181{23} -{39}{38;5;203}  2. **bin leg** — spawn the built `diffuse` binary, feed it the same{49}{39}
-{48;5;233}{3;38;5;203}  182{23} -{39}{38;5;203}     input, decode the token-stream JSON, run the SAME walk over it, and{49}{39}
-{48;5;233}{3;38;5;203}  183{23} -{39}{38;5;203}     assert the same golden — this pins the wire contract (§2) to the{49}{39}
-{48;5;233}{3;38;5;203}  184{23} -{39}{38;5;203}     golden as well as the engine.{49}{39}
-{48;5;233}{3;38;5;203}  185{23} -{39}{38;5;203}  Both legs walk the full scrolldown: the width invariant, every flat row{49}{39}
-{48;5;233}{3;38;5;203}  186{23} -{39}{38;5;203}  reachable, the byte-exact golden rows.{49}{39}
-{48;5;233}{3;38;5;203}  187{23} -{39}{38;5;203}- **The gate: everything passes, 100%, before Phase 3.** Any failure is a{49}{39}
-{48;5;233}{3;38;5;203}  188{23} -{39}{38;5;203}  port bug — fix the port, do not change the expectation.{49}{39}
-{48;5;233}{3;38;5;203}  189{23} -{39}{38;5;203}{49}{39}
-{48;5;233}{3;38;5;203}  190{23} -{39}{38;5;203}### Phase 3 — the TS integration{49}{39}
-{48;5;233}{3;38;5;203}  191{23} -{39}{38;5;203}- The extension spawns the bin (or loads the WASM build) with the review{49}{39}
-{48;5;233}{3;38;5;203}  192{23} -{39}{38;5;203}  input, receives the token-stream JSON, and renders it with the existing{49}{39}
-{48;5;233}{3;38;5;203}  193{23} -{39}{38;5;203}  component (the `runs` replace `mergedRuns`, `spans` replace the baked{49}{39}
-{48;5;233}{3;38;5;203}  194{23} -{39}{38;5;203}  spans).{49}{39}
-{48;5;233}{3;38;5;203}  195{23} -{39}{38;5;203}- `REVIEW_BACKEND=rust|ts` (or a `/review` flag) keeps the TS engine as a{49}{39}
-{48;5;233}{3;38;5;203}  196{23} -{39}{38;5;203}  fallback during the transition — A/B the two backends on the same input.{49}{39}
-{48;5;233}{3;38;5;203}  197{23} -{39}{38;5;203}- **The equivalence proof**: the TS renderer fed the Rust backend's JSON{49}{39}
-{48;5;233}{3;38;5;203}  198{23} -{39}{38;5;203}  must produce the byte-identical golden. That is the integration gate.{49}{39}
-{48;5;233}{3;38;5;203}  199{23} -{39}{38;5;203}{49}{39}
-{48;5;233}{3;38;5;203}  200{23} -{39}{38;5;203}### Phase 4 — the extension moves into the workspace{49}{39}
-{48;5;233}{3;38;5;203}  201{23} -{39}{38;5;203}{49}{39}
-{48;5;233}{3;38;5;203}  202{23} -{39}{38;5;203}The pi-review extension stops being a separate repo (`~/lab/pi-review`) and{49}{39}
-{48;5;233}{3;38;5;203}  203{23} -{39}{38;5;203}becomes a **workspace member of diffuse** — a sub-project that builds the{49}{39}
-{48;5;233}{3;38;5;203}  204{23} -{39}{38;5;203}Pi extension and uses the diffuse engine for tokenization:{49}{39}
+{48;5;233}{38;5;120}  164 +{39}{38;5;120}### Phase 1 — the one-for-one port ✅{49}{39}
+{48;5;233}{38;5;120}  165 +{39}{38;5;120}- [x] Port every function in the map, in dependency order (parse → lcs →{49}{39}
+{48;5;233}{38;5;120}  166 +{39}{38;5;120}      similarity → moves → tail → collapse → merge → counts → syntax).{49}{39}
 {48;5;233}{38;5;120}  167 +{39}{38;5;120}- [x] 100% fidelity: same names, same branches, same thresholds, same{49}{39}
 {48;5;233}{38;5;120}  168 +{39}{38;5;120}      fallbacks — the TypeScript is the spec. Rust idioms are FORBIDDEN{49}{39}
 {48;5;233}{38;5;120}  169 +{39}{38;5;120}      (no iterator chains that change control flow, no enum-shaped{49}{39}
@@ -313,19 +280,21 @@
 {48;5;233}{38;5;120}  172 +{39}{38;5;120}- [x] The comments came over — they carry the *why* of every odd rule.{49}{39}
 {48;5;233}{38;5;120}  173 +{39}{38;5;120}- [x] The `.map`/`Map<number,number>` → `HashMap`/`BTreeMap` conversions are{49}{39}
 {48;5;233}{38;5;120}  174 +{39}{38;5;120}      fidelity-neutral, iteration order preserved where it matters.{49}{39}
-{48;5;233}{38;5;120}  175 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;245}  175  {39}{38;5;245}{49}{39}
+{48;5;233}{3;38;5;203}  173{23} -{39}{38;5;203}### Phase 2 — the tests in Rust{49}{39}
+{48;5;233}{3;38;5;203}  174{23} -{39}{38;5;203}- Port every assertion in `test/review.test.ts` (1789 lines) into{49}{39}
+{48;5;233}{3;38;5;203}  175{23} -{39}{38;5;203}  `#[test]`s, one block per source block, same inputs, same expectations.{49}{39}
+{48;5;233}{3;38;5;203}  176{23} -{39}{38;5;203}- Port the golden walk as a **`tests/` e2e/acceptance test with two{49}{39}
+{48;5;233}{3;38;5;203}  177{23} -{39}{38;5;203}  legs**:{49}{39}
+{48;5;233}{3;38;5;203}  178{23} -{39}{38;5;203}  1. **lib leg** — embed the lib, run the full pipeline on the frozen{49}{39}
+{48;5;233}{3;38;5;203}  179{23} -{39}{38;5;203}     fixture, walk the output and compare against{49}{39}
+{48;5;233}{3;38;5;203}  180{23} -{39}{38;5;203}     `mirage-2025-08.golden.txt`.{49}{39}
 {48;5;233}{38;5;120}  176 +{39}{38;5;120}### Phase 2 — the extension moves into the workspace ✅ ✅{49}{39}
 {48;5;233}{38;5;120}  177 +{39}{38;5;120}The pi-review extension stops being a separate repo and becomes a{49}{39}
 {48;5;233}{38;5;120}  178 +{39}{38;5;120}sub-project of diffuse — **co-located before the tests and the integration**,{49}{39}
 {48;5;233}{38;5;120}  179 +{39}{38;5;120}so the engine and its consumer change together:{49}{39}
-{48;5;233}{38;5;245}  180  {39}{38;5;245}{49}{39}
-{48;5;233}{38;5;245}  181  {39}{38;5;245}```{49}{39}
-{48;5;233}{3;38;5;203}  207{23} -{39}{38;5;203}diffuse/                    (a Cargo workspace){49}{39}
-{48;5;233}{3;38;5;203}  208{23} -{39}{38;5;203}├── src/                    the engine (this crate){49}{39}
-{48;5;233}{3;38;5;203}  209{23} -{39}{38;5;203}├── extension/              the Pi extension — the TS renderer + TUI{49}{39}
-{48;5;233}{3;38;5;203}  210{23} -{39}{38;5;203}│   ├── src/                the extension's TS (the ReviewComponent, the{49}{39}
-{48;5;233}{3;38;5;203}  211{23} -{39}{38;5;203}│   │                       row assembly, the theme application, the notes{49}{39}
-{48;5;233}{3;38;5;203}  212{23} -{39}{38;5;203}│   │                       editor, the markdown rendering){49}{39}
+{48;5;233}{38;5;120}  180 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}  181 +{39}{38;5;120}```{49}{39}
 {48;5;233}{38;5;120}  182 +{39}{38;5;120}diffuse/                    (the engine crate at the root; the extension{49}{39}
 {48;5;233}{38;5;120}  183 +{39}{38;5;120}├── src/                    is a sub-project, not a Cargo member — it is{49}{39}
 {48;5;233}{38;5;120}  184 +{39}{38;5;120}│   └── …                   TypeScript, loaded by pi as-is){49}{39}
@@ -338,27 +307,13 @@
 {48;5;233}{38;5;120}  191 +{39}{38;5;120}│       ├── bin/diffuse     the BUNDLED diffuse binary (build-bin.sh — the{49}{39}
 {48;5;233}{38;5;120}  192 +{39}{38;5;120}│       │                   extension ships with the engine it was tested{49}{39}
 {48;5;233}{38;5;120}  193 +{39}{38;5;120}│       │                   against; review.ts resolves it next to itself){49}{39}
-{48;5;233}{3;38;5;203}  213{23} -{39}{38;5;203}│   ├── package.json        builds the extension bundle{49}{39}
 {48;5;233}{38;5;120}  194 +{39}{38;5;120}│       ├── package.json    builds the extension bundle{49}{39}
-{48;5;233}{3;38;5;203}  214{23} -{39}{38;5;203}│   └── tests/              the extension's unit + golden tests, now{49}{39}
-{48;5;233}{3;38;5;203}  215{23} -{39}{38;5;203}│                           running against the diffuse backend{49}{39}
-{48;5;233}{3;38;5;203}  216{23} -{39}{38;5;203}└── ...{49}{39}
 {48;5;233}{38;5;120}  195 +{39}{38;5;120}│       ├── scripts/        check/test/golden/build-bin/install{49}{39}
 {48;5;233}{38;5;120}  196 +{39}{38;5;120}│       └── test/           the unit + golden suites — running against the{49}{39}
 {48;5;233}{38;5;120}  197 +{39}{38;5;120}│                           diffuse backend from Phase 4 on{49}{39}
 {48;5;233}{38;5;120}  198 +{39}{38;5;120}└── Cargo.toml              the engine (lib + bin){49}{39}
-{48;5;233}{38;5;245}  199  {39}{38;5;245}```{49}{39}
-{48;5;233}{38;5;245}  200  {39}{38;5;245}{49}{39}
-{48;5;233}{3;38;5;203}  219{23} -{39}{38;5;203}- The extension's TS renderer is already Phase 3-integrated (it spawns the{49}{39}
-{48;5;233}{3;38;5;203}  220{23} -{39}{38;5;203}  diffuse binary / loads the WASM build and renders the token-stream JSON).{49}{39}
-{48;5;233}{3;38;5;203}  221{23} -{39}{38;5;203}  Phase 5 is the *home*: the renderer and its tests move into this repo so{49}{39}
-{48;5;233}{3;38;5;203}  222{23} -{39}{38;5;203}  the engine and its consumer change together.{49}{39}
-{48;5;233}{3;38;5;203}  223{23} -{39}{38;5;203}- The extension's own test suite (the `test/review.test.ts` unit blocks{49}{39}
-{48;5;233}{3;38;5;203}  224{23} -{39}{38;5;203}  and the golden walk) comes along — but the golden walk now runs against{49}{39}
-{48;5;233}{3;38;5;203}  225{23} -{39}{38;5;203}  the diffuse backend (the Phase 3 equivalence proof becomes the{49}{39}
-{48;5;233}{3;38;5;203}  226{23} -{39}{38;5;203}  extension's acceptance test).{49}{39}
-{48;5;233}{3;38;5;203}  227{23} -{39}{38;5;203}- The workspace shares the frozen corpus (`tests/golden/` here); the{49}{39}
-{48;5;233}{3;38;5;203}  228{23} -{39}{38;5;203}  extension's golden file is generated FROM the diffuse engine's output.{49}{39}
+{48;5;233}{38;5;120}  199 +{39}{38;5;120}```{49}{39}
+{48;5;233}{38;5;120}  200 +{39}{38;5;120}{49}{39}
 {48;5;233}{38;5;120}  201 +{39}{38;5;120}- [x] The extension's files moved in (review.ts, package.json, scripts,{49}{39}
 {48;5;233}{38;5;120}  202 +{39}{38;5;120}      tests, docs) — `~/lab/pi-review` remains as the pristine upstream{49}{39}
 {48;5;233}{38;5;120}  203 +{39}{38;5;120}      reference until the workspace copy is proven identical.{49}{39}
@@ -386,7 +341,13 @@
 {48;5;233}{38;5;120}  225 +{39}{38;5;120}- [x] The golden acceptance (`tests/golden.rs`) — TWO legs over the frozen{49}{39}
 {48;5;233}{38;5;120}  226 +{39}{38;5;120}      corpus, both must match byte-for-byte:{49}{39}
 {48;5;233}{38;5;120}  227 +{39}{38;5;120}  1. **lib leg** — embed the engine, run the full pipeline, walk the output.{49}{39}
-{48;5;233}{38;5;120}  228 +{39}{38;5;120}  2. **bin leg** — spawn the built `diffuse` binary, feed it the same{49}{39}
+{48;5;233}{38;5;245}  228  {39}{38;5;245}  2. **bin leg** — spawn the built `diffuse` binary, feed it the same{49}{39}
+{48;5;233}{3;38;5;203}  182{23} -{39}{38;5;203}     input, decode the token-stream JSON, run the SAME walk over it, and{49}{39}
+{48;5;233}{3;38;5;203}  183{23} -{39}{38;5;203}     assert the same golden — this pins the wire contract (§2) to the{49}{39}
+{48;5;233}{3;38;5;203}  184{23} -{39}{38;5;203}     golden as well as the engine.{49}{39}
+{48;5;233}{3;38;5;203}  185{23} -{39}{38;5;203}  Both legs walk the full scrolldown: the width invariant, every flat row{49}{39}
+{48;5;233}{3;38;5;203}  186{23} -{39}{38;5;203}  reachable, the byte-exact golden rows.{49}{39}
+{48;5;233}{3;38;5;203}  187{23} -{39}{38;5;203}- **The gate: everything passes, 100%, before Phase 3.** Any failure is a{49}{39}
 {48;5;233}{38;5;120}  229 +{39}{38;5;120}     input, decode the token-stream JSON, run the SAME walk.{49}{39}
 {48;5;233}{38;5;120}  230 +{39}{38;5;120}  The walk asserts the wire contract is self-consistent over the real{49}{39}
 {48;5;233}{38;5;120}  231 +{39}{38;5;120}  corpus: the row-kind/line-number rules, the spans in bounds, the runs{49}{39}
@@ -399,8 +360,17 @@
 {48;5;233}{38;5;120}  238 +{39}{38;5;120}  side proves the engine + the contract; the extension proves the render.{49}{39}
 {48;5;233}{38;5;120}  239 +{39}{38;5;120}  The two meet at Phase 4's equivalence gate.{49}{39}
 {48;5;233}{38;5;120}  240 +{39}{38;5;120}- **The gate: everything passes, 100%, before Phase 4.** Any failure is a{49}{39}
-{48;5;233}{38;5;120}  241 +{39}{38;5;120}  port bug — fix the port, do not change the expectation.{49}{39}
-{48;5;233}{38;5;120}  242 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;245}  241  {39}{38;5;245}  port bug — fix the port, do not change the expectation.{49}{39}
+{48;5;233}{38;5;245}  242  {39}{38;5;245}{49}{39}
+{48;5;233}{3;38;5;203}  190{23} -{39}{38;5;203}### Phase 3 — the TS integration{49}{39}
+{48;5;233}{3;38;5;203}  191{23} -{39}{38;5;203}- The extension spawns the bin (or loads the WASM build) with the review{49}{39}
+{48;5;233}{3;38;5;203}  192{23} -{39}{38;5;203}  input, receives the token-stream JSON, and renders it with the existing{49}{39}
+{48;5;233}{3;38;5;203}  193{23} -{39}{38;5;203}  component (the `runs` replace `mergedRuns`, `spans` replace the baked{49}{39}
+{48;5;233}{3;38;5;203}  194{23} -{39}{38;5;203}  spans).{49}{39}
+{48;5;233}{3;38;5;203}  195{23} -{39}{38;5;203}- `REVIEW_BACKEND=rust|ts` (or a `/review` flag) keeps the TS engine as a{49}{39}
+{48;5;233}{3;38;5;203}  196{23} -{39}{38;5;203}  fallback during the transition — A/B the two backends on the same input.{49}{39}
+{48;5;233}{3;38;5;203}  197{23} -{39}{38;5;203}- **The equivalence proof**: the TS renderer fed the Rust backend's JSON{49}{39}
+{48;5;233}{3;38;5;203}  198{23} -{39}{38;5;203}  must produce the byte-identical golden. That is the integration gate.{49}{39}
 {48;5;233}{38;5;120}  243 +{39}{38;5;120}### Phase 4 — the TS integration ✅{49}{39}
 {48;5;233}{38;5;120}  244 +{39}{38;5;120}- [x] The extension spawns the bin with the review input (`REVIEW_BACKEND=rust`,{49}{39}
 {48;5;233}{38;5;120}  245 +{39}{38;5;120}      `REVIEW_DIFFUSE_BIN` override), receives the token-stream JSON, and{49}{39}
@@ -433,7 +403,36 @@
 {48;5;233}{38;5;120}  272 +{39}{38;5;120}      pinned to the reference, not just the render.{49}{39}
 {48;5;233}{38;5;120}  273 +{39}{38;5;120}- [ ] The TS backend is dropped (the fallback removed) after the user's{49}{39}
 {48;5;233}{38;5;120}  274 +{39}{38;5;120}      manual review of the tricky cases + the rust backend being routine.{49}{39}
-{48;5;233}{38;5;120}  275 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;245}  275  {39}{38;5;245}{49}{39}
+{48;5;233}{3;38;5;203}  200{23} -{39}{38;5;203}### Phase 4 — the extension moves into the workspace{49}{39}
+{48;5;233}{3;38;5;203}  201{23} -{39}{38;5;203}{49}{39}
+{48;5;233}{3;38;5;203}  202{23} -{39}{38;5;203}The pi-review extension stops being a separate repo (`~/lab/pi-review`) and{49}{39}
+{48;5;233}{3;38;5;203}  203{23} -{39}{38;5;203}becomes a **workspace member of diffuse** — a sub-project that builds the{49}{39}
+{48;5;233}{3;38;5;203}  204{23} -{39}{38;5;203}Pi extension and uses the diffuse engine for tokenization:{49}{39}
+{48;5;233}{3;38;5;203}  205{23} -{39}{38;5;203}{49}{39}
+{48;5;233}{3;38;5;203}  206{23} -{39}{38;5;203}```{49}{39}
+{48;5;233}{3;38;5;203}  207{23} -{39}{38;5;203}diffuse/                    (a Cargo workspace){49}{39}
+{48;5;233}{3;38;5;203}  208{23} -{39}{38;5;203}├── src/                    the engine (this crate){49}{39}
+{48;5;233}{3;38;5;203}  209{23} -{39}{38;5;203}├── extension/              the Pi extension — the TS renderer + TUI{49}{39}
+{48;5;233}{3;38;5;203}  210{23} -{39}{38;5;203}│   ├── src/                the extension's TS (the ReviewComponent, the{49}{39}
+{48;5;233}{3;38;5;203}  211{23} -{39}{38;5;203}│   │                       row assembly, the theme application, the notes{49}{39}
+{48;5;233}{3;38;5;203}  212{23} -{39}{38;5;203}│   │                       editor, the markdown rendering){49}{39}
+{48;5;233}{3;38;5;203}  213{23} -{39}{38;5;203}│   ├── package.json        builds the extension bundle{49}{39}
+{48;5;233}{3;38;5;203}  214{23} -{39}{38;5;203}│   └── tests/              the extension's unit + golden tests, now{49}{39}
+{48;5;233}{3;38;5;203}  215{23} -{39}{38;5;203}│                           running against the diffuse backend{49}{39}
+{48;5;233}{3;38;5;203}  216{23} -{39}{38;5;203}└── ...{49}{39}
+{48;5;233}{3;38;5;203}  217{23} -{39}{38;5;203}```{49}{39}
+{48;5;233}{3;38;5;203}  218{23} -{39}{38;5;203}{49}{39}
+{48;5;233}{3;38;5;203}  219{23} -{39}{38;5;203}- The extension's TS renderer is already Phase 3-integrated (it spawns the{49}{39}
+{48;5;233}{3;38;5;203}  220{23} -{39}{38;5;203}  diffuse binary / loads the WASM build and renders the token-stream JSON).{49}{39}
+{48;5;233}{3;38;5;203}  221{23} -{39}{38;5;203}  Phase 5 is the *home*: the renderer and its tests move into this repo so{49}{39}
+{48;5;233}{3;38;5;203}  222{23} -{39}{38;5;203}  the engine and its consumer change together.{49}{39}
+{48;5;233}{3;38;5;203}  223{23} -{39}{38;5;203}- The extension's own test suite (the `test/review.test.ts` unit blocks{49}{39}
+{48;5;233}{3;38;5;203}  224{23} -{39}{38;5;203}  and the golden walk) comes along — but the golden walk now runs against{49}{39}
+{48;5;233}{3;38;5;203}  225{23} -{39}{38;5;203}  the diffuse backend (the Phase 3 equivalence proof becomes the{49}{39}
+{48;5;233}{3;38;5;203}  226{23} -{39}{38;5;203}  extension's acceptance test).{49}{39}
+{48;5;233}{3;38;5;203}  227{23} -{39}{38;5;203}- The workspace shares the frozen corpus (`tests/golden/` here); the{49}{39}
+{48;5;233}{3;38;5;203}  228{23} -{39}{38;5;203}  extension's golden file is generated FROM the diffuse engine's output.{49}{39}
 {48;5;233}{38;5;120}  276 +{39}{38;5;120}**Follow-up (deferred per the user's request): the runs' JSON shape.** The{49}{39}
 {48;5;233}{38;5;120}  277 +{39}{38;5;120}wire runs are `[{kind, color?, text}, …]` objects. The user suggested a{49}{39}
 {48;5;233}{38;5;120}  278 +{39}{38;5;120}more compact structured form — `[{add: "xyz"}, {del: "abc"}]` — one key{49}{39}
@@ -619,13 +618,13 @@
 {48;5;233}{38;5;120}  124 +{39}{38;5;120}redesign be better".{49}{39}
 {38;5;203}--- /dev/null{39}
 {38;5;120}+++ b/extension/pi/.gitignore{39}
-{48;5;233}{38;5;245}@@ -0,0 +1,3 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1,0 +1,3 @@{49}{39}
 {48;5;233}{38;5;120}    1 +{39}{38;5;120}node_modules/{49}{39}
 {48;5;233}{38;5;120}    2 +{39}{38;5;120}bin/{49}{39}
 {48;5;233}{38;5;120}    3 +{39}{38;5;120}*.log{49}{39}
 {38;5;203}--- /dev/null{39}
 {38;5;120}+++ b/extension/pi/AGENTS.md{39}
-{48;5;233}{38;5;245}@@ -0,0 +1,235 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1,0 +1,235 @@{49}{39}
 {48;5;233}{38;5;120}    1 +{39}{38;5;120}# pi-review{49}{39}
 {48;5;233}{38;5;120}    2 +{39}{38;5;120}{49}{39}
 {48;5;233}{38;5;120}    3 +{39}{38;5;120}> **Home**: this extension lives inside the diffuse workspace{49}{39}
@@ -863,7 +862,7 @@
 {48;5;233}{38;5;120}  235 +{39}{38;5;120}   cleanly.{49}{39}
 {38;5;203}--- /dev/null{39}
 {38;5;120}+++ b/extension/pi/README.md{39}
-{48;5;233}{38;5;245}@@ -0,0 +1,75 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1,0 +1,75 @@{49}{39}
 {48;5;233}{38;5;120}    1 +{39}{38;5;120}# pi-review{49}{39}
 {48;5;233}{38;5;120}    2 +{39}{38;5;120}{49}{39}
 {48;5;233}{38;5;120}    3 +{39}{38;5;120}Interactive git-diff review for [pi](https://github.com/earendil-works/pi-mono).{49}{39}
@@ -941,7 +940,7 @@
 {48;5;233}{38;5;120}   75 +{39}{38;5;120}The suite runs with `node --experimental-transform-types` (no build step).{49}{39}
 {38;5;203}--- /dev/null{39}
 {38;5;120}+++ b/extension/pi/TODO.md{39}
-{48;5;233}{38;5;245}@@ -0,0 +1,84 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1,0 +1,84 @@{49}{39}
 {48;5;233}{38;5;120}    1 +{39}{38;5;120}# TODO{49}{39}
 {48;5;233}{38;5;120}    2 +{39}{38;5;120}{49}{39}
 {48;5;233}{38;5;120}    3 +{39}{38;5;120}## Markdown rendering (`.md` files and notes){49}{39}
@@ -1028,7 +1027,7 @@
 {48;5;233}{38;5;120}   84 +{39}{38;5;120}  `return None;` fallback.{49}{39}
 {38;5;203}--- /dev/null{39}
 {38;5;120}+++ b/extension/pi/package-lock.json{39}
-{48;5;233}{38;5;245}@@ -0,0 +1,56 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1,0 +1,56 @@{49}{39}
 {48;5;233}{38;5;120}    1 +{39}{38;5;120}{{49}{39}
 {48;5;233}{38;5;120}    2 +{39}{38;5;120}	"name": "pi-review",{49}{39}
 {48;5;233}{38;5;120}    3 +{39}{38;5;120}	"version": "0.1.0",{49}{39}
@@ -1087,7 +1086,7 @@
 {48;5;233}{38;5;120}   56 +{39}{38;5;120}}{49}{39}
 {38;5;203}--- /dev/null{39}
 {38;5;120}+++ b/extension/pi/package.json{39}
-{48;5;233}{38;5;245}@@ -0,0 +1,17 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1,0 +1,17 @@{49}{39}
 {48;5;233}{38;5;120}    1 +{39}{38;5;120}{{49}{39}
 {48;5;233}{38;5;120}    2 +{39}{38;5;120}	"name": "pi-review",{49}{39}
 {48;5;233}{38;5;120}    3 +{39}{38;5;120}	"version": "0.1.0",{49}{39}
@@ -1107,7 +1106,7 @@
 {48;5;233}{38;5;120}   17 +{39}{38;5;120}}{49}{39}
 {38;5;203}--- /dev/null{39}
 {38;5;120}+++ b/extension/pi/review.ts{39}
-{48;5;233}{38;5;245}@@ -0,0 +1,3970 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1,0 +1,3970 @@{49}{39}
 {48;5;233}{38;5;120}    1 +{39}{38;5;120}/**{49}{39}
 {48;5;233}{38;5;120}    2 +{39}{38;5;120} * Code Review extension for pi.{49}{39}
 {48;5;233}{38;5;120}    3 +{39}{38;5;120} *{49}{39}
@@ -5080,7 +5079,7 @@
 {48;5;233}{38;5;120} 3970 +{39}{38;5;120}};{49}{39}
 {38;5;203}--- /dev/null{39}
 {38;5;120}+++ b/extension/pi/scripts/build-bin.sh{39}
-{48;5;233}{38;5;245}@@ -0,0 +1,17 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1,0 +1,17 @@{49}{39}
 {48;5;233}{38;5;120}    1 +{39}{38;5;120}#!/bin/sh{49}{39}
 {48;5;233}{38;5;120}    2 +{39}{38;5;120}# Build the diffuse binary and bundle it with the extension (bin/diffuse next{49}{39}
 {48;5;233}{38;5;120}    3 +{39}{38;5;120}# to review.ts) — the extension ships with the engine it was tested against.{49}{39}
@@ -5100,7 +5099,7 @@
 {48;5;233}{38;5;120}   17 +{39}{38;5;120}echo "bundled: extension/pi/bin/diffuse ($PROFILE)"{49}{39}
 {38;5;203}--- /dev/null{39}
 {38;5;120}+++ b/extension/pi/scripts/check.sh{39}
-{48;5;233}{38;5;245}@@ -0,0 +1,6 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1,0 +1,6 @@{49}{39}
 {48;5;233}{38;5;120}    1 +{39}{38;5;120}#!/bin/sh{49}{39}
 {48;5;233}{38;5;120}    2 +{39}{38;5;120}# Syntax-check the extension without resolving imports (parse only).{49}{39}
 {48;5;233}{38;5;120}    3 +{39}{38;5;120}set -e{49}{39}
@@ -5109,7 +5108,7 @@
 {48;5;233}{38;5;120}    6 +{39}{38;5;120}echo "review.ts: syntax OK"{49}{39}
 {38;5;203}--- /dev/null{39}
 {38;5;120}+++ b/extension/pi/scripts/golden.sh{39}
-{48;5;233}{38;5;245}@@ -0,0 +1,14 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1,0 +1,14 @@{49}{39}
 {48;5;233}{38;5;120}    1 +{39}{38;5;120}#!/bin/sh{49}{39}
 {48;5;233}{38;5;120}    2 +{39}{38;5;120}# Surgical golden update: the changed rows must equal GOLDEN_EXPECT exactly.{49}{39}
 {48;5;233}{38;5;120}    3 +{39}{38;5;120}# First run ./scripts/test.sh and read the failing rows from the mismatch{49}{39}
@@ -5126,7 +5125,7 @@
 {48;5;233}{38;5;120}   14 +{39}{38;5;120}echo "review the delta: git diff ../../tests/golden/"{49}{39}
 {38;5;203}--- /dev/null{39}
 {38;5;120}+++ b/extension/pi/scripts/install.sh{39}
-{48;5;233}{38;5;245}@@ -0,0 +1,20 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1,0 +1,20 @@{49}{39}
 {48;5;233}{38;5;120}    1 +{39}{38;5;120}#!/bin/sh{49}{39}
 {48;5;233}{38;5;120}    2 +{39}{38;5;120}# Install (or sync) the extension into Pi's auto-discovered extensions dir,{49}{39}
 {48;5;233}{38;5;120}    3 +{39}{38;5;120}# with the bundled diffuse binary alongside it — the installed review.ts{49}{39}
@@ -5149,7 +5148,7 @@
 {48;5;233}{38;5;120}   20 +{39}{38;5;120}echo "reload in pi: /reload, then /review"{49}{39}
 {38;5;203}--- /dev/null{39}
 {38;5;120}+++ b/extension/pi/scripts/test.sh{39}
-{48;5;233}{38;5;245}@@ -0,0 +1,8 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1,0 +1,8 @@{49}{39}
 {48;5;233}{38;5;120}    1 +{39}{38;5;120}#!/bin/sh{49}{39}
 {48;5;233}{38;5;120}    2 +{39}{38;5;120}# Run the unit suite + the golden regression compare (updates go through{49}{39}
 {48;5;233}{38;5;120}    3 +{39}{38;5;120}# scripts/golden.sh with an explicit GOLDEN_EXPECT — never a blanket{49}{39}
@@ -5160,7 +5159,7 @@
 {48;5;233}{38;5;120}    8 +{39}{38;5;120}node --experimental-transform-types test/golden.test.ts{49}{39}
 {38;5;203}--- /dev/null{39}
 {38;5;120}+++ b/extension/pi/test/golden.test.ts{39}
-{48;5;233}{38;5;245}@@ -0,0 +1,356 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1,0 +1,356 @@{49}{39}
 {48;5;233}{38;5;120}    1 +{39}{38;5;120}/**{49}{39}
 {48;5;233}{38;5;120}    2 +{39}{38;5;120} * Golden-file regression test: run the full pipeline (parse → moves →{49}{39}
 {48;5;233}{38;5;120}    3 +{39}{38;5;120} * collapse → merge → render) on a real captured diff (the mirage repo's{49}{39}
@@ -5519,7 +5518,7 @@
 {48;5;233}{38;5;120}  356 +{39}{38;5;120}process.exit(failures === 0 ? 0 : 1);{49}{39}
 {38;5;203}--- /dev/null{39}
 {38;5;120}+++ b/extension/pi/test/review.test.ts{39}
-{48;5;233}{38;5;245}@@ -0,0 +1,1789 @@{49}{39}
+{48;5;233}{38;5;245}@@ -1,0 +1,1789 @@{49}{39}
 {48;5;233}{38;5;120}    1 +{39}{38;5;120}import { reviewInternals as R } from "../review.ts";{49}{39}
 {48;5;233}{38;5;120}    2 +{39}{38;5;120}{49}{39}
 {48;5;233}{38;5;120}    3 +{39}{38;5;120}let failures = 0;{49}{39}

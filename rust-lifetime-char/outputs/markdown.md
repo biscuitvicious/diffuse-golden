@@ -1,11 +1,16 @@
 ### Diff Summary
 
-**100 files changed**: **-1685** deletions, **+3451** additions
+**100 files changed**: **-1686** deletions, **+3452** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `CODE_STYLE.md` | `8kB` | -1 | +1 |
 | `Cargo.lock` | `60kB` | -0 | +1 |
+| `scripts/install.sh` | `2.2kB` | -3 | +3 |
+| `tests/AGENTS.md` | `10kB` | -2 | +2 |
+| `crates/diffuse-syntax/Cargo.toml` | `329B ➞ 358B` | -0 | +1 |
+| `crates/diffuse/Cargo.toml` | `0.8kB` | -1 | +1 |
+| `extension/pi/TODO.md` | `4.2kB` | -2 | +2 |
 | `crates/diffuse-algo/src/affine_gap.rs` | `18kB` | -1 | +3 |
 | `crates/diffuse-algo/src/bipartite_matching.rs` | `24kB` | -9 | +11 |
 | `crates/diffuse-algo/src/block_dp.rs` | `16kB` | -1 | +3 |
@@ -13,97 +18,92 @@
 | `crates/diffuse-algo/src/interner.rs` | `6kB` | -8 | +10 |
 | `crates/diffuse-algo/src/tape.rs` | `13kB` | -3 | +8 |
 | `crates/diffuse-core/src/apply.rs` | `10kB` | -0 | +1 |
-| `crates/diffuse-core/src/apply/tests.rs` | `2.7kB` | -1 | +3 |
-| `crates/diffuse-core/src/cluster/dp.rs` | `109kB` | -3 | +9 |
-| `crates/diffuse-core/src/cluster/pairing.rs` | `18kB ➞ 17kB` | -13 | +18 |
-| `crates/diffuse-core/src/cluster/render.rs` | `15kB ➞ 13kB` | -47 | +9 |
-| `crates/diffuse-core/src/cluster/tests.rs` | `80kB` | -5 | +9 |
 | `crates/diffuse-core/src/collapse.rs` | `28kB` | -8 | +8 |
-| `crates/diffuse-core/src/collapse/tests.rs` | `62kB` | -3 | +4 |
 | `crates/diffuse-core/src/git.rs` | `31kB` | -7 | +9 |
-| `crates/diffuse-core/src/git/tests.rs` | `13kB` | -32 | +34 |
-| `crates/diffuse-core/src/lcs/bit_parallel.rs` | `45kB` | -1 | +3 |
-| `crates/diffuse-core/src/lcs/tests.rs` | `30kB` | -8 | +6 |
 | `crates/diffuse-core/src/logging.rs` | `12kB` | -4 | +5 |
-| `crates/diffuse-core/src/logging/tests.rs` | `14kB` | -6 | +10 |
 | `crates/diffuse-core/src/merge.rs` | `11kB` | -23 | +44 |
-| `crates/diffuse-core/src/merge/tests.rs` | `26kB ➞ 27kB` | -17 | +50 |
 | `crates/diffuse-core/src/moves.rs` | `5kB` | -1 | +3 |
 | `crates/diffuse-core/src/notes.rs` | `14kB` | -4 | +5 |
-| `crates/diffuse-core/src/notes/tests.rs` | `18kB` | -31 | +34 |
 | `crates/diffuse-core/src/parse.rs` | `27kB` | -2 | +13 |
 | `crates/diffuse-core/src/pipeline.rs` | `45kB` | -103 | +114 |
-| `crates/diffuse-core/src/pipeline/tests.rs` | `55kB` | -94 | +94 |
-| `crates/diffuse-core/src/reflow/tests.rs` | `3kB` | -2 | +2 |
 | `crates/diffuse-core/src/repo.rs` | `10kB` | -1 | +2 |
-| `crates/diffuse-core/src/repo/tests.rs` | `7kB` | -2 | +2 |
 | `crates/diffuse-core/src/shift.rs` | `16kB` | -1 | +3 |
 | `crates/diffuse-core/src/similarity.rs` | `7kB` | -1 | +3 |
 | `crates/diffuse-core/src/streaming.rs` | `13kB` | -16 | +19 |
-| `crates/diffuse-core/src/streaming/tests.rs` | `6kB` | -3 | +5 |
 | `crates/diffuse-core/src/tape.rs` | `24kB` | -8 | +10 |
-| `crates/diffuse-core/src/tape/tests.rs` | `20kB` | -28 | +28 |
-| `crates/diffuse-core/src/wire.rs` | `31kB ➞ 41kB` | -41 | +359 |
-| `crates/diffuse-core/src/wire/jsonl.rs` | `8kB ➞ 10kB` | -8 | +66 |
-| `crates/diffuse-core/src/wire/jsonl/tests.rs` | `20kB ➞ 24kB` | -44 | +166 |
+| `crates/diffuse-core/src/wire.rs` | `31kB ➞ 41kB` | -45 | +363 |
 | `crates/diffuse-core/tests/big_hunk_perf.rs` | `4.5kB` | -4 | +8 |
 | `crates/diffuse-render/src/ansi.rs` | `12kB` | -8 | +8 |
 | `crates/diffuse-render/src/diff.rs` | `7kB` | -6 | +10 |
 | `crates/diffuse-render/src/markdown.rs` | `13kB` | -8 | +14 |
-| `crates/diffuse-render/src/markdown/terminal.rs` | `41kB` | -47 | +52 |
-| `crates/diffuse-render/src/markdown/terminal/tests.rs` | `20kB` | -5 | +32 |
-| `crates/diffuse-render/src/markdown/tests.rs` | `33kB ➞ 34kB` | -87 | +109 |
 | `crates/diffuse-render/src/row.rs` | `26kB` | -11 | +13 |
-| `crates/diffuse-render/src/row/tests.rs` | `19kB` | -35 | +36 |
 | `crates/diffuse-render/src/theme.rs` | `9kB` | -13 | +12 |
-| `crates/diffuse-render/src/theme/detect.rs` | `6kB` | -12 | +17 |
-| `crates/diffuse-render/src/theme/palette.rs` | `21kB ➞ 24kB` | -188 | +252 |
-| `crates/diffuse-render/src/theme/tests.rs` | `18kB ➞ 23kB` | -69 | +245 |
-| `crates/diffuse-syntax/Cargo.toml` | `329B ➞ 358B` | -0 | +1 |
 | `crates/diffuse-syntax/src/classifier.rs` | `46kB ➞ 47kB` | -111 | +129 |
-| `crates/diffuse-syntax/src/color.rs` | `added, 4.7kB` | -0 | +167 |
 | `crates/diffuse-syntax/src/lib.rs` | `2.1kB` | -3 | +6 |
-| `crates/diffuse-syntax/src/markdown/tests.rs` | `16kB` | -2 | +3 |
 | `crates/diffuse-syntax/src/profile.rs` | `20kB` | -7 | +7 |
 | `crates/diffuse-syntax/src/registry.rs` | `23kB` | -11 | +11 |
 | `crates/diffuse-syntax/src/tests.rs` | `41kB ➞ 42kB` | -146 | +178 |
 | `crates/diffuse-tui/src/actions.rs` | `10kB` | -3 | +2 |
-| `crates/diffuse-tui/src/actions/tests.rs` | `6kB` | -2 | +2 |
 | `crates/diffuse-tui/src/app.rs` | `14kB` | -14 | +20 |
-| `crates/diffuse-tui/src/app/collapse/tests.rs` | `23kB` | -28 | +35 |
-| `crates/diffuse-tui/src/app/context.rs` | `28kB` | -19 | +6 |
-| `crates/diffuse-tui/src/app/flat.rs` | `7kB` | -3 | +5 |
-| `crates/diffuse-tui/src/app/flat/tests.rs` | `18kB` | -20 | +9 |
-| `crates/diffuse-tui/src/app/geometry.rs` | `21kB` | -10 | +12 |
-| `crates/diffuse-tui/src/app/geometry/tests.rs` | `14kB` | -2 | +8 |
-| `crates/diffuse-tui/src/app/navigation.rs` | `17kB` | -2 | +4 |
-| `crates/diffuse-tui/src/app/navigation/tests.rs` | `37kB ➞ 38kB` | -10 | +13 |
-| `crates/diffuse-tui/src/app/notes.rs` | `22kB` | -13 | +13 |
-| `crates/diffuse-tui/src/app/render.rs` | `41kB` | -8 | +11 |
-| `crates/diffuse-tui/src/app/tests.rs` | `147kB` | -17 | +18 |
 | `crates/diffuse-tui/src/editor.rs` | `32kB` | -3 | +6 |
-| `crates/diffuse-tui/src/editor/external.rs` | `4.2kB` | -2 | +2 |
-| `crates/diffuse-tui/src/event/tests.rs` | `28kB` | -2 | +4 |
 | `crates/diffuse-tui/src/lib.rs` | `5kB` | -3 | +8 |
 | `crates/diffuse-tui/src/terminal.rs` | `6kB` | -3 | +5 |
-| `crates/diffuse-tui/src/view/diff_grid/tests.rs` | `27kB` | -6 | +0 |
-| `crates/diffuse-tui/src/view/header/tests.rs` | `49kB ➞ 48kB` | -3 | +0 |
-| `crates/diffuse-tui/src/view/modals.rs` | `32kB` | -9 | +15 |
-| `crates/diffuse-tui/src/view/modals/tests.rs` | `24kB` | -7 | +13 |
 | `crates/diffuse-tui/tests/app_integration.rs` | `25kB` | -4 | +9 |
-| `crates/diffuse/Cargo.toml` | `0.8kB` | -1 | +1 |
-| `crates/diffuse/build.rs` | `added, 1.1kB` | -0 | +27 |
-| `crates/diffuse/src/bin/harvest.rs` | `16kB` | -9 | +9 |
 | `crates/diffuse/src/main.rs` | `31kB` | -18 | +11 |
 | `crates/diffuse/src/main_tests.rs` | `4.3kB` | -2 | +2 |
 | `crates/diffuse/tests/cli.rs` | `28kB` | -15 | +12 |
 | `crates/diffuse/tests/golden.rs` | `55kB ➞ 56kB` | -69 | +117 |
 | `crates/diffuse/tests/harvest_benchmarks.rs` | `16kB` | -5 | +5 |
+| `crates/diffuse-core/src/apply/tests.rs` | `2.7kB` | -1 | +3 |
+| `crates/diffuse-core/src/cluster/dp.rs` | `109kB` | -3 | +9 |
+| `crates/diffuse-core/src/cluster/pairing.rs` | `18kB ➞ 17kB` | -13 | +18 |
+| `crates/diffuse-core/src/cluster/render.rs` | `15kB ➞ 13kB` | -46 | +8 |
+| `crates/diffuse-core/src/cluster/tests.rs` | `80kB` | -5 | +9 |
+| `crates/diffuse-core/src/collapse/tests.rs` | `62kB` | -3 | +4 |
+| `crates/diffuse-core/src/git/tests.rs` | `13kB` | -32 | +34 |
+| `crates/diffuse-core/src/lcs/bit_parallel.rs` | `45kB` | -1 | +3 |
+| `crates/diffuse-core/src/lcs/tests.rs` | `30kB` | -8 | +6 |
+| `crates/diffuse-core/src/logging/tests.rs` | `14kB` | -6 | +10 |
+| `crates/diffuse-core/src/merge/tests.rs` | `26kB ➞ 27kB` | -17 | +50 |
+| `crates/diffuse-core/src/notes/tests.rs` | `18kB` | -31 | +34 |
+| `crates/diffuse-core/src/pipeline/tests.rs` | `55kB` | -94 | +94 |
+| `crates/diffuse-core/src/reflow/tests.rs` | `3kB` | -2 | +2 |
+| `crates/diffuse-core/src/repo/tests.rs` | `7kB` | -2 | +2 |
+| `crates/diffuse-core/src/streaming/tests.rs` | `6kB` | -3 | +5 |
+| `crates/diffuse-core/src/tape/tests.rs` | `20kB` | -28 | +28 |
+| `crates/diffuse-core/src/wire/jsonl.rs` | `8kB ➞ 10kB` | -8 | +66 |
+| `crates/diffuse-render/src/markdown/terminal.rs` | `41kB` | -47 | +52 |
+| `crates/diffuse-render/src/markdown/tests.rs` | `33kB ➞ 34kB` | -87 | +109 |
+| `crates/diffuse-render/src/row/tests.rs` | `19kB` | -35 | +36 |
+| `crates/diffuse-render/src/theme/detect.rs` | `6kB` | -12 | +17 |
+| `crates/diffuse-render/src/theme/palette.rs` | `21kB ➞ 24kB` | -186 | +250 |
+| `crates/diffuse-render/src/theme/tests.rs` | `18kB ➞ 23kB` | -69 | +245 |
+| `crates/diffuse-syntax/src/markdown/tests.rs` | `16kB` | -2 | +3 |
+| `crates/diffuse-tui/src/actions/tests.rs` | `6kB` | -2 | +2 |
+| `crates/diffuse-tui/src/app/context.rs` | `28kB` | -19 | +6 |
+| `crates/diffuse-tui/src/app/flat.rs` | `7kB` | -3 | +5 |
+| `crates/diffuse-tui/src/app/geometry.rs` | `21kB` | -10 | +12 |
+| `crates/diffuse-tui/src/app/navigation.rs` | `17kB` | -2 | +4 |
+| `crates/diffuse-tui/src/app/notes.rs` | `22kB` | -13 | +13 |
+| `crates/diffuse-tui/src/app/render.rs` | `41kB` | -8 | +11 |
+| `crates/diffuse-tui/src/app/tests.rs` | `147kB` | -17 | +18 |
+| `crates/diffuse-tui/src/editor/external.rs` | `4.2kB` | -2 | +2 |
+| `crates/diffuse-tui/src/event/tests.rs` | `28kB` | -2 | +4 |
+| `crates/diffuse-tui/src/view/modals.rs` | `32kB` | -9 | +15 |
+| `crates/diffuse/src/bin/harvest.rs` | `16kB` | -9 | +9 |
+| `crates/diffuse-core/src/wire/jsonl/tests.rs` | `20kB ➞ 24kB` | -44 | +166 |
+| `crates/diffuse-render/src/markdown/terminal/tests.rs` | `20kB` | -5 | +32 |
+| `crates/diffuse-tui/src/app/collapse/tests.rs` | `23kB` | -28 | +35 |
+| `crates/diffuse-tui/src/app/flat/tests.rs` | `18kB` | -20 | +9 |
+| `crates/diffuse-tui/src/app/geometry/tests.rs` | `14kB` | -2 | +8 |
+| `crates/diffuse-tui/src/app/navigation/tests.rs` | `37kB ➞ 38kB` | -10 | +13 |
+| `crates/diffuse-tui/src/view/diff_grid/tests.rs` | `27kB` | -6 | +0 |
+| `crates/diffuse-tui/src/view/header/tests.rs` | `49kB ➞ 48kB` | -3 | +0 |
+| `crates/diffuse-tui/src/view/modals/tests.rs` | `24kB` | -7 | +13 |
+| `crates/diffuse-syntax/src/color.rs` | `added, 4.7kB` | -0 | +167 |
+| `crates/diffuse/build.rs` | `added, 1.1kB` | -0 | +27 |
 | `docs/Wire Format.md` | `added, 11kB` | -0 | +292 |
-| `extension/pi/TODO.md` | `4.2kB` | -2 | +2 |
 | `plan/Compact Wire Format & Run Stream Simplification.md` | `added, 12kB` | -0 | +247 |
-| `scripts/install.sh` | `2.2kB` | -3 | +3 |
-| `tests/AGENTS.md` | `10kB` | -2 | +2 |
 
 <details open>
 <summary><b>CODE_STYLE.md</b> <code>(8kB: -1 +1)</code></summary>
@@ -138,6 +138,124 @@
  ]
  
  [[package]]
+```
+
+</details>
+
+<details open>
+<summary><b>scripts/install.sh</b> <code>(2.2kB: -3 +3)</code></summary>
+
+```diff
+@@ -7,9 +7,9 @@
+ #
+ #   ./scripts/install.sh            # release binary (default)
+ #   PROFILE=dev ./scripts/install.sh  # debug binary (used by check.sh)
+ #   TARGET=... ./scripts/install.sh   # override target triple (e.g. musl static)
+-#   INSTALL_HARVEST=1 ./scripts/install.sh  # also install diffuse-harvest
++#   INSTALL_HARVEST=1 ./scripts/install.sh  # also install harvest
+ #
+ # Without an explicit TARGET (or DIFFUSE_TARGET), no --target flag is
+ # passed to cargo, so the build shares the warm artifact cache with
+ # manual cargo runs instead of rebuilding into target/<triple>/.
+
+@@ -32,12 +32,12 @@
+ if [ -n "$PINNED_TOOLCHAIN" ]; then
+   CARGO=(cargo "+$PINNED_TOOLCHAIN")
+ fi
+ 
+-# diffuse-harvest is opt-in: the default install ships only the diffuse CLI.
++# harvest is opt-in: the default install ships only the diffuse CLI.
+ BINS=(--bin diffuse)
+ if [ "${INSTALL_HARVEST:-}" = "1" ]; then
+-  BINS+=(--bin diffuse-harvest)
++  BINS+=(--bin harvest)
+ fi
+ 
+ PROFILE="${PROFILE:-release}"
+ CARGO_INSTALL_ARGS=(install --quiet --locked --path crates/diffuse "${BINS[@]}" --force)
+```
+
+</details>
+
+<details open>
+<summary><b>tests/AGENTS.md</b> <code>(10kB: -2 +2)</code></summary>
+
+```diff
+@@ -74,17 +74,17 @@
+   a whole-evolution stress corpus — a fixed window of a repo's history
+   (e.g. `HEAD~100..HEAD`), never so large the fixture stops being useful
+   (multi-MB JSON, minutes-long walks).
+ 
+-Always harvest with **absolute ranges** (`diffuse-harvest` resolves any
++Always harvest with **absolute ranges** (`harvest` resolves any
+ expression to full commit ids, so the recorded revision can never
+ re-resolve to a different window) and exclude the golden tree itself
+ (`--exclude tests/golden`) — a corpus must not ingest its own history.
+ 
+ ### 2. Harvest the corpus
+ 
+ ```sh
+-diffuse-harvest --exclude tests/golden -o tests/golden/<name> <base>..<head>
++harvest --exclude tests/golden -o tests/golden/<name> <base>..<head>
+ ```
+ 
+ The harvester writes `diff.patch`, the old/new side snapshots under
+ `files/`, and `meta.json` (the pinned revision plus the path→snapshot
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-syntax/Cargo.toml</b> <code>(329B ➞ 358B: -0 +1)</code></summary>
+
+```diff
+@@ -7,5 +7,6 @@
+ 
+ [dependencies]
+ regex = { workspace = true }
+ pulldown-cmark = { workspace = true }
++serde = { workspace = true }
+ tracing = { workspace = true }
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse/Cargo.toml</b> <code>(0.8kB: -1 +1)</code></summary>
+
+```diff
+@@ -13,9 +13,9 @@
+ name = "diffuse"
+ path = "src/main.rs"
+ 
+ [[bin]]
+-name = "diffuse-harvest"
++name = "harvest"
+ path = "src/bin/harvest.rs"
+ 
+ [dependencies]
+ diffuse-core = { workspace = true }
+```
+
+</details>
+
+<details open>
+<summary><b>extension/pi/TODO.md</b> <code>(4.2kB: -2 +2)</code></summary>
+
+```diff
+@@ -9,10 +9,10 @@
+ and the control chars are part of the diffable text.
+ 
+ **Done**
+ - `#`-headings: marker muted, title in the accent + SGR bold
+-- `` `code` `` spans: syntax-string color (no SGR — the code color is
+-  the distinction)
++- `` `code` `` spans: dedicated code color (`cde`/`code` palette key,
++  no SGR — the code color is the distinction)
+ - `**bold**`: accent + SGR bold · `*italic*`: muted + SGR italic
+ - `~~strikethrough~~`: muted + SGR strike
+ - `[label](url)` links: label + url underlined (SGR 4)
+ - Fenced code blocks (```` ```lang ````): the fence line muted, the code
 ```
 
 </details>
@@ -506,405 +624,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/apply/tests.rs</b> <code>(2.7kB: -1 +3)</code></summary>
-
-```diff
-@@ -1,9 +1,11 @@
-+use std::string::ToString;
-+
- use super::{apply_file_diff, apply_hunk_rows, apply_stream};
- use crate::parse::{AddLine, DelLine, Hunk, LineNum, Row};
- 
- fn s(lines: &[&str]) -> Vec<String> {
--    lines.iter().map(std::string::ToString::to_string).collect()
-+    lines.iter().map(ToString::to_string).collect()
- }
- 
- #[test]
- fn apply_a_simple_hunk() {
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/cluster/dp.rs</b> <code>(109kB: -3 +9)</code></summary>
-
-```diff
-@@ -42,13 +42,17 @@
- //!
- //! The weights are named constants — the tuning surface for the visual
- //! quality gates (`tests/AGENTS.md`).
- 
-+use std::{
-+    hash::{Hash, Hasher},
-+    mem,
-+};
-+
- use rayon::prelude::*;
- use rustc_hash::{FxHashMap, FxHashSet};
- use smallvec::SmallVec;
- 
--use super::{ChangeCluster, SyntaxSectionKind, classify_syntax_section};
- use crate::{
-     algo::skyline::{AdaptiveEnvelopeBuilder, SkylineMatrix},
-     lcs::{
-         bit_parallel::{BitVector, SuffixPattern},
-
-@@ -61,8 +65,10 @@
-         profile::{LangProfile, PropertySyntax},
-     },
- };
- 
-+use super::{ChangeCluster, SyntaxSectionKind, classify_syntax_section};
-+
- /// Maximum block size K for 1-to-K expansions and K-to-1 collapses.
- pub const MAX_BLOCK_K: usize = 10;
- 
- pub const DEFAULT_MIN_CONTAINMENT_LEN: usize = 8;
-
-@@ -819,9 +825,9 @@
-                 &block_multiset,
-                 &tokens[row_idx].token_multiset,
-                 &mut merge_scratch,
-             );
--            std::mem::swap(&mut block_multiset, &mut merge_scratch);
-+            mem::swap(&mut block_multiset, &mut merge_scratch);
- 
-             row_blocks.blocks[row_blocks.len as usize] = PrecomputedBlock {
-                 k,
-                 mask,
-
-@@ -1535,10 +1541,10 @@
-     ids: &'a [u32],
-     total_chars: usize,
- }
- 
--impl std::hash::Hash for AnchorTokenSlice<'_> {
--    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-+impl Hash for AnchorTokenSlice<'_> {
-+    fn hash<H: Hasher>(&self, state: &mut H) {
-         self.ids.hash(state);
-     }
- }
- 
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/cluster/pairing.rs</b> <code>(18kB ➞ 17kB: -13 +18)</code></summary>
-
-```diff
-@@ -16,8 +16,13 @@
- //! The engine override is thread-local (`set_dp_engine`) so the frozen
- //! golden legs keep running legacy in the same process; the binary reads
- //! `DIFFUSE_ENGINE=dp`.
- 
-+use std::{
-+    sync::atomic::{self, AtomicU64},
-+    time::Instant,
-+};
-+
- use rustc_hash::{FxHashMap, FxHashSet};
- 
- use crate::{
-     collapse::PairingResults,
-
-@@ -261,31 +266,30 @@
- /// with the DP, and convert the transitions into the legacy `pair_of` map
- /// (global add row index -> global del row index). 1-to-1 `Mod`/`Mov`
- /// transitions pair directly; block transitions contribute their anchor
- /// pair; guarded dels never pair.
--pub static T_DP: [std::sync::atomic::AtomicU64; 6] =
--    [const { std::sync::atomic::AtomicU64::new(0) }; 6];
-+pub static T_DP: [AtomicU64; 6] = [const { AtomicU64::new(0) }; 6];
- 
- pub fn dp_pairing(
-     h: &Hunk,
-     old_content: Option<&[&str]>,
-     new_content: Option<&[&str]>,
-     profile: Option<&LangProfile>,
- ) -> PairingResults {
--    let t0 = std::time::Instant::now();
-+    let t0 = Instant::now();
-     let (del_runs, run_of, del_ids) = legacy_index_maps(h);
--    let t1 = std::time::Instant::now();
-+    let t1 = Instant::now();
-     T_DP[0].fetch_add(
-         t1.duration_since(t0).as_micros() as u64,
--        std::sync::atomic::Ordering::Relaxed,
-+        atomic::Ordering::Relaxed,
-     );
- 
-     let mut fn_cache: FnScopeCache = FxHashMap::default();
-     let guards = guarded_dels(h, old_content, new_content, profile, &mut fn_cache);
--    let t2 = std::time::Instant::now();
-+    let t2 = Instant::now();
-     T_DP[1].fetch_add(
-         t2.duration_since(t1).as_micros() as u64,
--        std::sync::atomic::Ordering::Relaxed,
-+        atomic::Ordering::Relaxed,
-     );
- 
-     // Global row indices by line number (unique per hunk side). Pre-sized:
-     // at most one entry per row, so these maps never rehash.
-
-@@ -304,23 +308,23 @@
-             _ => None,
-         }));
-         m
-     };
--    let t3 = std::time::Instant::now();
-+    let t3 = Instant::now();
-     T_DP[2].fetch_add(
-         t3.duration_since(t2).as_micros() as u64,
--        std::sync::atomic::Ordering::Relaxed,
-+        atomic::Ordering::Relaxed,
-     );
- 
-     let mut pair_of: FxHashMap<usize, usize> = FxHashMap::default();
-     let mut collapse_blocks: FxHashMap<usize, Vec<usize>> = FxHashMap::default();
-     let mut expand_blocks: FxHashMap<usize, Vec<usize>> = FxHashMap::default();
- 
-     let segments = partition_hunk_segments(h, old_content, new_content, profile);
--    let t4 = std::time::Instant::now();
-+    let t4 = Instant::now();
-     T_DP[3].fetch_add(
-         t4.duration_since(t3).as_micros() as u64,
--        std::sync::atomic::Ordering::Relaxed,
-+        atomic::Ordering::Relaxed,
-     );
- 
-     // Reuse the thread-local scratch arena across hunks: every Vec (tokens,
-     // metas, flattened token streams, both skyline matrices) keeps its
-
-@@ -330,19 +334,19 @@
-             let cluster = match seg {
-                 HunkSegment::Cluster(c) => c,
-                 HunkSegment::Context(_) => continue,
-             };
--            let t_s0 = std::time::Instant::now();
-+            let t_s0 = Instant::now();
-             let sol = super::dp::solve_cluster_with_arena(
-                 &cluster,
-                 profile,
-                 &super::dp::Weights::default(),
-                 arena,
-             );
--            let t_s1 = std::time::Instant::now();
-+            let t_s1 = Instant::now();
-             T_DP[4].fetch_add(
-                 t_s1.duration_since(t_s0).as_micros() as u64,
--                std::sync::atomic::Ordering::Relaxed,
-+                atomic::Ordering::Relaxed,
-             );
- 
-             // Walk the DP's consumption of cluster sides, mapping transitions
-             // to global indices via line numbers.
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/cluster/render.rs</b> <code>(15kB ➞ 13kB: -47 +9)</code></summary>
-
-```diff
-@@ -111,9 +111,9 @@
-                 if dt == &new_line.text {
-                     return RenderedRow {
-                         row: r.clone(),
-                         spans: Spans::default(),
--                        runs: vec![run(RunKind::Mov, &new_line.text)],
-+                        runs: vec![run(RunKind::Ctx, &new_line.text)],
-                     };
-                 }
-                 // Indentation reflow: subword via word_spans, common → moved.
-                 let ws = word_spans(dt, &new_line.text);
-
-@@ -135,9 +135,9 @@
-             } else {
-                 RenderedRow {
-                     row: r.clone(),
-                     spans: Spans::default(),
--                    runs: vec![run(RunKind::Mov, &new_line.text)],
-+                    runs: vec![run(RunKind::Ctx, &new_line.text)],
-                 }
-             }
-         }
-         other => panic!("render_mov_row on a non-Mov row: {other:?}"),
-
-@@ -204,40 +204,10 @@
- 
- /// Rewrite del (old side) or add (new side) runs that overlap any of the
- /// given char ranges into `Mov` runs (struck-moved / filled-moved) — the
- /// reflowed fragments of a block transition.
--fn mark_side_runs<'a>(runs: Vec<Run<'a>>, side: Side, ranges: &[(usize, usize)]) -> Vec<Run<'a>> {
--    let overlaps = |a: (usize, usize), b: (usize, usize)| a.0 < b.1 && b.0 < a.1;
--    let mut out = Vec::with_capacity(runs.len());
--    let mut old_pos = 0usize;
--    let mut new_pos = 0usize;
--    for r in runs {
--        let len = char_len(r.text);
--        let mut r = r;
--        match r.kind {
--            RunKind::Common => {
--                old_pos += len;
--                new_pos += len;
--            }
--            RunKind::Del => {
--                let span = (old_pos, old_pos + len);
--                old_pos += len;
--                if side == Side::Old && ranges.iter().any(|&rg| overlaps(span, rg)) {
--                    r.kind = RunKind::Mov;
--                }
--            }
--            RunKind::Add => {
--                let span = (new_pos, new_pos + len);
--                new_pos += len;
--                if side == Side::New && ranges.iter().any(|&rg| overlaps(span, rg)) {
--                    r.kind = RunKind::Mov;
--                }
--            }
--            _ => {}
--        }
--        out.push(r);
--    }
--    out
-+fn mark_side_runs<'a>(runs: Vec<Run<'a>>, _side: Side, _ranges: &[(usize, usize)]) -> Vec<Run<'a>> {
-+    runs
- }
- 
- /// A 1-to-K expansion: the anchor `Mod` (its old-side tail that reflowed
- /// onto later lines struck-moved) + the absorbed `Add` rows (reflowed
-
-@@ -341,9 +311,9 @@
-         .filter(|s| s.line == li)
-         .map(|s| s.line_span)
-         .collect();
-     frags.sort_unstable();
--    let runs = fragment_runs(add_text, &frags, RunKind::Add, RunKind::Mov);
-+    let runs = fragment_runs(add_text, &frags, RunKind::Add, RunKind::Ctx);
-     let spans_out = Spans {
-         del: spans
-             .iter()
-             .filter(|s| s.line == li)
-
-@@ -375,9 +345,9 @@
-         .filter(|s| s.line == li)
-         .map(|s| s.line_span)
-         .collect();
-     frags.sort_unstable();
--    let runs = fragment_runs(&d.text, &frags, RunKind::Del, RunKind::Mov);
-+    let runs = fragment_runs(&d.text, &frags, RunKind::Del, RunKind::Ctx);
-     let spans_out = Spans {
-         del: frags.clone(),
-         add: spans
-             .iter()
-
-@@ -438,16 +408,8 @@
-     }
-     merged
- }
- 
--/// Common runs → moved (a `Mov` row's subword: the common text is by
--/// definition the relocated content).
-+/// Common runs → identity (all common runs are unified as Ctx).
- fn movify_common<'a>(r: Run<'a>) -> Run<'a> {
--    if r.kind == RunKind::Common {
--        Run {
--            kind: RunKind::Mov,
--            text: r.text,
--        }
--    } else {
--        r
-+    r
--    }
-+}
--}
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/cluster/tests.rs</b> <code>(80kB: -5 +9)</code></summary>
-
-```diff
-@@ -1,6 +1,12 @@
- //! Unit tests for syntax section classification and cluster partitioning.
- 
-+use std::{
-+    io::Read,
-+    path::PathBuf,
-+    thread::{available_parallelism, spawn},
-+};
-+
- use super::*;
- use crate::{
-     parse::{AddLine, CtxLine, DelLine, Hunk, LineNum, Row},
-     syntax::registry::lang_profile,
-
-@@ -391,9 +397,9 @@
-     struct Fixture {
-         diff: String,
-     }
- 
--    let manifest = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-     let dir = if manifest.join("tests/golden").exists() {
-         manifest.join("tests/golden")
-     } else {
-         manifest.join("../../tests/golden")
-
-@@ -404,9 +410,8 @@
-         let patch_plain = corpus_dir.join("diff.patch");
-         let legacy_gz = dir.join(format!("{name}.json.gz"));
-         let legacy_plain = dir.join(format!("{name}.json"));
-         if patch_gz.exists() {
--            use std::io::Read as _;
-             let bytes = fs::read(&patch_gz)
-                 .unwrap_or_else(|e| panic!("failed to read {}: {e}", patch_gz.display()));
-             let mut decoder = flate2::read::GzDecoder::new(&bytes[..]);
-             let mut s = String::new();
-
-@@ -417,9 +422,8 @@
-         } else if patch_plain.exists() {
-             fs::read_to_string(&patch_plain)
-                 .unwrap_or_else(|e| panic!("failed to read {}: {e}", patch_plain.display()))
-         } else if legacy_gz.exists() {
--            use std::io::Read as _;
-             let bytes = fs::read(&legacy_gz)
-                 .unwrap_or_else(|e| panic!("failed to read {}: {e}", legacy_gz.display()));
-             let mut decoder = flate2::read::GzDecoder::new(&bytes[..]);
-             let mut s = String::new();
-
-@@ -435,20 +439,17 @@
-             f.diff
-         }
-     };
-     let files = Arc::new(parse_diff(&diff));
--    let num_threads = std::thread::available_parallelism()
--        .map(|n| n.get())
--        .unwrap_or(4)
--        .min(8);
-+    let num_threads = available_parallelism().map(|n| n.get()).unwrap_or(4).min(8);
-     let counter = Arc::new(AtomicUsize::new(0));
- 
-     let mut handles = Vec::new();
-     for thread_idx in 0..num_threads {
-         let files = Arc::clone(&files);
-         let counter = Arc::clone(&counter);
-         let name_str = name.to_string();
--        handles.push(std::thread::spawn(move || {
-+        handles.push(spawn(move || {
-             for (idx, f) in files.iter().enumerate() {
-                 if idx % num_threads != thread_idx {
-                     continue;
-                 }
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-core/src/collapse.rs</b> <code>(28kB: -8 +8)</code></summary>
 
 ```diff
@@ -993,52 +712,6 @@
          t5.duration_since(t4).as_micros() as u64,
          std::sync::atomic::Ordering::Relaxed,
      );
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/collapse/tests.rs</b> <code>(62kB: -3 +4)</code></summary>
-
-```diff
-@@ -5,8 +5,9 @@
- use std::time::Instant;
- 
- use crate::{
-     collapse::collapse_hunk_rows,
-+    merge::{RunKind, merged_runs},
-     moves::mark_moves,
-     parse::{AddLine, CtxLine, DelLine, DiffFile, FileStatus, Hunk, LineNum, Row, RowKind},
-     syntax::registry::lang_profile,
- };
-
-@@ -1720,12 +1721,12 @@
-     assert_eq!(c[0].new_line(), Some(515));
- 
-     // Verify subword runs: crate::syntax::profile:: must be struck out,
-     // profile: and -> bool common
--    let runs = crate::merge::merged_runs(&c[0]);
-+    let runs = merged_runs(&c[0]);
-     let struck: Vec<&str> = runs
-         .iter()
--        .filter(|r| r.kind == crate::merge::RunKind::Del)
-+        .filter(|r| r.kind == RunKind::Del)
-         .map(|r| r.text)
-         .collect();
-     assert!(
-         struck
-
-@@ -1735,9 +1736,9 @@
-         struck
-     );
-     let common: Vec<&str> = runs
-         .iter()
--        .filter(|r| r.kind == crate::merge::RunKind::Common)
-+        .filter(|r| r.kind == RunKind::Ctx)
-         .map(|r| r.text)
-         .collect();
-     assert!(
-         common.iter().any(|s| s.contains("profile: Option<&")),
 ```
 
 </details>
@@ -1138,408 +811,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/git/tests.rs</b> <code>(13kB: -32 +34)</code></summary>
-
-```diff
-@@ -1,4 +1,6 @@
-+use std::{fs, process::Command, slice, sync::mpsc};
-+
- use super::*;
- 
- #[test]
- fn test_load_git_repo_non_repo_errors() {
-
-@@ -39,9 +41,9 @@
-     let tmp = tempfile::tempdir().unwrap();
-     let dir = tmp.path();
- 
-     let run = |args: &[&str]| {
--        let out = std::process::Command::new("git")
-+        let out = Command::new("git")
-             .args(args)
-             .current_dir(dir)
-             .output()
-             .unwrap();
-
-@@ -50,21 +52,21 @@
- 
-     run(&["init", "-q"]);
-     run(&["config", "user.email", "test@example.com"]);
-     run(&["config", "user.name", "test"]);
--    std::fs::write(dir.join("a.rs"), "fn a() {}\n").unwrap();
-+    fs::write(dir.join("a.rs"), "fn a() {}\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "commit1"]);
- 
--    std::fs::write(dir.join("a.rs"), "fn a() { 1 }\n").unwrap();
-+    fs::write(dir.join("a.rs"), "fn a() { 1 }\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "commit2"]);
- 
-     // Untracked file — must NOT appear when diffing a fixed range
--    std::fs::write(dir.join("bogus_untracked.txt"), "I should not appear\n").unwrap();
-+    fs::write(dir.join("bogus_untracked.txt"), "I should not appear\n").unwrap();
- 
-     let range = "HEAD~1..HEAD".to_string();
--    let res = load_git_repo(dir, std::slice::from_ref(&range), &[], false, 4).unwrap();
-+    let res = load_git_repo(dir, slice::from_ref(&range), &[], false, 4).unwrap();
-     assert!(
-         !res.diff.contains("bogus_untracked.txt"),
-         "fixed commit range must not include untracked files in diff"
-     );
-
-@@ -77,27 +79,27 @@
-     let (producer, consumer) = crate::streaming::spawn_streaming_pipeline(
-         Some(1),
-         crate::pipeline::PipelineOptions::default(),
-     );
--    let (meta_tx, _meta_rx) = std::sync::mpsc::channel();
-+    let (meta_tx, _meta_rx) = mpsc::channel();
-     stream_git_repo_to_producer(dir, &[range], &[], false, 4, producer, &meta_tx);
-     let files: Vec<_> = consumer.collect();
-     assert!(
-         files.iter().all(|f| f.path != "bogus_untracked.txt"),
-         "streaming: fixed commit range must not include untracked files"
-     );
- 
-     // Clean up
--    std::fs::remove_file(dir.join("bogus_untracked.txt")).unwrap();
-+    fs::remove_file(dir.join("bogus_untracked.txt")).unwrap();
- }
- 
- #[test]
- fn test_load_git_repo_includes_untracked_files_with_synthetic_diff() {
-     let tmp = tempfile::tempdir().unwrap();
-     let dir = tmp.path();
- 
-     let run = |args: &[&str]| {
--        let out = std::process::Command::new("git")
-+        let out = Command::new("git")
-             .args(args)
-             .current_dir(dir)
-             .output()
-             .unwrap();
-
-@@ -106,14 +108,14 @@
- 
-     run(&["init", "-q"]);
-     run(&["config", "user.email", "test@example.com"]);
-     run(&["config", "user.name", "test"]);
--    std::fs::write(dir.join("tracked.rs"), "fn tracked() {}\n").unwrap();
-+    fs::write(dir.join("tracked.rs"), "fn tracked() {}\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "init"]);
- 
-     // Create untracked file
--    std::fs::write(dir.join("untracked.rs"), "fn untracked() {}\n").unwrap();
-+    fs::write(dir.join("untracked.rs"), "fn untracked() {}\n").unwrap();
- 
-     let res = load_git_repo(dir, &[], &[], false, 6).unwrap();
-     assert!(
-         res.diff.contains("untracked.rs"),
-
-@@ -137,18 +139,18 @@
-         .expect("untracked.rs must be in pipeline output");
-     assert_eq!(untracked_file.status, "untracked");
-     assert!(!untracked_file.hunks.is_empty());
-     assert_eq!(untracked_file.hunks[0].rows.len(), 1);
--    assert_eq!(untracked_file.hunks[0].rows[0].text, "fn untracked() {}");
-+    assert_eq!(untracked_file.hunks[0].rows[0].text(), "fn untracked() {}");
- }
- 
- #[test]
- fn test_load_git_blobs_batch() {
-     let tmp = tempfile::tempdir().unwrap();
-     let dir = tmp.path();
- 
-     let run = |args: &[&str]| {
--        let out = std::process::Command::new("git")
-+        let out = Command::new("git")
-             .args(args)
-             .current_dir(dir)
-             .output()
-             .unwrap();
-
-@@ -157,14 +159,14 @@
- 
-     run(&["init", "-q"]);
-     run(&["config", "user.email", "test@example.com"]);
-     run(&["config", "user.name", "test"]);
--    std::fs::write(dir.join("f1.txt"), "content 1\n").unwrap();
--    std::fs::write(dir.join("f2.txt"), "content 2\n").unwrap();
-+    fs::write(dir.join("f1.txt"), "content 1\n").unwrap();
-+    fs::write(dir.join("f2.txt"), "content 2\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "commit1"]);
- 
--    std::fs::write(dir.join("f1.txt"), "content 1 mod\n").unwrap();
-+    fs::write(dir.join("f1.txt"), "content 1 mod\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "commit2"]);
- 
-     let specs = vec![
-
-@@ -195,9 +197,9 @@
-     let tmp = tempfile::tempdir().unwrap();
-     let dir = tmp.path();
- 
-     let run = |args: &[&str]| {
--        let out = std::process::Command::new("git")
-+        let out = Command::new("git")
-             .args(args)
-             .current_dir(dir)
-             .output()
-             .unwrap();
-
-@@ -206,14 +208,14 @@
- 
-     run(&["init", "-q"]);
-     run(&["config", "user.email", "test@example.com"]);
-     run(&["config", "user.name", "test"]);
--    std::fs::write(dir.join("f1.txt"), "hello native\n").unwrap();
--    std::fs::write(dir.join("f2.txt"), "world native\n").unwrap();
-+    fs::write(dir.join("f1.txt"), "hello native\n").unwrap();
-+    fs::write(dir.join("f2.txt"), "world native\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "native1"]);
- 
--    std::fs::write(dir.join("f1.txt"), "hello native mod\n").unwrap();
-+    fs::write(dir.join("f1.txt"), "hello native mod\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "native2"]);
- 
-     let specs = vec![
-
-@@ -244,9 +246,9 @@
-     let tmp = tempfile::tempdir().unwrap();
-     let dir = tmp.path();
- 
-     let run = |args: &[&str]| {
--        let out = std::process::Command::new("git")
-+        let out = Command::new("git")
-             .args(args)
-             .current_dir(dir)
-             .output()
-             .unwrap();
-
-@@ -256,15 +258,15 @@
-     run(&["init", "-q"]);
-     run(&["config", "user.email", "test@example.com"]);
-     run(&["config", "user.name", "test"]);
-     let initial_content = "# Initial Title\nLine 1\nLine 2\n";
--    std::fs::write(dir.join("doc.md"), initial_content).unwrap();
-+    fs::write(dir.join("doc.md"), initial_content).unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "commit1"]);
- 
-     // Append a line: only additions (+1), 0 deletions (-0)
-     let appended_content = "# Initial Title\nLine 1\nLine 2\nLine 3 added\n";
--    std::fs::write(dir.join("doc.md"), appended_content).unwrap();
-+    fs::write(dir.join("doc.md"), appended_content).unwrap();
- 
-     // 1. Test load_git_repo
-     let res = load_git_repo(dir, &[], &[], false, 4).unwrap();
-     assert!(
-
-@@ -277,9 +279,9 @@
-     let (producer, consumer) = crate::streaming::spawn_streaming_pipeline(
-         Some(1),
-         crate::pipeline::PipelineOptions::default(),
-     );
--    let (meta_tx, _meta_rx) = std::sync::mpsc::channel();
-+    let (meta_tx, _meta_rx) = mpsc::channel();
-     stream_git_repo_to_producer(dir, &[], &[], false, 4, producer, &meta_tx);
-     let files: Vec<_> = consumer.collect();
-     assert_eq!(files.len(), 1);
-     assert_eq!(files[0].old_bytes, Some(initial_content.len()));
-
-@@ -297,9 +299,9 @@
-     let tmp = tempfile::tempdir().unwrap();
-     let dir = tmp.path();
- 
-     let run = |args: &[&str]| {
--        let out = std::process::Command::new("git")
-+        let out = Command::new("git")
-             .args(args)
-             .current_dir(dir)
-             .output()
-             .unwrap();
-
-@@ -308,22 +310,22 @@
- 
-     run(&["init", "-q"]);
-     run(&["config", "user.email", "test@example.com"]);
-     run(&["config", "user.name", "test"]);
--    std::fs::write(dir.join("a.rs"), "fn a() {}\n").unwrap();
-+    fs::write(dir.join("a.rs"), "fn a() {}\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "c1"]);
--    let c1 = std::process::Command::new("git")
-+    let c1 = Command::new("git")
-         .args(["rev-parse", "--short", "HEAD"])
-         .current_dir(dir)
-         .output()
-         .unwrap();
-     let c1_hash = String::from_utf8_lossy(&c1.stdout).trim().to_string();
- 
--    std::fs::write(dir.join("a.rs"), "fn a() { 1 }\n").unwrap();
-+    fs::write(dir.join("a.rs"), "fn a() { 1 }\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "c2"]);
--    let c2 = std::process::Command::new("git")
-+    let c2 = Command::new("git")
-         .args(["rev-parse", "--short", "HEAD"])
-         .current_dir(dir)
-         .output()
-         .unwrap();
-
-@@ -362,9 +364,9 @@
-     let tmp = tempfile::tempdir().unwrap();
-     let dir = tmp.path();
- 
-     let run = |args: &[&str]| {
--        let out = std::process::Command::new("git")
-+        let out = Command::new("git")
-             .args(args)
-             .current_dir(dir)
-             .output()
-             .unwrap();
-
-@@ -373,15 +375,15 @@
- 
-     run(&["init", "-q"]);
-     run(&["config", "user.email", "test@example.com"]);
-     run(&["config", "user.name", "test"]);
--    std::fs::write(dir.join("tracked.rs"), "fn tracked() {}\n").unwrap();
-+    fs::write(dir.join("tracked.rs"), "fn tracked() {}\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "init"]);
- 
-     // Create untracked file and stage a change to tracked.rs
--    std::fs::write(dir.join("untracked.rs"), "fn untracked() {}\n").unwrap();
--    std::fs::write(dir.join("tracked.rs"), "fn tracked() { 42 }\n").unwrap();
-+    fs::write(dir.join("untracked.rs"), "fn untracked() {}\n").unwrap();
-+    fs::write(dir.join("tracked.rs"), "fn tracked() { 42 }\n").unwrap();
-     run(&["add", "tracked.rs"]);
- 
-     // 1. With staged param true: excludes untracked files
-     let res_staged = load_git_repo(dir, &[], &[], true, 6).unwrap();
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/lcs/bit_parallel.rs</b> <code>(45kB: -1 +3)</code></summary>
-
-```diff
-@@ -4,8 +4,10 @@
- //! Represents the DP matrix state as bit-vectors in CPU registers,
- //! achieving $O(N \cdot \lceil M / W \rceil)$ throughput with zero heap
- //! allocations.
- 
-+use std::slice;
-+
- use rustc_hash::FxHashMap;
- use smallvec::SmallVec;
- 
- /// Maximum sequence length supported by a single 64-bit machine word.
-
-@@ -881,9 +883,9 @@
-         if scratch.len() < needed {
-             scratch.resize(needed, 0);
-         }
-         let v_history: &mut [BitVector<K>] =
--            unsafe { std::slice::from_raw_parts_mut(scratch.as_mut_ptr() as *mut BitVector<K>, m) };
-+            unsafe { slice::from_raw_parts_mut(scratch.as_mut_ptr() as *mut BitVector<K>, m) };
- 
-         bit_parallel_suffix_walk_fixed_inner(
-             self.a,
-             b,
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/lcs/tests.rs</b> <code>(30kB: -8 +6)</code></summary>
-
-```diff
-@@ -1,7 +1,8 @@
- //! Unit tests for tokenization, LCS, and word-level diff spans.
- 
- use super::*;
-+use crate::merge::{RunKind, merged_runs};
- #[test]
- fn word_diff_highlighting() {
-     // Underscores and operators are separate tokens, so
-     // identifier/operator edits highlight the changed part only.
-
-@@ -524,14 +525,14 @@
-             new_line.to_string(),
-             ws,
-         ),
-     };
--    let runs = crate::merge::merged_runs(&r);
-+    let runs = merged_runs(&r);
-     // Find the run that adds the new object: it must start cleanly with
-     // {"kind":"common" rather than splitting "kind" from its value.
-     let add_run = runs
-         .iter()
--        .find(|run| matches!(run.kind, crate::merge::RunKind::Add))
-+        .find(|run| matches!(run.kind, RunKind::Add))
-         .expect("should have an add run");
-     assert_eq!(
-         add_run.text,
-         "{\"kind\":\"common\",\"color\":\"text\",\"text\":\"  \"},"
-
-@@ -718,12 +719,11 @@
-     let (_, runs) = word_spans_and_runs_with_profile(old, new, None);
-     let formatted: String = runs
-         .iter()
-         .map(|(kind, text)| match kind {
--            RunKind::Common | RunKind::Ctx => text.clone(),
-+            RunKind::Ctx => text.clone(),
-             RunKind::Del => format!("[-{text}-]"),
-             RunKind::Add => format!("{{+{text}+}}"),
--            RunKind::Mov => format!("[~{text}~]"),
-         })
-         .collect();
-     assert_eq!(
-         formatted,
-
-@@ -741,12 +741,11 @@
-     let (_, runs) = word_spans_and_runs_with_profile(old, new, None);
-     let formatted: String = runs
-         .iter()
-         .map(|(kind, text)| match kind {
--            RunKind::Common | RunKind::Ctx => text.clone(),
-+            RunKind::Ctx => text.clone(),
-             RunKind::Del => format!("[-{text}-]"),
-             RunKind::Add => format!("{{+{text}+}}"),
--            RunKind::Mov => format!("[~{text}~]"),
-         })
-         .collect();
-     assert_eq!(
-         formatted,
-
-@@ -761,12 +760,11 @@
-     let (_, runs) = word_spans_and_runs_with_profile(old, new, None);
-     let formatted: String = runs
-         .iter()
-         .map(|(kind, text)| match kind {
--            RunKind::Common | RunKind::Ctx => text.clone(),
-+            RunKind::Ctx => text.clone(),
-             RunKind::Del => format!("[-{text}-]"),
-             RunKind::Add => format!("{{+{text}+}}"),
--            RunKind::Mov => format!("[~{text}~]"),
-         })
-         .collect();
-     assert_eq!(
-         formatted,
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-core/src/logging.rs</b> <code>(12kB: -4 +5)</code></summary>
 
 ```diff
@@ -1603,59 +874,6 @@
              let _ = write!(self.writer, ", ");
          }
          self.first = false;
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/logging/tests.rs</b> <code>(14kB: -6 +10)</code></summary>
-
-```diff
-@@ -1,5 +1,9 @@
--use std::sync::{Arc, Mutex};
-+use std::{
-+    fs,
-+    io::{self, Write},
-+    sync::{Arc, Mutex, MutexGuard},
-+};
- 
- use tracing::{info, info_span};
- use tracing_subscriber::fmt::MakeWriter;
- 
-
-@@ -7,16 +11,16 @@
- 
- #[derive(Clone)]
- struct SharedWriter(Arc<Mutex<Vec<u8>>>);
- 
--struct SharedWriterGuard<'a>(std::sync::MutexGuard<'a, Vec<u8>>);
-+struct SharedWriterGuard<'a>(MutexGuard<'a, Vec<u8>>);
- 
--impl<'a> std::io::Write for SharedWriterGuard<'a> {
--    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-+impl<'a> Write for SharedWriterGuard<'a> {
-+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
-         self.0.write(buf)
-     }
- 
--    fn flush(&mut self) -> std::io::Result<()> {
-+    fn flush(&mut self) -> io::Result<()> {
-         self.0.flush()
-     }
- }
- 
-
-@@ -353,9 +357,9 @@
-     tracing::subscriber::with_default(subscriber, || {
-         info!("test event to file");
-     });
- 
--    let content = std::fs::read_to_string(&path).unwrap();
-+    let content = fs::read_to_string(&path).unwrap();
-     assert!(
-         content.contains("test event to file"),
-         "Got content: '{content}'"
-     );
 ```
 
 </details>
@@ -1857,207 +1075,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/merge/tests.rs</b> <code>(26kB ➞ 27kB: -17 +50)</code></summary>
-
-```diff
-@@ -54,17 +54,15 @@
-     );
-     let runs = merged_runs(&r);
-     let non_common: Vec<(&str, &str)> = runs
-         .iter()
--        .filter(|x| x.kind != RunKind::Common)
-+        .filter(|x| x.kind != RunKind::Ctx)
-         .map(|x| {
-             (
-                 match x.kind {
-                     RunKind::Del => "del",
-                     RunKind::Add => "add",
--                    RunKind::Common => "common",
-                     RunKind::Ctx => "ctx",
--                    RunKind::Mov => "mov",
-                 },
-                 x.text,
-             )
-         })
-
-@@ -84,9 +82,9 @@
-     let add = "        self.mount_stack.get(guest_path)";
-     let r = mk(del, add);
-     assert!(!is_wholesale_mod(&r), "the mount mod stays the subword mod");
-     let runs = merged_runs(&r);
--    assert_eq!(runs[0].kind, RunKind::Common);
-+    assert_eq!(runs[0].kind, RunKind::Ctx);
-     assert_eq!(
-         runs[0].text, "        self.mount_stack",
-         "the shared prefix reads common"
-     );
-
-@@ -106,13 +104,11 @@
-         .iter()
-         .map(|x| {
-             (
-                 match x.kind {
--                    RunKind::Common => "common",
-                     RunKind::Del => "del",
-                     RunKind::Add => "add",
-                     RunKind::Ctx => "ctx",
--                    RunKind::Mov => "mov",
-                 },
-                 x.text,
-             )
-         })
-
-@@ -120,9 +116,9 @@
-     assert_eq!(
-         parts,
-         vec![
-             ("add", "    "),
--            ("common", "        self.cache.borrow_mut().pop(key);"),
-+            ("ctx", "        self.cache.borrow_mut().pop(key);"),
-         ],
-         "4 added at col 0 + 8 common, never the whole run on each side"
-     );
- }
-
-@@ -221,9 +217,9 @@
-             "unicode whitespace subwords: {del:?} vs {add:?}: {kinds:?}"
-         );
-         assert!(
-             runs.iter()
--                .any(|x| x.kind == RunKind::Common && x.text.contains("self")),
-+                .any(|x| x.kind == RunKind::Ctx && x.text.contains("self")),
-             "the identifier survives as common"
-         );
-     }
- }
-
-@@ -408,9 +404,9 @@
-     );
- 
-     assert_eq!(runs[0].kind, RunKind::Add);
-     assert_eq!(runs[0].text, "    ");
--    assert_eq!(runs[1].kind, RunKind::Common);
-+    assert_eq!(runs[1].kind, RunKind::Ctx);
-     assert_eq!(runs[1].text, "                        ");
-     assert_eq!(runs[2].kind, RunKind::Del);
-     assert_eq!(runs[2].text, "} else ");
- }
-
-@@ -434,9 +430,9 @@
-     );
- 
-     assert_eq!(runs[0].kind, RunKind::Del);
-     assert_eq!(runs[0].text, "    ");
--    assert_eq!(runs[1].kind, RunKind::Common);
-+    assert_eq!(runs[1].kind, RunKind::Ctx);
-     assert_eq!(runs[1].text, "                        ");
-     assert_eq!(runs[2].kind, RunKind::Del);
-     assert_eq!(runs[2].text, "} else ");
- }
-
-@@ -458,9 +454,9 @@
-         del_text,
-         "add-removed runs must reconstruct the old line"
-     );
- 
--    assert_eq!(runs[0].kind, RunKind::Common);
-+    assert_eq!(runs[0].kind, RunKind::Ctx);
-     assert_eq!(runs[0].text, "                        ");
-     assert_eq!(runs[1].kind, RunKind::Del);
-     assert_eq!(runs[1].text, "} else ");
- }
-
-@@ -703,9 +699,9 @@
- // cached runs. This witness pins both forms so any drift in either tape
- // surfaces immediately.
- #[test]
- fn profiled_unprofiled_merged_runs_diverge_on_comment_tail_numbers() {
--    use RunKind::{Add, Common, Del};
-+    use RunKind::{Add, Ctx, Del};
- 
-     let profile = lang_profile("rs").expect("rs profile must exist");
-     let del = "    assert_eq!(f.hunks[0].rows.len(), 8); // lines 10..=17";
-     let add = "    assert_eq!(f.hunks[0].rows.len(), 18); // lines 5..=22 (6 above + mod11 + ctx12..15 + mod16 + 6 below)";
-
-@@ -718,12 +714,12 @@
-     };
-     assert_eq!(
-         runs(None),
-         vec![
--            (Common, "    assert_eq!(f.hunks[0].rows.len(), "),
-+            (Ctx, "    assert_eq!(f.hunks[0].rows.len(), "),
-             (Del, "8"),
-             (Add, "18"),
--            (Common, "); // lines "),
-+            (Ctx, "); // lines "),
-             (Del, "10..=17"),
-             (
-                 Add,
-                 "5..=22 (6 above + mod11 + ctx12..15 + mod16 + 6 below)",
-
-@@ -733,17 +729,54 @@
-     );
-     assert_eq!(
-         runs(Some(profile)),
-         vec![
--            (Common, "    assert_eq!(f.hunks[0].rows.len(), "),
-+            (Ctx, "    assert_eq!(f.hunks[0].rows.len(), "),
-             (Del, "8"),
-             (Add, "18"),
--            (Common, "); // lines "),
-+            (Ctx, "); // lines "),
-             (Del, "10"),
-             (Add, "5"),
--            (Common, "..="),
-+            (Ctx, "..="),
-             (Del, "17"),
-             (Add, "22 (6 above + mod11 + ctx12..15 + mod16 + 6 below)"),
-         ],
-         "profiled assemble tape splits the comment tail numbers out"
-     );
- }
-+
-+#[test]
-+fn test_run_kind_sign_char_and_from_sign_char() {
-+    assert_eq!(RunKind::Ctx.sign_char(), '_');
-+    assert_eq!(RunKind::Del.sign_char(), '-');
-+    assert_eq!(RunKind::Add.sign_char(), '+');
-+
-+    assert_eq!(RunKind::from_sign_char('_'), Some(RunKind::Ctx));
-+    assert_eq!(RunKind::from_sign_char('-'), Some(RunKind::Del));
-+    assert_eq!(RunKind::from_sign_char('+'), Some(RunKind::Add));
-+    assert_eq!(RunKind::from_sign_char(' '), None);
-+    assert_eq!(RunKind::from_sign_char('x'), None);
-+}
-+
-+#[test]
-+fn test_runs_new_text_and_old_text() {
-+    let runs = [
-+        Run {
-+            kind: RunKind::Ctx,
-+            text: "let ",
-+        },
-+        Run {
-+            kind: RunKind::Del,
-+            text: "old_val",
-+        },
-+        Run {
-+            kind: RunKind::Add,
-+            text: "new_val",
-+        },
-+        Run {
-+            kind: RunKind::Ctx,
-+            text: " = 42;",
-+        },
-+    ];
-+    assert_eq!(new_text_from_runs(&runs), "let new_val = 42;");
-+    assert_eq!(old_text_from_runs(&runs), "let old_val = 42;");
-+}
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-core/src/moves.rs</b> <code>(5kB: -1 +3)</code></summary>
 
 ```diff
@@ -2131,172 +1148,6 @@
          let val = if val == 0 { 1 } else { val };
          // SAFETY: val is guaranteed non-zero.
          Ok(Self(unsafe { NonZero::new_unchecked(val) }))
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/notes/tests.rs</b> <code>(18kB: -31 +34)</code></summary>
-
-```diff
-@@ -1,8 +1,11 @@
- //! Unit tests for note persistence, markdown formatting, and querying.
- 
-+use std::{ffi::OsString, fs, mem, path::PathBuf, process::Command};
-+
-+use crate::syntax::color::TokenColor;
-+
- use super::*;
--use std::{ffi::OsString, path::PathBuf};
- 
- #[test]
- fn test_state_dir_prefers_xdg_state_home() {
-     assert_eq!(
-
-@@ -247,9 +250,9 @@
-     // Not a repo yet: no HEAD.
-     assert_eq!(head_commit(dir), None);
- 
-     let run = |args: &[&str]| {
--        let out = std::process::Command::new("git")
-+        let out = Command::new("git")
-             .args(args)
-             .current_dir(dir)
-             .output()
-             .unwrap();
-
-@@ -260,9 +263,9 @@
-     assert_eq!(head_commit(dir), None);
- 
-     run(&["config", "user.email", "test@example.com"]);
-     run(&["config", "user.name", "test"]);
--    std::fs::write(dir.join("a.rs"), "fn a() {}\n").unwrap();
-+    fs::write(dir.join("a.rs"), "fn a() {}\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "commit1"]);
- 
-     let head = head_commit(dir).expect("HEAD must resolve after a commit");
-
-@@ -282,9 +285,9 @@
-     let tmp = tempfile::tempdir().unwrap();
-     let dir = tmp.path();
- 
-     let run = |args: &[&str]| {
--        let out = std::process::Command::new("git")
-+        let out = Command::new("git")
-             .args(args)
-             .current_dir(dir)
-             .output()
-             .unwrap();
-
-@@ -297,24 +300,24 @@
-     run(&["init", "-q"]);
-     run(&["config", "user.email", "test@example.com"]);
-     run(&["config", "user.name", "test"]);
- 
--    std::fs::write(dir.join("a.rs"), "1\n").unwrap();
-+    fs::write(dir.join("a.rs"), "1\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "commit1"]);
-     let c1 = head_commit(dir).unwrap();
- 
--    std::fs::write(dir.join("a.rs"), "2\n").unwrap();
-+    fs::write(dir.join("a.rs"), "2\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "commit2"]);
-     let c2 = head_commit(dir).unwrap();
- 
--    std::fs::write(dir.join("a.rs"), "3\n").unwrap();
-+    fs::write(dir.join("a.rs"), "3\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "commit3"]);
-     let c3 = head_commit(dir).unwrap();
- 
--    std::fs::write(dir.join("a.rs"), "4\n").unwrap();
-+    fs::write(dir.join("a.rs"), "4\n").unwrap();
-     run(&["add", "."]);
-     run(&["commit", "-qm", "commit4"]);
-     let c4 = head_commit(dir).unwrap();
- 
-
-@@ -402,12 +405,12 @@
-             "This is ", "**", "bold", "**", " and ", "`", "code", "`", " span"
-         ]
-     );
- 
--    let colors: Vec<Option<&str>> = runs.iter().map(|t| t.color.as_deref()).collect();
--    assert_eq!(colors[0], Some("text"));
--    assert_eq!(colors[2], Some("mdBold"));
--    assert_eq!(colors[6], Some("syntaxString"));
-+    let colors: Vec<TokenColor> = runs.iter().map(|t| t.color).collect();
-+    assert_eq!(colors[0], TokenColor::Default);
-+    assert_eq!(colors[2], TokenColor::Bold);
-+    assert_eq!(colors[6], TokenColor::Code);
- }
- 
- #[test]
- fn test_note_runs_underscores_and_asterisks() {
-
-@@ -435,27 +438,27 @@
-             "_"
-         ]
-     );
- 
--    let colors: Vec<Option<&str>> = runs.iter().map(|t| t.color.as_deref()).collect();
-+    let colors: Vec<TokenColor> = runs.iter().map(|t| t.color).collect();
-     assert_eq!(
-         colors,
-         vec![
--            Some("accent"),
--            Some("mdBold"),
--            Some("accent"),
--            Some("text"),
--            Some("accent"),
--            Some("mdBold"),
--            Some("accent"),
--            Some("text"),
--            Some("accent"),
--            Some("mdItalic"),
--            Some("accent"),
--            Some("text"),
--            Some("accent"),
--            Some("mdItalic"),
--            Some("accent")
-+            TokenColor::Delimiter,
-+            TokenColor::Bold,
-+            TokenColor::Delimiter,
-+            TokenColor::Default,
-+            TokenColor::Delimiter,
-+            TokenColor::Bold,
-+            TokenColor::Delimiter,
-+            TokenColor::Default,
-+            TokenColor::Delimiter,
-+            TokenColor::Italic,
-+            TokenColor::Delimiter,
-+            TokenColor::Default,
-+            TokenColor::Delimiter,
-+            TokenColor::Italic,
-+            TokenColor::Delimiter,
-         ]
-     );
- }
- 
-
-@@ -529,11 +532,11 @@
- #[test]
- fn test_line_hash_zero_cost_option_representation() {
-     // Zero-cost representation: Option<LineHash> occupies 4 bytes with no
-     // discriminant overhead
--    assert_eq!(std::mem::size_of::<LineHash>(), 4);
--    assert_eq!(std::mem::size_of::<Option<LineHash>>(), 4);
--    assert_eq!(std::mem::align_of::<Option<LineHash>>(), 4);
-+    assert_eq!(mem::size_of::<LineHash>(), 4);
-+    assert_eq!(mem::size_of::<Option<LineHash>>(), 4);
-+    assert_eq!(mem::align_of::<Option<LineHash>>(), 4);
- }
- 
- #[test]
- fn test_line_hash_encapsulation_behaviour() {
 ```
 
 </details>
@@ -2918,650 +1769,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/pipeline/tests.rs</b> <code>(55kB: -94 +94)</code></summary>
-
-```diff
-@@ -1,5 +1,7 @@
--use std::collections::HashMap;
-+use std::{collections::HashMap, fs};
-+
-+use diffuse_syntax::color::TokenColor;
- 
- use super::*;
- use crate::{
-     lcs::word_spans,
-
-@@ -21,13 +23,14 @@
-         2,
-         "delimiter line produces 2 tokens (prefix + fence)"
-     );
-     assert_eq!(
--        tokens[0].color, "syntaxComment",
--        "comment prefix is syntaxComment"
-+        tokens[0].color,
-+        TokenColor::Comment,
-+        "comment prefix is com"
-     );
-     assert_eq!(tokens[0].text, "/// ");
--    assert_eq!(tokens[1].color, "muted", "fence is muted");
-+    assert_eq!(tokens[1].color, TokenColor::FenceBorder, "fence is fbo");
-     assert_eq!(tokens[1].text, "```ignore");
- }
- 
- #[test]
-
-@@ -42,11 +45,11 @@
-     let row = &output.files[0].hunks[0].rows[0];
-     let common_after = row.runs.iter().find(|r| r.text.contains("layer the"));
-     assert!(common_after.is_some(), "common run 'layer the' exists");
-     assert_eq!(
--        common_after.unwrap().color.as_deref(),
--        Some("syntaxComment"),
--        "text after fill preserves syntaxComment color"
-+        common_after.unwrap().color,
-+        TokenColor::Comment,
-+        "text after fill preserves com color"
-     );
- }
- 
- #[test]
-
-@@ -65,9 +68,9 @@
-     };
-     let runs_1078 = crate::merge::merged_runs(&r_1078);
-     let non_common_1078: Vec<(RunKind, &str)> = runs_1078
-         .iter()
--        .filter(|r| r.kind != RunKind::Common)
-+        .filter(|r| r.kind != RunKind::Ctx)
-         .map(|r| (r.kind, r.text))
-         .collect();
-     assert_eq!(
-         non_common_1078,
-
-@@ -93,9 +96,9 @@
-     };
-     let runs_1079 = crate::merge::merged_runs(&r_1079);
-     let non_common_1079: Vec<(RunKind, &str)> = runs_1079
-         .iter()
--        .filter(|r| r.kind != RunKind::Common)
-+        .filter(|r| r.kind != RunKind::Ctx)
-         .map(|r| (r.kind, r.text))
-         .collect();
-     assert_eq!(
-         non_common_1079,
-
-@@ -205,34 +208,34 @@
- +RUST_TEST_THREADS = { value = "4" }
- +
- +[alias]
- +regen = "run -p linux --bin mirage-registry-gen --target x86_64-unknown-linux-gnu -- src/registry/generated.rs"
-- 
-+
-  [build]
-  target = [ "x86_64-unknown-linux-musl", "x86_64-unknown-linux-gnu" ]
- @@ -7,23 +11,30 @@ target = [ "x86_64-unknown-linux-musl", "x86_64-unknown-linux-gnu" ]
-  [target.x86_64-unknown-linux-musl]
-  linker = "clang"
-  rustflags = [ "-C", "target-feature=+crt-static", "-C", "link-arg=-fuse-ld=mold" ]
- -runner = ["sh", "-c", 'if [ "$(uname -m)" = "x86_64" ]; then echo "Running on x86_64: $*"; "$@"; else echo "WARNING: Skipping runner on non-x86_64 arch (got $(uname -m))"; exit 1; fi', "--"]
- +runner = ["sh", "-c", 'if [ "$(uname -m)" = "x86_64" ]; then "$@"; fi', "--"]
-- 
-+
-  [target.x86_64-unknown-linux-gnu]
-  linker = "clang"
-  rustflags = ["-C", "link-arg=-fuse-ld=mold"]
- -runner = ["sh", "-c", 'if [ "$(uname -m)" = "x86_64" ]; then echo "Running on x86_64: $*"; "$@"; else echo "WARNING: Skipping runner on non-x86_64 arch (got $(uname -m))"; exit 1; fi', "--"]
- +runner = ["sh", "-c", 'if [ "$(uname -m)" = "x86_64" ]; then "$@"; fi', "--"]
-- 
-+
-  [target.aarch64-unknown-linux-musl.env]
-  RUST_TEST_THREADS = "1"
-- 
-+
-  [target.aarch64-unknown-linux-musl]
-  linker = "aarch64-linux-gnu-gcc"
- -rustflags = ["-C", "target-feature=+crt-static"]
- -runner = "qemu-aarch64-static"
- +rustflags = ["-C", "target-feature=+crt-static", "--cfg", 'remote_exec="adb"']
- +runner = ["sh", "-c", 'BIN=${1##*/}; if [ -n "$MIRAGE_REMOTE_HOST" ] && [ ! "${BIN#e2e-}" = "$BIN" ]; then $CARGO_WORKSPACE_DIR/scripts/android-test-runner "$@"; else qemu-aarch64-static "$@"; fi', "--"]
-- 
-+
-  [target.aarch64-linux-android]
-  # Linker is provided via CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER in the environment
-  # to keep this file agnostic of the local build environment.
- -rustflags = []
-
-@@ -372,10 +375,10 @@
-         ctx_rows.len(),
-         2,
-         "must have visible context rows: 'fn foo() {{' and '}}'"
-     );
--    assert_eq!(ctx_rows[0].text, "fn foo() {");
--    assert_eq!(ctx_rows[1].text, "}");
-+    assert_eq!(ctx_rows[0].text(), "fn foo() {");
-+    assert_eq!(ctx_rows[1].text(), "}");
- }
- 
- #[test]
- fn test_run_pipeline_with_no_contents_autonomous() {
-
-@@ -438,9 +441,9 @@
-                     .iter()
-                     .filter(|x| x.kind != RunKind::Del)
-                     .map(|x| x.text.as_ref())
-                     .collect();
--                assert_eq!(kept, r.text, "strike-removed runs must be the new line");
-+                assert_eq!(kept, r.text(), "strike-removed runs must be the new line");
-             }
-         }
-     }
-     assert_eq!(checked, 1, "the crafted diff yields exactly one mod row");
-
-@@ -478,9 +481,9 @@
-     );
-     let src_row = h0_mov_src.unwrap();
-     assert_eq!(src_row.old_line, Some(11));
-     assert_eq!(src_row.new_line, None);
--    assert_eq!(src_row.text, "    moved_statement();");
-+    assert_eq!(src_row.text(), "    moved_statement();");
- 
-     // Hunk 0 must NOT contain MovSide::Tgt
-     assert!(
-         file.hunks[0]
-
-@@ -500,9 +503,9 @@
-         "Hunk 1 (target) must contain the MovSide::Tgt row"
-     );
-     let tgt_row = h1_mov_tgt.unwrap();
-     assert_eq!(tgt_row.new_line, Some(50));
--    assert_eq!(tgt_row.text, "    moved_statement();");
-+    assert_eq!(tgt_row.text(), "    moved_statement();");
- 
-     // Hunk 1 must NOT contain MovSide::Src
-     assert!(
-         file.hunks[1]
-
-@@ -556,15 +559,15 @@
-     assert_eq!(f.counts.movs, 0);
-     assert_eq!(f.hunks.len(), 1);
-     assert_eq!(f.hunks[0].rows.len(), 3);
-     assert_eq!(f.hunks[0].rows[0].kind, RowKind::Ctx);
--    assert_eq!(f.hunks[0].rows[0].text, "fn alpha() {");
-+    assert_eq!(f.hunks[0].rows[0].text(), "fn alpha() {");
-     assert_eq!(f.hunks[0].rows[0].new_line, Some(1));
-     assert_eq!(f.hunks[0].rows[0].old_line, Some(1));
-     assert_eq!(f.hunks[0].rows[1].kind, RowKind::Ctx);
--    assert_eq!(f.hunks[0].rows[1].text, "    println!(\"hello\");");
-+    assert_eq!(f.hunks[0].rows[1].text(), "    println!(\"hello\");");
-     assert_eq!(f.hunks[0].rows[2].kind, RowKind::Ctx);
--    assert_eq!(f.hunks[0].rows[2].text, "}");
-+    assert_eq!(f.hunks[0].rows[2].text(), "}");
-     assert_eq!(f.rows.len(), 3);
- }
- 
- #[test]
-
-@@ -647,58 +650,58 @@
-     let rows = &output.files[0].hunks[0].rows;
- 
-     let r150 = rows
-         .iter()
--        .find(|r| r.text.trim() == "if !run.is_empty() {")
-+        .find(|r| r.text().trim() == "if !run.is_empty() {")
-         .expect("line 150 row");
-     assert_eq!(
-         r150.kind,
-         crate::parse::RowKind::Mod,
-         "line 150 should pair with the old if statement as Mod"
-     );
-     assert_eq!(
--        r150.del_text.as_deref().map(str::trim),
-+        r150.del_text().as_deref().map(str::trim),
-         Some("if !run.is_empty() && !moved_dels.contains(&run[0]) {")
-     );
-     assert_eq!(
--        r150.spans.del,
-+        r150.spans().del,
-         vec![(35, 68)],
-         "parentheses of !run.is_empty() must remain intact and not split"
-     );
--    assert_eq!(r150.spans.add, vec![]);
-+    assert_eq!(r150.spans().add, vec![]);
- 
-     let r156 = rows
-         .iter()
--        .find(|r| r.text.trim() == "if run.len() > 1")
-+        .find(|r| r.text().trim() == "if run.len() > 1")
-         .expect("line 156 row");
-     assert_eq!(
-         r156.kind,
-         crate::parse::RowKind::Add,
-         "line 156 should be a clean pure Add"
-     );
--    assert_eq!(r156.del_text, None);
-+    assert_eq!(r156.del_text(), None);
- 
-     let r166 = rows
-         .iter()
--        .find(|r| r.text.trim() == "unmark_positions.extend(moved_in_run);")
-+        .find(|r| r.text().trim() == "unmark_positions.extend(moved_in_run);")
-         .expect("line 166 row");
-     assert_eq!(
-         r166.kind,
-         crate::parse::RowKind::Mod,
-         "line 166 should pair with old receiver line 148 as Mod"
-     );
-     assert_eq!(
--        r166.del_text.as_deref().map(str::trim),
-+        r166.del_text().as_deref().map(str::trim),
-         Some("unmark_positions")
-     );
- 
-     let r_filter = rows
-         .iter()
--        .find(|r| r.text.trim() == ".filter(|pos| moved_dels.contains(pos)),")
-+        .find(|r| r.text().trim() == ".filter(|pos| moved_dels.contains(pos)),")
-         .expect("filter row");
-     assert_eq!(r_filter.kind, crate::parse::RowKind::Mod);
-     assert_eq!(
--        r_filter.del_text.as_deref().map(str::trim),
-+        r_filter.del_text().as_deref().map(str::trim),
-         Some(".extend(run.iter().copied().filter(|pos| moved_dels.contains(pos)));")
-     );
- }
- 
-
-@@ -778,9 +781,9 @@
- #[test]
- fn test_binary_file_falls_back_to_fs_metadata_for_size() {
-     let dir = tempfile::tempdir().unwrap();
-     let file_path = dir.path().join("image.bin");
--    std::fs::write(&file_path, vec![0u8; 8192]).unwrap();
-+    fs::write(&file_path, vec![0u8; 8192]).unwrap();
- 
-     let diff = "diff --git a/image.bin b/image.bin\nBinary files differ\n";
-     let f = crate::parse::parse_diff(diff).into_iter().next().unwrap();
-     let opts = PipelineOptions::default().with_repo(Some(dir.path().to_str().unwrap().to_string()));
-
-@@ -1222,26 +1225,26 @@
-     // 16 lines from document lines
-     assert_eq!(rows.len(), 16);
- 
-     // Line 0: Test *Markdown* **formatting:**
--    assert_eq!(rows[0].text, "Test *Markdown* **formatting:**");
-+    assert_eq!(rows[0].text(), "Test *Markdown* **formatting:**");
-     assert!(
-         rows[0]
-             .runs
-             .iter()
--            .any(|r| r.color.as_deref() == Some("text") && r.text == "Test ")
-+            .any(|r| r.color.is_default() && r.text == "Test ")
-     );
-     assert!(
-         rows[0]
-             .runs
-             .iter()
--            .any(|r| r.color.as_deref() == Some("mdItalic") && r.text == "Markdown")
-+            .any(|r| r.color == TokenColor::Italic && r.text == "Markdown")
-     );
-     assert!(
-         rows[0]
-             .runs
-             .iter()
--            .any(|r| r.color.as_deref() == Some("mdBold") && r.text == "formatting:")
-+            .any(|r| r.color == TokenColor::Bold && r.text == "formatting:")
-     );
- 
-     // Line 1: empty line between paragraphs
-     assert!(rows[1].runs.is_empty());
-
-@@ -1250,50 +1253,50 @@
-     assert!(
-         rows[2]
-             .runs
-             .iter()
--            .any(|r| r.color.as_deref() == Some("syntaxString") && r.text == "this is a code span")
-+            .any(|r| r.color == TokenColor::Code && r.text == "this is a code span")
-     );
-     assert!(
-         rows[2]
-             .runs
-             .iter()
--            .any(|r| r.color.as_deref() == Some("text") && r.text == " with a comment.")
-+            .any(|r| r.color.is_default() && r.text == " with a comment.")
-     );
- 
-     // Line 7: ## Header
-     assert!(
-         rows[7]
-             .runs
-             .iter()
--            .any(|r| r.color.as_deref() == Some("accent") && r.text == "##")
-+            .any(|r| r.color == TokenColor::Delimiter && r.text == "##")
-     );
- 
--    // Line 9: opening code fence ```bash -> muted
-+    // Line 9: opening code fence ```bash -> fbo
-     assert_eq!(rows[9].runs.len(), 1);
--    assert_eq!(rows[9].runs[0].color.as_deref(), Some("muted"));
-+    assert_eq!(rows[9].runs[0].color, TokenColor::FenceBorder);
-     assert_eq!(rows[9].runs[0].text, "```bash");
- 
-     // Line 10: bash syntax highlighted `if -f hello.txt`
-     assert!(
-         rows[10]
-             .runs
-             .iter()
--            .any(|r| r.color.as_deref() == Some("syntaxKeyword") && r.text == "if")
-+            .any(|r| r.color == TokenColor::Keyword && r.text == "if")
-     );
- 
--    // Line 13: closing code fence ``` -> muted
-+    // Line 13: closing code fence ``` -> fbo
-     assert_eq!(rows[13].runs.len(), 1);
--    assert_eq!(rows[13].runs[0].color.as_deref(), Some("muted"));
-+    assert_eq!(rows[13].runs[0].color, TokenColor::FenceBorder);
-     assert_eq!(rows[13].runs[0].text, "```");
- 
-     // Line 15: Done!
--    assert_eq!(rows[15].text, "Done!");
-+    assert_eq!(rows[15].text(), "Done!");
-     assert!(
-         rows[15]
-             .runs
-             .iter()
--            .any(|r| r.color.as_deref() == Some("text") && r.text == "Done!")
-+            .any(|r| r.color.is_default() && r.text == "Done!")
-     );
- }
- 
- #[test]
-
-@@ -1308,11 +1311,11 @@
-     let md_profile = crate::syntax::registry::lang_profile("md");
- 
-     let rows = render_plain_common_context(&lines, md_profile);
-     assert_eq!(rows.len(), 5);
--    assert_eq!(rows[0].runs[0].color.as_deref(), Some("text"));
--    assert_eq!(rows[1].runs[1].color.as_deref(), Some("mdBold"));
--    assert_eq!(rows[3].runs[0].color.as_deref(), Some("syntaxKeyword")); // "let"
-+    assert_eq!(rows[0].runs[0].color, TokenColor::Default);
-+    assert_eq!(rows[1].runs[1].color, TokenColor::Bold);
-+    assert_eq!(rows[3].runs[0].color, TokenColor::Keyword); // "let"
- }
- 
- #[test]
- fn test_synthesize_plain_common_context_hunk() {
-
-@@ -1342,9 +1345,9 @@
-     let plain = Row::Mod {
-         old_line: DelLine::new(LineNum::new(1).unwrap(), del),
-         new_line: AddLine::with_spans(LineNum::new(1).unwrap(), add, spans.clone()),
-     };
--    let kinds = |runs: &[crate::wire::OutputRun]| {
-+    let kinds = |runs: &[OutputRun]| {
-         runs.iter()
-             .map(|r| (format!("{:?}", r.kind), r.text.to_string()))
-             .collect::<Vec<_>>()
-     };
-
-@@ -1359,14 +1362,9 @@
-         old_line: DelLine::new(LineNum::new(1).unwrap(), del),
-         new_line: AddLine::with_spans(LineNum::new(1).unwrap(), add, spans).with_cached_runs(runs),
-     };
-     let rendered = kinds(&colored_runs(&stored, None, &[]));
--    for want in [
--        ("Del", "10"),
--        ("Add", "5"),
--        ("Common", "..="),
--        ("Del", "17"),
--    ] {
-+    for want in [("Del", "10"), ("Add", "5"), ("Ctx", "..="), ("Del", "17")] {
-         assert!(
-             rendered.contains(&(want.0.to_string(), want.1.to_string())),
-             "cached row must render the profiled split form, missing {want:?}"
-         );
-
-@@ -1407,88 +1405,88 @@
-     let md_file = &output.files[0];
-     let md_rows = &md_file.hunks[0].rows;
-     assert_eq!(md_rows.len(), 3);
- 
--    // Markdown Header row: pipes muted, header text mdItalic with SGR 14 (bold
--    // underline)
-+    // Markdown Header row: pipes table borders, header text table_header with
-+    // SGR 14 (bold underline)
-     let header_runs = &md_rows[0].runs;
-     let pipe_runs: Vec<_> = header_runs
-         .iter()
-         .filter(|r| r.text.as_ref() == "|")
-         .collect();
-     assert_eq!(pipe_runs.len(), 3);
-     for p in pipe_runs {
--        assert_eq!(p.color.as_deref(), Some("muted"));
-+        assert_eq!(p.color, TokenColor::TableBorder);
-     }
-     let col_a = header_runs
-         .iter()
-         .find(|r| r.text.contains("Col A"))
-         .unwrap();
--    assert_eq!(col_a.color.as_deref(), Some("mdItalic"));
-+    assert_eq!(col_a.color, TokenColor::TableHeader);
-     assert_eq!(col_a.sgr, Some(14));
- 
--    // Markdown Alignment row: pipes and dashes muted
-+    // Markdown Alignment row: pipes and dashes table borders
-     let align_runs = &md_rows[1].runs;
-     for r in align_runs {
--        assert_eq!(r.color.as_deref(), Some("muted"));
-+        assert_eq!(r.color, TokenColor::TableBorder);
-     }
- 
--    // Markdown Body row: pipes muted
-+    // Markdown Body row: pipes table borders
-     let body_runs = &md_rows[2].runs;
-     let body_pipes: Vec<_> = body_runs
-         .iter()
-         .filter(|r| r.text.as_ref() == "|")
-         .collect();
-     assert_eq!(body_pipes.len(), 3);
-     for p in body_pipes {
--        assert_eq!(p.color.as_deref(), Some("muted"));
-+        assert_eq!(p.color, TokenColor::TableBorder);
-     }
- 
-     // 2. Verify test.rs (Rust doc comment table)
-     let rs_file = &output.files[1];
-     let rs_rows = &rs_file.hunks[0].rows;
-     assert_eq!(rs_rows.len(), 3);
- 
--    // Doc comment Header row: /// is syntaxComment, pipes muted, headers
--    // mdItalic with SGR 14
-+    // Doc comment Header row: /// is com, pipes table borders,
-+    // headers table_header with SGR 14
-     let rs_header_runs = &rs_rows[0].runs;
--    assert_eq!(rs_header_runs[0].color.as_deref(), Some("syntaxComment"));
-+    assert_eq!(rs_header_runs[0].color, TokenColor::Comment);
-     assert_eq!(rs_header_runs[0].text.as_ref(), "///");
-     let rs_pipe_runs: Vec<_> = rs_header_runs
-         .iter()
-         .filter(|r| r.text.as_ref() == "|")
-         .collect();
-     assert_eq!(rs_pipe_runs.len(), 3);
-     for p in rs_pipe_runs {
--        assert_eq!(p.color.as_deref(), Some("muted"));
-+        assert_eq!(p.color, TokenColor::TableBorder);
-     }
-     let hdr_a = rs_header_runs
-         .iter()
-         .find(|r| r.text.contains("Header A"))
-         .unwrap();
--    assert_eq!(hdr_a.color.as_deref(), Some("mdItalic"));
-+    assert_eq!(hdr_a.color, TokenColor::TableHeader);
-     assert_eq!(hdr_a.sgr, Some(14));
- 
--    // Doc comment Alignment row: /// and space are syntaxComment, pipes and
--    // dashes muted
-+    // Doc comment Alignment row: /// and space are com, pipes and
-+    // dashes table borders
-     let rs_align_runs = &rs_rows[1].runs;
--    assert_eq!(rs_align_runs[0].color.as_deref(), Some("syntaxComment"));
-+    assert_eq!(rs_align_runs[0].color, TokenColor::Comment);
-     assert_eq!(rs_align_runs[0].text.as_ref(), "///");
--    assert_eq!(rs_align_runs[1].color.as_deref(), Some("syntaxComment"));
-+    assert_eq!(rs_align_runs[1].color, TokenColor::Comment);
-     for r in &rs_align_runs[2..] {
--        assert_eq!(r.color.as_deref(), Some("muted"));
-+        assert_eq!(r.color, TokenColor::TableBorder);
-     }
- 
--    // Doc comment Body row: /// is syntaxComment, pipes muted
-+    // Doc comment Body row: /// is com, pipes table borders
-     let rs_body_runs = &rs_rows[2].runs;
--    assert_eq!(rs_body_runs[0].color.as_deref(), Some("syntaxComment"));
-+    assert_eq!(rs_body_runs[0].color, TokenColor::Comment);
-     let rs_body_pipes: Vec<_> = rs_body_runs
-         .iter()
-         .filter(|r| r.text.as_ref() == "|")
-         .collect();
-     assert_eq!(rs_body_pipes.len(), 3);
-     for p in rs_body_pipes {
--        assert_eq!(p.color.as_deref(), Some("muted"));
-+        assert_eq!(p.color, TokenColor::TableBorder);
-     }
- }
- 
- #[test]
-
-@@ -1524,84 +1522,84 @@
-     // Row 0: Modified Header Row
-     // | Feature | Old Description | -> | Feature | New Description |
-     let row0 = &rows[0];
-     assert_eq!(row0.kind, RowKind::Mod);
--    // Unchanged pipes are Common and muted
-+    // Unchanged pipes are Common and table borders
-     let row0_pipes: Vec<_> = row0
-         .runs
-         .iter()
-         .filter(|r| r.text.as_ref() == "|")
-         .collect();
-     assert_eq!(row0_pipes.len(), 3);
-     for p in row0_pipes {
--        assert_eq!(p.kind, RunKind::Common);
--        assert_eq!(p.color.as_deref(), Some("muted"));
-+        assert_eq!(p.kind, RunKind::Ctx);
-+        assert_eq!(p.color, TokenColor::TableBorder);
-     }
--    // "Feature" is Common and mdItalic with SGR 14 (header)
-+    // "Feature" is Ctx and table_header with SGR 14 (header)
-     let feat = row0
-         .runs
-         .iter()
-         .find(|r| r.text.contains("Feature"))
-         .unwrap();
--    assert_eq!(feat.kind, RunKind::Common);
--    assert_eq!(feat.color.as_deref(), Some("mdItalic"));
-+    assert_eq!(feat.kind, RunKind::Ctx);
-+    assert_eq!(feat.color, TokenColor::TableHeader);
-     assert_eq!(feat.sgr, Some(14));
- 
-     // "Old" is Del
-     let old_run = row0.runs.iter().find(|r| r.text.contains("Old")).unwrap();
-     assert_eq!(old_run.kind, RunKind::Del);
- 
--    // "New" is Add, mdItalic with SGR 14 (header)
-+    // "New" is Add, table_header with SGR 14 (header)
-     let new_run = row0.runs.iter().find(|r| r.text.contains("New")).unwrap();
-     assert_eq!(new_run.kind, RunKind::Add);
--    assert_eq!(new_run.color.as_deref(), Some("mdItalic"));
-+    assert_eq!(new_run.color, TokenColor::TableHeader);
-     assert_eq!(new_run.sgr, Some(14));
- 
--    // "Description" is Common and mdItalic with SGR 14 (header)
-+    // "Description" is Ctx and table_header with SGR 14 (header)
-     let desc = row0
-         .runs
-         .iter()
-         .find(|r| r.text.contains("Description"))
-         .unwrap();
--    assert_eq!(desc.kind, RunKind::Common);
--    assert_eq!(desc.color.as_deref(), Some("mdItalic"));
-+    assert_eq!(desc.kind, RunKind::Ctx);
-+    assert_eq!(desc.color, TokenColor::TableHeader);
-     assert_eq!(desc.sgr, Some(14));
- 
-     // Row 3: Modified Body Row with multiple adds and dels:
-     // | `--theme <NAME>` | Color theme (`magic` default, `default`, etc.) |
-     // -> | `--theme <NAME>` | Color theme (`default`, `dark`, `black`) |
-     let row3 = &rows[3];
-     assert_eq!(row3.kind, RowKind::Mod);
- 
--    // Unchanged pipes are Common and muted
-+    // Unchanged pipes are Ctx and table borders
-     let row3_pipes: Vec<_> = row3
-         .runs
-         .iter()
-         .filter(|r| r.text.as_ref() == "|")
-         .collect();
-     assert_eq!(row3_pipes.len(), 3);
-     for p in row3_pipes {
--        assert_eq!(p.kind, RunKind::Common);
--        assert_eq!(p.color.as_deref(), Some("muted"));
-+        assert_eq!(p.kind, RunKind::Ctx);
-+        assert_eq!(p.color, TokenColor::TableBorder);
-     }
- 
--    // Code span `--theme <NAME>` is Common and styled syntaxString
-+    // Code span `--theme <NAME>` is Ctx and styled code
-     let theme_code = row3
-         .runs
-         .iter()
-         .find(|r| r.text.contains("--theme <NAME>"))
-         .unwrap();
--    assert_eq!(theme_code.kind, RunKind::Common);
--    assert_eq!(theme_code.color.as_deref(), Some("syntaxString"));
-+    assert_eq!(theme_code.kind, RunKind::Ctx);
-+    assert_eq!(theme_code.color, TokenColor::Code);
- 
-     // Del runs: `magic` default, and etc.
-     let magic_del = row3.runs.iter().find(|r| r.text.contains("magic")).unwrap();
-     assert_eq!(magic_del.kind, RunKind::Del);
- 
-     // Add runs: `dark`, `black`
-     let dark_add = row3.runs.iter().find(|r| r.text.contains("dark")).unwrap();
-     assert_eq!(dark_add.kind, RunKind::Add);
--    assert_eq!(dark_add.color.as_deref(), Some("syntaxString"));
-+    assert_eq!(dark_add.color, TokenColor::Code);
- }
- 
- #[test]
- fn test_unrecognized_fence_language_normalizes_to_empty() {
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/reflow/tests.rs</b> <code>(3kB: -2 +2)</code></summary>
-
-```diff
-@@ -75,10 +75,10 @@
-     );
- 
-     let runs = reflow.tape.to_merged_runs();
-     assert!(
--        runs.iter().any(|r| r.kind == RunKind::Mov),
--        "Relocated subline tokens must produce RunKind::Mov in merged runs"
-+        runs.iter().any(|r| r.kind == RunKind::Ctx),
-+        "Relocated subline tokens must produce RunKind::Ctx in merged runs"
-     );
- }
- 
- #[test]
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-core/src/repo.rs</b> <code>(10kB: -1 +2)</code></summary>
 
 ```diff
@@ -3587,33 +1794,6 @@
              .collect();
  
          if refs.len() == 1 {
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/repo/tests.rs</b> <code>(7kB: -2 +2)</code></summary>
-
-```diff
-@@ -1,5 +1,5 @@
--use std::path::Path;
-+use std::{fs, path::Path};
- 
- use crate::{
-     git::run_git,
-     repo::{Repo, ReviewTarget, RevisionRange},
-
-@@ -11,9 +11,9 @@
-     run_git(dir, &["config", "user.email", "test@example.com"]).unwrap();
-     run_git(dir, &["config", "commit.gpgsign", "false"]).unwrap();
- 
-     let write_and_commit = |msg: &str, content: &str| -> String {
--        std::fs::write(dir.join("file.txt"), content).unwrap();
-+        fs::write(dir.join("file.txt"), content).unwrap();
-         run_git(dir, &["add", "file.txt"]).unwrap();
-         run_git(dir, &["commit", "-m", msg]).unwrap();
-         run_git(dir, &["rev-parse", "HEAD"])
-             .unwrap()
 ```
 
 </details>
@@ -3823,58 +2003,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/streaming/tests.rs</b> <code>(6kB: -3 +5)</code></summary>
-
-```diff
-@@ -1,4 +1,6 @@
-+use std::{collections::HashMap, thread::available_parallelism};
-+
- use super::*;
- use crate::{counts::FileCounts, parse::parse_diff, wire::PipelineOutput};
- 
- #[test]
-
-@@ -139,9 +141,9 @@
- -fn c() {}
- +fn c_mod() {}
- "#;
-     let files = parse_diff(diff);
--    let new_content: std::collections::HashMap<String, String> = [
-+    let new_content: HashMap<String, String> = [
-         ("a.rs".to_string(), "fn a_mod() {}\n".to_string()),
-         ("b.rs".to_string(), "fn b_mod() {}\n".to_string()),
-         ("c.rs".to_string(), "fn c_mod() {}\n".to_string()),
-     ]
-
-@@ -193,9 +195,9 @@
- 
- #[test]
- fn test_stream_diff_pipeline_helper() {
-     let diff = "diff --git a/x.rs b/x.rs\n--- a/x.rs\n+++ b/x.rs\n@@ -1,1 +1,1 @@\n-const X: i32 = 1;\n+const X: i32 = 2;\n";
--    let mut new_content = std::collections::HashMap::new();
-+    let mut new_content = HashMap::new();
-     new_content.insert("x.rs".to_string(), "const X: i32 = 2;\n".to_string());
- 
-     let consumer = stream_diff_pipeline(
-         diff,
-
-@@ -211,10 +213,8 @@
- }
- 
- #[test]
- fn test_default_worker_count() {
--    let cpus = std::thread::available_parallelism()
--        .map(|p| p.get())
--        .unwrap_or(4);
-+    let cpus = available_parallelism().map(|p| p.get()).unwrap_or(4);
-     let expected = (cpus * 3 / 4).max(1);
-     assert_eq!(default_worker_count(), expected);
- }
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-core/src/tape.rs</b> <code>(24kB: -8 +10)</code></summary>
 
 ```diff
@@ -3980,278 +2108,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/tape/tests.rs</b> <code>(20kB: -28 +28)</code></summary>
-
-```diff
-@@ -16,15 +16,15 @@
-     assert_eq!(tape.project_new(), "Hello wonderful world!");
- 
-     let runs = tape.to_merged_runs();
-     assert_eq!(runs.len(), 4);
--    assert_eq!(runs[0].kind, RunKind::Common);
-+    assert_eq!(runs[0].kind, RunKind::Ctx);
-     assert_eq!(runs[0].text, "Hello ");
-     assert_eq!(runs[1].kind, RunKind::Del);
-     assert_eq!(runs[1].text, "brave ");
-     assert_eq!(runs[2].kind, RunKind::Add);
-     assert_eq!(runs[2].text, "wonderful ");
--    assert_eq!(runs[3].kind, RunKind::Common);
-+    assert_eq!(runs[3].kind, RunKind::Ctx);
-     assert_eq!(runs[3].text, "world!");
- 
-     let spans = tape.to_spans();
-     assert_eq!(spans.del, vec![(6, 12)]);
-
-@@ -110,9 +110,9 @@
-     // 4 spaces Add + (4 spaces + "return true;") Common
-     assert_eq!(runs.len(), 2);
-     assert_eq!(runs[0].kind, RunKind::Add);
-     assert_eq!(runs[0].text, "    ");
--    assert_eq!(runs[1].kind, RunKind::Common);
-+    assert_eq!(runs[1].kind, RunKind::Ctx);
-     assert_eq!(runs[1].text, "    return true;");
- }
- 
- #[test]
-
-@@ -226,9 +226,9 @@
-     // Intermediate directory `scripts` or extension `.sh` should NOT match
-     // across two paths whose root directory and filename both differ.
-     let scripts_common = runs
-         .iter()
--        .any(|r| r.kind == RunKind::Common && r.text.contains("scripts"));
-+        .any(|r| r.kind == RunKind::Ctx && r.text.contains("scripts"));
-     assert!(
-         !scripts_common,
-         "Intermediate scripts directory should not match across different paths: {:#?}",
-         runs
-
-@@ -242,19 +242,19 @@
-     let tape = AlignmentTape::from_texts(old, new, None);
-     let runs = tape.to_merged_runs();
- 
-     assert_eq!(runs.len(), 6);
--    assert_eq!(runs[0].kind, RunKind::Common);
-+    assert_eq!(runs[0].kind, RunKind::Ctx);
-     assert_eq!(runs[0].text, "| `--theme <NAME>` | Color theme (");
-     assert_eq!(runs[1].kind, RunKind::Del);
-     assert_eq!(runs[1].text, "`magic` default, ");
--    assert_eq!(runs[2].kind, RunKind::Common);
-+    assert_eq!(runs[2].kind, RunKind::Ctx);
-     assert_eq!(runs[2].text, "`default`, ");
-     assert_eq!(runs[3].kind, RunKind::Del);
-     assert_eq!(runs[3].text, "etc.");
-     assert_eq!(runs[4].kind, RunKind::Add);
-     assert_eq!(runs[4].text, "`dark`, `black`");
--    assert_eq!(runs[5].kind, RunKind::Common);
-+    assert_eq!(runs[5].kind, RunKind::Ctx);
-     assert_eq!(runs[5].text, ") |");
- }
- 
- #[test]
-
-@@ -289,9 +289,9 @@
-     let runs = tape.to_merged_runs();
- 
-     assert!(
-         runs.iter()
--            .any(|r| r.kind == RunKind::Common && r.text.contains("mstruct")),
-+            .any(|r| r.kind == RunKind::Ctx && r.text.contains("mstruct")),
-         "mstruct must be common context, got runs: {:#?}",
-         runs
-     );
-     let del_run = runs.iter().find(|r| r.kind == RunKind::Del).unwrap();
-
-@@ -306,9 +306,9 @@
-     let runs2 = tape2.to_merged_runs();
-     assert!(
-         runs2
-             .iter()
--            .any(|r| r.kind == RunKind::Common && r.text.starts_with('m')),
-+            .any(|r| r.kind == RunKind::Ctx && r.text.starts_with('m')),
-         "m must be common context, got runs: {:#?}",
-         runs2
-     );
-     let del_run2 = runs2.iter().find(|r| r.kind == RunKind::Del).unwrap();
-
-@@ -323,9 +323,9 @@
-     let runs3 = tape3.to_merged_runs();
-     assert!(
-         runs3
-             .iter()
--            .any(|r| r.kind == RunKind::Common && r.text == "Config"),
-+            .any(|r| r.kind == RunKind::Ctx && r.text == "Config"),
-         "Config must be common context, got runs: {:#?}",
-         runs3
-     );
- }
-
-@@ -337,9 +337,9 @@
-     let tape = AlignmentTape::from_texts(old, new, None);
-     let runs = tape.to_merged_runs();
-     assert!(
-         runs.iter()
--            .any(|r| r.kind == RunKind::Common && r.text.contains("existsSync")),
-+            .any(|r| r.kind == RunKind::Ctx && r.text.contains("existsSync")),
-         "existsSync must remain intact as common context, got runs: {:#?}",
-         runs
-     );
- }
-
-@@ -351,9 +351,9 @@
-     let tape = AlignmentTape::from_texts(old, new, None);
-     let runs = tape.to_merged_runs();
-     assert!(
-         runs.iter()
--            .any(|r| r.kind == RunKind::Common && r.text.ends_with("},")),
-+            .any(|r| r.kind == RunKind::Ctx && r.text.ends_with("},")),
-         "bracket '}},' must be common context, got runs: {:#?}",
-         runs
-     );
-     assert!(
-
-@@ -371,9 +371,9 @@
-     let runs_brace = tape_brace.to_merged_runs();
-     assert!(
-         runs_brace
-             .iter()
--            .any(|r| r.kind == RunKind::Common && r.text.ends_with('}')),
-+            .any(|r| r.kind == RunKind::Ctx && r.text.ends_with('}')),
-         "brace '}}' must be common context, got runs: {:#?}",
-         runs_brace
-     );
- 
-
-@@ -384,9 +384,9 @@
-     let runs_paren = tape_paren.to_merged_runs();
-     assert!(
-         runs_paren
-             .iter()
--            .any(|r| r.kind == RunKind::Common && r.text.ends_with(')')),
-+            .any(|r| r.kind == RunKind::Ctx && r.text.ends_with(')')),
-         "paren ')' must be common context, got runs: {:#?}",
-         runs_paren
-     );
- }
-
-@@ -400,18 +400,18 @@
-     let run_tuples: Vec<(RunKind, &str)> = runs.iter().map(|r| (r.kind, r.text)).collect();
-     assert_eq!(
-         run_tuples,
-         vec![
--            (RunKind::Common, "    assert_eq!("),
-+            (RunKind::Ctx, "    assert_eq!("),
-             (RunKind::Del, "s_add"),
-             (RunKind::Add, "add_style"),
--            (RunKind::Common, ".tint_"),
-+            (RunKind::Ctx, ".tint_"),
-             (RunKind::Del, "style()"),
-             (RunKind::Add, "bg"),
--            (RunKind::Common, ", "),
-+            (RunKind::Ctx, ", "),
-             (RunKind::Del, "Style::new().bg(Color::Fixed(22))"),
-             (RunKind::Add, "theme.palette.add_tint_bg"),
--            (RunKind::Common, ");"),
-+            (RunKind::Ctx, ");"),
-         ]
-     );
- }
- 
-
-@@ -425,18 +425,18 @@
-     assert_eq!(
-         run_tuples,
-         vec![
-             (RunKind::Del, "    "),
--            (RunKind::Common, "                    let target_vis = "),
-+            (RunKind::Ctx, "                    let target_vis = "),
-             (RunKind::Del, "((row_in_vh as f64 / "),
-             (RunKind::Add, "Self::scrollbar_scroll_for_row"),
--            (RunKind::Common, "(vh"),
-+            (RunKind::Ctx, "(vh"),
-             (RunKind::Del, " - 1) as f64) *"),
-             (RunKind::Add, ","),
--            (RunKind::Common, " max_scroll"),
-+            (RunKind::Ctx, " max_scroll"),
-             (RunKind::Del, " as f64"),
-             (RunKind::Add, ", row_relative"),
--            (RunKind::Common, ")"),
-+            (RunKind::Ctx, ")"),
-             (RunKind::Add, ";"),
-         ]
-     );
- }
-
-@@ -469,9 +469,9 @@
-     let tuples3: Vec<(RunKind, &str)> = runs3.iter().map(|r| (r.kind, r.text)).collect();
-     assert_eq!(
-         tuples3,
-         vec![
--            (RunKind::Common, "row_"),
-+            (RunKind::Ctx, "row_"),
-             (RunKind::Del, "in_vh"),
-             (RunKind::Add, "relative"),
-         ]
-     );
-
-@@ -485,9 +485,9 @@
-         tuples4,
-         vec![
-             (RunKind::Del, "old"),
-             (RunKind::Add, "new"),
--            (RunKind::Common, "_row"),
-+            (RunKind::Ctx, "_row"),
-         ]
-     );
- 
-     // Standalone vs Prefix: "row" vs "row_relative" -> common "row" preserved
-
-@@ -495,19 +495,16 @@
-     let runs5 = tape5.to_merged_runs();
-     let tuples5: Vec<(RunKind, &str)> = runs5.iter().map(|r| (r.kind, r.text)).collect();
-     assert_eq!(
-         tuples5,
--        vec![(RunKind::Common, "row"), (RunKind::Add, "_relative")]
-+        vec![(RunKind::Ctx, "row"), (RunKind::Add, "_relative")]
-     );
- 
-     // Standalone vs Suffix: "row" vs "old_row" -> common "row" preserved
-     let tape6 = AlignmentTape::from_texts("row", "old_row", None);
-     let runs6 = tape6.to_merged_runs();
-     let tuples6: Vec<(RunKind, &str)> = runs6.iter().map(|r| (r.kind, r.text)).collect();
--    assert_eq!(
--        tuples6,
--        vec![(RunKind::Add, "old_"), (RunKind::Common, "row")]
--    );
-+    assert_eq!(tuples6, vec![(RunKind::Add, "old_"), (RunKind::Ctx, "row")]);
- }
- 
- #[test]
- fn test_common_whitespace_does_not_overpower_dissimilar_lines() {
-
-@@ -532,14 +529,14 @@
- 
-     let runs = tape.to_merged_runs();
-     let old_extracted: String = runs
-         .iter()
--        .filter(|r| r.kind == RunKind::Common || r.kind == RunKind::Del)
-+        .filter(|r| r.kind == RunKind::Ctx || r.kind == RunKind::Del)
-         .map(|r| r.text)
-         .collect();
-     let new_extracted: String = runs
-         .iter()
--        .filter(|r| r.kind == RunKind::Common || r.kind == RunKind::Add)
-+        .filter(|r| r.kind == RunKind::Ctx || r.kind == RunKind::Add)
-         .map(|r| r.text)
-         .collect();
-     assert_eq!(old_extracted, old);
-     assert_eq!(new_extracted, new);
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/wire.rs</b> <code>(31kB ➞ 41kB: -41 +359)</code></summary>
+<summary><b>crates/diffuse-core/src/wire.rs</b> <code>(31kB ➞ 41kB: -45 +363)</code></summary>
 
 ```diff
 @@ -3,9 +3,13 @@
@@ -4314,15 +2171,29 @@
 +/// Optional trailing metadata flags on a serialized compact row tuple.
 +#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
  #[serde(rename_all = "camelCase")]
+-pub struct OutputRow {
+-    pub kind: RowKind,
+-    #[serde(skip_serializing_if = "Option::is_none")]
 +pub struct RowFlags {
 +    #[serde(default, skip_serializing_if = "Option::is_none")]
-+    pub mov_side: Option<MovSide>,
+     pub mov_side: Option<MovSide>,
+-    pub new_line: Option<u32>,
+-    pub old_line: Option<u32>,
+-    pub text: String,
+-    #[serde(skip_serializing_if = "Option::is_none")]
+-    pub del_text: Option<String>,
+-    pub spans: Spans,
+-    pub runs: Vec<OutputRun>,
+-    /// The mod is wholesale (the del block + the add block render as two
+-    /// separate blocks, never merged) — the renderer's old isWholesaleMod
+-    /// decision, baked by the engine so the TS merge machinery can go.
+-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
 +    #[serde(default, skip_serializing_if = "Not::not")]
-+    pub wholesale: bool,
-+    #[serde(default, skip_serializing_if = "Option::is_none")]
-+    pub group: Option<RowGroup>,
-+}
-+
+     pub wholesale: bool,
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub group: Option<RowGroup>,
+ }
+ 
 +impl RowFlags {
 +    #[inline]
 +    pub fn is_empty(&self) -> bool {
@@ -4335,26 +2206,16 @@
 +/// Serialized as a positional tuple: `[kind, old_line, new_line, runs,
 +/// flags?]`.
 +#[derive(Clone, PartialEq, Eq, Debug)]
- pub struct OutputRow {
-     pub kind: RowKind,
--    #[serde(skip_serializing_if = "Option::is_none")]
-     pub mov_side: Option<MovSide>,
-     pub new_line: Option<u32>,
-     pub old_line: Option<u32>,
--    pub text: String,
--    #[serde(skip_serializing_if = "Option::is_none")]
--    pub del_text: Option<String>,
--    pub spans: Spans,
-     pub runs: Vec<OutputRun>,
--    /// The mod is wholesale (the del block + the add block render as two
--    /// separate blocks, never merged) — the renderer's old isWholesaleMod
--    /// decision, baked by the engine so the TS merge machinery can go.
--    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-     pub wholesale: bool,
--    #[serde(default, skip_serializing_if = "Option::is_none")]
-     pub group: Option<RowGroup>,
- }
- 
++pub struct OutputRow {
++    pub kind: RowKind,
++    pub mov_side: Option<MovSide>,
++    pub new_line: Option<u32>,
++    pub old_line: Option<u32>,
++    pub runs: Vec<OutputRun>,
++    pub wholesale: bool,
++    pub group: Option<RowGroup>,
++}
++
 +impl Serialize for OutputRow {
 +    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
 +    where
@@ -4803,517 +2664,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/wire/jsonl.rs</b> <code>(8kB ➞ 10kB: -8 +66)</code></summary>
-
-```diff
-@@ -3,9 +3,12 @@
- //! Provides granular record types (`FileHeader`, `HunkHeader`, `Line`,
- //! `FileFooter`) for low-latency line-by-line streaming, streaming
- //! verification, and progressive wire deserialization.
- 
--use std::io::{BufRead, Write};
-+use std::{
-+    io::{self, BufRead, Write},
-+    ops,
-+};
- 
- use serde::{Deserialize, Serialize};
- 
- use crate::{
-
-@@ -13,10 +16,14 @@
-     wire::{OutputFence, OutputFile, OutputHunk, OutputNote, OutputRow},
- };
- 
- /// A single JSONL streaming record line.
--#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
--#[serde(tag = "t", rename_all = "snake_case")]
-+///
-+/// In the JSONL stream, lines within hunks are serialized as compact array
-+/// tuples (`OutputRow`s), while headers and footers are serialized as typed
-+/// JSON objects containing `"t": "file_header" | "hunk_header" |
-+/// "file_footer"`.
-+#[derive(Clone, PartialEq, Eq, Debug)]
- pub enum WireRecord {
-     /// Beginning of a file diff.
-     FileHeader(FileHeader),
-     /// Beginning of a diff hunk.
-
-@@ -26,8 +33,59 @@
-     /// End of a file diff with aggregate metrics and notes.
-     FileFooter(FileFooter),
- }
- 
-+#[derive(Serialize)]
-+#[serde(tag = "t", rename_all = "snake_case")]
-+enum TaggedRecordRef<'a> {
-+    FileHeader(&'a FileHeader),
-+    HunkHeader(&'a HunkHeader),
-+    FileFooter(&'a FileFooter),
-+}
-+
-+#[derive(Deserialize)]
-+#[serde(tag = "t", rename_all = "snake_case")]
-+enum TaggedRecordDe {
-+    FileHeader(FileHeader),
-+    HunkHeader(HunkHeader),
-+    FileFooter(FileFooter),
-+}
-+
-+impl Serialize for WireRecord {
-+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-+    where
-+        S: serde::Serializer,
-+    {
-+        match self {
-+            WireRecord::Line(row) => row.serialize(serializer),
-+            WireRecord::FileHeader(h) => TaggedRecordRef::FileHeader(h).serialize(serializer),
-+            WireRecord::HunkHeader(h) => TaggedRecordRef::HunkHeader(h).serialize(serializer),
-+            WireRecord::FileFooter(f) => TaggedRecordRef::FileFooter(f).serialize(serializer),
-+        }
-+    }
-+}
-+
-+impl<'de> Deserialize<'de> for WireRecord {
-+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-+    where
-+        D: serde::Deserializer<'de>,
-+    {
-+        #[derive(Deserialize)]
-+        #[serde(untagged)]
-+        enum WireRecordDe {
-+            Line(OutputRow),
-+            Tagged(TaggedRecordDe),
-+        }
-+
-+        match WireRecordDe::deserialize(deserializer)? {
-+            WireRecordDe::Line(row) => Ok(WireRecord::Line(row)),
-+            WireRecordDe::Tagged(TaggedRecordDe::FileHeader(h)) => Ok(WireRecord::FileHeader(h)),
-+            WireRecordDe::Tagged(TaggedRecordDe::HunkHeader(h)) => Ok(WireRecord::HunkHeader(h)),
-+            WireRecordDe::Tagged(TaggedRecordDe::FileFooter(f)) => Ok(WireRecord::FileFooter(f)),
-+        }
-+    }
-+}
-+
- /// Metadata header for a file diff in the JSONL stream.
- #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
- #[serde(rename_all = "camelCase")]
- pub struct FileHeader {
-
-@@ -38,9 +96,9 @@
-     pub old_mode: Option<String>,
-     #[serde(default, skip_serializing_if = "Option::is_none")]
-     pub new_mode: Option<String>,
-     pub status: String,
--    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-+    #[serde(default, skip_serializing_if = "ops::Not::not")]
-     pub is_binary: bool,
-     #[serde(default, skip_serializing_if = "Option::is_none")]
-     pub old_bytes: Option<usize>,
-     #[serde(default, skip_serializing_if = "Option::is_none")]
-
-@@ -77,9 +135,9 @@
-     pub notes: Vec<OutputNote>,
- }
- 
- /// Emits a single `OutputFile` as a sequence of line-by-line JSONL records.
--pub fn emit_file_jsonl<W: Write>(file: &OutputFile, writer: &mut W) -> std::io::Result<()> {
-+pub fn emit_file_jsonl<W: Write>(file: &OutputFile, writer: &mut W) -> io::Result<()> {
-     let header = WireRecord::FileHeader(FileHeader {
-         path: file.path.clone(),
-         old_path: file.old_path.clone(),
-         old_mode: file.old_mode.clone(),
-
-@@ -216,28 +274,28 @@
-     Ok(files)
- }
- 
- /// Decodes JSONL from any `BufRead` source into `Vec<OutputFile>`.
--pub fn decode_jsonl_reader<R: BufRead>(mut reader: R) -> std::io::Result<Vec<OutputFile>> {
-+pub fn decode_jsonl_reader<R: BufRead>(mut reader: R) -> io::Result<Vec<OutputFile>> {
-     let mut line_buf = String::new();
-     let mut records = Vec::new();
- 
-     while reader.read_line(&mut line_buf)? > 0 {
-         let trimmed = line_buf.trim();
-         if !trimmed.is_empty() {
-             let record: WireRecord = serde_json::from_str(trimmed)
--                .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
-+                .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
-             records.push(record);
-         }
-         line_buf.clear();
-     }
- 
-     decode_jsonl_records(records)
--        .map_err(|err_msg| std::io::Error::new(std::io::ErrorKind::InvalidData, err_msg))
-+        .map_err(|err_msg| io::Error::new(io::ErrorKind::InvalidData, err_msg))
- }
- 
- /// Decodes a full JSONL string into `Vec<OutputFile>`.
--pub fn decode_jsonl_str(s: &str) -> std::io::Result<Vec<OutputFile>> {
-+pub fn decode_jsonl_str(s: &str) -> io::Result<Vec<OutputFile>> {
-     decode_jsonl_reader(s.as_bytes())
- }
- 
- #[cfg(test)]
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/wire/jsonl/tests.rs</b> <code>(20kB ➞ 24kB: -44 +166)</code></summary>
-
-```diff
-@@ -1,10 +1,12 @@
-+use std::str;
-+
- use super::*;
- use crate::{
-     counts::FileCounts,
-     merge::RunKind,
--    parse::{RowGroup, RowKind, Spans},
--    wire::{OutputFile, OutputHunk, OutputRow, OutputRun, PipelineOutput},
-+    parse::{RowGroup, RowKind},
-+    wire::{OutputFile, OutputHunk, OutputRow, OutputRun, PipelineOutput, TokenColor},
- };
- 
- fn sample_output_file() -> OutputFile {
-     OutputFile {
-
-@@ -27,14 +29,11 @@
-                     kind: RowKind::Ctx,
-                     mov_side: None,
-                     new_line: Some(1),
-                     old_line: Some(1),
--                    text: "fn main() {".to_string(),
--                    del_text: None,
--                    spans: Spans::default(),
-                     runs: vec![OutputRun {
-                         kind: RunKind::Ctx,
--                        color: None,
-+                        color: TokenColor::Default,
-                         sgr: None,
-                         text: "fn main() {".into(),
-                     }],
-                     wholesale: false,
-
-@@ -44,31 +43,33 @@
-                     kind: RowKind::Mod,
-                     mov_side: None,
-                     new_line: Some(2),
-                     old_line: Some(2),
--                    text: "    println!(\"hello\");".to_string(),
--                    del_text: Some("    println!(\"world\");".to_string()),
--                    spans: Spans::default(),
--                    runs: vec![OutputRun {
--                        kind: RunKind::Common,
--                        color: None,
-+                    runs: vec![
-+                        OutputRun {
-+                            kind: RunKind::Del,
-+                            color: TokenColor::Default,
-+                            sgr: None,
-+                            text: "    println!(\"world\");".into(),
-+                        },
-+                        OutputRun {
-+                            kind: RunKind::Add,
-+                            color: TokenColor::Default,
--                        sgr: None,
-+                            sgr: None,
--                        text: "    println!(\"hello\");".into(),
-+                            text: "    println!(\"hello\");".into(),
--                    }],
-+                        },
-+                    ],
-                     wholesale: false,
-                     group: None,
-                 },
-                 OutputRow {
-                     kind: RowKind::Ctx,
-                     mov_side: None,
-                     new_line: Some(3),
-                     old_line: Some(3),
--                    text: "}".to_string(),
--                    del_text: None,
--                    spans: Spans::default(),
-                     runs: vec![OutputRun {
-                         kind: RunKind::Ctx,
--                        color: None,
-+                        color: TokenColor::Default,
-                         sgr: None,
-                         text: "}".into(),
-                     }],
-                     wholesale: false,
-
-@@ -100,9 +101,9 @@
-     let original = sample_output_file();
-     let mut buffer = Vec::new();
-     emit_file_jsonl(&original, &mut buffer).expect("emit jsonl");
- 
--    let text = std::str::from_utf8(&buffer).expect("valid utf8");
-+    let text = str::from_utf8(&buffer).expect("valid utf8");
-     let lines: Vec<&str> = text.lines().collect();
- 
-     // 1 FileHeader + 1 HunkHeader + 3 Lines + 1 FileFooter = 6 lines
-     assert_eq!(lines.len(), 6);
-
-@@ -129,9 +130,9 @@
-     file.hunks.clear();
-     let mut buffer = Vec::new();
-     emit_file_jsonl(&file, &mut buffer).expect("emit jsonl");
- 
--    let text = std::str::from_utf8(&buffer).expect("valid utf8");
-+    let text = str::from_utf8(&buffer).expect("valid utf8");
-     let lines: Vec<&str> = text.lines().collect();
-     // 1 FileHeader + 1 FileFooter = 2 lines
-     assert_eq!(lines.len(), 2);
- 
-
-@@ -149,9 +150,9 @@
-     file.status = "renamed".to_string();
-     let mut buffer = Vec::new();
-     emit_file_jsonl(&file, &mut buffer).expect("emit jsonl");
- 
--    let text = std::str::from_utf8(&buffer).expect("valid utf8");
-+    let text = str::from_utf8(&buffer).expect("valid utf8");
-     let decoded = decode_jsonl_str(text).expect("decode jsonl");
-     assert_eq!(decoded.len(), 1);
-     assert_eq!(decoded[0].path, "src/new.rs");
-     assert_eq!(decoded[0].old_path.as_deref(), Some("src/old.rs"));
-
-@@ -439,22 +440,24 @@
- fn test_output_file_release_rendered_memory() {
-     let mut file = sample_output_file();
-     file.counts.adds = 5;
-     file.counts.dels = 2;
--    file.rows.push(crate::wire::OutputRow {
--        kind: crate::parse::RowKind::Add,
-+    file.rows.push(OutputRow {
-+        kind: RowKind::Add,
-         mov_side: None,
-         new_line: Some(1),
-         old_line: None,
--        text: "line".to_string(),
--        del_text: None,
--        spans: Default::default(),
--        runs: Vec::new(),
-+        runs: vec![OutputRun {
-+            kind: RunKind::Add,
-+            color: TokenColor::Default,
-+            sgr: None,
-+            text: "line".into(),
-+        }],
-         wholesale: false,
-         group: None,
-     });
-     file.new_content = vec!["line".to_string()];
--    file.hunks = vec![crate::wire::OutputHunk {
-+    file.hunks = vec![OutputHunk {
-         old_start: 1,
-         old_count: 0,
-         new_start: 1,
-         new_count: 1,
-
-@@ -524,11 +527,8 @@
-         kind,
-         mov_side,
-         new_line: None,
-         old_line: None,
--        text: String::new(),
--        del_text: None,
--        spans: Spans::default(),
-         runs: vec![],
-         wholesale: false,
-         group: None,
-     };
-
-@@ -574,12 +574,22 @@
-         kind: RowKind::Mod,
-         mov_side: None,
-         new_line: Some(141),
-         old_line: Some(140),
-+        runs: vec![
-+            OutputRun {
-+                kind: RunKind::Del,
-+                color: TokenColor::Default,
-+                sgr: None,
-+                text: "old text".into(),
-+            },
-+            OutputRun {
-+                kind: RunKind::Add,
-+                color: TokenColor::Default,
-+                sgr: None,
--        text: "mod text".into(),
-+                text: "mod text".into(),
--        del_text: Some("old text".into()),
--        spans: Spans::default(),
--        runs: vec![],
-+            },
-+        ],
-         wholesale: false,
-         group: Some(RowGroup::Anchor),
-     };
-     let json_anchor = serde_json::to_string(&row_anchor).unwrap();
-
-@@ -595,12 +605,14 @@
-         kind: RowKind::Add,
-         mov_side: None,
-         new_line: Some(142),
-         old_line: None,
-+        runs: vec![OutputRun {
-+            kind: RunKind::Add,
-+            color: TokenColor::Default,
-+            sgr: None,
--        text: "add text".into(),
-+            text: "add text".into(),
--        del_text: None,
--        spans: Spans::default(),
--        runs: vec![],
-+        }],
-         wholesale: false,
-         group: Some(RowGroup::Aux { anchor: 141 }),
-     };
-     let json_aux = serde_json::to_string(&row_aux).unwrap();
-
-@@ -616,12 +628,14 @@
-         kind: RowKind::Add,
-         mov_side: None,
-         new_line: Some(1),
-         old_line: None,
-+        runs: vec![OutputRun {
-+            kind: RunKind::Add,
-+            color: TokenColor::Default,
-+            sgr: None,
--        text: "add text".into(),
-+            text: "add text".into(),
--        del_text: None,
--        spans: Spans::default(),
--        runs: vec![],
-+        }],
-         wholesale: false,
-         group: None,
-     };
-     let json_none = serde_json::to_string(&row_none).unwrap();
-
-@@ -631,4 +645,112 @@
-     );
-     let de_row_none: OutputRow = serde_json::from_str(&json_none).unwrap();
-     assert_eq!(de_row_none.group, None);
- }
-+
-+#[test]
-+fn test_compact_wire_run_and_row_serialization() {
-+    // 1. Bare string scalar for run with no color or SGR
-+    let run_ctx = OutputRun {
-+        kind: RunKind::Ctx,
-+        color: TokenColor::Default,
-+        sgr: None,
-+        text: "hello world".into(),
-+    };
-+    let json_ctx = serde_json::to_string(&run_ctx).unwrap();
-+    assert_eq!(json_ctx, r#""_hello world""#);
-+    let de_ctx: OutputRun = serde_json::from_str(&json_ctx).unwrap();
-+    assert_eq!(de_ctx.kind, RunKind::Ctx);
-+    assert_eq!(de_ctx.text, "hello world");
-+    assert_eq!(de_ctx.color, TokenColor::Default);
-+    assert_eq!(de_ctx.sgr, None);
-+
-+    // 2. 2-element array for run with color
-+    let run_add = OutputRun {
-+        kind: RunKind::Add,
-+        color: TokenColor::Keyword,
-+        sgr: None,
-+        text: "fn".into(),
-+    };
-+    let json_add = serde_json::to_string(&run_add).unwrap();
-+    assert_eq!(json_add, r#"["+fn","kwd"]"#);
-+    let de_add: OutputRun = serde_json::from_str(&json_add).unwrap();
-+    assert_eq!(de_add.kind, RunKind::Add);
-+    assert_eq!(de_add.text, "fn");
-+    assert_eq!(de_add.color, TokenColor::Keyword);
-+    assert_eq!(de_add.sgr, None);
-+
-+    // 3. 3-element array for run with color and SGR
-+    let run_del = OutputRun {
-+        kind: RunKind::Del,
-+        color: TokenColor::Italic,
-+        sgr: Some(14),
-+        text: "header".into(),
-+    };
-+    let json_del = serde_json::to_string(&run_del).unwrap();
-+    assert_eq!(json_del, r#"["-header","ita",14]"#);
-+    let de_del: OutputRun = serde_json::from_str(&json_del).unwrap();
-+    assert_eq!(de_del.kind, RunKind::Del);
-+    assert_eq!(de_del.text, "header");
-+    assert_eq!(de_del.color, TokenColor::Italic);
-+    assert_eq!(de_del.sgr, Some(14));
-+
-+    // 4. Run with SGR but default color serializes color position as null
-+    let run_sgr_no_color = OutputRun {
-+        kind: RunKind::Add,
-+        color: TokenColor::Default,
-+        sgr: Some(4),
-+        text: "link".into(),
-+    };
-+    let json_sgr = serde_json::to_string(&run_sgr_no_color).unwrap();
-+    assert_eq!(json_sgr, r#"["+link",null,4]"#);
-+    let de_sgr: OutputRun = serde_json::from_str(&json_sgr).unwrap();
-+    assert_eq!(de_sgr.color, TokenColor::Default);
-+    assert_eq!(de_sgr.sgr, Some(4));
-+
-+    // 5. null normalizes to TokenColor::Default on deserialize
-+    let de_null: OutputRun = serde_json::from_str(r#"["_foo",null]"#).unwrap();
-+    assert_eq!(de_null.color, TokenColor::Default);
-+
-+    // 6. OutputRow serialization has no text, del_text, spans fields
-+    let row = OutputRow {
-+        kind: RowKind::Mod,
-+        mov_side: None,
-+        old_line: Some(10),
-+        new_line: Some(12),
-+        runs: vec![
-+            OutputRun {
-+                kind: RunKind::Del,
-+                color: TokenColor::Default,
-+                sgr: None,
-+                text: "old_call();".into(),
-+            },
-+            OutputRun {
-+                kind: RunKind::Add,
-+                color: TokenColor::Keyword,
-+                sgr: None,
-+                text: "new_call();".into(),
-+            },
-+        ],
-+        wholesale: false,
-+        group: None,
-+    };
-+    let row_json = serde_json::to_string(&row).unwrap();
-+    assert_eq!(
-+        row_json,
-+        r#"["mod",10,12,["-old_call();",["+new_call();","kwd"]]]"#
-+    );
-+
-+    // Dynamic reconstruction
-+    let de_row: OutputRow = serde_json::from_str(&row_json).unwrap();
-+    assert_eq!(de_row.old_text(), "old_call();");
-+    assert_eq!(de_row.new_text(), "new_call();");
-+    assert_eq!(de_row.text(), "new_call();");
-+    assert_eq!(de_row.del_text().as_deref(), Some("old_call();"));
-+
-+    // WireRecord::Line serializes identically to OutputRow (as a tuple)
-+    let line_rec = WireRecord::Line(row);
-+    let line_json = serde_json::to_string(&line_rec).unwrap();
-+    assert_eq!(line_json, row_json);
-+    let de_line: WireRecord = serde_json::from_str(&line_json).unwrap();
-+    assert_eq!(de_line, line_rec);
-+}
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-core/tests/big_hunk_perf.rs</b> <code>(4.5kB: -4 +8)</code></summary>
 
 ```diff
@@ -5603,943 +2953,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/markdown/terminal.rs</b> <code>(41kB: -47 +52)</code></summary>
-
-```diff
-@@ -6,18 +6,23 @@
- //! [`crate::syntax::markdown`]; this module owns width reflow, glyph
- //! substitution, and ANSI stylization through [`DiffuseTheme`]. No new
- //! dependencies.
- 
--use std::{borrow::Cow, fmt::Write};
-+use std::{
-+    borrow::Cow,
-+    cmp,
-+    fmt::{self, Write},
-+};
- 
-+use diffuse_syntax::color::TokenColor;
- use unicode_segmentation::UnicodeSegmentation;
- 
- use crate::{
-     row::expand_tabs,
-     syntax::{
-         classifier::for_each_line_classified_token,
-         markdown::{Block, ColumnAlign, Inline, ListMarker, Span, TaskState, blocks},
--        profile::{MD_SGR_BOLD, MD_SGR_DIM, MD_SGR_ITALIC, MD_SGR_STRIKE, MD_SGR_UNDERLINE},
-+        profile::{SGR_BOLD, SGR_DIM, SGR_ITALIC, SGR_STRIKE, SGR_UNDERLINE},
-         registry::lang_profile,
-     },
-     theme::DiffuseTheme,
-     width::{display_width, grapheme_width},
-
-@@ -34,9 +39,9 @@
- /// added `underline` flag: heading titles stack bold and underline, which a
- /// single SGR slot cannot express. The writer combines them into one escape.
- #[derive(Clone, Debug, PartialEq)]
- pub struct MarkdownRun {
--    pub color: Option<Cow<'static, str>>,
-+    pub color: TokenColor,
-     pub sgr: Option<u32>,
-     pub underline: bool,
-     pub strike: bool,
-     pub dim: bool,
-
-@@ -65,37 +70,37 @@
-     line: &MarkdownLine,
-     prefix: &str,
-     syntax_on: bool,
-     theme: &DiffuseTheme,
--) -> std::fmt::Result {
-+) -> fmt::Result {
-     out.write_str(prefix)?;
-     for run in &line.runs {
-         if !syntax_on {
-             out.write_str(&run.text)?;
-             continue;
-         }
--        let color = run.color.as_deref().unwrap_or("text");
-+        let color = run.color;
-         // Stacked styles (heading titles, dim strikethrough) combine into one
-         // escape; single styles keep the legacy single-code path
-         // byte-identical.
-         let mut codes = [0u32; 4];
-         let mut count = 0usize;
--        if run.dim && !codes[..count].contains(&MD_SGR_DIM) {
--            codes[count] = MD_SGR_DIM;
-+        if run.dim && !codes[..count].contains(&SGR_DIM) {
-+            codes[count] = SGR_DIM;
-             count += 1;
-         }
--        if run.strike && !codes[..count].contains(&MD_SGR_STRIKE) {
--            codes[count] = MD_SGR_STRIKE;
-+        if run.strike && !codes[..count].contains(&SGR_STRIKE) {
-+            codes[count] = SGR_STRIKE;
-             count += 1;
-         }
-         if let Some(s) = run.sgr
-             && !codes[..count].contains(&s)
-         {
-             codes[count] = s;
-             count += 1;
-         }
--        if run.underline && !codes[..count].contains(&MD_SGR_UNDERLINE) {
--            codes[count] = MD_SGR_UNDERLINE;
-+        if run.underline && !codes[..count].contains(&SGR_UNDERLINE) {
-+            codes[count] = SGR_UNDERLINE;
-             count += 1;
-         }
-         if count <= 1 {
-             theme.write_token(
-
-@@ -136,9 +141,9 @@
- /// with `sgr` (heading titles are bold and underlined); the writer combines
- /// them into one escape.
- #[derive(Clone)]
- struct Run {
--    color: &'static str,
-+    color: TokenColor,
-     sgr: Option<u32>,
-     underline: bool,
-     strike: bool,
-     dim: bool,
-
-@@ -160,9 +165,9 @@
- /// propagates so a whole heading title stays underlined through nested
- /// emphasis.
- #[derive(Clone, Copy)]
- struct InlineStyle {
--    color: &'static str,
-+    color: TokenColor,
-     sgr: Option<u32>,
-     underline: bool,
-     strike: bool,
-     dim: bool,
-
-@@ -199,10 +204,10 @@
-             }
-             Span::Bold(inner) => inline_runs_into(
-                 inner,
-                 InlineStyle {
--                    color: "mdBold",
--                    sgr: Some(MD_SGR_BOLD),
-+                    color: TokenColor::Bold,
-+                    sgr: Some(SGR_BOLD),
-                     underline: base.underline,
-                     strike: base.strike,
-                     dim: base.dim,
-                 },
-
-@@ -210,10 +215,10 @@
-             ),
-             Span::Italic(inner) => inline_runs_into(
-                 inner,
-                 InlineStyle {
--                    color: "mdItalic",
--                    sgr: Some(MD_SGR_ITALIC),
-+                    color: TokenColor::Italic,
-+                    sgr: Some(SGR_ITALIC),
-                     underline: base.underline,
-                     strike: base.strike,
-                     dim: base.dim,
-                 },
-
-@@ -231,9 +236,9 @@
-                 runs,
-             ),
-             // Surrounding SGR stacks; the color classifies as code.
-             Span::Code(code) => runs.push(Run {
--                color: "syntaxString",
-+                color: TokenColor::Code,
-                 sgr: base.sgr,
-                 underline: base.underline,
-                 strike: base.strike,
-                 dim: base.dim,
-
-@@ -242,34 +247,34 @@
-             Span::Link { label, url } => {
-                 inline_runs_into(
-                     label,
-                     InlineStyle {
--                        color: "mdLink",
--                        sgr: Some(MD_SGR_UNDERLINE),
-+                        color: TokenColor::Link,
-+                        sgr: Some(SGR_UNDERLINE),
-                         underline: base.underline,
-                         strike: base.strike,
-                         dim: base.dim,
-                     },
-                     runs,
-                 );
-                 runs.push(Run {
--                    color: "border",
-+                    color: TokenColor::LinkBorder,
-                     sgr: None,
-                     underline: false,
-                     strike: base.strike,
-                     dim: base.dim,
-                     text: Cow::Borrowed(" ("),
-                 });
-                 runs.push(Run {
--                    color: "mdLink",
--                    sgr: Some(MD_SGR_UNDERLINE),
-+                    color: TokenColor::Link,
-+                    sgr: Some(SGR_UNDERLINE),
-                     underline: base.underline,
-                     strike: base.strike,
-                     dim: base.dim,
-                     text: Cow::Owned(url.to_string()),
-                 });
-                 runs.push(Run {
--                    color: "border",
-+                    color: TokenColor::LinkBorder,
-                     sgr: None,
-                     underline: false,
-                     strike: base.strike,
-                     dim: base.dim,
-
-@@ -280,9 +285,9 @@
-                 let mut glyph = String::with_capacity(8);
-                 glyph.push_str(task_glyph(*state));
-                 glyph.push(' ');
-                 runs.push(Run {
--                    color: "accent",
-+                    color: TokenColor::Delimiter,
-                     sgr: None,
-                     underline: false,
-                     strike: false,
-                     dim: false,
-
-@@ -391,9 +396,9 @@
-                     self.flush_blank(indent, bars, out, pending_blank);
-                     let runs = inline_runs(
-                         content,
-                         InlineStyle {
--                            color: "text",
-+                            color: TokenColor::Default,
-                             sgr: None,
-                             underline: false,
-                             strike: false,
-                             dim: false,
-
-@@ -421,10 +426,10 @@
-                     let marker_width = hashes.len() + 1;
-                     let title = inline_runs(
-                         content,
-                         InlineStyle {
--                            color: "text",
--                            sgr: Some(MD_SGR_BOLD),
-+                            color: TokenColor::Default,
-+                            sgr: Some(SGR_BOLD),
-                             // Heading text — markers excluded — underlines
-                             // on top of bold via stacked SGR emission.
-                             underline: true,
-                             strike: false,
-
-@@ -436,17 +441,17 @@
-                     for piece in wrap_content(title, avail, avail) {
-                         let mut marker = Vec::new();
-                         let line_indent = if first {
-                             marker.push(Run {
--                                color: "accent",
-+                                color: TokenColor::Delimiter,
-                                 sgr: None,
-                                 underline: false,
-                                 strike: false,
-                                 dim: false,
-                                 text: Cow::Owned(hashes.clone()),
-                             });
-                             marker.push(Run {
--                                color: "text",
-+                                color: TokenColor::Default,
-                                 sgr: None,
-                                 underline: false,
-                                 strike: false,
-                                 dim: false,
-
-@@ -539,10 +544,10 @@
-                         bars,
-                         indent,
-                         marker: Vec::new(),
-                         content: vec![Run {
--                            color: "mdRule",
--                            sgr: Some(MD_SGR_BOLD),
-+                            color: TokenColor::Rule,
-+                            sgr: Some(SGR_BOLD),
-                             underline: false,
-                             strike: false,
-                             dim: false,
-                             text: Cow::Owned("─".repeat(avail)),
-
-@@ -608,17 +613,17 @@
-                 if widest > marker_width {
-                     marker.push(borrowed_spaces(widest - marker_width));
-                 }
-                 marker.push(Run {
--                    color: "accent",
-+                    color: TokenColor::Delimiter,
-                     sgr: None,
-                     underline: false,
-                     strike: false,
-                     dim: false,
-                     text: marker_text,
-                 });
-                 marker.push(Run {
--                    color: "text",
-+                    color: TokenColor::Default,
-                     sgr: None,
-                     underline: false,
-                     strike: false,
-                     dim: false,
-
-@@ -645,9 +650,9 @@
-                 let mut glyph = String::with_capacity(8);
-                 glyph.push_str(task_glyph(state));
-                 glyph.push(' ');
-                 marker.push(Run {
--                    color: "accent",
-+                    color: TokenColor::Delimiter,
-                     sgr: None,
-                     underline: false,
-                     strike: false,
-                     dim: false,
-
-@@ -709,17 +714,17 @@
-         indent: usize,
-         bars: usize,
-     ) -> Vec<VisualLine> {
-         let base = InlineStyle {
--            color: "text",
-+            color: TokenColor::Default,
-             sgr: None,
-             underline: false,
-             strike: false,
-             dim: false,
-         };
-         let head_base = InlineStyle {
--            color: "mdItalic",
--            sgr: Some(MD_SGR_BOLD),
-+            color: TokenColor::TableHeader,
-+            sgr: Some(SGR_BOLD),
-             underline: true,
-             strike: false,
-             dim: false,
-         };
-
-@@ -759,9 +764,9 @@
-             }
-         };
-         let mut out = Vec::new();
-         let border = |text: Cow<'static, str>| Run {
--            color: "border",
-+            color: TokenColor::TableBorder,
-             sgr: None,
-             underline: false,
-             strike: false,
-             dim: false,
-
-@@ -798,9 +803,9 @@
-                         ColumnAlign::Center => (pad / 2, pad - pad / 2),
-                     };
-                     if left > 0 {
-                         content.push(Run {
--                            color: "text",
-+                            color: TokenColor::Default,
-                             sgr: None,
-                             underline: false,
-                             strike: false,
-                             dim: false,
-
-@@ -809,9 +814,9 @@
-                     }
-                     content.extend(cell_line.iter().cloned());
-                     if right > 0 {
-                         content.push(Run {
--                            color: "text",
-+                            color: TokenColor::Default,
-                             sgr: None,
-                             underline: false,
-                             strike: false,
-                             dim: false,
-
-@@ -897,9 +902,9 @@
-     }
- 
-     if current_sum < budget {
-         let mut by_frac = float_widths.clone();
--        by_frac.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap_or(std::cmp::Ordering::Equal));
-+        by_frac.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap_or(cmp::Ordering::Equal));
-         let diff = budget - current_sum;
-         for item in by_frac.iter().take(diff) {
-             widths[item.0] += 1;
-         }
-
-@@ -1115,18 +1120,18 @@
- /// Borrowed indent run from the static padding slice (`Owned` past 64).
- fn borrowed_spaces(n: usize) -> Run {
-     if n <= SPACES.len() {
-         Run {
--            color: "text",
-+            color: TokenColor::Default,
-             sgr: None,
-             underline: false,
-             strike: false,
-             dim: false,
-             text: Cow::Borrowed(&SPACES[..n]),
-         }
-     } else {
-         Run {
--            color: "text",
-+            color: TokenColor::Default,
-             sgr: None,
-             underline: false,
-             strike: false,
-             dim: false,
-
-@@ -1155,9 +1160,9 @@
-         } else {
-             Cow::Owned("▎".repeat(line.bars))
-         };
-         runs.push(MarkdownRun {
--            color: Some("border".into()),
-+            color: TokenColor::QuoteBorder,
-             sgr: None,
-             underline: false,
-             strike: false,
-             dim: false,
-
-@@ -1167,9 +1172,9 @@
-     let has_content = !line.content.is_empty() || !line.marker.is_empty();
-     if has_content && line.indent > 0 {
-         let text = owned_spaces(line.indent);
-         runs.push(MarkdownRun {
--            color: Some("text".into()),
-+            color: TokenColor::Default,
-             sgr: None,
-             underline: false,
-             strike: false,
-             dim: false,
-
-@@ -1177,9 +1182,9 @@
-         });
-     }
-     for run in line.marker.into_iter().chain(line.content) {
-         runs.push(MarkdownRun {
--            color: Some(run.color.into()),
-+            color: run.color,
-             sgr: run.sgr,
-             underline: run.underline,
-             strike: run.strike,
-             dim: run.dim,
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-render/src/markdown/terminal/tests.rs</b> <code>(20kB: -5 +32)</code></summary>
-
-```diff
-@@ -1,5 +1,5 @@
--//! Unit tests for terminal Markdown line assembly and reflow.
-+use diffuse_syntax::color::TokenColor;
- 
- use super::*;
- use crate::theme::DiffuseTheme;
- 
-
-@@ -131,8 +131,13 @@
- #[test]
- fn test_blockquote_bars_and_nesting() {
-     let lines = markdown_lines("> quote\n>> nested", 40);
-     let texts: Vec<String> = lines.iter().map(plain).collect();
-+    assert_eq!(
-+        lines[0].runs[0].color,
-+        TokenColor::QuoteBorder,
-+        "quote bar must resolve to qbo color"
-+    );
-     assert!(
-         texts[0].starts_with('▎') && !texts[0].starts_with("▎▎"),
-         "{texts:?}"
-     );
-
-@@ -174,8 +179,30 @@
-     assert!(!out.contains("[label]"), "{out:?}");
-     assert!(out.contains("\x1b[4m"), "underline SGR in {out:?}");
- }
- 
-+#[test]
-+fn test_link_delimiters_use_link_border_color() {
-+    let lines = markdown_lines("[label](https://example.com)", 80);
-+    assert_eq!(lines.len(), 1);
-+    let colors: Vec<TokenColor> = lines[0].runs.iter().map(|r| r.color).collect();
-+    // " (" opener and ")" closer delimiters resolve to link_border.
-+    assert!(
-+        lines[0]
-+            .runs
-+            .iter()
-+            .any(|r| r.text == " (" && r.color == TokenColor::LinkBorder),
-+        "link opener must be lbo: {colors:?}"
-+    );
-+    assert!(
-+        lines[0]
-+            .runs
-+            .iter()
-+            .any(|r| r.text == ")" && r.color == TokenColor::LinkBorder),
-+        "link closer must be lbo: {colors:?}"
-+    );
-+}
-+
- #[test]
- fn test_code_spans_drop_backticks() {
-     let out = rendered("use `code` here", 80).join("\n");
-     assert!(!out.contains('`'), "{out:?}");
-
-@@ -479,13 +506,13 @@
-         .iter()
-         .find(|r| r.text.contains("Name"))
-         .unwrap();
-     assert_eq!(
--        name_run.color.as_deref(),
--        Some("mdItalic"),
--        "header color must be yellow mdItalic"
-+        name_run.color,
-+        TokenColor::TableHeader,
-+        "header color must be table_header thd"
-     );
--    assert_eq!(name_run.sgr, Some(MD_SGR_BOLD), "header must be bold");
-+    assert_eq!(name_run.sgr, Some(SGR_BOLD), "header must be bold");
-     assert!(name_run.underline, "header runs must be underlined");
- 
-     // Verify border characters and width invariance across all lines
-     let expected_width = 15;
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-render/src/markdown/tests.rs</b> <code>(33kB ➞ 34kB: -87 +109)</code></summary>
-
-```diff
-@@ -1,10 +1,11 @@
-+use diffuse_syntax::color::TokenColor;
-+
- use super::*;
- use crate::core::{
-     counts::FileCounts,
-     merge::RunKind,
-     notes::Side,
--    parse::Spans,
-     wire::{OutputHunk, OutputNote, OutputRow, OutputRun},
- };
- 
- #[test]
-
-@@ -33,53 +34,52 @@
-                     rows: vec![
-                         OutputRow {
-                             kind: RowKind::Ctx,
-                             mov_side: None,
--                            text: "fn main() {".to_string(),
-                             old_line: Some(1),
-                             new_line: Some(1),
--                            spans: Spans::default(),
-                             runs: vec![OutputRun {
--                                kind: RunKind::Common,
--                                color: Some("syntaxKeyword".into()),
-+                                kind: RunKind::Ctx,
-+                                color: TokenColor::Keyword,
-                                 sgr: None,
-                                 text: "fn main() {".into(),
-                             }],
--                            del_text: None,
-                             wholesale: false,
-                             group: None,
-                         },
-                         OutputRow {
-                             kind: RowKind::Mod,
-                             mov_side: None,
--                            text: "    println!(\"Hello diffuse!\");".to_string(),
-                             old_line: Some(2),
-                             new_line: Some(2),
--                            spans: Spans::default(),
--                            runs: vec![OutputRun {
-+                            runs: vec![
-+                                OutputRun {
-+                                    kind: RunKind::Del,
-+                                    color: TokenColor::String,
-+                                    sgr: None,
-+                                    text: "    println!(\"Hello World!\");".into(),
-+                                },
-+                                OutputRun {
--                                kind: RunKind::Add,
-+                                    kind: RunKind::Add,
--                                color: Some("syntaxString".into()),
-+                                    color: TokenColor::String,
--                                sgr: None,
-+                                    sgr: None,
--                                text: "    println!(\"Hello diffuse!\");".into(),
-+                                    text: "    println!(\"Hello diffuse!\");".into(),
--                            }],
--                            del_text: Some("    println!(\"Hello World!\");".to_string()),
-+                                },
-+                            ],
-                             wholesale: false,
-                             group: None,
-                         },
-                         OutputRow {
-                             kind: RowKind::Ctx,
-                             mov_side: None,
--                            text: "}".to_string(),
-                             old_line: Some(3),
-                             new_line: Some(3),
--                            spans: Spans::default(),
-                             runs: vec![OutputRun {
--                                kind: RunKind::Common,
--                                color: Some("text".into()),
-+                                kind: RunKind::Ctx,
-+                                color: TokenColor::Default,
-                                 sgr: None,
-                                 text: "}".into(),
-                             }],
--                            del_text: None,
-                             wholesale: false,
-                             group: None,
-                         },
-                     ],
-
-@@ -129,36 +129,30 @@
-                     rows: vec![
-                         OutputRow {
-                             kind: RowKind::Add,
-                             mov_side: None,
--                            text: "# Diffuse".to_string(),
-                             old_line: None,
-                             new_line: Some(1),
--                            spans: Spans::default(),
-                             runs: vec![OutputRun {
-                                 kind: RunKind::Add,
--                                color: Some("syntaxHeader".into()),
--                                sgr: None,
-+                                color: TokenColor::Italic,
-+                                sgr: Some(14),
-                                 text: "# Diffuse".into(),
-                             }],
--                            del_text: None,
-                             wholesale: false,
-                             group: None,
-                         },
-                         OutputRow {
-                             kind: RowKind::Add,
-                             mov_side: None,
--                            text: "Next gen diffs.".to_string(),
-                             old_line: None,
-                             new_line: Some(2),
--                            spans: Spans::default(),
-                             runs: vec![OutputRun {
-                                 kind: RunKind::Add,
--                                color: Some("text".into()),
-+                                color: TokenColor::Default,
-                                 sgr: None,
-                                 text: "Next gen diffs.".into(),
-                             }],
--                            del_text: None,
-                             wholesale: false,
-                             group: None,
-                         },
-                     ],
-
-@@ -314,38 +308,34 @@
-                     rows: vec![
-                         OutputRow {
-                             kind: RowKind::File,
-                             mov_side: None,
--                            text: "file header".to_string(),
-                             old_line: None,
-                             new_line: None,
--                            spans: Spans::default(),
-                             runs: vec![],
--                            del_text: None,
-                             wholesale: false,
-                             group: None,
-                         },
-                         OutputRow {
-                             kind: RowKind::Del,
-                             mov_side: None,
--                            text: "old line".to_string(),
-                             old_line: Some(1),
-                             new_line: None,
--                            spans: Spans::default(),
--                            runs: vec![],
--                            del_text: None,
-+                            runs: vec![OutputRun {
-+                                kind: RunKind::Del,
-+                                color: TokenColor::Default,
-+                                sgr: None,
-+                                text: "old line".into(),
-+                            }],
-                             wholesale: false,
-                             group: None,
-                         },
-                         OutputRow {
-                             kind: RowKind::Sep,
-                             mov_side: None,
--                            text: "---".to_string(),
-                             old_line: None,
-                             new_line: None,
--                            spans: Spans::default(),
-                             runs: vec![],
--                            del_text: None,
-                             wholesale: false,
-                             group: None,
-                         },
-                     ],
-
-@@ -449,14 +439,24 @@
-                 new_count: 1,
-                 rows: vec![OutputRow {
-                     kind: RowKind::Mod,
-                     mov_side: None,
--                    text: "pub fn new_algo() -> bool { true }".to_string(),
-                     old_line: Some(1),
-                     new_line: Some(1),
--                    spans: Spans::default(),
--                    runs: vec![], // Empty runs triggers syntax profile classify_tokens fallback
--                    del_text: Some("pub fn old_algo() -> bool { false }".to_string()),
-+                    runs: vec![
-+                        OutputRun {
-+                            kind: RunKind::Del,
-+                            color: TokenColor::Default,
-+                            sgr: None,
-+                            text: "pub fn old_algo() -> bool { false }".into(),
-+                        },
-+                        OutputRun {
-+                            kind: RunKind::Add,
-+                            color: TokenColor::Default,
-+                            sgr: None,
-+                            text: "pub fn new_algo() -> bool { true }".into(),
-+                        },
-+                    ],
-                     wholesale: false,
-                     group: None,
-                 }],
-             }],
-
-@@ -614,12 +614,14 @@
-                     kind: RowKind::Add,
-                     mov_side: None,
-                     new_line: Some(1),
-                     old_line: None,
--                    text: "added".to_string(),
--                    del_text: None,
--                    spans: Spans::default(),
--                    runs: vec![],
-+                    runs: vec![OutputRun {
-+                        kind: RunKind::Add,
-+                        color: TokenColor::Default,
-+                        sgr: None,
-+                        text: "added".into(),
-+                    }],
-                     wholesale: false,
-                     group: None,
-                 }],
-             }],
-
-@@ -665,50 +667,58 @@
-                 rows: vec![
-                     OutputRow {
-                         kind: RowKind::Del,
-                         mov_side: None,
--                        text: "```rust".to_string(),
-                         old_line: Some(1),
-                         new_line: None,
--                        spans: Spans::default(),
--                        runs: vec![],
--                        del_text: None,
-+                        runs: vec![OutputRun {
-+                            kind: RunKind::Del,
-+                            color: TokenColor::Default,
-+                            sgr: None,
-+                            text: "```rust".into(),
-+                        }],
-                         wholesale: false,
-                         group: None,
-                     },
-                     OutputRow {
-                         kind: RowKind::Del,
-                         mov_side: None,
--                        text: "pub struct Config {".to_string(),
-                         old_line: Some(2),
-                         new_line: None,
--                        spans: Spans::default(),
--                        runs: vec![],
--                        del_text: None,
-+                        runs: vec![OutputRun {
-+                            kind: RunKind::Del,
-+                            color: TokenColor::Default,
-+                            sgr: None,
-+                            text: "pub struct Config {".into(),
-+                        }],
-                         wholesale: false,
-                         group: None,
-                     },
-                     OutputRow {
-                         kind: RowKind::Del,
-                         mov_side: None,
--                        text: "    pub enabled: bool,".to_string(),
-                         old_line: Some(3),
-                         new_line: None,
--                        spans: Spans::default(),
--                        runs: vec![],
--                        del_text: None,
-+                        runs: vec![OutputRun {
-+                            kind: RunKind::Del,
-+                            color: TokenColor::Default,
-+                            sgr: None,
-+                            text: "    pub enabled: bool,".into(),
-+                        }],
-                         wholesale: false,
-                         group: None,
-                     },
-                     OutputRow {
-                         kind: RowKind::Del,
-                         mov_side: None,
--                        text: "```".to_string(),
-                         old_line: Some(4),
-                         new_line: None,
--                        spans: Spans::default(),
--                        runs: vec![],
--                        del_text: None,
-+                        runs: vec![OutputRun {
-+                            kind: RunKind::Del,
-+                            color: TokenColor::Default,
-+                            sgr: None,
-+                            text: "```".into(),
-+                        }],
-                         wholesale: false,
-                         group: None,
-                     },
-                 ],
-
-@@ -764,14 +774,16 @@
-                 new_count: 0,
-                 rows: vec![OutputRow {
-                     kind: RowKind::Del,
-                     mov_side: None,
--                    text: "1. Export `pub mod markdown;` from crate.".to_string(),
-                     old_line: Some(1),
-                     new_line: None,
--                    spans: Spans::default(),
--                    runs: vec![],
--                    del_text: None,
-+                    runs: vec![OutputRun {
-+                        kind: RunKind::Del,
-+                        color: TokenColor::Default,
-+                        sgr: None,
-+                        text: "1. Export `pub mod markdown;` from crate.".into(),
-+                    }],
-                     wholesale: false,
-                     group: None,
-                 }],
-             }],
-
-@@ -824,62 +836,72 @@
-                 rows: vec![
-                     OutputRow {
-                         kind: RowKind::Del,
-                         mov_side: None,
--                        text: "old line 1".to_string(),
-                         old_line: Some(1),
-                         new_line: None,
--                        spans: Spans::default(),
--                        runs: vec![],
--                        del_text: None,
-+                        runs: vec![OutputRun {
-+                            kind: RunKind::Del,
-+                            color: TokenColor::Default,
-+                            sgr: None,
-+                            text: "old line 1".into(),
-+                        }],
-                         wholesale: false,
-                         group: None,
-                     },
-                     OutputRow {
-                         kind: RowKind::Del,
-                         mov_side: None,
--                        text: "old line 2".to_string(),
-                         old_line: Some(2),
-                         new_line: None,
--                        spans: Spans::default(),
--                        runs: vec![],
--                        del_text: None,
-+                        runs: vec![OutputRun {
-+                            kind: RunKind::Del,
-+                            color: TokenColor::Default,
-+                            sgr: None,
-+                            text: "old line 2".into(),
-+                        }],
-                         wholesale: false,
-                         group: None,
-                     },
-                     OutputRow {
-                         kind: RowKind::Add,
-                         mov_side: None,
--                        text: "new line 1".to_string(),
-                         old_line: None,
-                         new_line: Some(1),
--                        spans: Spans::default(),
--                        runs: vec![],
--                        del_text: None,
-+                        runs: vec![OutputRun {
-+                            kind: RunKind::Add,
-+                            color: TokenColor::Default,
-+                            sgr: None,
-+                            text: "new line 1".into(),
-+                        }],
-                         wholesale: false,
-                         group: None,
-                     },
-                     OutputRow {
-                         kind: RowKind::Add,
-                         mov_side: None,
--                        text: "new line 2".to_string(),
-                         old_line: None,
-                         new_line: Some(2),
--                        spans: Spans::default(),
--                        runs: vec![],
--                        del_text: None,
-+                        runs: vec![OutputRun {
-+                            kind: RunKind::Add,
-+                            color: TokenColor::Default,
-+                            sgr: None,
-+                            text: "new line 2".into(),
-+                        }],
-                         wholesale: false,
-                         group: None,
-                     },
-                     OutputRow {
-                         kind: RowKind::Add,
-                         mov_side: None,
--                        text: "new line 3".to_string(),
-                         old_line: None,
-                         new_line: Some(3),
--                        spans: Spans::default(),
--                        runs: vec![],
--                        del_text: None,
-+                        runs: vec![OutputRun {
-+                            kind: RunKind::Add,
-+                            color: TokenColor::Default,
-+                            sgr: None,
-+                            text: "new line 3".into(),
-+                        }],
-                         wholesale: false,
-                         group: None,
-                     },
-                 ],
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-render/src/row.rs</b> <code>(26kB: -11 +13)</code></summary>
 
 ```diff
@@ -6674,265 +3087,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/row/tests.rs</b> <code>(19kB: -35 +36)</code></summary>
-
-```diff
-@@ -1,6 +1,7 @@
- use super::*;
- use crate::core::{merge::RunKind, wire::OutputRun};
-+use diffuse_syntax::color::TokenColor;
- 
- #[test]
- fn test_prefix_gutters() {
-     let r_add = prefix_of(RowKind::Add, None, None, Some(42), None, &[]);
-
-@@ -115,10 +116,10 @@
- 
- #[test]
- fn test_addition_row_with_all_common_runs_preserves_plus_gutter() {
-     let runs = vec![OutputRun {
--        kind: RunKind::Common,
--        color: None,
-+        kind: RunKind::Ctx,
-+        color: TokenColor::Default,
-         sgr: None,
-         text: "    syntax::{".into(),
-     }];
-     let r_add = prefix_of(RowKind::Add, None, None, Some(53), None, &runs);
-
-@@ -132,16 +133,16 @@
- fn test_render_addition_row_with_subword_styling() {
-     let theme = DiffuseTheme::DEFAULT;
-     let runs = vec![
-         OutputRun {
--            kind: RunKind::Common,
--            color: Some("syntaxKeyword".into()),
-+            kind: RunKind::Ctx,
-+            color: TokenColor::Keyword,
-             sgr: None,
-             text: "pub fn ".into(),
-         },
-         OutputRun {
-             kind: RunKind::Add,
--            color: Some("syntaxFunction".into()),
-+            color: TokenColor::Function,
-             sgr: None,
-             text: "render".into(),
-         },
-     ];
-
-@@ -172,10 +173,10 @@
-     let theme = DiffuseTheme::DEFAULT;
-     // "e" + combining acute accent = ONE grapheme cluster; "x" the second.
-     let text = "e\u{301}x";
-     let runs = vec![OutputRun {
--        kind: RunKind::Common,
--        color: None,
-+        kind: RunKind::Ctx,
-+        color: TokenColor::Default,
-         sgr: None,
-         text: text.into(),
-     }];
-     let prefix = "   1  ";
-
-@@ -229,10 +230,10 @@
- #[test]
- fn test_syntax_on_toggle_disables_token_colors() {
-     let theme = DiffuseTheme::DEFAULT;
-     let runs = vec![OutputRun {
--        kind: RunKind::Common,
--        color: Some("syntaxKeyword".into()),
-+        kind: RunKind::Ctx,
-+        color: TokenColor::Keyword,
-         sgr: Some(1),
-         text: "fn".into(),
-     }];
-     let prefix = "   1  ";
-
-@@ -282,16 +283,16 @@
- fn test_col_offset_applies_to_token_runs() {
-     let theme = DiffuseTheme::DEFAULT;
-     let runs = vec![
-         OutputRun {
--            kind: RunKind::Common,
--            color: Some("syntaxKeyword".into()),
-+            kind: RunKind::Ctx,
-+            color: TokenColor::Keyword,
-             sgr: None,
-             text: "pub fn ".into(),
-         },
-         OutputRun {
-             kind: RunKind::Add,
--            color: Some("syntaxFunction".into()),
-+            color: TokenColor::Function,
-             sgr: None,
-             text: "render".into(),
-         },
-     ];
-
-@@ -434,22 +435,22 @@
- fn test_render_moved_row_with_indentation_subwords() {
-     let theme = DiffuseTheme::DEFAULT;
-     let runs = vec![
-         OutputRun {
--            kind: RunKind::Common,
--            color: Some("text".into()),
-+            kind: RunKind::Ctx,
-+            color: TokenColor::Default,
-             sgr: None,
-             text: "    ".into(),
-         },
-         OutputRun {
-             kind: RunKind::Add,
--            color: Some("text".into()),
-+            color: TokenColor::Default,
-             sgr: None,
-             text: "    ".into(),
-         },
-         OutputRun {
--            kind: RunKind::Common,
--            color: Some("syntaxFunction".into()),
-+            kind: RunKind::Ctx,
-+            color: TokenColor::Function,
-             sgr: None,
-             text: "foo()".into(),
-         },
-     ];
-
-@@ -487,22 +488,22 @@
- fn test_render_mod_row_with_indentation_subwords() {
-     let theme = DiffuseTheme::DEFAULT;
-     let runs = vec![
-         OutputRun {
--            kind: RunKind::Common,
--            color: Some("text".into()),
-+            kind: RunKind::Ctx,
-+            color: TokenColor::Default,
-             sgr: None,
-             text: "    ".into(),
-         },
-         OutputRun {
-             kind: RunKind::Add,
--            color: Some("text".into()),
-+            color: TokenColor::Default,
-             sgr: None,
-             text: "    ".into(),
-         },
-         OutputRun {
--            kind: RunKind::Common,
--            color: Some("syntaxFunction".into()),
-+            kind: RunKind::Ctx,
-+            color: TokenColor::Function,
-             sgr: None,
-             text: "bar()".into(),
-         },
-     ];
-
-@@ -539,9 +540,9 @@
-     let theme = DiffuseTheme::DEFAULT;
-     let s_del = theme.row_style(RowKind::Del);
-     let runs = vec![OutputRun {
-         kind: RunKind::Del,
--        color: None,
-+        color: TokenColor::Default,
-         sgr: None,
-         text: "    foo()".into(),
-     }];
-     let prefix = "  15≈- ";
-
-@@ -571,10 +572,10 @@
- #[test]
- fn test_write_row_segment_direct_buffer() {
-     let theme = DiffuseTheme::DEFAULT;
-     let runs = vec![OutputRun {
--        kind: RunKind::Common,
--        color: Some("syntaxKeyword".into()),
-+        kind: RunKind::Ctx,
-+        color: TokenColor::Keyword,
-         sgr: None,
-         text: "let x = 1;".into(),
-     }];
-     let mut buf = String::new();
-
-@@ -626,16 +627,16 @@
-     assert_eq!(expand_tabs("\t\t", 4), "        ");
- 
-     let runs = vec![
-         OutputRun {
--            kind: RunKind::Common,
--            color: None,
-+            kind: RunKind::Ctx,
-+            color: TokenColor::Default,
-             sgr: None,
-             text: "\t".into(),
-         },
-         OutputRun {
-             kind: RunKind::Add,
--            color: None,
-+            color: TokenColor::Default,
-             sgr: None,
-             text: "x\ty".into(),
-         },
-     ];
-
-@@ -647,10 +648,10 @@
- #[test]
- fn test_sliced_row_segment_expands_tabs_without_overflow() {
-     let theme = DiffuseTheme::DEFAULT;
-     let runs = vec![OutputRun {
--        kind: RunKind::Common,
--        color: None,
-+        kind: RunKind::Ctx,
-+        color: TokenColor::Default,
-         sgr: None,
-         text: "\t\tlet x = 1;".into(),
-     }];
-     // Segment [0, 8) covers the 8 expanded tab spaces
-
-@@ -721,10 +722,10 @@
-         "del segment must not overflow its visual window: {del:?}"
-     );
- 
-     let runs = vec![OutputRun {
--        kind: RunKind::Common,
--        color: None,
-+        kind: RunKind::Ctx,
-+        color: TokenColor::Default,
-         sgr: None,
-         text: "ab✅cd".into(),
-     }];
-     let run_seg = render_row_segment(
-
-@@ -797,21 +798,21 @@
-     let theme = DiffuseTheme::DEFAULT;
-     let runs = vec![
-         OutputRun {
-             kind: RunKind::Add,
--            color: Some("accent".into()),
-+            color: TokenColor::Delimiter,
-             sgr: None,
-             text: "~~".into(),
-         },
-         OutputRun {
-             kind: RunKind::Add,
--            color: Some("mdStrike".into()),
-+            color: TokenColor::Strike,
-             sgr: Some(9),
-             text: "deprecated".into(),
-         },
-         OutputRun {
-             kind: RunKind::Add,
--            color: Some("accent".into()),
-+            color: TokenColor::Delimiter,
-             sgr: None,
-             text: "~~".into(),
-         },
-     ];
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-render/src/theme.rs</b> <code>(9kB: -13 +12)</code></summary>
 
 ```diff
@@ -7042,1208 +3196,6 @@
          } else {
              Self::auto_detect()
          }
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-render/src/theme/detect.rs</b> <code>(6kB: -12 +17)</code></summary>
-
-```diff
-@@ -1,6 +1,13 @@
- //! Dynamic terminal mode and background luminance detection subsystem.
- 
-+use std::{
-+    env,
-+    io::{self, IsTerminal, Read, Write},
-+    str,
-+    time::{Duration, Instant},
-+};
-+
- #[derive(Clone, Copy, Debug, PartialEq, Eq)]
- pub enum TerminalMode {
-     Dark,
-     Light,
-
-@@ -120,24 +127,23 @@
- #[cfg(unix)]
- fn query_terminal_mode_osc11() -> Option<TerminalMode> {
-     let _guard = RawModeGuard::acquire()?;
- 
--    use std::io::{Read, Write};
--    let mut stdout = std::io::stdout().lock();
-+    let mut stdout = io::stdout().lock();
-     stdout.write_all(b"\x1b]11;?\x1b\\").ok()?;
-     stdout.flush().ok()?;
- 
--    let start = std::time::Instant::now();
--    let timeout = std::time::Duration::from_millis(30);
-+    let start = Instant::now();
-+    let timeout = Duration::from_millis(30);
-     let mut buf = Vec::with_capacity(64);
-     let mut byte = [0u8; 1];
- 
-     while start.elapsed() < timeout {
-         let remaining_ms = timeout.saturating_sub(start.elapsed()).as_millis() as i32;
-         if remaining_ms <= 0 || !poll_stdin(remaining_ms) {
-             break;
-         }
--        if std::io::stdin().read_exact(&mut byte).is_ok() {
-+        if io::stdin().read_exact(&mut byte).is_ok() {
-             buf.push(byte[0]);
-             if byte[0] == 0x07
-                 || (buf.len() >= 2 && buf[buf.len() - 2] == 0x1b && buf[buf.len() - 1] == b'\\')
-             {
-
-@@ -147,9 +153,9 @@
-             break;
-         }
-     }
- 
--    let text = std::str::from_utf8(&buf).ok()?;
-+    let text = str::from_utf8(&buf).ok()?;
-     let (r, g, b) = parse_osc11_response(text)?;
-     Some(classify_luminance(r, g, b))
- }
- 
-
-@@ -164,31 +170,30 @@
- /// 3. `TERM_BACKGROUND` and `COLORFGBG` environment indicators
- /// 4. OSC 11 dynamic query sequence with non-blocking 30ms timeout
- #[must_use]
- pub fn detect_terminal_mode() -> Option<TerminalMode> {
--    if let Ok(val) = std::env::var("DIFFUSE_THEME") {
-+    if let Ok(val) = env::var("DIFFUSE_THEME") {
-         match val.trim().to_lowercase().as_str() {
-             "light" | "white" => return Some(TerminalMode::Light),
-             "dark" | "black" | "default" => return Some(TerminalMode::Dark),
-             "auto" => {}
-             _ => {}
-         }
-     }
- 
--    use std::io::IsTerminal;
--    if !std::io::stdin().is_terminal() || !std::io::stdout().is_terminal() {
-+    if !io::stdin().is_terminal() || !io::stdout().is_terminal() {
-         return None;
-     }
--    if std::env::var("TERM").as_deref() == Ok("dumb") {
-+    if env::var("TERM").as_deref() == Ok("dumb") {
-         return None;
-     }
- 
--    if let Ok(val) = std::env::var("TERM_BACKGROUND")
-+    if let Ok(val) = env::var("TERM_BACKGROUND")
-         && let Some(mode) = parse_term_background(&val)
-     {
-         return Some(mode);
-     }
--    if let Ok(val) = std::env::var("COLORFGBG")
-+    if let Ok(val) = env::var("COLORFGBG")
-         && let Some(mode) = parse_colorfgbg(&val)
-     {
-         return Some(mode);
-     }
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-render/src/theme/palette.rs</b> <code>(21kB ➞ 24kB: -188 +252)</code></summary>
-
-```diff
-@@ -1,20 +1,28 @@
- //! Theme palette definitions and color mapping specifications.
- 
- use diffuse_core::parse::RowKind;
-+use diffuse_syntax::color::TokenColor;
- use yansi::Color;
- 
-+/// Default border color shared by every `*bo`/`*_border` palette key on dark
-+/// backgrounds.
-+pub const DEFAULT_BORDER_COLOR_DARK: Color = Color::Fixed(243);
-+
-+/// Default border color shared by every `*bo`/`*_border` palette key on light
-+/// backgrounds. Kept at text contrast (not the paler decorative border) so
-+/// border runs stay legible on light tints.
-+pub const DEFAULT_BORDER_COLOR_LIGHT: Color = Color::Rgb(101, 109, 118);
-+
- /// Complete color palette for syntax highlighting, diff rows, and UI
- /// components.
- #[derive(Clone, Copy, Debug, PartialEq, Eq)]
- pub struct ThemePalette {
-     pub bg_base: Color,
-     pub bg_modal: Color,
--    pub border: Color,
-     pub warning: Color,
-     pub note: Color,
-     pub accent: Color,
--    pub muted: Color,
- 
-     // Context & Canvas
-     pub ctx_tint_bg: Color,
-     pub ctx_cursor_bg: Color,
-
-@@ -82,27 +90,33 @@
-     pub scrollbar_thumb: Color,
-     pub scrollbar_track: Color,
- 
-     // Syntax
--    pub syntax_keyword: Color,
--    pub syntax_type: Color,
--    pub syntax_function: Color,
--    pub syntax_number: Color,
--    pub syntax_string: Color,
--    pub add_syntax_string: Color,
--    pub del_syntax_string: Color,
--    pub syntax_comment: Color,
--    pub syntax_operator: Color,
--    pub syntax_text: Color,
-+    pub keyword: Color,
-+    pub typ: Color,
-+    pub function: Color,
-+    pub number: Color,
-+    pub string: Color,
-+    pub add_string: Color,
-+    pub del_string: Color,
-+    pub comment: Color,
-+    pub operator: Color,
-+    pub text: Color,
- 
-     // Markdown
--    pub md_bold: Color,
--    pub md_italic: Color,
--    pub md_strike: Color,
--    pub md_link: Color,
--    pub md_url: Color,
--    pub md_delim: Color,
--    pub md_rule: Color,
-+    pub bold: Color,
-+    pub italic: Color,
-+    pub strike: Color,
-+    pub link: Color,
-+    pub url: Color,
-+    pub delim: Color,
-+    pub rule: Color,
-+    pub code: Color,
-+    pub table_border: Color,
-+    pub table_header: Color,
-+    pub link_border: Color,
-+    pub quote_border: Color,
-+    pub fence_border: Color,
- 
-     // UI & Status Bar
-     pub status_bar_bg: Color,
-     pub status_bar_fg: Color,
-
-@@ -134,32 +148,46 @@
-     pub count_movs: Color,
-     pub count_notes: Color,
- 
-     // Syntax Overrides for Added lines
--    pub add_syntax_keyword: Color,
--    pub add_syntax_type: Color,
--    pub add_syntax_function: Color,
--    pub add_syntax_number: Color,
--    pub add_syntax_comment: Color,
--    pub add_syntax_operator: Color,
--    pub add_syntax_text: Color,
--    pub add_md_bold: Color,
--    pub add_md_italic: Color,
--    pub add_md_link: Color,
--    pub add_md_url: Color,
-+    pub add_keyword: Color,
-+    pub add_typ: Color,
-+    pub add_function: Color,
-+    pub add_number: Color,
-+    pub add_comment: Color,
-+    pub add_operator: Color,
-+    pub add_text: Color,
-+    pub add_bold: Color,
-+    pub add_italic: Color,
-+    pub add_link: Color,
-+    pub add_url: Color,
-+    pub add_code: Color,
-+    pub add_table_border: Color,
-+    pub add_table_header: Color,
-+    pub add_link_border: Color,
-+    pub add_quote_border: Color,
-+    pub add_fence_border: Color,
-+    pub add_delim: Color,
- 
-     // Syntax Overrides for Deleted lines
--    pub del_syntax_keyword: Color,
--    pub del_syntax_type: Color,
--    pub del_syntax_function: Color,
--    pub del_syntax_number: Color,
--    pub del_syntax_comment: Color,
--    pub del_syntax_operator: Color,
--    pub del_syntax_text: Color,
--    pub del_md_bold: Color,
--    pub del_md_italic: Color,
--    pub del_md_link: Color,
--    pub del_md_url: Color,
-+    pub del_keyword: Color,
-+    pub del_typ: Color,
-+    pub del_function: Color,
-+    pub del_number: Color,
-+    pub del_comment: Color,
-+    pub del_operator: Color,
-+    pub del_text: Color,
-+    pub del_bold: Color,
-+    pub del_italic: Color,
-+    pub del_link: Color,
-+    pub del_url: Color,
-+    pub del_code: Color,
-+    pub del_table_border: Color,
-+    pub del_table_header: Color,
-+    pub del_link_border: Color,
-+    pub del_quote_border: Color,
-+    pub del_fence_border: Color,
-+    pub del_delim: Color,
- }
- 
- impl ThemePalette {
-     /// Default Theme Palette with deeper background and muted red/green
-
-@@ -168,13 +196,11 @@
-     pub const fn default_palette() -> Self {
-         Self {
-             bg_base: Color::Fixed(233),
-             bg_modal: Color::Fixed(234),
--            border: Color::Fixed(243),
-             warning: Color::Fixed(220),
-             note: Color::Fixed(220),
-             accent: Color::Fixed(51),
--            muted: Color::Fixed(243),
- 
-             ctx_tint_bg: Color::Fixed(233),
-             ctx_cursor_bg: Color::Fixed(237),
-             ctx_fg: Color::Primary,
-
-@@ -236,25 +262,31 @@
- 
-             scrollbar_thumb: Color::Fixed(244),
-             scrollbar_track: Color::Fixed(233),
- 
--            syntax_keyword: Color::Fixed(147),
--            syntax_type: Color::Fixed(220),
--            syntax_function: Color::Fixed(123),
--            syntax_number: Color::Fixed(221),
--            syntax_string: Color::Fixed(120),
--            add_syntax_string: Color::Fixed(120),
--            del_syntax_string: Color::Fixed(203),
--            syntax_comment: Color::Fixed(150),
--            syntax_operator: Color::Fixed(117),
--
--            md_bold: Color::Fixed(214),
--            md_italic: Color::Fixed(229),
--            md_strike: Color::Fixed(250),
--            md_link: Color::Fixed(117),
--            md_url: Color::Fixed(250),
--            md_delim: Color::Fixed(51),
--            md_rule: Color::Fixed(220),
-+            keyword: Color::Fixed(147),
-+            typ: Color::Fixed(220),
-+            function: Color::Fixed(123),
-+            number: Color::Fixed(221),
-+            string: Color::Fixed(120),
-+            add_string: Color::Fixed(120),
-+            del_string: Color::Fixed(203),
-+            comment: Color::Fixed(150),
-+            operator: Color::Fixed(117),
-+
-+            bold: Color::Fixed(214),
-+            italic: Color::Fixed(229),
-+            strike: Color::Fixed(250),
-+            link: Color::Fixed(117),
-+            url: Color::Fixed(250),
-+            delim: Color::Fixed(51),
-+            rule: Color::Fixed(220),
-+            code: Color::Fixed(81),
-+            table_border: DEFAULT_BORDER_COLOR_DARK,
-+            table_header: Color::Fixed(229),
-+            link_border: DEFAULT_BORDER_COLOR_DARK,
-+            quote_border: DEFAULT_BORDER_COLOR_DARK,
-+            fence_border: DEFAULT_BORDER_COLOR_DARK,
- 
-             // UI & Status Bar
-             status_bar_bg: Color::Fixed(234),
-             status_bar_fg: Color::Fixed(252),
-
-@@ -286,33 +318,47 @@
-             count_movs: Color::Fixed(147),
-             count_notes: Color::Fixed(220),
- 
-             // Syntax Overrides for Added lines
--            add_syntax_keyword: Color::Fixed(147),
--            add_syntax_type: Color::Fixed(220),
--            add_syntax_function: Color::Fixed(123),
--            add_syntax_number: Color::Fixed(221),
--            add_syntax_comment: Color::Fixed(150),
--            add_syntax_operator: Color::Fixed(117),
--            add_md_bold: Color::Fixed(214),
--            add_md_italic: Color::Fixed(229),
--            add_md_link: Color::Fixed(117),
--            add_md_url: Color::Fixed(250),
-+            add_keyword: Color::Fixed(147),
-+            add_typ: Color::Fixed(220),
-+            add_function: Color::Fixed(123),
-+            add_number: Color::Fixed(221),
-+            add_comment: Color::Fixed(150),
-+            add_operator: Color::Fixed(117),
-+            add_bold: Color::Fixed(214),
-+            add_italic: Color::Fixed(229),
-+            add_link: Color::Fixed(117),
-+            add_url: Color::Fixed(250),
-+            add_code: Color::Fixed(81),
-+            add_table_border: DEFAULT_BORDER_COLOR_DARK,
-+            add_table_header: Color::Fixed(229),
-+            add_link_border: DEFAULT_BORDER_COLOR_DARK,
-+            add_quote_border: DEFAULT_BORDER_COLOR_DARK,
-+            add_fence_border: DEFAULT_BORDER_COLOR_DARK,
-+            add_delim: Color::Fixed(51),
- 
-             // Syntax Overrides for Deleted lines
--            del_syntax_keyword: Color::Fixed(183),
--            del_syntax_type: Color::Fixed(215),
--            del_syntax_function: Color::Fixed(159),
--            del_syntax_number: Color::Fixed(222),
--            del_syntax_comment: Color::Fixed(224),
--            del_syntax_operator: Color::Fixed(153),
--            del_syntax_text: Color::Primary,
--            del_md_bold: Color::Fixed(222),
--            del_md_italic: Color::Fixed(224),
--            del_md_link: Color::Fixed(153),
--            del_md_url: Color::Fixed(248),
--            syntax_text: Color::Primary,
--            add_syntax_text: Color::Primary,
-+            del_keyword: Color::Fixed(183),
-+            del_typ: Color::Fixed(215),
-+            del_function: Color::Fixed(159),
-+            del_number: Color::Fixed(222),
-+            del_comment: Color::Fixed(224),
-+            del_operator: Color::Fixed(153),
-+            del_text: Color::Primary,
-+            del_bold: Color::Fixed(222),
-+            del_italic: Color::Fixed(224),
-+            del_link: Color::Fixed(153),
-+            del_url: Color::Fixed(248),
-+            del_code: Color::Fixed(203),
-+            del_table_border: DEFAULT_BORDER_COLOR_DARK,
-+            del_table_header: Color::Fixed(224),
-+            del_link_border: DEFAULT_BORDER_COLOR_DARK,
-+            del_quote_border: DEFAULT_BORDER_COLOR_DARK,
-+            del_fence_border: DEFAULT_BORDER_COLOR_DARK,
-+            del_delim: Color::Fixed(51),
-+            text: Color::Primary,
-+            add_text: Color::Primary,
-         }
-     }
- 
-     /// Light Theme Palette calibrated for light terminal backgrounds with
-
-@@ -321,13 +367,11 @@
-     pub const fn light_palette() -> Self {
-         Self {
-             bg_base: Color::Rgb(250, 250, 250),
-             bg_modal: Color::Rgb(255, 255, 255),
--            border: Color::Rgb(185, 190, 198),
-             warning: Color::Rgb(180, 80, 0),
-             note: Color::Rgb(150, 95, 0),
-             accent: Color::Rgb(9, 105, 218),
--            muted: Color::Rgb(101, 109, 118),
- 
-             ctx_tint_bg: Color::Rgb(250, 250, 250),
-             ctx_cursor_bg: Color::Rgb(232, 235, 240),
-             ctx_fg: Color::Rgb(36, 41, 47),
-
-@@ -389,25 +433,31 @@
- 
-             scrollbar_thumb: Color::Rgb(180, 185, 195),
-             scrollbar_track: Color::Rgb(240, 242, 245),
- 
--            syntax_keyword: Color::Rgb(170, 20, 120),
--            syntax_type: Color::Rgb(15, 110, 130),
--            syntax_function: Color::Rgb(10, 85, 185),
--            syntax_number: Color::Rgb(165, 75, 0),
--            syntax_string: Color::Rgb(20, 115, 40),
--            add_syntax_string: Color::Rgb(20, 115, 40),
--            del_syntax_string: Color::Rgb(180, 30, 40),
--            syntax_comment: Color::Rgb(105, 115, 130),
--            syntax_operator: Color::Rgb(65, 75, 90),
--
--            md_bold: Color::Rgb(180, 75, 0),
--            md_italic: Color::Rgb(125, 60, 150),
--            md_strike: Color::Rgb(130, 135, 145),
--            md_link: Color::Rgb(10, 85, 185),
--            md_url: Color::Rgb(100, 105, 115),
--            md_delim: Color::Rgb(15, 110, 130),
--            md_rule: Color::Rgb(185, 190, 200),
-+            keyword: Color::Rgb(170, 20, 120),
-+            typ: Color::Rgb(15, 110, 130),
-+            function: Color::Rgb(10, 85, 185),
-+            number: Color::Rgb(165, 75, 0),
-+            string: Color::Rgb(20, 115, 40),
-+            add_string: Color::Rgb(20, 115, 40),
-+            del_string: Color::Rgb(180, 30, 40),
-+            comment: Color::Rgb(105, 115, 130),
-+            operator: Color::Rgb(65, 75, 90),
-+
-+            bold: Color::Rgb(180, 75, 0),
-+            italic: Color::Rgb(125, 60, 150),
-+            strike: Color::Rgb(130, 135, 145),
-+            link: Color::Rgb(10, 85, 185),
-+            url: Color::Rgb(100, 105, 115),
-+            delim: Color::Rgb(15, 110, 130),
-+            rule: Color::Rgb(185, 190, 200),
-+            code: Color::Rgb(12, 100, 125),
-+            table_border: DEFAULT_BORDER_COLOR_LIGHT,
-+            table_header: Color::Rgb(125, 60, 150),
-+            link_border: DEFAULT_BORDER_COLOR_LIGHT,
-+            quote_border: DEFAULT_BORDER_COLOR_LIGHT,
-+            fence_border: DEFAULT_BORDER_COLOR_LIGHT,
- 
-             // UI & Status Bar
-             status_bar_bg: Color::Rgb(235, 238, 242),
-             status_bar_fg: Color::Rgb(36, 41, 47),
-
-@@ -439,50 +489,47 @@
-             count_movs: Color::Rgb(110, 40, 130),
-             count_notes: Color::Rgb(150, 95, 0),
- 
-             // Syntax Overrides for Added lines
--            add_syntax_keyword: Color::Rgb(170, 20, 120),
--            add_syntax_type: Color::Rgb(15, 110, 130),
--            add_syntax_function: Color::Rgb(10, 85, 185),
--            add_syntax_number: Color::Rgb(165, 75, 0),
--            add_syntax_comment: Color::Rgb(105, 115, 130),
--            add_syntax_operator: Color::Rgb(65, 75, 90),
--            add_md_bold: Color::Rgb(180, 75, 0),
--            add_md_italic: Color::Rgb(125, 60, 150),
--            add_md_link: Color::Rgb(10, 85, 185),
--            add_md_url: Color::Rgb(100, 105, 115),
-+            add_keyword: Color::Rgb(170, 20, 120),
-+            add_typ: Color::Rgb(15, 110, 130),
-+            add_function: Color::Rgb(10, 85, 185),
-+            add_number: Color::Rgb(165, 75, 0),
-+            add_comment: Color::Rgb(105, 115, 130),
-+            add_operator: Color::Rgb(65, 75, 90),
-+            add_bold: Color::Rgb(180, 75, 0),
-+            add_italic: Color::Rgb(125, 60, 150),
-+            add_link: Color::Rgb(10, 85, 185),
-+            add_url: Color::Rgb(100, 105, 115),
-+            add_code: Color::Rgb(12, 100, 125),
-+            add_table_border: DEFAULT_BORDER_COLOR_LIGHT,
-+            add_table_header: Color::Rgb(125, 60, 150),
-+            add_link_border: DEFAULT_BORDER_COLOR_LIGHT,
-+            add_quote_border: DEFAULT_BORDER_COLOR_LIGHT,
-+            add_fence_border: DEFAULT_BORDER_COLOR_LIGHT,
-+            add_delim: Color::Rgb(15, 110, 130),
- 
-             // Syntax Overrides for Deleted lines
--            del_syntax_keyword: Color::Rgb(170, 20, 120),
--            del_syntax_type: Color::Rgb(15, 110, 130),
--            del_syntax_function: Color::Rgb(10, 85, 185),
--            del_syntax_number: Color::Rgb(165, 75, 0),
--            del_syntax_comment: Color::Rgb(105, 115, 130),
--            del_syntax_operator: Color::Rgb(65, 75, 90),
--            del_syntax_text: Color::Rgb(207, 34, 46),
--            del_md_bold: Color::Rgb(180, 75, 0),
--            del_md_italic: Color::Rgb(125, 60, 150),
--            del_md_link: Color::Rgb(10, 85, 185),
--            del_md_url: Color::Rgb(100, 105, 115),
--            syntax_text: Color::Rgb(36, 41, 47),
--            add_syntax_text: Color::Rgb(36, 41, 47),
--        }
--    }
--
--    /// Resolve semantic named color token.
--    #[must_use]
--    pub fn named_color(&self, name: &str) -> Option<Color> {
--        match name {
--            "text" => (self.syntax_text != Color::Primary).then_some(self.syntax_text),
--            "toolDiffAdded" => Some(self.add_fg),
--            "toolDiffRemoved" => Some(self.del_fg),
--            "toolDiffContext" | "muted" => Some(self.muted),
--            "warning" => Some(self.warning),
--            "note" => Some(self.note),
--            "note_tint_bg" => Some(self.note_tint_bg),
--            "border" => Some(self.border),
--            "accent" => Some(self.accent),
--            _ => None,
-+            del_keyword: Color::Rgb(170, 20, 120),
-+            del_typ: Color::Rgb(15, 110, 130),
-+            del_function: Color::Rgb(10, 85, 185),
-+            del_number: Color::Rgb(165, 75, 0),
-+            del_comment: Color::Rgb(105, 115, 130),
-+            del_operator: Color::Rgb(65, 75, 90),
-+            del_text: Color::Rgb(207, 34, 46),
-+            del_bold: Color::Rgb(180, 75, 0),
-+            del_italic: Color::Rgb(125, 60, 150),
-+            del_link: Color::Rgb(10, 85, 185),
-+            del_url: Color::Rgb(100, 105, 115),
-+            del_code: Color::Rgb(180, 30, 40),
-+            del_table_border: DEFAULT_BORDER_COLOR_LIGHT,
-+            del_table_header: Color::Rgb(125, 60, 150),
-+            del_link_border: DEFAULT_BORDER_COLOR_LIGHT,
-+            del_quote_border: DEFAULT_BORDER_COLOR_LIGHT,
-+            del_fence_border: DEFAULT_BORDER_COLOR_LIGHT,
-+            del_delim: Color::Rgb(15, 110, 130),
-+            text: Color::Rgb(36, 41, 47),
-+            add_text: Color::Rgb(36, 41, 47),
-         }
-     }
- 
-     /// Resolve visual colors for file header banners.
-
-@@ -516,60 +563,77 @@
- 
-     /// Resolve syntax / markdown token color in the context of a specific row
-     /// kind.
-     #[must_use]
--    pub fn syntax_token_color(&self, color: &str, row_kind: RowKind) -> Option<Color> {
-+    pub fn token_color(&self, color: TokenColor, row_kind: RowKind) -> Option<Color> {
-         match row_kind {
-             RowKind::Add => match color {
--                "mdBold" => Some(self.add_md_bold),
--                "syntaxType" => Some(self.add_syntax_type),
--                "syntaxNumber" => Some(self.add_syntax_number),
--                "syntaxKeyword" => Some(self.add_syntax_keyword),
--                "syntaxFunction" => Some(self.add_syntax_function),
--                "syntaxOperator" => Some(self.add_syntax_operator),
--                "syntaxComment" => Some(self.add_syntax_comment),
--                "mdItalic" => Some(self.add_md_italic),
--                "syntaxString" => Some(self.add_syntax_string),
--                "mdLink" => Some(self.add_md_link),
--                "mdUrl" => Some(self.add_md_url),
--                "mdStrike" => None,
--                "accent" | "mdDelim" => Some(self.accent),
--                "text" => (self.add_syntax_text != Color::Primary).then_some(self.add_syntax_text),
--                _ => self.named_color(color),
-+                TokenColor::Bold => Some(self.add_bold),
-+                TokenColor::Type => Some(self.add_typ),
-+                TokenColor::Number => Some(self.add_number),
-+                TokenColor::Keyword => Some(self.add_keyword),
-+                TokenColor::Function => Some(self.add_function),
-+                TokenColor::Operator => Some(self.add_operator),
-+                TokenColor::Comment => Some(self.add_comment),
-+                TokenColor::Italic => Some(self.add_italic),
-+                TokenColor::String => Some(self.add_string),
-+                TokenColor::Code => Some(self.add_code),
-+                TokenColor::TableBorder => Some(self.add_table_border),
-+                TokenColor::TableHeader => Some(self.add_table_header),
-+                TokenColor::LinkBorder => Some(self.add_link_border),
-+                TokenColor::QuoteBorder => Some(self.add_quote_border),
-+                TokenColor::FenceBorder => Some(self.add_fence_border),
-+                TokenColor::Link => Some(self.add_link),
-+                TokenColor::Url => Some(self.add_url),
-+                TokenColor::Strike => None,
-+                TokenColor::Delimiter => Some(self.add_delim),
-+                TokenColor::Rule => Some(self.rule),
-+                TokenColor::Default => (self.add_text != Color::Primary).then_some(self.add_text),
-             },
-             RowKind::Del => match color {
--                "mdBold" => Some(self.del_md_bold),
--                "syntaxNumber" => Some(self.del_syntax_number),
--                "syntaxType" => Some(self.del_syntax_type),
--                "syntaxKeyword" => Some(self.del_syntax_keyword),
--                "syntaxFunction" => Some(self.del_syntax_function),
--                "syntaxOperator" => Some(self.del_syntax_operator),
--                "syntaxComment" => Some(self.del_syntax_comment),
--                "mdItalic" => Some(self.del_md_italic),
--                "syntaxString" => Some(self.del_syntax_string),
--                "mdLink" => Some(self.del_md_link),
--                "mdUrl" => Some(self.del_md_url),
--                "mdStrike" => None,
--                "accent" | "mdDelim" => Some(self.accent),
--                "text" => (self.del_syntax_text != Color::Primary).then_some(self.del_syntax_text),
--                _ => self.named_color(color),
-+                TokenColor::Bold => Some(self.del_bold),
-+                TokenColor::Number => Some(self.del_number),
-+                TokenColor::Type => Some(self.del_typ),
-+                TokenColor::Keyword => Some(self.del_keyword),
-+                TokenColor::Function => Some(self.del_function),
-+                TokenColor::Operator => Some(self.del_operator),
-+                TokenColor::Comment => Some(self.del_comment),
-+                TokenColor::Italic => Some(self.del_italic),
-+                TokenColor::String => Some(self.del_string),
-+                TokenColor::Code => Some(self.del_code),
-+                TokenColor::TableBorder => Some(self.del_table_border),
-+                TokenColor::TableHeader => Some(self.del_table_header),
-+                TokenColor::LinkBorder => Some(self.del_link_border),
-+                TokenColor::QuoteBorder => Some(self.del_quote_border),
-+                TokenColor::FenceBorder => Some(self.del_fence_border),
-+                TokenColor::Link => Some(self.del_link),
-+                TokenColor::Url => Some(self.del_url),
-+                TokenColor::Strike => None,
-+                TokenColor::Delimiter => Some(self.del_delim),
-+                TokenColor::Rule => Some(self.rule),
-+                TokenColor::Default => (self.del_text != Color::Primary).then_some(self.del_text),
-             },
-             _ => match color {
--                "mdBold" => Some(self.md_bold),
--                "syntaxType" => Some(self.syntax_type),
--                "syntaxKeyword" => Some(self.syntax_keyword),
--                "syntaxFunction" => Some(self.syntax_function),
--                "syntaxNumber" => Some(self.syntax_number),
--                "syntaxOperator" => Some(self.syntax_operator),
--                "mdItalic" => Some(self.md_italic),
--                "syntaxString" => Some(self.syntax_string),
--                "mdLink" => Some(self.md_link),
--                "mdStrike" => None,
--                "mdUrl" | "syntaxComment" => Some(self.syntax_comment),
--                "mdRule" => Some(self.md_rule),
--                "accent" | "mdDelim" => Some(self.accent),
--                "text" => (self.syntax_text != Color::Primary).then_some(self.syntax_text),
--                _ => self.named_color(color),
-+                TokenColor::Bold => Some(self.bold),
-+                TokenColor::Type => Some(self.typ),
-+                TokenColor::Keyword => Some(self.keyword),
-+                TokenColor::Function => Some(self.function),
-+                TokenColor::Number => Some(self.number),
-+                TokenColor::Operator => Some(self.operator),
-+                TokenColor::Italic => Some(self.italic),
-+                TokenColor::String => Some(self.string),
-+                TokenColor::Code => Some(self.code),
-+                TokenColor::TableBorder => Some(self.table_border),
-+                TokenColor::TableHeader => Some(self.table_header),
-+                TokenColor::LinkBorder => Some(self.link_border),
-+                TokenColor::QuoteBorder => Some(self.quote_border),
-+                TokenColor::FenceBorder => Some(self.fence_border),
-+                TokenColor::Link => Some(self.link),
-+                TokenColor::Strike => None,
-+                TokenColor::Url | TokenColor::Comment => Some(self.comment),
-+                TokenColor::Rule => Some(self.rule),
-+                TokenColor::Delimiter => Some(self.delim),
-+                TokenColor::Default => (self.text != Color::Primary).then_some(self.text),
-             },
-         }
-     }
- }
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-render/src/theme/tests.rs</b> <code>(18kB ➞ 23kB: -69 +245)</code></summary>
-
-```diff
-@@ -1,42 +1,46 @@
-+use std::env;
-+
-+use diffuse_syntax::color::TokenColor;
-+
- use super::*;
- 
- #[test]
- fn test_default_theme_token_colors() {
-     let theme = DiffuseTheme::DEFAULT;
--    let kw_add = theme.render_token("syntaxKeyword", "fn", "add", None, None);
-+    let kw_add = theme.render_token(TokenColor::Keyword, "fn", "add", None, None);
-     assert_eq!(kw_add, "\x1b[38;5;147mfn\x1b[39m");
- 
--    let kw_del = theme.render_token("syntaxKeyword", "fn", "del", None, None);
-+    let kw_del = theme.render_token(TokenColor::Keyword, "fn", "del", None, None);
-     assert_eq!(kw_del, "\x1b[38;5;183mfn\x1b[39m");
- 
--    let kw_ctx = theme.render_token("syntaxKeyword", "fn", "ctx", None, None);
-+    let kw_ctx = theme.render_token(TokenColor::Keyword, "fn", "ctx", None, None);
-     assert_eq!(kw_ctx, "\x1b[38;5;147mfn\x1b[39m");
- 
--    let ty_add = theme.render_token("syntaxType", "Color", "add", None, None);
-+    let ty_add = theme.render_token(TokenColor::Type, "Color", "add", None, None);
-     assert_eq!(ty_add, "\x1b[38;5;220mColor\x1b[39m");
- 
--    let ty_del = theme.render_token("syntaxType", "Color", "del", None, None);
-+    let ty_del = theme.render_token(TokenColor::Type, "Color", "del", None, None);
-     assert_eq!(ty_del, "\x1b[38;5;215mColor\x1b[39m");
- 
--    let ty_ctx = theme.render_token("syntaxType", "Color", "ctx", None, None);
-+    let ty_ctx = theme.render_token(TokenColor::Type, "Color", "ctx", None, None);
-     assert_eq!(ty_ctx, "\x1b[38;5;220mColor\x1b[39m");
- 
--    let num_add = theme.render_token("syntaxNumber", "42", "add", None, None);
-+    let num_add = theme.render_token(TokenColor::Number, "42", "add", None, None);
-     assert_eq!(num_add, "\x1b[38;5;221m42\x1b[39m");
- 
--    let num_del = theme.render_token("syntaxNumber", "42", "del", None, None);
-+    let num_del = theme.render_token(TokenColor::Number, "42", "del", None, None);
-     assert_eq!(num_del, "\x1b[38;5;222m42\x1b[39m");
- }
- 
- #[test]
- fn test_sgr_modifiers_application_and_reset() {
-     let theme = DiffuseTheme::DEFAULT;
--    let bold_tok = theme.render_token("mdBold", "heading", "ctx", None, Some(1));
-+    let bold_tok = theme.render_token(TokenColor::Bold, "heading", "ctx", None, Some(1));
-     assert!(bold_tok.starts_with("\x1b[1m"));
-     assert!(bold_tok.ends_with("\x1b[22m"));
- 
--    let strike_tok = theme.render_token("mdStrike", "removed", "ctx", None, Some(9));
-+    let strike_tok = theme.render_token(TokenColor::Strike, "removed", "ctx", None, Some(9));
-     assert_eq!(strike_tok, "\x1b[2;9mremoved\x1b[29m\x1b[22m");
- }
- 
- #[test]
-
-@@ -47,9 +51,15 @@
-         ("add", "add"),
-         ("del", "del"),
-         ("mod", "ctx"),
-     ] {
--        let tok = theme.render_token("mdStrike", "deprecated", row_kind, Some(tok_kind), Some(9));
-+        let tok = theme.render_token(
-+            TokenColor::Strike,
-+            "deprecated",
-+            row_kind,
-+            Some(tok_kind),
-+            Some(9),
-+        );
-         assert!(
-             tok.starts_with("\x1b[2;9m"),
-             "must emit dim + strike stacked SGR for {row_kind}: {tok:?}"
-         );
-
-@@ -94,9 +104,9 @@
-     assert_eq!(palette.mod_cursor_bg, Color::Rgb(66, 66, 66));
-     assert_eq!(palette.note_tint_bg, Color::Rgb(76, 64, 20));
-     assert_eq!(palette.ctx_cursor_bg, Color::Fixed(237));
-     assert_eq!(palette.ctx_fg, Color::Primary);
--    assert_eq!(palette.syntax_text, Color::Primary);
-+    assert_eq!(palette.text, Color::Primary);
- 
-     let theme = DiffuseTheme::DEFAULT;
-     assert_eq!(theme.name, "default");
- }
-
-@@ -135,15 +145,15 @@
-     assert_eq!(DiffuseTheme::from_name(""), None);
-     assert_eq!(DiffuseTheme::from_name("unknown-theme"), None);
- 
-     unsafe {
--        std::env::set_var("DIFFUSE_THEME", "default");
-+        env::set_var("DIFFUSE_THEME", "default");
-         assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::DEFAULT);
--        std::env::remove_var("DIFFUSE_THEME");
-+        env::remove_var("DIFFUSE_THEME");
-         assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::DEFAULT);
--        std::env::set_var("DIFFUSE_THEME", "invalid");
-+        env::set_var("DIFFUSE_THEME", "invalid");
-         assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::DEFAULT);
--        std::env::remove_var("DIFFUSE_THEME");
-+        env::remove_var("DIFFUSE_THEME");
-     }
- }
- 
- #[test]
-
-@@ -177,20 +187,15 @@
-     assert_eq!(
-         p.hunk_divider_colors(false, false),
-         (p.hunk_divider_bg_rest, p.hunk_divider_fg)
-     );
--
--    assert_eq!(p.named_color("warning"), Some(Color::Fixed(220)));
--    assert_eq!(p.named_color("note"), Some(Color::Fixed(220)));
--    assert_eq!(p.named_color("note_tint_bg"), Some(Color::Rgb(76, 64, 20)));
--    assert_eq!(p.named_color("nonexistent"), None);
- }
- 
- #[test]
- fn test_stacked_sgr_emission_order_and_reset() {
-     let theme = DiffuseTheme::DEFAULT;
-     let mut out = String::new();
--    theme.write_token_stacked("mdBold", "Title", "ctx", None, &[1, 4], &mut out);
-+    theme.write_token_stacked(TokenColor::Bold, "Title", "ctx", None, &[1, 4], &mut out);
-     assert!(
-         out.starts_with("\x1b[1;4m"),
-         "combined on-sequence: {out:?}"
-     );
-
-@@ -203,9 +208,9 @@
- 
- #[test]
- fn test_table_header_token_bold_underline_and_reset() {
-     let theme = DiffuseTheme::DEFAULT;
--    let tok = theme.render_token("mdItalic", "Header", "ctx", None, Some(14));
-+    let tok = theme.render_token(TokenColor::TableHeader, "Header", "ctx", None, Some(14));
-     assert!(
-         tok.starts_with("\x1b[1;4m"),
-         "must start with bold+underline SGR: {tok:?}"
-     );
-
-@@ -219,14 +224,123 @@
-     );
- }
- 
- #[test]
--fn test_muted_color_resolution() {
-+fn test_code_span_resolves_to_dedicated_code_palette_key() {
-+    use diffuse_core::parse::RowKind;
-     let theme = DiffuseTheme::DEFAULT;
--    for rk in ["ctx", "add", "del", "mod"] {
--        let tok = theme.render_token("muted", "|", rk, None, None);
--        assert_eq!(tok, "\x1b[38;5;243m|\x1b[39m");
-+    let code_ctx = theme.render_token(TokenColor::Code, "code", "ctx", None, None);
-+    assert_eq!(code_ctx, "\x1b[38;5;81mcode\x1b[39m");
-+    // Row-aware overrides resolve to the code palette keys.
-+    let p = ThemePalette::default_palette();
-+    assert_eq!(
-+        p.token_color(TokenColor::Code, RowKind::Add),
-+        Some(p.add_code)
-+    );
-+    assert_eq!(
-+        p.token_color(TokenColor::Code, RowKind::Del),
-+        Some(p.del_code)
-+    );
-+    assert_eq!(p.token_color(TokenColor::Code, RowKind::Ctx), Some(p.code));
-+    // Code is distinct from string so spans are visually separable.
-+    assert_ne!(p.code, p.string);
-+    assert_ne!(p.add_code, p.add_string);
-+    // Deletions keep the red string tint for consistency.
-+    assert_eq!(p.del_code, p.del_string);
-+}
-+
-+#[test]
-+fn test_table_border_and_header_aliases_resolve_to_palette_keys() {
-+    use diffuse_core::parse::RowKind;
-+    let p = ThemePalette::default_palette();
-+    assert_eq!(
-+        p.token_color(TokenColor::TableBorder, RowKind::Ctx),
-+        Some(p.table_border)
-+    );
-+    assert_eq!(
-+        p.token_color(TokenColor::TableBorder, RowKind::Add),
-+        Some(p.add_table_border)
-+    );
-+    assert_eq!(
-+        p.token_color(TokenColor::TableBorder, RowKind::Del),
-+        Some(p.del_table_border)
-+    );
-+
-+    assert_eq!(
-+        p.token_color(TokenColor::TableHeader, RowKind::Ctx),
-+        Some(p.table_header)
-+    );
-+    assert_eq!(
-+        p.token_color(TokenColor::TableHeader, RowKind::Add),
-+        Some(p.add_table_header)
-+    );
-+    assert_eq!(
-+        p.token_color(TokenColor::TableHeader, RowKind::Del),
-+        Some(p.del_table_header)
-+    );
--    }
-+}
-+
-+#[test]
-+fn test_link_border_aliases_resolve_to_palette_key() {
-+    use diffuse_core::parse::RowKind;
-+    let p = ThemePalette::default_palette();
-+    // link_border follows the per-theme default border color.
-+    assert_eq!(p.link_border, DEFAULT_BORDER_COLOR_DARK);
-+    assert_eq!(p.add_link_border, DEFAULT_BORDER_COLOR_DARK);
-+    assert_eq!(p.del_link_border, DEFAULT_BORDER_COLOR_DARK);
-+    assert_eq!(
-+        p.token_color(TokenColor::LinkBorder, RowKind::Ctx),
-+        Some(p.link_border)
-+    );
-+    assert_eq!(
-+        p.token_color(TokenColor::LinkBorder, RowKind::Add),
-+        Some(p.add_link_border)
-+    );
-+    assert_eq!(
-+        p.token_color(TokenColor::LinkBorder, RowKind::Del),
-+        Some(p.del_link_border)
-+    );
-+}
-+
-+#[test]
-+fn test_quote_and_fence_border_aliases_resolve_to_palette_keys() {
-+    use diffuse_core::parse::RowKind;
-+    let p = ThemePalette::default_palette();
-+    // All border keys share the per-theme default border color.
-+    assert_eq!(p.quote_border, DEFAULT_BORDER_COLOR_DARK);
-+    assert_eq!(p.fence_border, DEFAULT_BORDER_COLOR_DARK);
-+    assert_eq!(p.table_border, DEFAULT_BORDER_COLOR_DARK);
-+    assert_eq!(p.link_border, DEFAULT_BORDER_COLOR_DARK);
-+    let light = ThemePalette::light_palette();
-+    assert_eq!(light.quote_border, DEFAULT_BORDER_COLOR_LIGHT);
-+    assert_eq!(light.fence_border, DEFAULT_BORDER_COLOR_LIGHT);
-+    assert_eq!(light.table_border, DEFAULT_BORDER_COLOR_LIGHT);
-+    assert_eq!(light.link_border, DEFAULT_BORDER_COLOR_LIGHT);
-+    assert_eq!(
-+        p.token_color(TokenColor::QuoteBorder, RowKind::Ctx),
-+        Some(p.quote_border)
-+    );
-+    assert_eq!(
-+        p.token_color(TokenColor::QuoteBorder, RowKind::Add),
-+        Some(p.add_quote_border)
-+    );
-+    assert_eq!(
-+        p.token_color(TokenColor::QuoteBorder, RowKind::Del),
-+        Some(p.del_quote_border)
-+    );
-+
-+    assert_eq!(
-+        p.token_color(TokenColor::FenceBorder, RowKind::Ctx),
-+        Some(p.fence_border)
-+    );
-+    assert_eq!(
-+        p.token_color(TokenColor::FenceBorder, RowKind::Add),
-+        Some(p.add_fence_border)
-+    );
-+    assert_eq!(
-+        p.token_color(TokenColor::FenceBorder, RowKind::Del),
-+        Some(p.del_fence_border)
-+    );
- }
- 
- #[test]
- fn test_palette_semantic_ui_fields() {
-
-@@ -250,32 +364,70 @@
-     assert_eq!(p.count_notes, Color::Fixed(220));
- }
- 
- #[test]
--fn test_syntax_token_color_delegates_to_palette() {
-+fn test_delim_palette_keys() {
-+    use diffuse_core::parse::RowKind;
-+    let p = ThemePalette::default_palette();
-+    assert_eq!(
-+        p.token_color(TokenColor::Delimiter, RowKind::Ctx),
-+        Some(p.delim)
-+    );
-+    assert_eq!(
-+        p.token_color(TokenColor::Delimiter, RowKind::Add),
-+        Some(p.add_delim)
-+    );
-+    assert_eq!(
-+        p.token_color(TokenColor::Delimiter, RowKind::Del),
-+        Some(p.del_delim)
-+    );
-+
-+    let light = ThemePalette::light_palette();
-+    assert_eq!(
-+        light.token_color(TokenColor::Delimiter, RowKind::Ctx),
-+        Some(light.delim)
-+    );
-+    assert_eq!(
-+        light.token_color(TokenColor::Delimiter, RowKind::Add),
-+        Some(light.add_delim)
-+    );
-+    assert_eq!(
-+        light.token_color(TokenColor::Delimiter, RowKind::Del),
-+        Some(light.del_delim)
-+    );
-+}
-+
-+#[test]
-+fn test_token_color_delegates_to_palette() {
-     use diffuse_core::parse::RowKind;
-     let mut p = ThemePalette::default_palette();
- 
-     // In default palette, RowKind::Add and Del map to predefined colors
-     assert_eq!(
--        p.syntax_token_color("syntaxKeyword", RowKind::Add),
-+        p.token_color(TokenColor::Keyword, RowKind::Add),
-         Some(Color::Fixed(147))
-     );
-     assert_eq!(
--        p.syntax_token_color("syntaxKeyword", RowKind::Del),
-+        p.token_color(TokenColor::Keyword, RowKind::Del),
-         Some(Color::Fixed(183))
-     );
- 
-+    // TokenColor::Default on dark theme returns None (uses terminal default
-+    // text)
-+    assert_eq!(p.token_color(TokenColor::Default, RowKind::Ctx), None);
-+    assert_eq!(p.token_color(TokenColor::Default, RowKind::Add), None);
-+    assert_eq!(p.token_color(TokenColor::Default, RowKind::Del), None);
-+
-     // Overriding the palette fields changes the resolved syntax color
--    p.add_syntax_keyword = Color::Rgb(10, 20, 30);
--    p.del_syntax_keyword = Color::Rgb(40, 50, 60);
-+    p.add_keyword = Color::Rgb(10, 20, 30);
-+    p.del_keyword = Color::Rgb(40, 50, 60);
- 
-     assert_eq!(
--        p.syntax_token_color("syntaxKeyword", RowKind::Add),
-+        p.token_color(TokenColor::Keyword, RowKind::Add),
-         Some(Color::Rgb(10, 20, 30))
-     );
-     assert_eq!(
--        p.syntax_token_color("syntaxKeyword", RowKind::Del),
-+        p.token_color(TokenColor::Keyword, RowKind::Del),
-         Some(Color::Rgb(40, 50, 60))
-     );
- }
- 
-
-@@ -319,40 +471,52 @@
- fn test_syntax_text_token_colors() {
-     use diffuse_core::parse::RowKind;
- 
-     // Dark theme should NOT emit foreground escape sequences for unclassified
--    // "text" tokens, preserving byte-for-byte golden fidelity.
-+    // default tokens, preserving byte-for-byte golden fidelity.
-     let dark = DiffuseTheme::DEFAULT;
--    assert_eq!(dark.palette.syntax_token_color("text", RowKind::Ctx), None);
--    assert_eq!(dark.palette.syntax_token_color("text", RowKind::Add), None);
--    assert_eq!(dark.palette.syntax_token_color("text", RowKind::Del), None);
--    assert_eq!(dark.palette.syntax_token_color("text", RowKind::Mod), None);
-     assert_eq!(
--        dark.render_token("text", "yansi", "ctx", None, None),
-+        dark.palette.token_color(TokenColor::Default, RowKind::Ctx),
-+        None
-+    );
-+    assert_eq!(
-+        dark.palette.token_color(TokenColor::Default, RowKind::Add),
-+        None
-+    );
-+    assert_eq!(
-+        dark.palette.token_color(TokenColor::Default, RowKind::Del),
-+        None
-+    );
-+    assert_eq!(
-+        dark.palette.token_color(TokenColor::Default, RowKind::Mod),
-+        None
-+    );
-+    assert_eq!(
-+        dark.render_token(TokenColor::Default, "yansi", "ctx", None, None),
-         "yansi"
-     );
- 
--    // Light theme MUST resolve "text" tokens to high-contrast colors (e.g. dark
--    // charcoal #24292f) so identifiers like "yansi" in `use yansi::Color;`
--    // are clearly legible on light backgrounds.
-+    // Light theme MUST resolve default text tokens to high-contrast colors
-+    // (e.g. dark charcoal #24292f) so identifiers like "yansi" in `use
-+    // yansi::Color;` are clearly legible on light backgrounds.
-     let light = DiffuseTheme::LIGHT;
-     assert_eq!(
--        light.palette.syntax_token_color("text", RowKind::Ctx),
--        Some(light.palette.syntax_text)
-+        light.palette.token_color(TokenColor::Default, RowKind::Ctx),
-+        Some(light.palette.text)
-     );
-     assert_eq!(
--        light.palette.syntax_token_color("text", RowKind::Add),
--        Some(light.palette.add_syntax_text)
-+        light.palette.token_color(TokenColor::Default, RowKind::Add),
-+        Some(light.palette.add_text)
-     );
-     assert_eq!(
--        light.palette.syntax_token_color("text", RowKind::Del),
--        Some(light.palette.del_syntax_text)
-+        light.palette.token_color(TokenColor::Default, RowKind::Del),
-+        Some(light.palette.del_text)
-     );
-     assert_eq!(
--        light.palette.syntax_token_color("text", RowKind::Mod),
--        Some(light.palette.syntax_text)
-+        light.palette.token_color(TokenColor::Default, RowKind::Mod),
-+        Some(light.palette.text)
-     );
--    let yansi_rendered = light.render_token("text", "yansi", "ctx", None, None);
-+    let yansi_rendered = light.render_token(TokenColor::Default, "yansi", "ctx", None, None);
-     assert!(
-         yansi_rendered.contains("\x1b[38;2;36;41;47m"),
-         "yansi in light theme must have dark charcoal fg: {yansi_rendered:?}"
-     );
-
-@@ -400,26 +564,38 @@
-         contrast_ratio(p.del_fg, p.bg_base) >= 4.5,
-         "del_fg must have >= 4.5 contrast"
-     );
-     assert!(
--        contrast_ratio(p.syntax_keyword, p.bg_base) >= 4.5,
--        "syntax_keyword must have >= 4.5 contrast"
-+        contrast_ratio(p.keyword, p.bg_base) >= 4.5,
-+        "keyword must have >= 4.5 contrast"
-+    );
-+    assert!(
-+        contrast_ratio(p.function, p.bg_base) >= 4.5,
-+        "function must have >= 4.5 contrast"
-+    );
-+    assert!(
-+        contrast_ratio(p.string, p.bg_base) >= 4.5,
-+        "string must have >= 4.5 contrast"
-+    );
-+    assert!(
-+        contrast_ratio(p.code, p.bg_base) >= 4.5,
-+        "code must have >= 4.5 contrast"
-     );
-     assert!(
--        contrast_ratio(p.syntax_function, p.bg_base) >= 4.5,
--        "syntax_function must have >= 4.5 contrast"
-+        contrast_ratio(p.table_border, p.bg_base) >= 4.5,
-+        "table_border must have >= 4.5 contrast"
-     );
-     assert!(
--        contrast_ratio(p.syntax_string, p.bg_base) >= 4.5,
--        "syntax_string must have >= 4.5 contrast"
-+        contrast_ratio(p.table_header, p.bg_base) >= 4.5,
-+        "table_header must have >= 4.5 contrast"
-     );
-     assert!(
--        contrast_ratio(p.syntax_number, p.bg_base) >= 4.5,
--        "syntax_number must have >= 4.5 contrast"
-+        contrast_ratio(p.number, p.bg_base) >= 4.5,
-+        "number must have >= 4.5 contrast"
-     );
-     assert!(
--        contrast_ratio(p.syntax_type, p.bg_base) >= 4.5,
--        "syntax_type must have >= 4.5 contrast"
-+        contrast_ratio(p.typ, p.bg_base) >= 4.5,
-+        "typ must have >= 4.5 contrast"
-     );
-     assert!(
-         contrast_ratio(p.modal_text, p.modal_bg) >= 4.5,
-         "modal_text must have >= 4.5 contrast against modal_bg"
-
-@@ -436,18 +612,18 @@
-         contrast_ratio(p.count_dels, p.bg_base) >= 4.5,
-         "count_dels must have >= 4.5 contrast"
-     );
-     assert!(
--        contrast_ratio(p.syntax_text, p.bg_base) >= 4.5,
--        "syntax_text must have >= 4.5 contrast"
-+        contrast_ratio(p.text, p.bg_base) >= 4.5,
-+        "text must have >= 4.5 contrast"
-     );
-     assert!(
--        contrast_ratio(p.add_syntax_text, p.add_tint_bg) >= 4.5,
--        "add_syntax_text must have >= 4.5 contrast against add_tint_bg"
-+        contrast_ratio(p.add_text, p.add_tint_bg) >= 4.5,
-+        "add_text must have >= 4.5 contrast against add_tint_bg"
-     );
-     assert!(
--        contrast_ratio(p.del_syntax_text, p.del_tint_bg) >= 4.5,
--        "del_syntax_text must have >= 4.5 contrast against del_tint_bg"
-+        contrast_ratio(p.del_text, p.del_tint_bg) >= 4.5,
-+        "del_text must have >= 4.5 contrast against del_tint_bg"
-     );
- }
- 
- #[test]
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-syntax/Cargo.toml</b> <code>(329B ➞ 358B: -0 +1)</code></summary>
-
-```diff
-@@ -7,5 +7,6 @@
- 
- [dependencies]
- regex = { workspace = true }
- pulldown-cmark = { workspace = true }
-+serde = { workspace = true }
- tracing = { workspace = true }
 ```
 
 </details>
@@ -9228,182 +4180,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-syntax/src/color.rs</b> <code>(added, 4.7kB: -0 +167)</code></summary>
-
-```diff
-@@ -0,0 +1,167 @@
-+//! Semantic token color classifications and wire contract representations.
-+
-+use std::{convert::Infallible, fmt, str::FromStr};
-+
-+use serde::{Deserialize, Deserializer, Serialize, Serializer};
-+
-+/// Semantic token color classification across syntax and markdown renderers.
-+///
-+/// Encoded as a 1-byte enum (`#[repr(u8)]`) supporting `Copy` with zero
-+/// allocations.
-+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-+#[repr(u8)]
-+pub enum TokenColor {
-+    /// Unstyled base text color matching the line/row context (e.g. normal
-+    /// text, addition text, deletion text). Serializes to `null` on the
-+    /// wire.
-+    #[default]
-+    Default,
-+
-+    // --- Syntax Colors ---
-+    /// Operator (`opr`)
-+    Operator,
-+    /// Keyword (`kwd`)
-+    Keyword,
-+    /// Function / method (`fun`)
-+    Function,
-+    /// Type / struct / enum (`typ`)
-+    Type,
-+    /// String literal (`str`)
-+    String,
-+    /// Number / numeric literal (`num`)
-+    Number,
-+    /// Comment (`com`)
-+    Comment,
-+
-+    // --- Markdown & Structural Diff Colors ---
-+    /// Bold text (`bld`)
-+    Bold,
-+    /// Italic text (`ita`)
-+    Italic,
-+    /// Link text (`lnk`)
-+    Link,
-+    /// URL text (`url`)
-+    Url,
-+    /// Thematic rule / separator (`rul`)
-+    Rule,
-+    /// Delimiters & punctuation (`dlm`)
-+    Delimiter,
-+    /// Strikethrough text (`stk`)
-+    Strike,
-+    /// Inline code span (`cde`)
-+    Code,
-+    /// Table border (`tbo`)
-+    TableBorder,
-+    /// Table header (`thd`)
-+    TableHeader,
-+    /// Link border / brackets (`lbo`)
-+    LinkBorder,
-+    /// Quote border / blockquote chevron (`qbo`)
-+    QuoteBorder,
-+    /// Fence border / code block fence (`fbo`)
-+    FenceBorder,
-+}
-+
-+impl TokenColor {
-+    /// Returns `true` if this is the unstyled default text color.
-+    #[inline]
-+    pub const fn is_default(self) -> bool {
-+        matches!(self, Self::Default)
-+    }
-+
-+    /// The canonical 3-letter wire code, or `None` if `TokenColor::Default`.
-+    #[inline]
-+    pub const fn wire_code(self) -> Option<&'static str> {
-+        match self {
-+            Self::Default => None,
-+            Self::Operator => Some("opr"),
-+            Self::Keyword => Some("kwd"),
-+            Self::Function => Some("fun"),
-+            Self::Type => Some("typ"),
-+            Self::String => Some("str"),
-+            Self::Number => Some("num"),
-+            Self::Comment => Some("com"),
-+            Self::Bold => Some("bld"),
-+            Self::Italic => Some("ita"),
-+            Self::Link => Some("lnk"),
-+            Self::Url => Some("url"),
-+            Self::Rule => Some("rul"),
-+            Self::Delimiter => Some("dlm"),
-+            Self::Strike => Some("stk"),
-+            Self::Code => Some("cde"),
-+            Self::TableBorder => Some("tbo"),
-+            Self::TableHeader => Some("thd"),
-+            Self::LinkBorder => Some("lbo"),
-+            Self::QuoteBorder => Some("qbo"),
-+            Self::FenceBorder => Some("fbo"),
-+        }
-+    }
-+
-+    /// Parse from a wire string. Handles legacy `"txt"` and empty `""`
-+    /// gracefully as `Default`.
-+    pub fn from_wire_code(s: &str) -> Self {
-+        match s {
-+            "opr" => Self::Operator,
-+            "kwd" => Self::Keyword,
-+            "fun" => Self::Function,
-+            "typ" => Self::Type,
-+            "str" => Self::String,
-+            "num" => Self::Number,
-+            "com" => Self::Comment,
-+            "bld" => Self::Bold,
-+            "ita" => Self::Italic,
-+            "lnk" => Self::Link,
-+            "url" => Self::Url,
-+            "rul" => Self::Rule,
-+            "dlm" => Self::Delimiter,
-+            "stk" => Self::Strike,
-+            "cde" => Self::Code,
-+            "tbo" => Self::TableBorder,
-+            "thd" => Self::TableHeader,
-+            "lbo" => Self::LinkBorder,
-+            "qbo" => Self::QuoteBorder,
-+            "fbo" => Self::FenceBorder,
-+            _ => Self::Default,
-+        }
-+    }
-+}
-+
-+impl FromStr for TokenColor {
-+    type Err = Infallible;
-+
-+    fn from_str(s: &str) -> Result<Self, Self::Err> {
-+        Ok(Self::from_wire_code(s))
-+    }
-+}
-+
-+impl fmt::Display for TokenColor {
-+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-+        if let Some(code) = self.wire_code() {
-+            f.write_str(code)
-+        } else {
-+            f.write_str("")
-+        }
-+    }
-+}
-+
-+impl Serialize for TokenColor {
-+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-+    where
-+        S: Serializer,
-+    {
-+        match self.wire_code() {
-+            Some(code) => serializer.serialize_str(code),
-+            None => serializer.serialize_none(),
-+        }
-+    }
-+}
-+
-+impl<'de> Deserialize<'de> for TokenColor {
-+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-+    where
-+        D: Deserializer<'de>,
-+    {
-+        let opt = Option::<&str>::deserialize(deserializer)?;
-+        Ok(opt.map(Self::from_wire_code).unwrap_or(Self::Default))
-+    }
-+}
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-syntax/src/lib.rs</b> <code>(2.1kB: -3 +6)</code></summary>
 
 ```diff
@@ -9454,37 +4230,6 @@
  
  #[cfg(test)]
  mod tests;
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-syntax/src/markdown/tests.rs</b> <code>(16kB: -2 +3)</code></summary>
-
-```diff
-@@ -1,8 +1,9 @@
- //! Unit tests for note-agnostic Markdown classification.
- 
-+use std::{borrow::Cow, ops::Range};
-+
- use super::*;
--use std::borrow::Cow;
- 
- fn text_of<'a>(span: &'a Span<'a>) -> &'a str {
-     match span {
-         Span::Text(t) => t,
-
-@@ -355,9 +356,9 @@
- fn test_pulldown_item_range_includes_trailing_blank() {
-     use pulldown_cmark::{Options, Parser};
-     let src = "- one\n\n- two";
-     let opts = Options::ENABLE_TASKLISTS | Options::ENABLE_GFM;
--    let items: Vec<std::ops::Range<usize>> = Parser::new_ext(src, opts)
-+    let items: Vec<Range<usize>> = Parser::new_ext(src, opts)
-         .into_offset_iter()
-         .filter_map(|(ev, range)| match ev {
-             pulldown_cmark::Event::Start(pulldown_cmark::Tag::Item) => Some(range),
-             _ => None,
 ```
 
 </details>
@@ -10383,33 +5128,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/actions/tests.rs</b> <code>(6kB: -2 +2)</code></summary>
-
-```diff
-@@ -1,5 +1,5 @@
--use std::fs;
-+use std::{fs, path::PathBuf};
- 
- use super::*;
- 
- #[test]
-
-@@ -11,9 +11,9 @@
-     assert_eq!(parse_hunk_header("@@ -1 +1 @@"), Some((1, 1)));
-     assert_eq!(parse_hunk_header("invalid"), None);
- }
- 
--fn setup_test_git_repo() -> (tempfile::TempDir, std::path::PathBuf) {
-+fn setup_test_git_repo() -> (tempfile::TempDir, PathBuf) {
-     let dir = tempfile::tempdir().unwrap();
- 
-     let run = |args: &[&str]| {
-         let out = Command::new("git")
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-tui/src/app.rs</b> <code>(14kB: -14 +20)</code></summary>
 
 ```diff
@@ -10539,1101 +5257,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/collapse/tests.rs</b> <code>(23kB: -28 +35)</code></summary>
-
-```diff
-@@ -1,4 +1,11 @@
-+use std::{
-+    collections::HashMap,
-+    sync::mpsc,
-+    thread,
-+    time::{Duration, Instant},
-+};
-+
- use crate::{
-     app::{AppState, temp_notes_path},
-     command::TuiCommand,
-     core::{PipelineOptions, pipeline::run_pipeline_full},
-
-@@ -324,14 +331,14 @@
-         "streaming indicator must be active while loading"
-     );
- 
-     // Wait up to 500ms for the background worker to finish
--    let start = std::time::Instant::now();
-+    let start = Instant::now();
-     while !state.poll_on_demand() {
--        if start.elapsed() > std::time::Duration::from_millis(500) {
-+        if start.elapsed() > Duration::from_millis(500) {
-             panic!("timed out waiting for async on-demand load");
-         }
--        std::thread::sleep(std::time::Duration::from_millis(5));
-+        thread::sleep(Duration::from_millis(5));
-     }
- 
-     assert!(!state.loading_files.contains(&0));
-     assert!(
-
-@@ -346,13 +353,13 @@
-     file_count: usize,
-     rows_per_file: usize,
- ) -> (
-     AppState,
--    std::sync::mpsc::Sender<(usize, crate::core::wire::OutputFile)>,
-+    mpsc::Sender<(usize, crate::core::wire::OutputFile)>,
- ) {
-     let mut diff = String::new();
--    let mut new_map = std::collections::HashMap::new();
--    let mut old_map = std::collections::HashMap::new();
-+    let mut new_map = HashMap::new();
-+    let mut old_map = HashMap::new();
- 
-     for i in 0..file_count {
-         let name = format!("file_{i:02}.rs");
-         diff.push_str(&format!(
-
-@@ -389,9 +396,9 @@
-         state.output.files[i].release_rendered_memory();
-     }
-     state.rebuild_flat_preserving_cursor(0);
- 
--    let (tx, rx) = std::sync::mpsc::channel();
-+    let (tx, rx) = mpsc::channel();
-     state.on_demand_tx = Some(tx.clone());
-     state.on_demand_rx = Some(rx);
- 
-     (state, tx)
-
-@@ -429,14 +436,14 @@
-         "scroll must NOT have moved before the file loaded"
-     );
- 
-     // Wait for the background worker to finish loading.
--    let start = std::time::Instant::now();
-+    let start = Instant::now();
-     while !state.poll_on_demand() {
--        if start.elapsed() > std::time::Duration::from_millis(1000) {
-+        if start.elapsed() > Duration::from_millis(1000) {
-             panic!("timed out waiting for async on-demand load");
-         }
--        std::thread::sleep(std::time::Duration::from_millis(5));
-+        thread::sleep(Duration::from_millis(5));
-     }
- 
-     // AFTER load completes:
-     // The file is loaded with 10 diff lines.
-
-@@ -475,14 +482,14 @@
-     );
- 
-     state.toggle_file_collapse(18);
- 
--    let start = std::time::Instant::now();
-+    let start = Instant::now();
-     while !state.poll_on_demand() {
--        if start.elapsed() > std::time::Duration::from_millis(1000) {
-+        if start.elapsed() > Duration::from_millis(1000) {
-             panic!("timed out waiting for async on-demand load");
-         }
--        std::thread::sleep(std::time::Duration::from_millis(5));
-+        thread::sleep(Duration::from_millis(5));
-     }
- 
-     assert!(state.is_file_loaded(18));
-     // 20% of 20 = 4 lines. Lines below was 2 (rows 18 and 19).
-
-@@ -505,14 +512,14 @@
- 
-     // File 0 is at row 0 (top of viewport).
-     state.toggle_file_collapse(0);
- 
--    let start = std::time::Instant::now();
-+    let start = Instant::now();
-     while !state.poll_on_demand() {
--        if start.elapsed() > std::time::Duration::from_millis(1000) {
-+        if start.elapsed() > Duration::from_millis(1000) {
-             panic!("timed out waiting for async on-demand load");
-         }
--        std::thread::sleep(std::time::Duration::from_millis(5));
-+        thread::sleep(Duration::from_millis(5));
-     }
- 
-     assert!(state.is_file_loaded(0));
-     assert_eq!(
-
-@@ -534,14 +541,14 @@
-     state.row_idx = 24;
- 
-     state.toggle_file_collapse(24);
- 
--    let start = std::time::Instant::now();
-+    let start = Instant::now();
-     while !state.poll_on_demand() {
--        if start.elapsed() > std::time::Duration::from_millis(1000) {
-+        if start.elapsed() > Duration::from_millis(1000) {
-             panic!("timed out waiting for async on-demand load");
-         }
--        std::thread::sleep(std::time::Duration::from_millis(5));
-+        thread::sleep(Duration::from_millis(5));
-     }
- 
-     assert!(state.is_file_loaded(24));
-     // Target fill is 4 (20% of 20), but file 24 only has 3 visual lines total!
-
-@@ -567,14 +574,14 @@
-     state.row_idx = 5; // Header of file 5 is at visual line 5, currently at the top of the viewport (screen row 0).
- 
-     state.toggle_file_collapse(24);
- 
--    let start = std::time::Instant::now();
-+    let start = Instant::now();
-     while !state.poll_on_demand() {
--        if start.elapsed() > std::time::Duration::from_millis(1000) {
-+        if start.elapsed() > Duration::from_millis(1000) {
-             panic!("timed out waiting for async on-demand load");
-         }
--        std::thread::sleep(std::time::Duration::from_millis(5));
-+        thread::sleep(Duration::from_millis(5));
-     }
- 
-     assert!(state.is_file_loaded(24));
-     // Scroll moved from 5 to 8.
-
-@@ -640,14 +647,14 @@
-     state.execute(TuiCommand::MoveUp(1));
-     assert_eq!(state.row_idx, 23);
- 
-     // Wait for the background worker to finish loading
--    let start = std::time::Instant::now();
-+    let start = Instant::now();
-     while !state.poll_on_demand() {
--        if start.elapsed() > std::time::Duration::from_millis(1000) {
-+        if start.elapsed() > Duration::from_millis(1000) {
-             panic!("timed out waiting for async on-demand load");
-         }
--        std::thread::sleep(std::time::Duration::from_millis(5));
-+        thread::sleep(Duration::from_millis(5));
-     }
- 
-     assert!(state.is_file_loaded(24));
-     // Since the user moved cursor while streaming, we do NOT jump downwards!
-
-@@ -673,14 +680,14 @@
-     // While still streaming, user performs a UI change (e.g. toggles raw diff)
-     state.execute(TuiCommand::ToggleRawDiff);
- 
-     // Wait for background worker to finish
--    let start = std::time::Instant::now();
-+    let start = Instant::now();
-     while !state.poll_on_demand() {
--        if start.elapsed() > std::time::Duration::from_millis(1000) {
-+        if start.elapsed() > Duration::from_millis(1000) {
-             panic!("timed out waiting for async on-demand load");
-         }
--        std::thread::sleep(std::time::Duration::from_millis(5));
-+        thread::sleep(Duration::from_millis(5));
-     }
- 
-     assert!(state.is_file_loaded(24));
-     // Must not jump downwards to scroll file 24 into view
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/context.rs</b> <code>(28kB: -19 +6)</code></summary>
-
-```diff
-@@ -1,7 +1,9 @@
-+use std::mem;
-+
- use crate::core::{
-     DEFAULT_CONTEXT_LINES,
--    parse::{RowKind, Spans},
-+    parse::RowKind,
-     wire::{OutputFile, OutputHunk, OutputRow},
- };
- 
- use super::{
-
-@@ -300,19 +302,16 @@
-                     kind: RowKind::Ctx,
-                     mov_side: None,
-                     new_line: Some(new_num),
-                     old_line: Some(old_num),
--                    text,
--                    del_text: None,
--                    spans: Spans::default(),
-                     runs,
-                     wholesale: false,
-                     group: None,
-                 });
-             }
- 
-             let mut new_h0_rows = down_rows.clone();
--            new_h0_rows.extend(std::mem::take(&mut f.hunks[0].rows));
-+            new_h0_rows.extend(mem::take(&mut f.hunks[0].rows));
-             f.hunks[0].rows = new_h0_rows;
-             f.hunks[0].old_start -= down_count as u32;
-             f.hunks[0].new_start -= down_count as u32;
-             f.hunks[0].old_count += down_count as u32;
-
-@@ -373,11 +372,8 @@
-                     kind: RowKind::Ctx,
-                     mov_side: None,
-                     new_line: Some(new_num),
-                     old_line: Some(old_num),
--                    text,
--                    del_text: None,
--                    spans: Spans::default(),
-                     runs,
-                     wholesale: false,
-                     group: None,
-                 });
-
-@@ -399,9 +395,9 @@
-                     }
-                 }
-             } else {
-                 let mut new_h2_rows = down_rows.clone();
--                new_h2_rows.extend(std::mem::take(&mut f.hunks[next_hi].rows));
-+                new_h2_rows.extend(mem::take(&mut f.hunks[next_hi].rows));
-                 f.hunks[next_hi].rows = new_h2_rows;
-                 f.hunks[next_hi].old_start -= down_count as u32;
-                 f.hunks[next_hi].new_start -= down_count as u32;
-                 f.hunks[next_hi].old_count += down_count as u32;
-
-@@ -502,11 +498,8 @@
-                     kind: RowKind::Ctx,
-                     mov_side: None,
-                     new_line: Some(new_num),
-                     old_line: Some(old_num),
--                    text,
--                    del_text: None,
--                    spans: Spans::default(),
-                     runs,
-                     wholesale: false,
-                     group: None,
-                 });
-
-@@ -570,11 +563,8 @@
-                     kind: RowKind::Ctx,
-                     mov_side: None,
-                     new_line: Some(new_num),
-                     old_line: Some(old_num),
--                    text,
--                    del_text: None,
--                    spans: Spans::default(),
-                     runs,
-                     wholesale: false,
-                     group: None,
-                 });
-
-@@ -672,11 +662,8 @@
-                 kind: RowKind::Ctx,
-                 mov_side: None,
-                 new_line: Some(new_num),
-                 old_line: Some(old_num),
--                text,
--                del_text: None,
--                spans: Spans::default(),
-                 runs,
-                 wholesale: false,
-                 group: None,
-             }
-
-@@ -705,9 +692,9 @@
- 
-         f.hunks[hi].rows.extend(top_rows.clone());
-         {
-             let mut new_h2_rows = bottom_rows.clone();
--            new_h2_rows.extend(std::mem::take(&mut f.hunks[hi + 1].rows));
-+            new_h2_rows.extend(mem::take(&mut f.hunks[hi + 1].rows));
-             f.hunks[hi + 1].rows = new_h2_rows;
-         }
- 
-         if merged {
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/flat.rs</b> <code>(7kB: -3 +5)</code></summary>
-
-```diff
-@@ -1,6 +1,8 @@
- //! Flat model — construction and indexing of the visual flat list.
- 
-+use std::collections::HashSet;
-+
- use crate::{
-     core::{
-         parse::RowKind,
-         wire::{OutputFile, PipelineOutput},
-
-@@ -12,9 +14,9 @@
- 
- impl AppState {
-     pub(crate) fn build_visual_flat(
-         output: &PipelineOutput,
--        collapsed_files: &std::collections::HashSet<usize>,
-+        collapsed_files: &HashSet<usize>,
-     ) -> (Vec<FlatRow>, Vec<HunkStart>) {
-         let flat = Self::build_flat(output, collapsed_files);
-         let hunk_starts = Self::build_hunk_starts(output, &flat);
-         (flat, hunk_starts)
-
-@@ -24,9 +26,9 @@
-     /// hunk an `@@` header row and the hunk rows exactly as loaded in the diff.
-     /// Hunk navigation jumps to the `@@` rows.
-     pub(crate) fn build_raw_flat(
-         output: &PipelineOutput,
--        collapsed_files: &std::collections::HashSet<usize>,
-+        collapsed_files: &HashSet<usize>,
-     ) -> (Vec<FlatRow>, Vec<HunkStart>) {
-         let mut flat = Vec::new();
-         let mut hunk_starts = Vec::new();
- 
-
-@@ -69,9 +71,9 @@
- 
-     /// Build the flat row list (shared by the visual and raw representations).
-     pub(crate) fn build_flat(
-         output: &PipelineOutput,
--        collapsed_files: &std::collections::HashSet<usize>,
-+        collapsed_files: &HashSet<usize>,
-     ) -> Vec<FlatRow> {
-         let mut flat = Vec::new();
-         for (fi, f) in output.files.iter().enumerate() {
-             flat.push(Self::file_header_row(fi));
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/flat/tests.rs</b> <code>(18kB: -20 +9)</code></summary>
-
-```diff
-@@ -1,14 +1,15 @@
--use std::{fs, path::Path};
-+use std::{collections::HashMap, fs, path::Path, process};
- 
- use crate::{
-     app::{AppState, temp_notes_path},
-     core::{
-         PipelineOptions,
-         counts::FileCounts,
-+        merge::RunKind,
-         parse::RowKind,
-         pipeline::run_pipeline_full,
--        wire::{OutputFile, OutputHunk, OutputRow, PipelineOutput},
-+        wire::{OutputFile, OutputHunk, OutputRow, OutputRun, PipelineOutput},
-     },
-     render::Badge,
-     view::hunk_divider_text,
- };
-
-@@ -124,12 +125,9 @@
-                 kind: RowKind::Add,
-                 mov_side: None,
-                 new_line: Some(1),
-                 old_line: None,
--                text: "fn new_untracked() {}".to_string(),
--                del_text: None,
--                spans: Default::default(),
--                runs: Vec::new(),
-+                runs: vec![OutputRun::new(RunKind::Add, "fn new_untracked() {}")],
-                 wholesale: false,
-                 group: None,
-             }],
-         }],
-
-@@ -210,9 +208,9 @@
- similarity index 100%
- rename from src/old.rs
- rename to src/new.rs
- "#;
--    let mut new_content = std::collections::HashMap::new();
-+    let mut new_content = HashMap::new();
-     new_content.insert(
-         "src/new.rs".to_string(),
-         "fn alpha() {\n    println!(\"hello\");\n}\n".to_string(),
-     );
-
-@@ -477,12 +475,9 @@
-             kind: RowKind::Ctx,
-             mov_side: None,
-             new_line: Some(i),
-             old_line: Some(i),
--            text: format!("ctx {i}"),
--            del_text: None,
--            spans: Default::default(),
--            runs: vec![],
-+            runs: vec![OutputRun::new(RunKind::Ctx, format!("ctx {i}"))],
-             wholesale: false,
-             group: None,
-         });
-     }
-
-@@ -491,12 +486,9 @@
-             kind: RowKind::Del,
-             mov_side: None,
-             new_line: None,
-             old_line: Some(old),
--            text: format!("del {old}"),
--            del_text: None,
--            spans: Default::default(),
--            runs: vec![],
-+            runs: vec![OutputRun::new(RunKind::Del, format!("del {old}"))],
-             wholesale: false,
-             group: None,
-         });
-     }
-
-@@ -515,12 +507,9 @@
-             kind: RowKind::Add,
-             mov_side: None,
-             new_line: Some(111 + i),
-             old_line: None,
--            text: format!("add {}", 111 + i),
--            del_text: None,
--            spans: Default::default(),
--            runs: vec![],
-+            runs: vec![OutputRun::new(RunKind::Add, format!("add {}", 111 + i))],
-             wholesale: false,
-             group: None,
-         });
-     }
-
-@@ -597,9 +586,9 @@
- }
- 
- #[test]
- fn test_palette_rs_commit_hunk_starts_not_interleaved() {
--    let output = std::process::Command::new("git")
-+    let output = process::Command::new("git")
-         .args([
-             "diff",
-             "7e0caab~..7e0caab",
-             "--",
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/geometry.rs</b> <code>(21kB: -10 +12)</code></summary>
-
-```diff
-@@ -1,7 +1,7 @@
- //! Geometry — pure width-dependent layout calculations.
- 
--use std::collections::HashMap;
-+use std::{collections::HashMap, panic::Location, time::Instant, vec::Vec};
- 
- use crate::render::{display_text, width::display_width};
- 
- use super::AppState;
-
-@@ -31,9 +31,9 @@
-     #[track_caller]
-     pub(crate) fn bump_content(&mut self) {
-         self.geo_cache.iter_mut().for_each(|slot| *slot = None);
-         tracing::debug!(
--            caller = %std::panic::Location::caller(),
-+            caller = %Location::caller(),
-             "geometry cache invalidated (content)"
-         );
-     }
- 
-
-@@ -42,9 +42,9 @@
-     #[track_caller]
-     pub(crate) fn bump_notes(&mut self) {
-         self.geo_cache.iter_mut().for_each(|slot| *slot = None);
-         tracing::debug!(
--            caller = %std::panic::Location::caller(),
-+            caller = %Location::caller(),
-             "geometry cache invalidated (notes)"
-         );
-     }
- 
-
-@@ -101,18 +101,20 @@
-         }
-         let Some(r) = self.row_of(item) else {
-             return 1;
-         };
-+        let text = r.text();
-         if self.raw_diff {
-             let text_cols = content_width.saturating_sub(6).max(1);
--            let exp = crate::render::expand_tabs(&r.text, 4);
-+            let exp = crate::render::expand_tabs(&text, 4);
-             let len = display_width(exp);
-             if len == 0 { 1 } else { len.div_ceil(text_cols) }
-         } else {
-             let text_cols = content_width.saturating_sub(6).max(1);
-+            let del_text = r.del_text();
-             let disp = display_text(
--                &r.text,
--                r.del_text.as_deref(),
-+                &text,
-+                del_text.as_deref(),
-                 r.kind,
-                 &r.runs,
-                 self.col_offset,
-                 self.word_diff,
-
-@@ -162,9 +164,9 @@
-         fi: usize,
-         content_width: usize,
-         starts: &[usize],
-         seg_counts: &[usize],
--        callouts: &std::collections::HashMap<usize, Vec<String>>,
-+        callouts: &HashMap<usize, Vec<String>>,
-     ) -> Option<usize> {
-         if self.raw_diff || self.hunk_trailing_gap(fi) == 0 {
-             return None;
-         }
-
-@@ -176,9 +178,9 @@
-             .find(|hs| hs.flat == last_row)
-             .map(|hs| self.hunk_div_seg_count(hs.file, hs.hunk, content_width))
-             .unwrap_or(0);
-         let row_segs = seg_counts.get(last_row).copied().unwrap_or(1);
--        let note_lines = callouts.get(&last_row).map_or(0, std::vec::Vec::len);
-+        let note_lines = callouts.get(&last_row).map_or(0, Vec::len);
-         Some(s + div_lines + row_segs + note_lines)
-     }
- 
-     /// Visual line offset where the bottom (trailing gap) divider of `file[fi]`
-
-@@ -328,9 +330,9 @@
-         }) {
-             tracing::trace!(content_width, rows = self.flat.len(), "geometry cache hit");
-             return hit.clone();
-         }
--        let started = std::time::Instant::now();
-+        let started = Instant::now();
-         let callouts = self.note_callouts(content_width);
-         let (starts, counts, seg_counts, nav_counts, total_vis_lines) =
-             self.compute_geometry(content_width, &callouts);
-         tracing::debug!(
-
-@@ -398,9 +400,9 @@
-             } else {
-                 0
-             };
-             let row_segs = self.row_seg_count(idx, content_width);
--            let note_lines = callouts.get(&idx).map_or(0, std::vec::Vec::len);
-+            let note_lines = callouts.get(&idx).map_or(0, Vec::len);
-             let trailing_gap_lines = if !self.raw_diff
-                 && !item.is_file_header
-                 && idx == self.last_row_of_file(item.file_idx)
-             {
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/geometry/tests.rs</b> <code>(14kB: -2 +8)</code></summary>
-
-```diff
-@@ -1,9 +1,15 @@
- use std::collections::HashMap;
- 
- use crate::{
-     app::{AppState, temp_notes_path},
--    core::{PipelineOptions, parse::RowKind, pipeline::run_pipeline_full, wire::PipelineOutput},
-+    core::{
-+        PipelineOptions,
-+        merge::RunKind,
-+        parse::RowKind,
-+        pipeline::run_pipeline_full,
-+        wire::{OutputRun, PipelineOutput},
-+    },
-     view::{truncate_pad, visible_width},
- };
- 
- fn sample_output() -> PipelineOutput {
-
-@@ -82,9 +88,9 @@
- #[test]
- fn test_word_wrap_and_visual_subline_navigation() {
-     let mut out = sample_output();
-     // Add a very long line to file 0 (row 1 in diff, not the hunk divider row)
--    out.files[0].rows[1].text = "A".repeat(150);
-+    out.files[0].rows[1].runs = vec![OutputRun::new(RunKind::Ctx, "A".repeat(150))];
-     let mut state = AppState::new(
-         out,
-         "test_repo".into(),
-         temp_notes_path(),
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/navigation.rs</b> <code>(17kB: -2 +4)</code></summary>
-
-```diff
-@@ -1,6 +1,8 @@
- //! Navigation — viewport and cursor movement.
- 
-+use std::time::Instant;
-+
- use super::AppState;
- 
- impl AppState {
-     /// Viewport jump margin: 1/10 of the viewport height (rounded half-up,
-
-@@ -271,9 +273,9 @@
-     pub fn page_down(&mut self) {
-         if self.flat.is_empty() {
-             return;
-         }
--        let started = std::time::Instant::now();
-+        let started = Instant::now();
-         let scroll_before = self.scroll;
-         let geo = self.cached_geometry(self.last_content_width);
-         let starts = geo.starts;
-         let nav_counts = geo.nav_counts;
-
-@@ -331,9 +333,9 @@
-     pub fn page_up(&mut self) {
-         if self.flat.is_empty() {
-             return;
-         }
--        let started = std::time::Instant::now();
-+        let started = Instant::now();
-         let scroll_before = self.scroll;
-         let geo = self.cached_geometry(self.last_content_width);
-         let starts = geo.starts;
-         let counts = geo.counts;
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/navigation/tests.rs</b> <code>(37kB ➞ 38kB: -10 +13)</code></summary>
-
-```diff
-@@ -1,7 +1,12 @@
- use crate::{
-     app::{AppState, temp_notes_path},
--    core::{PipelineOptions, pipeline::run_pipeline_full, wire::PipelineOutput},
-+    core::{
-+        PipelineOptions,
-+        merge::RunKind,
-+        pipeline::run_pipeline_full,
-+        wire::{OutputRun, PipelineOutput},
-+    },
- };
- 
- fn sample_output() -> PipelineOutput {
-     let diff = r#"diff --git a/filesystem.rs b/filesystem.rs
-
-@@ -9,11 +14,11 @@
- --- a/filesystem.rs
- +++ b/filesystem.rs
- @@ -1025,6 +1025,8 @@ fn test() {
-       let x = 1;
-- -    // old comment — em dash
-- +    // new comment — em dash updated
-- +    let y = 2;
-+-    // old comment — em dash
-++    // new comment — em dash updated
-++    let y = 2;
-  }
- "#;
-     let new_content = [(
-         "filesystem.rs".to_string(),
-
-@@ -905,10 +910,11 @@
- #[test]
- fn test_hunk_jump_from_hunkless_banner_falls_back_to_row() {
-     use crate::core::{
-         counts::FileCounts,
-+        merge::RunKind,
-         parse::RowKind,
--        wire::{OutputFile, OutputHunk, OutputRow},
-+        wire::{OutputFile, OutputHunk, OutputRow, OutputRun},
-     };
- 
-     let diff = r#"diff --git a/tracked.rs b/tracked.rs
- index 1111111..2222222 100644
-
-@@ -946,12 +952,9 @@
-                     kind: RowKind::Add,
-                     mov_side: None,
-                     new_line: Some(1),
-                     old_line: None,
--                    text: "fn new_untracked() {}".to_string(),
--                    del_text: None,
--                    spans: Default::default(),
--                    runs: Vec::new(),
-+                    runs: vec![OutputRun::new(RunKind::Add, "fn new_untracked() {}")],
-                     wholesale: false,
-                     group: None,
-                 }],
-             }],
-
-@@ -1104,9 +1107,9 @@
- 
- #[test]
- fn test_viewport_scrolling_through_tall_wrapped_diff_line_without_min_vis_snap() {
-     let mut out = sample_output();
--    out.files[0].rows[0].text = "word ".repeat(300);
-+    out.files[0].rows[0].runs = vec![OutputRun::new(RunKind::Ctx, "word ".repeat(300))];
-     let mut state = AppState::new(
-         out,
-         "test_repo".into(),
-         temp_notes_path(),
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/notes.rs</b> <code>(22kB: -13 +13)</code></summary>
-
-```diff
-@@ -1,7 +1,7 @@
- //! Notes — draft commit/delete and callout generation.
- 
--use std::collections::HashMap;
-+use std::{collections::HashMap, process};
- 
- use crate::render::ColorExt;
- 
- use crate::core::notes::{
-
-@@ -170,11 +170,11 @@
-                 .and_then(|p| self.flat.get(p))
-                 .and_then(|fr| self.row_of(fr))
-                 .map(|r| {
-                     if sel.side_is_new {
--                        r.text.clone()
-+                        r.new_text()
-                     } else {
--                        r.del_text.as_deref().unwrap_or(&r.text).to_string()
-+                        r.old_text()
-                     }
-                 });
-             (
-                 file.path.clone(),
-
-@@ -196,13 +196,9 @@
-             let Some(c) = Self::row_coord(r) else {
-                 return;
-             };
-             let is_new = r.new_line.is_some();
--            let text = if is_new {
--                r.text.clone()
--            } else {
--                r.del_text.as_deref().unwrap_or(&r.text).to_string()
--            };
-+            let text = if is_new { r.new_text() } else { r.old_text() };
-             (file.path.clone(), c, c, is_new, Some(text))
-         };
-         self.note_id_counter += 1;
-         let created_at = now_millis();
-
-@@ -211,9 +207,9 @@
-         let note = ReviewNote {
-             id: format!(
-                 "{:x}-{:x}-{:x}",
-                 created_at,
--                std::process::id(),
-+                process::id(),
-                 self.note_id_counter
-             ),
-             file,
-             side: if is_new { Side::New } else { Side::Old },
-
-@@ -371,19 +367,19 @@
-         for (file_idx, f) in self.output.files.iter().enumerate() {
-             let banner_idx = self.first_row_of_file(file_idx);
-             for n in notes_for_file(&self.notes, &self.notes_key, &f.path) {
-                 let mut at: Option<usize> = None;
--                let mut anchor_line_content: Option<&str> = None;
-+                let mut anchor_line_content: Option<String> = None;
-                 for (i, item) in self.flat.iter().enumerate() {
-                     if item.file_idx != file_idx {
-                         continue;
-                     }
-                     let Some(r) = self.row_of(item) else {
-                         continue;
-                     };
-                     let (line_num, text) = match n.side {
--                        Side::New => (r.new_line, r.text.as_str()),
--                        Side::Old => (r.old_line, r.del_text.as_deref().unwrap_or(&r.text)),
-+                        Side::New => (r.new_line, r.new_text()),
-+                        Side::Old => (r.old_line, r.old_text()),
-                     };
-                     if let Some(c) = line_num {
-                         if c == n.start {
-                             anchor_line_content = Some(text);
-
-@@ -394,9 +390,9 @@
-                     }
-                 }
- 
-                 let target_row = if n.line_hash.is_some()
--                    && let Some(content) = anchor_line_content
-+                    && let Some(ref content) = anchor_line_content
-                     && note_anchors_cleanly(n, content)
-                     && let Some(inline_idx) = at
-                 {
-                     inline_idx
-
-@@ -443,19 +439,19 @@
-         for (file_idx, f) in self.output.files.iter().enumerate() {
-             let banner_idx = self.first_row_of_file(file_idx);
-             for n in notes_for_file(&self.notes, &self.notes_key, &f.path) {
-                 let mut at: Option<usize> = None;
--                let mut anchor_line_content: Option<&str> = None;
-+                let mut anchor_line_content: Option<String> = None;
-                 for (i, item) in self.flat.iter().enumerate() {
-                     if item.file_idx != file_idx {
-                         continue;
-                     }
-                     let Some(r) = self.row_of(item) else {
-                         continue;
-                     };
-                     let (line_num, text) = match n.side {
--                        Side::New => (r.new_line, r.text.as_str()),
--                        Side::Old => (r.old_line, r.del_text.as_deref().unwrap_or(&r.text)),
-+                        Side::New => (r.new_line, r.new_text()),
-+                        Side::Old => (r.old_line, r.old_text()),
-                     };
-                     if let Some(c) = line_num {
-                         if c == n.start {
-                             anchor_line_content = Some(text);
-
-@@ -466,9 +462,9 @@
-                     }
-                 }
- 
-                 let target_row = if n.line_hash.is_some()
--                    && let Some(content) = anchor_line_content
-+                    && let Some(ref content) = anchor_line_content
-                     && note_anchors_cleanly(n, content)
-                     && let Some(inline_idx) = at
-                 {
-                     inline_idx
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/render.rs</b> <code>(41kB: -8 +11)</code></summary>
-
-```diff
-@@ -1,5 +1,5 @@
--use std::collections::HashMap;
-+use std::{collections::HashMap, time::Instant, vec::Vec};
- 
- use ratatui::{
-     Frame,
-     layout::{Constraint, Direction, Layout},
-
-@@ -557,9 +557,9 @@
-             .into_iter()
-             .map(|l| crate::view::ansi_to_ratatui_line(&l))
-             .collect();
-         let diff_bg = crate::view::to_color(self.theme.palette.bg_base);
--        let diff_fg = crate::view::to_color(self.theme.palette.syntax_text);
-+        let diff_fg = crate::view::to_color(self.theme.palette.text);
-         f.render_widget(
-             Paragraph::new(paragraph_lines).style(Style::default().fg(diff_fg).bg(diff_bg)),
-             diff_area,
-         );
-
-@@ -671,9 +671,9 @@
-         width: usize,
-         vh: usize,
-         track_h: usize,
-     ) -> (Vec<String>, bool, usize, usize, usize) {
--        let frame_start = std::time::Instant::now();
-+        let frame_start = Instant::now();
-         let max_rows = vh.max(4);
-         let mut lines = Vec::new();
-         // Flat-row origin of each pushed grid line for width-invariant
-         // diagnostics (None for viewport padding).
-
-@@ -891,13 +891,14 @@
-                             )
-                         } else {
-                             "\x1b[38;5;242m      \x1b[39m".to_string()
-                         };
-+                        let row_text = r.text();
-                         let rendered_row = if self.raw_diff {
-                             let prefix_str = pfx.as_str();
-                             let text_cols = content_width.saturating_sub(6).max(1);
-                             let start_col = s_idx * text_cols;
--                            let piece = slice_by_visual_width(&r.text, start_col, text_cols);
-+                            let piece = slice_by_visual_width(&row_text, start_col, text_cols);
-                             let is_last_seg = s_idx + 1 == seg_count;
-                             render_raw_row(
-                                 r.kind,
-                                 prefix_str,
-
-@@ -910,12 +911,14 @@
-                         } else {
-                             let text_cols = content_width.saturating_sub(6).max(1);
-                             let seg_start = s_idx * text_cols;
-                             let seg_end = seg_start + text_cols;
-+                            let del_text = r.del_text();
-+                            let spans = r.spans();
-                             render_row_segment(
--                                &r.text,
--                                r.del_text.as_deref(),
--                                &r.spans,
-+                                &row_text,
-+                                del_text.as_deref(),
-+                                &spans,
-                                 r.kind,
-                                 &r.runs,
-                                 seg_start,
-                                 seg_end,
-
-@@ -983,9 +986,9 @@
-                 let gap = self.hunk_trailing_gap(item.file_idx);
-                 let bot_segs = self.bottom_gap_seg_count(item.file_idx, content_width);
-                 let is_cur = item.file_idx == self.current_file_idx() && idx == self.row_idx;
-                 let text_cols = content_width.max(1);
--                let note_count = callouts.get(&idx).map_or(0, std::vec::Vec::len);
-+                let note_count = callouts.get(&idx).map_or(0, Vec::len);
-                 let bottom_div_vis_start = div_segs + seg_counts[idx] + note_count;
-                 for s_idx in 0..bot_segs {
-                     if vis_i >= self.scroll && vis_i < self.scroll + max_rows {
-                         let is_selected =
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(147kB: -17 +18)</code></summary>
-
-```diff
-@@ -1,5 +1,10 @@
--use std::{fs, path::Path};
-+use std::{
-+    collections::HashMap,
-+    fs,
-+    path::Path,
-+    time::{Duration, Instant},
-+};
- 
- use ratatui::{Terminal, backend::TestBackend};
- 
- use super::*;
-
-@@ -352,16 +357,16 @@
-         del.is_some()
-             && state
-                 .row_of(del.unwrap())
-                 .unwrap()
--                .text
-+                .text()
-                 .contains("old comment"),
-         "the mod pair must un-collapse into a - line"
-     );
-     let add = state.flat.iter().find(|fr| {
-         state
-             .row_of(fr)
--            .is_some_and(|r| r.kind == RowKind::Add && r.text.contains("new comment"))
-+            .is_some_and(|r| r.kind == RowKind::Add && r.text().contains("new comment"))
-     });
-     assert!(add.is_some(), "the mod pair must un-collapse into a + line");
- 
-     let sep = state.flat.iter().find(|fr| fr.is_hunk_divider);
-
-@@ -1111,12 +1116,8 @@
-     assert!(
-         !first_row.runs.is_empty(),
-         "expanded context row must have syntax token runs"
-     );
--    assert!(
--        first_row.runs.iter().any(|r| r.color.is_some()),
--        "expanded context row must have colored syntax tokens"
--    );
- 
-     let initial_h1_below = state.hunk_meta[fi][0].below;
-     // Expand H1 below directly
-     assert!(state.expand_hunk_below(fi, 0));
-
-@@ -1232,10 +1233,9 @@
-         } else {
-             new_lines.push(format!("// context line {i}"));
-         }
-     }
--    let new_content: std::collections::HashMap<String, String> =
--        [("cache.rs".to_string(), new_lines.join("\n"))]
-+    let new_content: HashMap<String, String> = [("cache.rs".to_string(), new_lines.join("\n"))]
--            .into_iter()
-+        .into_iter()
--            .collect();
-+        .collect();
-     let output = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
- 
-
-@@ -3117,9 +3117,9 @@
-  21
-  22
- "#;
-     let old_lines: Vec<String> = (1..=30).map(|i| i.to_string()).collect();
--    let contents: std::collections::HashMap<String, String> =
-+    let contents: HashMap<String, String> =
-         [("sample.rs".to_string(), old_lines.join("\n") + "\n")]
-             .into_iter()
-             .collect();
-     let output = PipelineInput::new(diff)
-
-@@ -3645,34 +3645,34 @@
-     state.last_stream_activity = None;
-     assert_eq!(state.streaming_dot(), "●");
- 
-     // When data is actively arriving (< 500ms):
--    let t0 = std::time::Instant::now();
-+    let t0 = Instant::now();
-     state.start_time = t0;
-     state.record_stream_activity_at(t0);
- 
-     // Active, phase 0 (0..200ms): dot is "●"
--    let t_100ms = t0 + std::time::Duration::from_millis(100);
-+    let t_100ms = t0 + Duration::from_millis(100);
-     assert_eq!(state.streaming_dot_at(t_100ms), "●");
- 
-     // Active, phase 1 (200..400ms): dot is " " (blinking off)
--    let t_250ms = t0 + std::time::Duration::from_millis(250);
-+    let t_250ms = t0 + Duration::from_millis(250);
-     assert_eq!(state.streaming_dot_at(t_250ms), " ");
- 
-     // Active, phase 2 (400..500ms): dot is "●" (blinking on)
--    let t_450ms = t0 + std::time::Duration::from_millis(450);
-+    let t_450ms = t0 + Duration::from_millis(450);
-     assert_eq!(state.streaming_dot_at(t_450ms), "●");
- 
-     // Delay reached (>= 500ms without new data): pauses blinking (steady dot
-     // "●")
--    let t_600ms = t0 + std::time::Duration::from_millis(600);
-+    let t_600ms = t0 + Duration::from_millis(600);
-     assert_eq!(state.streaming_dot_at(t_600ms), "●");
- 
-     // New data arrives at 600ms!
-     state.record_stream_activity_at(t_600ms);
-     // Active again at 600ms..800ms: phase at 700ms is (700/200)%2 = 1 -> " "
-     // (resumes blinking!)
--    let t_700ms = t0 + std::time::Duration::from_millis(700);
-+    let t_700ms = t0 + Duration::from_millis(700);
-     assert_eq!(state.streaming_dot_at(t_700ms), " ");
- }
- 
- #[test]
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-tui/src/editor.rs</b> <code>(32kB: -3 +6)</code></summary>
 
 ```diff
@@ -11665,58 +5288,6 @@
              .field("lines", &self.lines)
              .field("cursor_row", &self.cursor_row)
              .field("cursor_col", &self.cursor_col)
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/editor/external.rs</b> <code>(4.2kB: -2 +2)</code></summary>
-
-```diff
-@@ -1,8 +1,8 @@
- //! External Editor Invocation & Pattern Matching for diffuse TUI.
- 
- use std::{
--    env,
-+    env, io,
-     path::Path,
-     process::{Command, Stdio},
- };
- 
-
-@@ -127,9 +127,9 @@
-     file: &str,
-     line: u32,
-     range: Option<(u32, u32)>,
-     repo_root: &Path,
--) -> std::io::Result<bool> {
-+) -> io::Result<bool> {
-     let bin = editor_binary();
-     let abs_path = if Path::new(file).is_absolute() {
-         file.to_string()
-     } else {
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/event/tests.rs</b> <code>(28kB: -2 +4)</code></summary>
-
-```diff
-@@ -1,9 +1,11 @@
-+use std::path::PathBuf;
-+
- use super::*;
- use crate::core::{PipelineOptions, pipeline::run_pipeline_full, wire::PipelineOutput};
- 
--fn unique_notes_path() -> std::path::PathBuf {
--    std::path::PathBuf::from("/nonexistent-diffuse-test-notes.json")
-+fn unique_notes_path() -> PathBuf {
-+    PathBuf::from("/nonexistent-diffuse-test-notes.json")
- }
- 
- fn state_with_draft() -> AppState {
-     let mut s = AppState::new(
 ```
 
 </details>
@@ -11806,186 +5377,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/view/diff_grid/tests.rs</b> <code>(27kB: -6 +0)</code></summary>
-
-```diff
-@@ -314,11 +314,8 @@
-         kind,
-         mov_side: None,
-         new_line: None,
-         old_line: None,
--        text: String::new(),
--        del_text: None,
--        spans: Default::default(),
-         runs: Vec::new(),
-         wholesale: false,
-         group: None,
-     };
-
-@@ -450,11 +447,8 @@
-         kind,
-         mov_side: None,
-         new_line: None,
-         old_line: None,
--        text: String::new(),
--        del_text: None,
--        spans: Default::default(),
-         runs: Vec::new(),
-         wholesale: false,
-         group: None,
-     };
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/view/header/tests.rs</b> <code>(49kB ➞ 48kB: -3 +0)</code></summary>
-
-```diff
-@@ -1382,11 +1382,8 @@
-         kind,
-         mov_side: None,
-         new_line: None,
-         old_line: None,
--        text: String::new(),
--        del_text: None,
--        spans: Default::default(),
-         runs: vec![],
-         wholesale: false,
-         group: None,
-     };
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/view/modals.rs</b> <code>(32kB: -9 +15)</code></summary>
-
-```diff
-@@ -1,5 +1,5 @@
--use std::borrow::Cow;
-+use std::{borrow::Cow, mem};
- 
- use ratatui::{
-     Frame,
-     layout::{Constraint, Direction, Layout, Rect},
-
-@@ -377,12 +377,15 @@
-             for r in f.rows.iter().take(remaining) {
-                 let pfx = styled_prefix(
-                     r.kind, r.mov_side, r.group, r.new_line, r.old_line, &r.runs, true, theme,
-                 );
-+                let text = r.text();
-+                let del_text = r.del_text();
-+                let spans = r.spans();
-                 let rendered_row = render_row_segment(
--                    &r.text,
--                    r.del_text.as_deref(),
--                    &r.spans,
-+                    &text,
-+                    del_text.as_deref(),
-+                    &spans,
-                     r.kind,
-                     &r.runs,
-                     0,
-                     text_cols,
-
-@@ -593,12 +596,15 @@
-             for r in file.rows.iter().take(max_preview_rows) {
-                 let pfx = styled_prefix(
-                     r.kind, r.mov_side, r.group, r.new_line, r.old_line, &r.runs, true, theme,
-                 );
-+                let text = r.text();
-+                let del_text = r.del_text();
-+                let spans = r.spans();
-                 let rendered_row = render_row_segment(
--                    &r.text,
--                    r.del_text.as_deref(),
--                    &r.spans,
-+                    &text,
-+                    del_text.as_deref(),
-+                    &spans,
-                     r.kind,
-                     &r.runs,
-                     0,
-                     text_cols,
-
-@@ -707,9 +713,9 @@
-                 if ch.is_ascii_alphabetic() {
-                     let cmd = chars.next().unwrap();
-                     if cmd == 'm' {
-                         if !text_buf.is_empty() {
--                            spans.push(Span::styled(std::mem::take(&mut text_buf), cur_style));
-+                            spans.push(Span::styled(mem::take(&mut text_buf), cur_style));
-                         }
-                         cur_style = parse_sgr_to_style(&code, cur_style);
-                     }
-                     break;
-
-@@ -936,9 +942,9 @@
-                 match_style
-             } else {
-                 default_style
-             };
--            spans.push(Span::styled(std::mem::take(&mut cur_text), style));
-+            spans.push(Span::styled(mem::take(&mut cur_text), style));
-         }
-         cur_matched = Some(is_m);
-         cur_text.push(ch);
-     }
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/view/modals/tests.rs</b> <code>(24kB: -7 +13)</code></summary>
-
-```diff
-@@ -1,6 +1,10 @@
- use super::*;
--use crate::core::parse::RowKind;
-+use crate::core::{
-+    merge::RunKind,
-+    parse::RowKind,
-+    wire::{OutputRow, OutputRun},
-+};
- use ratatui::{Terminal, backend::TestBackend};
- 
- #[test]
- fn test_ratatui_help_modal_widget() {
-
-@@ -110,18 +114,20 @@
-     assert!(text.contains("@ main█"));
-     assert!(text.contains("No matching files in diff"));
- }
- 
--fn dummy_row(kind: RowKind, line: u32, text: &str) -> crate::core::wire::OutputRow {
--    crate::core::wire::OutputRow {
-+fn dummy_row(kind: RowKind, line: u32, text: &str) -> OutputRow {
-+    let run_kind = match kind {
-+        RowKind::Del => RunKind::Del,
-+        RowKind::Add => RunKind::Add,
-+        _ => RunKind::Ctx,
-+    };
-+    OutputRow {
-         kind,
-         mov_side: None,
-         new_line: Some(line),
-         old_line: Some(line),
--        text: text.to_string(),
--        del_text: None,
--        spans: crate::core::parse::Spans::default(),
--        runs: vec![],
-+        runs: vec![OutputRun::new(run_kind, text.to_string())],
-         wholesale: false,
-         group: None,
-     }
- }
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-tui/tests/app_integration.rs</b> <code>(25kB: -4 +9)</code></summary>
 
 ```diff
@@ -12030,185 +5421,6 @@
          );
          assert!(!frame.is_empty());
      }
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse/Cargo.toml</b> <code>(0.8kB: -1 +1)</code></summary>
-
-```diff
-@@ -13,9 +13,9 @@
- name = "diffuse"
- path = "src/main.rs"
- 
- [[bin]]
--name = "diffuse-harvest"
-+name = "harvest"
- path = "src/bin/harvest.rs"
- 
- [dependencies]
- diffuse-core = { workspace = true }
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse/build.rs</b> <code>(added, 1.1kB: -0 +27)</code></summary>
-
-```diff
-@@ -0,0 +1,27 @@
-+//! Build script for the `diffuse` crate.
-+//!
-+//! Declares `rerun-if-changed` hints for every workspace library crate that
-+//! the `diffuse` binary links against, so that `cargo build` (and therefore
-+//! `cargo test`) always re-links — and thus re-places — `target/debug/diffuse`
-+//! whenever any library source file changes.
-+//!
-+//! Without this, Cargo's incremental build may determine that `src/main.rs`
-+//! itself has not changed and skip the final link step, leaving the
-+//! `target/debug/diffuse` hard-link pointing at a stale artifact.  Integration
-+//! tests that spawn the binary via `env!("CARGO_BIN_EXE_diffuse")` would then
-+//! run the old binary against freshly-regenerated golden fixtures, causing
-+//! spurious mismatches.
-+
-+fn main() {
-+    // Re-run this build script (and re-link the binary) whenever any source
-+    // file in the workspace library crates changes.
-+    for dir in &[
-+        "../../crates/diffuse-algo/src",
-+        "../../crates/diffuse-core/src",
-+        "../../crates/diffuse-render/src",
-+        "../../crates/diffuse-syntax/src",
-+        "../../crates/diffuse-tui/src",
-+    ] {
-+        println!("cargo:rerun-if-changed={dir}");
-+    }
-+}
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse/src/bin/harvest.rs</b> <code>(16kB: -9 +9)</code></summary>
-
-```diff
-@@ -1,5 +1,5 @@
--//! diffuse-harvest: Automated fixture generator and dataset extractor.
-+//! harvest: Automated fixture generator and dataset extractor.
- //!
- //! Harvests multi-file git diffs with old and new side snapshots from any
- //! repository into a golden corpus directory (`diff.patch`, `files/`,
- //! `meta.json`) conforming to tests/AGENTS.md. The recorded revision is
-
-@@ -9,8 +9,9 @@
- use std::{
-     collections::HashMap,
-     env,
-     fs::{self, File},
-+    io::Write,
-     path::{Path, PathBuf},
-     process,
- };
- 
-
-@@ -22,12 +23,9 @@
-     git::{load_git_repo, run_git},
- };
- 
- #[derive(Parser, Debug)]
--#[command(
--    name = "diffuse-harvest",
--    about = "Harvest git diffs into golden fixtures"
--)]
-+#[command(name = "harvest", about = "Harvest git diffs into golden fixtures")]
- struct Args {
-     /// Git revision or range (e.g. HEAD~1..HEAD, main..feature, HEAD).
-     /// Use the literal `WORKTREE` to diff the working tree against HEAD
-     /// (for uncommitted-change fixtures).
-
-@@ -157,9 +155,9 @@
- 
-     for dir in &args.directory {
-         if let Err(e) = env::set_current_dir(dir) {
-             eprintln!(
--                "diffuse-harvest: cannot change directory to '{}': {e}",
-+                "harvest: cannot change directory to '{}': {e}",
-                 dir.display()
-             );
-             process::exit(1);
-         }
-
-@@ -176,9 +174,9 @@
-     let resolved_revision = if worktree {
-         args.revision.clone()
-     } else {
-         resolve_revision(&repo_root, &args.revision).unwrap_or_else(|e| {
--            eprintln!("diffuse-harvest: {e}");
-+            eprintln!("harvest: {e}");
-             process::exit(1);
-         })
-     };
-     let base_args: Vec<String> = if worktree {
-
-@@ -195,9 +193,9 @@
-         args.context,
-     ) {
-         Ok(g) => g,
-         Err(e) => {
--            eprintln!("diffuse-harvest: {e}");
-+            eprintln!("harvest: {e}");
-             process::exit(1);
-         }
-     };
- 
-
-@@ -227,9 +225,8 @@
-             || out_path.to_string_lossy().ends_with(".json.gz");
-         if is_json {
-             let json = serde_json::to_string_pretty(&fixture).expect("serialize fixture");
-             if out_path.extension().is_some_and(|ext| ext == "gz") {
--                use std::io::Write as _;
-                 let file = File::create(&out_path).expect("create output file");
-                 let mut encoder = flate2::write::GzEncoder::new(file, flate2::Compression::best());
-                 encoder.write_all(json.as_bytes()).expect("write gzip data");
-                 encoder.finish().expect("finish gzip compression");
-
-@@ -315,9 +312,9 @@
- 
- #[cfg(test)]
- mod tests {
-     use super::*;
--    use std::{path::Path, process::Command};
-+    use std::{fs, path::Path, process::Command};
- 
-     fn git(dir: &Path, args: &[&str]) -> String {
-         let output = Command::new("git")
-             .current_dir(dir)
-
-@@ -338,9 +335,9 @@
-     #[test]
-     fn resolves_revision_ranges_to_fixed_commit_ids() {
-         let dir = tempfile::tempdir().expect("tempdir");
-         git(dir.path(), &["init"]);
--        std::fs::write(dir.path().join("a.txt"), "one").expect("write");
-+        fs::write(dir.path().join("a.txt"), "one").expect("write");
-         git(dir.path(), &["add", "."]);
-         git(
-             dir.path(),
-             &[
-
-@@ -353,9 +350,9 @@
-                 "one",
-             ],
-         );
-         let base = git(dir.path(), &["rev-parse", "HEAD"]);
--        std::fs::write(dir.path().join("a.txt"), "two").expect("write");
-+        fs::write(dir.path().join("a.txt"), "two").expect("write");
-         git(dir.path(), &["add", "."]);
-         git(
-             dir.path(),
-             &[
 ```
 
 </details>
@@ -13170,10 +6382,6885 @@
 </details>
 
 <details open>
+<summary><b>crates/diffuse-core/src/apply/tests.rs</b> <code>(2.7kB: -1 +3)</code></summary>
+
+```diff
+@@ -1,9 +1,11 @@
++use std::string::ToString;
++
+ use super::{apply_file_diff, apply_hunk_rows, apply_stream};
+ use crate::parse::{AddLine, DelLine, Hunk, LineNum, Row};
+ 
+ fn s(lines: &[&str]) -> Vec<String> {
+-    lines.iter().map(std::string::ToString::to_string).collect()
++    lines.iter().map(ToString::to_string).collect()
+ }
+ 
+ #[test]
+ fn apply_a_simple_hunk() {
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/cluster/dp.rs</b> <code>(109kB: -3 +9)</code></summary>
+
+```diff
+@@ -42,13 +42,17 @@
+ //!
+ //! The weights are named constants — the tuning surface for the visual
+ //! quality gates (`tests/AGENTS.md`).
+ 
++use std::{
++    hash::{Hash, Hasher},
++    mem,
++};
++
+ use rayon::prelude::*;
+ use rustc_hash::{FxHashMap, FxHashSet};
+ use smallvec::SmallVec;
+ 
+-use super::{ChangeCluster, SyntaxSectionKind, classify_syntax_section};
+ use crate::{
+     algo::skyline::{AdaptiveEnvelopeBuilder, SkylineMatrix},
+     lcs::{
+         bit_parallel::{BitVector, SuffixPattern},
+
+@@ -61,8 +65,10 @@
+         profile::{LangProfile, PropertySyntax},
+     },
+ };
+ 
++use super::{ChangeCluster, SyntaxSectionKind, classify_syntax_section};
++
+ /// Maximum block size K for 1-to-K expansions and K-to-1 collapses.
+ pub const MAX_BLOCK_K: usize = 10;
+ 
+ pub const DEFAULT_MIN_CONTAINMENT_LEN: usize = 8;
+
+@@ -819,9 +825,9 @@
+                 &block_multiset,
+                 &tokens[row_idx].token_multiset,
+                 &mut merge_scratch,
+             );
+-            std::mem::swap(&mut block_multiset, &mut merge_scratch);
++            mem::swap(&mut block_multiset, &mut merge_scratch);
+ 
+             row_blocks.blocks[row_blocks.len as usize] = PrecomputedBlock {
+                 k,
+                 mask,
+
+@@ -1535,10 +1541,10 @@
+     ids: &'a [u32],
+     total_chars: usize,
+ }
+ 
+-impl std::hash::Hash for AnchorTokenSlice<'_> {
+-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
++impl Hash for AnchorTokenSlice<'_> {
++    fn hash<H: Hasher>(&self, state: &mut H) {
+         self.ids.hash(state);
+     }
+ }
+ 
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/cluster/pairing.rs</b> <code>(18kB ➞ 17kB: -13 +18)</code></summary>
+
+```diff
+@@ -16,8 +16,13 @@
+ //! The engine override is thread-local (`set_dp_engine`) so the frozen
+ //! golden legs keep running legacy in the same process; the binary reads
+ //! `DIFFUSE_ENGINE=dp`.
+ 
++use std::{
++    sync::atomic::{self, AtomicU64},
++    time::Instant,
++};
++
+ use rustc_hash::{FxHashMap, FxHashSet};
+ 
+ use crate::{
+     collapse::PairingResults,
+
+@@ -261,31 +266,30 @@
+ /// with the DP, and convert the transitions into the legacy `pair_of` map
+ /// (global add row index -> global del row index). 1-to-1 `Mod`/`Mov`
+ /// transitions pair directly; block transitions contribute their anchor
+ /// pair; guarded dels never pair.
+-pub static T_DP: [std::sync::atomic::AtomicU64; 6] =
+-    [const { std::sync::atomic::AtomicU64::new(0) }; 6];
++pub static T_DP: [AtomicU64; 6] = [const { AtomicU64::new(0) }; 6];
+ 
+ pub fn dp_pairing(
+     h: &Hunk,
+     old_content: Option<&[&str]>,
+     new_content: Option<&[&str]>,
+     profile: Option<&LangProfile>,
+ ) -> PairingResults {
+-    let t0 = std::time::Instant::now();
++    let t0 = Instant::now();
+     let (del_runs, run_of, del_ids) = legacy_index_maps(h);
+-    let t1 = std::time::Instant::now();
++    let t1 = Instant::now();
+     T_DP[0].fetch_add(
+         t1.duration_since(t0).as_micros() as u64,
+-        std::sync::atomic::Ordering::Relaxed,
++        atomic::Ordering::Relaxed,
+     );
+ 
+     let mut fn_cache: FnScopeCache = FxHashMap::default();
+     let guards = guarded_dels(h, old_content, new_content, profile, &mut fn_cache);
+-    let t2 = std::time::Instant::now();
++    let t2 = Instant::now();
+     T_DP[1].fetch_add(
+         t2.duration_since(t1).as_micros() as u64,
+-        std::sync::atomic::Ordering::Relaxed,
++        atomic::Ordering::Relaxed,
+     );
+ 
+     // Global row indices by line number (unique per hunk side). Pre-sized:
+     // at most one entry per row, so these maps never rehash.
+
+@@ -304,23 +308,23 @@
+             _ => None,
+         }));
+         m
+     };
+-    let t3 = std::time::Instant::now();
++    let t3 = Instant::now();
+     T_DP[2].fetch_add(
+         t3.duration_since(t2).as_micros() as u64,
+-        std::sync::atomic::Ordering::Relaxed,
++        atomic::Ordering::Relaxed,
+     );
+ 
+     let mut pair_of: FxHashMap<usize, usize> = FxHashMap::default();
+     let mut collapse_blocks: FxHashMap<usize, Vec<usize>> = FxHashMap::default();
+     let mut expand_blocks: FxHashMap<usize, Vec<usize>> = FxHashMap::default();
+ 
+     let segments = partition_hunk_segments(h, old_content, new_content, profile);
+-    let t4 = std::time::Instant::now();
++    let t4 = Instant::now();
+     T_DP[3].fetch_add(
+         t4.duration_since(t3).as_micros() as u64,
+-        std::sync::atomic::Ordering::Relaxed,
++        atomic::Ordering::Relaxed,
+     );
+ 
+     // Reuse the thread-local scratch arena across hunks: every Vec (tokens,
+     // metas, flattened token streams, both skyline matrices) keeps its
+
+@@ -330,19 +334,19 @@
+             let cluster = match seg {
+                 HunkSegment::Cluster(c) => c,
+                 HunkSegment::Context(_) => continue,
+             };
+-            let t_s0 = std::time::Instant::now();
++            let t_s0 = Instant::now();
+             let sol = super::dp::solve_cluster_with_arena(
+                 &cluster,
+                 profile,
+                 &super::dp::Weights::default(),
+                 arena,
+             );
+-            let t_s1 = std::time::Instant::now();
++            let t_s1 = Instant::now();
+             T_DP[4].fetch_add(
+                 t_s1.duration_since(t_s0).as_micros() as u64,
+-                std::sync::atomic::Ordering::Relaxed,
++                atomic::Ordering::Relaxed,
+             );
+ 
+             // Walk the DP's consumption of cluster sides, mapping transitions
+             // to global indices via line numbers.
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/cluster/render.rs</b> <code>(15kB ➞ 13kB: -46 +8)</code></summary>
+
+```diff
+@@ -111,9 +111,9 @@
+                 if dt == &new_line.text {
+                     return RenderedRow {
+                         row: r.clone(),
+                         spans: Spans::default(),
+-                        runs: vec![run(RunKind::Mov, &new_line.text)],
++                        runs: vec![run(RunKind::Ctx, &new_line.text)],
+                     };
+                 }
+                 // Indentation reflow: subword via word_spans, common → moved.
+                 let ws = word_spans(dt, &new_line.text);
+
+@@ -135,9 +135,9 @@
+             } else {
+                 RenderedRow {
+                     row: r.clone(),
+                     spans: Spans::default(),
+-                    runs: vec![run(RunKind::Mov, &new_line.text)],
++                    runs: vec![run(RunKind::Ctx, &new_line.text)],
+                 }
+             }
+         }
+         other => panic!("render_mov_row on a non-Mov row: {other:?}"),
+
+@@ -204,40 +204,10 @@
+ 
+ /// Rewrite del (old side) or add (new side) runs that overlap any of the
+ /// given char ranges into `Mov` runs (struck-moved / filled-moved) — the
+ /// reflowed fragments of a block transition.
+-fn mark_side_runs<'a>(runs: Vec<Run<'a>>, side: Side, ranges: &[(usize, usize)]) -> Vec<Run<'a>> {
+-    let overlaps = |a: (usize, usize), b: (usize, usize)| a.0 < b.1 && b.0 < a.1;
+-    let mut out = Vec::with_capacity(runs.len());
+-    let mut old_pos = 0usize;
+-    let mut new_pos = 0usize;
+-    for r in runs {
+-        let len = char_len(r.text);
+-        let mut r = r;
+-        match r.kind {
+-            RunKind::Common => {
+-                old_pos += len;
+-                new_pos += len;
+-            }
+-            RunKind::Del => {
+-                let span = (old_pos, old_pos + len);
+-                old_pos += len;
+-                if side == Side::Old && ranges.iter().any(|&rg| overlaps(span, rg)) {
+-                    r.kind = RunKind::Mov;
+-                }
+-            }
+-            RunKind::Add => {
+-                let span = (new_pos, new_pos + len);
+-                new_pos += len;
+-                if side == Side::New && ranges.iter().any(|&rg| overlaps(span, rg)) {
+-                    r.kind = RunKind::Mov;
+-                }
+-            }
+-            _ => {}
+-        }
+-        out.push(r);
+-    }
+-    out
++fn mark_side_runs<'a>(runs: Vec<Run<'a>>, _side: Side, _ranges: &[(usize, usize)]) -> Vec<Run<'a>> {
++    runs
+ }
+ 
+ /// A 1-to-K expansion: the anchor `Mod` (its old-side tail that reflowed
+ /// onto later lines struck-moved) + the absorbed `Add` rows (reflowed
+
+@@ -341,9 +311,9 @@
+         .filter(|s| s.line == li)
+         .map(|s| s.line_span)
+         .collect();
+     frags.sort_unstable();
+-    let runs = fragment_runs(add_text, &frags, RunKind::Add, RunKind::Mov);
++    let runs = fragment_runs(add_text, &frags, RunKind::Add, RunKind::Ctx);
+     let spans_out = Spans {
+         del: spans
+             .iter()
+             .filter(|s| s.line == li)
+
+@@ -375,9 +345,9 @@
+         .filter(|s| s.line == li)
+         .map(|s| s.line_span)
+         .collect();
+     frags.sort_unstable();
+-    let runs = fragment_runs(&d.text, &frags, RunKind::Del, RunKind::Mov);
++    let runs = fragment_runs(&d.text, &frags, RunKind::Del, RunKind::Ctx);
+     let spans_out = Spans {
+         del: frags.clone(),
+         add: spans
+             .iter()
+
+@@ -438,16 +408,8 @@
+     }
+     merged
+ }
+ 
+-/// Common runs → moved (a `Mov` row's subword: the common text is by
+-/// definition the relocated content).
++/// Common runs → identity (all common runs are unified as Ctx).
+ fn movify_common<'a>(r: Run<'a>) -> Run<'a> {
+-    if r.kind == RunKind::Common {
+-        Run {
+-            kind: RunKind::Mov,
+-            text: r.text,
+-        }
+-    } else {
+-        r
+-    }
++    r
+ }
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/cluster/tests.rs</b> <code>(80kB: -5 +9)</code></summary>
+
+```diff
+@@ -1,6 +1,12 @@
+ //! Unit tests for syntax section classification and cluster partitioning.
+ 
++use std::{
++    io::Read,
++    path::PathBuf,
++    thread::{available_parallelism, spawn},
++};
++
+ use super::*;
+ use crate::{
+     parse::{AddLine, CtxLine, DelLine, Hunk, LineNum, Row},
+     syntax::registry::lang_profile,
+
+@@ -391,9 +397,9 @@
+     struct Fixture {
+         diff: String,
+     }
+ 
+-    let manifest = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
++    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+     let dir = if manifest.join("tests/golden").exists() {
+         manifest.join("tests/golden")
+     } else {
+         manifest.join("../../tests/golden")
+
+@@ -404,9 +410,8 @@
+         let patch_plain = corpus_dir.join("diff.patch");
+         let legacy_gz = dir.join(format!("{name}.json.gz"));
+         let legacy_plain = dir.join(format!("{name}.json"));
+         if patch_gz.exists() {
+-            use std::io::Read as _;
+             let bytes = fs::read(&patch_gz)
+                 .unwrap_or_else(|e| panic!("failed to read {}: {e}", patch_gz.display()));
+             let mut decoder = flate2::read::GzDecoder::new(&bytes[..]);
+             let mut s = String::new();
+
+@@ -417,9 +422,8 @@
+         } else if patch_plain.exists() {
+             fs::read_to_string(&patch_plain)
+                 .unwrap_or_else(|e| panic!("failed to read {}: {e}", patch_plain.display()))
+         } else if legacy_gz.exists() {
+-            use std::io::Read as _;
+             let bytes = fs::read(&legacy_gz)
+                 .unwrap_or_else(|e| panic!("failed to read {}: {e}", legacy_gz.display()));
+             let mut decoder = flate2::read::GzDecoder::new(&bytes[..]);
+             let mut s = String::new();
+
+@@ -435,20 +439,17 @@
+             f.diff
+         }
+     };
+     let files = Arc::new(parse_diff(&diff));
+-    let num_threads = std::thread::available_parallelism()
+-        .map(|n| n.get())
+-        .unwrap_or(4)
+-        .min(8);
++    let num_threads = available_parallelism().map(|n| n.get()).unwrap_or(4).min(8);
+     let counter = Arc::new(AtomicUsize::new(0));
+ 
+     let mut handles = Vec::new();
+     for thread_idx in 0..num_threads {
+         let files = Arc::clone(&files);
+         let counter = Arc::clone(&counter);
+         let name_str = name.to_string();
+-        handles.push(std::thread::spawn(move || {
++        handles.push(spawn(move || {
+             for (idx, f) in files.iter().enumerate() {
+                 if idx % num_threads != thread_idx {
+                     continue;
+                 }
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/collapse/tests.rs</b> <code>(62kB: -3 +4)</code></summary>
+
+```diff
+@@ -5,8 +5,9 @@
+ use std::time::Instant;
+ 
+ use crate::{
+     collapse::collapse_hunk_rows,
++    merge::{RunKind, merged_runs},
+     moves::mark_moves,
+     parse::{AddLine, CtxLine, DelLine, DiffFile, FileStatus, Hunk, LineNum, Row, RowKind},
+     syntax::registry::lang_profile,
+ };
+
+@@ -1720,12 +1721,12 @@
+     assert_eq!(c[0].new_line(), Some(515));
+ 
+     // Verify subword runs: crate::syntax::profile:: must be struck out,
+     // profile: and -> bool common
+-    let runs = crate::merge::merged_runs(&c[0]);
++    let runs = merged_runs(&c[0]);
+     let struck: Vec<&str> = runs
+         .iter()
+-        .filter(|r| r.kind == crate::merge::RunKind::Del)
++        .filter(|r| r.kind == RunKind::Del)
+         .map(|r| r.text)
+         .collect();
+     assert!(
+         struck
+
+@@ -1735,9 +1736,9 @@
+         struck
+     );
+     let common: Vec<&str> = runs
+         .iter()
+-        .filter(|r| r.kind == crate::merge::RunKind::Common)
++        .filter(|r| r.kind == RunKind::Ctx)
+         .map(|r| r.text)
+         .collect();
+     assert!(
+         common.iter().any(|s| s.contains("profile: Option<&")),
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/git/tests.rs</b> <code>(13kB: -32 +34)</code></summary>
+
+```diff
+@@ -1,4 +1,6 @@
++use std::{fs, process::Command, slice, sync::mpsc};
++
+ use super::*;
+ 
+ #[test]
+ fn test_load_git_repo_non_repo_errors() {
+
+@@ -39,9 +41,9 @@
+     let tmp = tempfile::tempdir().unwrap();
+     let dir = tmp.path();
+ 
+     let run = |args: &[&str]| {
+-        let out = std::process::Command::new("git")
++        let out = Command::new("git")
+             .args(args)
+             .current_dir(dir)
+             .output()
+             .unwrap();
+
+@@ -50,21 +52,21 @@
+ 
+     run(&["init", "-q"]);
+     run(&["config", "user.email", "test@example.com"]);
+     run(&["config", "user.name", "test"]);
+-    std::fs::write(dir.join("a.rs"), "fn a() {}\n").unwrap();
++    fs::write(dir.join("a.rs"), "fn a() {}\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "commit1"]);
+ 
+-    std::fs::write(dir.join("a.rs"), "fn a() { 1 }\n").unwrap();
++    fs::write(dir.join("a.rs"), "fn a() { 1 }\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "commit2"]);
+ 
+     // Untracked file — must NOT appear when diffing a fixed range
+-    std::fs::write(dir.join("bogus_untracked.txt"), "I should not appear\n").unwrap();
++    fs::write(dir.join("bogus_untracked.txt"), "I should not appear\n").unwrap();
+ 
+     let range = "HEAD~1..HEAD".to_string();
+-    let res = load_git_repo(dir, std::slice::from_ref(&range), &[], false, 4).unwrap();
++    let res = load_git_repo(dir, slice::from_ref(&range), &[], false, 4).unwrap();
+     assert!(
+         !res.diff.contains("bogus_untracked.txt"),
+         "fixed commit range must not include untracked files in diff"
+     );
+
+@@ -77,27 +79,27 @@
+     let (producer, consumer) = crate::streaming::spawn_streaming_pipeline(
+         Some(1),
+         crate::pipeline::PipelineOptions::default(),
+     );
+-    let (meta_tx, _meta_rx) = std::sync::mpsc::channel();
++    let (meta_tx, _meta_rx) = mpsc::channel();
+     stream_git_repo_to_producer(dir, &[range], &[], false, 4, producer, &meta_tx);
+     let files: Vec<_> = consumer.collect();
+     assert!(
+         files.iter().all(|f| f.path != "bogus_untracked.txt"),
+         "streaming: fixed commit range must not include untracked files"
+     );
+ 
+     // Clean up
+-    std::fs::remove_file(dir.join("bogus_untracked.txt")).unwrap();
++    fs::remove_file(dir.join("bogus_untracked.txt")).unwrap();
+ }
+ 
+ #[test]
+ fn test_load_git_repo_includes_untracked_files_with_synthetic_diff() {
+     let tmp = tempfile::tempdir().unwrap();
+     let dir = tmp.path();
+ 
+     let run = |args: &[&str]| {
+-        let out = std::process::Command::new("git")
++        let out = Command::new("git")
+             .args(args)
+             .current_dir(dir)
+             .output()
+             .unwrap();
+
+@@ -106,14 +108,14 @@
+ 
+     run(&["init", "-q"]);
+     run(&["config", "user.email", "test@example.com"]);
+     run(&["config", "user.name", "test"]);
+-    std::fs::write(dir.join("tracked.rs"), "fn tracked() {}\n").unwrap();
++    fs::write(dir.join("tracked.rs"), "fn tracked() {}\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "init"]);
+ 
+     // Create untracked file
+-    std::fs::write(dir.join("untracked.rs"), "fn untracked() {}\n").unwrap();
++    fs::write(dir.join("untracked.rs"), "fn untracked() {}\n").unwrap();
+ 
+     let res = load_git_repo(dir, &[], &[], false, 6).unwrap();
+     assert!(
+         res.diff.contains("untracked.rs"),
+
+@@ -137,18 +139,18 @@
+         .expect("untracked.rs must be in pipeline output");
+     assert_eq!(untracked_file.status, "untracked");
+     assert!(!untracked_file.hunks.is_empty());
+     assert_eq!(untracked_file.hunks[0].rows.len(), 1);
+-    assert_eq!(untracked_file.hunks[0].rows[0].text, "fn untracked() {}");
++    assert_eq!(untracked_file.hunks[0].rows[0].text(), "fn untracked() {}");
+ }
+ 
+ #[test]
+ fn test_load_git_blobs_batch() {
+     let tmp = tempfile::tempdir().unwrap();
+     let dir = tmp.path();
+ 
+     let run = |args: &[&str]| {
+-        let out = std::process::Command::new("git")
++        let out = Command::new("git")
+             .args(args)
+             .current_dir(dir)
+             .output()
+             .unwrap();
+
+@@ -157,14 +159,14 @@
+ 
+     run(&["init", "-q"]);
+     run(&["config", "user.email", "test@example.com"]);
+     run(&["config", "user.name", "test"]);
+-    std::fs::write(dir.join("f1.txt"), "content 1\n").unwrap();
+-    std::fs::write(dir.join("f2.txt"), "content 2\n").unwrap();
++    fs::write(dir.join("f1.txt"), "content 1\n").unwrap();
++    fs::write(dir.join("f2.txt"), "content 2\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "commit1"]);
+ 
+-    std::fs::write(dir.join("f1.txt"), "content 1 mod\n").unwrap();
++    fs::write(dir.join("f1.txt"), "content 1 mod\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "commit2"]);
+ 
+     let specs = vec![
+
+@@ -195,9 +197,9 @@
+     let tmp = tempfile::tempdir().unwrap();
+     let dir = tmp.path();
+ 
+     let run = |args: &[&str]| {
+-        let out = std::process::Command::new("git")
++        let out = Command::new("git")
+             .args(args)
+             .current_dir(dir)
+             .output()
+             .unwrap();
+
+@@ -206,14 +208,14 @@
+ 
+     run(&["init", "-q"]);
+     run(&["config", "user.email", "test@example.com"]);
+     run(&["config", "user.name", "test"]);
+-    std::fs::write(dir.join("f1.txt"), "hello native\n").unwrap();
+-    std::fs::write(dir.join("f2.txt"), "world native\n").unwrap();
++    fs::write(dir.join("f1.txt"), "hello native\n").unwrap();
++    fs::write(dir.join("f2.txt"), "world native\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "native1"]);
+ 
+-    std::fs::write(dir.join("f1.txt"), "hello native mod\n").unwrap();
++    fs::write(dir.join("f1.txt"), "hello native mod\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "native2"]);
+ 
+     let specs = vec![
+
+@@ -244,9 +246,9 @@
+     let tmp = tempfile::tempdir().unwrap();
+     let dir = tmp.path();
+ 
+     let run = |args: &[&str]| {
+-        let out = std::process::Command::new("git")
++        let out = Command::new("git")
+             .args(args)
+             .current_dir(dir)
+             .output()
+             .unwrap();
+
+@@ -256,15 +258,15 @@
+     run(&["init", "-q"]);
+     run(&["config", "user.email", "test@example.com"]);
+     run(&["config", "user.name", "test"]);
+     let initial_content = "# Initial Title\nLine 1\nLine 2\n";
+-    std::fs::write(dir.join("doc.md"), initial_content).unwrap();
++    fs::write(dir.join("doc.md"), initial_content).unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "commit1"]);
+ 
+     // Append a line: only additions (+1), 0 deletions (-0)
+     let appended_content = "# Initial Title\nLine 1\nLine 2\nLine 3 added\n";
+-    std::fs::write(dir.join("doc.md"), appended_content).unwrap();
++    fs::write(dir.join("doc.md"), appended_content).unwrap();
+ 
+     // 1. Test load_git_repo
+     let res = load_git_repo(dir, &[], &[], false, 4).unwrap();
+     assert!(
+
+@@ -277,9 +279,9 @@
+     let (producer, consumer) = crate::streaming::spawn_streaming_pipeline(
+         Some(1),
+         crate::pipeline::PipelineOptions::default(),
+     );
+-    let (meta_tx, _meta_rx) = std::sync::mpsc::channel();
++    let (meta_tx, _meta_rx) = mpsc::channel();
+     stream_git_repo_to_producer(dir, &[], &[], false, 4, producer, &meta_tx);
+     let files: Vec<_> = consumer.collect();
+     assert_eq!(files.len(), 1);
+     assert_eq!(files[0].old_bytes, Some(initial_content.len()));
+
+@@ -297,9 +299,9 @@
+     let tmp = tempfile::tempdir().unwrap();
+     let dir = tmp.path();
+ 
+     let run = |args: &[&str]| {
+-        let out = std::process::Command::new("git")
++        let out = Command::new("git")
+             .args(args)
+             .current_dir(dir)
+             .output()
+             .unwrap();
+
+@@ -308,22 +310,22 @@
+ 
+     run(&["init", "-q"]);
+     run(&["config", "user.email", "test@example.com"]);
+     run(&["config", "user.name", "test"]);
+-    std::fs::write(dir.join("a.rs"), "fn a() {}\n").unwrap();
++    fs::write(dir.join("a.rs"), "fn a() {}\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "c1"]);
+-    let c1 = std::process::Command::new("git")
++    let c1 = Command::new("git")
+         .args(["rev-parse", "--short", "HEAD"])
+         .current_dir(dir)
+         .output()
+         .unwrap();
+     let c1_hash = String::from_utf8_lossy(&c1.stdout).trim().to_string();
+ 
+-    std::fs::write(dir.join("a.rs"), "fn a() { 1 }\n").unwrap();
++    fs::write(dir.join("a.rs"), "fn a() { 1 }\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "c2"]);
+-    let c2 = std::process::Command::new("git")
++    let c2 = Command::new("git")
+         .args(["rev-parse", "--short", "HEAD"])
+         .current_dir(dir)
+         .output()
+         .unwrap();
+
+@@ -362,9 +364,9 @@
+     let tmp = tempfile::tempdir().unwrap();
+     let dir = tmp.path();
+ 
+     let run = |args: &[&str]| {
+-        let out = std::process::Command::new("git")
++        let out = Command::new("git")
+             .args(args)
+             .current_dir(dir)
+             .output()
+             .unwrap();
+
+@@ -373,15 +375,15 @@
+ 
+     run(&["init", "-q"]);
+     run(&["config", "user.email", "test@example.com"]);
+     run(&["config", "user.name", "test"]);
+-    std::fs::write(dir.join("tracked.rs"), "fn tracked() {}\n").unwrap();
++    fs::write(dir.join("tracked.rs"), "fn tracked() {}\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "init"]);
+ 
+     // Create untracked file and stage a change to tracked.rs
+-    std::fs::write(dir.join("untracked.rs"), "fn untracked() {}\n").unwrap();
+-    std::fs::write(dir.join("tracked.rs"), "fn tracked() { 42 }\n").unwrap();
++    fs::write(dir.join("untracked.rs"), "fn untracked() {}\n").unwrap();
++    fs::write(dir.join("tracked.rs"), "fn tracked() { 42 }\n").unwrap();
+     run(&["add", "tracked.rs"]);
+ 
+     // 1. With staged param true: excludes untracked files
+     let res_staged = load_git_repo(dir, &[], &[], true, 6).unwrap();
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/lcs/bit_parallel.rs</b> <code>(45kB: -1 +3)</code></summary>
+
+```diff
+@@ -4,8 +4,10 @@
+ //! Represents the DP matrix state as bit-vectors in CPU registers,
+ //! achieving $O(N \cdot \lceil M / W \rceil)$ throughput with zero heap
+ //! allocations.
+ 
++use std::slice;
++
+ use rustc_hash::FxHashMap;
+ use smallvec::SmallVec;
+ 
+ /// Maximum sequence length supported by a single 64-bit machine word.
+
+@@ -881,9 +883,9 @@
+         if scratch.len() < needed {
+             scratch.resize(needed, 0);
+         }
+         let v_history: &mut [BitVector<K>] =
+-            unsafe { std::slice::from_raw_parts_mut(scratch.as_mut_ptr() as *mut BitVector<K>, m) };
++            unsafe { slice::from_raw_parts_mut(scratch.as_mut_ptr() as *mut BitVector<K>, m) };
+ 
+         bit_parallel_suffix_walk_fixed_inner(
+             self.a,
+             b,
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/lcs/tests.rs</b> <code>(30kB: -8 +6)</code></summary>
+
+```diff
+@@ -1,7 +1,8 @@
+ //! Unit tests for tokenization, LCS, and word-level diff spans.
+ 
+ use super::*;
++use crate::merge::{RunKind, merged_runs};
+ #[test]
+ fn word_diff_highlighting() {
+     // Underscores and operators are separate tokens, so
+     // identifier/operator edits highlight the changed part only.
+
+@@ -524,14 +525,14 @@
+             new_line.to_string(),
+             ws,
+         ),
+     };
+-    let runs = crate::merge::merged_runs(&r);
++    let runs = merged_runs(&r);
+     // Find the run that adds the new object: it must start cleanly with
+     // {"kind":"common" rather than splitting "kind" from its value.
+     let add_run = runs
+         .iter()
+-        .find(|run| matches!(run.kind, crate::merge::RunKind::Add))
++        .find(|run| matches!(run.kind, RunKind::Add))
+         .expect("should have an add run");
+     assert_eq!(
+         add_run.text,
+         "{\"kind\":\"common\",\"color\":\"text\",\"text\":\"  \"},"
+
+@@ -718,12 +719,11 @@
+     let (_, runs) = word_spans_and_runs_with_profile(old, new, None);
+     let formatted: String = runs
+         .iter()
+         .map(|(kind, text)| match kind {
+-            RunKind::Common | RunKind::Ctx => text.clone(),
++            RunKind::Ctx => text.clone(),
+             RunKind::Del => format!("[-{text}-]"),
+             RunKind::Add => format!("{{+{text}+}}"),
+-            RunKind::Mov => format!("[~{text}~]"),
+         })
+         .collect();
+     assert_eq!(
+         formatted,
+
+@@ -741,12 +741,11 @@
+     let (_, runs) = word_spans_and_runs_with_profile(old, new, None);
+     let formatted: String = runs
+         .iter()
+         .map(|(kind, text)| match kind {
+-            RunKind::Common | RunKind::Ctx => text.clone(),
++            RunKind::Ctx => text.clone(),
+             RunKind::Del => format!("[-{text}-]"),
+             RunKind::Add => format!("{{+{text}+}}"),
+-            RunKind::Mov => format!("[~{text}~]"),
+         })
+         .collect();
+     assert_eq!(
+         formatted,
+
+@@ -761,12 +760,11 @@
+     let (_, runs) = word_spans_and_runs_with_profile(old, new, None);
+     let formatted: String = runs
+         .iter()
+         .map(|(kind, text)| match kind {
+-            RunKind::Common | RunKind::Ctx => text.clone(),
++            RunKind::Ctx => text.clone(),
+             RunKind::Del => format!("[-{text}-]"),
+             RunKind::Add => format!("{{+{text}+}}"),
+-            RunKind::Mov => format!("[~{text}~]"),
+         })
+         .collect();
+     assert_eq!(
+         formatted,
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/logging/tests.rs</b> <code>(14kB: -6 +10)</code></summary>
+
+```diff
+@@ -1,5 +1,9 @@
+-use std::sync::{Arc, Mutex};
++use std::{
++    fs,
++    io::{self, Write},
++    sync::{Arc, Mutex, MutexGuard},
++};
+ 
+ use tracing::{info, info_span};
+ use tracing_subscriber::fmt::MakeWriter;
+ 
+
+@@ -7,16 +11,16 @@
+ 
+ #[derive(Clone)]
+ struct SharedWriter(Arc<Mutex<Vec<u8>>>);
+ 
+-struct SharedWriterGuard<'a>(std::sync::MutexGuard<'a, Vec<u8>>);
++struct SharedWriterGuard<'a>(MutexGuard<'a, Vec<u8>>);
+ 
+-impl<'a> std::io::Write for SharedWriterGuard<'a> {
+-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
++impl<'a> Write for SharedWriterGuard<'a> {
++    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+         self.0.write(buf)
+     }
+ 
+-    fn flush(&mut self) -> std::io::Result<()> {
++    fn flush(&mut self) -> io::Result<()> {
+         self.0.flush()
+     }
+ }
+ 
+
+@@ -353,9 +357,9 @@
+     tracing::subscriber::with_default(subscriber, || {
+         info!("test event to file");
+     });
+ 
+-    let content = std::fs::read_to_string(&path).unwrap();
++    let content = fs::read_to_string(&path).unwrap();
+     assert!(
+         content.contains("test event to file"),
+         "Got content: '{content}'"
+     );
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/merge/tests.rs</b> <code>(26kB ➞ 27kB: -17 +50)</code></summary>
+
+```diff
+@@ -54,17 +54,15 @@
+     );
+     let runs = merged_runs(&r);
+     let non_common: Vec<(&str, &str)> = runs
+         .iter()
+-        .filter(|x| x.kind != RunKind::Common)
++        .filter(|x| x.kind != RunKind::Ctx)
+         .map(|x| {
+             (
+                 match x.kind {
+                     RunKind::Del => "del",
+                     RunKind::Add => "add",
+-                    RunKind::Common => "common",
+                     RunKind::Ctx => "ctx",
+-                    RunKind::Mov => "mov",
+                 },
+                 x.text,
+             )
+         })
+
+@@ -84,9 +82,9 @@
+     let add = "        self.mount_stack.get(guest_path)";
+     let r = mk(del, add);
+     assert!(!is_wholesale_mod(&r), "the mount mod stays the subword mod");
+     let runs = merged_runs(&r);
+-    assert_eq!(runs[0].kind, RunKind::Common);
++    assert_eq!(runs[0].kind, RunKind::Ctx);
+     assert_eq!(
+         runs[0].text, "        self.mount_stack",
+         "the shared prefix reads common"
+     );
+
+@@ -106,13 +104,11 @@
+         .iter()
+         .map(|x| {
+             (
+                 match x.kind {
+-                    RunKind::Common => "common",
+                     RunKind::Del => "del",
+                     RunKind::Add => "add",
+                     RunKind::Ctx => "ctx",
+-                    RunKind::Mov => "mov",
+                 },
+                 x.text,
+             )
+         })
+
+@@ -120,9 +116,9 @@
+     assert_eq!(
+         parts,
+         vec![
+             ("add", "    "),
+-            ("common", "        self.cache.borrow_mut().pop(key);"),
++            ("ctx", "        self.cache.borrow_mut().pop(key);"),
+         ],
+         "4 added at col 0 + 8 common, never the whole run on each side"
+     );
+ }
+
+@@ -221,9 +217,9 @@
+             "unicode whitespace subwords: {del:?} vs {add:?}: {kinds:?}"
+         );
+         assert!(
+             runs.iter()
+-                .any(|x| x.kind == RunKind::Common && x.text.contains("self")),
++                .any(|x| x.kind == RunKind::Ctx && x.text.contains("self")),
+             "the identifier survives as common"
+         );
+     }
+ }
+
+@@ -408,9 +404,9 @@
+     );
+ 
+     assert_eq!(runs[0].kind, RunKind::Add);
+     assert_eq!(runs[0].text, "    ");
+-    assert_eq!(runs[1].kind, RunKind::Common);
++    assert_eq!(runs[1].kind, RunKind::Ctx);
+     assert_eq!(runs[1].text, "                        ");
+     assert_eq!(runs[2].kind, RunKind::Del);
+     assert_eq!(runs[2].text, "} else ");
+ }
+
+@@ -434,9 +430,9 @@
+     );
+ 
+     assert_eq!(runs[0].kind, RunKind::Del);
+     assert_eq!(runs[0].text, "    ");
+-    assert_eq!(runs[1].kind, RunKind::Common);
++    assert_eq!(runs[1].kind, RunKind::Ctx);
+     assert_eq!(runs[1].text, "                        ");
+     assert_eq!(runs[2].kind, RunKind::Del);
+     assert_eq!(runs[2].text, "} else ");
+ }
+
+@@ -458,9 +454,9 @@
+         del_text,
+         "add-removed runs must reconstruct the old line"
+     );
+ 
+-    assert_eq!(runs[0].kind, RunKind::Common);
++    assert_eq!(runs[0].kind, RunKind::Ctx);
+     assert_eq!(runs[0].text, "                        ");
+     assert_eq!(runs[1].kind, RunKind::Del);
+     assert_eq!(runs[1].text, "} else ");
+ }
+
+@@ -703,9 +699,9 @@
+ // cached runs. This witness pins both forms so any drift in either tape
+ // surfaces immediately.
+ #[test]
+ fn profiled_unprofiled_merged_runs_diverge_on_comment_tail_numbers() {
+-    use RunKind::{Add, Common, Del};
++    use RunKind::{Add, Ctx, Del};
+ 
+     let profile = lang_profile("rs").expect("rs profile must exist");
+     let del = "    assert_eq!(f.hunks[0].rows.len(), 8); // lines 10..=17";
+     let add = "    assert_eq!(f.hunks[0].rows.len(), 18); // lines 5..=22 (6 above + mod11 + ctx12..15 + mod16 + 6 below)";
+
+@@ -718,12 +714,12 @@
+     };
+     assert_eq!(
+         runs(None),
+         vec![
+-            (Common, "    assert_eq!(f.hunks[0].rows.len(), "),
++            (Ctx, "    assert_eq!(f.hunks[0].rows.len(), "),
+             (Del, "8"),
+             (Add, "18"),
+-            (Common, "); // lines "),
++            (Ctx, "); // lines "),
+             (Del, "10..=17"),
+             (
+                 Add,
+                 "5..=22 (6 above + mod11 + ctx12..15 + mod16 + 6 below)",
+
+@@ -733,17 +729,54 @@
+     );
+     assert_eq!(
+         runs(Some(profile)),
+         vec![
+-            (Common, "    assert_eq!(f.hunks[0].rows.len(), "),
++            (Ctx, "    assert_eq!(f.hunks[0].rows.len(), "),
+             (Del, "8"),
+             (Add, "18"),
+-            (Common, "); // lines "),
++            (Ctx, "); // lines "),
+             (Del, "10"),
+             (Add, "5"),
+-            (Common, "..="),
++            (Ctx, "..="),
+             (Del, "17"),
+             (Add, "22 (6 above + mod11 + ctx12..15 + mod16 + 6 below)"),
+         ],
+         "profiled assemble tape splits the comment tail numbers out"
+     );
+ }
++
++#[test]
++fn test_run_kind_sign_char_and_from_sign_char() {
++    assert_eq!(RunKind::Ctx.sign_char(), '_');
++    assert_eq!(RunKind::Del.sign_char(), '-');
++    assert_eq!(RunKind::Add.sign_char(), '+');
++
++    assert_eq!(RunKind::from_sign_char('_'), Some(RunKind::Ctx));
++    assert_eq!(RunKind::from_sign_char('-'), Some(RunKind::Del));
++    assert_eq!(RunKind::from_sign_char('+'), Some(RunKind::Add));
++    assert_eq!(RunKind::from_sign_char(' '), None);
++    assert_eq!(RunKind::from_sign_char('x'), None);
++}
++
++#[test]
++fn test_runs_new_text_and_old_text() {
++    let runs = [
++        Run {
++            kind: RunKind::Ctx,
++            text: "let ",
++        },
++        Run {
++            kind: RunKind::Del,
++            text: "old_val",
++        },
++        Run {
++            kind: RunKind::Add,
++            text: "new_val",
++        },
++        Run {
++            kind: RunKind::Ctx,
++            text: " = 42;",
++        },
++    ];
++    assert_eq!(new_text_from_runs(&runs), "let new_val = 42;");
++    assert_eq!(old_text_from_runs(&runs), "let old_val = 42;");
++}
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/notes/tests.rs</b> <code>(18kB: -31 +34)</code></summary>
+
+```diff
+@@ -1,8 +1,11 @@
+ //! Unit tests for note persistence, markdown formatting, and querying.
+ 
++use std::{ffi::OsString, fs, mem, path::PathBuf, process::Command};
++
++use crate::syntax::color::TokenColor;
++
+ use super::*;
+-use std::{ffi::OsString, path::PathBuf};
+ 
+ #[test]
+ fn test_state_dir_prefers_xdg_state_home() {
+     assert_eq!(
+
+@@ -247,9 +250,9 @@
+     // Not a repo yet: no HEAD.
+     assert_eq!(head_commit(dir), None);
+ 
+     let run = |args: &[&str]| {
+-        let out = std::process::Command::new("git")
++        let out = Command::new("git")
+             .args(args)
+             .current_dir(dir)
+             .output()
+             .unwrap();
+
+@@ -260,9 +263,9 @@
+     assert_eq!(head_commit(dir), None);
+ 
+     run(&["config", "user.email", "test@example.com"]);
+     run(&["config", "user.name", "test"]);
+-    std::fs::write(dir.join("a.rs"), "fn a() {}\n").unwrap();
++    fs::write(dir.join("a.rs"), "fn a() {}\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "commit1"]);
+ 
+     let head = head_commit(dir).expect("HEAD must resolve after a commit");
+
+@@ -282,9 +285,9 @@
+     let tmp = tempfile::tempdir().unwrap();
+     let dir = tmp.path();
+ 
+     let run = |args: &[&str]| {
+-        let out = std::process::Command::new("git")
++        let out = Command::new("git")
+             .args(args)
+             .current_dir(dir)
+             .output()
+             .unwrap();
+
+@@ -297,24 +300,24 @@
+     run(&["init", "-q"]);
+     run(&["config", "user.email", "test@example.com"]);
+     run(&["config", "user.name", "test"]);
+ 
+-    std::fs::write(dir.join("a.rs"), "1\n").unwrap();
++    fs::write(dir.join("a.rs"), "1\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "commit1"]);
+     let c1 = head_commit(dir).unwrap();
+ 
+-    std::fs::write(dir.join("a.rs"), "2\n").unwrap();
++    fs::write(dir.join("a.rs"), "2\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "commit2"]);
+     let c2 = head_commit(dir).unwrap();
+ 
+-    std::fs::write(dir.join("a.rs"), "3\n").unwrap();
++    fs::write(dir.join("a.rs"), "3\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "commit3"]);
+     let c3 = head_commit(dir).unwrap();
+ 
+-    std::fs::write(dir.join("a.rs"), "4\n").unwrap();
++    fs::write(dir.join("a.rs"), "4\n").unwrap();
+     run(&["add", "."]);
+     run(&["commit", "-qm", "commit4"]);
+     let c4 = head_commit(dir).unwrap();
+ 
+
+@@ -402,12 +405,12 @@
+             "This is ", "**", "bold", "**", " and ", "`", "code", "`", " span"
+         ]
+     );
+ 
+-    let colors: Vec<Option<&str>> = runs.iter().map(|t| t.color.as_deref()).collect();
+-    assert_eq!(colors[0], Some("text"));
+-    assert_eq!(colors[2], Some("mdBold"));
+-    assert_eq!(colors[6], Some("syntaxString"));
++    let colors: Vec<TokenColor> = runs.iter().map(|t| t.color).collect();
++    assert_eq!(colors[0], TokenColor::Default);
++    assert_eq!(colors[2], TokenColor::Bold);
++    assert_eq!(colors[6], TokenColor::Code);
+ }
+ 
+ #[test]
+ fn test_note_runs_underscores_and_asterisks() {
+
+@@ -435,27 +438,27 @@
+             "_"
+         ]
+     );
+ 
+-    let colors: Vec<Option<&str>> = runs.iter().map(|t| t.color.as_deref()).collect();
++    let colors: Vec<TokenColor> = runs.iter().map(|t| t.color).collect();
+     assert_eq!(
+         colors,
+         vec![
+-            Some("accent"),
+-            Some("mdBold"),
+-            Some("accent"),
+-            Some("text"),
+-            Some("accent"),
+-            Some("mdBold"),
+-            Some("accent"),
+-            Some("text"),
+-            Some("accent"),
+-            Some("mdItalic"),
+-            Some("accent"),
+-            Some("text"),
+-            Some("accent"),
+-            Some("mdItalic"),
+-            Some("accent")
++            TokenColor::Delimiter,
++            TokenColor::Bold,
++            TokenColor::Delimiter,
++            TokenColor::Default,
++            TokenColor::Delimiter,
++            TokenColor::Bold,
++            TokenColor::Delimiter,
++            TokenColor::Default,
++            TokenColor::Delimiter,
++            TokenColor::Italic,
++            TokenColor::Delimiter,
++            TokenColor::Default,
++            TokenColor::Delimiter,
++            TokenColor::Italic,
++            TokenColor::Delimiter,
+         ]
+     );
+ }
+ 
+
+@@ -529,11 +532,11 @@
+ #[test]
+ fn test_line_hash_zero_cost_option_representation() {
+     // Zero-cost representation: Option<LineHash> occupies 4 bytes with no
+     // discriminant overhead
+-    assert_eq!(std::mem::size_of::<LineHash>(), 4);
+-    assert_eq!(std::mem::size_of::<Option<LineHash>>(), 4);
+-    assert_eq!(std::mem::align_of::<Option<LineHash>>(), 4);
++    assert_eq!(mem::size_of::<LineHash>(), 4);
++    assert_eq!(mem::size_of::<Option<LineHash>>(), 4);
++    assert_eq!(mem::align_of::<Option<LineHash>>(), 4);
+ }
+ 
+ #[test]
+ fn test_line_hash_encapsulation_behaviour() {
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/pipeline/tests.rs</b> <code>(55kB: -94 +94)</code></summary>
+
+```diff
+@@ -1,5 +1,7 @@
+-use std::collections::HashMap;
++use std::{collections::HashMap, fs};
++
++use diffuse_syntax::color::TokenColor;
+ 
+ use super::*;
+ use crate::{
+     lcs::word_spans,
+
+@@ -21,13 +23,14 @@
+         2,
+         "delimiter line produces 2 tokens (prefix + fence)"
+     );
+     assert_eq!(
+-        tokens[0].color, "syntaxComment",
+-        "comment prefix is syntaxComment"
++        tokens[0].color,
++        TokenColor::Comment,
++        "comment prefix is com"
+     );
+     assert_eq!(tokens[0].text, "/// ");
+-    assert_eq!(tokens[1].color, "muted", "fence is muted");
++    assert_eq!(tokens[1].color, TokenColor::FenceBorder, "fence is fbo");
+     assert_eq!(tokens[1].text, "```ignore");
+ }
+ 
+ #[test]
+
+@@ -42,11 +45,11 @@
+     let row = &output.files[0].hunks[0].rows[0];
+     let common_after = row.runs.iter().find(|r| r.text.contains("layer the"));
+     assert!(common_after.is_some(), "common run 'layer the' exists");
+     assert_eq!(
+-        common_after.unwrap().color.as_deref(),
+-        Some("syntaxComment"),
+-        "text after fill preserves syntaxComment color"
++        common_after.unwrap().color,
++        TokenColor::Comment,
++        "text after fill preserves com color"
+     );
+ }
+ 
+ #[test]
+
+@@ -65,9 +68,9 @@
+     };
+     let runs_1078 = crate::merge::merged_runs(&r_1078);
+     let non_common_1078: Vec<(RunKind, &str)> = runs_1078
+         .iter()
+-        .filter(|r| r.kind != RunKind::Common)
++        .filter(|r| r.kind != RunKind::Ctx)
+         .map(|r| (r.kind, r.text))
+         .collect();
+     assert_eq!(
+         non_common_1078,
+
+@@ -93,9 +96,9 @@
+     };
+     let runs_1079 = crate::merge::merged_runs(&r_1079);
+     let non_common_1079: Vec<(RunKind, &str)> = runs_1079
+         .iter()
+-        .filter(|r| r.kind != RunKind::Common)
++        .filter(|r| r.kind != RunKind::Ctx)
+         .map(|r| (r.kind, r.text))
+         .collect();
+     assert_eq!(
+         non_common_1079,
+
+@@ -205,34 +208,34 @@
+ +RUST_TEST_THREADS = { value = "4" }
+ +
+ +[alias]
+ +regen = "run -p linux --bin mirage-registry-gen --target x86_64-unknown-linux-gnu -- src/registry/generated.rs"
+- 
++
+  [build]
+  target = [ "x86_64-unknown-linux-musl", "x86_64-unknown-linux-gnu" ]
+ @@ -7,23 +11,30 @@ target = [ "x86_64-unknown-linux-musl", "x86_64-unknown-linux-gnu" ]
+  [target.x86_64-unknown-linux-musl]
+  linker = "clang"
+  rustflags = [ "-C", "target-feature=+crt-static", "-C", "link-arg=-fuse-ld=mold" ]
+ -runner = ["sh", "-c", 'if [ "$(uname -m)" = "x86_64" ]; then echo "Running on x86_64: $*"; "$@"; else echo "WARNING: Skipping runner on non-x86_64 arch (got $(uname -m))"; exit 1; fi', "--"]
+ +runner = ["sh", "-c", 'if [ "$(uname -m)" = "x86_64" ]; then "$@"; fi', "--"]
+- 
++
+  [target.x86_64-unknown-linux-gnu]
+  linker = "clang"
+  rustflags = ["-C", "link-arg=-fuse-ld=mold"]
+ -runner = ["sh", "-c", 'if [ "$(uname -m)" = "x86_64" ]; then echo "Running on x86_64: $*"; "$@"; else echo "WARNING: Skipping runner on non-x86_64 arch (got $(uname -m))"; exit 1; fi', "--"]
+ +runner = ["sh", "-c", 'if [ "$(uname -m)" = "x86_64" ]; then "$@"; fi', "--"]
+- 
++
+  [target.aarch64-unknown-linux-musl.env]
+  RUST_TEST_THREADS = "1"
+- 
++
+  [target.aarch64-unknown-linux-musl]
+  linker = "aarch64-linux-gnu-gcc"
+ -rustflags = ["-C", "target-feature=+crt-static"]
+ -runner = "qemu-aarch64-static"
+ +rustflags = ["-C", "target-feature=+crt-static", "--cfg", 'remote_exec="adb"']
+ +runner = ["sh", "-c", 'BIN=${1##*/}; if [ -n "$MIRAGE_REMOTE_HOST" ] && [ ! "${BIN#e2e-}" = "$BIN" ]; then $CARGO_WORKSPACE_DIR/scripts/android-test-runner "$@"; else qemu-aarch64-static "$@"; fi', "--"]
+- 
++
+  [target.aarch64-linux-android]
+  # Linker is provided via CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER in the environment
+  # to keep this file agnostic of the local build environment.
+ -rustflags = []
+
+@@ -372,10 +375,10 @@
+         ctx_rows.len(),
+         2,
+         "must have visible context rows: 'fn foo() {{' and '}}'"
+     );
+-    assert_eq!(ctx_rows[0].text, "fn foo() {");
+-    assert_eq!(ctx_rows[1].text, "}");
++    assert_eq!(ctx_rows[0].text(), "fn foo() {");
++    assert_eq!(ctx_rows[1].text(), "}");
+ }
+ 
+ #[test]
+ fn test_run_pipeline_with_no_contents_autonomous() {
+
+@@ -438,9 +441,9 @@
+                     .iter()
+                     .filter(|x| x.kind != RunKind::Del)
+                     .map(|x| x.text.as_ref())
+                     .collect();
+-                assert_eq!(kept, r.text, "strike-removed runs must be the new line");
++                assert_eq!(kept, r.text(), "strike-removed runs must be the new line");
+             }
+         }
+     }
+     assert_eq!(checked, 1, "the crafted diff yields exactly one mod row");
+
+@@ -478,9 +481,9 @@
+     );
+     let src_row = h0_mov_src.unwrap();
+     assert_eq!(src_row.old_line, Some(11));
+     assert_eq!(src_row.new_line, None);
+-    assert_eq!(src_row.text, "    moved_statement();");
++    assert_eq!(src_row.text(), "    moved_statement();");
+ 
+     // Hunk 0 must NOT contain MovSide::Tgt
+     assert!(
+         file.hunks[0]
+
+@@ -500,9 +503,9 @@
+         "Hunk 1 (target) must contain the MovSide::Tgt row"
+     );
+     let tgt_row = h1_mov_tgt.unwrap();
+     assert_eq!(tgt_row.new_line, Some(50));
+-    assert_eq!(tgt_row.text, "    moved_statement();");
++    assert_eq!(tgt_row.text(), "    moved_statement();");
+ 
+     // Hunk 1 must NOT contain MovSide::Src
+     assert!(
+         file.hunks[1]
+
+@@ -556,15 +559,15 @@
+     assert_eq!(f.counts.movs, 0);
+     assert_eq!(f.hunks.len(), 1);
+     assert_eq!(f.hunks[0].rows.len(), 3);
+     assert_eq!(f.hunks[0].rows[0].kind, RowKind::Ctx);
+-    assert_eq!(f.hunks[0].rows[0].text, "fn alpha() {");
++    assert_eq!(f.hunks[0].rows[0].text(), "fn alpha() {");
+     assert_eq!(f.hunks[0].rows[0].new_line, Some(1));
+     assert_eq!(f.hunks[0].rows[0].old_line, Some(1));
+     assert_eq!(f.hunks[0].rows[1].kind, RowKind::Ctx);
+-    assert_eq!(f.hunks[0].rows[1].text, "    println!(\"hello\");");
++    assert_eq!(f.hunks[0].rows[1].text(), "    println!(\"hello\");");
+     assert_eq!(f.hunks[0].rows[2].kind, RowKind::Ctx);
+-    assert_eq!(f.hunks[0].rows[2].text, "}");
++    assert_eq!(f.hunks[0].rows[2].text(), "}");
+     assert_eq!(f.rows.len(), 3);
+ }
+ 
+ #[test]
+
+@@ -647,58 +650,58 @@
+     let rows = &output.files[0].hunks[0].rows;
+ 
+     let r150 = rows
+         .iter()
+-        .find(|r| r.text.trim() == "if !run.is_empty() {")
++        .find(|r| r.text().trim() == "if !run.is_empty() {")
+         .expect("line 150 row");
+     assert_eq!(
+         r150.kind,
+         crate::parse::RowKind::Mod,
+         "line 150 should pair with the old if statement as Mod"
+     );
+     assert_eq!(
+-        r150.del_text.as_deref().map(str::trim),
++        r150.del_text().as_deref().map(str::trim),
+         Some("if !run.is_empty() && !moved_dels.contains(&run[0]) {")
+     );
+     assert_eq!(
+-        r150.spans.del,
++        r150.spans().del,
+         vec![(35, 68)],
+         "parentheses of !run.is_empty() must remain intact and not split"
+     );
+-    assert_eq!(r150.spans.add, vec![]);
++    assert_eq!(r150.spans().add, vec![]);
+ 
+     let r156 = rows
+         .iter()
+-        .find(|r| r.text.trim() == "if run.len() > 1")
++        .find(|r| r.text().trim() == "if run.len() > 1")
+         .expect("line 156 row");
+     assert_eq!(
+         r156.kind,
+         crate::parse::RowKind::Add,
+         "line 156 should be a clean pure Add"
+     );
+-    assert_eq!(r156.del_text, None);
++    assert_eq!(r156.del_text(), None);
+ 
+     let r166 = rows
+         .iter()
+-        .find(|r| r.text.trim() == "unmark_positions.extend(moved_in_run);")
++        .find(|r| r.text().trim() == "unmark_positions.extend(moved_in_run);")
+         .expect("line 166 row");
+     assert_eq!(
+         r166.kind,
+         crate::parse::RowKind::Mod,
+         "line 166 should pair with old receiver line 148 as Mod"
+     );
+     assert_eq!(
+-        r166.del_text.as_deref().map(str::trim),
++        r166.del_text().as_deref().map(str::trim),
+         Some("unmark_positions")
+     );
+ 
+     let r_filter = rows
+         .iter()
+-        .find(|r| r.text.trim() == ".filter(|pos| moved_dels.contains(pos)),")
++        .find(|r| r.text().trim() == ".filter(|pos| moved_dels.contains(pos)),")
+         .expect("filter row");
+     assert_eq!(r_filter.kind, crate::parse::RowKind::Mod);
+     assert_eq!(
+-        r_filter.del_text.as_deref().map(str::trim),
++        r_filter.del_text().as_deref().map(str::trim),
+         Some(".extend(run.iter().copied().filter(|pos| moved_dels.contains(pos)));")
+     );
+ }
+ 
+
+@@ -778,9 +781,9 @@
+ #[test]
+ fn test_binary_file_falls_back_to_fs_metadata_for_size() {
+     let dir = tempfile::tempdir().unwrap();
+     let file_path = dir.path().join("image.bin");
+-    std::fs::write(&file_path, vec![0u8; 8192]).unwrap();
++    fs::write(&file_path, vec![0u8; 8192]).unwrap();
+ 
+     let diff = "diff --git a/image.bin b/image.bin\nBinary files differ\n";
+     let f = crate::parse::parse_diff(diff).into_iter().next().unwrap();
+     let opts = PipelineOptions::default().with_repo(Some(dir.path().to_str().unwrap().to_string()));
+
+@@ -1222,26 +1225,26 @@
+     // 16 lines from document lines
+     assert_eq!(rows.len(), 16);
+ 
+     // Line 0: Test *Markdown* **formatting:**
+-    assert_eq!(rows[0].text, "Test *Markdown* **formatting:**");
++    assert_eq!(rows[0].text(), "Test *Markdown* **formatting:**");
+     assert!(
+         rows[0]
+             .runs
+             .iter()
+-            .any(|r| r.color.as_deref() == Some("text") && r.text == "Test ")
++            .any(|r| r.color.is_default() && r.text == "Test ")
+     );
+     assert!(
+         rows[0]
+             .runs
+             .iter()
+-            .any(|r| r.color.as_deref() == Some("mdItalic") && r.text == "Markdown")
++            .any(|r| r.color == TokenColor::Italic && r.text == "Markdown")
+     );
+     assert!(
+         rows[0]
+             .runs
+             .iter()
+-            .any(|r| r.color.as_deref() == Some("mdBold") && r.text == "formatting:")
++            .any(|r| r.color == TokenColor::Bold && r.text == "formatting:")
+     );
+ 
+     // Line 1: empty line between paragraphs
+     assert!(rows[1].runs.is_empty());
+
+@@ -1250,50 +1253,50 @@
+     assert!(
+         rows[2]
+             .runs
+             .iter()
+-            .any(|r| r.color.as_deref() == Some("syntaxString") && r.text == "this is a code span")
++            .any(|r| r.color == TokenColor::Code && r.text == "this is a code span")
+     );
+     assert!(
+         rows[2]
+             .runs
+             .iter()
+-            .any(|r| r.color.as_deref() == Some("text") && r.text == " with a comment.")
++            .any(|r| r.color.is_default() && r.text == " with a comment.")
+     );
+ 
+     // Line 7: ## Header
+     assert!(
+         rows[7]
+             .runs
+             .iter()
+-            .any(|r| r.color.as_deref() == Some("accent") && r.text == "##")
++            .any(|r| r.color == TokenColor::Delimiter && r.text == "##")
+     );
+ 
+-    // Line 9: opening code fence ```bash -> muted
++    // Line 9: opening code fence ```bash -> fbo
+     assert_eq!(rows[9].runs.len(), 1);
+-    assert_eq!(rows[9].runs[0].color.as_deref(), Some("muted"));
++    assert_eq!(rows[9].runs[0].color, TokenColor::FenceBorder);
+     assert_eq!(rows[9].runs[0].text, "```bash");
+ 
+     // Line 10: bash syntax highlighted `if -f hello.txt`
+     assert!(
+         rows[10]
+             .runs
+             .iter()
+-            .any(|r| r.color.as_deref() == Some("syntaxKeyword") && r.text == "if")
++            .any(|r| r.color == TokenColor::Keyword && r.text == "if")
+     );
+ 
+-    // Line 13: closing code fence ``` -> muted
++    // Line 13: closing code fence ``` -> fbo
+     assert_eq!(rows[13].runs.len(), 1);
+-    assert_eq!(rows[13].runs[0].color.as_deref(), Some("muted"));
++    assert_eq!(rows[13].runs[0].color, TokenColor::FenceBorder);
+     assert_eq!(rows[13].runs[0].text, "```");
+ 
+     // Line 15: Done!
+-    assert_eq!(rows[15].text, "Done!");
++    assert_eq!(rows[15].text(), "Done!");
+     assert!(
+         rows[15]
+             .runs
+             .iter()
+-            .any(|r| r.color.as_deref() == Some("text") && r.text == "Done!")
++            .any(|r| r.color.is_default() && r.text == "Done!")
+     );
+ }
+ 
+ #[test]
+
+@@ -1308,11 +1311,11 @@
+     let md_profile = crate::syntax::registry::lang_profile("md");
+ 
+     let rows = render_plain_common_context(&lines, md_profile);
+     assert_eq!(rows.len(), 5);
+-    assert_eq!(rows[0].runs[0].color.as_deref(), Some("text"));
+-    assert_eq!(rows[1].runs[1].color.as_deref(), Some("mdBold"));
+-    assert_eq!(rows[3].runs[0].color.as_deref(), Some("syntaxKeyword")); // "let"
++    assert_eq!(rows[0].runs[0].color, TokenColor::Default);
++    assert_eq!(rows[1].runs[1].color, TokenColor::Bold);
++    assert_eq!(rows[3].runs[0].color, TokenColor::Keyword); // "let"
+ }
+ 
+ #[test]
+ fn test_synthesize_plain_common_context_hunk() {
+
+@@ -1342,9 +1345,9 @@
+     let plain = Row::Mod {
+         old_line: DelLine::new(LineNum::new(1).unwrap(), del),
+         new_line: AddLine::with_spans(LineNum::new(1).unwrap(), add, spans.clone()),
+     };
+-    let kinds = |runs: &[crate::wire::OutputRun]| {
++    let kinds = |runs: &[OutputRun]| {
+         runs.iter()
+             .map(|r| (format!("{:?}", r.kind), r.text.to_string()))
+             .collect::<Vec<_>>()
+     };
+
+@@ -1359,14 +1362,9 @@
+         old_line: DelLine::new(LineNum::new(1).unwrap(), del),
+         new_line: AddLine::with_spans(LineNum::new(1).unwrap(), add, spans).with_cached_runs(runs),
+     };
+     let rendered = kinds(&colored_runs(&stored, None, &[]));
+-    for want in [
+-        ("Del", "10"),
+-        ("Add", "5"),
+-        ("Common", "..="),
+-        ("Del", "17"),
+-    ] {
++    for want in [("Del", "10"), ("Add", "5"), ("Ctx", "..="), ("Del", "17")] {
+         assert!(
+             rendered.contains(&(want.0.to_string(), want.1.to_string())),
+             "cached row must render the profiled split form, missing {want:?}"
+         );
+
+@@ -1407,88 +1405,88 @@
+     let md_file = &output.files[0];
+     let md_rows = &md_file.hunks[0].rows;
+     assert_eq!(md_rows.len(), 3);
+ 
+-    // Markdown Header row: pipes muted, header text mdItalic with SGR 14 (bold
+-    // underline)
++    // Markdown Header row: pipes table borders, header text table_header with
++    // SGR 14 (bold underline)
+     let header_runs = &md_rows[0].runs;
+     let pipe_runs: Vec<_> = header_runs
+         .iter()
+         .filter(|r| r.text.as_ref() == "|")
+         .collect();
+     assert_eq!(pipe_runs.len(), 3);
+     for p in pipe_runs {
+-        assert_eq!(p.color.as_deref(), Some("muted"));
++        assert_eq!(p.color, TokenColor::TableBorder);
+     }
+     let col_a = header_runs
+         .iter()
+         .find(|r| r.text.contains("Col A"))
+         .unwrap();
+-    assert_eq!(col_a.color.as_deref(), Some("mdItalic"));
++    assert_eq!(col_a.color, TokenColor::TableHeader);
+     assert_eq!(col_a.sgr, Some(14));
+ 
+-    // Markdown Alignment row: pipes and dashes muted
++    // Markdown Alignment row: pipes and dashes table borders
+     let align_runs = &md_rows[1].runs;
+     for r in align_runs {
+-        assert_eq!(r.color.as_deref(), Some("muted"));
++        assert_eq!(r.color, TokenColor::TableBorder);
+     }
+ 
+-    // Markdown Body row: pipes muted
++    // Markdown Body row: pipes table borders
+     let body_runs = &md_rows[2].runs;
+     let body_pipes: Vec<_> = body_runs
+         .iter()
+         .filter(|r| r.text.as_ref() == "|")
+         .collect();
+     assert_eq!(body_pipes.len(), 3);
+     for p in body_pipes {
+-        assert_eq!(p.color.as_deref(), Some("muted"));
++        assert_eq!(p.color, TokenColor::TableBorder);
+     }
+ 
+     // 2. Verify test.rs (Rust doc comment table)
+     let rs_file = &output.files[1];
+     let rs_rows = &rs_file.hunks[0].rows;
+     assert_eq!(rs_rows.len(), 3);
+ 
+-    // Doc comment Header row: /// is syntaxComment, pipes muted, headers
+-    // mdItalic with SGR 14
++    // Doc comment Header row: /// is com, pipes table borders,
++    // headers table_header with SGR 14
+     let rs_header_runs = &rs_rows[0].runs;
+-    assert_eq!(rs_header_runs[0].color.as_deref(), Some("syntaxComment"));
++    assert_eq!(rs_header_runs[0].color, TokenColor::Comment);
+     assert_eq!(rs_header_runs[0].text.as_ref(), "///");
+     let rs_pipe_runs: Vec<_> = rs_header_runs
+         .iter()
+         .filter(|r| r.text.as_ref() == "|")
+         .collect();
+     assert_eq!(rs_pipe_runs.len(), 3);
+     for p in rs_pipe_runs {
+-        assert_eq!(p.color.as_deref(), Some("muted"));
++        assert_eq!(p.color, TokenColor::TableBorder);
+     }
+     let hdr_a = rs_header_runs
+         .iter()
+         .find(|r| r.text.contains("Header A"))
+         .unwrap();
+-    assert_eq!(hdr_a.color.as_deref(), Some("mdItalic"));
++    assert_eq!(hdr_a.color, TokenColor::TableHeader);
+     assert_eq!(hdr_a.sgr, Some(14));
+ 
+-    // Doc comment Alignment row: /// and space are syntaxComment, pipes and
+-    // dashes muted
++    // Doc comment Alignment row: /// and space are com, pipes and
++    // dashes table borders
+     let rs_align_runs = &rs_rows[1].runs;
+-    assert_eq!(rs_align_runs[0].color.as_deref(), Some("syntaxComment"));
++    assert_eq!(rs_align_runs[0].color, TokenColor::Comment);
+     assert_eq!(rs_align_runs[0].text.as_ref(), "///");
+-    assert_eq!(rs_align_runs[1].color.as_deref(), Some("syntaxComment"));
++    assert_eq!(rs_align_runs[1].color, TokenColor::Comment);
+     for r in &rs_align_runs[2..] {
+-        assert_eq!(r.color.as_deref(), Some("muted"));
++        assert_eq!(r.color, TokenColor::TableBorder);
+     }
+ 
+-    // Doc comment Body row: /// is syntaxComment, pipes muted
++    // Doc comment Body row: /// is com, pipes table borders
+     let rs_body_runs = &rs_rows[2].runs;
+-    assert_eq!(rs_body_runs[0].color.as_deref(), Some("syntaxComment"));
++    assert_eq!(rs_body_runs[0].color, TokenColor::Comment);
+     let rs_body_pipes: Vec<_> = rs_body_runs
+         .iter()
+         .filter(|r| r.text.as_ref() == "|")
+         .collect();
+     assert_eq!(rs_body_pipes.len(), 3);
+     for p in rs_body_pipes {
+-        assert_eq!(p.color.as_deref(), Some("muted"));
++        assert_eq!(p.color, TokenColor::TableBorder);
+     }
+ }
+ 
+ #[test]
+
+@@ -1524,84 +1522,84 @@
+     // Row 0: Modified Header Row
+     // | Feature | Old Description | -> | Feature | New Description |
+     let row0 = &rows[0];
+     assert_eq!(row0.kind, RowKind::Mod);
+-    // Unchanged pipes are Common and muted
++    // Unchanged pipes are Common and table borders
+     let row0_pipes: Vec<_> = row0
+         .runs
+         .iter()
+         .filter(|r| r.text.as_ref() == "|")
+         .collect();
+     assert_eq!(row0_pipes.len(), 3);
+     for p in row0_pipes {
+-        assert_eq!(p.kind, RunKind::Common);
+-        assert_eq!(p.color.as_deref(), Some("muted"));
++        assert_eq!(p.kind, RunKind::Ctx);
++        assert_eq!(p.color, TokenColor::TableBorder);
+     }
+-    // "Feature" is Common and mdItalic with SGR 14 (header)
++    // "Feature" is Ctx and table_header with SGR 14 (header)
+     let feat = row0
+         .runs
+         .iter()
+         .find(|r| r.text.contains("Feature"))
+         .unwrap();
+-    assert_eq!(feat.kind, RunKind::Common);
+-    assert_eq!(feat.color.as_deref(), Some("mdItalic"));
++    assert_eq!(feat.kind, RunKind::Ctx);
++    assert_eq!(feat.color, TokenColor::TableHeader);
+     assert_eq!(feat.sgr, Some(14));
+ 
+     // "Old" is Del
+     let old_run = row0.runs.iter().find(|r| r.text.contains("Old")).unwrap();
+     assert_eq!(old_run.kind, RunKind::Del);
+ 
+-    // "New" is Add, mdItalic with SGR 14 (header)
++    // "New" is Add, table_header with SGR 14 (header)
+     let new_run = row0.runs.iter().find(|r| r.text.contains("New")).unwrap();
+     assert_eq!(new_run.kind, RunKind::Add);
+-    assert_eq!(new_run.color.as_deref(), Some("mdItalic"));
++    assert_eq!(new_run.color, TokenColor::TableHeader);
+     assert_eq!(new_run.sgr, Some(14));
+ 
+-    // "Description" is Common and mdItalic with SGR 14 (header)
++    // "Description" is Ctx and table_header with SGR 14 (header)
+     let desc = row0
+         .runs
+         .iter()
+         .find(|r| r.text.contains("Description"))
+         .unwrap();
+-    assert_eq!(desc.kind, RunKind::Common);
+-    assert_eq!(desc.color.as_deref(), Some("mdItalic"));
++    assert_eq!(desc.kind, RunKind::Ctx);
++    assert_eq!(desc.color, TokenColor::TableHeader);
+     assert_eq!(desc.sgr, Some(14));
+ 
+     // Row 3: Modified Body Row with multiple adds and dels:
+     // | `--theme <NAME>` | Color theme (`magic` default, `default`, etc.) |
+     // -> | `--theme <NAME>` | Color theme (`default`, `dark`, `black`) |
+     let row3 = &rows[3];
+     assert_eq!(row3.kind, RowKind::Mod);
+ 
+-    // Unchanged pipes are Common and muted
++    // Unchanged pipes are Ctx and table borders
+     let row3_pipes: Vec<_> = row3
+         .runs
+         .iter()
+         .filter(|r| r.text.as_ref() == "|")
+         .collect();
+     assert_eq!(row3_pipes.len(), 3);
+     for p in row3_pipes {
+-        assert_eq!(p.kind, RunKind::Common);
+-        assert_eq!(p.color.as_deref(), Some("muted"));
++        assert_eq!(p.kind, RunKind::Ctx);
++        assert_eq!(p.color, TokenColor::TableBorder);
+     }
+ 
+-    // Code span `--theme <NAME>` is Common and styled syntaxString
++    // Code span `--theme <NAME>` is Ctx and styled code
+     let theme_code = row3
+         .runs
+         .iter()
+         .find(|r| r.text.contains("--theme <NAME>"))
+         .unwrap();
+-    assert_eq!(theme_code.kind, RunKind::Common);
+-    assert_eq!(theme_code.color.as_deref(), Some("syntaxString"));
++    assert_eq!(theme_code.kind, RunKind::Ctx);
++    assert_eq!(theme_code.color, TokenColor::Code);
+ 
+     // Del runs: `magic` default, and etc.
+     let magic_del = row3.runs.iter().find(|r| r.text.contains("magic")).unwrap();
+     assert_eq!(magic_del.kind, RunKind::Del);
+ 
+     // Add runs: `dark`, `black`
+     let dark_add = row3.runs.iter().find(|r| r.text.contains("dark")).unwrap();
+     assert_eq!(dark_add.kind, RunKind::Add);
+-    assert_eq!(dark_add.color.as_deref(), Some("syntaxString"));
++    assert_eq!(dark_add.color, TokenColor::Code);
+ }
+ 
+ #[test]
+ fn test_unrecognized_fence_language_normalizes_to_empty() {
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/reflow/tests.rs</b> <code>(3kB: -2 +2)</code></summary>
+
+```diff
+@@ -75,10 +75,10 @@
+     );
+ 
+     let runs = reflow.tape.to_merged_runs();
+     assert!(
+-        runs.iter().any(|r| r.kind == RunKind::Mov),
+-        "Relocated subline tokens must produce RunKind::Mov in merged runs"
++        runs.iter().any(|r| r.kind == RunKind::Ctx),
++        "Relocated subline tokens must produce RunKind::Ctx in merged runs"
+     );
+ }
+ 
+ #[test]
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/repo/tests.rs</b> <code>(7kB: -2 +2)</code></summary>
+
+```diff
+@@ -1,5 +1,5 @@
+-use std::path::Path;
++use std::{fs, path::Path};
+ 
+ use crate::{
+     git::run_git,
+     repo::{Repo, ReviewTarget, RevisionRange},
+
+@@ -11,9 +11,9 @@
+     run_git(dir, &["config", "user.email", "test@example.com"]).unwrap();
+     run_git(dir, &["config", "commit.gpgsign", "false"]).unwrap();
+ 
+     let write_and_commit = |msg: &str, content: &str| -> String {
+-        std::fs::write(dir.join("file.txt"), content).unwrap();
++        fs::write(dir.join("file.txt"), content).unwrap();
+         run_git(dir, &["add", "file.txt"]).unwrap();
+         run_git(dir, &["commit", "-m", msg]).unwrap();
+         run_git(dir, &["rev-parse", "HEAD"])
+             .unwrap()
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/streaming/tests.rs</b> <code>(6kB: -3 +5)</code></summary>
+
+```diff
+@@ -1,4 +1,6 @@
++use std::{collections::HashMap, thread::available_parallelism};
++
+ use super::*;
+ use crate::{counts::FileCounts, parse::parse_diff, wire::PipelineOutput};
+ 
+ #[test]
+
+@@ -139,9 +141,9 @@
+ -fn c() {}
+ +fn c_mod() {}
+ "#;
+     let files = parse_diff(diff);
+-    let new_content: std::collections::HashMap<String, String> = [
++    let new_content: HashMap<String, String> = [
+         ("a.rs".to_string(), "fn a_mod() {}\n".to_string()),
+         ("b.rs".to_string(), "fn b_mod() {}\n".to_string()),
+         ("c.rs".to_string(), "fn c_mod() {}\n".to_string()),
+     ]
+
+@@ -193,9 +195,9 @@
+ 
+ #[test]
+ fn test_stream_diff_pipeline_helper() {
+     let diff = "diff --git a/x.rs b/x.rs\n--- a/x.rs\n+++ b/x.rs\n@@ -1,1 +1,1 @@\n-const X: i32 = 1;\n+const X: i32 = 2;\n";
+-    let mut new_content = std::collections::HashMap::new();
++    let mut new_content = HashMap::new();
+     new_content.insert("x.rs".to_string(), "const X: i32 = 2;\n".to_string());
+ 
+     let consumer = stream_diff_pipeline(
+         diff,
+
+@@ -211,10 +213,8 @@
+ }
+ 
+ #[test]
+ fn test_default_worker_count() {
+-    let cpus = std::thread::available_parallelism()
+-        .map(|p| p.get())
+-        .unwrap_or(4);
++    let cpus = available_parallelism().map(|p| p.get()).unwrap_or(4);
+     let expected = (cpus * 3 / 4).max(1);
+     assert_eq!(default_worker_count(), expected);
+ }
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/tape/tests.rs</b> <code>(20kB: -28 +28)</code></summary>
+
+```diff
+@@ -16,15 +16,15 @@
+     assert_eq!(tape.project_new(), "Hello wonderful world!");
+ 
+     let runs = tape.to_merged_runs();
+     assert_eq!(runs.len(), 4);
+-    assert_eq!(runs[0].kind, RunKind::Common);
++    assert_eq!(runs[0].kind, RunKind::Ctx);
+     assert_eq!(runs[0].text, "Hello ");
+     assert_eq!(runs[1].kind, RunKind::Del);
+     assert_eq!(runs[1].text, "brave ");
+     assert_eq!(runs[2].kind, RunKind::Add);
+     assert_eq!(runs[2].text, "wonderful ");
+-    assert_eq!(runs[3].kind, RunKind::Common);
++    assert_eq!(runs[3].kind, RunKind::Ctx);
+     assert_eq!(runs[3].text, "world!");
+ 
+     let spans = tape.to_spans();
+     assert_eq!(spans.del, vec![(6, 12)]);
+
+@@ -110,9 +110,9 @@
+     // 4 spaces Add + (4 spaces + "return true;") Common
+     assert_eq!(runs.len(), 2);
+     assert_eq!(runs[0].kind, RunKind::Add);
+     assert_eq!(runs[0].text, "    ");
+-    assert_eq!(runs[1].kind, RunKind::Common);
++    assert_eq!(runs[1].kind, RunKind::Ctx);
+     assert_eq!(runs[1].text, "    return true;");
+ }
+ 
+ #[test]
+
+@@ -226,9 +226,9 @@
+     // Intermediate directory `scripts` or extension `.sh` should NOT match
+     // across two paths whose root directory and filename both differ.
+     let scripts_common = runs
+         .iter()
+-        .any(|r| r.kind == RunKind::Common && r.text.contains("scripts"));
++        .any(|r| r.kind == RunKind::Ctx && r.text.contains("scripts"));
+     assert!(
+         !scripts_common,
+         "Intermediate scripts directory should not match across different paths: {:#?}",
+         runs
+
+@@ -242,19 +242,19 @@
+     let tape = AlignmentTape::from_texts(old, new, None);
+     let runs = tape.to_merged_runs();
+ 
+     assert_eq!(runs.len(), 6);
+-    assert_eq!(runs[0].kind, RunKind::Common);
++    assert_eq!(runs[0].kind, RunKind::Ctx);
+     assert_eq!(runs[0].text, "| `--theme <NAME>` | Color theme (");
+     assert_eq!(runs[1].kind, RunKind::Del);
+     assert_eq!(runs[1].text, "`magic` default, ");
+-    assert_eq!(runs[2].kind, RunKind::Common);
++    assert_eq!(runs[2].kind, RunKind::Ctx);
+     assert_eq!(runs[2].text, "`default`, ");
+     assert_eq!(runs[3].kind, RunKind::Del);
+     assert_eq!(runs[3].text, "etc.");
+     assert_eq!(runs[4].kind, RunKind::Add);
+     assert_eq!(runs[4].text, "`dark`, `black`");
+-    assert_eq!(runs[5].kind, RunKind::Common);
++    assert_eq!(runs[5].kind, RunKind::Ctx);
+     assert_eq!(runs[5].text, ") |");
+ }
+ 
+ #[test]
+
+@@ -289,9 +289,9 @@
+     let runs = tape.to_merged_runs();
+ 
+     assert!(
+         runs.iter()
+-            .any(|r| r.kind == RunKind::Common && r.text.contains("mstruct")),
++            .any(|r| r.kind == RunKind::Ctx && r.text.contains("mstruct")),
+         "mstruct must be common context, got runs: {:#?}",
+         runs
+     );
+     let del_run = runs.iter().find(|r| r.kind == RunKind::Del).unwrap();
+
+@@ -306,9 +306,9 @@
+     let runs2 = tape2.to_merged_runs();
+     assert!(
+         runs2
+             .iter()
+-            .any(|r| r.kind == RunKind::Common && r.text.starts_with('m')),
++            .any(|r| r.kind == RunKind::Ctx && r.text.starts_with('m')),
+         "m must be common context, got runs: {:#?}",
+         runs2
+     );
+     let del_run2 = runs2.iter().find(|r| r.kind == RunKind::Del).unwrap();
+
+@@ -323,9 +323,9 @@
+     let runs3 = tape3.to_merged_runs();
+     assert!(
+         runs3
+             .iter()
+-            .any(|r| r.kind == RunKind::Common && r.text == "Config"),
++            .any(|r| r.kind == RunKind::Ctx && r.text == "Config"),
+         "Config must be common context, got runs: {:#?}",
+         runs3
+     );
+ }
+
+@@ -337,9 +337,9 @@
+     let tape = AlignmentTape::from_texts(old, new, None);
+     let runs = tape.to_merged_runs();
+     assert!(
+         runs.iter()
+-            .any(|r| r.kind == RunKind::Common && r.text.contains("existsSync")),
++            .any(|r| r.kind == RunKind::Ctx && r.text.contains("existsSync")),
+         "existsSync must remain intact as common context, got runs: {:#?}",
+         runs
+     );
+ }
+
+@@ -351,9 +351,9 @@
+     let tape = AlignmentTape::from_texts(old, new, None);
+     let runs = tape.to_merged_runs();
+     assert!(
+         runs.iter()
+-            .any(|r| r.kind == RunKind::Common && r.text.ends_with("},")),
++            .any(|r| r.kind == RunKind::Ctx && r.text.ends_with("},")),
+         "bracket '}},' must be common context, got runs: {:#?}",
+         runs
+     );
+     assert!(
+
+@@ -371,9 +371,9 @@
+     let runs_brace = tape_brace.to_merged_runs();
+     assert!(
+         runs_brace
+             .iter()
+-            .any(|r| r.kind == RunKind::Common && r.text.ends_with('}')),
++            .any(|r| r.kind == RunKind::Ctx && r.text.ends_with('}')),
+         "brace '}}' must be common context, got runs: {:#?}",
+         runs_brace
+     );
+ 
+
+@@ -384,9 +384,9 @@
+     let runs_paren = tape_paren.to_merged_runs();
+     assert!(
+         runs_paren
+             .iter()
+-            .any(|r| r.kind == RunKind::Common && r.text.ends_with(')')),
++            .any(|r| r.kind == RunKind::Ctx && r.text.ends_with(')')),
+         "paren ')' must be common context, got runs: {:#?}",
+         runs_paren
+     );
+ }
+
+@@ -400,18 +400,18 @@
+     let run_tuples: Vec<(RunKind, &str)> = runs.iter().map(|r| (r.kind, r.text)).collect();
+     assert_eq!(
+         run_tuples,
+         vec![
+-            (RunKind::Common, "    assert_eq!("),
++            (RunKind::Ctx, "    assert_eq!("),
+             (RunKind::Del, "s_add"),
+             (RunKind::Add, "add_style"),
+-            (RunKind::Common, ".tint_"),
++            (RunKind::Ctx, ".tint_"),
+             (RunKind::Del, "style()"),
+             (RunKind::Add, "bg"),
+-            (RunKind::Common, ", "),
++            (RunKind::Ctx, ", "),
+             (RunKind::Del, "Style::new().bg(Color::Fixed(22))"),
+             (RunKind::Add, "theme.palette.add_tint_bg"),
+-            (RunKind::Common, ");"),
++            (RunKind::Ctx, ");"),
+         ]
+     );
+ }
+ 
+
+@@ -425,18 +425,18 @@
+     assert_eq!(
+         run_tuples,
+         vec![
+             (RunKind::Del, "    "),
+-            (RunKind::Common, "                    let target_vis = "),
++            (RunKind::Ctx, "                    let target_vis = "),
+             (RunKind::Del, "((row_in_vh as f64 / "),
+             (RunKind::Add, "Self::scrollbar_scroll_for_row"),
+-            (RunKind::Common, "(vh"),
++            (RunKind::Ctx, "(vh"),
+             (RunKind::Del, " - 1) as f64) *"),
+             (RunKind::Add, ","),
+-            (RunKind::Common, " max_scroll"),
++            (RunKind::Ctx, " max_scroll"),
+             (RunKind::Del, " as f64"),
+             (RunKind::Add, ", row_relative"),
+-            (RunKind::Common, ")"),
++            (RunKind::Ctx, ")"),
+             (RunKind::Add, ";"),
+         ]
+     );
+ }
+
+@@ -469,9 +469,9 @@
+     let tuples3: Vec<(RunKind, &str)> = runs3.iter().map(|r| (r.kind, r.text)).collect();
+     assert_eq!(
+         tuples3,
+         vec![
+-            (RunKind::Common, "row_"),
++            (RunKind::Ctx, "row_"),
+             (RunKind::Del, "in_vh"),
+             (RunKind::Add, "relative"),
+         ]
+     );
+
+@@ -485,9 +485,9 @@
+         tuples4,
+         vec![
+             (RunKind::Del, "old"),
+             (RunKind::Add, "new"),
+-            (RunKind::Common, "_row"),
++            (RunKind::Ctx, "_row"),
+         ]
+     );
+ 
+     // Standalone vs Prefix: "row" vs "row_relative" -> common "row" preserved
+
+@@ -495,19 +495,16 @@
+     let runs5 = tape5.to_merged_runs();
+     let tuples5: Vec<(RunKind, &str)> = runs5.iter().map(|r| (r.kind, r.text)).collect();
+     assert_eq!(
+         tuples5,
+-        vec![(RunKind::Common, "row"), (RunKind::Add, "_relative")]
++        vec![(RunKind::Ctx, "row"), (RunKind::Add, "_relative")]
+     );
+ 
+     // Standalone vs Suffix: "row" vs "old_row" -> common "row" preserved
+     let tape6 = AlignmentTape::from_texts("row", "old_row", None);
+     let runs6 = tape6.to_merged_runs();
+     let tuples6: Vec<(RunKind, &str)> = runs6.iter().map(|r| (r.kind, r.text)).collect();
+-    assert_eq!(
+-        tuples6,
+-        vec![(RunKind::Add, "old_"), (RunKind::Common, "row")]
+-    );
++    assert_eq!(tuples6, vec![(RunKind::Add, "old_"), (RunKind::Ctx, "row")]);
+ }
+ 
+ #[test]
+ fn test_common_whitespace_does_not_overpower_dissimilar_lines() {
+
+@@ -532,14 +529,14 @@
+ 
+     let runs = tape.to_merged_runs();
+     let old_extracted: String = runs
+         .iter()
+-        .filter(|r| r.kind == RunKind::Common || r.kind == RunKind::Del)
++        .filter(|r| r.kind == RunKind::Ctx || r.kind == RunKind::Del)
+         .map(|r| r.text)
+         .collect();
+     let new_extracted: String = runs
+         .iter()
+-        .filter(|r| r.kind == RunKind::Common || r.kind == RunKind::Add)
++        .filter(|r| r.kind == RunKind::Ctx || r.kind == RunKind::Add)
+         .map(|r| r.text)
+         .collect();
+     assert_eq!(old_extracted, old);
+     assert_eq!(new_extracted, new);
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/wire/jsonl.rs</b> <code>(8kB ➞ 10kB: -8 +66)</code></summary>
+
+```diff
+@@ -3,9 +3,12 @@
+ //! Provides granular record types (`FileHeader`, `HunkHeader`, `Line`,
+ //! `FileFooter`) for low-latency line-by-line streaming, streaming
+ //! verification, and progressive wire deserialization.
+ 
+-use std::io::{BufRead, Write};
++use std::{
++    io::{self, BufRead, Write},
++    ops,
++};
+ 
+ use serde::{Deserialize, Serialize};
+ 
+ use crate::{
+
+@@ -13,10 +16,14 @@
+     wire::{OutputFence, OutputFile, OutputHunk, OutputNote, OutputRow},
+ };
+ 
+ /// A single JSONL streaming record line.
+-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+-#[serde(tag = "t", rename_all = "snake_case")]
++///
++/// In the JSONL stream, lines within hunks are serialized as compact array
++/// tuples (`OutputRow`s), while headers and footers are serialized as typed
++/// JSON objects containing `"t": "file_header" | "hunk_header" |
++/// "file_footer"`.
++#[derive(Clone, PartialEq, Eq, Debug)]
+ pub enum WireRecord {
+     /// Beginning of a file diff.
+     FileHeader(FileHeader),
+     /// Beginning of a diff hunk.
+
+@@ -26,8 +33,59 @@
+     /// End of a file diff with aggregate metrics and notes.
+     FileFooter(FileFooter),
+ }
+ 
++#[derive(Serialize)]
++#[serde(tag = "t", rename_all = "snake_case")]
++enum TaggedRecordRef<'a> {
++    FileHeader(&'a FileHeader),
++    HunkHeader(&'a HunkHeader),
++    FileFooter(&'a FileFooter),
++}
++
++#[derive(Deserialize)]
++#[serde(tag = "t", rename_all = "snake_case")]
++enum TaggedRecordDe {
++    FileHeader(FileHeader),
++    HunkHeader(HunkHeader),
++    FileFooter(FileFooter),
++}
++
++impl Serialize for WireRecord {
++    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
++    where
++        S: serde::Serializer,
++    {
++        match self {
++            WireRecord::Line(row) => row.serialize(serializer),
++            WireRecord::FileHeader(h) => TaggedRecordRef::FileHeader(h).serialize(serializer),
++            WireRecord::HunkHeader(h) => TaggedRecordRef::HunkHeader(h).serialize(serializer),
++            WireRecord::FileFooter(f) => TaggedRecordRef::FileFooter(f).serialize(serializer),
++        }
++    }
++}
++
++impl<'de> Deserialize<'de> for WireRecord {
++    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
++    where
++        D: serde::Deserializer<'de>,
++    {
++        #[derive(Deserialize)]
++        #[serde(untagged)]
++        enum WireRecordDe {
++            Line(OutputRow),
++            Tagged(TaggedRecordDe),
++        }
++
++        match WireRecordDe::deserialize(deserializer)? {
++            WireRecordDe::Line(row) => Ok(WireRecord::Line(row)),
++            WireRecordDe::Tagged(TaggedRecordDe::FileHeader(h)) => Ok(WireRecord::FileHeader(h)),
++            WireRecordDe::Tagged(TaggedRecordDe::HunkHeader(h)) => Ok(WireRecord::HunkHeader(h)),
++            WireRecordDe::Tagged(TaggedRecordDe::FileFooter(f)) => Ok(WireRecord::FileFooter(f)),
++        }
++    }
++}
++
+ /// Metadata header for a file diff in the JSONL stream.
+ #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+ #[serde(rename_all = "camelCase")]
+ pub struct FileHeader {
+
+@@ -38,9 +96,9 @@
+     pub old_mode: Option<String>,
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub new_mode: Option<String>,
+     pub status: String,
+-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
++    #[serde(default, skip_serializing_if = "ops::Not::not")]
+     pub is_binary: bool,
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub old_bytes: Option<usize>,
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+
+@@ -77,9 +135,9 @@
+     pub notes: Vec<OutputNote>,
+ }
+ 
+ /// Emits a single `OutputFile` as a sequence of line-by-line JSONL records.
+-pub fn emit_file_jsonl<W: Write>(file: &OutputFile, writer: &mut W) -> std::io::Result<()> {
++pub fn emit_file_jsonl<W: Write>(file: &OutputFile, writer: &mut W) -> io::Result<()> {
+     let header = WireRecord::FileHeader(FileHeader {
+         path: file.path.clone(),
+         old_path: file.old_path.clone(),
+         old_mode: file.old_mode.clone(),
+
+@@ -216,28 +274,28 @@
+     Ok(files)
+ }
+ 
+ /// Decodes JSONL from any `BufRead` source into `Vec<OutputFile>`.
+-pub fn decode_jsonl_reader<R: BufRead>(mut reader: R) -> std::io::Result<Vec<OutputFile>> {
++pub fn decode_jsonl_reader<R: BufRead>(mut reader: R) -> io::Result<Vec<OutputFile>> {
+     let mut line_buf = String::new();
+     let mut records = Vec::new();
+ 
+     while reader.read_line(&mut line_buf)? > 0 {
+         let trimmed = line_buf.trim();
+         if !trimmed.is_empty() {
+             let record: WireRecord = serde_json::from_str(trimmed)
+-                .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
++                .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+             records.push(record);
+         }
+         line_buf.clear();
+     }
+ 
+     decode_jsonl_records(records)
+-        .map_err(|err_msg| std::io::Error::new(std::io::ErrorKind::InvalidData, err_msg))
++        .map_err(|err_msg| io::Error::new(io::ErrorKind::InvalidData, err_msg))
+ }
+ 
+ /// Decodes a full JSONL string into `Vec<OutputFile>`.
+-pub fn decode_jsonl_str(s: &str) -> std::io::Result<Vec<OutputFile>> {
++pub fn decode_jsonl_str(s: &str) -> io::Result<Vec<OutputFile>> {
+     decode_jsonl_reader(s.as_bytes())
+ }
+ 
+ #[cfg(test)]
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-render/src/markdown/terminal.rs</b> <code>(41kB: -47 +52)</code></summary>
+
+```diff
+@@ -6,18 +6,23 @@
+ //! [`crate::syntax::markdown`]; this module owns width reflow, glyph
+ //! substitution, and ANSI stylization through [`DiffuseTheme`]. No new
+ //! dependencies.
+ 
+-use std::{borrow::Cow, fmt::Write};
++use std::{
++    borrow::Cow,
++    cmp,
++    fmt::{self, Write},
++};
+ 
++use diffuse_syntax::color::TokenColor;
+ use unicode_segmentation::UnicodeSegmentation;
+ 
+ use crate::{
+     row::expand_tabs,
+     syntax::{
+         classifier::for_each_line_classified_token,
+         markdown::{Block, ColumnAlign, Inline, ListMarker, Span, TaskState, blocks},
+-        profile::{MD_SGR_BOLD, MD_SGR_DIM, MD_SGR_ITALIC, MD_SGR_STRIKE, MD_SGR_UNDERLINE},
++        profile::{SGR_BOLD, SGR_DIM, SGR_ITALIC, SGR_STRIKE, SGR_UNDERLINE},
+         registry::lang_profile,
+     },
+     theme::DiffuseTheme,
+     width::{display_width, grapheme_width},
+
+@@ -34,9 +39,9 @@
+ /// added `underline` flag: heading titles stack bold and underline, which a
+ /// single SGR slot cannot express. The writer combines them into one escape.
+ #[derive(Clone, Debug, PartialEq)]
+ pub struct MarkdownRun {
+-    pub color: Option<Cow<'static, str>>,
++    pub color: TokenColor,
+     pub sgr: Option<u32>,
+     pub underline: bool,
+     pub strike: bool,
+     pub dim: bool,
+
+@@ -65,37 +70,37 @@
+     line: &MarkdownLine,
+     prefix: &str,
+     syntax_on: bool,
+     theme: &DiffuseTheme,
+-) -> std::fmt::Result {
++) -> fmt::Result {
+     out.write_str(prefix)?;
+     for run in &line.runs {
+         if !syntax_on {
+             out.write_str(&run.text)?;
+             continue;
+         }
+-        let color = run.color.as_deref().unwrap_or("text");
++        let color = run.color;
+         // Stacked styles (heading titles, dim strikethrough) combine into one
+         // escape; single styles keep the legacy single-code path
+         // byte-identical.
+         let mut codes = [0u32; 4];
+         let mut count = 0usize;
+-        if run.dim && !codes[..count].contains(&MD_SGR_DIM) {
+-            codes[count] = MD_SGR_DIM;
++        if run.dim && !codes[..count].contains(&SGR_DIM) {
++            codes[count] = SGR_DIM;
+             count += 1;
+         }
+-        if run.strike && !codes[..count].contains(&MD_SGR_STRIKE) {
+-            codes[count] = MD_SGR_STRIKE;
++        if run.strike && !codes[..count].contains(&SGR_STRIKE) {
++            codes[count] = SGR_STRIKE;
+             count += 1;
+         }
+         if let Some(s) = run.sgr
+             && !codes[..count].contains(&s)
+         {
+             codes[count] = s;
+             count += 1;
+         }
+-        if run.underline && !codes[..count].contains(&MD_SGR_UNDERLINE) {
+-            codes[count] = MD_SGR_UNDERLINE;
++        if run.underline && !codes[..count].contains(&SGR_UNDERLINE) {
++            codes[count] = SGR_UNDERLINE;
+             count += 1;
+         }
+         if count <= 1 {
+             theme.write_token(
+
+@@ -136,9 +141,9 @@
+ /// with `sgr` (heading titles are bold and underlined); the writer combines
+ /// them into one escape.
+ #[derive(Clone)]
+ struct Run {
+-    color: &'static str,
++    color: TokenColor,
+     sgr: Option<u32>,
+     underline: bool,
+     strike: bool,
+     dim: bool,
+
+@@ -160,9 +165,9 @@
+ /// propagates so a whole heading title stays underlined through nested
+ /// emphasis.
+ #[derive(Clone, Copy)]
+ struct InlineStyle {
+-    color: &'static str,
++    color: TokenColor,
+     sgr: Option<u32>,
+     underline: bool,
+     strike: bool,
+     dim: bool,
+
+@@ -199,10 +204,10 @@
+             }
+             Span::Bold(inner) => inline_runs_into(
+                 inner,
+                 InlineStyle {
+-                    color: "mdBold",
+-                    sgr: Some(MD_SGR_BOLD),
++                    color: TokenColor::Bold,
++                    sgr: Some(SGR_BOLD),
+                     underline: base.underline,
+                     strike: base.strike,
+                     dim: base.dim,
+                 },
+
+@@ -210,10 +215,10 @@
+             ),
+             Span::Italic(inner) => inline_runs_into(
+                 inner,
+                 InlineStyle {
+-                    color: "mdItalic",
+-                    sgr: Some(MD_SGR_ITALIC),
++                    color: TokenColor::Italic,
++                    sgr: Some(SGR_ITALIC),
+                     underline: base.underline,
+                     strike: base.strike,
+                     dim: base.dim,
+                 },
+
+@@ -231,9 +236,9 @@
+                 runs,
+             ),
+             // Surrounding SGR stacks; the color classifies as code.
+             Span::Code(code) => runs.push(Run {
+-                color: "syntaxString",
++                color: TokenColor::Code,
+                 sgr: base.sgr,
+                 underline: base.underline,
+                 strike: base.strike,
+                 dim: base.dim,
+
+@@ -242,34 +247,34 @@
+             Span::Link { label, url } => {
+                 inline_runs_into(
+                     label,
+                     InlineStyle {
+-                        color: "mdLink",
+-                        sgr: Some(MD_SGR_UNDERLINE),
++                        color: TokenColor::Link,
++                        sgr: Some(SGR_UNDERLINE),
+                         underline: base.underline,
+                         strike: base.strike,
+                         dim: base.dim,
+                     },
+                     runs,
+                 );
+                 runs.push(Run {
+-                    color: "border",
++                    color: TokenColor::LinkBorder,
+                     sgr: None,
+                     underline: false,
+                     strike: base.strike,
+                     dim: base.dim,
+                     text: Cow::Borrowed(" ("),
+                 });
+                 runs.push(Run {
+-                    color: "mdLink",
+-                    sgr: Some(MD_SGR_UNDERLINE),
++                    color: TokenColor::Link,
++                    sgr: Some(SGR_UNDERLINE),
+                     underline: base.underline,
+                     strike: base.strike,
+                     dim: base.dim,
+                     text: Cow::Owned(url.to_string()),
+                 });
+                 runs.push(Run {
+-                    color: "border",
++                    color: TokenColor::LinkBorder,
+                     sgr: None,
+                     underline: false,
+                     strike: base.strike,
+                     dim: base.dim,
+
+@@ -280,9 +285,9 @@
+                 let mut glyph = String::with_capacity(8);
+                 glyph.push_str(task_glyph(*state));
+                 glyph.push(' ');
+                 runs.push(Run {
+-                    color: "accent",
++                    color: TokenColor::Delimiter,
+                     sgr: None,
+                     underline: false,
+                     strike: false,
+                     dim: false,
+
+@@ -391,9 +396,9 @@
+                     self.flush_blank(indent, bars, out, pending_blank);
+                     let runs = inline_runs(
+                         content,
+                         InlineStyle {
+-                            color: "text",
++                            color: TokenColor::Default,
+                             sgr: None,
+                             underline: false,
+                             strike: false,
+                             dim: false,
+
+@@ -421,10 +426,10 @@
+                     let marker_width = hashes.len() + 1;
+                     let title = inline_runs(
+                         content,
+                         InlineStyle {
+-                            color: "text",
+-                            sgr: Some(MD_SGR_BOLD),
++                            color: TokenColor::Default,
++                            sgr: Some(SGR_BOLD),
+                             // Heading text — markers excluded — underlines
+                             // on top of bold via stacked SGR emission.
+                             underline: true,
+                             strike: false,
+
+@@ -436,17 +441,17 @@
+                     for piece in wrap_content(title, avail, avail) {
+                         let mut marker = Vec::new();
+                         let line_indent = if first {
+                             marker.push(Run {
+-                                color: "accent",
++                                color: TokenColor::Delimiter,
+                                 sgr: None,
+                                 underline: false,
+                                 strike: false,
+                                 dim: false,
+                                 text: Cow::Owned(hashes.clone()),
+                             });
+                             marker.push(Run {
+-                                color: "text",
++                                color: TokenColor::Default,
+                                 sgr: None,
+                                 underline: false,
+                                 strike: false,
+                                 dim: false,
+
+@@ -539,10 +544,10 @@
+                         bars,
+                         indent,
+                         marker: Vec::new(),
+                         content: vec![Run {
+-                            color: "mdRule",
+-                            sgr: Some(MD_SGR_BOLD),
++                            color: TokenColor::Rule,
++                            sgr: Some(SGR_BOLD),
+                             underline: false,
+                             strike: false,
+                             dim: false,
+                             text: Cow::Owned("─".repeat(avail)),
+
+@@ -608,17 +613,17 @@
+                 if widest > marker_width {
+                     marker.push(borrowed_spaces(widest - marker_width));
+                 }
+                 marker.push(Run {
+-                    color: "accent",
++                    color: TokenColor::Delimiter,
+                     sgr: None,
+                     underline: false,
+                     strike: false,
+                     dim: false,
+                     text: marker_text,
+                 });
+                 marker.push(Run {
+-                    color: "text",
++                    color: TokenColor::Default,
+                     sgr: None,
+                     underline: false,
+                     strike: false,
+                     dim: false,
+
+@@ -645,9 +650,9 @@
+                 let mut glyph = String::with_capacity(8);
+                 glyph.push_str(task_glyph(state));
+                 glyph.push(' ');
+                 marker.push(Run {
+-                    color: "accent",
++                    color: TokenColor::Delimiter,
+                     sgr: None,
+                     underline: false,
+                     strike: false,
+                     dim: false,
+
+@@ -709,17 +714,17 @@
+         indent: usize,
+         bars: usize,
+     ) -> Vec<VisualLine> {
+         let base = InlineStyle {
+-            color: "text",
++            color: TokenColor::Default,
+             sgr: None,
+             underline: false,
+             strike: false,
+             dim: false,
+         };
+         let head_base = InlineStyle {
+-            color: "mdItalic",
+-            sgr: Some(MD_SGR_BOLD),
++            color: TokenColor::TableHeader,
++            sgr: Some(SGR_BOLD),
+             underline: true,
+             strike: false,
+             dim: false,
+         };
+
+@@ -759,9 +764,9 @@
+             }
+         };
+         let mut out = Vec::new();
+         let border = |text: Cow<'static, str>| Run {
+-            color: "border",
++            color: TokenColor::TableBorder,
+             sgr: None,
+             underline: false,
+             strike: false,
+             dim: false,
+
+@@ -798,9 +803,9 @@
+                         ColumnAlign::Center => (pad / 2, pad - pad / 2),
+                     };
+                     if left > 0 {
+                         content.push(Run {
+-                            color: "text",
++                            color: TokenColor::Default,
+                             sgr: None,
+                             underline: false,
+                             strike: false,
+                             dim: false,
+
+@@ -809,9 +814,9 @@
+                     }
+                     content.extend(cell_line.iter().cloned());
+                     if right > 0 {
+                         content.push(Run {
+-                            color: "text",
++                            color: TokenColor::Default,
+                             sgr: None,
+                             underline: false,
+                             strike: false,
+                             dim: false,
+
+@@ -897,9 +902,9 @@
+     }
+ 
+     if current_sum < budget {
+         let mut by_frac = float_widths.clone();
+-        by_frac.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap_or(std::cmp::Ordering::Equal));
++        by_frac.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap_or(cmp::Ordering::Equal));
+         let diff = budget - current_sum;
+         for item in by_frac.iter().take(diff) {
+             widths[item.0] += 1;
+         }
+
+@@ -1115,18 +1120,18 @@
+ /// Borrowed indent run from the static padding slice (`Owned` past 64).
+ fn borrowed_spaces(n: usize) -> Run {
+     if n <= SPACES.len() {
+         Run {
+-            color: "text",
++            color: TokenColor::Default,
+             sgr: None,
+             underline: false,
+             strike: false,
+             dim: false,
+             text: Cow::Borrowed(&SPACES[..n]),
+         }
+     } else {
+         Run {
+-            color: "text",
++            color: TokenColor::Default,
+             sgr: None,
+             underline: false,
+             strike: false,
+             dim: false,
+
+@@ -1155,9 +1160,9 @@
+         } else {
+             Cow::Owned("▎".repeat(line.bars))
+         };
+         runs.push(MarkdownRun {
+-            color: Some("border".into()),
++            color: TokenColor::QuoteBorder,
+             sgr: None,
+             underline: false,
+             strike: false,
+             dim: false,
+
+@@ -1167,9 +1172,9 @@
+     let has_content = !line.content.is_empty() || !line.marker.is_empty();
+     if has_content && line.indent > 0 {
+         let text = owned_spaces(line.indent);
+         runs.push(MarkdownRun {
+-            color: Some("text".into()),
++            color: TokenColor::Default,
+             sgr: None,
+             underline: false,
+             strike: false,
+             dim: false,
+
+@@ -1177,9 +1182,9 @@
+         });
+     }
+     for run in line.marker.into_iter().chain(line.content) {
+         runs.push(MarkdownRun {
+-            color: Some(run.color.into()),
++            color: run.color,
+             sgr: run.sgr,
+             underline: run.underline,
+             strike: run.strike,
+             dim: run.dim,
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-render/src/markdown/tests.rs</b> <code>(33kB ➞ 34kB: -87 +109)</code></summary>
+
+```diff
+@@ -1,10 +1,11 @@
++use diffuse_syntax::color::TokenColor;
++
+ use super::*;
+ use crate::core::{
+     counts::FileCounts,
+     merge::RunKind,
+     notes::Side,
+-    parse::Spans,
+     wire::{OutputHunk, OutputNote, OutputRow, OutputRun},
+ };
+ 
+ #[test]
+
+@@ -33,53 +34,52 @@
+                     rows: vec![
+                         OutputRow {
+                             kind: RowKind::Ctx,
+                             mov_side: None,
+-                            text: "fn main() {".to_string(),
+                             old_line: Some(1),
+                             new_line: Some(1),
+-                            spans: Spans::default(),
+                             runs: vec![OutputRun {
+-                                kind: RunKind::Common,
+-                                color: Some("syntaxKeyword".into()),
++                                kind: RunKind::Ctx,
++                                color: TokenColor::Keyword,
+                                 sgr: None,
+                                 text: "fn main() {".into(),
+                             }],
+-                            del_text: None,
+                             wholesale: false,
+                             group: None,
+                         },
+                         OutputRow {
+                             kind: RowKind::Mod,
+                             mov_side: None,
+-                            text: "    println!(\"Hello diffuse!\");".to_string(),
+                             old_line: Some(2),
+                             new_line: Some(2),
+-                            spans: Spans::default(),
+-                            runs: vec![OutputRun {
+-                                kind: RunKind::Add,
+-                                color: Some("syntaxString".into()),
+-                                sgr: None,
+-                                text: "    println!(\"Hello diffuse!\");".into(),
+-                            }],
+-                            del_text: Some("    println!(\"Hello World!\");".to_string()),
++                            runs: vec![
++                                OutputRun {
++                                    kind: RunKind::Del,
++                                    color: TokenColor::String,
++                                    sgr: None,
++                                    text: "    println!(\"Hello World!\");".into(),
++                                },
++                                OutputRun {
++                                    kind: RunKind::Add,
++                                    color: TokenColor::String,
++                                    sgr: None,
++                                    text: "    println!(\"Hello diffuse!\");".into(),
++                                },
++                            ],
+                             wholesale: false,
+                             group: None,
+                         },
+                         OutputRow {
+                             kind: RowKind::Ctx,
+                             mov_side: None,
+-                            text: "}".to_string(),
+                             old_line: Some(3),
+                             new_line: Some(3),
+-                            spans: Spans::default(),
+                             runs: vec![OutputRun {
+-                                kind: RunKind::Common,
+-                                color: Some("text".into()),
++                                kind: RunKind::Ctx,
++                                color: TokenColor::Default,
+                                 sgr: None,
+                                 text: "}".into(),
+                             }],
+-                            del_text: None,
+                             wholesale: false,
+                             group: None,
+                         },
+                     ],
+
+@@ -129,36 +129,30 @@
+                     rows: vec![
+                         OutputRow {
+                             kind: RowKind::Add,
+                             mov_side: None,
+-                            text: "# Diffuse".to_string(),
+                             old_line: None,
+                             new_line: Some(1),
+-                            spans: Spans::default(),
+                             runs: vec![OutputRun {
+                                 kind: RunKind::Add,
+-                                color: Some("syntaxHeader".into()),
+-                                sgr: None,
++                                color: TokenColor::Italic,
++                                sgr: Some(14),
+                                 text: "# Diffuse".into(),
+                             }],
+-                            del_text: None,
+                             wholesale: false,
+                             group: None,
+                         },
+                         OutputRow {
+                             kind: RowKind::Add,
+                             mov_side: None,
+-                            text: "Next gen diffs.".to_string(),
+                             old_line: None,
+                             new_line: Some(2),
+-                            spans: Spans::default(),
+                             runs: vec![OutputRun {
+                                 kind: RunKind::Add,
+-                                color: Some("text".into()),
++                                color: TokenColor::Default,
+                                 sgr: None,
+                                 text: "Next gen diffs.".into(),
+                             }],
+-                            del_text: None,
+                             wholesale: false,
+                             group: None,
+                         },
+                     ],
+
+@@ -314,38 +308,34 @@
+                     rows: vec![
+                         OutputRow {
+                             kind: RowKind::File,
+                             mov_side: None,
+-                            text: "file header".to_string(),
+                             old_line: None,
+                             new_line: None,
+-                            spans: Spans::default(),
+                             runs: vec![],
+-                            del_text: None,
+                             wholesale: false,
+                             group: None,
+                         },
+                         OutputRow {
+                             kind: RowKind::Del,
+                             mov_side: None,
+-                            text: "old line".to_string(),
+                             old_line: Some(1),
+                             new_line: None,
+-                            spans: Spans::default(),
+-                            runs: vec![],
+-                            del_text: None,
++                            runs: vec![OutputRun {
++                                kind: RunKind::Del,
++                                color: TokenColor::Default,
++                                sgr: None,
++                                text: "old line".into(),
++                            }],
+                             wholesale: false,
+                             group: None,
+                         },
+                         OutputRow {
+                             kind: RowKind::Sep,
+                             mov_side: None,
+-                            text: "---".to_string(),
+                             old_line: None,
+                             new_line: None,
+-                            spans: Spans::default(),
+                             runs: vec![],
+-                            del_text: None,
+                             wholesale: false,
+                             group: None,
+                         },
+                     ],
+
+@@ -449,14 +439,24 @@
+                 new_count: 1,
+                 rows: vec![OutputRow {
+                     kind: RowKind::Mod,
+                     mov_side: None,
+-                    text: "pub fn new_algo() -> bool { true }".to_string(),
+                     old_line: Some(1),
+                     new_line: Some(1),
+-                    spans: Spans::default(),
+-                    runs: vec![], // Empty runs triggers syntax profile classify_tokens fallback
+-                    del_text: Some("pub fn old_algo() -> bool { false }".to_string()),
++                    runs: vec![
++                        OutputRun {
++                            kind: RunKind::Del,
++                            color: TokenColor::Default,
++                            sgr: None,
++                            text: "pub fn old_algo() -> bool { false }".into(),
++                        },
++                        OutputRun {
++                            kind: RunKind::Add,
++                            color: TokenColor::Default,
++                            sgr: None,
++                            text: "pub fn new_algo() -> bool { true }".into(),
++                        },
++                    ],
+                     wholesale: false,
+                     group: None,
+                 }],
+             }],
+
+@@ -614,12 +614,14 @@
+                     kind: RowKind::Add,
+                     mov_side: None,
+                     new_line: Some(1),
+                     old_line: None,
+-                    text: "added".to_string(),
+-                    del_text: None,
+-                    spans: Spans::default(),
+-                    runs: vec![],
++                    runs: vec![OutputRun {
++                        kind: RunKind::Add,
++                        color: TokenColor::Default,
++                        sgr: None,
++                        text: "added".into(),
++                    }],
+                     wholesale: false,
+                     group: None,
+                 }],
+             }],
+
+@@ -665,50 +667,58 @@
+                 rows: vec![
+                     OutputRow {
+                         kind: RowKind::Del,
+                         mov_side: None,
+-                        text: "```rust".to_string(),
+                         old_line: Some(1),
+                         new_line: None,
+-                        spans: Spans::default(),
+-                        runs: vec![],
+-                        del_text: None,
++                        runs: vec![OutputRun {
++                            kind: RunKind::Del,
++                            color: TokenColor::Default,
++                            sgr: None,
++                            text: "```rust".into(),
++                        }],
+                         wholesale: false,
+                         group: None,
+                     },
+                     OutputRow {
+                         kind: RowKind::Del,
+                         mov_side: None,
+-                        text: "pub struct Config {".to_string(),
+                         old_line: Some(2),
+                         new_line: None,
+-                        spans: Spans::default(),
+-                        runs: vec![],
+-                        del_text: None,
++                        runs: vec![OutputRun {
++                            kind: RunKind::Del,
++                            color: TokenColor::Default,
++                            sgr: None,
++                            text: "pub struct Config {".into(),
++                        }],
+                         wholesale: false,
+                         group: None,
+                     },
+                     OutputRow {
+                         kind: RowKind::Del,
+                         mov_side: None,
+-                        text: "    pub enabled: bool,".to_string(),
+                         old_line: Some(3),
+                         new_line: None,
+-                        spans: Spans::default(),
+-                        runs: vec![],
+-                        del_text: None,
++                        runs: vec![OutputRun {
++                            kind: RunKind::Del,
++                            color: TokenColor::Default,
++                            sgr: None,
++                            text: "    pub enabled: bool,".into(),
++                        }],
+                         wholesale: false,
+                         group: None,
+                     },
+                     OutputRow {
+                         kind: RowKind::Del,
+                         mov_side: None,
+-                        text: "```".to_string(),
+                         old_line: Some(4),
+                         new_line: None,
+-                        spans: Spans::default(),
+-                        runs: vec![],
+-                        del_text: None,
++                        runs: vec![OutputRun {
++                            kind: RunKind::Del,
++                            color: TokenColor::Default,
++                            sgr: None,
++                            text: "```".into(),
++                        }],
+                         wholesale: false,
+                         group: None,
+                     },
+                 ],
+
+@@ -764,14 +774,16 @@
+                 new_count: 0,
+                 rows: vec![OutputRow {
+                     kind: RowKind::Del,
+                     mov_side: None,
+-                    text: "1. Export `pub mod markdown;` from crate.".to_string(),
+                     old_line: Some(1),
+                     new_line: None,
+-                    spans: Spans::default(),
+-                    runs: vec![],
+-                    del_text: None,
++                    runs: vec![OutputRun {
++                        kind: RunKind::Del,
++                        color: TokenColor::Default,
++                        sgr: None,
++                        text: "1. Export `pub mod markdown;` from crate.".into(),
++                    }],
+                     wholesale: false,
+                     group: None,
+                 }],
+             }],
+
+@@ -824,62 +836,72 @@
+                 rows: vec![
+                     OutputRow {
+                         kind: RowKind::Del,
+                         mov_side: None,
+-                        text: "old line 1".to_string(),
+                         old_line: Some(1),
+                         new_line: None,
+-                        spans: Spans::default(),
+-                        runs: vec![],
+-                        del_text: None,
++                        runs: vec![OutputRun {
++                            kind: RunKind::Del,
++                            color: TokenColor::Default,
++                            sgr: None,
++                            text: "old line 1".into(),
++                        }],
+                         wholesale: false,
+                         group: None,
+                     },
+                     OutputRow {
+                         kind: RowKind::Del,
+                         mov_side: None,
+-                        text: "old line 2".to_string(),
+                         old_line: Some(2),
+                         new_line: None,
+-                        spans: Spans::default(),
+-                        runs: vec![],
+-                        del_text: None,
++                        runs: vec![OutputRun {
++                            kind: RunKind::Del,
++                            color: TokenColor::Default,
++                            sgr: None,
++                            text: "old line 2".into(),
++                        }],
+                         wholesale: false,
+                         group: None,
+                     },
+                     OutputRow {
+                         kind: RowKind::Add,
+                         mov_side: None,
+-                        text: "new line 1".to_string(),
+                         old_line: None,
+                         new_line: Some(1),
+-                        spans: Spans::default(),
+-                        runs: vec![],
+-                        del_text: None,
++                        runs: vec![OutputRun {
++                            kind: RunKind::Add,
++                            color: TokenColor::Default,
++                            sgr: None,
++                            text: "new line 1".into(),
++                        }],
+                         wholesale: false,
+                         group: None,
+                     },
+                     OutputRow {
+                         kind: RowKind::Add,
+                         mov_side: None,
+-                        text: "new line 2".to_string(),
+                         old_line: None,
+                         new_line: Some(2),
+-                        spans: Spans::default(),
+-                        runs: vec![],
+-                        del_text: None,
++                        runs: vec![OutputRun {
++                            kind: RunKind::Add,
++                            color: TokenColor::Default,
++                            sgr: None,
++                            text: "new line 2".into(),
++                        }],
+                         wholesale: false,
+                         group: None,
+                     },
+                     OutputRow {
+                         kind: RowKind::Add,
+                         mov_side: None,
+-                        text: "new line 3".to_string(),
+                         old_line: None,
+                         new_line: Some(3),
+-                        spans: Spans::default(),
+-                        runs: vec![],
+-                        del_text: None,
++                        runs: vec![OutputRun {
++                            kind: RunKind::Add,
++                            color: TokenColor::Default,
++                            sgr: None,
++                            text: "new line 3".into(),
++                        }],
+                         wholesale: false,
+                         group: None,
+                     },
+                 ],
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-render/src/row/tests.rs</b> <code>(19kB: -35 +36)</code></summary>
+
+```diff
+@@ -1,6 +1,7 @@
+ use super::*;
+ use crate::core::{merge::RunKind, wire::OutputRun};
++use diffuse_syntax::color::TokenColor;
+ 
+ #[test]
+ fn test_prefix_gutters() {
+     let r_add = prefix_of(RowKind::Add, None, None, Some(42), None, &[]);
+
+@@ -115,10 +116,10 @@
+ 
+ #[test]
+ fn test_addition_row_with_all_common_runs_preserves_plus_gutter() {
+     let runs = vec![OutputRun {
+-        kind: RunKind::Common,
+-        color: None,
++        kind: RunKind::Ctx,
++        color: TokenColor::Default,
+         sgr: None,
+         text: "    syntax::{".into(),
+     }];
+     let r_add = prefix_of(RowKind::Add, None, None, Some(53), None, &runs);
+
+@@ -132,16 +133,16 @@
+ fn test_render_addition_row_with_subword_styling() {
+     let theme = DiffuseTheme::DEFAULT;
+     let runs = vec![
+         OutputRun {
+-            kind: RunKind::Common,
+-            color: Some("syntaxKeyword".into()),
++            kind: RunKind::Ctx,
++            color: TokenColor::Keyword,
+             sgr: None,
+             text: "pub fn ".into(),
+         },
+         OutputRun {
+             kind: RunKind::Add,
+-            color: Some("syntaxFunction".into()),
++            color: TokenColor::Function,
+             sgr: None,
+             text: "render".into(),
+         },
+     ];
+
+@@ -172,10 +173,10 @@
+     let theme = DiffuseTheme::DEFAULT;
+     // "e" + combining acute accent = ONE grapheme cluster; "x" the second.
+     let text = "e\u{301}x";
+     let runs = vec![OutputRun {
+-        kind: RunKind::Common,
+-        color: None,
++        kind: RunKind::Ctx,
++        color: TokenColor::Default,
+         sgr: None,
+         text: text.into(),
+     }];
+     let prefix = "   1  ";
+
+@@ -229,10 +230,10 @@
+ #[test]
+ fn test_syntax_on_toggle_disables_token_colors() {
+     let theme = DiffuseTheme::DEFAULT;
+     let runs = vec![OutputRun {
+-        kind: RunKind::Common,
+-        color: Some("syntaxKeyword".into()),
++        kind: RunKind::Ctx,
++        color: TokenColor::Keyword,
+         sgr: Some(1),
+         text: "fn".into(),
+     }];
+     let prefix = "   1  ";
+
+@@ -282,16 +283,16 @@
+ fn test_col_offset_applies_to_token_runs() {
+     let theme = DiffuseTheme::DEFAULT;
+     let runs = vec![
+         OutputRun {
+-            kind: RunKind::Common,
+-            color: Some("syntaxKeyword".into()),
++            kind: RunKind::Ctx,
++            color: TokenColor::Keyword,
+             sgr: None,
+             text: "pub fn ".into(),
+         },
+         OutputRun {
+             kind: RunKind::Add,
+-            color: Some("syntaxFunction".into()),
++            color: TokenColor::Function,
+             sgr: None,
+             text: "render".into(),
+         },
+     ];
+
+@@ -434,22 +435,22 @@
+ fn test_render_moved_row_with_indentation_subwords() {
+     let theme = DiffuseTheme::DEFAULT;
+     let runs = vec![
+         OutputRun {
+-            kind: RunKind::Common,
+-            color: Some("text".into()),
++            kind: RunKind::Ctx,
++            color: TokenColor::Default,
+             sgr: None,
+             text: "    ".into(),
+         },
+         OutputRun {
+             kind: RunKind::Add,
+-            color: Some("text".into()),
++            color: TokenColor::Default,
+             sgr: None,
+             text: "    ".into(),
+         },
+         OutputRun {
+-            kind: RunKind::Common,
+-            color: Some("syntaxFunction".into()),
++            kind: RunKind::Ctx,
++            color: TokenColor::Function,
+             sgr: None,
+             text: "foo()".into(),
+         },
+     ];
+
+@@ -487,22 +488,22 @@
+ fn test_render_mod_row_with_indentation_subwords() {
+     let theme = DiffuseTheme::DEFAULT;
+     let runs = vec![
+         OutputRun {
+-            kind: RunKind::Common,
+-            color: Some("text".into()),
++            kind: RunKind::Ctx,
++            color: TokenColor::Default,
+             sgr: None,
+             text: "    ".into(),
+         },
+         OutputRun {
+             kind: RunKind::Add,
+-            color: Some("text".into()),
++            color: TokenColor::Default,
+             sgr: None,
+             text: "    ".into(),
+         },
+         OutputRun {
+-            kind: RunKind::Common,
+-            color: Some("syntaxFunction".into()),
++            kind: RunKind::Ctx,
++            color: TokenColor::Function,
+             sgr: None,
+             text: "bar()".into(),
+         },
+     ];
+
+@@ -539,9 +540,9 @@
+     let theme = DiffuseTheme::DEFAULT;
+     let s_del = theme.row_style(RowKind::Del);
+     let runs = vec![OutputRun {
+         kind: RunKind::Del,
+-        color: None,
++        color: TokenColor::Default,
+         sgr: None,
+         text: "    foo()".into(),
+     }];
+     let prefix = "  15≈- ";
+
+@@ -571,10 +572,10 @@
+ #[test]
+ fn test_write_row_segment_direct_buffer() {
+     let theme = DiffuseTheme::DEFAULT;
+     let runs = vec![OutputRun {
+-        kind: RunKind::Common,
+-        color: Some("syntaxKeyword".into()),
++        kind: RunKind::Ctx,
++        color: TokenColor::Keyword,
+         sgr: None,
+         text: "let x = 1;".into(),
+     }];
+     let mut buf = String::new();
+
+@@ -626,16 +627,16 @@
+     assert_eq!(expand_tabs("\t\t", 4), "        ");
+ 
+     let runs = vec![
+         OutputRun {
+-            kind: RunKind::Common,
+-            color: None,
++            kind: RunKind::Ctx,
++            color: TokenColor::Default,
+             sgr: None,
+             text: "\t".into(),
+         },
+         OutputRun {
+             kind: RunKind::Add,
+-            color: None,
++            color: TokenColor::Default,
+             sgr: None,
+             text: "x\ty".into(),
+         },
+     ];
+
+@@ -647,10 +648,10 @@
+ #[test]
+ fn test_sliced_row_segment_expands_tabs_without_overflow() {
+     let theme = DiffuseTheme::DEFAULT;
+     let runs = vec![OutputRun {
+-        kind: RunKind::Common,
+-        color: None,
++        kind: RunKind::Ctx,
++        color: TokenColor::Default,
+         sgr: None,
+         text: "\t\tlet x = 1;".into(),
+     }];
+     // Segment [0, 8) covers the 8 expanded tab spaces
+
+@@ -721,10 +722,10 @@
+         "del segment must not overflow its visual window: {del:?}"
+     );
+ 
+     let runs = vec![OutputRun {
+-        kind: RunKind::Common,
+-        color: None,
++        kind: RunKind::Ctx,
++        color: TokenColor::Default,
+         sgr: None,
+         text: "ab✅cd".into(),
+     }];
+     let run_seg = render_row_segment(
+
+@@ -797,21 +798,21 @@
+     let theme = DiffuseTheme::DEFAULT;
+     let runs = vec![
+         OutputRun {
+             kind: RunKind::Add,
+-            color: Some("accent".into()),
++            color: TokenColor::Delimiter,
+             sgr: None,
+             text: "~~".into(),
+         },
+         OutputRun {
+             kind: RunKind::Add,
+-            color: Some("mdStrike".into()),
++            color: TokenColor::Strike,
+             sgr: Some(9),
+             text: "deprecated".into(),
+         },
+         OutputRun {
+             kind: RunKind::Add,
+-            color: Some("accent".into()),
++            color: TokenColor::Delimiter,
+             sgr: None,
+             text: "~~".into(),
+         },
+     ];
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-render/src/theme/detect.rs</b> <code>(6kB: -12 +17)</code></summary>
+
+```diff
+@@ -1,6 +1,13 @@
+ //! Dynamic terminal mode and background luminance detection subsystem.
+ 
++use std::{
++    env,
++    io::{self, IsTerminal, Read, Write},
++    str,
++    time::{Duration, Instant},
++};
++
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ pub enum TerminalMode {
+     Dark,
+     Light,
+
+@@ -120,24 +127,23 @@
+ #[cfg(unix)]
+ fn query_terminal_mode_osc11() -> Option<TerminalMode> {
+     let _guard = RawModeGuard::acquire()?;
+ 
+-    use std::io::{Read, Write};
+-    let mut stdout = std::io::stdout().lock();
++    let mut stdout = io::stdout().lock();
+     stdout.write_all(b"\x1b]11;?\x1b\\").ok()?;
+     stdout.flush().ok()?;
+ 
+-    let start = std::time::Instant::now();
+-    let timeout = std::time::Duration::from_millis(30);
++    let start = Instant::now();
++    let timeout = Duration::from_millis(30);
+     let mut buf = Vec::with_capacity(64);
+     let mut byte = [0u8; 1];
+ 
+     while start.elapsed() < timeout {
+         let remaining_ms = timeout.saturating_sub(start.elapsed()).as_millis() as i32;
+         if remaining_ms <= 0 || !poll_stdin(remaining_ms) {
+             break;
+         }
+-        if std::io::stdin().read_exact(&mut byte).is_ok() {
++        if io::stdin().read_exact(&mut byte).is_ok() {
+             buf.push(byte[0]);
+             if byte[0] == 0x07
+                 || (buf.len() >= 2 && buf[buf.len() - 2] == 0x1b && buf[buf.len() - 1] == b'\\')
+             {
+
+@@ -147,9 +153,9 @@
+             break;
+         }
+     }
+ 
+-    let text = std::str::from_utf8(&buf).ok()?;
++    let text = str::from_utf8(&buf).ok()?;
+     let (r, g, b) = parse_osc11_response(text)?;
+     Some(classify_luminance(r, g, b))
+ }
+ 
+
+@@ -164,31 +170,30 @@
+ /// 3. `TERM_BACKGROUND` and `COLORFGBG` environment indicators
+ /// 4. OSC 11 dynamic query sequence with non-blocking 30ms timeout
+ #[must_use]
+ pub fn detect_terminal_mode() -> Option<TerminalMode> {
+-    if let Ok(val) = std::env::var("DIFFUSE_THEME") {
++    if let Ok(val) = env::var("DIFFUSE_THEME") {
+         match val.trim().to_lowercase().as_str() {
+             "light" | "white" => return Some(TerminalMode::Light),
+             "dark" | "black" | "default" => return Some(TerminalMode::Dark),
+             "auto" => {}
+             _ => {}
+         }
+     }
+ 
+-    use std::io::IsTerminal;
+-    if !std::io::stdin().is_terminal() || !std::io::stdout().is_terminal() {
++    if !io::stdin().is_terminal() || !io::stdout().is_terminal() {
+         return None;
+     }
+-    if std::env::var("TERM").as_deref() == Ok("dumb") {
++    if env::var("TERM").as_deref() == Ok("dumb") {
+         return None;
+     }
+ 
+-    if let Ok(val) = std::env::var("TERM_BACKGROUND")
++    if let Ok(val) = env::var("TERM_BACKGROUND")
+         && let Some(mode) = parse_term_background(&val)
+     {
+         return Some(mode);
+     }
+-    if let Ok(val) = std::env::var("COLORFGBG")
++    if let Ok(val) = env::var("COLORFGBG")
+         && let Some(mode) = parse_colorfgbg(&val)
+     {
+         return Some(mode);
+     }
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-render/src/theme/palette.rs</b> <code>(21kB ➞ 24kB: -186 +250)</code></summary>
+
+```diff
+@@ -1,20 +1,28 @@
+ //! Theme palette definitions and color mapping specifications.
+ 
+ use diffuse_core::parse::RowKind;
++use diffuse_syntax::color::TokenColor;
+ use yansi::Color;
+ 
++/// Default border color shared by every `*bo`/`*_border` palette key on dark
++/// backgrounds.
++pub const DEFAULT_BORDER_COLOR_DARK: Color = Color::Fixed(243);
++
++/// Default border color shared by every `*bo`/`*_border` palette key on light
++/// backgrounds. Kept at text contrast (not the paler decorative border) so
++/// border runs stay legible on light tints.
++pub const DEFAULT_BORDER_COLOR_LIGHT: Color = Color::Rgb(101, 109, 118);
++
+ /// Complete color palette for syntax highlighting, diff rows, and UI
+ /// components.
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ pub struct ThemePalette {
+     pub bg_base: Color,
+     pub bg_modal: Color,
+-    pub border: Color,
+     pub warning: Color,
+     pub note: Color,
+     pub accent: Color,
+-    pub muted: Color,
+ 
+     // Context & Canvas
+     pub ctx_tint_bg: Color,
+     pub ctx_cursor_bg: Color,
+
+@@ -82,27 +90,33 @@
+     pub scrollbar_thumb: Color,
+     pub scrollbar_track: Color,
+ 
+     // Syntax
+-    pub syntax_keyword: Color,
+-    pub syntax_type: Color,
+-    pub syntax_function: Color,
+-    pub syntax_number: Color,
+-    pub syntax_string: Color,
+-    pub add_syntax_string: Color,
+-    pub del_syntax_string: Color,
+-    pub syntax_comment: Color,
+-    pub syntax_operator: Color,
+-    pub syntax_text: Color,
++    pub keyword: Color,
++    pub typ: Color,
++    pub function: Color,
++    pub number: Color,
++    pub string: Color,
++    pub add_string: Color,
++    pub del_string: Color,
++    pub comment: Color,
++    pub operator: Color,
++    pub text: Color,
+ 
+     // Markdown
+-    pub md_bold: Color,
+-    pub md_italic: Color,
+-    pub md_strike: Color,
+-    pub md_link: Color,
+-    pub md_url: Color,
+-    pub md_delim: Color,
+-    pub md_rule: Color,
++    pub bold: Color,
++    pub italic: Color,
++    pub strike: Color,
++    pub link: Color,
++    pub url: Color,
++    pub delim: Color,
++    pub rule: Color,
++    pub code: Color,
++    pub table_border: Color,
++    pub table_header: Color,
++    pub link_border: Color,
++    pub quote_border: Color,
++    pub fence_border: Color,
+ 
+     // UI & Status Bar
+     pub status_bar_bg: Color,
+     pub status_bar_fg: Color,
+
+@@ -134,32 +148,46 @@
+     pub count_movs: Color,
+     pub count_notes: Color,
+ 
+     // Syntax Overrides for Added lines
+-    pub add_syntax_keyword: Color,
+-    pub add_syntax_type: Color,
+-    pub add_syntax_function: Color,
+-    pub add_syntax_number: Color,
+-    pub add_syntax_comment: Color,
+-    pub add_syntax_operator: Color,
+-    pub add_syntax_text: Color,
+-    pub add_md_bold: Color,
+-    pub add_md_italic: Color,
+-    pub add_md_link: Color,
+-    pub add_md_url: Color,
++    pub add_keyword: Color,
++    pub add_typ: Color,
++    pub add_function: Color,
++    pub add_number: Color,
++    pub add_comment: Color,
++    pub add_operator: Color,
++    pub add_text: Color,
++    pub add_bold: Color,
++    pub add_italic: Color,
++    pub add_link: Color,
++    pub add_url: Color,
++    pub add_code: Color,
++    pub add_table_border: Color,
++    pub add_table_header: Color,
++    pub add_link_border: Color,
++    pub add_quote_border: Color,
++    pub add_fence_border: Color,
++    pub add_delim: Color,
+ 
+     // Syntax Overrides for Deleted lines
+-    pub del_syntax_keyword: Color,
+-    pub del_syntax_type: Color,
+-    pub del_syntax_function: Color,
+-    pub del_syntax_number: Color,
+-    pub del_syntax_comment: Color,
+-    pub del_syntax_operator: Color,
+-    pub del_syntax_text: Color,
+-    pub del_md_bold: Color,
+-    pub del_md_italic: Color,
+-    pub del_md_link: Color,
+-    pub del_md_url: Color,
++    pub del_keyword: Color,
++    pub del_typ: Color,
++    pub del_function: Color,
++    pub del_number: Color,
++    pub del_comment: Color,
++    pub del_operator: Color,
++    pub del_text: Color,
++    pub del_bold: Color,
++    pub del_italic: Color,
++    pub del_link: Color,
++    pub del_url: Color,
++    pub del_code: Color,
++    pub del_table_border: Color,
++    pub del_table_header: Color,
++    pub del_link_border: Color,
++    pub del_quote_border: Color,
++    pub del_fence_border: Color,
++    pub del_delim: Color,
+ }
+ 
+ impl ThemePalette {
+     /// Default Theme Palette with deeper background and muted red/green
+
+@@ -168,13 +196,11 @@
+     pub const fn default_palette() -> Self {
+         Self {
+             bg_base: Color::Fixed(233),
+             bg_modal: Color::Fixed(234),
+-            border: Color::Fixed(243),
+             warning: Color::Fixed(220),
+             note: Color::Fixed(220),
+             accent: Color::Fixed(51),
+-            muted: Color::Fixed(243),
+ 
+             ctx_tint_bg: Color::Fixed(233),
+             ctx_cursor_bg: Color::Fixed(237),
+             ctx_fg: Color::Primary,
+
+@@ -236,25 +262,31 @@
+ 
+             scrollbar_thumb: Color::Fixed(244),
+             scrollbar_track: Color::Fixed(233),
+ 
+-            syntax_keyword: Color::Fixed(147),
+-            syntax_type: Color::Fixed(220),
+-            syntax_function: Color::Fixed(123),
+-            syntax_number: Color::Fixed(221),
+-            syntax_string: Color::Fixed(120),
+-            add_syntax_string: Color::Fixed(120),
+-            del_syntax_string: Color::Fixed(203),
+-            syntax_comment: Color::Fixed(150),
+-            syntax_operator: Color::Fixed(117),
++            keyword: Color::Fixed(147),
++            typ: Color::Fixed(220),
++            function: Color::Fixed(123),
++            number: Color::Fixed(221),
++            string: Color::Fixed(120),
++            add_string: Color::Fixed(120),
++            del_string: Color::Fixed(203),
++            comment: Color::Fixed(150),
++            operator: Color::Fixed(117),
+ 
+-            md_bold: Color::Fixed(214),
+-            md_italic: Color::Fixed(229),
+-            md_strike: Color::Fixed(250),
+-            md_link: Color::Fixed(117),
+-            md_url: Color::Fixed(250),
+-            md_delim: Color::Fixed(51),
+-            md_rule: Color::Fixed(220),
++            bold: Color::Fixed(214),
++            italic: Color::Fixed(229),
++            strike: Color::Fixed(250),
++            link: Color::Fixed(117),
++            url: Color::Fixed(250),
++            delim: Color::Fixed(51),
++            rule: Color::Fixed(220),
++            code: Color::Fixed(81),
++            table_border: DEFAULT_BORDER_COLOR_DARK,
++            table_header: Color::Fixed(229),
++            link_border: DEFAULT_BORDER_COLOR_DARK,
++            quote_border: DEFAULT_BORDER_COLOR_DARK,
++            fence_border: DEFAULT_BORDER_COLOR_DARK,
+ 
+             // UI & Status Bar
+             status_bar_bg: Color::Fixed(234),
+             status_bar_fg: Color::Fixed(252),
+
+@@ -286,33 +318,47 @@
+             count_movs: Color::Fixed(147),
+             count_notes: Color::Fixed(220),
+ 
+             // Syntax Overrides for Added lines
+-            add_syntax_keyword: Color::Fixed(147),
+-            add_syntax_type: Color::Fixed(220),
+-            add_syntax_function: Color::Fixed(123),
+-            add_syntax_number: Color::Fixed(221),
+-            add_syntax_comment: Color::Fixed(150),
+-            add_syntax_operator: Color::Fixed(117),
+-            add_md_bold: Color::Fixed(214),
+-            add_md_italic: Color::Fixed(229),
+-            add_md_link: Color::Fixed(117),
+-            add_md_url: Color::Fixed(250),
++            add_keyword: Color::Fixed(147),
++            add_typ: Color::Fixed(220),
++            add_function: Color::Fixed(123),
++            add_number: Color::Fixed(221),
++            add_comment: Color::Fixed(150),
++            add_operator: Color::Fixed(117),
++            add_bold: Color::Fixed(214),
++            add_italic: Color::Fixed(229),
++            add_link: Color::Fixed(117),
++            add_url: Color::Fixed(250),
++            add_code: Color::Fixed(81),
++            add_table_border: DEFAULT_BORDER_COLOR_DARK,
++            add_table_header: Color::Fixed(229),
++            add_link_border: DEFAULT_BORDER_COLOR_DARK,
++            add_quote_border: DEFAULT_BORDER_COLOR_DARK,
++            add_fence_border: DEFAULT_BORDER_COLOR_DARK,
++            add_delim: Color::Fixed(51),
+ 
+             // Syntax Overrides for Deleted lines
+-            del_syntax_keyword: Color::Fixed(183),
+-            del_syntax_type: Color::Fixed(215),
+-            del_syntax_function: Color::Fixed(159),
+-            del_syntax_number: Color::Fixed(222),
+-            del_syntax_comment: Color::Fixed(224),
+-            del_syntax_operator: Color::Fixed(153),
+-            del_syntax_text: Color::Primary,
+-            del_md_bold: Color::Fixed(222),
+-            del_md_italic: Color::Fixed(224),
+-            del_md_link: Color::Fixed(153),
+-            del_md_url: Color::Fixed(248),
+-            syntax_text: Color::Primary,
+-            add_syntax_text: Color::Primary,
++            del_keyword: Color::Fixed(183),
++            del_typ: Color::Fixed(215),
++            del_function: Color::Fixed(159),
++            del_number: Color::Fixed(222),
++            del_comment: Color::Fixed(224),
++            del_operator: Color::Fixed(153),
++            del_text: Color::Primary,
++            del_bold: Color::Fixed(222),
++            del_italic: Color::Fixed(224),
++            del_link: Color::Fixed(153),
++            del_url: Color::Fixed(248),
++            del_code: Color::Fixed(203),
++            del_table_border: DEFAULT_BORDER_COLOR_DARK,
++            del_table_header: Color::Fixed(224),
++            del_link_border: DEFAULT_BORDER_COLOR_DARK,
++            del_quote_border: DEFAULT_BORDER_COLOR_DARK,
++            del_fence_border: DEFAULT_BORDER_COLOR_DARK,
++            del_delim: Color::Fixed(51),
++            text: Color::Primary,
++            add_text: Color::Primary,
+         }
+     }
+ 
+     /// Light Theme Palette calibrated for light terminal backgrounds with
+
+@@ -321,13 +367,11 @@
+     pub const fn light_palette() -> Self {
+         Self {
+             bg_base: Color::Rgb(250, 250, 250),
+             bg_modal: Color::Rgb(255, 255, 255),
+-            border: Color::Rgb(185, 190, 198),
+             warning: Color::Rgb(180, 80, 0),
+             note: Color::Rgb(150, 95, 0),
+             accent: Color::Rgb(9, 105, 218),
+-            muted: Color::Rgb(101, 109, 118),
+ 
+             ctx_tint_bg: Color::Rgb(250, 250, 250),
+             ctx_cursor_bg: Color::Rgb(232, 235, 240),
+             ctx_fg: Color::Rgb(36, 41, 47),
+
+@@ -389,25 +433,31 @@
+ 
+             scrollbar_thumb: Color::Rgb(180, 185, 195),
+             scrollbar_track: Color::Rgb(240, 242, 245),
+ 
+-            syntax_keyword: Color::Rgb(170, 20, 120),
+-            syntax_type: Color::Rgb(15, 110, 130),
+-            syntax_function: Color::Rgb(10, 85, 185),
+-            syntax_number: Color::Rgb(165, 75, 0),
+-            syntax_string: Color::Rgb(20, 115, 40),
+-            add_syntax_string: Color::Rgb(20, 115, 40),
+-            del_syntax_string: Color::Rgb(180, 30, 40),
+-            syntax_comment: Color::Rgb(105, 115, 130),
+-            syntax_operator: Color::Rgb(65, 75, 90),
++            keyword: Color::Rgb(170, 20, 120),
++            typ: Color::Rgb(15, 110, 130),
++            function: Color::Rgb(10, 85, 185),
++            number: Color::Rgb(165, 75, 0),
++            string: Color::Rgb(20, 115, 40),
++            add_string: Color::Rgb(20, 115, 40),
++            del_string: Color::Rgb(180, 30, 40),
++            comment: Color::Rgb(105, 115, 130),
++            operator: Color::Rgb(65, 75, 90),
+ 
+-            md_bold: Color::Rgb(180, 75, 0),
+-            md_italic: Color::Rgb(125, 60, 150),
+-            md_strike: Color::Rgb(130, 135, 145),
+-            md_link: Color::Rgb(10, 85, 185),
+-            md_url: Color::Rgb(100, 105, 115),
+-            md_delim: Color::Rgb(15, 110, 130),
+-            md_rule: Color::Rgb(185, 190, 200),
++            bold: Color::Rgb(180, 75, 0),
++            italic: Color::Rgb(125, 60, 150),
++            strike: Color::Rgb(130, 135, 145),
++            link: Color::Rgb(10, 85, 185),
++            url: Color::Rgb(100, 105, 115),
++            delim: Color::Rgb(15, 110, 130),
++            rule: Color::Rgb(185, 190, 200),
++            code: Color::Rgb(12, 100, 125),
++            table_border: DEFAULT_BORDER_COLOR_LIGHT,
++            table_header: Color::Rgb(125, 60, 150),
++            link_border: DEFAULT_BORDER_COLOR_LIGHT,
++            quote_border: DEFAULT_BORDER_COLOR_LIGHT,
++            fence_border: DEFAULT_BORDER_COLOR_LIGHT,
+ 
+             // UI & Status Bar
+             status_bar_bg: Color::Rgb(235, 238, 242),
+             status_bar_fg: Color::Rgb(36, 41, 47),
+
+@@ -439,50 +489,47 @@
+             count_movs: Color::Rgb(110, 40, 130),
+             count_notes: Color::Rgb(150, 95, 0),
+ 
+             // Syntax Overrides for Added lines
+-            add_syntax_keyword: Color::Rgb(170, 20, 120),
+-            add_syntax_type: Color::Rgb(15, 110, 130),
+-            add_syntax_function: Color::Rgb(10, 85, 185),
+-            add_syntax_number: Color::Rgb(165, 75, 0),
+-            add_syntax_comment: Color::Rgb(105, 115, 130),
+-            add_syntax_operator: Color::Rgb(65, 75, 90),
+-            add_md_bold: Color::Rgb(180, 75, 0),
+-            add_md_italic: Color::Rgb(125, 60, 150),
+-            add_md_link: Color::Rgb(10, 85, 185),
+-            add_md_url: Color::Rgb(100, 105, 115),
++            add_keyword: Color::Rgb(170, 20, 120),
++            add_typ: Color::Rgb(15, 110, 130),
++            add_function: Color::Rgb(10, 85, 185),
++            add_number: Color::Rgb(165, 75, 0),
++            add_comment: Color::Rgb(105, 115, 130),
++            add_operator: Color::Rgb(65, 75, 90),
++            add_bold: Color::Rgb(180, 75, 0),
++            add_italic: Color::Rgb(125, 60, 150),
++            add_link: Color::Rgb(10, 85, 185),
++            add_url: Color::Rgb(100, 105, 115),
++            add_code: Color::Rgb(12, 100, 125),
++            add_table_border: DEFAULT_BORDER_COLOR_LIGHT,
++            add_table_header: Color::Rgb(125, 60, 150),
++            add_link_border: DEFAULT_BORDER_COLOR_LIGHT,
++            add_quote_border: DEFAULT_BORDER_COLOR_LIGHT,
++            add_fence_border: DEFAULT_BORDER_COLOR_LIGHT,
++            add_delim: Color::Rgb(15, 110, 130),
+ 
+             // Syntax Overrides for Deleted lines
+-            del_syntax_keyword: Color::Rgb(170, 20, 120),
+-            del_syntax_type: Color::Rgb(15, 110, 130),
+-            del_syntax_function: Color::Rgb(10, 85, 185),
+-            del_syntax_number: Color::Rgb(165, 75, 0),
+-            del_syntax_comment: Color::Rgb(105, 115, 130),
+-            del_syntax_operator: Color::Rgb(65, 75, 90),
+-            del_syntax_text: Color::Rgb(207, 34, 46),
+-            del_md_bold: Color::Rgb(180, 75, 0),
+-            del_md_italic: Color::Rgb(125, 60, 150),
+-            del_md_link: Color::Rgb(10, 85, 185),
+-            del_md_url: Color::Rgb(100, 105, 115),
+-            syntax_text: Color::Rgb(36, 41, 47),
+-            add_syntax_text: Color::Rgb(36, 41, 47),
+-        }
+-    }
+-
+-    /// Resolve semantic named color token.
+-    #[must_use]
+-    pub fn named_color(&self, name: &str) -> Option<Color> {
+-        match name {
+-            "text" => (self.syntax_text != Color::Primary).then_some(self.syntax_text),
+-            "toolDiffAdded" => Some(self.add_fg),
+-            "toolDiffRemoved" => Some(self.del_fg),
+-            "toolDiffContext" | "muted" => Some(self.muted),
+-            "warning" => Some(self.warning),
+-            "note" => Some(self.note),
+-            "note_tint_bg" => Some(self.note_tint_bg),
+-            "border" => Some(self.border),
+-            "accent" => Some(self.accent),
+-            _ => None,
++            del_keyword: Color::Rgb(170, 20, 120),
++            del_typ: Color::Rgb(15, 110, 130),
++            del_function: Color::Rgb(10, 85, 185),
++            del_number: Color::Rgb(165, 75, 0),
++            del_comment: Color::Rgb(105, 115, 130),
++            del_operator: Color::Rgb(65, 75, 90),
++            del_text: Color::Rgb(207, 34, 46),
++            del_bold: Color::Rgb(180, 75, 0),
++            del_italic: Color::Rgb(125, 60, 150),
++            del_link: Color::Rgb(10, 85, 185),
++            del_url: Color::Rgb(100, 105, 115),
++            del_code: Color::Rgb(180, 30, 40),
++            del_table_border: DEFAULT_BORDER_COLOR_LIGHT,
++            del_table_header: Color::Rgb(125, 60, 150),
++            del_link_border: DEFAULT_BORDER_COLOR_LIGHT,
++            del_quote_border: DEFAULT_BORDER_COLOR_LIGHT,
++            del_fence_border: DEFAULT_BORDER_COLOR_LIGHT,
++            del_delim: Color::Rgb(15, 110, 130),
++            text: Color::Rgb(36, 41, 47),
++            add_text: Color::Rgb(36, 41, 47),
+         }
+     }
+ 
+     /// Resolve visual colors for file header banners.
+
+@@ -516,60 +563,77 @@
+ 
+     /// Resolve syntax / markdown token color in the context of a specific row
+     /// kind.
+     #[must_use]
+-    pub fn syntax_token_color(&self, color: &str, row_kind: RowKind) -> Option<Color> {
++    pub fn token_color(&self, color: TokenColor, row_kind: RowKind) -> Option<Color> {
+         match row_kind {
+             RowKind::Add => match color {
+-                "mdBold" => Some(self.add_md_bold),
+-                "syntaxType" => Some(self.add_syntax_type),
+-                "syntaxNumber" => Some(self.add_syntax_number),
+-                "syntaxKeyword" => Some(self.add_syntax_keyword),
+-                "syntaxFunction" => Some(self.add_syntax_function),
+-                "syntaxOperator" => Some(self.add_syntax_operator),
+-                "syntaxComment" => Some(self.add_syntax_comment),
+-                "mdItalic" => Some(self.add_md_italic),
+-                "syntaxString" => Some(self.add_syntax_string),
+-                "mdLink" => Some(self.add_md_link),
+-                "mdUrl" => Some(self.add_md_url),
+-                "mdStrike" => None,
+-                "accent" | "mdDelim" => Some(self.accent),
+-                "text" => (self.add_syntax_text != Color::Primary).then_some(self.add_syntax_text),
+-                _ => self.named_color(color),
++                TokenColor::Bold => Some(self.add_bold),
++                TokenColor::Type => Some(self.add_typ),
++                TokenColor::Number => Some(self.add_number),
++                TokenColor::Keyword => Some(self.add_keyword),
++                TokenColor::Function => Some(self.add_function),
++                TokenColor::Operator => Some(self.add_operator),
++                TokenColor::Comment => Some(self.add_comment),
++                TokenColor::Italic => Some(self.add_italic),
++                TokenColor::String => Some(self.add_string),
++                TokenColor::Code => Some(self.add_code),
++                TokenColor::TableBorder => Some(self.add_table_border),
++                TokenColor::TableHeader => Some(self.add_table_header),
++                TokenColor::LinkBorder => Some(self.add_link_border),
++                TokenColor::QuoteBorder => Some(self.add_quote_border),
++                TokenColor::FenceBorder => Some(self.add_fence_border),
++                TokenColor::Link => Some(self.add_link),
++                TokenColor::Url => Some(self.add_url),
++                TokenColor::Strike => None,
++                TokenColor::Delimiter => Some(self.add_delim),
++                TokenColor::Rule => Some(self.rule),
++                TokenColor::Default => (self.add_text != Color::Primary).then_some(self.add_text),
+             },
+             RowKind::Del => match color {
+-                "mdBold" => Some(self.del_md_bold),
+-                "syntaxNumber" => Some(self.del_syntax_number),
+-                "syntaxType" => Some(self.del_syntax_type),
+-                "syntaxKeyword" => Some(self.del_syntax_keyword),
+-                "syntaxFunction" => Some(self.del_syntax_function),
+-                "syntaxOperator" => Some(self.del_syntax_operator),
+-                "syntaxComment" => Some(self.del_syntax_comment),
+-                "mdItalic" => Some(self.del_md_italic),
+-                "syntaxString" => Some(self.del_syntax_string),
+-                "mdLink" => Some(self.del_md_link),
+-                "mdUrl" => Some(self.del_md_url),
+-                "mdStrike" => None,
+-                "accent" | "mdDelim" => Some(self.accent),
+-                "text" => (self.del_syntax_text != Color::Primary).then_some(self.del_syntax_text),
+-                _ => self.named_color(color),
++                TokenColor::Bold => Some(self.del_bold),
++                TokenColor::Number => Some(self.del_number),
++                TokenColor::Type => Some(self.del_typ),
++                TokenColor::Keyword => Some(self.del_keyword),
++                TokenColor::Function => Some(self.del_function),
++                TokenColor::Operator => Some(self.del_operator),
++                TokenColor::Comment => Some(self.del_comment),
++                TokenColor::Italic => Some(self.del_italic),
++                TokenColor::String => Some(self.del_string),
++                TokenColor::Code => Some(self.del_code),
++                TokenColor::TableBorder => Some(self.del_table_border),
++                TokenColor::TableHeader => Some(self.del_table_header),
++                TokenColor::LinkBorder => Some(self.del_link_border),
++                TokenColor::QuoteBorder => Some(self.del_quote_border),
++                TokenColor::FenceBorder => Some(self.del_fence_border),
++                TokenColor::Link => Some(self.del_link),
++                TokenColor::Url => Some(self.del_url),
++                TokenColor::Strike => None,
++                TokenColor::Delimiter => Some(self.del_delim),
++                TokenColor::Rule => Some(self.rule),
++                TokenColor::Default => (self.del_text != Color::Primary).then_some(self.del_text),
+             },
+             _ => match color {
+-                "mdBold" => Some(self.md_bold),
+-                "syntaxType" => Some(self.syntax_type),
+-                "syntaxKeyword" => Some(self.syntax_keyword),
+-                "syntaxFunction" => Some(self.syntax_function),
+-                "syntaxNumber" => Some(self.syntax_number),
+-                "syntaxOperator" => Some(self.syntax_operator),
+-                "mdItalic" => Some(self.md_italic),
+-                "syntaxString" => Some(self.syntax_string),
+-                "mdLink" => Some(self.md_link),
+-                "mdStrike" => None,
+-                "mdUrl" | "syntaxComment" => Some(self.syntax_comment),
+-                "mdRule" => Some(self.md_rule),
+-                "accent" | "mdDelim" => Some(self.accent),
+-                "text" => (self.syntax_text != Color::Primary).then_some(self.syntax_text),
+-                _ => self.named_color(color),
++                TokenColor::Bold => Some(self.bold),
++                TokenColor::Type => Some(self.typ),
++                TokenColor::Keyword => Some(self.keyword),
++                TokenColor::Function => Some(self.function),
++                TokenColor::Number => Some(self.number),
++                TokenColor::Operator => Some(self.operator),
++                TokenColor::Italic => Some(self.italic),
++                TokenColor::String => Some(self.string),
++                TokenColor::Code => Some(self.code),
++                TokenColor::TableBorder => Some(self.table_border),
++                TokenColor::TableHeader => Some(self.table_header),
++                TokenColor::LinkBorder => Some(self.link_border),
++                TokenColor::QuoteBorder => Some(self.quote_border),
++                TokenColor::FenceBorder => Some(self.fence_border),
++                TokenColor::Link => Some(self.link),
++                TokenColor::Strike => None,
++                TokenColor::Url | TokenColor::Comment => Some(self.comment),
++                TokenColor::Rule => Some(self.rule),
++                TokenColor::Delimiter => Some(self.delim),
++                TokenColor::Default => (self.text != Color::Primary).then_some(self.text),
+             },
+         }
+     }
+ }
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-render/src/theme/tests.rs</b> <code>(18kB ➞ 23kB: -69 +245)</code></summary>
+
+```diff
+@@ -1,42 +1,46 @@
++use std::env;
++
++use diffuse_syntax::color::TokenColor;
++
+ use super::*;
+ 
+ #[test]
+ fn test_default_theme_token_colors() {
+     let theme = DiffuseTheme::DEFAULT;
+-    let kw_add = theme.render_token("syntaxKeyword", "fn", "add", None, None);
++    let kw_add = theme.render_token(TokenColor::Keyword, "fn", "add", None, None);
+     assert_eq!(kw_add, "\x1b[38;5;147mfn\x1b[39m");
+ 
+-    let kw_del = theme.render_token("syntaxKeyword", "fn", "del", None, None);
++    let kw_del = theme.render_token(TokenColor::Keyword, "fn", "del", None, None);
+     assert_eq!(kw_del, "\x1b[38;5;183mfn\x1b[39m");
+ 
+-    let kw_ctx = theme.render_token("syntaxKeyword", "fn", "ctx", None, None);
++    let kw_ctx = theme.render_token(TokenColor::Keyword, "fn", "ctx", None, None);
+     assert_eq!(kw_ctx, "\x1b[38;5;147mfn\x1b[39m");
+ 
+-    let ty_add = theme.render_token("syntaxType", "Color", "add", None, None);
++    let ty_add = theme.render_token(TokenColor::Type, "Color", "add", None, None);
+     assert_eq!(ty_add, "\x1b[38;5;220mColor\x1b[39m");
+ 
+-    let ty_del = theme.render_token("syntaxType", "Color", "del", None, None);
++    let ty_del = theme.render_token(TokenColor::Type, "Color", "del", None, None);
+     assert_eq!(ty_del, "\x1b[38;5;215mColor\x1b[39m");
+ 
+-    let ty_ctx = theme.render_token("syntaxType", "Color", "ctx", None, None);
++    let ty_ctx = theme.render_token(TokenColor::Type, "Color", "ctx", None, None);
+     assert_eq!(ty_ctx, "\x1b[38;5;220mColor\x1b[39m");
+ 
+-    let num_add = theme.render_token("syntaxNumber", "42", "add", None, None);
++    let num_add = theme.render_token(TokenColor::Number, "42", "add", None, None);
+     assert_eq!(num_add, "\x1b[38;5;221m42\x1b[39m");
+ 
+-    let num_del = theme.render_token("syntaxNumber", "42", "del", None, None);
++    let num_del = theme.render_token(TokenColor::Number, "42", "del", None, None);
+     assert_eq!(num_del, "\x1b[38;5;222m42\x1b[39m");
+ }
+ 
+ #[test]
+ fn test_sgr_modifiers_application_and_reset() {
+     let theme = DiffuseTheme::DEFAULT;
+-    let bold_tok = theme.render_token("mdBold", "heading", "ctx", None, Some(1));
++    let bold_tok = theme.render_token(TokenColor::Bold, "heading", "ctx", None, Some(1));
+     assert!(bold_tok.starts_with("\x1b[1m"));
+     assert!(bold_tok.ends_with("\x1b[22m"));
+ 
+-    let strike_tok = theme.render_token("mdStrike", "removed", "ctx", None, Some(9));
++    let strike_tok = theme.render_token(TokenColor::Strike, "removed", "ctx", None, Some(9));
+     assert_eq!(strike_tok, "\x1b[2;9mremoved\x1b[29m\x1b[22m");
+ }
+ 
+ #[test]
+
+@@ -47,9 +51,15 @@
+         ("add", "add"),
+         ("del", "del"),
+         ("mod", "ctx"),
+     ] {
+-        let tok = theme.render_token("mdStrike", "deprecated", row_kind, Some(tok_kind), Some(9));
++        let tok = theme.render_token(
++            TokenColor::Strike,
++            "deprecated",
++            row_kind,
++            Some(tok_kind),
++            Some(9),
++        );
+         assert!(
+             tok.starts_with("\x1b[2;9m"),
+             "must emit dim + strike stacked SGR for {row_kind}: {tok:?}"
+         );
+
+@@ -94,9 +104,9 @@
+     assert_eq!(palette.mod_cursor_bg, Color::Rgb(66, 66, 66));
+     assert_eq!(palette.note_tint_bg, Color::Rgb(76, 64, 20));
+     assert_eq!(palette.ctx_cursor_bg, Color::Fixed(237));
+     assert_eq!(palette.ctx_fg, Color::Primary);
+-    assert_eq!(palette.syntax_text, Color::Primary);
++    assert_eq!(palette.text, Color::Primary);
+ 
+     let theme = DiffuseTheme::DEFAULT;
+     assert_eq!(theme.name, "default");
+ }
+
+@@ -135,15 +145,15 @@
+     assert_eq!(DiffuseTheme::from_name(""), None);
+     assert_eq!(DiffuseTheme::from_name("unknown-theme"), None);
+ 
+     unsafe {
+-        std::env::set_var("DIFFUSE_THEME", "default");
++        env::set_var("DIFFUSE_THEME", "default");
+         assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::DEFAULT);
+-        std::env::remove_var("DIFFUSE_THEME");
++        env::remove_var("DIFFUSE_THEME");
+         assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::DEFAULT);
+-        std::env::set_var("DIFFUSE_THEME", "invalid");
++        env::set_var("DIFFUSE_THEME", "invalid");
+         assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::DEFAULT);
+-        std::env::remove_var("DIFFUSE_THEME");
++        env::remove_var("DIFFUSE_THEME");
+     }
+ }
+ 
+ #[test]
+
+@@ -177,20 +187,15 @@
+     assert_eq!(
+         p.hunk_divider_colors(false, false),
+         (p.hunk_divider_bg_rest, p.hunk_divider_fg)
+     );
+-
+-    assert_eq!(p.named_color("warning"), Some(Color::Fixed(220)));
+-    assert_eq!(p.named_color("note"), Some(Color::Fixed(220)));
+-    assert_eq!(p.named_color("note_tint_bg"), Some(Color::Rgb(76, 64, 20)));
+-    assert_eq!(p.named_color("nonexistent"), None);
+ }
+ 
+ #[test]
+ fn test_stacked_sgr_emission_order_and_reset() {
+     let theme = DiffuseTheme::DEFAULT;
+     let mut out = String::new();
+-    theme.write_token_stacked("mdBold", "Title", "ctx", None, &[1, 4], &mut out);
++    theme.write_token_stacked(TokenColor::Bold, "Title", "ctx", None, &[1, 4], &mut out);
+     assert!(
+         out.starts_with("\x1b[1;4m"),
+         "combined on-sequence: {out:?}"
+     );
+
+@@ -203,9 +208,9 @@
+ 
+ #[test]
+ fn test_table_header_token_bold_underline_and_reset() {
+     let theme = DiffuseTheme::DEFAULT;
+-    let tok = theme.render_token("mdItalic", "Header", "ctx", None, Some(14));
++    let tok = theme.render_token(TokenColor::TableHeader, "Header", "ctx", None, Some(14));
+     assert!(
+         tok.starts_with("\x1b[1;4m"),
+         "must start with bold+underline SGR: {tok:?}"
+     );
+
+@@ -219,14 +224,123 @@
+     );
+ }
+ 
+ #[test]
+-fn test_muted_color_resolution() {
++fn test_code_span_resolves_to_dedicated_code_palette_key() {
++    use diffuse_core::parse::RowKind;
+     let theme = DiffuseTheme::DEFAULT;
+-    for rk in ["ctx", "add", "del", "mod"] {
+-        let tok = theme.render_token("muted", "|", rk, None, None);
+-        assert_eq!(tok, "\x1b[38;5;243m|\x1b[39m");
+-    }
++    let code_ctx = theme.render_token(TokenColor::Code, "code", "ctx", None, None);
++    assert_eq!(code_ctx, "\x1b[38;5;81mcode\x1b[39m");
++    // Row-aware overrides resolve to the code palette keys.
++    let p = ThemePalette::default_palette();
++    assert_eq!(
++        p.token_color(TokenColor::Code, RowKind::Add),
++        Some(p.add_code)
++    );
++    assert_eq!(
++        p.token_color(TokenColor::Code, RowKind::Del),
++        Some(p.del_code)
++    );
++    assert_eq!(p.token_color(TokenColor::Code, RowKind::Ctx), Some(p.code));
++    // Code is distinct from string so spans are visually separable.
++    assert_ne!(p.code, p.string);
++    assert_ne!(p.add_code, p.add_string);
++    // Deletions keep the red string tint for consistency.
++    assert_eq!(p.del_code, p.del_string);
++}
++
++#[test]
++fn test_table_border_and_header_aliases_resolve_to_palette_keys() {
++    use diffuse_core::parse::RowKind;
++    let p = ThemePalette::default_palette();
++    assert_eq!(
++        p.token_color(TokenColor::TableBorder, RowKind::Ctx),
++        Some(p.table_border)
++    );
++    assert_eq!(
++        p.token_color(TokenColor::TableBorder, RowKind::Add),
++        Some(p.add_table_border)
++    );
++    assert_eq!(
++        p.token_color(TokenColor::TableBorder, RowKind::Del),
++        Some(p.del_table_border)
++    );
++
++    assert_eq!(
++        p.token_color(TokenColor::TableHeader, RowKind::Ctx),
++        Some(p.table_header)
++    );
++    assert_eq!(
++        p.token_color(TokenColor::TableHeader, RowKind::Add),
++        Some(p.add_table_header)
++    );
++    assert_eq!(
++        p.token_color(TokenColor::TableHeader, RowKind::Del),
++        Some(p.del_table_header)
++    );
++}
++
++#[test]
++fn test_link_border_aliases_resolve_to_palette_key() {
++    use diffuse_core::parse::RowKind;
++    let p = ThemePalette::default_palette();
++    // link_border follows the per-theme default border color.
++    assert_eq!(p.link_border, DEFAULT_BORDER_COLOR_DARK);
++    assert_eq!(p.add_link_border, DEFAULT_BORDER_COLOR_DARK);
++    assert_eq!(p.del_link_border, DEFAULT_BORDER_COLOR_DARK);
++    assert_eq!(
++        p.token_color(TokenColor::LinkBorder, RowKind::Ctx),
++        Some(p.link_border)
++    );
++    assert_eq!(
++        p.token_color(TokenColor::LinkBorder, RowKind::Add),
++        Some(p.add_link_border)
++    );
++    assert_eq!(
++        p.token_color(TokenColor::LinkBorder, RowKind::Del),
++        Some(p.del_link_border)
++    );
++}
++
++#[test]
++fn test_quote_and_fence_border_aliases_resolve_to_palette_keys() {
++    use diffuse_core::parse::RowKind;
++    let p = ThemePalette::default_palette();
++    // All border keys share the per-theme default border color.
++    assert_eq!(p.quote_border, DEFAULT_BORDER_COLOR_DARK);
++    assert_eq!(p.fence_border, DEFAULT_BORDER_COLOR_DARK);
++    assert_eq!(p.table_border, DEFAULT_BORDER_COLOR_DARK);
++    assert_eq!(p.link_border, DEFAULT_BORDER_COLOR_DARK);
++    let light = ThemePalette::light_palette();
++    assert_eq!(light.quote_border, DEFAULT_BORDER_COLOR_LIGHT);
++    assert_eq!(light.fence_border, DEFAULT_BORDER_COLOR_LIGHT);
++    assert_eq!(light.table_border, DEFAULT_BORDER_COLOR_LIGHT);
++    assert_eq!(light.link_border, DEFAULT_BORDER_COLOR_LIGHT);
++    assert_eq!(
++        p.token_color(TokenColor::QuoteBorder, RowKind::Ctx),
++        Some(p.quote_border)
++    );
++    assert_eq!(
++        p.token_color(TokenColor::QuoteBorder, RowKind::Add),
++        Some(p.add_quote_border)
++    );
++    assert_eq!(
++        p.token_color(TokenColor::QuoteBorder, RowKind::Del),
++        Some(p.del_quote_border)
++    );
++
++    assert_eq!(
++        p.token_color(TokenColor::FenceBorder, RowKind::Ctx),
++        Some(p.fence_border)
++    );
++    assert_eq!(
++        p.token_color(TokenColor::FenceBorder, RowKind::Add),
++        Some(p.add_fence_border)
++    );
++    assert_eq!(
++        p.token_color(TokenColor::FenceBorder, RowKind::Del),
++        Some(p.del_fence_border)
++    );
+ }
+ 
+ #[test]
+ fn test_palette_semantic_ui_fields() {
+
+@@ -250,32 +364,70 @@
+     assert_eq!(p.count_notes, Color::Fixed(220));
+ }
+ 
+ #[test]
+-fn test_syntax_token_color_delegates_to_palette() {
++fn test_delim_palette_keys() {
++    use diffuse_core::parse::RowKind;
++    let p = ThemePalette::default_palette();
++    assert_eq!(
++        p.token_color(TokenColor::Delimiter, RowKind::Ctx),
++        Some(p.delim)
++    );
++    assert_eq!(
++        p.token_color(TokenColor::Delimiter, RowKind::Add),
++        Some(p.add_delim)
++    );
++    assert_eq!(
++        p.token_color(TokenColor::Delimiter, RowKind::Del),
++        Some(p.del_delim)
++    );
++
++    let light = ThemePalette::light_palette();
++    assert_eq!(
++        light.token_color(TokenColor::Delimiter, RowKind::Ctx),
++        Some(light.delim)
++    );
++    assert_eq!(
++        light.token_color(TokenColor::Delimiter, RowKind::Add),
++        Some(light.add_delim)
++    );
++    assert_eq!(
++        light.token_color(TokenColor::Delimiter, RowKind::Del),
++        Some(light.del_delim)
++    );
++}
++
++#[test]
++fn test_token_color_delegates_to_palette() {
+     use diffuse_core::parse::RowKind;
+     let mut p = ThemePalette::default_palette();
+ 
+     // In default palette, RowKind::Add and Del map to predefined colors
+     assert_eq!(
+-        p.syntax_token_color("syntaxKeyword", RowKind::Add),
++        p.token_color(TokenColor::Keyword, RowKind::Add),
+         Some(Color::Fixed(147))
+     );
+     assert_eq!(
+-        p.syntax_token_color("syntaxKeyword", RowKind::Del),
++        p.token_color(TokenColor::Keyword, RowKind::Del),
+         Some(Color::Fixed(183))
+     );
+ 
++    // TokenColor::Default on dark theme returns None (uses terminal default
++    // text)
++    assert_eq!(p.token_color(TokenColor::Default, RowKind::Ctx), None);
++    assert_eq!(p.token_color(TokenColor::Default, RowKind::Add), None);
++    assert_eq!(p.token_color(TokenColor::Default, RowKind::Del), None);
++
+     // Overriding the palette fields changes the resolved syntax color
+-    p.add_syntax_keyword = Color::Rgb(10, 20, 30);
+-    p.del_syntax_keyword = Color::Rgb(40, 50, 60);
++    p.add_keyword = Color::Rgb(10, 20, 30);
++    p.del_keyword = Color::Rgb(40, 50, 60);
+ 
+     assert_eq!(
+-        p.syntax_token_color("syntaxKeyword", RowKind::Add),
++        p.token_color(TokenColor::Keyword, RowKind::Add),
+         Some(Color::Rgb(10, 20, 30))
+     );
+     assert_eq!(
+-        p.syntax_token_color("syntaxKeyword", RowKind::Del),
++        p.token_color(TokenColor::Keyword, RowKind::Del),
+         Some(Color::Rgb(40, 50, 60))
+     );
+ }
+ 
+
+@@ -319,40 +471,52 @@
+ fn test_syntax_text_token_colors() {
+     use diffuse_core::parse::RowKind;
+ 
+     // Dark theme should NOT emit foreground escape sequences for unclassified
+-    // "text" tokens, preserving byte-for-byte golden fidelity.
++    // default tokens, preserving byte-for-byte golden fidelity.
+     let dark = DiffuseTheme::DEFAULT;
+-    assert_eq!(dark.palette.syntax_token_color("text", RowKind::Ctx), None);
+-    assert_eq!(dark.palette.syntax_token_color("text", RowKind::Add), None);
+-    assert_eq!(dark.palette.syntax_token_color("text", RowKind::Del), None);
+-    assert_eq!(dark.palette.syntax_token_color("text", RowKind::Mod), None);
+     assert_eq!(
+-        dark.render_token("text", "yansi", "ctx", None, None),
++        dark.palette.token_color(TokenColor::Default, RowKind::Ctx),
++        None
++    );
++    assert_eq!(
++        dark.palette.token_color(TokenColor::Default, RowKind::Add),
++        None
++    );
++    assert_eq!(
++        dark.palette.token_color(TokenColor::Default, RowKind::Del),
++        None
++    );
++    assert_eq!(
++        dark.palette.token_color(TokenColor::Default, RowKind::Mod),
++        None
++    );
++    assert_eq!(
++        dark.render_token(TokenColor::Default, "yansi", "ctx", None, None),
+         "yansi"
+     );
+ 
+-    // Light theme MUST resolve "text" tokens to high-contrast colors (e.g. dark
+-    // charcoal #24292f) so identifiers like "yansi" in `use yansi::Color;`
+-    // are clearly legible on light backgrounds.
++    // Light theme MUST resolve default text tokens to high-contrast colors
++    // (e.g. dark charcoal #24292f) so identifiers like "yansi" in `use
++    // yansi::Color;` are clearly legible on light backgrounds.
+     let light = DiffuseTheme::LIGHT;
+     assert_eq!(
+-        light.palette.syntax_token_color("text", RowKind::Ctx),
+-        Some(light.palette.syntax_text)
++        light.palette.token_color(TokenColor::Default, RowKind::Ctx),
++        Some(light.palette.text)
+     );
+     assert_eq!(
+-        light.palette.syntax_token_color("text", RowKind::Add),
+-        Some(light.palette.add_syntax_text)
++        light.palette.token_color(TokenColor::Default, RowKind::Add),
++        Some(light.palette.add_text)
+     );
+     assert_eq!(
+-        light.palette.syntax_token_color("text", RowKind::Del),
+-        Some(light.palette.del_syntax_text)
++        light.palette.token_color(TokenColor::Default, RowKind::Del),
++        Some(light.palette.del_text)
+     );
+     assert_eq!(
+-        light.palette.syntax_token_color("text", RowKind::Mod),
+-        Some(light.palette.syntax_text)
++        light.palette.token_color(TokenColor::Default, RowKind::Mod),
++        Some(light.palette.text)
+     );
+-    let yansi_rendered = light.render_token("text", "yansi", "ctx", None, None);
++    let yansi_rendered = light.render_token(TokenColor::Default, "yansi", "ctx", None, None);
+     assert!(
+         yansi_rendered.contains("\x1b[38;2;36;41;47m"),
+         "yansi in light theme must have dark charcoal fg: {yansi_rendered:?}"
+     );
+
+@@ -400,26 +564,38 @@
+         contrast_ratio(p.del_fg, p.bg_base) >= 4.5,
+         "del_fg must have >= 4.5 contrast"
+     );
+     assert!(
+-        contrast_ratio(p.syntax_keyword, p.bg_base) >= 4.5,
+-        "syntax_keyword must have >= 4.5 contrast"
++        contrast_ratio(p.keyword, p.bg_base) >= 4.5,
++        "keyword must have >= 4.5 contrast"
+     );
+     assert!(
+-        contrast_ratio(p.syntax_function, p.bg_base) >= 4.5,
+-        "syntax_function must have >= 4.5 contrast"
++        contrast_ratio(p.function, p.bg_base) >= 4.5,
++        "function must have >= 4.5 contrast"
+     );
+     assert!(
+-        contrast_ratio(p.syntax_string, p.bg_base) >= 4.5,
+-        "syntax_string must have >= 4.5 contrast"
++        contrast_ratio(p.string, p.bg_base) >= 4.5,
++        "string must have >= 4.5 contrast"
+     );
+     assert!(
+-        contrast_ratio(p.syntax_number, p.bg_base) >= 4.5,
+-        "syntax_number must have >= 4.5 contrast"
++        contrast_ratio(p.code, p.bg_base) >= 4.5,
++        "code must have >= 4.5 contrast"
+     );
+     assert!(
+-        contrast_ratio(p.syntax_type, p.bg_base) >= 4.5,
+-        "syntax_type must have >= 4.5 contrast"
++        contrast_ratio(p.table_border, p.bg_base) >= 4.5,
++        "table_border must have >= 4.5 contrast"
++    );
++    assert!(
++        contrast_ratio(p.table_header, p.bg_base) >= 4.5,
++        "table_header must have >= 4.5 contrast"
++    );
++    assert!(
++        contrast_ratio(p.number, p.bg_base) >= 4.5,
++        "number must have >= 4.5 contrast"
++    );
++    assert!(
++        contrast_ratio(p.typ, p.bg_base) >= 4.5,
++        "typ must have >= 4.5 contrast"
+     );
+     assert!(
+         contrast_ratio(p.modal_text, p.modal_bg) >= 4.5,
+         "modal_text must have >= 4.5 contrast against modal_bg"
+
+@@ -436,18 +612,18 @@
+         contrast_ratio(p.count_dels, p.bg_base) >= 4.5,
+         "count_dels must have >= 4.5 contrast"
+     );
+     assert!(
+-        contrast_ratio(p.syntax_text, p.bg_base) >= 4.5,
+-        "syntax_text must have >= 4.5 contrast"
++        contrast_ratio(p.text, p.bg_base) >= 4.5,
++        "text must have >= 4.5 contrast"
+     );
+     assert!(
+-        contrast_ratio(p.add_syntax_text, p.add_tint_bg) >= 4.5,
+-        "add_syntax_text must have >= 4.5 contrast against add_tint_bg"
++        contrast_ratio(p.add_text, p.add_tint_bg) >= 4.5,
++        "add_text must have >= 4.5 contrast against add_tint_bg"
+     );
+     assert!(
+-        contrast_ratio(p.del_syntax_text, p.del_tint_bg) >= 4.5,
+-        "del_syntax_text must have >= 4.5 contrast against del_tint_bg"
++        contrast_ratio(p.del_text, p.del_tint_bg) >= 4.5,
++        "del_text must have >= 4.5 contrast against del_tint_bg"
+     );
+ }
+ 
+ #[test]
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-syntax/src/markdown/tests.rs</b> <code>(16kB: -2 +3)</code></summary>
+
+```diff
+@@ -1,8 +1,9 @@
+ //! Unit tests for note-agnostic Markdown classification.
+ 
++use std::{borrow::Cow, ops::Range};
++
+ use super::*;
+-use std::borrow::Cow;
+ 
+ fn text_of<'a>(span: &'a Span<'a>) -> &'a str {
+     match span {
+         Span::Text(t) => t,
+
+@@ -355,9 +356,9 @@
+ fn test_pulldown_item_range_includes_trailing_blank() {
+     use pulldown_cmark::{Options, Parser};
+     let src = "- one\n\n- two";
+     let opts = Options::ENABLE_TASKLISTS | Options::ENABLE_GFM;
+-    let items: Vec<std::ops::Range<usize>> = Parser::new_ext(src, opts)
++    let items: Vec<Range<usize>> = Parser::new_ext(src, opts)
+         .into_offset_iter()
+         .filter_map(|(ev, range)| match ev {
+             pulldown_cmark::Event::Start(pulldown_cmark::Tag::Item) => Some(range),
+             _ => None,
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/actions/tests.rs</b> <code>(6kB: -2 +2)</code></summary>
+
+```diff
+@@ -1,5 +1,5 @@
+-use std::fs;
++use std::{fs, path::PathBuf};
+ 
+ use super::*;
+ 
+ #[test]
+
+@@ -11,9 +11,9 @@
+     assert_eq!(parse_hunk_header("@@ -1 +1 @@"), Some((1, 1)));
+     assert_eq!(parse_hunk_header("invalid"), None);
+ }
+ 
+-fn setup_test_git_repo() -> (tempfile::TempDir, std::path::PathBuf) {
++fn setup_test_git_repo() -> (tempfile::TempDir, PathBuf) {
+     let dir = tempfile::tempdir().unwrap();
+ 
+     let run = |args: &[&str]| {
+         let out = Command::new("git")
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/context.rs</b> <code>(28kB: -19 +6)</code></summary>
+
+```diff
+@@ -1,7 +1,9 @@
++use std::mem;
++
+ use crate::core::{
+     DEFAULT_CONTEXT_LINES,
+-    parse::{RowKind, Spans},
++    parse::RowKind,
+     wire::{OutputFile, OutputHunk, OutputRow},
+ };
+ 
+ use super::{
+
+@@ -300,19 +302,16 @@
+                     kind: RowKind::Ctx,
+                     mov_side: None,
+                     new_line: Some(new_num),
+                     old_line: Some(old_num),
+-                    text,
+-                    del_text: None,
+-                    spans: Spans::default(),
+                     runs,
+                     wholesale: false,
+                     group: None,
+                 });
+             }
+ 
+             let mut new_h0_rows = down_rows.clone();
+-            new_h0_rows.extend(std::mem::take(&mut f.hunks[0].rows));
++            new_h0_rows.extend(mem::take(&mut f.hunks[0].rows));
+             f.hunks[0].rows = new_h0_rows;
+             f.hunks[0].old_start -= down_count as u32;
+             f.hunks[0].new_start -= down_count as u32;
+             f.hunks[0].old_count += down_count as u32;
+
+@@ -373,11 +372,8 @@
+                     kind: RowKind::Ctx,
+                     mov_side: None,
+                     new_line: Some(new_num),
+                     old_line: Some(old_num),
+-                    text,
+-                    del_text: None,
+-                    spans: Spans::default(),
+                     runs,
+                     wholesale: false,
+                     group: None,
+                 });
+
+@@ -399,9 +395,9 @@
+                     }
+                 }
+             } else {
+                 let mut new_h2_rows = down_rows.clone();
+-                new_h2_rows.extend(std::mem::take(&mut f.hunks[next_hi].rows));
++                new_h2_rows.extend(mem::take(&mut f.hunks[next_hi].rows));
+                 f.hunks[next_hi].rows = new_h2_rows;
+                 f.hunks[next_hi].old_start -= down_count as u32;
+                 f.hunks[next_hi].new_start -= down_count as u32;
+                 f.hunks[next_hi].old_count += down_count as u32;
+
+@@ -502,11 +498,8 @@
+                     kind: RowKind::Ctx,
+                     mov_side: None,
+                     new_line: Some(new_num),
+                     old_line: Some(old_num),
+-                    text,
+-                    del_text: None,
+-                    spans: Spans::default(),
+                     runs,
+                     wholesale: false,
+                     group: None,
+                 });
+
+@@ -570,11 +563,8 @@
+                     kind: RowKind::Ctx,
+                     mov_side: None,
+                     new_line: Some(new_num),
+                     old_line: Some(old_num),
+-                    text,
+-                    del_text: None,
+-                    spans: Spans::default(),
+                     runs,
+                     wholesale: false,
+                     group: None,
+                 });
+
+@@ -672,11 +662,8 @@
+                 kind: RowKind::Ctx,
+                 mov_side: None,
+                 new_line: Some(new_num),
+                 old_line: Some(old_num),
+-                text,
+-                del_text: None,
+-                spans: Spans::default(),
+                 runs,
+                 wholesale: false,
+                 group: None,
+             }
+
+@@ -705,9 +692,9 @@
+ 
+         f.hunks[hi].rows.extend(top_rows.clone());
+         {
+             let mut new_h2_rows = bottom_rows.clone();
+-            new_h2_rows.extend(std::mem::take(&mut f.hunks[hi + 1].rows));
++            new_h2_rows.extend(mem::take(&mut f.hunks[hi + 1].rows));
+             f.hunks[hi + 1].rows = new_h2_rows;
+         }
+ 
+         if merged {
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/flat.rs</b> <code>(7kB: -3 +5)</code></summary>
+
+```diff
+@@ -1,6 +1,8 @@
+ //! Flat model — construction and indexing of the visual flat list.
+ 
++use std::collections::HashSet;
++
+ use crate::{
+     core::{
+         parse::RowKind,
+         wire::{OutputFile, PipelineOutput},
+
+@@ -12,9 +14,9 @@
+ 
+ impl AppState {
+     pub(crate) fn build_visual_flat(
+         output: &PipelineOutput,
+-        collapsed_files: &std::collections::HashSet<usize>,
++        collapsed_files: &HashSet<usize>,
+     ) -> (Vec<FlatRow>, Vec<HunkStart>) {
+         let flat = Self::build_flat(output, collapsed_files);
+         let hunk_starts = Self::build_hunk_starts(output, &flat);
+         (flat, hunk_starts)
+
+@@ -24,9 +26,9 @@
+     /// hunk an `@@` header row and the hunk rows exactly as loaded in the diff.
+     /// Hunk navigation jumps to the `@@` rows.
+     pub(crate) fn build_raw_flat(
+         output: &PipelineOutput,
+-        collapsed_files: &std::collections::HashSet<usize>,
++        collapsed_files: &HashSet<usize>,
+     ) -> (Vec<FlatRow>, Vec<HunkStart>) {
+         let mut flat = Vec::new();
+         let mut hunk_starts = Vec::new();
+ 
+
+@@ -69,9 +71,9 @@
+ 
+     /// Build the flat row list (shared by the visual and raw representations).
+     pub(crate) fn build_flat(
+         output: &PipelineOutput,
+-        collapsed_files: &std::collections::HashSet<usize>,
++        collapsed_files: &HashSet<usize>,
+     ) -> Vec<FlatRow> {
+         let mut flat = Vec::new();
+         for (fi, f) in output.files.iter().enumerate() {
+             flat.push(Self::file_header_row(fi));
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/geometry.rs</b> <code>(21kB: -10 +12)</code></summary>
+
+```diff
+@@ -1,7 +1,7 @@
+ //! Geometry — pure width-dependent layout calculations.
+ 
+-use std::collections::HashMap;
++use std::{collections::HashMap, panic::Location, time::Instant, vec::Vec};
+ 
+ use crate::render::{display_text, width::display_width};
+ 
+ use super::AppState;
+
+@@ -31,9 +31,9 @@
+     #[track_caller]
+     pub(crate) fn bump_content(&mut self) {
+         self.geo_cache.iter_mut().for_each(|slot| *slot = None);
+         tracing::debug!(
+-            caller = %std::panic::Location::caller(),
++            caller = %Location::caller(),
+             "geometry cache invalidated (content)"
+         );
+     }
+ 
+
+@@ -42,9 +42,9 @@
+     #[track_caller]
+     pub(crate) fn bump_notes(&mut self) {
+         self.geo_cache.iter_mut().for_each(|slot| *slot = None);
+         tracing::debug!(
+-            caller = %std::panic::Location::caller(),
++            caller = %Location::caller(),
+             "geometry cache invalidated (notes)"
+         );
+     }
+ 
+
+@@ -101,18 +101,20 @@
+         }
+         let Some(r) = self.row_of(item) else {
+             return 1;
+         };
++        let text = r.text();
+         if self.raw_diff {
+             let text_cols = content_width.saturating_sub(6).max(1);
+-            let exp = crate::render::expand_tabs(&r.text, 4);
++            let exp = crate::render::expand_tabs(&text, 4);
+             let len = display_width(exp);
+             if len == 0 { 1 } else { len.div_ceil(text_cols) }
+         } else {
+             let text_cols = content_width.saturating_sub(6).max(1);
++            let del_text = r.del_text();
+             let disp = display_text(
+-                &r.text,
+-                r.del_text.as_deref(),
++                &text,
++                del_text.as_deref(),
+                 r.kind,
+                 &r.runs,
+                 self.col_offset,
+                 self.word_diff,
+
+@@ -162,9 +164,9 @@
+         fi: usize,
+         content_width: usize,
+         starts: &[usize],
+         seg_counts: &[usize],
+-        callouts: &std::collections::HashMap<usize, Vec<String>>,
++        callouts: &HashMap<usize, Vec<String>>,
+     ) -> Option<usize> {
+         if self.raw_diff || self.hunk_trailing_gap(fi) == 0 {
+             return None;
+         }
+
+@@ -176,9 +178,9 @@
+             .find(|hs| hs.flat == last_row)
+             .map(|hs| self.hunk_div_seg_count(hs.file, hs.hunk, content_width))
+             .unwrap_or(0);
+         let row_segs = seg_counts.get(last_row).copied().unwrap_or(1);
+-        let note_lines = callouts.get(&last_row).map_or(0, std::vec::Vec::len);
++        let note_lines = callouts.get(&last_row).map_or(0, Vec::len);
+         Some(s + div_lines + row_segs + note_lines)
+     }
+ 
+     /// Visual line offset where the bottom (trailing gap) divider of `file[fi]`
+
+@@ -328,9 +330,9 @@
+         }) {
+             tracing::trace!(content_width, rows = self.flat.len(), "geometry cache hit");
+             return hit.clone();
+         }
+-        let started = std::time::Instant::now();
++        let started = Instant::now();
+         let callouts = self.note_callouts(content_width);
+         let (starts, counts, seg_counts, nav_counts, total_vis_lines) =
+             self.compute_geometry(content_width, &callouts);
+         tracing::debug!(
+
+@@ -398,9 +400,9 @@
+             } else {
+                 0
+             };
+             let row_segs = self.row_seg_count(idx, content_width);
+-            let note_lines = callouts.get(&idx).map_or(0, std::vec::Vec::len);
++            let note_lines = callouts.get(&idx).map_or(0, Vec::len);
+             let trailing_gap_lines = if !self.raw_diff
+                 && !item.is_file_header
+                 && idx == self.last_row_of_file(item.file_idx)
+             {
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/navigation.rs</b> <code>(17kB: -2 +4)</code></summary>
+
+```diff
+@@ -1,6 +1,8 @@
+ //! Navigation — viewport and cursor movement.
+ 
++use std::time::Instant;
++
+ use super::AppState;
+ 
+ impl AppState {
+     /// Viewport jump margin: 1/10 of the viewport height (rounded half-up,
+
+@@ -271,9 +273,9 @@
+     pub fn page_down(&mut self) {
+         if self.flat.is_empty() {
+             return;
+         }
+-        let started = std::time::Instant::now();
++        let started = Instant::now();
+         let scroll_before = self.scroll;
+         let geo = self.cached_geometry(self.last_content_width);
+         let starts = geo.starts;
+         let nav_counts = geo.nav_counts;
+
+@@ -331,9 +333,9 @@
+     pub fn page_up(&mut self) {
+         if self.flat.is_empty() {
+             return;
+         }
+-        let started = std::time::Instant::now();
++        let started = Instant::now();
+         let scroll_before = self.scroll;
+         let geo = self.cached_geometry(self.last_content_width);
+         let starts = geo.starts;
+         let counts = geo.counts;
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/notes.rs</b> <code>(22kB: -13 +13)</code></summary>
+
+```diff
+@@ -1,7 +1,7 @@
+ //! Notes — draft commit/delete and callout generation.
+ 
+-use std::collections::HashMap;
++use std::{collections::HashMap, process};
+ 
+ use crate::render::ColorExt;
+ 
+ use crate::core::notes::{
+
+@@ -170,11 +170,11 @@
+                 .and_then(|p| self.flat.get(p))
+                 .and_then(|fr| self.row_of(fr))
+                 .map(|r| {
+                     if sel.side_is_new {
+-                        r.text.clone()
++                        r.new_text()
+                     } else {
+-                        r.del_text.as_deref().unwrap_or(&r.text).to_string()
++                        r.old_text()
+                     }
+                 });
+             (
+                 file.path.clone(),
+
+@@ -196,13 +196,9 @@
+             let Some(c) = Self::row_coord(r) else {
+                 return;
+             };
+             let is_new = r.new_line.is_some();
+-            let text = if is_new {
+-                r.text.clone()
+-            } else {
+-                r.del_text.as_deref().unwrap_or(&r.text).to_string()
+-            };
++            let text = if is_new { r.new_text() } else { r.old_text() };
+             (file.path.clone(), c, c, is_new, Some(text))
+         };
+         self.note_id_counter += 1;
+         let created_at = now_millis();
+
+@@ -211,9 +207,9 @@
+         let note = ReviewNote {
+             id: format!(
+                 "{:x}-{:x}-{:x}",
+                 created_at,
+-                std::process::id(),
++                process::id(),
+                 self.note_id_counter
+             ),
+             file,
+             side: if is_new { Side::New } else { Side::Old },
+
+@@ -371,19 +367,19 @@
+         for (file_idx, f) in self.output.files.iter().enumerate() {
+             let banner_idx = self.first_row_of_file(file_idx);
+             for n in notes_for_file(&self.notes, &self.notes_key, &f.path) {
+                 let mut at: Option<usize> = None;
+-                let mut anchor_line_content: Option<&str> = None;
++                let mut anchor_line_content: Option<String> = None;
+                 for (i, item) in self.flat.iter().enumerate() {
+                     if item.file_idx != file_idx {
+                         continue;
+                     }
+                     let Some(r) = self.row_of(item) else {
+                         continue;
+                     };
+                     let (line_num, text) = match n.side {
+-                        Side::New => (r.new_line, r.text.as_str()),
+-                        Side::Old => (r.old_line, r.del_text.as_deref().unwrap_or(&r.text)),
++                        Side::New => (r.new_line, r.new_text()),
++                        Side::Old => (r.old_line, r.old_text()),
+                     };
+                     if let Some(c) = line_num {
+                         if c == n.start {
+                             anchor_line_content = Some(text);
+
+@@ -394,9 +390,9 @@
+                     }
+                 }
+ 
+                 let target_row = if n.line_hash.is_some()
+-                    && let Some(content) = anchor_line_content
++                    && let Some(ref content) = anchor_line_content
+                     && note_anchors_cleanly(n, content)
+                     && let Some(inline_idx) = at
+                 {
+                     inline_idx
+
+@@ -443,19 +439,19 @@
+         for (file_idx, f) in self.output.files.iter().enumerate() {
+             let banner_idx = self.first_row_of_file(file_idx);
+             for n in notes_for_file(&self.notes, &self.notes_key, &f.path) {
+                 let mut at: Option<usize> = None;
+-                let mut anchor_line_content: Option<&str> = None;
++                let mut anchor_line_content: Option<String> = None;
+                 for (i, item) in self.flat.iter().enumerate() {
+                     if item.file_idx != file_idx {
+                         continue;
+                     }
+                     let Some(r) = self.row_of(item) else {
+                         continue;
+                     };
+                     let (line_num, text) = match n.side {
+-                        Side::New => (r.new_line, r.text.as_str()),
+-                        Side::Old => (r.old_line, r.del_text.as_deref().unwrap_or(&r.text)),
++                        Side::New => (r.new_line, r.new_text()),
++                        Side::Old => (r.old_line, r.old_text()),
+                     };
+                     if let Some(c) = line_num {
+                         if c == n.start {
+                             anchor_line_content = Some(text);
+
+@@ -466,9 +462,9 @@
+                     }
+                 }
+ 
+                 let target_row = if n.line_hash.is_some()
+-                    && let Some(content) = anchor_line_content
++                    && let Some(ref content) = anchor_line_content
+                     && note_anchors_cleanly(n, content)
+                     && let Some(inline_idx) = at
+                 {
+                     inline_idx
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/render.rs</b> <code>(41kB: -8 +11)</code></summary>
+
+```diff
+@@ -1,5 +1,5 @@
+-use std::collections::HashMap;
++use std::{collections::HashMap, time::Instant, vec::Vec};
+ 
+ use ratatui::{
+     Frame,
+     layout::{Constraint, Direction, Layout},
+
+@@ -557,9 +557,9 @@
+             .into_iter()
+             .map(|l| crate::view::ansi_to_ratatui_line(&l))
+             .collect();
+         let diff_bg = crate::view::to_color(self.theme.palette.bg_base);
+-        let diff_fg = crate::view::to_color(self.theme.palette.syntax_text);
++        let diff_fg = crate::view::to_color(self.theme.palette.text);
+         f.render_widget(
+             Paragraph::new(paragraph_lines).style(Style::default().fg(diff_fg).bg(diff_bg)),
+             diff_area,
+         );
+
+@@ -671,9 +671,9 @@
+         width: usize,
+         vh: usize,
+         track_h: usize,
+     ) -> (Vec<String>, bool, usize, usize, usize) {
+-        let frame_start = std::time::Instant::now();
++        let frame_start = Instant::now();
+         let max_rows = vh.max(4);
+         let mut lines = Vec::new();
+         // Flat-row origin of each pushed grid line for width-invariant
+         // diagnostics (None for viewport padding).
+
+@@ -891,13 +891,14 @@
+                             )
+                         } else {
+                             "\x1b[38;5;242m      \x1b[39m".to_string()
+                         };
++                        let row_text = r.text();
+                         let rendered_row = if self.raw_diff {
+                             let prefix_str = pfx.as_str();
+                             let text_cols = content_width.saturating_sub(6).max(1);
+                             let start_col = s_idx * text_cols;
+-                            let piece = slice_by_visual_width(&r.text, start_col, text_cols);
++                            let piece = slice_by_visual_width(&row_text, start_col, text_cols);
+                             let is_last_seg = s_idx + 1 == seg_count;
+                             render_raw_row(
+                                 r.kind,
+                                 prefix_str,
+
+@@ -910,12 +911,14 @@
+                         } else {
+                             let text_cols = content_width.saturating_sub(6).max(1);
+                             let seg_start = s_idx * text_cols;
+                             let seg_end = seg_start + text_cols;
++                            let del_text = r.del_text();
++                            let spans = r.spans();
+                             render_row_segment(
+-                                &r.text,
+-                                r.del_text.as_deref(),
+-                                &r.spans,
++                                &row_text,
++                                del_text.as_deref(),
++                                &spans,
+                                 r.kind,
+                                 &r.runs,
+                                 seg_start,
+                                 seg_end,
+
+@@ -983,9 +986,9 @@
+                 let gap = self.hunk_trailing_gap(item.file_idx);
+                 let bot_segs = self.bottom_gap_seg_count(item.file_idx, content_width);
+                 let is_cur = item.file_idx == self.current_file_idx() && idx == self.row_idx;
+                 let text_cols = content_width.max(1);
+-                let note_count = callouts.get(&idx).map_or(0, std::vec::Vec::len);
++                let note_count = callouts.get(&idx).map_or(0, Vec::len);
+                 let bottom_div_vis_start = div_segs + seg_counts[idx] + note_count;
+                 for s_idx in 0..bot_segs {
+                     if vis_i >= self.scroll && vis_i < self.scroll + max_rows {
+                         let is_selected =
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(147kB: -17 +18)</code></summary>
+
+```diff
+@@ -1,5 +1,10 @@
+-use std::{fs, path::Path};
++use std::{
++    collections::HashMap,
++    fs,
++    path::Path,
++    time::{Duration, Instant},
++};
+ 
+ use ratatui::{Terminal, backend::TestBackend};
+ 
+ use super::*;
+
+@@ -352,16 +357,16 @@
+         del.is_some()
+             && state
+                 .row_of(del.unwrap())
+                 .unwrap()
+-                .text
++                .text()
+                 .contains("old comment"),
+         "the mod pair must un-collapse into a - line"
+     );
+     let add = state.flat.iter().find(|fr| {
+         state
+             .row_of(fr)
+-            .is_some_and(|r| r.kind == RowKind::Add && r.text.contains("new comment"))
++            .is_some_and(|r| r.kind == RowKind::Add && r.text().contains("new comment"))
+     });
+     assert!(add.is_some(), "the mod pair must un-collapse into a + line");
+ 
+     let sep = state.flat.iter().find(|fr| fr.is_hunk_divider);
+
+@@ -1111,12 +1116,8 @@
+     assert!(
+         !first_row.runs.is_empty(),
+         "expanded context row must have syntax token runs"
+     );
+-    assert!(
+-        first_row.runs.iter().any(|r| r.color.is_some()),
+-        "expanded context row must have colored syntax tokens"
+-    );
+ 
+     let initial_h1_below = state.hunk_meta[fi][0].below;
+     // Expand H1 below directly
+     assert!(state.expand_hunk_below(fi, 0));
+
+@@ -1232,12 +1233,11 @@
+         } else {
+             new_lines.push(format!("// context line {i}"));
+         }
+     }
+-    let new_content: std::collections::HashMap<String, String> =
+-        [("cache.rs".to_string(), new_lines.join("\n"))]
+-            .into_iter()
+-            .collect();
++    let new_content: HashMap<String, String> = [("cache.rs".to_string(), new_lines.join("\n"))]
++        .into_iter()
++        .collect();
+     let output = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
+ 
+     let mut state = AppState::new(
+         output,
+
+@@ -3117,9 +3117,9 @@
+  21
+  22
+ "#;
+     let old_lines: Vec<String> = (1..=30).map(|i| i.to_string()).collect();
+-    let contents: std::collections::HashMap<String, String> =
++    let contents: HashMap<String, String> =
+         [("sample.rs".to_string(), old_lines.join("\n") + "\n")]
+             .into_iter()
+             .collect();
+     let output = PipelineInput::new(diff)
+
+@@ -3645,34 +3645,34 @@
+     state.last_stream_activity = None;
+     assert_eq!(state.streaming_dot(), "●");
+ 
+     // When data is actively arriving (< 500ms):
+-    let t0 = std::time::Instant::now();
++    let t0 = Instant::now();
+     state.start_time = t0;
+     state.record_stream_activity_at(t0);
+ 
+     // Active, phase 0 (0..200ms): dot is "●"
+-    let t_100ms = t0 + std::time::Duration::from_millis(100);
++    let t_100ms = t0 + Duration::from_millis(100);
+     assert_eq!(state.streaming_dot_at(t_100ms), "●");
+ 
+     // Active, phase 1 (200..400ms): dot is " " (blinking off)
+-    let t_250ms = t0 + std::time::Duration::from_millis(250);
++    let t_250ms = t0 + Duration::from_millis(250);
+     assert_eq!(state.streaming_dot_at(t_250ms), " ");
+ 
+     // Active, phase 2 (400..500ms): dot is "●" (blinking on)
+-    let t_450ms = t0 + std::time::Duration::from_millis(450);
++    let t_450ms = t0 + Duration::from_millis(450);
+     assert_eq!(state.streaming_dot_at(t_450ms), "●");
+ 
+     // Delay reached (>= 500ms without new data): pauses blinking (steady dot
+     // "●")
+-    let t_600ms = t0 + std::time::Duration::from_millis(600);
++    let t_600ms = t0 + Duration::from_millis(600);
+     assert_eq!(state.streaming_dot_at(t_600ms), "●");
+ 
+     // New data arrives at 600ms!
+     state.record_stream_activity_at(t_600ms);
+     // Active again at 600ms..800ms: phase at 700ms is (700/200)%2 = 1 -> " "
+     // (resumes blinking!)
+-    let t_700ms = t0 + std::time::Duration::from_millis(700);
++    let t_700ms = t0 + Duration::from_millis(700);
+     assert_eq!(state.streaming_dot_at(t_700ms), " ");
+ }
+ 
+ #[test]
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/editor/external.rs</b> <code>(4.2kB: -2 +2)</code></summary>
+
+```diff
+@@ -1,8 +1,8 @@
+ //! External Editor Invocation & Pattern Matching for diffuse TUI.
+ 
+ use std::{
+-    env,
++    env, io,
+     path::Path,
+     process::{Command, Stdio},
+ };
+ 
+
+@@ -127,9 +127,9 @@
+     file: &str,
+     line: u32,
+     range: Option<(u32, u32)>,
+     repo_root: &Path,
+-) -> std::io::Result<bool> {
++) -> io::Result<bool> {
+     let bin = editor_binary();
+     let abs_path = if Path::new(file).is_absolute() {
+         file.to_string()
+     } else {
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/event/tests.rs</b> <code>(28kB: -2 +4)</code></summary>
+
+```diff
+@@ -1,9 +1,11 @@
++use std::path::PathBuf;
++
+ use super::*;
+ use crate::core::{PipelineOptions, pipeline::run_pipeline_full, wire::PipelineOutput};
+ 
+-fn unique_notes_path() -> std::path::PathBuf {
+-    std::path::PathBuf::from("/nonexistent-diffuse-test-notes.json")
++fn unique_notes_path() -> PathBuf {
++    PathBuf::from("/nonexistent-diffuse-test-notes.json")
+ }
+ 
+ fn state_with_draft() -> AppState {
+     let mut s = AppState::new(
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/view/modals.rs</b> <code>(32kB: -9 +15)</code></summary>
+
+```diff
+@@ -1,5 +1,5 @@
+-use std::borrow::Cow;
++use std::{borrow::Cow, mem};
+ 
+ use ratatui::{
+     Frame,
+     layout::{Constraint, Direction, Layout, Rect},
+
+@@ -377,12 +377,15 @@
+             for r in f.rows.iter().take(remaining) {
+                 let pfx = styled_prefix(
+                     r.kind, r.mov_side, r.group, r.new_line, r.old_line, &r.runs, true, theme,
+                 );
++                let text = r.text();
++                let del_text = r.del_text();
++                let spans = r.spans();
+                 let rendered_row = render_row_segment(
+-                    &r.text,
+-                    r.del_text.as_deref(),
+-                    &r.spans,
++                    &text,
++                    del_text.as_deref(),
++                    &spans,
+                     r.kind,
+                     &r.runs,
+                     0,
+                     text_cols,
+
+@@ -593,12 +596,15 @@
+             for r in file.rows.iter().take(max_preview_rows) {
+                 let pfx = styled_prefix(
+                     r.kind, r.mov_side, r.group, r.new_line, r.old_line, &r.runs, true, theme,
+                 );
++                let text = r.text();
++                let del_text = r.del_text();
++                let spans = r.spans();
+                 let rendered_row = render_row_segment(
+-                    &r.text,
+-                    r.del_text.as_deref(),
+-                    &r.spans,
++                    &text,
++                    del_text.as_deref(),
++                    &spans,
+                     r.kind,
+                     &r.runs,
+                     0,
+                     text_cols,
+
+@@ -707,9 +713,9 @@
+                 if ch.is_ascii_alphabetic() {
+                     let cmd = chars.next().unwrap();
+                     if cmd == 'm' {
+                         if !text_buf.is_empty() {
+-                            spans.push(Span::styled(std::mem::take(&mut text_buf), cur_style));
++                            spans.push(Span::styled(mem::take(&mut text_buf), cur_style));
+                         }
+                         cur_style = parse_sgr_to_style(&code, cur_style);
+                     }
+                     break;
+
+@@ -936,9 +942,9 @@
+                 match_style
+             } else {
+                 default_style
+             };
+-            spans.push(Span::styled(std::mem::take(&mut cur_text), style));
++            spans.push(Span::styled(mem::take(&mut cur_text), style));
+         }
+         cur_matched = Some(is_m);
+         cur_text.push(ch);
+     }
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse/src/bin/harvest.rs</b> <code>(16kB: -9 +9)</code></summary>
+
+```diff
+@@ -1,5 +1,5 @@
+-//! diffuse-harvest: Automated fixture generator and dataset extractor.
++//! harvest: Automated fixture generator and dataset extractor.
+ //!
+ //! Harvests multi-file git diffs with old and new side snapshots from any
+ //! repository into a golden corpus directory (`diff.patch`, `files/`,
+ //! `meta.json`) conforming to tests/AGENTS.md. The recorded revision is
+
+@@ -9,8 +9,9 @@
+ use std::{
+     collections::HashMap,
+     env,
+     fs::{self, File},
++    io::Write,
+     path::{Path, PathBuf},
+     process,
+ };
+ 
+
+@@ -22,12 +23,9 @@
+     git::{load_git_repo, run_git},
+ };
+ 
+ #[derive(Parser, Debug)]
+-#[command(
+-    name = "diffuse-harvest",
+-    about = "Harvest git diffs into golden fixtures"
+-)]
++#[command(name = "harvest", about = "Harvest git diffs into golden fixtures")]
+ struct Args {
+     /// Git revision or range (e.g. HEAD~1..HEAD, main..feature, HEAD).
+     /// Use the literal `WORKTREE` to diff the working tree against HEAD
+     /// (for uncommitted-change fixtures).
+
+@@ -157,9 +155,9 @@
+ 
+     for dir in &args.directory {
+         if let Err(e) = env::set_current_dir(dir) {
+             eprintln!(
+-                "diffuse-harvest: cannot change directory to '{}': {e}",
++                "harvest: cannot change directory to '{}': {e}",
+                 dir.display()
+             );
+             process::exit(1);
+         }
+
+@@ -176,9 +174,9 @@
+     let resolved_revision = if worktree {
+         args.revision.clone()
+     } else {
+         resolve_revision(&repo_root, &args.revision).unwrap_or_else(|e| {
+-            eprintln!("diffuse-harvest: {e}");
++            eprintln!("harvest: {e}");
+             process::exit(1);
+         })
+     };
+     let base_args: Vec<String> = if worktree {
+
+@@ -195,9 +193,9 @@
+         args.context,
+     ) {
+         Ok(g) => g,
+         Err(e) => {
+-            eprintln!("diffuse-harvest: {e}");
++            eprintln!("harvest: {e}");
+             process::exit(1);
+         }
+     };
+ 
+
+@@ -227,9 +225,8 @@
+             || out_path.to_string_lossy().ends_with(".json.gz");
+         if is_json {
+             let json = serde_json::to_string_pretty(&fixture).expect("serialize fixture");
+             if out_path.extension().is_some_and(|ext| ext == "gz") {
+-                use std::io::Write as _;
+                 let file = File::create(&out_path).expect("create output file");
+                 let mut encoder = flate2::write::GzEncoder::new(file, flate2::Compression::best());
+                 encoder.write_all(json.as_bytes()).expect("write gzip data");
+                 encoder.finish().expect("finish gzip compression");
+
+@@ -315,9 +312,9 @@
+ 
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+-    use std::{path::Path, process::Command};
++    use std::{fs, path::Path, process::Command};
+ 
+     fn git(dir: &Path, args: &[&str]) -> String {
+         let output = Command::new("git")
+             .current_dir(dir)
+
+@@ -338,9 +335,9 @@
+     #[test]
+     fn resolves_revision_ranges_to_fixed_commit_ids() {
+         let dir = tempfile::tempdir().expect("tempdir");
+         git(dir.path(), &["init"]);
+-        std::fs::write(dir.path().join("a.txt"), "one").expect("write");
++        fs::write(dir.path().join("a.txt"), "one").expect("write");
+         git(dir.path(), &["add", "."]);
+         git(
+             dir.path(),
+             &[
+
+@@ -353,9 +350,9 @@
+                 "one",
+             ],
+         );
+         let base = git(dir.path(), &["rev-parse", "HEAD"]);
+-        std::fs::write(dir.path().join("a.txt"), "two").expect("write");
++        fs::write(dir.path().join("a.txt"), "two").expect("write");
+         git(dir.path(), &["add", "."]);
+         git(
+             dir.path(),
+             &[
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/wire/jsonl/tests.rs</b> <code>(20kB ➞ 24kB: -44 +166)</code></summary>
+
+```diff
+@@ -1,10 +1,12 @@
++use std::str;
++
+ use super::*;
+ use crate::{
+     counts::FileCounts,
+     merge::RunKind,
+-    parse::{RowGroup, RowKind, Spans},
+-    wire::{OutputFile, OutputHunk, OutputRow, OutputRun, PipelineOutput},
++    parse::{RowGroup, RowKind},
++    wire::{OutputFile, OutputHunk, OutputRow, OutputRun, PipelineOutput, TokenColor},
+ };
+ 
+ fn sample_output_file() -> OutputFile {
+     OutputFile {
+
+@@ -27,14 +29,11 @@
+                     kind: RowKind::Ctx,
+                     mov_side: None,
+                     new_line: Some(1),
+                     old_line: Some(1),
+-                    text: "fn main() {".to_string(),
+-                    del_text: None,
+-                    spans: Spans::default(),
+                     runs: vec![OutputRun {
+                         kind: RunKind::Ctx,
+-                        color: None,
++                        color: TokenColor::Default,
+                         sgr: None,
+                         text: "fn main() {".into(),
+                     }],
+                     wholesale: false,
+
+@@ -44,31 +43,33 @@
+                     kind: RowKind::Mod,
+                     mov_side: None,
+                     new_line: Some(2),
+                     old_line: Some(2),
+-                    text: "    println!(\"hello\");".to_string(),
+-                    del_text: Some("    println!(\"world\");".to_string()),
+-                    spans: Spans::default(),
+-                    runs: vec![OutputRun {
+-                        kind: RunKind::Common,
+-                        color: None,
+-                        sgr: None,
+-                        text: "    println!(\"hello\");".into(),
+-                    }],
++                    runs: vec![
++                        OutputRun {
++                            kind: RunKind::Del,
++                            color: TokenColor::Default,
++                            sgr: None,
++                            text: "    println!(\"world\");".into(),
++                        },
++                        OutputRun {
++                            kind: RunKind::Add,
++                            color: TokenColor::Default,
++                            sgr: None,
++                            text: "    println!(\"hello\");".into(),
++                        },
++                    ],
+                     wholesale: false,
+                     group: None,
+                 },
+                 OutputRow {
+                     kind: RowKind::Ctx,
+                     mov_side: None,
+                     new_line: Some(3),
+                     old_line: Some(3),
+-                    text: "}".to_string(),
+-                    del_text: None,
+-                    spans: Spans::default(),
+                     runs: vec![OutputRun {
+                         kind: RunKind::Ctx,
+-                        color: None,
++                        color: TokenColor::Default,
+                         sgr: None,
+                         text: "}".into(),
+                     }],
+                     wholesale: false,
+
+@@ -100,9 +101,9 @@
+     let original = sample_output_file();
+     let mut buffer = Vec::new();
+     emit_file_jsonl(&original, &mut buffer).expect("emit jsonl");
+ 
+-    let text = std::str::from_utf8(&buffer).expect("valid utf8");
++    let text = str::from_utf8(&buffer).expect("valid utf8");
+     let lines: Vec<&str> = text.lines().collect();
+ 
+     // 1 FileHeader + 1 HunkHeader + 3 Lines + 1 FileFooter = 6 lines
+     assert_eq!(lines.len(), 6);
+
+@@ -129,9 +130,9 @@
+     file.hunks.clear();
+     let mut buffer = Vec::new();
+     emit_file_jsonl(&file, &mut buffer).expect("emit jsonl");
+ 
+-    let text = std::str::from_utf8(&buffer).expect("valid utf8");
++    let text = str::from_utf8(&buffer).expect("valid utf8");
+     let lines: Vec<&str> = text.lines().collect();
+     // 1 FileHeader + 1 FileFooter = 2 lines
+     assert_eq!(lines.len(), 2);
+ 
+
+@@ -149,9 +150,9 @@
+     file.status = "renamed".to_string();
+     let mut buffer = Vec::new();
+     emit_file_jsonl(&file, &mut buffer).expect("emit jsonl");
+ 
+-    let text = std::str::from_utf8(&buffer).expect("valid utf8");
++    let text = str::from_utf8(&buffer).expect("valid utf8");
+     let decoded = decode_jsonl_str(text).expect("decode jsonl");
+     assert_eq!(decoded.len(), 1);
+     assert_eq!(decoded[0].path, "src/new.rs");
+     assert_eq!(decoded[0].old_path.as_deref(), Some("src/old.rs"));
+
+@@ -439,22 +440,24 @@
+ fn test_output_file_release_rendered_memory() {
+     let mut file = sample_output_file();
+     file.counts.adds = 5;
+     file.counts.dels = 2;
+-    file.rows.push(crate::wire::OutputRow {
+-        kind: crate::parse::RowKind::Add,
++    file.rows.push(OutputRow {
++        kind: RowKind::Add,
+         mov_side: None,
+         new_line: Some(1),
+         old_line: None,
+-        text: "line".to_string(),
+-        del_text: None,
+-        spans: Default::default(),
+-        runs: Vec::new(),
++        runs: vec![OutputRun {
++            kind: RunKind::Add,
++            color: TokenColor::Default,
++            sgr: None,
++            text: "line".into(),
++        }],
+         wholesale: false,
+         group: None,
+     });
+     file.new_content = vec!["line".to_string()];
+-    file.hunks = vec![crate::wire::OutputHunk {
++    file.hunks = vec![OutputHunk {
+         old_start: 1,
+         old_count: 0,
+         new_start: 1,
+         new_count: 1,
+
+@@ -524,11 +527,8 @@
+         kind,
+         mov_side,
+         new_line: None,
+         old_line: None,
+-        text: String::new(),
+-        del_text: None,
+-        spans: Spans::default(),
+         runs: vec![],
+         wholesale: false,
+         group: None,
+     };
+
+@@ -574,12 +574,22 @@
+         kind: RowKind::Mod,
+         mov_side: None,
+         new_line: Some(141),
+         old_line: Some(140),
+-        text: "mod text".into(),
+-        del_text: Some("old text".into()),
+-        spans: Spans::default(),
+-        runs: vec![],
++        runs: vec![
++            OutputRun {
++                kind: RunKind::Del,
++                color: TokenColor::Default,
++                sgr: None,
++                text: "old text".into(),
++            },
++            OutputRun {
++                kind: RunKind::Add,
++                color: TokenColor::Default,
++                sgr: None,
++                text: "mod text".into(),
++            },
++        ],
+         wholesale: false,
+         group: Some(RowGroup::Anchor),
+     };
+     let json_anchor = serde_json::to_string(&row_anchor).unwrap();
+
+@@ -595,12 +605,14 @@
+         kind: RowKind::Add,
+         mov_side: None,
+         new_line: Some(142),
+         old_line: None,
+-        text: "add text".into(),
+-        del_text: None,
+-        spans: Spans::default(),
+-        runs: vec![],
++        runs: vec![OutputRun {
++            kind: RunKind::Add,
++            color: TokenColor::Default,
++            sgr: None,
++            text: "add text".into(),
++        }],
+         wholesale: false,
+         group: Some(RowGroup::Aux { anchor: 141 }),
+     };
+     let json_aux = serde_json::to_string(&row_aux).unwrap();
+
+@@ -616,12 +628,14 @@
+         kind: RowKind::Add,
+         mov_side: None,
+         new_line: Some(1),
+         old_line: None,
+-        text: "add text".into(),
+-        del_text: None,
+-        spans: Spans::default(),
+-        runs: vec![],
++        runs: vec![OutputRun {
++            kind: RunKind::Add,
++            color: TokenColor::Default,
++            sgr: None,
++            text: "add text".into(),
++        }],
+         wholesale: false,
+         group: None,
+     };
+     let json_none = serde_json::to_string(&row_none).unwrap();
+
+@@ -631,4 +645,112 @@
+     );
+     let de_row_none: OutputRow = serde_json::from_str(&json_none).unwrap();
+     assert_eq!(de_row_none.group, None);
+ }
++
++#[test]
++fn test_compact_wire_run_and_row_serialization() {
++    // 1. Bare string scalar for run with no color or SGR
++    let run_ctx = OutputRun {
++        kind: RunKind::Ctx,
++        color: TokenColor::Default,
++        sgr: None,
++        text: "hello world".into(),
++    };
++    let json_ctx = serde_json::to_string(&run_ctx).unwrap();
++    assert_eq!(json_ctx, r#""_hello world""#);
++    let de_ctx: OutputRun = serde_json::from_str(&json_ctx).unwrap();
++    assert_eq!(de_ctx.kind, RunKind::Ctx);
++    assert_eq!(de_ctx.text, "hello world");
++    assert_eq!(de_ctx.color, TokenColor::Default);
++    assert_eq!(de_ctx.sgr, None);
++
++    // 2. 2-element array for run with color
++    let run_add = OutputRun {
++        kind: RunKind::Add,
++        color: TokenColor::Keyword,
++        sgr: None,
++        text: "fn".into(),
++    };
++    let json_add = serde_json::to_string(&run_add).unwrap();
++    assert_eq!(json_add, r#"["+fn","kwd"]"#);
++    let de_add: OutputRun = serde_json::from_str(&json_add).unwrap();
++    assert_eq!(de_add.kind, RunKind::Add);
++    assert_eq!(de_add.text, "fn");
++    assert_eq!(de_add.color, TokenColor::Keyword);
++    assert_eq!(de_add.sgr, None);
++
++    // 3. 3-element array for run with color and SGR
++    let run_del = OutputRun {
++        kind: RunKind::Del,
++        color: TokenColor::Italic,
++        sgr: Some(14),
++        text: "header".into(),
++    };
++    let json_del = serde_json::to_string(&run_del).unwrap();
++    assert_eq!(json_del, r#"["-header","ita",14]"#);
++    let de_del: OutputRun = serde_json::from_str(&json_del).unwrap();
++    assert_eq!(de_del.kind, RunKind::Del);
++    assert_eq!(de_del.text, "header");
++    assert_eq!(de_del.color, TokenColor::Italic);
++    assert_eq!(de_del.sgr, Some(14));
++
++    // 4. Run with SGR but default color serializes color position as null
++    let run_sgr_no_color = OutputRun {
++        kind: RunKind::Add,
++        color: TokenColor::Default,
++        sgr: Some(4),
++        text: "link".into(),
++    };
++    let json_sgr = serde_json::to_string(&run_sgr_no_color).unwrap();
++    assert_eq!(json_sgr, r#"["+link",null,4]"#);
++    let de_sgr: OutputRun = serde_json::from_str(&json_sgr).unwrap();
++    assert_eq!(de_sgr.color, TokenColor::Default);
++    assert_eq!(de_sgr.sgr, Some(4));
++
++    // 5. null normalizes to TokenColor::Default on deserialize
++    let de_null: OutputRun = serde_json::from_str(r#"["_foo",null]"#).unwrap();
++    assert_eq!(de_null.color, TokenColor::Default);
++
++    // 6. OutputRow serialization has no text, del_text, spans fields
++    let row = OutputRow {
++        kind: RowKind::Mod,
++        mov_side: None,
++        old_line: Some(10),
++        new_line: Some(12),
++        runs: vec![
++            OutputRun {
++                kind: RunKind::Del,
++                color: TokenColor::Default,
++                sgr: None,
++                text: "old_call();".into(),
++            },
++            OutputRun {
++                kind: RunKind::Add,
++                color: TokenColor::Keyword,
++                sgr: None,
++                text: "new_call();".into(),
++            },
++        ],
++        wholesale: false,
++        group: None,
++    };
++    let row_json = serde_json::to_string(&row).unwrap();
++    assert_eq!(
++        row_json,
++        r#"["mod",10,12,["-old_call();",["+new_call();","kwd"]]]"#
++    );
++
++    // Dynamic reconstruction
++    let de_row: OutputRow = serde_json::from_str(&row_json).unwrap();
++    assert_eq!(de_row.old_text(), "old_call();");
++    assert_eq!(de_row.new_text(), "new_call();");
++    assert_eq!(de_row.text(), "new_call();");
++    assert_eq!(de_row.del_text().as_deref(), Some("old_call();"));
++
++    // WireRecord::Line serializes identically to OutputRow (as a tuple)
++    let line_rec = WireRecord::Line(row);
++    let line_json = serde_json::to_string(&line_rec).unwrap();
++    assert_eq!(line_json, row_json);
++    let de_line: WireRecord = serde_json::from_str(&line_json).unwrap();
++    assert_eq!(de_line, line_rec);
++}
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-render/src/markdown/terminal/tests.rs</b> <code>(20kB: -5 +32)</code></summary>
+
+```diff
+@@ -1,5 +1,5 @@
+-//! Unit tests for terminal Markdown line assembly and reflow.
++use diffuse_syntax::color::TokenColor;
+ 
+ use super::*;
+ use crate::theme::DiffuseTheme;
+ 
+
+@@ -131,8 +131,13 @@
+ #[test]
+ fn test_blockquote_bars_and_nesting() {
+     let lines = markdown_lines("> quote\n>> nested", 40);
+     let texts: Vec<String> = lines.iter().map(plain).collect();
++    assert_eq!(
++        lines[0].runs[0].color,
++        TokenColor::QuoteBorder,
++        "quote bar must resolve to qbo color"
++    );
+     assert!(
+         texts[0].starts_with('▎') && !texts[0].starts_with("▎▎"),
+         "{texts:?}"
+     );
+
+@@ -174,8 +179,30 @@
+     assert!(!out.contains("[label]"), "{out:?}");
+     assert!(out.contains("\x1b[4m"), "underline SGR in {out:?}");
+ }
+ 
++#[test]
++fn test_link_delimiters_use_link_border_color() {
++    let lines = markdown_lines("[label](https://example.com)", 80);
++    assert_eq!(lines.len(), 1);
++    let colors: Vec<TokenColor> = lines[0].runs.iter().map(|r| r.color).collect();
++    // " (" opener and ")" closer delimiters resolve to link_border.
++    assert!(
++        lines[0]
++            .runs
++            .iter()
++            .any(|r| r.text == " (" && r.color == TokenColor::LinkBorder),
++        "link opener must be lbo: {colors:?}"
++    );
++    assert!(
++        lines[0]
++            .runs
++            .iter()
++            .any(|r| r.text == ")" && r.color == TokenColor::LinkBorder),
++        "link closer must be lbo: {colors:?}"
++    );
++}
++
+ #[test]
+ fn test_code_spans_drop_backticks() {
+     let out = rendered("use `code` here", 80).join("\n");
+     assert!(!out.contains('`'), "{out:?}");
+
+@@ -479,13 +506,13 @@
+         .iter()
+         .find(|r| r.text.contains("Name"))
+         .unwrap();
+     assert_eq!(
+-        name_run.color.as_deref(),
+-        Some("mdItalic"),
+-        "header color must be yellow mdItalic"
++        name_run.color,
++        TokenColor::TableHeader,
++        "header color must be table_header thd"
+     );
+-    assert_eq!(name_run.sgr, Some(MD_SGR_BOLD), "header must be bold");
++    assert_eq!(name_run.sgr, Some(SGR_BOLD), "header must be bold");
+     assert!(name_run.underline, "header runs must be underlined");
+ 
+     // Verify border characters and width invariance across all lines
+     let expected_width = 15;
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/collapse/tests.rs</b> <code>(23kB: -28 +35)</code></summary>
+
+```diff
+@@ -1,4 +1,11 @@
++use std::{
++    collections::HashMap,
++    sync::mpsc,
++    thread,
++    time::{Duration, Instant},
++};
++
+ use crate::{
+     app::{AppState, temp_notes_path},
+     command::TuiCommand,
+     core::{PipelineOptions, pipeline::run_pipeline_full},
+
+@@ -324,14 +331,14 @@
+         "streaming indicator must be active while loading"
+     );
+ 
+     // Wait up to 500ms for the background worker to finish
+-    let start = std::time::Instant::now();
++    let start = Instant::now();
+     while !state.poll_on_demand() {
+-        if start.elapsed() > std::time::Duration::from_millis(500) {
++        if start.elapsed() > Duration::from_millis(500) {
+             panic!("timed out waiting for async on-demand load");
+         }
+-        std::thread::sleep(std::time::Duration::from_millis(5));
++        thread::sleep(Duration::from_millis(5));
+     }
+ 
+     assert!(!state.loading_files.contains(&0));
+     assert!(
+
+@@ -346,13 +353,13 @@
+     file_count: usize,
+     rows_per_file: usize,
+ ) -> (
+     AppState,
+-    std::sync::mpsc::Sender<(usize, crate::core::wire::OutputFile)>,
++    mpsc::Sender<(usize, crate::core::wire::OutputFile)>,
+ ) {
+     let mut diff = String::new();
+-    let mut new_map = std::collections::HashMap::new();
+-    let mut old_map = std::collections::HashMap::new();
++    let mut new_map = HashMap::new();
++    let mut old_map = HashMap::new();
+ 
+     for i in 0..file_count {
+         let name = format!("file_{i:02}.rs");
+         diff.push_str(&format!(
+
+@@ -389,9 +396,9 @@
+         state.output.files[i].release_rendered_memory();
+     }
+     state.rebuild_flat_preserving_cursor(0);
+ 
+-    let (tx, rx) = std::sync::mpsc::channel();
++    let (tx, rx) = mpsc::channel();
+     state.on_demand_tx = Some(tx.clone());
+     state.on_demand_rx = Some(rx);
+ 
+     (state, tx)
+
+@@ -429,14 +436,14 @@
+         "scroll must NOT have moved before the file loaded"
+     );
+ 
+     // Wait for the background worker to finish loading.
+-    let start = std::time::Instant::now();
++    let start = Instant::now();
+     while !state.poll_on_demand() {
+-        if start.elapsed() > std::time::Duration::from_millis(1000) {
++        if start.elapsed() > Duration::from_millis(1000) {
+             panic!("timed out waiting for async on-demand load");
+         }
+-        std::thread::sleep(std::time::Duration::from_millis(5));
++        thread::sleep(Duration::from_millis(5));
+     }
+ 
+     // AFTER load completes:
+     // The file is loaded with 10 diff lines.
+
+@@ -475,14 +482,14 @@
+     );
+ 
+     state.toggle_file_collapse(18);
+ 
+-    let start = std::time::Instant::now();
++    let start = Instant::now();
+     while !state.poll_on_demand() {
+-        if start.elapsed() > std::time::Duration::from_millis(1000) {
++        if start.elapsed() > Duration::from_millis(1000) {
+             panic!("timed out waiting for async on-demand load");
+         }
+-        std::thread::sleep(std::time::Duration::from_millis(5));
++        thread::sleep(Duration::from_millis(5));
+     }
+ 
+     assert!(state.is_file_loaded(18));
+     // 20% of 20 = 4 lines. Lines below was 2 (rows 18 and 19).
+
+@@ -505,14 +512,14 @@
+ 
+     // File 0 is at row 0 (top of viewport).
+     state.toggle_file_collapse(0);
+ 
+-    let start = std::time::Instant::now();
++    let start = Instant::now();
+     while !state.poll_on_demand() {
+-        if start.elapsed() > std::time::Duration::from_millis(1000) {
++        if start.elapsed() > Duration::from_millis(1000) {
+             panic!("timed out waiting for async on-demand load");
+         }
+-        std::thread::sleep(std::time::Duration::from_millis(5));
++        thread::sleep(Duration::from_millis(5));
+     }
+ 
+     assert!(state.is_file_loaded(0));
+     assert_eq!(
+
+@@ -534,14 +541,14 @@
+     state.row_idx = 24;
+ 
+     state.toggle_file_collapse(24);
+ 
+-    let start = std::time::Instant::now();
++    let start = Instant::now();
+     while !state.poll_on_demand() {
+-        if start.elapsed() > std::time::Duration::from_millis(1000) {
++        if start.elapsed() > Duration::from_millis(1000) {
+             panic!("timed out waiting for async on-demand load");
+         }
+-        std::thread::sleep(std::time::Duration::from_millis(5));
++        thread::sleep(Duration::from_millis(5));
+     }
+ 
+     assert!(state.is_file_loaded(24));
+     // Target fill is 4 (20% of 20), but file 24 only has 3 visual lines total!
+
+@@ -567,14 +574,14 @@
+     state.row_idx = 5; // Header of file 5 is at visual line 5, currently at the top of the viewport (screen row 0).
+ 
+     state.toggle_file_collapse(24);
+ 
+-    let start = std::time::Instant::now();
++    let start = Instant::now();
+     while !state.poll_on_demand() {
+-        if start.elapsed() > std::time::Duration::from_millis(1000) {
++        if start.elapsed() > Duration::from_millis(1000) {
+             panic!("timed out waiting for async on-demand load");
+         }
+-        std::thread::sleep(std::time::Duration::from_millis(5));
++        thread::sleep(Duration::from_millis(5));
+     }
+ 
+     assert!(state.is_file_loaded(24));
+     // Scroll moved from 5 to 8.
+
+@@ -640,14 +647,14 @@
+     state.execute(TuiCommand::MoveUp(1));
+     assert_eq!(state.row_idx, 23);
+ 
+     // Wait for the background worker to finish loading
+-    let start = std::time::Instant::now();
++    let start = Instant::now();
+     while !state.poll_on_demand() {
+-        if start.elapsed() > std::time::Duration::from_millis(1000) {
++        if start.elapsed() > Duration::from_millis(1000) {
+             panic!("timed out waiting for async on-demand load");
+         }
+-        std::thread::sleep(std::time::Duration::from_millis(5));
++        thread::sleep(Duration::from_millis(5));
+     }
+ 
+     assert!(state.is_file_loaded(24));
+     // Since the user moved cursor while streaming, we do NOT jump downwards!
+
+@@ -673,14 +680,14 @@
+     // While still streaming, user performs a UI change (e.g. toggles raw diff)
+     state.execute(TuiCommand::ToggleRawDiff);
+ 
+     // Wait for background worker to finish
+-    let start = std::time::Instant::now();
++    let start = Instant::now();
+     while !state.poll_on_demand() {
+-        if start.elapsed() > std::time::Duration::from_millis(1000) {
++        if start.elapsed() > Duration::from_millis(1000) {
+             panic!("timed out waiting for async on-demand load");
+         }
+-        std::thread::sleep(std::time::Duration::from_millis(5));
++        thread::sleep(Duration::from_millis(5));
+     }
+ 
+     assert!(state.is_file_loaded(24));
+     // Must not jump downwards to scroll file 24 into view
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/flat/tests.rs</b> <code>(18kB: -20 +9)</code></summary>
+
+```diff
+@@ -1,14 +1,15 @@
+-use std::{fs, path::Path};
++use std::{collections::HashMap, fs, path::Path, process};
+ 
+ use crate::{
+     app::{AppState, temp_notes_path},
+     core::{
+         PipelineOptions,
+         counts::FileCounts,
++        merge::RunKind,
+         parse::RowKind,
+         pipeline::run_pipeline_full,
+-        wire::{OutputFile, OutputHunk, OutputRow, PipelineOutput},
++        wire::{OutputFile, OutputHunk, OutputRow, OutputRun, PipelineOutput},
+     },
+     render::Badge,
+     view::hunk_divider_text,
+ };
+
+@@ -124,12 +125,9 @@
+                 kind: RowKind::Add,
+                 mov_side: None,
+                 new_line: Some(1),
+                 old_line: None,
+-                text: "fn new_untracked() {}".to_string(),
+-                del_text: None,
+-                spans: Default::default(),
+-                runs: Vec::new(),
++                runs: vec![OutputRun::new(RunKind::Add, "fn new_untracked() {}")],
+                 wholesale: false,
+                 group: None,
+             }],
+         }],
+
+@@ -210,9 +208,9 @@
+ similarity index 100%
+ rename from src/old.rs
+ rename to src/new.rs
+ "#;
+-    let mut new_content = std::collections::HashMap::new();
++    let mut new_content = HashMap::new();
+     new_content.insert(
+         "src/new.rs".to_string(),
+         "fn alpha() {\n    println!(\"hello\");\n}\n".to_string(),
+     );
+
+@@ -477,12 +475,9 @@
+             kind: RowKind::Ctx,
+             mov_side: None,
+             new_line: Some(i),
+             old_line: Some(i),
+-            text: format!("ctx {i}"),
+-            del_text: None,
+-            spans: Default::default(),
+-            runs: vec![],
++            runs: vec![OutputRun::new(RunKind::Ctx, format!("ctx {i}"))],
+             wholesale: false,
+             group: None,
+         });
+     }
+
+@@ -491,12 +486,9 @@
+             kind: RowKind::Del,
+             mov_side: None,
+             new_line: None,
+             old_line: Some(old),
+-            text: format!("del {old}"),
+-            del_text: None,
+-            spans: Default::default(),
+-            runs: vec![],
++            runs: vec![OutputRun::new(RunKind::Del, format!("del {old}"))],
+             wholesale: false,
+             group: None,
+         });
+     }
+
+@@ -515,12 +507,9 @@
+             kind: RowKind::Add,
+             mov_side: None,
+             new_line: Some(111 + i),
+             old_line: None,
+-            text: format!("add {}", 111 + i),
+-            del_text: None,
+-            spans: Default::default(),
+-            runs: vec![],
++            runs: vec![OutputRun::new(RunKind::Add, format!("add {}", 111 + i))],
+             wholesale: false,
+             group: None,
+         });
+     }
+
+@@ -597,9 +586,9 @@
+ }
+ 
+ #[test]
+ fn test_palette_rs_commit_hunk_starts_not_interleaved() {
+-    let output = std::process::Command::new("git")
++    let output = process::Command::new("git")
+         .args([
+             "diff",
+             "7e0caab~..7e0caab",
+             "--",
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/geometry/tests.rs</b> <code>(14kB: -2 +8)</code></summary>
+
+```diff
+@@ -1,9 +1,15 @@
+ use std::collections::HashMap;
+ 
+ use crate::{
+     app::{AppState, temp_notes_path},
+-    core::{PipelineOptions, parse::RowKind, pipeline::run_pipeline_full, wire::PipelineOutput},
++    core::{
++        PipelineOptions,
++        merge::RunKind,
++        parse::RowKind,
++        pipeline::run_pipeline_full,
++        wire::{OutputRun, PipelineOutput},
++    },
+     view::{truncate_pad, visible_width},
+ };
+ 
+ fn sample_output() -> PipelineOutput {
+
+@@ -82,9 +88,9 @@
+ #[test]
+ fn test_word_wrap_and_visual_subline_navigation() {
+     let mut out = sample_output();
+     // Add a very long line to file 0 (row 1 in diff, not the hunk divider row)
+-    out.files[0].rows[1].text = "A".repeat(150);
++    out.files[0].rows[1].runs = vec![OutputRun::new(RunKind::Ctx, "A".repeat(150))];
+     let mut state = AppState::new(
+         out,
+         "test_repo".into(),
+         temp_notes_path(),
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/navigation/tests.rs</b> <code>(37kB ➞ 38kB: -10 +13)</code></summary>
+
+```diff
+@@ -1,7 +1,12 @@
+ use crate::{
+     app::{AppState, temp_notes_path},
+-    core::{PipelineOptions, pipeline::run_pipeline_full, wire::PipelineOutput},
++    core::{
++        PipelineOptions,
++        merge::RunKind,
++        pipeline::run_pipeline_full,
++        wire::{OutputRun, PipelineOutput},
++    },
+ };
+ 
+ fn sample_output() -> PipelineOutput {
+     let diff = r#"diff --git a/filesystem.rs b/filesystem.rs
+
+@@ -9,11 +14,11 @@
+ --- a/filesystem.rs
+ +++ b/filesystem.rs
+ @@ -1025,6 +1025,8 @@ fn test() {
+       let x = 1;
+- -    // old comment — em dash
+- +    // new comment — em dash updated
+- +    let y = 2;
++-    // old comment — em dash
+++    // new comment — em dash updated
+++    let y = 2;
+  }
+ "#;
+     let new_content = [(
+         "filesystem.rs".to_string(),
+
+@@ -905,10 +910,11 @@
+ #[test]
+ fn test_hunk_jump_from_hunkless_banner_falls_back_to_row() {
+     use crate::core::{
+         counts::FileCounts,
++        merge::RunKind,
+         parse::RowKind,
+-        wire::{OutputFile, OutputHunk, OutputRow},
++        wire::{OutputFile, OutputHunk, OutputRow, OutputRun},
+     };
+ 
+     let diff = r#"diff --git a/tracked.rs b/tracked.rs
+ index 1111111..2222222 100644
+
+@@ -946,12 +952,9 @@
+                     kind: RowKind::Add,
+                     mov_side: None,
+                     new_line: Some(1),
+                     old_line: None,
+-                    text: "fn new_untracked() {}".to_string(),
+-                    del_text: None,
+-                    spans: Default::default(),
+-                    runs: Vec::new(),
++                    runs: vec![OutputRun::new(RunKind::Add, "fn new_untracked() {}")],
+                     wholesale: false,
+                     group: None,
+                 }],
+             }],
+
+@@ -1104,9 +1107,9 @@
+ 
+ #[test]
+ fn test_viewport_scrolling_through_tall_wrapped_diff_line_without_min_vis_snap() {
+     let mut out = sample_output();
+-    out.files[0].rows[0].text = "word ".repeat(300);
++    out.files[0].rows[0].runs = vec![OutputRun::new(RunKind::Ctx, "word ".repeat(300))];
+     let mut state = AppState::new(
+         out,
+         "test_repo".into(),
+         temp_notes_path(),
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/view/diff_grid/tests.rs</b> <code>(27kB: -6 +0)</code></summary>
+
+```diff
+@@ -314,11 +314,8 @@
+         kind,
+         mov_side: None,
+         new_line: None,
+         old_line: None,
+-        text: String::new(),
+-        del_text: None,
+-        spans: Default::default(),
+         runs: Vec::new(),
+         wholesale: false,
+         group: None,
+     };
+
+@@ -450,11 +447,8 @@
+         kind,
+         mov_side: None,
+         new_line: None,
+         old_line: None,
+-        text: String::new(),
+-        del_text: None,
+-        spans: Default::default(),
+         runs: Vec::new(),
+         wholesale: false,
+         group: None,
+     };
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/view/header/tests.rs</b> <code>(49kB ➞ 48kB: -3 +0)</code></summary>
+
+```diff
+@@ -1382,11 +1382,8 @@
+         kind,
+         mov_side: None,
+         new_line: None,
+         old_line: None,
+-        text: String::new(),
+-        del_text: None,
+-        spans: Default::default(),
+         runs: vec![],
+         wholesale: false,
+         group: None,
+     };
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/view/modals/tests.rs</b> <code>(24kB: -7 +13)</code></summary>
+
+```diff
+@@ -1,6 +1,10 @@
+ use super::*;
+-use crate::core::parse::RowKind;
++use crate::core::{
++    merge::RunKind,
++    parse::RowKind,
++    wire::{OutputRow, OutputRun},
++};
+ use ratatui::{Terminal, backend::TestBackend};
+ 
+ #[test]
+ fn test_ratatui_help_modal_widget() {
+
+@@ -110,18 +114,20 @@
+     assert!(text.contains("@ main█"));
+     assert!(text.contains("No matching files in diff"));
+ }
+ 
+-fn dummy_row(kind: RowKind, line: u32, text: &str) -> crate::core::wire::OutputRow {
+-    crate::core::wire::OutputRow {
++fn dummy_row(kind: RowKind, line: u32, text: &str) -> OutputRow {
++    let run_kind = match kind {
++        RowKind::Del => RunKind::Del,
++        RowKind::Add => RunKind::Add,
++        _ => RunKind::Ctx,
++    };
++    OutputRow {
+         kind,
+         mov_side: None,
+         new_line: Some(line),
+         old_line: Some(line),
+-        text: text.to_string(),
+-        del_text: None,
+-        spans: crate::core::parse::Spans::default(),
+-        runs: vec![],
++        runs: vec![OutputRun::new(run_kind, text.to_string())],
+         wholesale: false,
+         group: None,
+     }
+ }
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-syntax/src/color.rs</b> <code>(added, 4.7kB: -0 +167)</code></summary>
+
+```diff
+@@ -1,0 +1,167 @@
++//! Semantic token color classifications and wire contract representations.
++
++use std::{convert::Infallible, fmt, str::FromStr};
++
++use serde::{Deserialize, Deserializer, Serialize, Serializer};
++
++/// Semantic token color classification across syntax and markdown renderers.
++///
++/// Encoded as a 1-byte enum (`#[repr(u8)]`) supporting `Copy` with zero
++/// allocations.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
++#[repr(u8)]
++pub enum TokenColor {
++    /// Unstyled base text color matching the line/row context (e.g. normal
++    /// text, addition text, deletion text). Serializes to `null` on the
++    /// wire.
++    #[default]
++    Default,
++
++    // --- Syntax Colors ---
++    /// Operator (`opr`)
++    Operator,
++    /// Keyword (`kwd`)
++    Keyword,
++    /// Function / method (`fun`)
++    Function,
++    /// Type / struct / enum (`typ`)
++    Type,
++    /// String literal (`str`)
++    String,
++    /// Number / numeric literal (`num`)
++    Number,
++    /// Comment (`com`)
++    Comment,
++
++    // --- Markdown & Structural Diff Colors ---
++    /// Bold text (`bld`)
++    Bold,
++    /// Italic text (`ita`)
++    Italic,
++    /// Link text (`lnk`)
++    Link,
++    /// URL text (`url`)
++    Url,
++    /// Thematic rule / separator (`rul`)
++    Rule,
++    /// Delimiters & punctuation (`dlm`)
++    Delimiter,
++    /// Strikethrough text (`stk`)
++    Strike,
++    /// Inline code span (`cde`)
++    Code,
++    /// Table border (`tbo`)
++    TableBorder,
++    /// Table header (`thd`)
++    TableHeader,
++    /// Link border / brackets (`lbo`)
++    LinkBorder,
++    /// Quote border / blockquote chevron (`qbo`)
++    QuoteBorder,
++    /// Fence border / code block fence (`fbo`)
++    FenceBorder,
++}
++
++impl TokenColor {
++    /// Returns `true` if this is the unstyled default text color.
++    #[inline]
++    pub const fn is_default(self) -> bool {
++        matches!(self, Self::Default)
++    }
++
++    /// The canonical 3-letter wire code, or `None` if `TokenColor::Default`.
++    #[inline]
++    pub const fn wire_code(self) -> Option<&'static str> {
++        match self {
++            Self::Default => None,
++            Self::Operator => Some("opr"),
++            Self::Keyword => Some("kwd"),
++            Self::Function => Some("fun"),
++            Self::Type => Some("typ"),
++            Self::String => Some("str"),
++            Self::Number => Some("num"),
++            Self::Comment => Some("com"),
++            Self::Bold => Some("bld"),
++            Self::Italic => Some("ita"),
++            Self::Link => Some("lnk"),
++            Self::Url => Some("url"),
++            Self::Rule => Some("rul"),
++            Self::Delimiter => Some("dlm"),
++            Self::Strike => Some("stk"),
++            Self::Code => Some("cde"),
++            Self::TableBorder => Some("tbo"),
++            Self::TableHeader => Some("thd"),
++            Self::LinkBorder => Some("lbo"),
++            Self::QuoteBorder => Some("qbo"),
++            Self::FenceBorder => Some("fbo"),
++        }
++    }
++
++    /// Parse from a wire string. Handles legacy `"txt"` and empty `""`
++    /// gracefully as `Default`.
++    pub fn from_wire_code(s: &str) -> Self {
++        match s {
++            "opr" => Self::Operator,
++            "kwd" => Self::Keyword,
++            "fun" => Self::Function,
++            "typ" => Self::Type,
++            "str" => Self::String,
++            "num" => Self::Number,
++            "com" => Self::Comment,
++            "bld" => Self::Bold,
++            "ita" => Self::Italic,
++            "lnk" => Self::Link,
++            "url" => Self::Url,
++            "rul" => Self::Rule,
++            "dlm" => Self::Delimiter,
++            "stk" => Self::Strike,
++            "cde" => Self::Code,
++            "tbo" => Self::TableBorder,
++            "thd" => Self::TableHeader,
++            "lbo" => Self::LinkBorder,
++            "qbo" => Self::QuoteBorder,
++            "fbo" => Self::FenceBorder,
++            _ => Self::Default,
++        }
++    }
++}
++
++impl FromStr for TokenColor {
++    type Err = Infallible;
++
++    fn from_str(s: &str) -> Result<Self, Self::Err> {
++        Ok(Self::from_wire_code(s))
++    }
++}
++
++impl fmt::Display for TokenColor {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        if let Some(code) = self.wire_code() {
++            f.write_str(code)
++        } else {
++            f.write_str("")
++        }
++    }
++}
++
++impl Serialize for TokenColor {
++    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
++    where
++        S: Serializer,
++    {
++        match self.wire_code() {
++            Some(code) => serializer.serialize_str(code),
++            None => serializer.serialize_none(),
++        }
++    }
++}
++
++impl<'de> Deserialize<'de> for TokenColor {
++    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
++    where
++        D: Deserializer<'de>,
++    {
++        let opt = Option::<&str>::deserialize(deserializer)?;
++        Ok(opt.map(Self::from_wire_code).unwrap_or(Self::Default))
++    }
++}
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse/build.rs</b> <code>(added, 1.1kB: -0 +27)</code></summary>
+
+```diff
+@@ -1,0 +1,27 @@
++//! Build script for the `diffuse` crate.
++//!
++//! Declares `rerun-if-changed` hints for every workspace library crate that
++//! the `diffuse` binary links against, so that `cargo build` (and therefore
++//! `cargo test`) always re-links — and thus re-places — `target/debug/diffuse`
++//! whenever any library source file changes.
++//!
++//! Without this, Cargo's incremental build may determine that `src/main.rs`
++//! itself has not changed and skip the final link step, leaving the
++//! `target/debug/diffuse` hard-link pointing at a stale artifact.  Integration
++//! tests that spawn the binary via `env!("CARGO_BIN_EXE_diffuse")` would then
++//! run the old binary against freshly-regenerated golden fixtures, causing
++//! spurious mismatches.
++
++fn main() {
++    // Re-run this build script (and re-link the binary) whenever any source
++    // file in the workspace library crates changes.
++    for dir in &[
++        "../../crates/diffuse-algo/src",
++        "../../crates/diffuse-core/src",
++        "../../crates/diffuse-render/src",
++        "../../crates/diffuse-syntax/src",
++        "../../crates/diffuse-tui/src",
++    ] {
++        println!("cargo:rerun-if-changed={dir}");
++    }
++}
+```
+
+</details>
+
+<details open>
 <summary><b>docs/Wire Format.md</b> <code>(added, 11kB: -0 +292)</code></summary>
 
 ```diff
-@@ -0,0 +1,292 @@
+@@ -1,0 +1,292 @@
 +# diffuse — Wire Format Specification
 +
 +This document specifies the frozen JSON and JSON Lines (JSONL) wire format contracts implemented by the `diffuse` diff analysis engine. The wire format serves as the public serialized interface between the native Rust engine and consuming frontends, including the interactive terminal UI (`diffuse-tui`), the CLI `--json` and streaming output modes, and external editor extensions.
@@ -13471,31 +13558,10 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/TODO.md</b> <code>(4.2kB: -2 +2)</code></summary>
-
-```diff
-@@ -9,10 +9,10 @@
- and the control chars are part of the diffable text.
- 
- **Done**
- - `#`-headings: marker muted, title in the accent + SGR bold
--- `` `code` `` spans: syntax-string color (no SGR — the code color is
--  the distinction)
-+- `` `code` `` spans: dedicated code color (`cde`/`code` palette key,
-+  no SGR — the code color is the distinction)
- - `**bold**`: accent + SGR bold · `*italic*`: muted + SGR italic
- - `~~strikethrough~~`: muted + SGR strike
- - `[label](url)` links: label + url underlined (SGR 4)
- - Fenced code blocks (```` ```lang ````): the fence line muted, the code
-```
-
-</details>
-
-<details open>
 <summary><b>plan/Compact Wire Format & Run Stream Simplification.md</b> <code>(added, 12kB: -0 +247)</code></summary>
 
 ```diff
-@@ -0,0 +1,247 @@
+@@ -1,0 +1,247 @@
 +# Compact Wire Format & Run Stream Simplification
 +
 +- [x] Global TODO
@@ -13743,69 +13809,6 @@
 +1. Run `scripts/check.sh` — must pass cleanly with 0 warnings.
 +2. Verify golden acceptance tests in `crates/diffuse/tests/golden.rs`.
 +3. Measure final wire payload sizes across all golden corpora.
-```
-
-</details>
-
-<details open>
-<summary><b>scripts/install.sh</b> <code>(2.2kB: -3 +3)</code></summary>
-
-```diff
-@@ -7,9 +7,9 @@
- #
- #   ./scripts/install.sh            # release binary (default)
- #   PROFILE=dev ./scripts/install.sh  # debug binary (used by check.sh)
- #   TARGET=... ./scripts/install.sh   # override target triple (e.g. musl static)
--#   INSTALL_HARVEST=1 ./scripts/install.sh  # also install diffuse-harvest
-+#   INSTALL_HARVEST=1 ./scripts/install.sh  # also install harvest
- #
- # Without an explicit TARGET (or DIFFUSE_TARGET), no --target flag is
- # passed to cargo, so the build shares the warm artifact cache with
- # manual cargo runs instead of rebuilding into target/<triple>/.
-
-@@ -32,12 +32,12 @@
- if [ -n "$PINNED_TOOLCHAIN" ]; then
-   CARGO=(cargo "+$PINNED_TOOLCHAIN")
- fi
- 
--# diffuse-harvest is opt-in: the default install ships only the diffuse CLI.
-+# harvest is opt-in: the default install ships only the diffuse CLI.
- BINS=(--bin diffuse)
- if [ "${INSTALL_HARVEST:-}" = "1" ]; then
--  BINS+=(--bin diffuse-harvest)
-+  BINS+=(--bin harvest)
- fi
- 
- PROFILE="${PROFILE:-release}"
- CARGO_INSTALL_ARGS=(install --quiet --locked --path crates/diffuse "${BINS[@]}" --force)
-```
-
-</details>
-
-<details open>
-<summary><b>tests/AGENTS.md</b> <code>(10kB: -2 +2)</code></summary>
-
-```diff
-@@ -74,17 +74,17 @@
-   a whole-evolution stress corpus — a fixed window of a repo's history
-   (e.g. `HEAD~100..HEAD`), never so large the fixture stops being useful
-   (multi-MB JSON, minutes-long walks).
- 
--Always harvest with **absolute ranges** (`diffuse-harvest` resolves any
-+Always harvest with **absolute ranges** (`harvest` resolves any
- expression to full commit ids, so the recorded revision can never
- re-resolve to a different window) and exclude the golden tree itself
- (`--exclude tests/golden`) — a corpus must not ingest its own history.
- 
- ### 2. Harvest the corpus
- 
- ```sh
--diffuse-harvest --exclude tests/golden -o tests/golden/<name> <base>..<head>
-+harvest --exclude tests/golden -o tests/golden/<name> <base>..<head>
- ```
- 
- The harvester writes `diff.patch`, the old/new side snapshots under
- `files/`, and `meta.json` (the pinned revision plus the path→snapshot
 ```
 
 </details>

@@ -1,15 +1,15 @@
 ### Diff Summary
 
-**6 files changed**: **-15** deletions, **+259** additions
+**6 files changed**: **-14** deletions, **+258** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `crates/diffuse-render/src/theme.rs` | `9kB ➞ 10kB` | -2 | +36 |
-| `crates/diffuse-render/src/theme/detect.rs` | `6kB` | -2 | +19 |
-| `crates/diffuse-render/src/theme/tests.rs` | `24kB ➞ 27kB` | -1 | +54 |
-| `crates/diffuse/src/main.rs` | `68kB ➞ 70kB` | -5 | +41 |
+| `crates/diffuse/src/main.rs` | `68kB ➞ 70kB` | -4 | +40 |
 | `crates/diffuse/src/main_tests.rs` | `23kB ➞ 24kB` | -5 | +45 |
 | `crates/diffuse/tests/cli.rs` | `48kB ➞ 51kB` | -0 | +64 |
+| `crates/diffuse-render/src/theme/detect.rs` | `6kB` | -2 | +19 |
+| `crates/diffuse-render/src/theme/tests.rs` | `24kB ➞ 27kB` | -1 | +54 |
 
 <details open>
 <summary><b>crates/diffuse-render/src/theme.rs</b> <code>(9kB ➞ 10kB: -2 +36)</code></summary>
@@ -93,141 +93,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/theme/detect.rs</b> <code>(6kB: -2 +19)</code></summary>
-
-```diff
-@@ -167,9 +167,12 @@
- /// Detect terminal background color mode across prioritized evaluation tiers:
- /// 1. `DIFFUSE_THEME` environment override
- /// 2. Non-TTY / dumb terminal bypass
- /// 3. `TERM_BACKGROUND` and `COLORFGBG` environment indicators
--/// 4. OSC 11 dynamic query sequence with non-blocking 30ms timeout
-+///
-+/// Never writes to the terminal: safe in one-shot (pager/pipe/redirect)
-+/// modes. The OSC 11 dynamic query lives in
-+/// [`detect_terminal_mode_interactive`] only.
- #[must_use]
- pub fn detect_terminal_mode() -> Option<TerminalMode> {
-     if let Ok(val) = env::var("DIFFUSE_THEME") {
-         match val.trim().to_lowercase().as_str() {
-
-@@ -197,6 +200,20 @@
-     {
-         return Some(mode);
-     }
- 
--    query_terminal_mode_osc11()
-+    None
-+}
-+
-+/// Full detection pipeline for interactive sessions: the environment tiers
-+/// of [`detect_terminal_mode`], then the OSC 11 dynamic query with a
-+/// non-blocking 30ms timeout.
-+///
-+/// Call ONLY when the process owns the terminal for its whole lifetime
-+/// (raw mode held, all stdin consumed — the interactive TUI). A one-shot
-+/// process that queries and exits can outrun a slow terminal response;
-+/// the late reply then arrives as shell input — echoed garbage plus
-+/// phantom typed text (`11;rgb:...`).
-+#[must_use]
-+pub fn detect_terminal_mode_interactive() -> Option<TerminalMode> {
-+    detect_terminal_mode().or_else(query_terminal_mode_osc11)
- }
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-render/src/theme/tests.rs</b> <code>(24kB ➞ 27kB: -1 +54)</code></summary>
-
-```diff
-@@ -1,10 +1,15 @@
--use std::env;
-+use std::{env, sync::Mutex};
- 
- use diffuse_syntax::color::TokenColor;
- 
- use super::*;
- 
-+/// Serializes the environment-touching tests below: process env is global,
-+/// so parallel auto-detect tests would otherwise observe each other's
-+/// `DIFFUSE_THEME`/`COLORFGBG` values.
-+static ENV_MUTEX: Mutex<()> = Mutex::new(());
-+
- #[test]
- fn test_default_theme_token_colors() {
-     let theme = DiffuseTheme::DEFAULT;
-     let kw_add = theme.render_token(TokenColor::Keyword, "fn", "add", None, None);
-
-@@ -131,8 +136,9 @@
- }
- 
- #[test]
- fn test_theme_from_name_and_env() {
-+    let _guard = ENV_MUTEX.lock().unwrap();
-     assert_eq!(
-         DiffuseTheme::from_name("default"),
-         Some(DiffuseTheme::DEFAULT)
-     );
-
-@@ -730,4 +736,51 @@
-     assert_eq!(chr_light_add, "\x1b[38;2;16;128;67m'x'\x1b[39m");
-     assert_eq!(chr_light_del, "\x1b[38;2;190;45;55m'x'\x1b[39m");
-     assert_eq!(chr_light_ctx, "\x1b[38;2;16;128;67m'x'\x1b[39m");
- }
-+
-+#[test]
-+fn test_theme_auto_interactive_matches_env_tiers() {
-+    let _guard = ENV_MUTEX.lock().unwrap();
-+    // Interactive auto honors explicit names without querying.
-+    unsafe {
-+        env::set_var("DIFFUSE_THEME", "light");
-+        assert_eq!(DiffuseTheme::auto_detect_interactive(), DiffuseTheme::LIGHT);
-+        assert_eq!(DiffuseTheme::from_env_interactive(), DiffuseTheme::LIGHT);
-+        env::set_var("DIFFUSE_THEME", "dark");
-+        assert_eq!(DiffuseTheme::from_env_interactive(), DiffuseTheme::DEFAULT);
-+        // Explicit auto, invalid values, and unset all fall through to the
-+        // query-backed pipeline (a non-TTY test session resolves default).
-+        env::set_var("DIFFUSE_THEME", "auto");
-+        let auto_theme = DiffuseTheme::from_env_interactive();
-+        assert!(auto_theme == DiffuseTheme::DEFAULT || auto_theme == DiffuseTheme::LIGHT);
-+        env::set_var("DIFFUSE_THEME", "invalid");
-+        let invalid_theme = DiffuseTheme::from_env_interactive();
-+        assert!(invalid_theme == DiffuseTheme::DEFAULT || invalid_theme == DiffuseTheme::LIGHT);
-+        env::remove_var("DIFFUSE_THEME");
-+        let unset_theme = DiffuseTheme::from_env_interactive();
-+        assert!(unset_theme == DiffuseTheme::DEFAULT || unset_theme == DiffuseTheme::LIGHT);
-+    }
-+}
-+
-+#[test]
-+fn test_theme_from_name_auto_stays_query_free() {
-+    let _guard = ENV_MUTEX.lock().unwrap();
-+    // `auto` by name resolves through the environment-only pipeline, so
-+    // one-shot callers of `from_name` can never trigger a terminal query.
-+    unsafe {
-+        env::remove_var("DIFFUSE_THEME");
-+        env::remove_var("COLORFGBG");
-+        env::remove_var("TERM_BACKGROUND");
-+    }
-+    let named = DiffuseTheme::from_name("auto");
-+    assert!(named.is_some());
-+    let safe = DiffuseTheme::auto_detect();
-+    assert_eq!(named, Some(safe));
-+    // `DIFFUSE_THEME=auto` selects the same query-free pipeline (tier 1
-+    // falls through to the lower environment tiers, never to a query).
-+    unsafe {
-+        env::set_var("DIFFUSE_THEME", "auto");
-+        assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::auto_detect());
-+        env::remove_var("DIFFUSE_THEME");
-+    }
-+}
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse/src/main.rs</b> <code>(68kB ➞ 70kB: -5 +41)</code></summary>
+<summary><b>crates/diffuse/src/main.rs</b> <code>(68kB ➞ 70kB: -4 +40)</code></summary>
 
 ```diff
 @@ -339,9 +339,11 @@
@@ -244,7 +110,7 @@
      )]
      theme: Option<String>,
 
-@@ -1290,17 +1292,34 @@
+@@ -1290,16 +1292,33 @@
  
  /// Resolve the active [`DiffuseTheme`] from the `--theme` CLI flag,
  /// falling back to the `DIFFUSE_THEME` environment variable and then the
@@ -270,18 +136,16 @@
          }
          eprintln!("diffuse: unknown theme '{name}', falling back to default theme");
      }
+-    DiffuseTheme::from_env()
 +    if interactive {
 +        DiffuseTheme::from_env_interactive()
 +    } else {
--    DiffuseTheme::from_env()
 +        DiffuseTheme::from_env()
--}
 +    }
-+}
+ }
  
  /// Configure global ANSI styling condition via `yansi` from CLI flags and
  /// environment.
- pub fn init_color_mode(color: &str, no_color: bool) -> bool {
 
 @@ -1334,9 +1353,8 @@
  
@@ -511,6 +375,140 @@
 +            !pty_bytes.windows(5).any(|w| w == b"]11;?"),
 +            "one-shot run {extra_args:?} must not emit the OSC 11 query, pty saw: {pty_bytes:?}"
 +        );
++    }
++}
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-render/src/theme/detect.rs</b> <code>(6kB: -2 +19)</code></summary>
+
+```diff
+@@ -167,9 +167,12 @@
+ /// Detect terminal background color mode across prioritized evaluation tiers:
+ /// 1. `DIFFUSE_THEME` environment override
+ /// 2. Non-TTY / dumb terminal bypass
+ /// 3. `TERM_BACKGROUND` and `COLORFGBG` environment indicators
+-/// 4. OSC 11 dynamic query sequence with non-blocking 30ms timeout
++///
++/// Never writes to the terminal: safe in one-shot (pager/pipe/redirect)
++/// modes. The OSC 11 dynamic query lives in
++/// [`detect_terminal_mode_interactive`] only.
+ #[must_use]
+ pub fn detect_terminal_mode() -> Option<TerminalMode> {
+     if let Ok(val) = env::var("DIFFUSE_THEME") {
+         match val.trim().to_lowercase().as_str() {
+
+@@ -197,6 +200,20 @@
+     {
+         return Some(mode);
+     }
+ 
+-    query_terminal_mode_osc11()
++    None
++}
++
++/// Full detection pipeline for interactive sessions: the environment tiers
++/// of [`detect_terminal_mode`], then the OSC 11 dynamic query with a
++/// non-blocking 30ms timeout.
++///
++/// Call ONLY when the process owns the terminal for its whole lifetime
++/// (raw mode held, all stdin consumed — the interactive TUI). A one-shot
++/// process that queries and exits can outrun a slow terminal response;
++/// the late reply then arrives as shell input — echoed garbage plus
++/// phantom typed text (`11;rgb:...`).
++#[must_use]
++pub fn detect_terminal_mode_interactive() -> Option<TerminalMode> {
++    detect_terminal_mode().or_else(query_terminal_mode_osc11)
+ }
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-render/src/theme/tests.rs</b> <code>(24kB ➞ 27kB: -1 +54)</code></summary>
+
+```diff
+@@ -1,10 +1,15 @@
+-use std::env;
++use std::{env, sync::Mutex};
+ 
+ use diffuse_syntax::color::TokenColor;
+ 
+ use super::*;
+ 
++/// Serializes the environment-touching tests below: process env is global,
++/// so parallel auto-detect tests would otherwise observe each other's
++/// `DIFFUSE_THEME`/`COLORFGBG` values.
++static ENV_MUTEX: Mutex<()> = Mutex::new(());
++
+ #[test]
+ fn test_default_theme_token_colors() {
+     let theme = DiffuseTheme::DEFAULT;
+     let kw_add = theme.render_token(TokenColor::Keyword, "fn", "add", None, None);
+
+@@ -131,8 +136,9 @@
+ }
+ 
+ #[test]
+ fn test_theme_from_name_and_env() {
++    let _guard = ENV_MUTEX.lock().unwrap();
+     assert_eq!(
+         DiffuseTheme::from_name("default"),
+         Some(DiffuseTheme::DEFAULT)
+     );
+
+@@ -730,4 +736,51 @@
+     assert_eq!(chr_light_add, "\x1b[38;2;16;128;67m'x'\x1b[39m");
+     assert_eq!(chr_light_del, "\x1b[38;2;190;45;55m'x'\x1b[39m");
+     assert_eq!(chr_light_ctx, "\x1b[38;2;16;128;67m'x'\x1b[39m");
+ }
++
++#[test]
++fn test_theme_auto_interactive_matches_env_tiers() {
++    let _guard = ENV_MUTEX.lock().unwrap();
++    // Interactive auto honors explicit names without querying.
++    unsafe {
++        env::set_var("DIFFUSE_THEME", "light");
++        assert_eq!(DiffuseTheme::auto_detect_interactive(), DiffuseTheme::LIGHT);
++        assert_eq!(DiffuseTheme::from_env_interactive(), DiffuseTheme::LIGHT);
++        env::set_var("DIFFUSE_THEME", "dark");
++        assert_eq!(DiffuseTheme::from_env_interactive(), DiffuseTheme::DEFAULT);
++        // Explicit auto, invalid values, and unset all fall through to the
++        // query-backed pipeline (a non-TTY test session resolves default).
++        env::set_var("DIFFUSE_THEME", "auto");
++        let auto_theme = DiffuseTheme::from_env_interactive();
++        assert!(auto_theme == DiffuseTheme::DEFAULT || auto_theme == DiffuseTheme::LIGHT);
++        env::set_var("DIFFUSE_THEME", "invalid");
++        let invalid_theme = DiffuseTheme::from_env_interactive();
++        assert!(invalid_theme == DiffuseTheme::DEFAULT || invalid_theme == DiffuseTheme::LIGHT);
++        env::remove_var("DIFFUSE_THEME");
++        let unset_theme = DiffuseTheme::from_env_interactive();
++        assert!(unset_theme == DiffuseTheme::DEFAULT || unset_theme == DiffuseTheme::LIGHT);
++    }
++}
++
++#[test]
++fn test_theme_from_name_auto_stays_query_free() {
++    let _guard = ENV_MUTEX.lock().unwrap();
++    // `auto` by name resolves through the environment-only pipeline, so
++    // one-shot callers of `from_name` can never trigger a terminal query.
++    unsafe {
++        env::remove_var("DIFFUSE_THEME");
++        env::remove_var("COLORFGBG");
++        env::remove_var("TERM_BACKGROUND");
++    }
++    let named = DiffuseTheme::from_name("auto");
++    assert!(named.is_some());
++    let safe = DiffuseTheme::auto_detect();
++    assert_eq!(named, Some(safe));
++    // `DIFFUSE_THEME=auto` selects the same query-free pipeline (tier 1
++    // falls through to the lower environment tiers, never to a query).
++    unsafe {
++        env::set_var("DIFFUSE_THEME", "auto");
++        assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::auto_detect());
++        env::remove_var("DIFFUSE_THEME");
 +    }
 +}
 ```

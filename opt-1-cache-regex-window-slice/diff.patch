@@ -1,8 +1,7 @@
 diff --git a/Cargo.toml b/Cargo.toml
-index 1d6a4ac..bfdd192 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -19,4 +19,26 @@ serde = { version = "1", features = ["derive"] }
+@@ -19,4 +19,26 @@
  serde_json = "1"
  regex = "1"
  
@@ -30,7 +29,6 @@ index 1d6a4ac..bfdd192 100644
 +# compile was ~2.5x slower than opt-level 1 for little gain — 1 is the
 +# sweet spot (fast enough tests, fast builds).
 diff --git a/src/collapse/mod.rs b/src/collapse/mod.rs
-index ea0bc5f..f781440 100644
 --- a/src/collapse/mod.rs
 +++ b/src/collapse/mod.rs
 @@ -10,9 +10,12 @@
@@ -47,7 +45,7 @@ index ea0bc5f..f781440 100644
  use std::collections::{HashMap, HashSet};
  
  /// Collapse each FIFO del→add pair into a single "mod" row: the new line
-@@ -79,10 +82,43 @@ pub fn collapse_hunk_rows(
+@@ -79,10 +82,43 @@
      // content-char prefix makes a window's length O(1) (the eager scan
      // re-tokenized every window's join) and gives the 4× bound below.
      struct AddRun {
@@ -92,7 +90,7 @@ index ea0bc5f..f781440 100644
      let mut i = 0;
      while i < pending_adds.len() {
          let mut run = vec![pending_adds[i]];
-@@ -96,16 +132,31 @@ pub fn collapse_hunk_rows(
+@@ -96,16 +132,31 @@
              i += 1;
              run.push(pending_adds[i]);
          }
@@ -126,7 +124,7 @@ index ea0bc5f..f781440 100644
          i += 1;
      }
      let mut pair_of: HashMap<usize, usize> = HashMap::new(); // add row id -> del row id
-@@ -123,17 +174,8 @@ pub fn collapse_hunk_rows(
+@@ -123,17 +174,8 @@
      // the add fills — instead of the first del pairing while the rest
      // floats as `-` rows after the closed method.
      let mut reverse_stretch_of: HashMap<usize, Vec<usize>> = HashMap::new(); // del row id -> the run
@@ -144,7 +142,7 @@ index ea0bc5f..f781440 100644
          let r = &h.rows[ri];
          if r.moved {
              continue;
-@@ -165,10 +207,16 @@ pub fn collapse_hunk_rows(
+@@ -165,10 +207,16 @@
              && new_content.is_some_and(|c| c.iter().any(|l| l.trim() == r_trim))
          {
              continue;
@@ -161,7 +159,7 @@ index ea0bc5f..f781440 100644
          let mut best_run_score = 0.25; // the stretch threshold: the run must read
          // as "the same line" restructured across the added rows.
          for &ai in &pending_adds {
-@@ -182,29 +230,8 @@ pub fn collapse_hunk_rows(
+@@ -182,29 +230,8 @@
                  {
                      continue; // a reflow del — its text is verbatim inside the add
                  }
@@ -191,7 +189,7 @@ index ea0bc5f..f781440 100644
              // self.results…` must match the new `return None;` (`return ` +
              // struck expr + fill + `;`), not a nearby pop line that merely
              // shares `self.`/`borrow_mut()`/`key` fragments. Definitive:
-@@ -214,23 +241,70 @@ pub fn collapse_hunk_rows(
+@@ -214,23 +241,70 @@
              // before the `}` (`~~None~~Some(result)`), not a mid-block
              // `return None;` that merely shares the word. When several tails
              // tie, the one anchored in the same surrounding context wins
@@ -272,12 +270,17 @@ index ea0bc5f..f781440 100644
                  best_score = score;
                  best = Some(ai);
              }
-@@ -273,14 +347,47 @@ pub fn collapse_hunk_rows(
+@@ -273,14 +347,47 @@
                          || win.iter().all(|a| !consumed_adds.contains(a));
                      if !live {
                          continue;
                      }
 -                    let text = win
+-                        .iter()
+-                        .map(|&ai| h.rows[ai].text.as_str())
+-                        .collect::<Vec<_>>()
+-                        .join("\n");
+-                    let sim = line_similarity_parts(&r.text, &text).sim;
 +                    // The window's joined text tokenizes to the concatenation
 +                    // of its lines' cached content tokens (the join is "\n" —
 +                    // a whitespace token, filtered by the content pass). The
@@ -299,12 +302,9 @@ index ea0bc5f..f781440 100644
 +                    // String allocation in the common case).
 +                    let nt_trimmed = if nt_ids.is_empty() {
 +                        win
-                             .iter()
--                        .map(|&ai| h.rows[ai].text.as_str())
++                            .iter()
 +                            .map(|&ai| h.rows[ai].text.trim())
-                             .collect::<Vec<_>>()
--                        .join("\n");
--                    let sim = line_similarity_parts(&r.text, &text).sim;
++                            .collect::<Vec<_>>()
 +                            .join("\n")
 +                            .trim()
 +                            .to_string()
@@ -325,10 +325,9 @@ index ea0bc5f..f781440 100644
                          best_run_len = w;
                          best_run_score = sim;
 diff --git a/src/lcs/mod.rs b/src/lcs/mod.rs
-index 1a1e8c0..b7a559f 100644
 --- a/src/lcs/mod.rs
 +++ b/src/lcs/mod.rs
-@@ -84,14 +84,14 @@ pub fn tokenize_line(text: &str) -> Vec<String> {
+@@ -84,14 +84,14 @@
  
  /// The TS `/\s/` test — ASCII whitespace (JS `\s` without the `u` flag),
  /// NOT Unicode whitespace. Tokens from `tokenize_line` are single-class, so
@@ -345,7 +344,7 @@ index 1a1e8c0..b7a559f 100644
  }
  
  /// LCS backtrace: map of old-token index → matched new-token index.
-@@ -157,8 +157,82 @@ pub fn lcs_pairs(a: &[String], b: &[String]) -> std::collections::HashMap<usize,
+@@ -157,8 +157,82 @@
      }
      pairs
  }
@@ -429,10 +428,9 @@ index 1a1e8c0..b7a559f 100644
      text: &str,
      toks: &[String],
 diff --git a/src/similarity/mod.rs b/src/similarity/mod.rs
-index a299fd3..13477c8 100644
 --- a/src/similarity/mod.rs
 +++ b/src/similarity/mod.rs
-@@ -70,8 +70,136 @@ pub fn content_char_len(text: &str) -> usize {
+@@ -70,8 +70,136 @@
          .map(|t| char_len(&t))
          .sum()
  }
@@ -570,10 +568,9 @@ index a299fd3..13477c8 100644
  /// own section — the mod's tail stops at one instead of gluing an unrelated
  /// doc block onto the changed lines.
 diff --git a/src/syntax/mod.rs b/src/syntax/mod.rs
-index c5e6b99..8a2365c 100644
 --- a/src/syntax/mod.rs
 +++ b/src/syntax/mod.rs
-@@ -199,11 +199,22 @@ const RE_OTHER: &str = ".";
+@@ -199,11 +199,22 @@
  /// alternation in the TS's fixed order.
  pub fn token_re_for(profile: &LangProfile) -> Regex {
      static CACHE: OnceLock<std::sync::Mutex<std::collections::HashMap<u8, Regex>>> =
@@ -599,7 +596,7 @@ index c5e6b99..8a2365c 100644
          if profile.hash_comment {
              Some(RE_HASH)
          } else {
-@@ -231,9 +242,11 @@ pub fn token_re_for(profile: &LangProfile) -> Regex {
+@@ -231,9 +242,11 @@
      ]
      .into_iter()
      .flatten()

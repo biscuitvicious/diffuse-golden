@@ -1,8 +1,7 @@
 diff --git a/crates/diffuse-core/src/cluster.rs b/crates/diffuse-core/src/cluster.rs
-index cea765e..8c61be3 100644
 --- a/crates/diffuse-core/src/cluster.rs
 +++ b/crates/diffuse-core/src/cluster.rs
-@@ -5,8 +5,9 @@ pub mod dp;
+@@ -5,8 +5,9 @@
  pub mod pairing;
  pub mod render;
  
@@ -12,7 +11,7 @@ index cea765e..8c61be3 100644
  use crate::parse::{Hunk, Row};
  
  /// Classification of syntactic construct for change runs.
-@@ -92,8 +93,12 @@ pub struct ChangeCluster<'a> {
+@@ -92,8 +93,12 @@
      pub new_rows: Vec<Row>,
      /// Following context lines immediately after this cluster (for brace/syntax
      /// anchor proximity).
@@ -25,7 +24,7 @@ index cea765e..8c61be3 100644
  }
  
  impl<'a> ChangeCluster<'a> {
-@@ -253,8 +258,9 @@ pub fn partition_hunk_segments<'a>(
+@@ -253,8 +258,9 @@
                  preceding_ctx,
                  old_rows,
                  new_rows,
@@ -36,10 +35,9 @@ index cea765e..8c61be3 100644
          }
      }
 diff --git a/crates/diffuse-core/src/cluster/dp.rs b/crates/diffuse-core/src/cluster/dp.rs
-index c46206b..5526b8b 100644
 --- a/crates/diffuse-core/src/cluster/dp.rs
 +++ b/crates/diffuse-core/src/cluster/dp.rs
-@@ -226,8 +226,18 @@ pub struct Weights {
+@@ -226,8 +226,18 @@
      /// mods; higher absorbs content-anchored mods into `Expand` blocks and
      /// breaks true inline edits for keyword-coincidence rival pairings
      /// (review-notes `{r}` → `{repo_name}`). Keep unless the grid is rerun.
@@ -58,7 +56,7 @@ index c46206b..5526b8b 100644
      /// sufficient.
      pub head_agree_bonus: f64,
      /// Bonus for matching compound block closing delimiters (e.g. `};` or `}`).
-@@ -263,8 +273,9 @@ impl Default for Weights {
+@@ -263,8 +273,9 @@
              row_cost: 5.0,
              sprawl_penalty: 2.0,
              slot_continuity_bonus: 250.0,
@@ -68,7 +66,7 @@ index c46206b..5526b8b 100644
              close_agree_bonus: 250.0,
              indent_penalty_factor: 5.0,
              min_containment_len: DEFAULT_MIN_CONTAINMENT_LEN,
-@@ -1456,8 +1467,11 @@ pub(crate) struct DpRowMeta {
+@@ -1456,8 +1467,11 @@
      pub property_key: Option<u32>,
      pub close_tail: CloseDelimiter,
      pub exact_close: CloseDelimiter,
@@ -80,7 +78,7 @@ index c46206b..5526b8b 100644
  
  /// Scratch arena for DP cluster solving to reuse memory across clusters.
  #[derive(Default)]
-@@ -1766,8 +1780,9 @@ pub(crate) fn solve_cluster_with_anchors(
+@@ -1766,8 +1780,9 @@
                  preceding_ctx,
                  old_rows: cluster.old_rows[curr_i..ai].to_vec(),
                  new_rows: cluster.new_rows[curr_j..aj].to_vec(),
@@ -90,7 +88,7 @@ index c46206b..5526b8b 100644
              };
              let sub_sol = solve_cluster_with_arena(&sub_cluster, profile, w, arena);
              total_rows.extend(sub_sol.rows);
-@@ -1810,8 +1825,9 @@ pub(crate) fn solve_cluster_with_anchors(
+@@ -1810,8 +1825,9 @@
                  preceding_ctx,
                  old_rows: vec![cluster.old_rows[ai].clone()],
                  new_rows: vec![cluster.new_rows[aj].clone()],
@@ -100,7 +98,7 @@ index c46206b..5526b8b 100644
              };
              let sub_sol = solve_cluster_with_arena(&sub_cluster, profile, w, arena);
              total_rows.extend(sub_sol.rows);
-@@ -1834,8 +1850,9 @@ pub(crate) fn solve_cluster_with_anchors(
+@@ -1834,8 +1850,9 @@
              preceding_ctx,
              old_rows: cluster.old_rows[curr_i..m].to_vec(),
              new_rows: cluster.new_rows[curr_j..n].to_vec(),
@@ -110,7 +108,7 @@ index c46206b..5526b8b 100644
          };
          let sub_sol = solve_cluster_with_arena(&sub_cluster, profile, w, arena);
          total_rows.extend(sub_sol.rows);
-@@ -2084,8 +2101,11 @@ pub(crate) fn solve_cluster_matrix(
+@@ -2084,8 +2101,11 @@
              property_key,
              close_tail,
              exact_close,
@@ -122,7 +120,7 @@ index c46206b..5526b8b 100644
      }
  
      for (j, r) in cluster.new_rows.iter().enumerate() {
-@@ -2152,8 +2172,9 @@ pub(crate) fn solve_cluster_matrix(
+@@ -2152,8 +2172,9 @@
              property_key,
              close_tail,
              exact_close,
@@ -132,7 +130,7 @@ index c46206b..5526b8b 100644
      }
  
      // Full matrix solve with the given corridor bounds, reporting whether
-@@ -2522,8 +2543,13 @@ pub(crate) fn solve_cluster_matrix(
+@@ -2522,8 +2543,13 @@
                          let max_possible_mod_s = base + w.matched_char_reward * max_matched as f64
                              - w.sprawl_penalty * (total - max_matched) as f64
                              - w.row_cost
@@ -146,7 +144,7 @@ index c46206b..5526b8b 100644
                              + max_close
                              + max_open;
                          let next_diag_score = target_diag.score;
-@@ -2691,12 +2717,23 @@ pub(crate) fn solve_cluster_matrix(
+@@ -2691,12 +2717,23 @@
                          } else {
                              0.0
                          };
@@ -171,10 +169,9 @@ index c46206b..5526b8b 100644
                          if let Some(target) = grid.get_mut(i + 1, j + 1)
                              && s > target.score
 diff --git a/crates/diffuse-core/src/cluster/pairing.rs b/crates/diffuse-core/src/cluster/pairing.rs
-index 076b668..bb35f73 100644
 --- a/crates/diffuse-core/src/cluster/pairing.rs
 +++ b/crates/diffuse-core/src/cluster/pairing.rs
-@@ -90,28 +90,100 @@ fn memo_fn_of_str<'a>(
+@@ -90,28 +90,100 @@
      cache.insert((old_side, line), computed);
      computed
  }
@@ -283,7 +280,7 @@ index 076b668..bb35f73 100644
  
      let same_hunk_add_trimmed: FxHashSet<&str> = h
          .rows
-@@ -172,13 +244,18 @@ pub(crate) fn guarded_dels<'a>(
+@@ -172,13 +244,18 @@
          }
      }
  
@@ -305,7 +302,7 @@ index 076b668..bb35f73 100644
          }
          let r_trim = r.text().trim();
          let was_moved = has_any_moved
-@@ -187,9 +264,9 @@ pub(crate) fn guarded_dels<'a>(
+@@ -187,9 +264,9 @@
                  .old_line()
                  .is_some_and(|num| moved_old_lines.contains(&num))
                  || moved_trimmed.contains(r_trim));
@@ -316,7 +313,7 @@ index 076b668..bb35f73 100644
          }
          let has_same_hunk_add = same_hunk_add_trimmed.contains(r_trim);
          let has_same_hunk_property_add = profile.is_some_and(|p| {
-@@ -213,31 +290,22 @@ pub(crate) fn guarded_dels<'a>(
+@@ -213,31 +290,22 @@
          if !r_trim.is_empty()
              && !tail_candidate
              && !has_same_hunk_add
@@ -349,17 +346,17 @@ index 076b668..bb35f73 100644
 -            };
 -            if in_new {
 -                skip.insert(ri);
+-            }
 +            soft.insert(line_num);
          }
      }
--    }
 -    skip
 +    DelGuards { hard, soft }
  }
  
  fn is_fragment_pair_rejected<'a>(
      gd: usize,
-@@ -266,9 +334,9 @@ fn is_fragment_pair_rejected<'a>(
+@@ -266,9 +334,9 @@
  /// DP pairing: partition the hunk's change runs into clusters, solve each
  /// with the DP, and convert the transitions into the legacy `pair_of` map
  /// (global add row index -> global del row index). 1-to-1 `Mod`/`Mov`
@@ -370,7 +367,7 @@ index 076b668..bb35f73 100644
  
  pub fn dp_pairing(
      h: &Hunk,
-@@ -284,9 +352,9 @@ pub fn dp_pairing(
+@@ -284,9 +352,9 @@
          atomic::Ordering::Relaxed,
      );
  
@@ -381,7 +378,7 @@ index 076b668..bb35f73 100644
      T_DP[1].fetch_add(
          t2.duration_since(t1).as_micros() as u64,
          atomic::Ordering::Relaxed,
-@@ -332,9 +400,12 @@ pub fn dp_pairing(
+@@ -332,9 +400,12 @@
      // capacity instead of regrowing from zero per hunk.
      super::dp::with_tls_arena(|arena| {
          for seg in segments {
@@ -395,7 +392,7 @@ index 076b668..bb35f73 100644
              };
              let t_s0 = Instant::now();
              let sol = super::dp::solve_cluster_with_arena(
-@@ -376,9 +447,9 @@ pub fn dp_pairing(
+@@ -376,9 +447,9 @@
                          ni += 1;
                      }
                      dp::DpOp::Mod { .. } | dp::DpOp::Mov => {
@@ -406,7 +403,7 @@ index 076b668..bb35f73 100644
                              && !h.rows[ga].is_moved()
                              && !pair_of.contains_key(&ga)
                              && !is_fragment_pair_rejected(
-@@ -397,9 +468,9 @@ pub fn dp_pairing(
+@@ -397,9 +468,9 @@
                          ni += 1;
                      }
                      dp::DpOp::Expand { anchor, k, .. } => {
@@ -417,7 +414,7 @@ index 076b668..bb35f73 100644
                              && !h.rows[ga].is_moved()
                              && !pair_of.contains_key(&ga)
                              && !is_fragment_pair_rejected(
-@@ -435,9 +506,9 @@ pub fn dp_pairing(
+@@ -435,9 +506,9 @@
                          ni += k;
                      }
                      dp::DpOp::Collapse { anchor, k, .. } => {
@@ -428,7 +425,7 @@ index 076b668..bb35f73 100644
                              && !h.rows[ga].is_moved()
                              && !pair_of.contains_key(&ga)
                              && !is_fragment_pair_rejected(
-@@ -454,9 +525,9 @@ pub fn dp_pairing(
+@@ -454,9 +525,9 @@
                              let mut block_dels = Vec::with_capacity(*k);
                              let mut all_valid = true;
                              for offset in 0..*k {
@@ -440,10 +437,9 @@ index 076b668..bb35f73 100644
                                      }
                                      block_dels.push(d);
 diff --git a/crates/diffuse-core/src/cluster/tests.rs b/crates/diffuse-core/src/cluster/tests.rs
-index 456c5b7..6019026 100644
 --- a/crates/diffuse-core/src/cluster/tests.rs
 +++ b/crates/diffuse-core/src/cluster/tests.rs
-@@ -139,8 +139,9 @@ fn code_cluster(old: Vec<Row>, new: Vec<Row>) -> ChangeCluster<'static> {
+@@ -139,8 +139,9 @@
          preceding_ctx: Vec::new(),
          old_rows: old,
          new_rows: new,
@@ -453,7 +449,7 @@ index 456c5b7..6019026 100644
      }
  }
  
-@@ -600,8 +601,9 @@ fn test_mirage_cache_cluster() {
+@@ -600,8 +601,9 @@
          preceding_ctx: Vec::new(),
          old_rows,
          new_rows,
@@ -463,7 +459,7 @@ index 456c5b7..6019026 100644
      };
      let rs = lang_profile("rs");
      let sol = dp::solve_cluster(&cluster, rs);
-@@ -693,8 +695,9 @@ fn test_mirage_lookup_cluster() {
+@@ -693,8 +695,9 @@
          preceding_ctx: vec!["        if !fingerprint.is_valid() {"],
          old_rows,
          new_rows,
@@ -473,7 +469,7 @@ index 456c5b7..6019026 100644
      };
      let rs = lang_profile("rs");
      let sol = dp::solve_cluster(&cluster, rs);
-@@ -737,8 +740,9 @@ fn test_doc_comment_partial_truncation_pairs_as_mod() {
+@@ -737,8 +740,9 @@
          preceding_ctx: vec!["//! Header"],
          old_rows,
          new_rows,
@@ -483,7 +479,7 @@ index 456c5b7..6019026 100644
      };
      let sol = dp::solve_cluster(&cluster, rs);
      assert_eq!(sol.rows.len(), 3);
-@@ -817,8 +821,9 @@ fn test_weights_min_containment_len_tuning() {
+@@ -817,8 +821,9 @@
          preceding_ctx: vec!["fn test() {"],
          old_rows,
          new_rows,
@@ -493,7 +489,7 @@ index 456c5b7..6019026 100644
      };
  
      // Default weights (min_containment_len = 8) pairs as Mod
-@@ -910,8 +915,9 @@ fn test_rewritten_comment_block_does_not_pair_across_offset_drift() {
+@@ -910,8 +915,9 @@
          preceding_ctx: vec!["    }"],
          old_rows,
          new_rows,
@@ -503,7 +499,7 @@ index 456c5b7..6019026 100644
      };
      let sol = dp::solve_cluster(&cluster, rs);
      assert!(
-@@ -950,8 +956,9 @@ fn test_symmetrical_block_reflow_involution() {
+@@ -950,8 +956,9 @@
          preceding_ctx: vec!["fn transform() {"],
          old_rows: old_rows_expand,
          new_rows: new_rows_expand,
@@ -513,7 +509,7 @@ index 456c5b7..6019026 100644
      };
      let sol_expand = dp::solve_cluster(&cluster_expand, rs);
      assert!(
-@@ -981,8 +988,9 @@ fn test_symmetrical_block_reflow_involution() {
+@@ -981,8 +988,9 @@
          preceding_ctx: vec!["fn transform() {"],
          old_rows: old_rows_collapse,
          new_rows: new_rows_collapse,
@@ -523,7 +519,7 @@ index 456c5b7..6019026 100644
      };
      let sol_collapse = dp::solve_cluster(&cluster_collapse, rs);
      assert!(
-@@ -1016,8 +1024,9 @@ fn test_block_reflow_disqualified_on_head_indent_mismatch() {
+@@ -1016,8 +1024,9 @@
          preceding_ctx: vec!["fn transform() {"],
          old_rows,
          new_rows,
@@ -533,7 +529,7 @@ index 456c5b7..6019026 100644
      };
      let sol = dp::solve_cluster(&cluster, rs);
      assert!(
-@@ -1055,8 +1064,9 @@ fn test_block_line_coverage_allows_unmatched_formatting_lines() {
+@@ -1055,8 +1064,9 @@
          preceding_ctx: vec!["fn setup() {"],
          old_rows,
          new_rows,
@@ -543,7 +539,7 @@ index 456c5b7..6019026 100644
      };
      let sol = dp::solve_cluster(&cluster, rs);
      // 2 out of 3 lines match content (coverage 66.7% >= min_block_line_coverage
-@@ -1097,8 +1107,9 @@ fn test_block_line_coverage_rejects_insufficient_matches() {
+@@ -1097,8 +1107,9 @@
          preceding_ctx: vec!["fn setup() {"],
          old_rows,
          new_rows,
@@ -553,7 +549,7 @@ index 456c5b7..6019026 100644
      };
      let sol = dp::solve_cluster(&cluster, rs);
      assert!(
-@@ -1127,8 +1138,9 @@ fn test_prefix_containment_within_max_indent_shift_pairs_as_mod() {
+@@ -1127,8 +1138,9 @@
          preceding_ctx: vec!["fn process() {"],
          old_rows,
          new_rows,
@@ -563,7 +559,7 @@ index 456c5b7..6019026 100644
      };
      let sol = dp::solve_cluster(&cluster, rs);
      assert!(
-@@ -1157,8 +1169,9 @@ fn test_prefix_containment_exceeding_max_indent_shift_is_rejected() {
+@@ -1157,8 +1169,9 @@
          preceding_ctx: vec!["fn process() {"],
          old_rows,
          new_rows,
@@ -573,7 +569,7 @@ index 456c5b7..6019026 100644
      };
      let sol = dp::solve_cluster(&cluster, rs);
      assert!(
-@@ -1186,8 +1199,9 @@ fn test_prefix_containment_reverse_direction_pairs_as_mod() {
+@@ -1186,8 +1199,9 @@
          preceding_ctx: vec!["fn process() {"],
          old_rows,
          new_rows,
@@ -583,7 +579,7 @@ index 456c5b7..6019026 100644
      };
      let sol = dp::solve_cluster(&cluster, rs);
      assert!(
-@@ -1215,8 +1229,9 @@ fn test_prefix_containment_non_boundary_subword_rejected() {
+@@ -1215,8 +1229,9 @@
          preceding_ctx: vec!["fn process() {"],
          old_rows,
          new_rows,
@@ -593,7 +589,7 @@ index 456c5b7..6019026 100644
      };
      let sol = dp::solve_cluster(&cluster, rs);
      assert!(
-@@ -1243,8 +1258,9 @@ fn test_prefix_containment_comment_mismatch_rejected() {
+@@ -1243,8 +1258,9 @@
          preceding_ctx: vec!["fn process() {"],
          old_rows,
          new_rows,
@@ -603,7 +599,7 @@ index 456c5b7..6019026 100644
      };
      let sol = dp::solve_cluster(&cluster, rs);
      assert!(
-@@ -1275,8 +1291,9 @@ fn test_unrelated_tail_statements_not_paired_on_zero_indent_diff() {
+@@ -1275,8 +1291,9 @@
          preceding_ctx: vec!["fn process() {"],
          old_rows,
          new_rows,
@@ -613,7 +609,7 @@ index 456c5b7..6019026 100644
      };
      let sol = dp::solve_cluster(&cluster, rs);
      assert!(
-@@ -1430,8 +1447,9 @@ fn test_is_statement_start_head_pairing() {
+@@ -1430,8 +1447,9 @@
          preceding_ctx: vec![],
          old_rows: h.rows[..4].to_vec(),
          new_rows: h.rows[4..].to_vec(),
@@ -623,7 +619,7 @@ index 456c5b7..6019026 100644
      };
      let mut arena = crate::cluster::dp::DpScratchArena::default();
      let sol = crate::cluster::dp::solve_cluster_with_arena(
-@@ -1690,8 +1708,9 @@ fn test_cluster_product_cap_falls_back_to_wholesale() {
+@@ -1690,8 +1708,9 @@
          old_rows,
          new_rows,
          preceding_ctx: vec![],
@@ -633,7 +629,7 @@ index 456c5b7..6019026 100644
      };
  
      // Cap at 100: 20 * 20 = 400 > 100, falls back to wholesale (20 dels + 20
-@@ -1767,8 +1786,9 @@ fn test_skyline_dp_2000_line_wholesale_replacement_pairs_into_mods() {
+@@ -1767,8 +1786,9 @@
          preceding_ctx: Vec::new(),
          old_rows,
          new_rows,
@@ -643,7 +639,7 @@ index 456c5b7..6019026 100644
      };
  
      let sol = dp::solve_cluster_with(&cluster, None, &dp::Weights::default());
-@@ -1829,8 +1849,9 @@ fn test_skyline_dp_7000_line_wholesale_replacement_pairs_into_mods() {
+@@ -1829,8 +1849,9 @@
          preceding_ctx: Vec::new(),
          old_rows,
          new_rows,
@@ -653,7 +649,7 @@ index 456c5b7..6019026 100644
      };
  
      let sol = dp::solve_cluster_with(&cluster, None, &dp::Weights::default());
-@@ -1902,8 +1923,9 @@ fn test_skyline_dp_asymmetric_burst_preserves_alignment() {
+@@ -1902,8 +1923,9 @@
          preceding_ctx: Vec::new(),
          old_rows,
          new_rows,
@@ -663,7 +659,7 @@ index 456c5b7..6019026 100644
      };
  
      let sol = dp::solve_cluster_with(&cluster, None, &dp::Weights::default());
-@@ -2007,8 +2029,9 @@ fn scoring_fixture() -> ScoringFixture {
+@@ -2007,8 +2029,9 @@
                  ))
              })
              .collect(),
@@ -673,7 +669,7 @@ index 456c5b7..6019026 100644
      };
      ScoringFixture {
          cluster,
-@@ -2089,8 +2112,9 @@ fn test_mod_pair_prunes_incompatible_tail_and_high_indent() {
+@@ -2089,8 +2112,9 @@
              LineNum::new(1).unwrap(),
              new_text.to_string(),
          ))],
@@ -683,7 +679,7 @@ index 456c5b7..6019026 100644
      };
  
      let needed = mod_pair_needs_scoring(
-@@ -2219,8 +2243,9 @@ fn test_anchor_decomposition_large_cluster() {
+@@ -2219,8 +2243,9 @@
          preceding_ctx: Vec::new(),
          old_rows,
          new_rows,
@@ -693,7 +689,7 @@ index 456c5b7..6019026 100644
      };
  
      let mut arena = dp::DpScratchArena::default();
-@@ -2258,8 +2283,9 @@ fn test_anchor_decomposition_large_cluster() {
+@@ -2258,8 +2283,9 @@
                  ))
              })
              .collect(),
@@ -703,7 +699,7 @@ index 456c5b7..6019026 100644
      };
      assert!(
          dp::solve_cluster_with_anchors(&all_diff_cluster, rs, &Weights::default(), &mut arena)
-@@ -2309,8 +2335,9 @@ fn test_anchor_decomposition_with_word_skeleton() {
+@@ -2309,8 +2335,9 @@
          preceding_ctx: Vec::new(),
          old_rows,
          new_rows,
@@ -713,7 +709,7 @@ index 456c5b7..6019026 100644
      };
  
      let mut arena = dp::DpScratchArena::default();
-@@ -2402,13 +2429,14 @@ fn test_guarded_dels_tail_candidates_parity() {
+@@ -2402,13 +2429,14 @@
          above_ctx: 0,
          below_ctx: 0,
      };
@@ -732,7 +728,7 @@ index 456c5b7..6019026 100644
  
  #[test]
  fn test_mod_pair_precomputed_invariants_and_prefix_containment() {
-@@ -2454,8 +2482,9 @@ fn test_mod_pair_precomputed_invariants_and_prefix_containment() {
+@@ -2454,8 +2482,9 @@
              )),
              Row::Add(AddLine::new(LineNum::new(2).unwrap(), new_text.to_string())),
          ],
@@ -742,7 +738,7 @@ index 456c5b7..6019026 100644
      };
  
      // (0, 1) has offset_diff = 1 > 0 and comment = true, so min_ratio is 0.65.
-@@ -2555,8 +2584,9 @@ fn test_slot_continuity_bonus_sized_to_evidence() {
+@@ -2555,8 +2584,9 @@
          preceding_ctx: vec!["    assert_eq!(", "        pfx_line.to_string(),"],
          old_rows,
          new_rows,
@@ -752,7 +748,7 @@ index 456c5b7..6019026 100644
      };
      let sol = dp::solve_cluster(&cluster, rs);
      assert_eq!(signature(&sol), ["mod", "add"]);
-@@ -2573,10 +2603,12 @@ fn test_slot_continuity_bonus_sized_to_evidence() {
+@@ -2573,10 +2603,12 @@
  }
  
  /// The terminal-return/common-indent tail path still needs token evidence:
@@ -766,7 +762,7 @@ index 456c5b7..6019026 100644
      let old_rows = vec![Row::Del(DelLine::new(
          LineNum::new(3).unwrap(),
          "        \" diffuse \u{2212}5 +20 ~3 \u{b7} crates/diffuse-tui/src/\"",
-@@ -2589,16 +2621,17 @@ fn test_tail_pair_requires_matched_floor() {
+@@ -2589,16 +2621,17 @@
          preceding_ctx: vec![],
          old_rows,
          new_rows,
@@ -786,7 +782,7 @@ index 456c5b7..6019026 100644
  fn test_short_closer_pairs_without_tail_bonus() {
      let rs = lang_profile("rs");
      let old_rows = vec![Row::Del(DelLine::new(LineNum::new(10).unwrap(), "    }"))];
-@@ -2607,8 +2640,9 @@ fn test_short_closer_pairs_without_tail_bonus() {
+@@ -2607,8 +2640,9 @@
          preceding_ctx: vec!["    foo();"],
          old_rows,
          new_rows,
@@ -796,7 +792,7 @@ index 456c5b7..6019026 100644
      };
      let sol = dp::solve_cluster(&cluster, rs);
      assert_eq!(signature(&sol), ["mod"]);
-@@ -2636,8 +2670,9 @@ fn test_open_proximity_prefers_content_twin() {
+@@ -2636,8 +2670,9 @@
          preceding_ctx: vec!["    fn f() {"],
          old_rows,
          new_rows,
@@ -806,7 +802,7 @@ index 456c5b7..6019026 100644
      };
      let sol = dp::solve_cluster(&cluster, rs);
      assert_eq!(signature(&sol), ["add", "mod"]);
-@@ -2651,4 +2686,183 @@ fn test_open_proximity_prefers_content_twin() {
+@@ -2651,4 +2686,183 @@
          }
          other => panic!("expected [add, mod], got: {other:?}"),
      }

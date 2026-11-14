@@ -1,56 +1,38 @@
 ### Diff Summary
 
-**29 files changed**: **-118** deletions, **+694** additions
+**29 files changed**: **-89** deletions, **+665** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `crates/diffuse-core/src/cluster/render.rs` | `15kB` | -0 | +1 |
 | `crates/diffuse-core/src/collapse.rs` | `27kB ➞ 28kB` | -12 | +31 |
-| `crates/diffuse-core/src/collapse/tests.rs` | `61kB ➞ 62kB` | -0 | +46 |
-| `crates/diffuse-core/src/lcs/tests.rs` | `30kB` | -0 | +21 |
 | `crates/diffuse-core/src/lib.rs` | `0.9kB` | -0 | +1 |
-| `crates/diffuse-core/src/parse.rs` | `25kB ➞ 27kB` | -24 | +86 |
+| `crates/diffuse-core/src/parse.rs` | `25kB ➞ 27kB` | -23 | +85 |
 | `crates/diffuse-core/src/pipeline.rs` | `45kB` | -0 | +2 |
 | `crates/diffuse-core/src/token.rs` | `21kB ➞ 23kB` | -0 | +60 |
 | `crates/diffuse-core/src/wire.rs` | `31kB` | -11 | +25 |
-| `crates/diffuse-core/src/wire/jsonl/tests.rs` | `17kB ➞ 20kB` | -1 | +84 |
 | `crates/diffuse-render/src/diff.rs` | `7kB` | -3 | +3 |
+| `crates/diffuse-render/src/row.rs` | `24kB ➞ 26kB` | -29 | +77 |
+| `crates/diffuse-tui/src/event.rs` | `13kB ➞ 14kB` | -1 | +15 |
+| `crates/diffuse/src/main_tests.rs` | `4kB ➞ 4.3kB` | -0 | +6 |
+| `crates/diffuse/tests/golden.rs` | `51kB` | -0 | +3 |
+| `crates/diffuse-core/src/cluster/render.rs` | `15kB` | -0 | +1 |
+| `crates/diffuse-core/src/collapse/tests.rs` | `61kB ➞ 62kB` | -0 | +46 |
+| `crates/diffuse-core/src/lcs/tests.rs` | `30kB` | -0 | +21 |
 | `crates/diffuse-render/src/markdown/tests.rs` | `32kB ➞ 33kB` | -0 | +20 |
-| `crates/diffuse-render/src/row.rs` | `24kB ➞ 26kB` | -56 | +104 |
 | `crates/diffuse-render/src/row/tests.rs` | `17kB ➞ 19kB` | -4 | +104 |
 | `crates/diffuse-render/src/theme/palette.rs` | `21kB` | -1 | +1 |
 | `crates/diffuse-render/src/theme/tests.rs` | `18kB` | -0 | +2 |
 | `crates/diffuse-tui/src/app/context.rs` | `28kB` | -0 | +5 |
 | `crates/diffuse-tui/src/app/dispatch.rs` | `21kB` | -1 | +3 |
+| `crates/diffuse-tui/src/app/render.rs` | `41kB` | -1 | +2 |
+| `crates/diffuse-tui/src/event/tests.rs` | `26kB ➞ 28kB` | -0 | +57 |
+| `crates/diffuse-tui/src/view/modals.rs` | `32kB` | -2 | +2 |
+| `crates/diffuse-core/src/wire/jsonl/tests.rs` | `17kB ➞ 20kB` | -1 | +84 |
 | `crates/diffuse-tui/src/app/flat/tests.rs` | `18kB` | -0 | +4 |
 | `crates/diffuse-tui/src/app/navigation/tests.rs` | `37kB` | -0 | +1 |
-| `crates/diffuse-tui/src/app/render.rs` | `41kB` | -1 | +2 |
-| `crates/diffuse-tui/src/event.rs` | `13kB ➞ 14kB` | -2 | +16 |
-| `crates/diffuse-tui/src/event/tests.rs` | `26kB ➞ 28kB` | -0 | +57 |
 | `crates/diffuse-tui/src/view/diff_grid/tests.rs` | `27kB` | -0 | +2 |
 | `crates/diffuse-tui/src/view/header/tests.rs` | `48kB ➞ 49kB` | -0 | +1 |
-| `crates/diffuse-tui/src/view/modals.rs` | `32kB` | -2 | +2 |
 | `crates/diffuse-tui/src/view/modals/tests.rs` | `24kB` | -0 | +1 |
-| `crates/diffuse/src/main_tests.rs` | `4kB ➞ 4.3kB` | -0 | +6 |
-| `crates/diffuse/tests/golden.rs` | `51kB` | -0 | +3 |
-
-<details open>
-<summary><b>crates/diffuse-core/src/cluster/render.rs</b> <code>(15kB: -0 +1)</code></summary>
-
-```diff
-@@ -355,8 +355,9 @@
-         num,
-         text: add_text.to_string(),
-         del_text: Some(old_text.to_string()),
-         spans: spans_out.clone(),
-+        group: None,
-         cached_runs: Vec::new(),
-     };
-     RenderedRow {
-         row: Row::Add(add_line),
-```
-
-</details>
 
 <details open>
 <summary><b>crates/diffuse-core/src/collapse.rs</b> <code>(27kB ➞ 28kB: -12 +31)</code></summary>
@@ -210,109 +192,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/collapse/tests.rs</b> <code>(61kB ➞ 62kB: -0 +46)</code></summary>
-
-```diff
-@@ -1795,4 +1795,50 @@
-             _ => panic!("Expected Row::Mod at index {idx}, got {r:?}"),
-         }
-     }
- }
-+
-+#[test]
-+fn test_expansion_group_anchor_and_aux_tagging() {
-+    use crate::parse::RowGroup;
-+    let h = hunk(vec![
-+        row(
-+            RowKind::Del,
-+            "use std::{cell::RefCell, num::NonZeroUsize, os::unix::fs::MetadataExt, path::PathBuf};",
-+            None,
-+            Some(1),
-+        ),
-+        row(RowKind::Add, "use std::{", Some(1), None),
-+        row(RowKind::Add, "    cell::RefCell,", Some(2), None),
-+        row(RowKind::Add, "    num::NonZeroUsize,", Some(3), None),
-+        row(
-+            RowKind::Add,
-+            "    os::unix::fs::MetadataExt,",
-+            Some(4),
-+            None,
-+        ),
-+        row(RowKind::Add, "    path::PathBuf,", Some(5), None),
-+        row(
-+            RowKind::Add,
-+            "    sync::atomic::{AtomicU64, Ordering},",
-+            Some(6),
-+            None,
-+        ),
-+        row(RowKind::Add, "};", Some(7), None),
-+    ]);
-+    let rs = lang_profile("rs");
-+    let c = collapse_hunk_rows(&h, None, None, rs);
-+    assert_eq!(c[0].kind(), RowKind::Mod);
-+    assert_eq!(
-+        c[0].group(),
-+        Some(RowGroup::Anchor),
-+        "Expansion anchor row must have RowGroup::Anchor"
-+    );
-+    for (idx, r) in c[1..].iter().enumerate() {
-+        assert_eq!(r.kind(), RowKind::Add);
-+        assert_eq!(
-+            r.group(),
-+            Some(RowGroup::Aux { anchor: 1 }),
-+            "Expansion auxiliary add row at index {idx} must have RowGroup::Aux with anchor 1"
-+        );
-+    }
-+}
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-core/src/lcs/tests.rs</b> <code>(30kB: -0 +21)</code></summary>
-
-```diff
-@@ -516,8 +516,9 @@
-     let r = crate::parse::Row::Mod {
-         old_line: crate::parse::DelLine {
-             num: crate::parse::LineNum::new(90).unwrap(),
-             text: old_line.to_string(),
-+            group: None,
-         },
-         new_line: crate::parse::AddLine::with_spans(
-             crate::parse::LineNum::new(90).unwrap(),
-             new_line.to_string(),
-
-@@ -751,4 +752,24 @@
-         formatted,
-         "        && [-token_is_alnum-]{+is_subword_token+}(t1)"
-     );
- }
-+
-+#[test]
-+fn test_prefix_gutter_comment_alignment() {
-+    let old = "/// Generate plain 6-character prefix gutter (` 123 + `, ` 123≈+`, ` 123≈-`).";
-+    let new = "/// Generate plain 6-character prefix gutter (` 123 +`, ` 123 -`, ` 123 ~`, `";
-+    let (_, runs) = word_spans_and_runs_with_profile(old, new, None);
-+    let formatted: String = runs
-+        .iter()
-+        .map(|(kind, text)| match kind {
-+            RunKind::Common | RunKind::Ctx => text.clone(),
-+            RunKind::Del => format!("[-{text}-]"),
-+            RunKind::Add => format!("{{+{text}+}}"),
-+            RunKind::Mov => format!("[~{text}~]"),
-+        })
-+        .collect();
-+    assert_eq!(
-+        formatted,
-+        "/// Generate plain 6-character prefix gutter (` 123 +[- -]`, ` 123[-≈+-]{+ -+}`, ` 123[-≈--]{+ ~`, +}`[-).-]"
-+    );
-+}
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-core/src/lib.rs</b> <code>(0.9kB: -0 +1)</code></summary>
 
 ```diff
@@ -331,10 +210,10 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/parse.rs</b> <code>(25kB ➞ 27kB: -24 +86)</code></summary>
+<summary><b>crates/diffuse-core/src/parse.rs</b> <code>(25kB ➞ 27kB: -23 +85)</code></summary>
 
 ```diff
-@@ -37,22 +37,39 @@
+@@ -37,23 +37,40 @@
          }
      }
  }
@@ -363,18 +242,18 @@
              num,
              text: text.into(),
 +            group: None,
-+        }
--        }
-+    }
+         }
+     }
 +
 +    #[inline]
 +    pub fn with_group(mut self, group: Option<RowGroup>) -> Self {
 +        self.group = group;
 +        self
-     }
++    }
  }
  
  /// A line addition: (`line_num`, text, spans, optional donor `del_text`).
+ #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 
 @@ -63,8 +80,10 @@
      #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -457,6 +336,16 @@
              }),
 -            Row::Del(del_line) => Row::Add(AddLine::new(del_line.num, del_line.text.clone())),
 -            Row::Add(add_line) => Row::Del(DelLine::new(
+-                add_line.num,
+-                add_line
+-                    .del_text
+-                    .as_deref()
+-                    .unwrap_or(&add_line.text)
+-                    .to_string(),
+-            )),
+-            Row::Mod { old_line, new_line } => Row::Mod {
+-                old_line: DelLine::new(new_line.num, new_line.text.clone()),
+-                new_line: AddLine::with_spans(
 +            Row::Del(del_line) => {
 +                let mut add = AddLine::new(del_line.num, del_line.text.clone());
 +                add.group = del_line.group;
@@ -464,22 +353,12 @@
 +            }
 +            Row::Add(add_line) => {
 +                let mut del = DelLine::new(
--                add_line.num,
 +                    add_line.num,
--                add_line
 +                    add_line
--                    .del_text
 +                        .del_text
--                    .as_deref()
 +                        .as_deref()
--                    .unwrap_or(&add_line.text)
 +                        .unwrap_or(&add_line.text)
--                    .to_string(),
 +                        .to_string(),
--            )),
--            Row::Mod { old_line, new_line } => Row::Mod {
--                old_line: DelLine::new(new_line.num, new_line.text.clone()),
--                new_line: AddLine::with_spans(
 +                );
 +                del.group = add_line.group;
 +                Row::Del(del)
@@ -495,6 +374,13 @@
 -            },
 -            Row::MovSrc(del_line) => Row::MovTgt(AddLine::new(del_line.num, del_line.text.clone())),
 -            Row::MovTgt(add_line) => Row::MovSrc(DelLine::new(
+-                add_line.num,
+-                add_line
+-                    .del_text
+-                    .as_deref()
+-                    .unwrap_or(&add_line.text)
+-                    .to_string(),
+-            )),
 +                );
 +                new.group = old_line.group;
 +                Row::Mod {
@@ -509,19 +395,12 @@
 +            }
 +            Row::MovTgt(add_line) => {
 +                let mut del = DelLine::new(
--                add_line.num,
 +                    add_line.num,
--                add_line
 +                    add_line
--                    .del_text
 +                        .del_text
--                    .as_deref()
 +                        .as_deref()
--                    .unwrap_or(&add_line.text)
 +                        .unwrap_or(&add_line.text)
--                    .to_string(),
 +                        .to_string(),
--            )),
 +                );
 +                del.group = add_line.group;
 +                Row::MovSrc(del)
@@ -756,164 +635,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/wire/jsonl/tests.rs</b> <code>(17kB ➞ 20kB: -1 +84)</code></summary>
-
-```diff
-@@ -1,9 +1,9 @@
- use super::*;
- use crate::{
-     counts::FileCounts,
-     merge::RunKind,
--    parse::{RowKind, Spans},
-+    parse::{RowGroup, RowKind, Spans},
-     wire::{OutputFile, OutputHunk, OutputRow, OutputRun, PipelineOutput},
- };
- 
- fn sample_output_file() -> OutputFile {
-
-@@ -37,8 +37,9 @@
-                         sgr: None,
-                         text: "fn main() {".into(),
-                     }],
-                     wholesale: false,
-+                    group: None,
-                 },
-                 OutputRow {
-                     kind: RowKind::Mod,
-                     mov_side: None,
-
-@@ -53,8 +54,9 @@
-                         sgr: None,
-                         text: "    println!(\"hello\");".into(),
-                     }],
-                     wholesale: false,
-+                    group: None,
-                 },
-                 OutputRow {
-                     kind: RowKind::Ctx,
-                     mov_side: None,
-
-@@ -69,8 +71,9 @@
-                         sgr: None,
-                         text: "}".into(),
-                     }],
-                     wholesale: false,
-+                    group: None,
-                 },
-             ],
-         }],
-         raw_hunks: vec![],
-
-@@ -446,8 +449,9 @@
-         del_text: None,
-         spans: Default::default(),
-         runs: Vec::new(),
-         wholesale: false,
-+        group: None,
-     });
-     file.new_content = vec!["line".to_string()];
-     file.hunks = vec![crate::wire::OutputHunk {
-         old_start: 1,
-
-@@ -525,8 +529,9 @@
-         del_text: None,
-         spans: Spans::default(),
-         runs: vec![],
-         wholesale: false,
-+        group: None,
-     };
-     let hunk = OutputHunk {
-         old_start: 1,
-         old_count: 4,
-
-@@ -548,4 +553,82 @@
-     assert_eq!(counts.mods, 1);
-     assert_eq!(counts.movs, 2);
-     assert_eq!(counts.notes, 0);
- }
-+
-+#[test]
-+fn test_row_group_wire_serialization() {
-+    let anchor = RowGroup::Anchor;
-+    let anchor_json = serde_json::to_string(&anchor).unwrap();
-+    assert_eq!(anchor_json, r#"{"role":"anchor"}"#);
-+    let de_anchor: RowGroup = serde_json::from_str(&anchor_json).unwrap();
-+    assert_eq!(de_anchor, RowGroup::Anchor);
-+
-+    let aux = RowGroup::Aux { anchor: 141 };
-+    let aux_json = serde_json::to_string(&aux).unwrap();
-+    assert_eq!(aux_json, r#"{"role":"aux","anchor":141}"#);
-+    let de_aux: RowGroup = serde_json::from_str(&aux_json).unwrap();
-+    assert_eq!(de_aux, RowGroup::Aux { anchor: 141 });
-+
-+    // OutputRow with anchor group
-+    let row_anchor = OutputRow {
-+        kind: RowKind::Mod,
-+        mov_side: None,
-+        new_line: Some(141),
-+        old_line: Some(140),
-+        text: "mod text".into(),
-+        del_text: Some("old text".into()),
-+        spans: Spans::default(),
-+        runs: vec![],
-+        wholesale: false,
-+        group: Some(RowGroup::Anchor),
-+    };
-+    let json_anchor = serde_json::to_string(&row_anchor).unwrap();
-+    assert!(
-+        json_anchor.contains(r#""group":{"role":"anchor"}"#),
-+        "serialized OutputRow must contain group with anchor role: {json_anchor}"
-+    );
-+    let de_row_anchor: OutputRow = serde_json::from_str(&json_anchor).unwrap();
-+    assert_eq!(de_row_anchor.group, Some(RowGroup::Anchor));
-+
-+    // OutputRow with aux group
-+    let row_aux = OutputRow {
-+        kind: RowKind::Add,
-+        mov_side: None,
-+        new_line: Some(142),
-+        old_line: None,
-+        text: "add text".into(),
-+        del_text: None,
-+        spans: Spans::default(),
-+        runs: vec![],
-+        wholesale: false,
-+        group: Some(RowGroup::Aux { anchor: 141 }),
-+    };
-+    let json_aux = serde_json::to_string(&row_aux).unwrap();
-+    assert!(
-+        json_aux.contains(r#""group":{"role":"aux","anchor":141}"#),
-+        "serialized OutputRow must contain group with aux role and anchor num: {json_aux}"
-+    );
-+    let de_row_aux: OutputRow = serde_json::from_str(&json_aux).unwrap();
-+    assert_eq!(de_row_aux.group, Some(RowGroup::Aux { anchor: 141 }));
-+
-+    // OutputRow without group: group field is omitted from JSON
-+    let row_none = OutputRow {
-+        kind: RowKind::Add,
-+        mov_side: None,
-+        new_line: Some(1),
-+        old_line: None,
-+        text: "add text".into(),
-+        del_text: None,
-+        spans: Spans::default(),
-+        runs: vec![],
-+        wholesale: false,
-+        group: None,
-+    };
-+    let json_none = serde_json::to_string(&row_none).unwrap();
-+    assert!(
-+        !json_none.contains("group"),
-+        "OutputRow with None group must omit group key entirely: {json_none}"
-+    );
-+    let de_row_none: OutputRow = serde_json::from_str(&json_none).unwrap();
-+    assert_eq!(de_row_none.group, None);
-+}
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-render/src/diff.rs</b> <code>(7kB: -3 +3)</code></summary>
 
 ```diff
@@ -944,6 +665,442 @@
              let _ = write_raw_row(&mut out, r.kind, &pfx, &r.text, false, false, true, theme);
              out.push('\n');
          }
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-render/src/row.rs</b> <code>(24kB ➞ 26kB: -29 +77)</code></summary>
+
+```diff
+@@ -11,9 +11,9 @@
+     ansi::{Color, ColorExt},
+     core::{
+         lcs::char_slice,
+         merge::RunKind,
+-        parse::{RowKind, Spans},
++        parse::{RowGroup, RowKind, Spans},
+         wire::OutputRun,
+     },
+ };
+ 
+
+@@ -67,40 +67,54 @@
+     let mut buf = [b' '; 4];
+     pad4_bytes(num, &mut buf).to_string()
+ }
+ 
+-/// Generate plain 6-character prefix gutter (` 123 + `, ` 123≈+`, ` 123≈-`).
++/// Generate plain 6-character prefix gutter (` 123 +`, ` 123 -`, ` 123 ~`, `
++/// 123~ `, ` 123~+`, ` 123~-`, ` 123≈+`, ` 123≈-`).
+ pub fn prefix_of(
+     kind: RowKind,
+     mov_side: Option<crate::core::wire::MovSide>,
++    group: Option<RowGroup>,
+     new_line: Option<u32>,
+     old_line: Option<u32>,
+     runs: &[OutputRun],
+ ) -> String {
+     let mut buf = [b' '; 4];
+     if is_common_only_row(kind, runs) {
+         return format!("{}  ", pad4_bytes(new_line, &mut buf));
+     }
+-    match kind {
+-        RowKind::Add => format!("{} +", pad4_bytes(new_line, &mut buf)),
+-        RowKind::Del => format!("{} -", pad4_bytes(old_line, &mut buf)),
+-        RowKind::Mod => format!("{} ~", pad4_bytes(new_line, &mut buf)),
+-        RowKind::Mov => {
+-            if mov_side == Some(crate::core::wire::MovSide::Src) {
+-                format!("{}≈-", pad4_bytes(old_line, &mut buf))
+-            } else {
+-                format!("{}≈+", pad4_bytes(new_line, &mut buf))
+-            }
++    match group {
++        Some(RowGroup::Anchor) if kind == RowKind::Mod => {
++            format!("{}~ ", pad4_bytes(new_line, &mut buf))
+         }
+-        _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
++        Some(RowGroup::Aux { .. }) => match kind {
++            RowKind::Add => format!("{}~+", pad4_bytes(new_line, &mut buf)),
++            RowKind::Del => format!("{}~-", pad4_bytes(old_line, &mut buf)),
++            _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
++        },
++        _ => match kind {
++            RowKind::Add => format!("{} +", pad4_bytes(new_line, &mut buf)),
++            RowKind::Del => format!("{} -", pad4_bytes(old_line, &mut buf)),
++            RowKind::Mod => format!("{} ~", pad4_bytes(new_line, &mut buf)),
++            RowKind::Mov => {
++                if mov_side == Some(crate::core::wire::MovSide::Src) {
++                    format!("{}≈-", pad4_bytes(old_line, &mut buf))
++                } else {
++                    format!("{}≈+", pad4_bytes(new_line, &mut buf))
++                }
++            }
++            _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
++        },
+     }
+ }
+ 
+ /// Generate styled ANSI 6-character prefix gutter with color highlights and
+ /// theme support.
++#[allow(clippy::too_many_arguments)]
+ pub fn styled_prefix(
+     kind: RowKind,
+     mov_side: Option<crate::core::wire::MovSide>,
++    group: Option<RowGroup>,
+     new_line: Option<u32>,
+     old_line: Option<u32>,
+     runs: &[OutputRun],
+     in_hunk: bool,
+
+@@ -116,50 +130,84 @@
+         };
+         let color_fg = color.fg_code();
+         return format!("{color_fg}{pad}  {FG_RESET}\x1b[23m");
+     }
+-    match kind {
+-        RowKind::Del => {
+-            let pad = pad4_bytes(old_line, &mut buf);
+-            let num_fg = theme.palette.del_gutter_num.italic_fg_code();
+-            let icon_fg = theme.palette.del_gutter_icon.fg_code();
+-            format!("{num_fg}{pad}\x1b[23m {icon_fg}-{FG_RESET}\x1b[23m")
+-        }
+-        RowKind::Add => {
+-            let pad = pad4_bytes(new_line, &mut buf);
+-            let num_fg = theme.palette.add_gutter_num.fg_code();
+-            let icon_fg = theme.palette.add_gutter_icon.fg_code();
+-            format!("{num_fg}{pad} {icon_fg}+{FG_RESET}\x1b[23m")
+-        }
+-        RowKind::Mod => {
++    match group {
++        Some(RowGroup::Anchor) if kind == RowKind::Mod => {
+             let pad = pad4_bytes(new_line, &mut buf);
+             let num_fg = theme.palette.mod_gutter_num.fg_code();
+-            let icon_fg = theme.palette.mod_gutter_icon.fg_code();
+-            format!("{num_fg}{pad} {icon_fg}~{FG_RESET}\x1b[23m")
++            let mod_fg = theme.palette.mod_gutter_icon.fg_code();
++            format!("{num_fg}{pad}{mod_fg}~ {FG_RESET}\x1b[23m")
+         }
+-        RowKind::Mov => {
+-            let num_fg = theme.palette.mov_gutter_num.fg_code();
+-            let mov_fg = theme.palette.mov_gutter_icon.fg_code();
+-            if mov_side == Some(crate::core::wire::MovSide::Src) {
+-                let pad = pad4_bytes(old_line, &mut buf);
+-                let del_fg = theme.palette.del_gutter_icon.fg_code();
+-                format!("{num_fg}{pad}{mov_fg}≈{del_fg}-{FG_RESET}\x1b[23m")
+-            } else {
++        Some(RowGroup::Aux { .. }) => match kind {
++            RowKind::Add => {
+                 let pad = pad4_bytes(new_line, &mut buf);
++                let num_fg = theme.palette.add_gutter_num.fg_code();
++                let mod_fg = theme.palette.mod_gutter_icon.fg_code();
+                 let add_fg = theme.palette.add_gutter_icon.fg_code();
+-                format!("{num_fg}{pad}{mov_fg}≈{add_fg}+{FG_RESET}\x1b[23m")
++                format!("{num_fg}{pad}{mod_fg}~{add_fg}+{FG_RESET}\x1b[23m")
+             }
+-        }
+-        _ => {
+-            let pad = pad4_bytes(new_line.or(old_line), &mut buf);
+-            let color = if in_hunk {
+-                theme.palette.ctx_gutter_in_hunk
+-            } else {
+-                theme.palette.ctx_gutter_out_hunk
+-            };
+-            let color_fg = color.fg_code();
+-            format!("{color_fg}{pad}  {FG_RESET}\x1b[23m")
+-        }
++            RowKind::Del => {
++                let pad = pad4_bytes(old_line, &mut buf);
++                let num_fg = theme.palette.del_gutter_num.italic_fg_code();
++                let mod_fg = theme.palette.mod_gutter_icon.fg_code();
++                let del_fg = theme.palette.del_gutter_icon.fg_code();
++                format!("{num_fg}{pad}\x1b[23m{mod_fg}~{del_fg}-{FG_RESET}\x1b[23m")
++            }
++            _ => {
++                let pad = pad4_bytes(new_line.or(old_line), &mut buf);
++                let color = if in_hunk {
++                    theme.palette.ctx_gutter_in_hunk
++                } else {
++                    theme.palette.ctx_gutter_out_hunk
++                };
++                let color_fg = color.fg_code();
++                format!("{color_fg}{pad}  {FG_RESET}\x1b[23m")
++            }
++        },
++        _ => match kind {
++            RowKind::Del => {
++                let pad = pad4_bytes(old_line, &mut buf);
++                let num_fg = theme.palette.del_gutter_num.italic_fg_code();
++                let icon_fg = theme.palette.del_gutter_icon.fg_code();
++                format!("{num_fg}{pad}\x1b[23m {icon_fg}-{FG_RESET}\x1b[23m")
++            }
++            RowKind::Add => {
++                let pad = pad4_bytes(new_line, &mut buf);
++                let num_fg = theme.palette.add_gutter_num.fg_code();
++                let icon_fg = theme.palette.add_gutter_icon.fg_code();
++                format!("{num_fg}{pad} {icon_fg}+{FG_RESET}\x1b[23m")
++            }
++            RowKind::Mod => {
++                let pad = pad4_bytes(new_line, &mut buf);
++                let num_fg = theme.palette.mod_gutter_num.fg_code();
++                let mod_fg = theme.palette.mod_gutter_icon.fg_code();
++                format!("{num_fg}{pad} {mod_fg}~{FG_RESET}\x1b[23m")
++            }
++            RowKind::Mov => {
++                let num_fg = theme.palette.mov_gutter_num.fg_code();
++                let mov_fg = theme.palette.mov_gutter_icon.fg_code();
++                if mov_side == Some(crate::core::wire::MovSide::Src) {
++                    let pad = pad4_bytes(old_line, &mut buf);
++                    let del_fg = theme.palette.del_gutter_icon.fg_code();
++                    format!("{num_fg}{pad}{mov_fg}≈{del_fg}-{FG_RESET}\x1b[23m")
++                } else {
++                    let pad = pad4_bytes(new_line, &mut buf);
++                    let add_fg = theme.palette.add_gutter_icon.fg_code();
++                    format!("{num_fg}{pad}{mov_fg}≈{add_fg}+{FG_RESET}\x1b[23m")
++                }
++            }
++            _ => {
++                let pad = pad4_bytes(new_line.or(old_line), &mut buf);
++                let color = if in_hunk {
++                    theme.palette.ctx_gutter_in_hunk
++                } else {
++                    theme.palette.ctx_gutter_out_hunk
++                };
++                let color_fg = color.fg_code();
++                format!("{color_fg}{pad}  {FG_RESET}\x1b[23m")
++            }
++        },
+     }
+ }
+ 
+ /// Extract display text of a row considering word diff and column offset.
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/event.rs</b> <code>(13kB ➞ 14kB: -1 +15)</code></summary>
+
+```diff
+@@ -162,9 +162,23 @@
+         | (KeyModifiers::CONTROL, KeyCode::Char('b')) => {
+             state.execute(TuiCommand::PageUp);
+         }
+         (KeyModifiers::NONE, KeyCode::Char(c @ '0'..='9')) => {
+-            state.num_buffer.push(c);
++            if c == '0' && state.num_buffer.is_empty() {
++                state.col_offset = 0;
++            } else {
++                state.num_buffer.push(c);
++            }
++        }
++        (KeyModifiers::NONE, KeyCode::Backspace) => {
++            if !state.num_buffer.is_empty() {
++                state.num_buffer.pop();
++                if state.num_buffer.is_empty() {
++                    state.execute(TuiCommand::Dismiss);
++                }
++            } else {
++                state.execute(TuiCommand::Dismiss);
++            }
+         }
+         (KeyModifiers::NONE, KeyCode::Home) | (KeyModifiers::NONE, KeyCode::Char('g')) => {
+             if !state.num_buffer.is_empty() {
+                 let line = state.num_buffer.parse::<u32>().ok();
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse/src/main_tests.rs</b> <code>(4kB ➞ 4.3kB: -0 +6)</code></summary>
+
+```diff
+@@ -92,18 +92,22 @@
+     assert!(!enabled);
+     assert!(!yansi::is_enabled());
+ }
+ 
++static ENV_MUTEX: std::sync::Mutex<()> = std::sync::Mutex::new(());
++
+ #[test]
+ fn test_init_color_mode_auto_default() {
++    let _guard = ENV_MUTEX.lock().unwrap();
+     unsafe { env::remove_var("NO_COLOR") };
+     let enabled = super::init_color_mode("auto", false);
+     assert!(enabled);
+     assert!(yansi::is_enabled());
+ }
+ 
+ #[test]
+ fn test_init_color_mode_auto_with_no_color_env() {
++    let _guard = ENV_MUTEX.lock().unwrap();
+     unsafe { env::set_var("NO_COLOR", "1") };
+     let enabled = super::init_color_mode("auto", false);
+     assert!(!enabled);
+     assert!(!yansi::is_enabled());
+
+@@ -124,8 +128,9 @@
+ }
+ 
+ #[test]
+ fn test_resolve_theme_prefers_cli_flag() {
++    let _guard = ENV_MUTEX.lock().unwrap();
+     unsafe { env::remove_var("DIFFUSE_THEME") };
+     assert_eq!(super::resolve_theme(Some("dark")), DiffuseTheme::DEFAULT);
+     assert_eq!(super::resolve_theme(Some("light")), DiffuseTheme::LIGHT);
+     let auto_theme = super::resolve_theme(Some("auto"));
+
+@@ -134,8 +139,9 @@
+ }
+ 
+ #[test]
+ fn test_resolve_theme_falls_back_on_unknown_name() {
++    let _guard = ENV_MUTEX.lock().unwrap();
+     unsafe { env::remove_var("DIFFUSE_THEME") };
+     assert_eq!(
+         super::resolve_theme(Some("bogus-theme")),
+         DiffuseTheme::DEFAULT
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse/tests/golden.rs</b> <code>(51kB: -0 +3)</code></summary>
+
+```diff
+@@ -1037,8 +1037,11 @@
+     (fixture, output)
+ }
+ 
+ fn run_bin_leg(name: &str, min: usize) {
++    if std::env::var("GEN_GOLDEN").is_ok() || std::env::var("UPDATE_WIRE").is_ok() {
++        return;
++    }
+     let fixture = load_fixture(name);
+     let input = serde_json::to_vec(fixture.as_ref()).expect("serialize fixture");
+     let mut child = Command::new(env!("CARGO_BIN_EXE_diffuse"))
+         .arg("--jsonl")
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/cluster/render.rs</b> <code>(15kB: -0 +1)</code></summary>
+
+```diff
+@@ -355,8 +355,9 @@
+         num,
+         text: add_text.to_string(),
+         del_text: Some(old_text.to_string()),
+         spans: spans_out.clone(),
++        group: None,
+         cached_runs: Vec::new(),
+     };
+     RenderedRow {
+         row: Row::Add(add_line),
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/collapse/tests.rs</b> <code>(61kB ➞ 62kB: -0 +46)</code></summary>
+
+```diff
+@@ -1795,4 +1795,50 @@
+             _ => panic!("Expected Row::Mod at index {idx}, got {r:?}"),
+         }
+     }
+ }
++
++#[test]
++fn test_expansion_group_anchor_and_aux_tagging() {
++    use crate::parse::RowGroup;
++    let h = hunk(vec![
++        row(
++            RowKind::Del,
++            "use std::{cell::RefCell, num::NonZeroUsize, os::unix::fs::MetadataExt, path::PathBuf};",
++            None,
++            Some(1),
++        ),
++        row(RowKind::Add, "use std::{", Some(1), None),
++        row(RowKind::Add, "    cell::RefCell,", Some(2), None),
++        row(RowKind::Add, "    num::NonZeroUsize,", Some(3), None),
++        row(
++            RowKind::Add,
++            "    os::unix::fs::MetadataExt,",
++            Some(4),
++            None,
++        ),
++        row(RowKind::Add, "    path::PathBuf,", Some(5), None),
++        row(
++            RowKind::Add,
++            "    sync::atomic::{AtomicU64, Ordering},",
++            Some(6),
++            None,
++        ),
++        row(RowKind::Add, "};", Some(7), None),
++    ]);
++    let rs = lang_profile("rs");
++    let c = collapse_hunk_rows(&h, None, None, rs);
++    assert_eq!(c[0].kind(), RowKind::Mod);
++    assert_eq!(
++        c[0].group(),
++        Some(RowGroup::Anchor),
++        "Expansion anchor row must have RowGroup::Anchor"
++    );
++    for (idx, r) in c[1..].iter().enumerate() {
++        assert_eq!(r.kind(), RowKind::Add);
++        assert_eq!(
++            r.group(),
++            Some(RowGroup::Aux { anchor: 1 }),
++            "Expansion auxiliary add row at index {idx} must have RowGroup::Aux with anchor 1"
++        );
++    }
++}
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/lcs/tests.rs</b> <code>(30kB: -0 +21)</code></summary>
+
+```diff
+@@ -516,8 +516,9 @@
+     let r = crate::parse::Row::Mod {
+         old_line: crate::parse::DelLine {
+             num: crate::parse::LineNum::new(90).unwrap(),
+             text: old_line.to_string(),
++            group: None,
+         },
+         new_line: crate::parse::AddLine::with_spans(
+             crate::parse::LineNum::new(90).unwrap(),
+             new_line.to_string(),
+
+@@ -751,4 +752,24 @@
+         formatted,
+         "        && [-token_is_alnum-]{+is_subword_token+}(t1)"
+     );
+ }
++
++#[test]
++fn test_prefix_gutter_comment_alignment() {
++    let old = "/// Generate plain 6-character prefix gutter (` 123 + `, ` 123≈+`, ` 123≈-`).";
++    let new = "/// Generate plain 6-character prefix gutter (` 123 +`, ` 123 -`, ` 123 ~`, `";
++    let (_, runs) = word_spans_and_runs_with_profile(old, new, None);
++    let formatted: String = runs
++        .iter()
++        .map(|(kind, text)| match kind {
++            RunKind::Common | RunKind::Ctx => text.clone(),
++            RunKind::Del => format!("[-{text}-]"),
++            RunKind::Add => format!("{{+{text}+}}"),
++            RunKind::Mov => format!("[~{text}~]"),
++        })
++        .collect();
++    assert_eq!(
++        formatted,
++        "/// Generate plain 6-character prefix gutter (` 123 +[- -]`, ` 123[-≈+-]{+ -+}`, ` 123[-≈--]{+ ~`, +}`[-).-]"
++    );
++}
 ```
 
 </details>
@@ -1171,234 +1328,6 @@
                  ],
              }],
              counts: FileCounts::default(),
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-render/src/row.rs</b> <code>(24kB ➞ 26kB: -56 +104)</code></summary>
-
-```diff
-@@ -11,9 +11,9 @@
-     ansi::{Color, ColorExt},
-     core::{
-         lcs::char_slice,
-         merge::RunKind,
--        parse::{RowKind, Spans},
-+        parse::{RowGroup, RowKind, Spans},
-         wire::OutputRun,
-     },
- };
- 
-
-@@ -67,21 +67,32 @@
-     let mut buf = [b' '; 4];
-     pad4_bytes(num, &mut buf).to_string()
- }
- 
--/// Generate plain 6-character prefix gutter (` 123 + `, ` 123≈+`, ` 123≈-`).
-+/// Generate plain 6-character prefix gutter (` 123 +`, ` 123 -`, ` 123 ~`, `
-+/// 123~ `, ` 123~+`, ` 123~-`, ` 123≈+`, ` 123≈-`).
- pub fn prefix_of(
-     kind: RowKind,
-     mov_side: Option<crate::core::wire::MovSide>,
-+    group: Option<RowGroup>,
-     new_line: Option<u32>,
-     old_line: Option<u32>,
-     runs: &[OutputRun],
- ) -> String {
-     let mut buf = [b' '; 4];
-     if is_common_only_row(kind, runs) {
-         return format!("{}  ", pad4_bytes(new_line, &mut buf));
-     }
--    match kind {
-+    match group {
-+        Some(RowGroup::Anchor) if kind == RowKind::Mod => {
-+            format!("{}~ ", pad4_bytes(new_line, &mut buf))
-+        }
-+        Some(RowGroup::Aux { .. }) => match kind {
-+            RowKind::Add => format!("{}~+", pad4_bytes(new_line, &mut buf)),
-+            RowKind::Del => format!("{}~-", pad4_bytes(old_line, &mut buf)),
-+            _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
-+        },
-+        _ => match kind {
--        RowKind::Add => format!("{} +", pad4_bytes(new_line, &mut buf)),
-+            RowKind::Add => format!("{} +", pad4_bytes(new_line, &mut buf)),
--        RowKind::Del => format!("{} -", pad4_bytes(old_line, &mut buf)),
-+            RowKind::Del => format!("{} -", pad4_bytes(old_line, &mut buf)),
--        RowKind::Mod => format!("{} ~", pad4_bytes(new_line, &mut buf)),
-+            RowKind::Mod => format!("{} ~", pad4_bytes(new_line, &mut buf)),
--        RowKind::Mov => {
-+            RowKind::Mov => {
-
-@@ -88,3 +99,3 @@
--            if mov_side == Some(crate::core::wire::MovSide::Src) {
--                format!("{}≈-", pad4_bytes(old_line, &mut buf))
--            } else {
-+                if mov_side == Some(crate::core::wire::MovSide::Src) {
-+                    format!("{}≈-", pad4_bytes(old_line, &mut buf))
-+                } else {
-
-@@ -91,16 +102,19 @@
--                format!("{}≈+", pad4_bytes(new_line, &mut buf))
-+                    format!("{}≈+", pad4_bytes(new_line, &mut buf))
--            }
-+                }
--        }
-+            }
--        _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
-+            _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
-+        },
-     }
- }
- 
- /// Generate styled ANSI 6-character prefix gutter with color highlights and
- /// theme support.
-+#[allow(clippy::too_many_arguments)]
- pub fn styled_prefix(
-     kind: RowKind,
-     mov_side: Option<crate::core::wire::MovSide>,
-+    group: Option<RowGroup>,
-     new_line: Option<u32>,
-     old_line: Option<u32>,
-     runs: &[OutputRun],
-     in_hunk: bool,
-
-@@ -116,9 +130,42 @@
-         };
-         let color_fg = color.fg_code();
-         return format!("{color_fg}{pad}  {FG_RESET}\x1b[23m");
-     }
--    match kind {
-+    match group {
-+        Some(RowGroup::Anchor) if kind == RowKind::Mod => {
-+            let pad = pad4_bytes(new_line, &mut buf);
-+            let num_fg = theme.palette.mod_gutter_num.fg_code();
-+            let mod_fg = theme.palette.mod_gutter_icon.fg_code();
-+            format!("{num_fg}{pad}{mod_fg}~ {FG_RESET}\x1b[23m")
-+        }
-+        Some(RowGroup::Aux { .. }) => match kind {
-+            RowKind::Add => {
-+                let pad = pad4_bytes(new_line, &mut buf);
-+                let num_fg = theme.palette.add_gutter_num.fg_code();
-+                let mod_fg = theme.palette.mod_gutter_icon.fg_code();
-+                let add_fg = theme.palette.add_gutter_icon.fg_code();
-+                format!("{num_fg}{pad}{mod_fg}~{add_fg}+{FG_RESET}\x1b[23m")
-+            }
-+            RowKind::Del => {
-+                let pad = pad4_bytes(old_line, &mut buf);
-+                let num_fg = theme.palette.del_gutter_num.italic_fg_code();
-+                let mod_fg = theme.palette.mod_gutter_icon.fg_code();
-+                let del_fg = theme.palette.del_gutter_icon.fg_code();
-+                format!("{num_fg}{pad}\x1b[23m{mod_fg}~{del_fg}-{FG_RESET}\x1b[23m")
-+            }
-+            _ => {
-+                let pad = pad4_bytes(new_line.or(old_line), &mut buf);
-+                let color = if in_hunk {
-+                    theme.palette.ctx_gutter_in_hunk
-+                } else {
-+                    theme.palette.ctx_gutter_out_hunk
-+                };
-+                let color_fg = color.fg_code();
-+                format!("{color_fg}{pad}  {FG_RESET}\x1b[23m")
-+            }
-+        },
-+        _ => match kind {
--        RowKind::Del => {
-+            RowKind::Del => {
--            let pad = pad4_bytes(old_line, &mut buf);
-+                let pad = pad4_bytes(old_line, &mut buf);
--            let num_fg = theme.palette.del_gutter_num.italic_fg_code();
-+                let num_fg = theme.palette.del_gutter_num.italic_fg_code();
--            let icon_fg = theme.palette.del_gutter_icon.fg_code();
-+                let icon_fg = theme.palette.del_gutter_icon.fg_code();
-
-@@ -125,7 +172,7 @@
--            format!("{num_fg}{pad}\x1b[23m {icon_fg}-{FG_RESET}\x1b[23m")
--        }
--        RowKind::Add => {
--            let pad = pad4_bytes(new_line, &mut buf);
--            let num_fg = theme.palette.add_gutter_num.fg_code();
--            let icon_fg = theme.palette.add_gutter_icon.fg_code();
--            format!("{num_fg}{pad} {icon_fg}+{FG_RESET}\x1b[23m")
-+                format!("{num_fg}{pad}\x1b[23m {icon_fg}-{FG_RESET}\x1b[23m")
-+            }
-+            RowKind::Add => {
-+                let pad = pad4_bytes(new_line, &mut buf);
-+                let num_fg = theme.palette.add_gutter_num.fg_code();
-+                let icon_fg = theme.palette.add_gutter_icon.fg_code();
-+                format!("{num_fg}{pad} {icon_fg}+{FG_RESET}\x1b[23m")
-
-@@ -132,10 +179,10 @@
--        }
-+            }
--        RowKind::Mod => {
-+            RowKind::Mod => {
--            let pad = pad4_bytes(new_line, &mut buf);
-+                let pad = pad4_bytes(new_line, &mut buf);
--            let num_fg = theme.palette.mod_gutter_num.fg_code();
-+                let num_fg = theme.palette.mod_gutter_num.fg_code();
--            let icon_fg = theme.palette.mod_gutter_icon.fg_code();
--            format!("{num_fg}{pad} {icon_fg}~{FG_RESET}\x1b[23m")
-+                let mod_fg = theme.palette.mod_gutter_icon.fg_code();
-+                format!("{num_fg}{pad} {mod_fg}~{FG_RESET}\x1b[23m")
--        }
-+            }
--        RowKind::Mov => {
-+            RowKind::Mov => {
--            let num_fg = theme.palette.mov_gutter_num.fg_code();
-+                let num_fg = theme.palette.mov_gutter_num.fg_code();
--            let mov_fg = theme.palette.mov_gutter_icon.fg_code();
-+                let mov_fg = theme.palette.mov_gutter_icon.fg_code();
-
-@@ -142,16 +189,16 @@
--            if mov_side == Some(crate::core::wire::MovSide::Src) {
--                let pad = pad4_bytes(old_line, &mut buf);
--                let del_fg = theme.palette.del_gutter_icon.fg_code();
--                format!("{num_fg}{pad}{mov_fg}≈{del_fg}-{FG_RESET}\x1b[23m")
--            } else {
--                let pad = pad4_bytes(new_line, &mut buf);
--                let add_fg = theme.palette.add_gutter_icon.fg_code();
--                format!("{num_fg}{pad}{mov_fg}≈{add_fg}+{FG_RESET}\x1b[23m")
--            }
--        }
--        _ => {
--            let pad = pad4_bytes(new_line.or(old_line), &mut buf);
--            let color = if in_hunk {
--                theme.palette.ctx_gutter_in_hunk
--            } else {
--                theme.palette.ctx_gutter_out_hunk
-+                if mov_side == Some(crate::core::wire::MovSide::Src) {
-+                    let pad = pad4_bytes(old_line, &mut buf);
-+                    let del_fg = theme.palette.del_gutter_icon.fg_code();
-+                    format!("{num_fg}{pad}{mov_fg}≈{del_fg}-{FG_RESET}\x1b[23m")
-+                } else {
-+                    let pad = pad4_bytes(new_line, &mut buf);
-+                    let add_fg = theme.palette.add_gutter_icon.fg_code();
-+                    format!("{num_fg}{pad}{mov_fg}≈{add_fg}+{FG_RESET}\x1b[23m")
-+                }
-+            }
-+            _ => {
-+                let pad = pad4_bytes(new_line.or(old_line), &mut buf);
-+                let color = if in_hunk {
-+                    theme.palette.ctx_gutter_in_hunk
-+                } else {
-+                    theme.palette.ctx_gutter_out_hunk
-
-@@ -158,8 +205,9 @@
--            };
-+                };
--            let color_fg = color.fg_code();
-+                let color_fg = color.fg_code();
--            format!("{color_fg}{pad}  {FG_RESET}\x1b[23m")
-+                format!("{color_fg}{pad}  {FG_RESET}\x1b[23m")
--        }
-+            }
-+        },
-     }
- }
- 
- /// Extract display text of a row considering word diff and column offset.
 ```
 
 </details>
@@ -1665,75 +1594,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/flat/tests.rs</b> <code>(18kB: -0 +4)</code></summary>
-
-```diff
-@@ -129,8 +129,9 @@
-                 del_text: None,
-                 spans: Default::default(),
-                 runs: Vec::new(),
-                 wholesale: false,
-+                group: None,
-             }],
-         }],
-         raw_hunks: Vec::new(),
-         counts: FileCounts {
-
-@@ -481,8 +482,9 @@
-             del_text: None,
-             spans: Default::default(),
-             runs: vec![],
-             wholesale: false,
-+            group: None,
-         });
-     }
-     for old in 107..=111 {
-         h0_rows.push(OutputRow {
-
-@@ -494,8 +496,9 @@
-             del_text: None,
-             spans: Default::default(),
-             runs: vec![],
-             wholesale: false,
-+            group: None,
-         });
-     }
-     let h0 = OutputHunk {
-         old_start: 1,
-
-@@ -517,8 +520,9 @@
-             del_text: None,
-             spans: Default::default(),
-             runs: vec![],
-             wholesale: false,
-+            group: None,
-         });
-     }
-     let h1 = OutputHunk {
-         old_start: 283,
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/app/navigation/tests.rs</b> <code>(37kB: -0 +1)</code></summary>
-
-```diff
-@@ -951,8 +951,9 @@
-                     del_text: None,
-                     spans: Default::default(),
-                     runs: Vec::new(),
-                     wholesale: false,
-+                    group: None,
-                 }],
-             }],
-             raw_hunks: Vec::new(),
-             counts: FileCounts {
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-tui/src/app/render.rs</b> <code>(41kB: -1 +2)</code></summary>
 
 ```diff
@@ -1759,41 +1619,6 @@
                                  r.old_line,
                                  &r.runs,
                                  in_hunk_extent,
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse-tui/src/event.rs</b> <code>(13kB ➞ 14kB: -2 +16)</code></summary>
-
-```diff
-@@ -162,10 +162,24 @@
-         | (KeyModifiers::CONTROL, KeyCode::Char('b')) => {
-             state.execute(TuiCommand::PageUp);
-         }
-         (KeyModifiers::NONE, KeyCode::Char(c @ '0'..='9')) => {
-+            if c == '0' && state.num_buffer.is_empty() {
-+                state.col_offset = 0;
-+            } else {
--            state.num_buffer.push(c);
-+                state.num_buffer.push(c);
--        }
-+            }
-+        }
-+        (KeyModifiers::NONE, KeyCode::Backspace) => {
-+            if !state.num_buffer.is_empty() {
-+                state.num_buffer.pop();
-+                if state.num_buffer.is_empty() {
-+                    state.execute(TuiCommand::Dismiss);
-+                }
-+            } else {
-+                state.execute(TuiCommand::Dismiss);
-+            }
-+        }
-         (KeyModifiers::NONE, KeyCode::Home) | (KeyModifiers::NONE, KeyCode::Char('g')) => {
-             if !state.num_buffer.is_empty() {
-                 let line = state.num_buffer.parse::<u32>().ok();
-                 state.num_buffer.clear();
 ```
 
 </details>
@@ -1873,6 +1698,264 @@
 </details>
 
 <details open>
+<summary><b>crates/diffuse-tui/src/view/modals.rs</b> <code>(32kB: -2 +2)</code></summary>
+
+```diff
+@@ -375,9 +375,9 @@
+         } else {
+             let text_cols = width.saturating_sub(6).max(1);
+             for r in f.rows.iter().take(remaining) {
+                 let pfx = styled_prefix(
+-                    r.kind, r.mov_side, r.new_line, r.old_line, &r.runs, true, theme,
++                    r.kind, r.mov_side, r.group, r.new_line, r.old_line, &r.runs, true, theme,
+                 );
+                 let rendered_row = render_row_segment(
+                     &r.text,
+                     r.del_text.as_deref(),
+
+@@ -591,9 +591,9 @@
+             )));
+         } else {
+             for r in file.rows.iter().take(max_preview_rows) {
+                 let pfx = styled_prefix(
+-                    r.kind, r.mov_side, r.new_line, r.old_line, &r.runs, true, theme,
++                    r.kind, r.mov_side, r.group, r.new_line, r.old_line, &r.runs, true, theme,
+                 );
+                 let rendered_row = render_row_segment(
+                     &r.text,
+                     r.del_text.as_deref(),
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-core/src/wire/jsonl/tests.rs</b> <code>(17kB ➞ 20kB: -1 +84)</code></summary>
+
+```diff
+@@ -1,9 +1,9 @@
+ use super::*;
+ use crate::{
+     counts::FileCounts,
+     merge::RunKind,
+-    parse::{RowKind, Spans},
++    parse::{RowGroup, RowKind, Spans},
+     wire::{OutputFile, OutputHunk, OutputRow, OutputRun, PipelineOutput},
+ };
+ 
+ fn sample_output_file() -> OutputFile {
+
+@@ -37,8 +37,9 @@
+                         sgr: None,
+                         text: "fn main() {".into(),
+                     }],
+                     wholesale: false,
++                    group: None,
+                 },
+                 OutputRow {
+                     kind: RowKind::Mod,
+                     mov_side: None,
+
+@@ -53,8 +54,9 @@
+                         sgr: None,
+                         text: "    println!(\"hello\");".into(),
+                     }],
+                     wholesale: false,
++                    group: None,
+                 },
+                 OutputRow {
+                     kind: RowKind::Ctx,
+                     mov_side: None,
+
+@@ -69,8 +71,9 @@
+                         sgr: None,
+                         text: "}".into(),
+                     }],
+                     wholesale: false,
++                    group: None,
+                 },
+             ],
+         }],
+         raw_hunks: vec![],
+
+@@ -446,8 +449,9 @@
+         del_text: None,
+         spans: Default::default(),
+         runs: Vec::new(),
+         wholesale: false,
++        group: None,
+     });
+     file.new_content = vec!["line".to_string()];
+     file.hunks = vec![crate::wire::OutputHunk {
+         old_start: 1,
+
+@@ -525,8 +529,9 @@
+         del_text: None,
+         spans: Spans::default(),
+         runs: vec![],
+         wholesale: false,
++        group: None,
+     };
+     let hunk = OutputHunk {
+         old_start: 1,
+         old_count: 4,
+
+@@ -548,4 +553,82 @@
+     assert_eq!(counts.mods, 1);
+     assert_eq!(counts.movs, 2);
+     assert_eq!(counts.notes, 0);
+ }
++
++#[test]
++fn test_row_group_wire_serialization() {
++    let anchor = RowGroup::Anchor;
++    let anchor_json = serde_json::to_string(&anchor).unwrap();
++    assert_eq!(anchor_json, r#"{"role":"anchor"}"#);
++    let de_anchor: RowGroup = serde_json::from_str(&anchor_json).unwrap();
++    assert_eq!(de_anchor, RowGroup::Anchor);
++
++    let aux = RowGroup::Aux { anchor: 141 };
++    let aux_json = serde_json::to_string(&aux).unwrap();
++    assert_eq!(aux_json, r#"{"role":"aux","anchor":141}"#);
++    let de_aux: RowGroup = serde_json::from_str(&aux_json).unwrap();
++    assert_eq!(de_aux, RowGroup::Aux { anchor: 141 });
++
++    // OutputRow with anchor group
++    let row_anchor = OutputRow {
++        kind: RowKind::Mod,
++        mov_side: None,
++        new_line: Some(141),
++        old_line: Some(140),
++        text: "mod text".into(),
++        del_text: Some("old text".into()),
++        spans: Spans::default(),
++        runs: vec![],
++        wholesale: false,
++        group: Some(RowGroup::Anchor),
++    };
++    let json_anchor = serde_json::to_string(&row_anchor).unwrap();
++    assert!(
++        json_anchor.contains(r#""group":{"role":"anchor"}"#),
++        "serialized OutputRow must contain group with anchor role: {json_anchor}"
++    );
++    let de_row_anchor: OutputRow = serde_json::from_str(&json_anchor).unwrap();
++    assert_eq!(de_row_anchor.group, Some(RowGroup::Anchor));
++
++    // OutputRow with aux group
++    let row_aux = OutputRow {
++        kind: RowKind::Add,
++        mov_side: None,
++        new_line: Some(142),
++        old_line: None,
++        text: "add text".into(),
++        del_text: None,
++        spans: Spans::default(),
++        runs: vec![],
++        wholesale: false,
++        group: Some(RowGroup::Aux { anchor: 141 }),
++    };
++    let json_aux = serde_json::to_string(&row_aux).unwrap();
++    assert!(
++        json_aux.contains(r#""group":{"role":"aux","anchor":141}"#),
++        "serialized OutputRow must contain group with aux role and anchor num: {json_aux}"
++    );
++    let de_row_aux: OutputRow = serde_json::from_str(&json_aux).unwrap();
++    assert_eq!(de_row_aux.group, Some(RowGroup::Aux { anchor: 141 }));
++
++    // OutputRow without group: group field is omitted from JSON
++    let row_none = OutputRow {
++        kind: RowKind::Add,
++        mov_side: None,
++        new_line: Some(1),
++        old_line: None,
++        text: "add text".into(),
++        del_text: None,
++        spans: Spans::default(),
++        runs: vec![],
++        wholesale: false,
++        group: None,
++    };
++    let json_none = serde_json::to_string(&row_none).unwrap();
++    assert!(
++        !json_none.contains("group"),
++        "OutputRow with None group must omit group key entirely: {json_none}"
++    );
++    let de_row_none: OutputRow = serde_json::from_str(&json_none).unwrap();
++    assert_eq!(de_row_none.group, None);
++}
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/flat/tests.rs</b> <code>(18kB: -0 +4)</code></summary>
+
+```diff
+@@ -129,8 +129,9 @@
+                 del_text: None,
+                 spans: Default::default(),
+                 runs: Vec::new(),
+                 wholesale: false,
++                group: None,
+             }],
+         }],
+         raw_hunks: Vec::new(),
+         counts: FileCounts {
+
+@@ -481,8 +482,9 @@
+             del_text: None,
+             spans: Default::default(),
+             runs: vec![],
+             wholesale: false,
++            group: None,
+         });
+     }
+     for old in 107..=111 {
+         h0_rows.push(OutputRow {
+
+@@ -494,8 +496,9 @@
+             del_text: None,
+             spans: Default::default(),
+             runs: vec![],
+             wholesale: false,
++            group: None,
+         });
+     }
+     let h0 = OutputHunk {
+         old_start: 1,
+
+@@ -517,8 +520,9 @@
+             del_text: None,
+             spans: Default::default(),
+             runs: vec![],
+             wholesale: false,
++            group: None,
+         });
+     }
+     let h1 = OutputHunk {
+         old_start: 283,
+```
+
+</details>
+
+<details open>
+<summary><b>crates/diffuse-tui/src/app/navigation/tests.rs</b> <code>(37kB: -0 +1)</code></summary>
+
+```diff
+@@ -951,8 +951,9 @@
+                     del_text: None,
+                     spans: Default::default(),
+                     runs: Vec::new(),
+                     wholesale: false,
++                    group: None,
+                 }],
+             }],
+             raw_hunks: Vec::new(),
+             counts: FileCounts {
+```
+
+</details>
+
+<details open>
 <summary><b>crates/diffuse-tui/src/view/diff_grid/tests.rs</b> <code>(27kB: -0 +2)</code></summary>
 
 ```diff
@@ -1920,37 +2003,6 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/view/modals.rs</b> <code>(32kB: -2 +2)</code></summary>
-
-```diff
-@@ -375,9 +375,9 @@
-         } else {
-             let text_cols = width.saturating_sub(6).max(1);
-             for r in f.rows.iter().take(remaining) {
-                 let pfx = styled_prefix(
--                    r.kind, r.mov_side, r.new_line, r.old_line, &r.runs, true, theme,
-+                    r.kind, r.mov_side, r.group, r.new_line, r.old_line, &r.runs, true, theme,
-                 );
-                 let rendered_row = render_row_segment(
-                     &r.text,
-                     r.del_text.as_deref(),
-
-@@ -591,9 +591,9 @@
-             )));
-         } else {
-             for r in file.rows.iter().take(max_preview_rows) {
-                 let pfx = styled_prefix(
--                    r.kind, r.mov_side, r.new_line, r.old_line, &r.runs, true, theme,
-+                    r.kind, r.mov_side, r.group, r.new_line, r.old_line, &r.runs, true, theme,
-                 );
-                 let rendered_row = render_row_segment(
-                     &r.text,
-                     r.del_text.as_deref(),
-```
-
-</details>
-
-<details open>
 <summary><b>crates/diffuse-tui/src/view/modals/tests.rs</b> <code>(24kB: -0 +1)</code></summary>
 
 ```diff
@@ -1964,79 +2016,6 @@
  }
  
  fn sample_finder_output() -> PipelineOutput {
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse/src/main_tests.rs</b> <code>(4kB ➞ 4.3kB: -0 +6)</code></summary>
-
-```diff
-@@ -92,18 +92,22 @@
-     assert!(!enabled);
-     assert!(!yansi::is_enabled());
- }
- 
-+static ENV_MUTEX: std::sync::Mutex<()> = std::sync::Mutex::new(());
-+
- #[test]
- fn test_init_color_mode_auto_default() {
-+    let _guard = ENV_MUTEX.lock().unwrap();
-     unsafe { env::remove_var("NO_COLOR") };
-     let enabled = super::init_color_mode("auto", false);
-     assert!(enabled);
-     assert!(yansi::is_enabled());
- }
- 
- #[test]
- fn test_init_color_mode_auto_with_no_color_env() {
-+    let _guard = ENV_MUTEX.lock().unwrap();
-     unsafe { env::set_var("NO_COLOR", "1") };
-     let enabled = super::init_color_mode("auto", false);
-     assert!(!enabled);
-     assert!(!yansi::is_enabled());
-
-@@ -124,8 +128,9 @@
- }
- 
- #[test]
- fn test_resolve_theme_prefers_cli_flag() {
-+    let _guard = ENV_MUTEX.lock().unwrap();
-     unsafe { env::remove_var("DIFFUSE_THEME") };
-     assert_eq!(super::resolve_theme(Some("dark")), DiffuseTheme::DEFAULT);
-     assert_eq!(super::resolve_theme(Some("light")), DiffuseTheme::LIGHT);
-     let auto_theme = super::resolve_theme(Some("auto"));
-
-@@ -134,8 +139,9 @@
- }
- 
- #[test]
- fn test_resolve_theme_falls_back_on_unknown_name() {
-+    let _guard = ENV_MUTEX.lock().unwrap();
-     unsafe { env::remove_var("DIFFUSE_THEME") };
-     assert_eq!(
-         super::resolve_theme(Some("bogus-theme")),
-         DiffuseTheme::DEFAULT
-```
-
-</details>
-
-<details open>
-<summary><b>crates/diffuse/tests/golden.rs</b> <code>(51kB: -0 +3)</code></summary>
-
-```diff
-@@ -1037,8 +1037,11 @@
-     (fixture, output)
- }
- 
- fn run_bin_leg(name: &str, min: usize) {
-+    if std::env::var("GEN_GOLDEN").is_ok() || std::env::var("UPDATE_WIRE").is_ok() {
-+        return;
-+    }
-     let fixture = load_fixture(name);
-     let input = serde_json::to_vec(fixture.as_ref()).expect("serialize fixture");
-     let mut child = Command::new(env!("CARGO_BIN_EXE_diffuse"))
-         .arg("--jsonl")
 ```
 
 </details>

@@ -1,8 +1,7 @@
 diff --git a/crates/diffuse-tui/src/app.rs b/crates/diffuse-tui/src/app.rs
-index 5b082ff..445e6fd 100644
 --- a/crates/diffuse-tui/src/app.rs
 +++ b/crates/diffuse-tui/src/app.rs
-@@ -84,8 +84,9 @@ pub struct AppState {
+@@ -84,8 +84,9 @@
      pub on_demand_rx: Option<mpsc::Receiver<(usize, OutputFile)>>,
      pub last_content_width: usize,
      pub terminal_width: usize,
@@ -12,7 +11,7 @@ index 5b082ff..445e6fd 100644
      pub is_streaming: bool,
      pub commit_range: Option<String>,
      pub last_stream_activity: Option<Instant>,
-@@ -185,8 +186,9 @@ impl AppState {
+@@ -185,8 +186,9 @@
              on_demand_rx: None,
              last_content_width: 80,
              terminal_width: 80,
@@ -22,11 +21,56 @@ index 5b082ff..445e6fd 100644
              is_streaming: false,
              commit_range: None,
              last_stream_activity: None,
+diff --git a/crates/diffuse-tui/src/command.rs b/crates/diffuse-tui/src/command.rs
+--- a/crates/diffuse-tui/src/command.rs
++++ b/crates/diffuse-tui/src/command.rs
+@@ -70,10 +70,18 @@
+         row: usize,
+         col: usize,
+         shift: bool,
+     },
+-    MouseScrollUp(usize),
+-    MouseScrollDown(usize),
++    MouseScrollUp {
++        n: usize,
++        row: usize,
++        col: usize,
++    },
++    MouseScrollDown {
++        n: usize,
++        row: usize,
++        col: usize,
++    },
+     MouseDrag {
+         row: usize,
+         col: usize,
+         shift: bool,
+diff --git a/crates/diffuse-tui/src/event.rs b/crates/diffuse-tui/src/event.rs
+--- a/crates/diffuse-tui/src/event.rs
++++ b/crates/diffuse-tui/src/event.rs
+@@ -324,14 +324,16 @@
+     let col = mouse.column as usize;
+     let row = mouse.row as usize;
+     let shift = mouse.modifiers.contains(KeyModifiers::SHIFT);
+ 
++    tracing::debug!(kind = ?mouse.kind, row, col, shift, "tui raw mouse event");
++
+     match mouse.kind {
+         MouseEventKind::ScrollDown => {
+-            state.execute(TuiCommand::MouseScrollDown(3));
++            state.execute(TuiCommand::MouseScrollDown { n: 3, row, col });
+         }
+         MouseEventKind::ScrollUp => {
+-            state.execute(TuiCommand::MouseScrollUp(3));
++            state.execute(TuiCommand::MouseScrollUp { n: 3, row, col });
+         }
+         MouseEventKind::Down(MouseButton::Left) => {
+             state.execute(TuiCommand::MouseClick { row, col, shift });
+         }
 diff --git a/crates/diffuse-tui/src/app/dispatch.rs b/crates/diffuse-tui/src/app/dispatch.rs
-index d353384..99d4f4a 100644
 --- a/crates/diffuse-tui/src/app/dispatch.rs
 +++ b/crates/diffuse-tui/src/app/dispatch.rs
-@@ -41,18 +41,18 @@ impl AppState {
+@@ -41,18 +41,18 @@
                  for _ in 0..n {
                      self.move_up_wrap();
                  }
@@ -49,7 +93,7 @@ index d353384..99d4f4a 100644
              TuiCommand::PageUp => self.page_up(),
              TuiCommand::PageDown => self.page_down(),
              TuiCommand::HalfPageUp => {
-@@ -221,31 +221,26 @@ impl AppState {
+@@ -221,180 +221,164 @@
                  // including alongside the header and ribbon rows.
                  let track_h = self.screen_height;
                  let is_on_scrollbar = col >= cw && row < track_h;
@@ -90,16 +134,94 @@ index d353384..99d4f4a 100644
 +                    self.on_scrollbar_click(row, col);
 +                } else {
                      self.is_dragging_scrollbar = false;
+-                    let row_in_viewport = row - header_offset;
+-                    let target_vis = self.viewport_row_to_visual(row_in_viewport);
+-                    let geo = self.cached_geometry(self.last_content_width);
+-                    let starts = &geo.starts;
+-                    let counts = &geo.counts;
+-                    let nav_counts = &geo.nav_counts;
+-                    let div_at: HashMap<usize, (usize, usize)> = if self.raw_diff {
+-                        HashMap::new()
+-                    } else {
+-                        self.hunk_starts
+-                            .iter()
+-                            .map(|h| (h.flat, (h.file, h.hunk)))
+-                            .collect()
+-                    };
 +                    self.scrollbar_drag_grab = None;
 +                    if in_viewport {
-                         let row_in_viewport = row - header_offset;
-                         let target_vis = self.viewport_row_to_visual(row_in_viewport);
-                         let geo = self.cached_geometry(self.last_content_width);
-                         let starts = &geo.starts;
-@@ -289,10 +284,11 @@ impl AppState {
-                                             hunk,
-                                             hidden_gap,
-                                         );
++                        let row_in_viewport = row - header_offset;
++                        let target_vis = self.viewport_row_to_visual(row_in_viewport);
++                        let geo = self.cached_geometry(self.last_content_width);
++                        let starts = &geo.starts;
++                        let counts = &geo.counts;
++                        let nav_counts = &geo.nav_counts;
++                        let div_at: HashMap<usize, (usize, usize)> = if self.raw_diff {
++                            HashMap::new()
++                        } else {
++                            self.hunk_starts
++                                .iter()
++                                .map(|h| (h.flat, (h.file, h.hunk)))
++                                .collect()
++                        };
+ 
+-                    for (i, &s) in starts.iter().enumerate() {
+-                        if target_vis >= s && target_vis < s + counts[i] {
+-                            let div_lines = if let Some(&(div_fi, div_hi)) = div_at.get(&i) {
+-                                self.hunk_div_seg_count(div_fi, div_hi, cw)
+-                            } else {
+-                                0
+-                            };
++                        for (i, &s) in starts.iter().enumerate() {
++                            if target_vis >= s && target_vis < s + counts[i] {
++                                let div_lines = if let Some(&(div_fi, div_hi)) = div_at.get(&i) {
++                                    self.hunk_div_seg_count(div_fi, div_hi, cw)
++                                } else {
++                                    0
++                                };
+ 
+-                            if target_vis < s + div_lines
+-                                && let Some(&(div_fi, div_hi)) = div_at.get(&i)
+-                                && let Some(f) = self.output.files.get(div_fi)
+-                                && let Some(hunk) = f.hunks.get(div_hi)
+-                            {
+-                                let hidden_gap = self.hunk_leading_gap(div_fi, div_hi);
+-                                if hidden_gap > 0 {
+-                                    // The divider may wrap across several
+-                                    // visual segments on narrow screens;
+-                                    // the
+-                                    // hit area is the glyph's screen cells
+-                                    // after wrapping.
+-                                    let seg_off = target_vis - s;
+-                                    let txt = hunk_divider_text(
+-                                        crate::render::Badge {
+-                                            idx: div_hi,
+-                                            total: f.hunks.len(),
+-                                        },
+-                                        hunk,
+-                                        hidden_gap,
+-                                    );
++                                if target_vis < s + div_lines
++                                    && let Some(&(div_fi, div_hi)) = div_at.get(&i)
++                                    && let Some(f) = self.output.files.get(div_fi)
++                                    && let Some(hunk) = f.hunks.get(div_hi)
++                                {
++                                    let hidden_gap = self.hunk_leading_gap(div_fi, div_hi);
++                                    if hidden_gap > 0 {
++                                        // The divider may wrap across several
++                                        // visual segments on narrow screens;
++                                        // the
++                                        // hit area is the glyph's screen cells
++                                        // after wrapping.
++                                        let seg_off = target_vis - s;
++                                        let txt = hunk_divider_text(
++                                            crate::render::Badge {
++                                                idx: div_hi,
++                                                total: f.hunks.len(),
++                                            },
++                                            hunk,
++                                            hidden_gap,
++                                        );
  
 -                                    let hit =
 -                                        |pat: &str| wrapped_glyph_hit(&txt, pat, seg_off, col, cw);
@@ -107,31 +229,159 @@ index d353384..99d4f4a 100644
 +                                            wrapped_glyph_hit(&txt, pat, seg_off, col, cw)
 +                                        };
  
-                                         let mut handled = true;
-                                         if div_hi == 0 && hit("▼") {
-                                             self.expand_hunk_above(div_fi, 0);
-@@ -351,9 +347,10 @@ impl AppState {
+-                                    let mut handled = true;
+-                                    if div_hi == 0 && hit("▼") {
+-                                        self.expand_hunk_above(div_fi, 0);
+-                                    } else if div_hi > 0 && hit("⬍") {
+-                                        self.expand_hunk_both(div_fi, div_hi - 1);
+-                                    } else if div_hi > 0 && hit("▲") {
+-                                        self.expand_hunk_below(div_fi, div_hi - 1);
+-                                    } else if div_hi > 0 && hit("▼") {
+-                                        self.expand_hunk_above(div_fi, div_hi);
+-                                    } else {
+-                                        handled = false;
++                                        let mut handled = true;
++                                        if div_hi == 0 && hit("▼") {
++                                            self.expand_hunk_above(div_fi, 0);
++                                        } else if div_hi > 0 && hit("⬍") {
++                                            self.expand_hunk_both(div_fi, div_hi - 1);
++                                        } else if div_hi > 0 && hit("▲") {
++                                            self.expand_hunk_below(div_fi, div_hi - 1);
++                                        } else if div_hi > 0 && hit("▼") {
++                                            self.expand_hunk_above(div_fi, div_hi);
++                                        } else {
++                                            handled = false;
++                                        }
++                                        if handled {
++                                            break;
++                                        }
+                                     }
+-                                    if handled {
++                                }
++
++                                // Clicking the collapse/expand triangle on a file
++                                // header toggles the file — the click is swallowed
++                                // and does not select the row.
++                                if let Some(item) = self.flat.get(i)
++                                    && item.is_file_header()
++                                {
++                                    let is_binary = self
++                                        .output
++                                        .files
++                                        .get(item.file_idx)
++                                        .is_some_and(|f| f.is_binary);
++                                    if !is_binary {
++                                        let seg_off = target_vis - s;
++                                        let eff_col = seg_off * cw + col;
++                                        let c = crate::view::diff_grid::FILE_HEADER_INDICATOR_COL;
++                                        let hit_indicator =
++                                            eff_col >= c.saturating_sub(1) && eff_col <= c + 1;
++                                        if hit_indicator {
++                                            let fi = item.file_idx;
++                                            self.execute(TuiCommand::ToggleCollapseFile(Some(fi)));
++                                            break;
++                                        }
++                                    }
++                                }
++
++                                if let Some(item) = self.flat.get(i)
++                                    && !self.raw_diff
++                                    && item.is_bottom_gap_divider()
++                                {
++                                    let seg_off = target_vis - s;
++                                    let gap = self.hunk_trailing_gap(item.file_idx);
++                                    let txt = crate::view::diff_grid::bottom_gap_divider_text(gap);
++                                    if wrapped_glyph_hit(&txt, "▲", seg_off, col, cw) {
++                                        let last_hi = item.hunk_idx().unwrap_or(0);
++                                        self.expand_hunk_below(item.file_idx, last_hi);
+                                         break;
+                                     }
                                  }
+-                            }
  
-                                 let prev_row = self.row_idx;
-                                 self.row_idx = i;
--                            self.vis_line = (target_vis - s).min(nav_counts[i].saturating_sub(1));
+-                            // Clicking the collapse/expand triangle on a file
+-                            // header toggles the file — the click is swallowed
+-                            // and does not select the row.
+-                            if let Some(item) = self.flat.get(i)
+-                                && item.is_file_header()
+-                            {
+-                                let is_binary = self
+-                                    .output
+-                                    .files
+-                                    .get(item.file_idx)
+-                                    .is_some_and(|f| f.is_binary);
+-                                if !is_binary {
+-                                    let seg_off = target_vis - s;
+-                                    let eff_col = seg_off * cw + col;
+-                                    let c = crate::view::diff_grid::FILE_HEADER_INDICATOR_COL;
+-                                    let hit_indicator =
+-                                        eff_col >= c.saturating_sub(1) && eff_col <= c + 1;
+-                                    if hit_indicator {
+-                                        let fi = item.file_idx;
+-                                        self.execute(TuiCommand::ToggleCollapseFile(Some(fi)));
+-                                        break;
+-                                    }
++                                let prev_row = self.row_idx;
++                                self.row_idx = i;
 +                                self.vis_line =
 +                                    (target_vis - s).min(nav_counts[i].saturating_sub(1));
- 
-                                 if shift {
-                                     let pivot = self.sel_pivot.unwrap_or(prev_row);
-                                     self.anchor = Some(pivot);
-@@ -368,33 +365,20 @@ impl AppState {
++
++                                if shift {
++                                    let pivot = self.sel_pivot.unwrap_or(prev_row);
++                                    self.anchor = Some(pivot);
++                                    self.confirmed_sel = self.compute_selection();
++                                    self.anchor = None;
++                                } else {
++                                    self.anchor = None;
++                                    self.confirmed_sel = None;
++                                    self.sel_pivot = Some(i);
+                                 }
++                                break;
                              }
+-
+-                            if let Some(item) = self.flat.get(i)
+-                                && !self.raw_diff
+-                                && item.is_bottom_gap_divider()
+-                            {
+-                                let seg_off = target_vis - s;
+-                                let gap = self.hunk_trailing_gap(item.file_idx);
+-                                let txt = crate::view::diff_grid::bottom_gap_divider_text(gap);
+-                                if wrapped_glyph_hit(&txt, "▲", seg_off, col, cw) {
+-                                    let last_hi = item.hunk_idx().unwrap_or(0);
+-                                    self.expand_hunk_below(item.file_idx, last_hi);
+-                                    break;
+-                                }
+-                            }
+-
+-                            let prev_row = self.row_idx;
+-                            self.row_idx = i;
+-                            self.vis_line = (target_vis - s).min(nav_counts[i].saturating_sub(1));
+-
+-                            if shift {
+-                                let pivot = self.sel_pivot.unwrap_or(prev_row);
+-                                self.anchor = Some(pivot);
+-                                self.confirmed_sel = self.compute_selection();
+-                                self.anchor = None;
+-                            } else {
+-                                self.anchor = None;
+-                                self.confirmed_sel = None;
+-                                self.sel_pivot = Some(i);
+-                            }
+-                            break;
                          }
                      }
                  }
-+            }
+             }
              TuiCommand::MouseDrag { row, col: _, shift } => {
                  let header_offset = self.last_viewport_start;
                  let vh = self.viewport_height;
--                if self.is_dragging_scrollbar {
++                tracing::debug!(
++                    row,
++                    shift,
++                    is_dragging_scrollbar = self.is_dragging_scrollbar,
++                    "MouseDrag"
++                );
+                 if self.is_dragging_scrollbar {
 -                    // Same exact mapping as click-seek: pointer row to
 -                    // scroll, no special cases.
 -                    //
@@ -145,29 +395,31 @@ index d353384..99d4f4a 100644
 -                    let max_scroll = total_vis.saturating_sub(vh);
 -                    let row_relative = row.saturating_sub(header_offset);
 -                    let target_vis = Self::scrollbar_scroll_for_row(vh, max_scroll, row_relative);
-                 tracing::debug!(
-                     row,
+-                    tracing::debug!(
+-                        row,
 -                        target_vis,
 -                        max_scroll,
 -                        prev_scroll = self.scroll,
 -                        "scrollbar drag"
-+                    shift,
-+                    is_dragging_scrollbar = self.is_dragging_scrollbar,
-+                    "MouseDrag"
-                 );
+-                    );
 -                    self.scroll_to_visual(target_vis);
-+                if self.is_dragging_scrollbar {
 +                    self.on_scrollbar_drag(row);
                  } else if row >= header_offset && row < header_offset + vh {
                      let prev_row = self.row_idx;
                      if self.anchor.is_none() {
                          let pivot = if shift {
-@@ -418,16 +402,119 @@ impl AppState {
+@@ -418,16 +402,119 @@
                          }
                      }
                  }
              }
 -            TuiCommand::EndMouseDrag => {
+-                self.is_dragging_scrollbar = false;
+-                if let Some(anchor) = self.anchor {
+-                    if anchor != self.row_idx {
+-                        self.confirmed_sel = self.compute_selection();
+-                    }
+-                    self.anchor = None;
 +            TuiCommand::EndMouseDrag => self.on_mouse_drag_end(),
 +        }
 +    }
@@ -235,8 +487,8 @@ index d353384..99d4f4a 100644
 +                    self.scrollbar_drag_grab = Some(grab);
 +                } else {
 +                    self.scrollbar_drag_grab = None;
-+                }
-+            }
+                 }
+             }
 +        } else {
 +            let target_vis =
 +                Self::scrollbar_scroll_for_row(track_h, vh, total_vis, header_vis, row);
@@ -273,23 +525,20 @@ index d353384..99d4f4a 100644
 +            is_dragging_scrollbar = self.is_dragging_scrollbar,
 +            "EndMouseDrag"
 +        );
-         self.is_dragging_scrollbar = false;
++        self.is_dragging_scrollbar = false;
 +        self.scrollbar_drag_grab = None;
-         if let Some(anchor) = self.anchor {
-             if anchor != self.row_idx {
-                 self.confirmed_sel = self.compute_selection();
-             }
-             self.anchor = None;
++        if let Some(anchor) = self.anchor {
++            if anchor != self.row_idx {
++                self.confirmed_sel = self.compute_selection();
++            }
++            self.anchor = None;
          }
      }
  }
--    }
--}
 diff --git a/crates/diffuse-tui/src/app/geometry.rs b/crates/diffuse-tui/src/app/geometry.rs
-index 8b16ee4..4d4f364 100644
 --- a/crates/diffuse-tui/src/app/geometry.rs
 +++ b/crates/diffuse-tui/src/app/geometry.rs
-@@ -215,25 +215,59 @@ impl AppState {
+@@ -215,25 +215,59 @@
          let (starts, _, _, _) = self.visual_geometry(content_width);
          starts.get(hs.flat).copied()
      }
@@ -312,10 +561,6 @@ index 8b16ee4..4d4f364 100644
      ) -> Option<usize> {
 -        if track_h <= 2 || total_vis_lines <= vh {
 +        if total_vis_lines <= vh {
-+            return None;
-+        }
-+        let max_thumb = track_h.saturating_sub(1);
-+        if max_thumb < Self::SCROLLBAR_MIN_THUMB_LINES {
              return None;
          }
 -        let max_thumb = track_h.saturating_sub(1).max(2);
@@ -324,6 +569,10 @@ index 8b16ee4..4d4f364 100644
 -                .round()
 -                .clamp(2.0, max_thumb as f64) as usize,
 -        )
++        let max_thumb = track_h.saturating_sub(1);
++        if max_thumb < Self::SCROLLBAR_MIN_THUMB_LINES {
++            return None;
++        }
 +        let min_thumb = ((track_h as f64 * Self::SCROLLBAR_MIN_PERCENT).round() as usize)
 +            .clamp(Self::SCROLLBAR_MIN_THUMB_LINES, max_thumb);
 +        let prop_thumb = ((vh as f64 / total_vis_lines as f64) * track_h as f64).round() as usize;
@@ -357,7 +606,7 @@ index 8b16ee4..4d4f364 100644
  
      /// Thumb `(offset, size)` for a scrollbar track of height `track_h`
      /// over `total_vis_lines` visual lines with a `vh`-high viewport at
-@@ -266,9 +300,11 @@ impl AppState {
+@@ -266,9 +300,11 @@
              let interior_max = max_scroll.saturating_sub(1);
              if interior_max > interior_min {
                  let t = (scroll.saturating_sub(interior_min) as f64)
@@ -370,7 +619,7 @@ index 8b16ee4..4d4f364 100644
                  1
              }
          } else {
-@@ -277,31 +313,77 @@ impl AppState {
+@@ -277,31 +313,77 @@
          .min(span);
          Some((thumb_offset, thumb_size))
      }
@@ -378,10 +627,6 @@ index 8b16ee4..4d4f364 100644
 -    /// Scroll position for a scrollbar pointer at track row `row`: one
 -    /// exact mapping used identically by click-seek and drag —
 -    /// proportional throughout:
--    ///
--    /// ```text
--    /// scroll = round(clamp(row, 0, H−1) · max_scroll / (H−1))
--    /// ```
 +    /// Scroll position for a target thumb offset in `0..=span`.
 +    pub(crate) fn scrollbar_scroll_for_offset(
 +        track_h: usize,
@@ -420,6 +665,10 @@ index 8b16ee4..4d4f364 100644
 +    /// Scroll position for a scrollbar pointer at track row `row`: exact
 +    /// invertible mapping used identically by click-seek and drag.
      ///
+-    /// ```text
+-    /// scroll = round(clamp(row, 0, H−1) · max_scroll / (H−1))
+-    /// ```
+-    ///
 -    /// Pointer row 0 always yields scroll 0 and the last track row always
 -    /// yields `max_scroll`; everything between is proportional with no
 -    /// flats, so the thumb moves on every pointer row and never sticks or
@@ -463,11 +712,277 @@ index 8b16ee4..4d4f364 100644
  
      /// Computes full visual layout mapping: starts, counts, `seg_counts`, and
      /// total visual lines. Always freshly computed; frame rendering should
+diff --git a/crates/diffuse-tui/src/app/tests.rs b/crates/diffuse-tui/src/app/tests.rs
+--- a/crates/diffuse-tui/src/app/tests.rs
++++ b/crates/diffuse-tui/src/app/tests.rs
+@@ -2133,27 +2133,28 @@
+     );
+     state.render_frame(80, 30);
+     let vh = state.viewport_height;
+     let track_h = state.screen_height;
+-    let header_offset = state.last_viewport_start;
+     state.scroll_to_visual(20);
+     state.render_frame(80, 30);
+     let scrolled = state.scroll;
+     assert!(
+         scrolled > 0,
+         "must be scrolled into the interior, got {scrolled}"
+     );
+     let cw = state.last_content_width;
+-    let (_, _, _, total) = state.visual_geometry(cw);
++    let (counts, _, _, total) = state.visual_geometry(cw);
++    let header_vis = counts.first().copied().unwrap_or(1);
+     let max_scroll = total.saturating_sub(vh);
+ 
+-    // Clicking the thumb row seeks exactly like a track click: the mapping
+-    // uses the viewport-relative row and viewport height.
+-    let thumb_row = header_offset + vh / 2;
+-    let row_relative = thumb_row.saturating_sub(header_offset);
+-    let want = AppState::scrollbar_scroll_for_row(vh, max_scroll, row_relative);
++    // Clicking the track seeks exactly according to the formula: the mapping
++    // uses the pointer row on the full-height scrollbar track.
++    let (thumb_off, _) = AppState::scrollbar_thumb_for(track_h, vh, total, scrolled, header_vis)
++        .expect("scrollbar must apply");
++    let track_row = if thumb_off > 2 { 1 } else { track_h - 2 };
++    let want = AppState::scrollbar_scroll_for_row(track_h, vh, total, header_vis, track_row);
+     state.execute(TuiCommand::MouseClick {
+-        row: thumb_row,
++        row: track_row,
+         col: cw,
+         shift: false,
+     });
+     assert!(
+@@ -2161,9 +2162,9 @@
+         "bar-column click must start a drag"
+     );
+     assert_eq!(
+         state.scroll, want,
+-        "bar-column click must seek to the pointer row"
++        "bar-column click on empty track must seek to the pointer row"
+     );
+ 
+     state.execute(TuiCommand::MouseClick {
+         row: 0,
+@@ -2182,8 +2183,89 @@
+         "last row click must seek to max scroll"
+     );
+ }
+ 
++#[test]
++fn test_scrollbar_click_on_thumb_does_not_snap() {
++    let mut diff =
++        String::from("diff --git a/a.rs b/a.rs\n--- a/a.rs\n+++ b/a.rs\n@@ -1,1 +1,60 @@\n-old\n");
++    for i in 1..=60 {
++        diff.push_str(&format!("+line {i}\n"));
++    }
++    let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
++    state.render_frame(80, 30);
++    let vh = state.viewport_height;
++    let track_h = state.screen_height;
++    state.scroll_to_visual(20);
++    state.render_frame(80, 30);
++    let scrolled = state.scroll;
++    assert_eq!(scrolled, 20);
++    let cw = state.last_content_width;
++    let (counts, _, _, total) = state.visual_geometry(cw);
++    let header_vis = counts.first().copied().unwrap_or(1);
++    let (thumb_off, thumb_size) =
++        AppState::scrollbar_thumb_for(track_h, vh, total, scrolled, header_vis)
++            .expect("scrollbar must apply");
++    assert!(thumb_size >= 3, "need thumb size of at least 3 rows");
++
++    // Click near the bottom of the thumb (low on the thumb)
++    let click_row = thumb_off + thumb_size - 1;
++    state.execute(TuiCommand::MouseClick {
++        row: click_row,
++        col: cw,
++        shift: false,
++    });
++
++    assert!(
++        state.is_dragging_scrollbar,
++        "click must start scrollbar drag"
++    );
++    assert_eq!(
++        state.scrollbar_drag_grab,
++        Some(thumb_size - 1),
++        "grab offset must record distance from thumb top"
++    );
++    assert_eq!(
++        state.scroll, 20,
++        "clicking on the thumb must not adjust scroll position (no snap)"
++    );
++
++    // Dragging down by 1 row moves thumb by 1 offset
++    state.execute(TuiCommand::MouseDrag {
++        row: click_row + 1,
++        col: cw,
++        shift: false,
++    });
++    let want_offset = thumb_off + 1;
++    let want_scroll =
++        AppState::scrollbar_scroll_for_offset(track_h, vh, total, header_vis, want_offset);
++    assert_eq!(
++        state.scroll, want_scroll,
++        "dragging must move relative to grab offset"
++    );
++
++    // Releasing clears drag and grab state
++    state.execute(TuiCommand::EndMouseDrag);
++    assert!(!state.is_dragging_scrollbar);
++    assert_eq!(state.scrollbar_drag_grab, None);
++
++    // Clicking outside the thumb on the track (at top row 0) MUST snap immediately
++    assert!(thumb_off > 0);
++    state.execute(TuiCommand::MouseClick {
++        row: 0,
++        col: cw,
++        shift: false,
++    });
++    assert!(state.is_dragging_scrollbar);
++    assert_eq!(state.scroll, 0, "clicking on empty track must snap");
++}
++
+ #[test]
+ fn test_scrollbar_drag_follows_formula_monotonically() {
+     // Dragging maps pointer rows to scrolls exactly, monotonically, with
+     // exact extremes — no flats, no jumps.
+@@ -2201,23 +2283,27 @@
+     );
+     state.render_frame(80, 24);
+     let vh = state.viewport_height;
+     let track_h = state.screen_height;
+-    let header_offset = state.last_viewport_start;
+     state.scroll_to_visual(20);
+     state.render_frame(80, 24);
+     assert!(state.scroll > 0, "must be scrolled into the interior");
+     let cw = state.last_content_width;
+-    let (_, _, _, total) = state.visual_geometry(cw);
++    let (counts, _, _, total) = state.visual_geometry(cw);
++    let header_vis = counts.first().copied().unwrap_or(1);
+     let max_scroll = total.saturating_sub(vh);
+     assert!(max_scroll >= track_h, "need room for a strict sweep");
+ 
++    let (thumb_off, _) =
++        AppState::scrollbar_thumb_for(track_h, vh, total, state.scroll, header_vis)
++            .expect("scrollbar must apply");
+     state.execute(TuiCommand::MouseClick {
+-        row: track_h / 2,
++        row: thumb_off,
+         col: cw,
+         shift: false,
+     });
+     assert!(state.is_dragging_scrollbar);
++    assert_eq!(state.scrollbar_drag_grab, Some(0));
+ 
+     let mut prev = usize::MAX;
+     let mut first = true;
+     for r in 0..track_h {
+@@ -2225,10 +2311,9 @@
+             row: r,
+             col: cw,
+             shift: false,
+         });
+-        let row_relative = r.saturating_sub(header_offset);
+-        let want = AppState::scrollbar_scroll_for_row(vh, max_scroll, row_relative);
++        let want = AppState::scrollbar_scroll_for_offset(track_h, vh, total, header_vis, r);
+         assert_eq!(
+             state.scroll, want,
+             "drag to row {r} must follow the formula"
+         );
+@@ -2301,8 +2386,82 @@
+         "last row must yield max scroll from any grab"
+     );
+ }
+ 
++#[test]
++fn test_scrollbar_touch_scroll_inverts_and_scales_speed() {
++    let mut diff =
++        String::from("diff --git a/a.rs b/a.rs\n--- a/a.rs\n+++ b/a.rs\n@@ -1,1 +1,100 @@\n-old\n");
++    for i in 1..=100 {
++        diff.push_str(&format!("+line {i}\n"));
++    }
++    let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
++    let mut state = AppState::new(
++        out,
++        "test_repo".into(),
++        temp_notes_path(),
++        crate::render::DiffuseTheme::DEFAULT,
++    );
++    state.render_frame(50, 20);
++    let cw = state.last_content_width;
++    let track_h = state.screen_height;
++    let vh = state.viewport_height;
++    let (_, _, _, total_vis) = state.cached_geometry_tuple(cw);
++    let expected_step = AppState::scrollbar_step(track_h, vh, total_vis, 3);
++
++    assert_eq!(state.scroll, 0);
++
++    // In scrollbar column (col >= cw), MouseScrollUp (finger moving down on mobile
++    // touch) scrolls DOWN by the scaled track step:
++    state.execute(TuiCommand::MouseScrollUp {
++        n: 3,
++        row: 10,
++        col: cw,
++    });
++    assert_eq!(state.scroll, expected_step);
++
++    // In penultimate column (col == cw - 1), MouseScrollDown also operates the
++    // scrollbar during drag gestures:
++    state.execute(TuiCommand::MouseScrollDown {
++        n: 3,
++        row: 10,
++        col: cw.saturating_sub(1),
++    });
++    assert_eq!(state.scroll, 0);
++
++    // In content area further in (col < cw - 1), normal viewport scrolling applies:
++    state.execute(TuiCommand::MouseScrollDown {
++        n: 3,
++        row: 10,
++        col: cw.saturating_sub(2),
++    });
++    assert_eq!(state.scroll, 3);
++
++    // Tapping / clicking in the penultimate column (col == cw - 1) must NOT
++    // activate scrollbar dragging:
++    state.execute(TuiCommand::MouseClick {
++        row: 10,
++        col: cw.saturating_sub(1),
++        shift: false,
++    });
++    assert!(
++        !state.is_dragging_scrollbar,
++        "clicking penultimate column must not be treated as scrollbar"
++    );
++
++    // Tapping / clicking in the scrollbar column (col >= cw) DOES activate
++    // scrollbar:
++    state.execute(TuiCommand::MouseClick {
++        row: 10,
++        col: cw,
++        shift: false,
++    });
++    assert!(
++        state.is_dragging_scrollbar,
++        "clicking scrollbar column must activate scrollbar"
++    );
++}
++
+ #[test]
+ fn test_scrollbar_column_spans_full_height() {
+     // The bar column must run the whole terminal height, including the
+     // header and ribbon rows — not just the viewport.
 diff --git a/crates/diffuse-tui/src/app/geometry/tests.rs b/crates/diffuse-tui/src/app/geometry/tests.rs
-index 912eca5..f160ee6 100644
 --- a/crates/diffuse-tui/src/app/geometry/tests.rs
 +++ b/crates/diffuse-tui/src/app/geometry/tests.rs
-@@ -378,32 +378,172 @@ fn test_scrollbar_thumb_large_content_smooth_at_bottom() {
+@@ -378,32 +378,172 @@
          "scrolling 1 line up in large file must move thumb by exactly 1 row, got jump from {off_bottom} to {off_prev}"
      );
  }
@@ -649,7 +1164,7 @@ index 912eca5..f160ee6 100644
  fn test_wrapped_line_never_overflows_scrollbar_gutter() {
      let diff = r#"diff --git a/render.txt b/render.txt
  --- a/render.txt
-@@ -459,4 +599,27 @@ fn test_wrapped_line_never_overflows_scrollbar_gutter() {
+@@ -459,4 +599,27 @@
              "frame row {i} must never exceed terminal width 50"
          );
      }
@@ -677,319 +1192,3 @@ index 912eca5..f160ee6 100644
 +    //    total=25 -> max_scroll=5, span=21, round(5/21)=0 -> clamped to 3
 +    assert_eq!(AppState::scrollbar_step(24, 20, 25, 3), 3);
 +}
-diff --git a/crates/diffuse-tui/src/app/tests.rs b/crates/diffuse-tui/src/app/tests.rs
-index 801b039..d9dc492 100644
---- a/crates/diffuse-tui/src/app/tests.rs
-+++ b/crates/diffuse-tui/src/app/tests.rs
-@@ -2133,27 +2133,28 @@ fn test_scrollbar_click_seeks_from_pointer_row() {
-     );
-     state.render_frame(80, 30);
-     let vh = state.viewport_height;
-     let track_h = state.screen_height;
--    let header_offset = state.last_viewport_start;
-     state.scroll_to_visual(20);
-     state.render_frame(80, 30);
-     let scrolled = state.scroll;
-     assert!(
-         scrolled > 0,
-         "must be scrolled into the interior, got {scrolled}"
-     );
-     let cw = state.last_content_width;
--    let (_, _, _, total) = state.visual_geometry(cw);
-+    let (counts, _, _, total) = state.visual_geometry(cw);
-+    let header_vis = counts.first().copied().unwrap_or(1);
-     let max_scroll = total.saturating_sub(vh);
- 
--    // Clicking the thumb row seeks exactly like a track click: the mapping
--    // uses the viewport-relative row and viewport height.
--    let thumb_row = header_offset + vh / 2;
--    let row_relative = thumb_row.saturating_sub(header_offset);
--    let want = AppState::scrollbar_scroll_for_row(vh, max_scroll, row_relative);
-+    // Clicking the track seeks exactly according to the formula: the mapping
-+    // uses the pointer row on the full-height scrollbar track.
-+    let (thumb_off, _) = AppState::scrollbar_thumb_for(track_h, vh, total, scrolled, header_vis)
-+        .expect("scrollbar must apply");
-+    let track_row = if thumb_off > 2 { 1 } else { track_h - 2 };
-+    let want = AppState::scrollbar_scroll_for_row(track_h, vh, total, header_vis, track_row);
-     state.execute(TuiCommand::MouseClick {
--        row: thumb_row,
-+        row: track_row,
-         col: cw,
-         shift: false,
-     });
-     assert!(
-@@ -2161,9 +2162,9 @@ fn test_scrollbar_click_seeks_from_pointer_row() {
-         "bar-column click must start a drag"
-     );
-     assert_eq!(
-         state.scroll, want,
--        "bar-column click must seek to the pointer row"
-+        "bar-column click on empty track must seek to the pointer row"
-     );
- 
-     state.execute(TuiCommand::MouseClick {
-         row: 0,
-@@ -2182,8 +2183,89 @@ fn test_scrollbar_click_seeks_from_pointer_row() {
-         "last row click must seek to max scroll"
-     );
- }
- 
-+#[test]
-+fn test_scrollbar_click_on_thumb_does_not_snap() {
-+    let mut diff =
-+        String::from("diff --git a/a.rs b/a.rs\n--- a/a.rs\n+++ b/a.rs\n@@ -1,1 +1,60 @@\n-old\n");
-+    for i in 1..=60 {
-+        diff.push_str(&format!("+line {i}\n"));
-+    }
-+    let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-+    state.render_frame(80, 30);
-+    let vh = state.viewport_height;
-+    let track_h = state.screen_height;
-+    state.scroll_to_visual(20);
-+    state.render_frame(80, 30);
-+    let scrolled = state.scroll;
-+    assert_eq!(scrolled, 20);
-+    let cw = state.last_content_width;
-+    let (counts, _, _, total) = state.visual_geometry(cw);
-+    let header_vis = counts.first().copied().unwrap_or(1);
-+    let (thumb_off, thumb_size) =
-+        AppState::scrollbar_thumb_for(track_h, vh, total, scrolled, header_vis)
-+            .expect("scrollbar must apply");
-+    assert!(thumb_size >= 3, "need thumb size of at least 3 rows");
-+
-+    // Click near the bottom of the thumb (low on the thumb)
-+    let click_row = thumb_off + thumb_size - 1;
-+    state.execute(TuiCommand::MouseClick {
-+        row: click_row,
-+        col: cw,
-+        shift: false,
-+    });
-+
-+    assert!(
-+        state.is_dragging_scrollbar,
-+        "click must start scrollbar drag"
-+    );
-+    assert_eq!(
-+        state.scrollbar_drag_grab,
-+        Some(thumb_size - 1),
-+        "grab offset must record distance from thumb top"
-+    );
-+    assert_eq!(
-+        state.scroll, 20,
-+        "clicking on the thumb must not adjust scroll position (no snap)"
-+    );
-+
-+    // Dragging down by 1 row moves thumb by 1 offset
-+    state.execute(TuiCommand::MouseDrag {
-+        row: click_row + 1,
-+        col: cw,
-+        shift: false,
-+    });
-+    let want_offset = thumb_off + 1;
-+    let want_scroll =
-+        AppState::scrollbar_scroll_for_offset(track_h, vh, total, header_vis, want_offset);
-+    assert_eq!(
-+        state.scroll, want_scroll,
-+        "dragging must move relative to grab offset"
-+    );
-+
-+    // Releasing clears drag and grab state
-+    state.execute(TuiCommand::EndMouseDrag);
-+    assert!(!state.is_dragging_scrollbar);
-+    assert_eq!(state.scrollbar_drag_grab, None);
-+
-+    // Clicking outside the thumb on the track (at top row 0) MUST snap immediately
-+    assert!(thumb_off > 0);
-+    state.execute(TuiCommand::MouseClick {
-+        row: 0,
-+        col: cw,
-+        shift: false,
-+    });
-+    assert!(state.is_dragging_scrollbar);
-+    assert_eq!(state.scroll, 0, "clicking on empty track must snap");
-+}
-+
- #[test]
- fn test_scrollbar_drag_follows_formula_monotonically() {
-     // Dragging maps pointer rows to scrolls exactly, monotonically, with
-     // exact extremes — no flats, no jumps.
-@@ -2201,23 +2283,27 @@ fn test_scrollbar_drag_follows_formula_monotonically() {
-     );
-     state.render_frame(80, 24);
-     let vh = state.viewport_height;
-     let track_h = state.screen_height;
--    let header_offset = state.last_viewport_start;
-     state.scroll_to_visual(20);
-     state.render_frame(80, 24);
-     assert!(state.scroll > 0, "must be scrolled into the interior");
-     let cw = state.last_content_width;
--    let (_, _, _, total) = state.visual_geometry(cw);
-+    let (counts, _, _, total) = state.visual_geometry(cw);
-+    let header_vis = counts.first().copied().unwrap_or(1);
-     let max_scroll = total.saturating_sub(vh);
-     assert!(max_scroll >= track_h, "need room for a strict sweep");
- 
-+    let (thumb_off, _) =
-+        AppState::scrollbar_thumb_for(track_h, vh, total, state.scroll, header_vis)
-+            .expect("scrollbar must apply");
-     state.execute(TuiCommand::MouseClick {
--        row: track_h / 2,
-+        row: thumb_off,
-         col: cw,
-         shift: false,
-     });
-     assert!(state.is_dragging_scrollbar);
-+    assert_eq!(state.scrollbar_drag_grab, Some(0));
- 
-     let mut prev = usize::MAX;
-     let mut first = true;
-     for r in 0..track_h {
-@@ -2225,10 +2311,9 @@ fn test_scrollbar_drag_follows_formula_monotonically() {
-             row: r,
-             col: cw,
-             shift: false,
-         });
--        let row_relative = r.saturating_sub(header_offset);
--        let want = AppState::scrollbar_scroll_for_row(vh, max_scroll, row_relative);
-+        let want = AppState::scrollbar_scroll_for_offset(track_h, vh, total, header_vis, r);
-         assert_eq!(
-             state.scroll, want,
-             "drag to row {r} must follow the formula"
-         );
-@@ -2301,8 +2386,82 @@ fn test_scrollbar_drag_extremes_from_any_grab() {
-         "last row must yield max scroll from any grab"
-     );
- }
- 
-+#[test]
-+fn test_scrollbar_touch_scroll_inverts_and_scales_speed() {
-+    let mut diff =
-+        String::from("diff --git a/a.rs b/a.rs\n--- a/a.rs\n+++ b/a.rs\n@@ -1,1 +1,100 @@\n-old\n");
-+    for i in 1..=100 {
-+        diff.push_str(&format!("+line {i}\n"));
-+    }
-+    let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
-+    let mut state = AppState::new(
-+        out,
-+        "test_repo".into(),
-+        temp_notes_path(),
-+        crate::render::DiffuseTheme::DEFAULT,
-+    );
-+    state.render_frame(50, 20);
-+    let cw = state.last_content_width;
-+    let track_h = state.screen_height;
-+    let vh = state.viewport_height;
-+    let (_, _, _, total_vis) = state.cached_geometry_tuple(cw);
-+    let expected_step = AppState::scrollbar_step(track_h, vh, total_vis, 3);
-+
-+    assert_eq!(state.scroll, 0);
-+
-+    // In scrollbar column (col >= cw), MouseScrollUp (finger moving down on mobile
-+    // touch) scrolls DOWN by the scaled track step:
-+    state.execute(TuiCommand::MouseScrollUp {
-+        n: 3,
-+        row: 10,
-+        col: cw,
-+    });
-+    assert_eq!(state.scroll, expected_step);
-+
-+    // In penultimate column (col == cw - 1), MouseScrollDown also operates the
-+    // scrollbar during drag gestures:
-+    state.execute(TuiCommand::MouseScrollDown {
-+        n: 3,
-+        row: 10,
-+        col: cw.saturating_sub(1),
-+    });
-+    assert_eq!(state.scroll, 0);
-+
-+    // In content area further in (col < cw - 1), normal viewport scrolling applies:
-+    state.execute(TuiCommand::MouseScrollDown {
-+        n: 3,
-+        row: 10,
-+        col: cw.saturating_sub(2),
-+    });
-+    assert_eq!(state.scroll, 3);
-+
-+    // Tapping / clicking in the penultimate column (col == cw - 1) must NOT
-+    // activate scrollbar dragging:
-+    state.execute(TuiCommand::MouseClick {
-+        row: 10,
-+        col: cw.saturating_sub(1),
-+        shift: false,
-+    });
-+    assert!(
-+        !state.is_dragging_scrollbar,
-+        "clicking penultimate column must not be treated as scrollbar"
-+    );
-+
-+    // Tapping / clicking in the scrollbar column (col >= cw) DOES activate
-+    // scrollbar:
-+    state.execute(TuiCommand::MouseClick {
-+        row: 10,
-+        col: cw,
-+        shift: false,
-+    });
-+    assert!(
-+        state.is_dragging_scrollbar,
-+        "clicking scrollbar column must activate scrollbar"
-+    );
-+}
-+
- #[test]
- fn test_scrollbar_column_spans_full_height() {
-     // The bar column must run the whole terminal height, including the
-     // header and ribbon rows — not just the viewport.
-diff --git a/crates/diffuse-tui/src/command.rs b/crates/diffuse-tui/src/command.rs
-index 88e74ad..4b8c694 100644
---- a/crates/diffuse-tui/src/command.rs
-+++ b/crates/diffuse-tui/src/command.rs
-@@ -70,10 +70,18 @@ pub enum TuiCommand {
-         row: usize,
-         col: usize,
-         shift: bool,
-     },
--    MouseScrollUp(usize),
--    MouseScrollDown(usize),
-+    MouseScrollUp {
-+        n: usize,
-+        row: usize,
-+        col: usize,
-+    },
-+    MouseScrollDown {
-+        n: usize,
-+        row: usize,
-+        col: usize,
-+    },
-     MouseDrag {
-         row: usize,
-         col: usize,
-         shift: bool,
-diff --git a/crates/diffuse-tui/src/event.rs b/crates/diffuse-tui/src/event.rs
-index 1d4ecdd..b3a90f7 100644
---- a/crates/diffuse-tui/src/event.rs
-+++ b/crates/diffuse-tui/src/event.rs
-@@ -324,14 +324,16 @@ fn handle_mouse_event(state: &mut AppState, mouse: MouseEvent) {
-     let col = mouse.column as usize;
-     let row = mouse.row as usize;
-     let shift = mouse.modifiers.contains(KeyModifiers::SHIFT);
- 
-+    tracing::debug!(kind = ?mouse.kind, row, col, shift, "tui raw mouse event");
-+
-     match mouse.kind {
-         MouseEventKind::ScrollDown => {
--            state.execute(TuiCommand::MouseScrollDown(3));
-+            state.execute(TuiCommand::MouseScrollDown { n: 3, row, col });
-         }
-         MouseEventKind::ScrollUp => {
--            state.execute(TuiCommand::MouseScrollUp(3));
-+            state.execute(TuiCommand::MouseScrollUp { n: 3, row, col });
-         }
-         MouseEventKind::Down(MouseButton::Left) => {
-             state.execute(TuiCommand::MouseClick { row, col, shift });
-         }
