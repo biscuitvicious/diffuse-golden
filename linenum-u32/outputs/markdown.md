@@ -1,30 +1,30 @@
 ### Diff Summary
 
-**26 files changed**: **-928** deletions, **+1088** additions
+**26 files changed**: **-949** deletions, **+1109** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `CODE_STYLE.md` | `8kB ➞ 9kB` | -1 | +1 |
 | `crates/diffuse-core/src/apply.rs` | `10kB` | -6 | +18 |
 | `crates/diffuse-core/src/cluster.rs` | `9kB` | -3 | +5 |
-| `crates/diffuse-core/src/collapse.rs` | `86kB` | -102 | +94 |
+| `crates/diffuse-core/src/collapse.rs` | `86kB` | -111 | +103 |
 | `crates/diffuse-core/src/counts.rs` | `6kB` | -4 | +4 |
 | `crates/diffuse-core/src/merge.rs` | `16kB ➞ 17kB` | -10 | +20 |
 | `crates/diffuse-core/src/moves.rs` | `5kB` | -16 | +18 |
 | `crates/diffuse-core/src/old_content.rs` | `7kB` | -6 | +8 |
-| `crates/diffuse-core/src/parse.rs` | `29kB ➞ 32kB` | -184 | +304 |
-| `crates/diffuse-core/src/pipeline.rs` | `54kB` | -39 | +50 |
+| `crates/diffuse-core/src/parse.rs` | `29kB ➞ 32kB` | -185 | +305 |
+| `crates/diffuse-core/src/pipeline.rs` | `54kB` | -41 | +52 |
 | `crates/diffuse-core/src/shift.rs` | `16kB` | -18 | +18 |
 | `crates/diffuse-core/src/visible.rs` | `1.3kB` | -2 | +6 |
-| `crates/diffuse-core/src/wire.rs` | `59kB` | -33 | +54 |
+| `crates/diffuse-core/src/wire.rs` | `59kB` | -40 | +61 |
 | `crates/diffuse-core/src/apply/tests.rs` | `2.7kB ➞ 2.4kB` | -11 | +7 |
 | `crates/diffuse-core/src/cluster/dp.rs` | `125kB` | -20 | +28 |
 | `crates/diffuse-core/src/cluster/pairing.rs` | `29kB` | -10 | +10 |
 | `crates/diffuse-core/src/cluster/tests.rs` | `112kB ➞ 105kB` | -229 | +204 |
-| `crates/diffuse-core/src/collapse/tests.rs` | `88kB` | -43 | +49 |
+| `crates/diffuse-core/src/collapse/tests.rs` | `88kB` | -44 | +50 |
 | `crates/diffuse-core/src/counts/tests.rs` | `4.3kB` | -3 | +3 |
 | `crates/diffuse-core/src/lcs/tests.rs` | `37kB` | -10 | +5 |
-| `crates/diffuse-core/src/merge/tests.rs` | `27kB` | -47 | +36 |
+| `crates/diffuse-core/src/merge/tests.rs` | `27kB` | -48 | +37 |
 | `crates/diffuse-core/src/moves/tests.rs` | `11kB` | -3 | +3 |
 | `crates/diffuse-core/src/parse/tests.rs` | `7kB ➞ 9kB` | -5 | +68 |
 | `crates/diffuse-core/src/pipeline/tests.rs` | `88kB` | -19 | +13 |
@@ -151,7 +151,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/collapse.rs</b> <code>(86kB: -102 +94)</code></summary>
+<summary><b>crates/diffuse-core/src/collapse.rs</b> <code>(86kB: -111 +103)</code></summary>
 
 ```diff
 @@ -281,16 +281,16 @@
@@ -863,7 +863,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/parse.rs</b> <code>(29kB ➞ 32kB: -184 +304)</code></summary>
+<summary><b>crates/diffuse-core/src/parse.rs</b> <code>(29kB ➞ 32kB: -185 +305)</code></summary>
 
 ```diff
 @@ -1,17 +1,12 @@
@@ -1564,7 +1564,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/pipeline.rs</b> <code>(54kB: -39 +50)</code></summary>
+<summary><b>crates/diffuse-core/src/pipeline.rs</b> <code>(54kB: -41 +52)</code></summary>
 
 ```diff
 @@ -23,9 +23,8 @@
@@ -1896,7 +1896,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/wire.rs</b> <code>(59kB: -33 +54)</code></summary>
+<summary><b>crates/diffuse-core/src/wire.rs</b> <code>(59kB: -40 +61)</code></summary>
 
 ```diff
 @@ -16,9 +16,9 @@
@@ -3867,7 +3867,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/collapse/tests.rs</b> <code>(88kB: -43 +49)</code></summary>
+<summary><b>crates/diffuse-core/src/collapse/tests.rs</b> <code>(88kB: -44 +50)</code></summary>
 
 ```diff
 @@ -7,53 +7,55 @@
@@ -4253,7 +4253,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/merge/tests.rs</b> <code>(27kB: -47 +36)</code></summary>
+<summary><b>crates/diffuse-core/src/merge/tests.rs</b> <code>(27kB: -48 +37)</code></summary>
 
 ```diff
 @@ -2,18 +2,19 @@

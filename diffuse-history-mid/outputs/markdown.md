@@ -1,32 +1,32 @@
 ### Diff Summary
 
-**204 files changed**: **-10362** deletions, **+40456** additions
+**204 files changed**: **-10384** deletions, **+40481** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `AGENTS.md` | `6kB ➞ 9kB` | -11 | +49 |
 | `CODE_STYLE.md` | `4.8kB ➞ 8kB` | -17 | +52 |
 | `Cargo.lock` | `7kB ➞ 59kB` | -4 | +2201 |
-| `Cargo.toml` | `1.4kB ➞ 1.3kB` | -24 | +29 |
-| `README.md` | `5kB ➞ 11kB` | -96 | +307 |
+| `Cargo.toml` | `1.4kB ➞ 1.3kB` | -25 | +30 |
+| `README.md` | `5kB ➞ 11kB` | -102 | +313 |
 | `TODO.md` | `2.4kB ➞ 11kB` | -11 | +47 |
-| `scripts/check.sh` | `1.8kB ➞ 3.7kB` | -13 | +67 |
+| `scripts/check.sh` | `1.8kB ➞ 3.7kB` | -14 | +68 |
 | `tests/AGENTS.md` | `6kB ➞ 9kB` | -16 | +91 |
-| `extension/pi/AGENTS.md` | `13kB ➞ 1.9kB` | -218 | +26 |
+| `extension/pi/AGENTS.md` | `13kB ➞ 1.9kB` | -219 | +27 |
 | `extension/pi/README.md` | `3.2kB` | -2 | +2 |
 | `extension/pi/index.ts` | `39B ➞ 97B` | -0 | +5 |
 | `extension/pi/package.json` | `0.6kB ➞ 460B` | -4 | +2 |
-| `extension/pi/review.ts` | `6kB ➞ 2kB` | -180 | +37 |
-| `extension/pi/scripts/build-bin.sh` | `0.6kB ➞ 0.9kB` | -5 | +11 |
+| `extension/pi/review.ts` | `6kB ➞ 2kB` | -180 | +40 |
+| `extension/pi/scripts/build-bin.sh` | `0.6kB ➞ 0.9kB` | -4 | +10 |
 | `extension/pi/scripts/install.sh` | `1.3kB` | -1 | +2 |
-| `extension/pi/src/backend.ts` | `6kB ➞ 2.3kB` | -124 | +5 |
+| `extension/pi/src/backend.ts` | `6kB ➞ 2.3kB` | -125 | +6 |
 | `extension/pi/src/persistence.ts` | `3.8kB ➞ 0.7kB` | -115 | +12 |
 | `extension/pi/test/runner.ts` | `54B ➞ 88B` | -2 | +6 |
-| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, 6kB ➞ 7kB` | -39 | +57 |
+| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, 6kB ➞ 7kB` | -42 | +60 |
 | `src/shift/tests.rs -> crates/diffuse-core/src/shift/tests.rs` | `renamed, 9kB ➞ 11kB` | -36 | +89 |
 | `src/parse/mod.rs -> crates/diffuse-core/src/parse/mod.rs` | `renamed, 17kB ➞ 20kB` | -35 | +127 |
 | `src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs` | `renamed, 3.1kB` | -5 | +6 |
-| `src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs` | `renamed, 20kB ➞ 21kB` | -130 | +172 |
+| `src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs` | `renamed, 20kB ➞ 21kB` | -132 | +174 |
 | `plan/Atomic Cluster Transformation.md -> done/Atomic Cluster Transformation.md` | `renamed, 11kB ➞ 12kB` | -15 | +23 |
 | `src/lcs/tests.rs -> crates/diffuse-core/src/lcs/tests.rs` | `renamed, 9kB ➞ 12kB` | -6 | +94 |
 | `src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs` | `renamed, 12kB ➞ 13kB` | -6 | +17 |
@@ -34,7 +34,7 @@
 | `src/similarity/tests.rs -> crates/diffuse-core/src/similarity/tests.rs` | `renamed, 2.9kB ➞ 2.8kB` | -11 | +14 |
 | `src/apply.rs -> crates/diffuse-core/src/apply/mod.rs` | `renamed, 12kB ➞ 10kB` | -46 | +1 |
 | `src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs` | `renamed, 45kB` | -170 | +173 |
-| `src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs` | `renamed, 18kB ➞ 28kB` | -80 | +401 |
+| `src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs` | `renamed, 18kB ➞ 28kB` | -88 | +409 |
 | `src/syntax/tests.rs -> crates/diffuse-syntax/src/tests.rs` | `renamed, 10kB ➞ 15kB` | -12 | +158 |
 | `src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs` | `renamed, 8kB ➞ 7kB` | -43 | +36 |
 | `src/parse/tests.rs -> crates/diffuse-core/src/parse/tests.rs` | `renamed, 3.5kB ➞ 4.4kB` | -0 | +36 |
@@ -2839,7 +2839,7 @@
 </details>
 
 <details open>
-<summary><b>Cargo.toml</b> <code>(1.4kB ➞ 1.3kB: -24 +29)</code></summary>
+<summary><b>Cargo.toml</b> <code>(1.4kB ➞ 1.3kB: -25 +30)</code></summary>
 
 ```diff
 @@ -1,31 +1,39 @@
@@ -2922,7 +2922,7 @@
 </details>
 
 <details open>
-<summary><b>README.md</b> <code>(5kB ➞ 11kB: -96 +307)</code></summary>
+<summary><b>README.md</b> <code>(5kB ➞ 11kB: -102 +313)</code></summary>
 
 ```diff
 @@ -1,124 +1,334 @@
@@ -3445,7 +3445,7 @@
 </details>
 
 <details open>
-<summary><b>scripts/check.sh</b> <code>(1.8kB ➞ 3.7kB: -13 +67)</code></summary>
+<summary><b>scripts/check.sh</b> <code>(1.8kB ➞ 3.7kB: -14 +68)</code></summary>
 
 ```diff
 @@ -8,8 +8,9 @@
@@ -3715,7 +3715,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/AGENTS.md</b> <code>(13kB ➞ 1.9kB: -218 +26)</code></summary>
+<summary><b>extension/pi/AGENTS.md</b> <code>(13kB ➞ 1.9kB: -219 +27)</code></summary>
 
 ```diff
 @@ -1,234 +1,41 @@
@@ -4056,7 +4056,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/review.ts</b> <code>(6kB ➞ 2kB: -180 +37)</code></summary>
+<summary><b>extension/pi/review.ts</b> <code>(6kB ➞ 2kB: -180 +40)</code></summary>
 
 ```diff
 @@ -1,51 +1,16 @@
@@ -4311,7 +4311,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/scripts/build-bin.sh</b> <code>(0.6kB ➞ 0.9kB: -5 +11)</code></summary>
+<summary><b>extension/pi/scripts/build-bin.sh</b> <code>(0.6kB ➞ 0.9kB: -4 +10)</code></summary>
 
 ```diff
 @@ -6,12 +6,18 @@
@@ -4365,7 +4365,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/src/backend.ts</b> <code>(6kB ➞ 2.3kB: -124 +5)</code></summary>
+<summary><b>extension/pi/src/backend.ts</b> <code>(6kB ➞ 2.3kB: -125 +6)</code></summary>
 
 ```diff
 @@ -1,24 +1,12 @@
@@ -4716,7 +4716,7 @@
 </details>
 
 <details open>
-<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, 6kB ➞ 7kB: -39 +57)</code></summary>
+<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, 6kB ➞ 7kB: -42 +60)</code></summary>
 
 ```diff
 @@ -2,84 +2,91 @@
@@ -5611,7 +5611,7 @@
 </details>
 
 <details open>
-<summary><b>src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs</b> <code>(renamed, 20kB ➞ 21kB: -130 +172)</code></summary>
+<summary><b>src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs</b> <code>(renamed, 20kB ➞ 21kB: -132 +174)</code></summary>
 
 ```diff
 @@ -2,36 +2,73 @@
@@ -7415,7 +7415,7 @@
 </details>
 
 <details open>
-<summary><b>src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs</b> <code>(renamed, 18kB ➞ 28kB: -80 +401)</code></summary>
+<summary><b>src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs</b> <code>(renamed, 18kB ➞ 28kB: -88 +409)</code></summary>
 
 ```diff
 @@ -7,73 +7,325 @@

@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**34 files changed**: **-619** deletions, **+1363** additions
+**34 files changed**: **-625** deletions, **+1369** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -8,7 +8,7 @@
 | `GUIDELINES.md` | `4.9kB ➞ 6kB` | -0 | +2 |
 | `README.md` | `11kB` | -3 | +2 |
 | `scripts/check.sh` | `3.7kB ➞ 3.5kB` | -10 | +6 |
-| `scripts/install.sh` | `0.7kB ➞ 1.2kB` | -6 | +22 |
+| `scripts/install.sh` | `0.7kB ➞ 1.2kB` | -7 | +23 |
 | `extension/pi/AGENTS.md` | `1.9kB ➞ 2kB` | -0 | +1 |
 | `crates/diffuse-render/src/markdown.rs` | `12kB` | -2 | +5 |
 | `crates/diffuse-render/src/theme.rs` | `8kB ➞ 7kB` | -62 | +15 |
@@ -23,11 +23,11 @@
 | `crates/diffuse-render/src/diff/tests.rs` | `8kB` | -8 | +8 |
 | `crates/diffuse-render/src/markdown/tests.rs` | `32kB` | -5 | +14 |
 | `crates/diffuse-render/src/row/tests.rs` | `11kB` | -16 | +18 |
-| `crates/diffuse-render/src/theme/palette.rs` | `16kB ➞ 9kB` | -253 | +60 |
+| `crates/diffuse-render/src/theme/palette.rs` | `16kB ➞ 9kB` | -256 | +63 |
 | `crates/diffuse-render/src/theme/tests.rs` | `4.3kB ➞ 5kB` | -40 | +58 |
 | `crates/diffuse-tui/src/app/dispatch.rs` | `20kB` | -54 | +51 |
 | `crates/diffuse-tui/src/app/geometry.rs` | `11kB ➞ 14kB` | -0 | +80 |
-| `crates/diffuse-tui/src/app/render.rs` | `30kB ➞ 32kB` | -64 | +97 |
+| `crates/diffuse-tui/src/app/render.rs` | `30kB ➞ 32kB` | -66 | +99 |
 | `crates/diffuse-tui/src/app/tests.rs` | `75kB ➞ 95kB` | -9 | +620 |
 | `crates/diffuse-tui/src/view/diff_grid.rs` | `16kB` | -19 | +35 |
 | `crates/diffuse-tui/src/view/header.rs` | `16kB` | -1 | +1 |
@@ -237,7 +237,7 @@
 </details>
 
 <details open>
-<summary><b>scripts/install.sh</b> <code>(0.7kB ➞ 1.2kB: -6 +22)</code></summary>
+<summary><b>scripts/install.sh</b> <code>(0.7kB ➞ 1.2kB: -7 +23)</code></summary>
 
 ```diff
 @@ -3,16 +3,32 @@
@@ -1303,7 +1303,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/theme/palette.rs</b> <code>(16kB ➞ 9kB: -253 +60)</code></summary>
+<summary><b>crates/diffuse-render/src/theme/palette.rs</b> <code>(16kB ➞ 9kB: -256 +63)</code></summary>
 
 ```diff
 @@ -94,184 +94,12 @@
@@ -2129,7 +2129,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/render.rs</b> <code>(30kB ➞ 32kB: -64 +97)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/render.rs</b> <code>(30kB ➞ 32kB: -66 +99)</code></summary>
 
 ```diff
 @@ -1,9 +1,9 @@

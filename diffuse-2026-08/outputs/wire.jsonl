@@ -41,7 +41,7 @@
 ["ctx",39,51,[["_- ","dlm"],"_Same function names (snake_case), same control flow, same thresholds,"]]
 ["ctx",40,52,["_  ","_same fallbacks, same comments. The comments carry the ",["_*","dlm"],["_why","ita",3],["_*","dlm"],"_ of every"]]
 ["ctx",41,53,["_  ","_odd rule — port them."]]
-{"t":"hunk_header","oldStart":50,"oldCount":23,"newStart":62,"newCount":34,"rowCount":36}
+{"t":"hunk_header","oldStart":50,"oldCount":23,"newStart":62,"newCount":34,"rowCount":35}
 ["ctx",50,62,["_  ","_implementation first. If the reference does the same thing, the"]]
 ["ctx",51,63,["_  ","_behavior is intended — the golden encodes it. If the Rust port deviates"]]
 ["ctx",52,64,["_  ","_from the reference, the port is wrong; fix the port."]]
@@ -59,7 +59,6 @@
 ["ctx",63,75,["_the exact strike/fill minimums, which anchor pairings win, how moved"]]
 ["ctx",64,76,["_blocks read, the reverse-stretch shape."]]
 ["ctx",65,77,[]]
-["del",66,null,["-The acceptance test (`tests/golden.rs`) walks it twice:"]]
 ["add",null,78,["+The golden is a ",["+**","dlm"],["+rendered","bld",1],["+**","dlm"],"+ output — the TUI's colored scrolldown — so"]]
 ["add",null,79,["+it lives where the renderer lives: the extension's"]]
 ["add",null,80,[["+`","dlm"],["+test/golden.test.ts","cde"],["+`","dlm"],"+ (at ",["+`","dlm"],["+extension/pi/test/","cde"],["+`","dlm"],"+). Its rust leg (Phase 4's"]]
@@ -69,10 +68,10 @@
 ["add",null,84,["+tokenizer's (the renderer re-derives"]]
 ["add",null,85,["+colors with its own profile, so the gate proves the structure AND the"]]
 ["add",null,86,["+classification separately)."]]
-["ctx",67,87,[]]
-["add",null,88,["+The Rust acceptance (",["+`","dlm"],["+tests/golden.rs","cde"],["+`","dlm"],"+) proves the engine + the wire"]]
-["add",null,89,["+contract over the same corpus, twice:"]]
-["add",null,90,[]]
+["add",null,87,[]]
+["mod",66,88,["_The ","+Rust ","_acceptance ","-test ","_(",["_`","dlm"],["_tests/golden.rs","cde"],["_`","dlm"],"_) ","-walks it ","<twice:","+proves the engine + the wire"],{"group":{"role":"anchor"}}]
+["add",null,89,["+contract over the same corpus, ",">twice:"],{"group":{"role":"aux","anchor":88}}]
+["ctx",67,90,[]]
 ["mod",68,91,[["_1. **","dlm"],["_lib leg","bld",1],["_**","dlm"],"_ — embed the engine, run the full pipeline, ","-compare","+walk the output","_."]]
 ["ctx",69,92,[["_2. ","dlm"],["_**","dlm"],["_bin leg","bld",1],["_**","dlm"],"_ — spawn the built binary, feed it the same input, decode"]]
 ["ctx",70,93,["_   ","_its JSON, run the same walk, compare."]]
@@ -114,7 +113,7 @@
 ["ctx",100,131,["_  ","_summary and ask."]]
 ["ctx",101,132,[["_- ","dlm"],"_When a phase ends, update PLAN.md (check off the phase, note what"]]
 ["ctx",102,133,["_  ","_changed) and this file if the conventions changed."]]
-{"t":"file_footer","path":"AGENTS.md","counts":{"adds":38,"dels":6,"mods":16,"movs":0}}
+{"t":"file_footer","path":"AGENTS.md","counts":{"adds":37,"dels":5,"mods":17,"movs":0}}
 {"t":"file_header","path":"PLAN.md","status":"modified","oldBytes":19503,"newBytes":24566,"newLineCount":451,"oldLineCount":384,"hunkCount":9}
 {"t":"hunk_header","oldStart":1,"oldCount":9,"newStart":1,"newCount":9,"rowCount":9}
 ["ctx",1,1,[["_#","dlm"],"_ ",["_diffuse — the rewrite plan","dlm",1]]]
@@ -491,7 +490,7 @@
 ["ctx",75,81,[]]
 ["ctx",76,82,[["_##","dlm"],"_ ",["_Build & test","dlm",1]]]
 ["ctx",77,83,[]]
-{"t":"hunk_header","oldStart":87,"oldCount":24,"newStart":93,"newCount":32,"rowCount":36}
+{"t":"hunk_header","oldStart":87,"oldCount":24,"newStart":93,"newCount":32,"rowCount":34}
 ["ctx",87,93,[["_`","dlm"],["_tests/golden/mirage-2025-08.golden.txt","cde"],["_`","dlm"],"_ is a locked snapshot of the"]]
 ["ctx",88,94,["_engine's ",["_*","dlm"],["_ideal","ita",3],["_*","dlm"],"_ output over a real captured diff"]]
 ["ctx",89,95,["_(",["_`","dlm"],["_tests/golden/mirage-2025-08.json","cde"],["_`","dlm"],"_). It encodes dozens of hand-tuned"]]
@@ -500,17 +499,15 @@
 ["del",92,null,["-in two ways:"]]
 ["add",null,98,["+copy: the extension's golden walk reads the same files."]]
 ["ctx",93,99,[]]
-["del",94,null,["-1. **lib leg** — embed the engine, run the pipeline, compare."]]
-["del",95,null,["-2. **bin leg** — spawn the binary, decode its JSON output, compare."]]
 ["add",null,100,["+The rendered golden is a TUI output, so the byte-exact walk against it"]]
 ["add",null,101,["+lives with the renderer (the extension's ",["+`","dlm"],["+test/golden.test.ts","cde"],["+`","dlm"],"+). The"]]
 ["add",null,102,["+Rust acceptance test (",["+`","dlm"],["+tests/golden.rs","cde"],["+`","dlm"],"+) proves the engine + the wire"]]
 ["add",null,103,["+contract over the corpus in two ways:"]]
-["ctx",96,104,[]]
-["add",null,105,[["+1. ","dlm"],["+**","dlm"],["+lib leg","bld",1],["+**","dlm"],"+ — embed the engine, run the pipeline, walk the output."]]
-["add",null,106,[["+2. ","dlm"],["+**","dlm"],["+bin leg","bld",1],["+**","dlm"],"+ — spawn the binary, decode its JSON output, walk it the"]]
+["add",null,104,[]]
+["mod",94,105,[["_1. **","dlm"],["_lib leg","bld",1],["_**","dlm"],"_ — embed the engine, run the pipeline, ","-compare","+walk the output","_."]]
+["mod",95,106,[["_2. **","dlm"],["_bin leg","bld",1],["_**","dlm"],"_ — spawn the binary, decode its JSON output, ","-compare.","+walk it the"]]
 ["add",null,107,["+   ","+same way."]]
-["add",null,108,[]]
+["ctx",96,108,[]]
 ["mod",97,109,["_Both must match ","-the golden ","_byte-for-byte. The golden changes only when a","+ rendering"]]
 ["mod",98,110,["-rendering ","_preference is deliberately changed — never to make a test pass."]]
 ["ctx",99,111,[]]
@@ -528,7 +525,7 @@
 ["mod",109,123,["+deliberate: it ","_separates \"did the port break anything\" from \"would a","- redesign be"],{"group":{"role":"anchor"}}]
 ["add",null,124,["+redesign be better\"."],{"group":{"role":"aux","anchor":123}}]
 ["del",110,null,["-better\"."],{"group":{"role":"aux","anchor":123}}]
-{"t":"file_footer","path":"README.md","counts":{"adds":19,"dels":5,"mods":10,"movs":0},"fences":[{"start":16,"end":32,"lang":""},{"start":44,"end":46,"lang":""},{"start":58,"end":79,"lang":""},{"start":85,"end":88,"lang":"sh"}]}
+{"t":"file_footer","path":"README.md","counts":{"adds":17,"dels":3,"mods":12,"movs":0},"fences":[{"start":16,"end":32,"lang":""},{"start":44,"end":46,"lang":""},{"start":58,"end":79,"lang":""},{"start":85,"end":88,"lang":"sh"}]}
 {"t":"file_header","path":"extension/pi/.gitignore","status":"added","newBytes":25,"newLineCount":3,"oldLineCount":0,"hunkCount":1}
 {"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":3,"rowCount":3}
 ["add",null,1,["+node_modules/"]]

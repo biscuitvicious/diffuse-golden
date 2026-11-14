@@ -154,7 +154,7 @@
 ["ctx",115,111,["_    ","_t_end",["_=","opr"],["_$","opr"],["_(","opr"],"_date","_ ",["_+","opr"],["_%","opr"],"_s",["_%","opr"],"_N",["_)","opr"]]]
 {"t":"file_footer","path":"scripts/check.sh","counts":{"adds":2,"dels":6,"mods":4,"movs":0}}
 {"t":"file_header","path":"scripts/install.sh","status":"modified","oldBytes":683,"newBytes":1279,"newLineCount":34,"oldLineCount":18,"hunkCount":1}
-{"t":"hunk_header","oldStart":3,"oldCount":16,"newStart":3,"newCount":32,"rowCount":38}
+{"t":"hunk_header","oldStart":3,"oldCount":16,"newStart":3,"newCount":32,"rowCount":36}
 ["ctx",3,3,["_"]]
 ["ctx",4,4,[["_# scripts/install.sh: build and install the canonical diffuse binary","com"]]]
 ["ctx",5,5,[["_# into the local user environment (~/.cargo/bin/diffuse) using the","com"]]]
@@ -170,15 +170,9 @@
 ["ctx",8,15,["_TOOLCHAIN",["_=","opr"],["_\"$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*\"","str"],["_\\","opr"],["_(","opr"],["_[","opr"],["_^","opr"],["_\"]*\\)\"","str"],["_.","opr"],["_*","opr"],["_/","opr"],["_\\","opr"],["_1","num"],["_/","opr"],"_p",["_'","opr"],"_ ","_rust",["_-","opr"],"_toolchain",["_.","opr"],"_toml",["_)","opr"],["_\"","str"]]]
 ["add",null,16,["+CARGO",["+=","opr"],["+(","opr"],"+cargo",["+)","opr"]]]
 ["ctx",9,17,[["_if","kwd"],"_ ",["_[","opr"],"_ ",["_-","opr"],"_n","_ ",["_\"$TOOLCHAIN\"","str"],"_ ",["_]","opr"],["_;","opr"],"_ ",["_then","kwd"]]]
-["del",10,null,["-  cargo \"+$TOOLCHAIN\" install --locked --path crates/diffuse --force \"$@\""]]
-["del",11,null,["-else"]]
-["del",12,null,["-  cargo install --locked --path crates/diffuse --force \"$@\""]]
 ["add",null,18,["+  ","+CARGO",["+=","opr"],["+(","opr"],"+cargo","+ ",["+\"+$TOOLCHAIN\"","str"],["+)","opr"]]]
-["ctx",13,19,[["_fi","kwd"]]]
-["del",14,null,["-echo \"diffuse binary installed to $(which diffuse)\""]]
-["ctx",15,20,["_"]]
-["del",16,null,["-if [ -f \"extension/pi/scripts/install.sh\" ]; then"]]
-["del",17,null,["-  PROFILE=release ./extension/pi/scripts/install.sh"]]
+["add",null,19,[["+fi","kwd"]]]
+["add",null,20,["+"]]
 ["add",null,21,[["+# diffuse-harvest is opt-in: the default install ships only the diffuse CLI.","com"]]]
 ["add",null,22,["+BINS",["+=","opr"],["+(","opr"],["+-","opr"],["+-","opr"],"+bin","+ ","+diffuse",["+)","opr"]]]
 ["add",null,23,[["+if","kwd"],"+ ",["+[","opr"],"+ ",["+\"${INSTALL_HARVEST:-}\"","str"],"+ ",["+=","opr"],"+ ",["+\"1\"","str"],"+ ",["+]","opr"],["+;","opr"],"+ ",["+then","kwd"]]]
@@ -187,13 +181,17 @@
 ["add",null,26,["+"]]
 ["add",null,27,["+PROFILE",["+=","opr"],["+\"${PROFILE:-release}\"","str"]]]
 ["add",null,28,[["+if","kwd"],"+ ",["+[","opr"],"+ ",["+\"$PROFILE\"","str"],"+ ",["+=","opr"],"+ ",["+\"dev\"","str"],"+ ",["+]","opr"],["+;","opr"],"+ ",["+then","kwd"]]]
-["add",null,29,["+  ",["+\"${CARGO[@]}\"","str"],"+ ","+install","+ ",["+-","opr"],["+-","opr"],"+locked","+ ",["+-","opr"],["+-","opr"],"+debug","+ ",["+-","opr"],["+-","opr"],"+path","+ ","+crates",["+/","opr"],"+diffuse","+ ",["+\"${BINS[@]}\"","str"],"+ ",["+-","opr"],["+-","opr"],"+force","+ ",["+\"$@\"","str"]]]
+["mod",10,29,["_  ","-cargo ",["_\"","str"],"-+$TOOLCHAIN",["+${CARGO[@]}","str"],["_\"","str"],"_ install ",["_--","opr"],"_locked ",["+--","opr"],"+debug ",["_--","opr"],"_path crates",["_/","opr"],"_diffuse ",["+\"${BINS[@]}\"","str"],"+ ",["_--","opr"],"_force ",["_\"$@\"","str"]]]
 ["add",null,30,["+  ",["+echo","kwd"],"+ ",["+\"diffuse binary installed to $(which diffuse) (dev)\"","str"]]]
-["add",null,31,[["+else","kwd"]]]
-["add",null,32,["+  ",["+\"${CARGO[@]}\"","str"],"+ ","+install","+ ",["+-","opr"],["+-","opr"],"+locked","+ ",["+-","opr"],["+-","opr"],"+path","+ ","+crates",["+/","opr"],"+diffuse","+ ",["+\"${BINS[@]}\"","str"],"+ ",["+-","opr"],["+-","opr"],"+force","+ ",["+\"$@\"","str"]]]
-["add",null,33,["+  ",["+echo","kwd"],"+ ",["+\"diffuse binary installed to $(which diffuse)\"","str"]]]
+["ctx",11,31,[["_else","kwd"]]]
+["mod",12,32,["_  ","-cargo",["+\"${CARGO[@]}\"","str"],"_ install ",["_--","opr"],"_locked ",["_--","opr"],"_path crates",["_/","opr"],"_diffuse ",["+\"${BINS[@]}\"","str"],"+ ",["_--","opr"],"_force ",["_\"$@\"","str"]]]
+["del",13,null,["-fi"]]
+["mod",14,33,["+  ",["_echo","kwd"],"_ ",["_\"diffuse binary installed to $(which diffuse)\"","str"]]]
+["del",15,null,["-"]]
+["del",16,null,["-if [ -f \"extension/pi/scripts/install.sh\" ]; then"]]
+["del",17,null,["-  PROFILE=release ./extension/pi/scripts/install.sh"]]
 ["ctx",18,34,[["_fi","kwd"]]]
-{"t":"file_footer","path":"scripts/install.sh","counts":{"adds":22,"dels":6,"mods":0,"movs":0}}
+{"t":"file_footer","path":"scripts/install.sh","counts":{"adds":20,"dels":4,"mods":3,"movs":0}}
 {"t":"file_header","path":"extension/pi/AGENTS.md","status":"modified","oldBytes":1928,"newBytes":2004,"newLineCount":42,"oldLineCount":41,"hunkCount":1}
 {"t":"hunk_header","oldStart":23,"oldCount":8,"newStart":23,"newCount":9,"rowCount":9}
 ["ctx",23,23,["_src/persistence.ts     # notes database reader for summary notification"]]
@@ -253,7 +251,7 @@
 {"t":"hunk_header","oldStart":1,"oldCount":9,"newStart":1,"newCount":8,"rowCount":9}
 ["ctx",1,1,[["_//! Terminal Theme & ANSI Stylizer for the diffuse renderer.","com"]]]
 ["ctx",2,2,[["_//!","com"]]]
-["mod",3,3,[["_//! Provides the ","com"],"-exact ",["_256-color ","com"],["+/ RGB ","com"],["_palette","com"],"- (`THEME_MAGIC`)",["_, row styles, background","com"]]]
+["mod",3,3,[["_//! Provides the ","com"],"-exact ",["_256-color ","com"],["+/ RGB ","com"],["_palette","com"],"- (`THEME_MAGIC`)",["_, row styles, background","com"]],{"group":{"role":"anchor"}}]
 ["mod",4,4,[["_//! tints, cursor backgrounds, and SGR modifiers","com"],"- matching the canonical",["+.","com"]]]
 ["del",5,null,["-//! reviewer."]]
 ["ctx",6,5,["_"]]
@@ -1326,11 +1324,11 @@
 ["mod",464,269,["-    ","_                ",["_\"accent\"","str"],"_ ",["_|","opr"],"_ ",["_\"mdDelim\"","str"],"_ ",["_=>","opr"],"_ ",["_Some","typ"],["_(","opr"],["_self","kwd"],["_.","opr"],"_accent",["_),","opr"]]]
 ["mod",465,270,["-    ","_                _ ",["_=>","opr"],"_ ",["_self","kwd"],["_.","opr"],["_named_color","fun"],["_(","opr"],"_color",["_),","opr"]]]
 ["mod",466,271,["-    ","_            ",["_},","opr"]]]
-["del",467,null,["-            }"]]
-["ctx",468,272,["_        ",["_}","opr"]]]
-["ctx",469,273,["_    ",["_}","opr"]]]
-["ctx",470,274,[["_}","opr"]]]
-{"t":"file_footer","path":"crates/diffuse-render/src/theme/palette.rs","counts":{"adds":2,"dels":195,"mods":58,"movs":0}}
+["mod",467,272,["-    ","_        ",["_}","opr"]]]
+["mod",468,273,["-    ","_    ",["_}","opr"]]]
+["mod",469,274,["-    ",["_}","opr"]]]
+["del",470,null,["-}"]]
+{"t":"file_footer","path":"crates/diffuse-render/src/theme/palette.rs","counts":{"adds":2,"dels":195,"mods":61,"movs":0}}
 {"t":"file_header","path":"crates/diffuse-render/src/theme/tests.rs","status":"modified","oldBytes":4354,"newBytes":5363,"newLineCount":148,"oldLineCount":131,"hunkCount":2}
 {"t":"hunk_header","oldStart":1,"oldCount":22,"newStart":1,"newCount":37,"rowCount":37}
 ["ctx",1,1,[["_use","kwd"],"_ ",["_super","kwd"],["_:","opr"],["_:","opr"],["_*","opr"],["_;","opr"]]]
@@ -1819,7 +1817,7 @@
 ["ctx",412,452,["_"]]
 ["ctx",413,453,["_        ",["_// 3. Status Message","com"]]]
 ["ctx",414,454,["_        ",["_if","kwd"],"_ ",["_let","kwd"],"_ ",["_Some","typ"],["_(","opr"],["_(","opr"],["_ref","kwd"],"_ ","_msg",["_,","opr"],"_ ","_is_ok",["_)","opr"],["_)","opr"],"_ ",["_=","opr"],"_ ",["_self","kwd"],["_.","opr"],"_status_message","_ ",["_{","opr"]]]
-{"t":"hunk_header","oldStart":417,"oldCount":65,"newStart":457,"newCount":70,"rowCount":94}
+{"t":"hunk_header","oldStart":417,"oldCount":65,"newStart":457,"newCount":70,"rowCount":93}
 ["ctx",417,457,["_            ",["_}","opr"],"_ ",["_else","kwd"],"_ ",["_{","opr"]]]
 ["ctx",418,458,["_                ",["_Color","typ"],["_:","opr"],["_:","opr"],["_Indexed","typ"],["_(","opr"],["_203","num"],["_)","opr"]]]
 ["ctx",419,459,["_            ",["_}","opr"],["_;","opr"]]]
@@ -1865,11 +1863,10 @@
 ["mod",456,477,["-    ","_            ",["_let","kwd"],"_ vis_w ",["_=","opr"],"_ ",["_visible_width","fun"],["_(","opr"],"_gline",["_);","opr"]]]
 ["mod",457,478,["-    ","_            ",["_if","kwd"],"_ vis_w ",["_<","opr"],"_ content_width ",["_{","opr"]]]
 ["mod",458,479,["-    ","_                gline",["_.","opr"],["_push_str","fun"],["_(&","opr"],["_\" \"","str"],["_.","opr"],["_repeat","fun"],["_(","opr"],"_content_width ",["_-","opr"],"_ vis_w",["_));","opr"]]]
-["del",459,null,["-                }"]]
-["del",460,null,["-                gline.push_str(\"\\x1b[0m\");"]]
-["ctx",461,480,["_            ",["_}","opr"]]]
-["add",null,481,["+            ","+gline",["+.","opr"],["+push_str","fun"],["+(","opr"],["+\"\\x1b[0m\"","str"],["+)","opr"],["+;","opr"]]]
-["ctx",462,482,["_        ",["_}","opr"]]]
+["mod",459,480,["-    ","_            ",["_}","opr"]]]
+["mod",460,481,["-    ","_            gline",["_.","opr"],["_push_str","fun"],["_(","opr"],["_\"\\x1b[0m\"","str"],["_);","opr"]]]
+["mod",461,482,["-    ","_        ",["_}","opr"]]]
+["del",462,null,["-        }"]]
 ["ctx",463,483,["_"]]
 ["ctx",464,484,["_        ",["_let","kwd"],"_ ","_paragraph_lines",["_:","opr"],"_ ",["_Vec","typ"],["_<","opr"],"_ratatui",["_:","opr"],["_:","opr"],"_text",["_:","opr"],["_:","opr"],["_Line","typ"],["_>","opr"],"_ ",["_=","opr"],"_ ","_grid_lines"]]
 ["ctx",465,485,["_            ",["_.","opr"],["_into_iter","fun"],["_(","opr"],["_)","opr"]]]
@@ -1962,7 +1959,7 @@
 ["ctx",803,836,["_            ",["_(","opr"],["_0","num"],["_,","opr"],"_ ",["_0","num"],["_)","opr"]]]
 ["ctx",804,837,["_        ",["_}","opr"],["_;","opr"]]]
 ["ctx",805,838,["_"]]
-{"t":"file_footer","path":"crates/diffuse-tui/src/app/render.rs","counts":{"adds":72,"dels":39,"mods":25,"movs":0}}
+{"t":"file_footer","path":"crates/diffuse-tui/src/app/render.rs","counts":{"adds":71,"dels":38,"mods":28,"movs":0}}
 {"t":"file_header","path":"crates/diffuse-tui/src/app/tests.rs","status":"modified","oldBytes":77187,"newBytes":97036,"newLineCount":2972,"oldLineCount":2361,"hunkCount":8}
 {"t":"hunk_header","oldStart":47,"oldCount":8,"newStart":47,"newCount":15,"rowCount":15}
 ["ctx",47,47,["_        ",["_PipelineOptions","typ"],["_:","opr"],["_:","opr"],["_default","fun"],["_(","opr"],["_)","opr"],["_,","opr"]]]
