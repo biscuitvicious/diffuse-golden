@@ -1,11 +1,11 @@
 ### Diff Summary
 
-**17 files changed**: **-141** deletions, **+6909** additions
+**17 files changed**: **-147** deletions, **+6909** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `AGENTS.md` | `4.9kB ➞ 7kB` | -22 | +54 |
-| `PLAN.md` | `19kB ➞ 24kB` | -104 | +176 |
+| `AGENTS.md` | `4.9kB ➞ 7kB` | -23 | +54 |
+| `PLAN.md` | `19kB ➞ 24kB` | -109 | +176 |
 | `README.md` | `4.5kB ➞ 5kB` | -15 | +29 |
 | `extension/pi/.gitignore` | `added, 25B` | -0 | +3 |
 | `extension/pi/AGENTS.md` | `added, 13kB` | -0 | +235 |
@@ -23,7 +23,7 @@
 | `extension/pi/test/review.test.ts` | `added, 94kB` | -0 | +1789 |
 
 <details open>
-<summary><b>AGENTS.md</b> <code>(4.9kB ➞ 7kB: -22 +54)</code></summary>
+<summary><b>AGENTS.md</b> <code>(4.9kB ➞ 7kB: -23 +54)</code></summary>
 
 ```diff
 @@ -14,28 +14,40 @@
@@ -165,7 +165,7 @@
 </details>
 
 <details open>
-<summary><b>PLAN.md</b> <code>(19kB ➞ 24kB: -104 +176)</code></summary>
+<summary><b>PLAN.md</b> <code>(19kB ➞ 24kB: -109 +176)</code></summary>
 
 ```diff
 @@ -1,9 +1,9 @@

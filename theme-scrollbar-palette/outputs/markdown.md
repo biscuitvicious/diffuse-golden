@@ -1,17 +1,17 @@
 ### Diff Summary
 
-**34 files changed**: **-625** deletions, **+1369** additions
+**34 files changed**: **-643** deletions, **+1369** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `AGENTS.md` | `9kB` | -13 | +21 |
+| `AGENTS.md` | `9kB` | -14 | +21 |
 | `GUIDELINES.md` | `4.9kB ➞ 6kB` | -0 | +2 |
 | `README.md` | `11kB` | -3 | +2 |
 | `scripts/check.sh` | `3.7kB ➞ 3.5kB` | -10 | +6 |
 | `scripts/install.sh` | `0.7kB ➞ 1.2kB` | -7 | +23 |
 | `extension/pi/AGENTS.md` | `1.9kB ➞ 2kB` | -0 | +1 |
 | `crates/diffuse-render/src/markdown.rs` | `12kB` | -2 | +5 |
-| `crates/diffuse-render/src/theme.rs` | `8kB ➞ 7kB` | -62 | +15 |
+| `crates/diffuse-render/src/theme.rs` | `8kB ➞ 7kB` | -64 | +15 |
 | `crates/diffuse-tui/src/app.rs` | `4.9kB ➞ 5kB` | -0 | +7 |
 | `crates/diffuse-tui/src/lib.rs` | `4.4kB ➞ 4.5kB` | -1 | +5 |
 | `crates/diffuse-tui/src/view.rs` | `3.2kB ➞ 3.3kB` | -1 | +1 |
@@ -19,13 +19,13 @@
 | `crates/diffuse/src/main.rs` | `26kB ➞ 27kB` | -2 | +21 |
 | `crates/diffuse/src/main_tests.rs` | `2.6kB ➞ 3.2kB` | -5 | +32 |
 | `crates/diffuse/tests/golden.rs` | `48kB` | -2 | +2 |
-| `crates/diffuse-core/src/cluster/dp.rs` | `60kB` | -11 | +11 |
+| `crates/diffuse-core/src/cluster/dp.rs` | `60kB` | -20 | +11 |
 | `crates/diffuse-render/src/diff/tests.rs` | `8kB` | -8 | +8 |
 | `crates/diffuse-render/src/markdown/tests.rs` | `32kB` | -5 | +14 |
 | `crates/diffuse-render/src/row/tests.rs` | `11kB` | -16 | +18 |
-| `crates/diffuse-render/src/theme/palette.rs` | `16kB ➞ 9kB` | -256 | +63 |
-| `crates/diffuse-render/src/theme/tests.rs` | `4.3kB ➞ 5kB` | -40 | +58 |
-| `crates/diffuse-tui/src/app/dispatch.rs` | `20kB` | -54 | +51 |
+| `crates/diffuse-render/src/theme/palette.rs` | `16kB ➞ 9kB` | -259 | +63 |
+| `crates/diffuse-render/src/theme/tests.rs` | `4.3kB ➞ 5kB` | -41 | +58 |
+| `crates/diffuse-tui/src/app/dispatch.rs` | `20kB` | -56 | +51 |
 | `crates/diffuse-tui/src/app/geometry.rs` | `11kB ➞ 14kB` | -0 | +80 |
 | `crates/diffuse-tui/src/app/render.rs` | `30kB ➞ 32kB` | -66 | +99 |
 | `crates/diffuse-tui/src/app/tests.rs` | `75kB ➞ 95kB` | -9 | +620 |
@@ -40,7 +40,7 @@
 | `extension/pi/scripts/uninstall.sh` | `added, 0.6kB` | -0 | +18 |
 
 <details open>
-<summary><b>AGENTS.md</b> <code>(9kB: -13 +21)</code></summary>
+<summary><b>AGENTS.md</b> <code>(9kB: -14 +21)</code></summary>
 
 ```diff
 @@ -14,14 +14,16 @@
@@ -356,7 +356,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/theme.rs</b> <code>(8kB ➞ 7kB: -62 +15)</code></summary>
+<summary><b>crates/diffuse-render/src/theme.rs</b> <code>(8kB ➞ 7kB: -64 +15)</code></summary>
 
 ```diff
 @@ -1,9 +1,8 @@
@@ -866,7 +866,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/cluster/dp.rs</b> <code>(60kB: -11 +11)</code></summary>
+<summary><b>crates/diffuse-core/src/cluster/dp.rs</b> <code>(60kB: -20 +11)</code></summary>
 
 ```diff
 @@ -49,9 +49,12 @@
@@ -1303,7 +1303,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/theme/palette.rs</b> <code>(16kB ➞ 9kB: -256 +63)</code></summary>
+<summary><b>crates/diffuse-render/src/theme/palette.rs</b> <code>(16kB ➞ 9kB: -259 +63)</code></summary>
 
 ```diff
 @@ -94,184 +94,12 @@
@@ -1693,7 +1693,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/theme/tests.rs</b> <code>(4.3kB ➞ 5kB: -40 +58)</code></summary>
+<summary><b>crates/diffuse-render/src/theme/tests.rs</b> <code>(4.3kB ➞ 5kB: -41 +58)</code></summary>
 
 ```diff
 @@ -1,22 +1,37 @@
@@ -1857,7 +1857,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/dispatch.rs</b> <code>(20kB: -54 +51)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/dispatch.rs</b> <code>(20kB: -56 +51)</code></summary>
 
 ```diff
 @@ -1,7 +1,10 @@
