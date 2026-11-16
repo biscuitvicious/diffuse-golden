@@ -4,15 +4,15 @@
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `crates/diffuse-render/src/theme.rs` | `9kB ➞ 10kB` | -3 | +37 |
-| `crates/diffuse/src/main.rs` | `68kB ➞ 70kB` | -5 | +41 |
-| `crates/diffuse/src/main_tests.rs` | `23kB ➞ 24kB` | -5 | +45 |
-| `crates/diffuse/tests/cli.rs` | `48kB ➞ 51kB` | -0 | +64 |
-| `crates/diffuse-render/src/theme/detect.rs` | `6kB` | -2 | +19 |
-| `crates/diffuse-render/src/theme/tests.rs` | `24kB ➞ 27kB` | -1 | +54 |
+| `crates/diffuse-render/src/theme.rs` | `10kB +1.5kB` | -3 | +37 |
+| `crates/diffuse/src/main.rs` | `70kB +1.9kB` | -5 | +41 |
+| `crates/diffuse/src/main_tests.rs` | `24kB +1.6kB` | -5 | +45 |
+| `crates/diffuse/tests/cli.rs` | `51kB +2.5kB` | -0 | +64 |
+| `crates/diffuse-render/src/theme/detect.rs` | `6kB +0.7kB` | -2 | +19 |
+| `crates/diffuse-render/src/theme/tests.rs` | `27kB +2.4kB` | -1 | +54 |
 
 <details open>
-<summary><b>crates/diffuse-render/src/theme.rs</b> <code>(9kB ➞ 10kB: -3 +37)</code></summary>
+<summary><b>crates/diffuse-render/src/theme.rs</b> <code>(10kB +1.5kB: -3 +37)</code></summary>
 
 ```diff
 @@ -259,17 +259,33 @@
@@ -93,7 +93,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse/src/main.rs</b> <code>(68kB ➞ 70kB: -5 +41)</code></summary>
+<summary><b>crates/diffuse/src/main.rs</b> <code>(70kB +1.9kB: -5 +41)</code></summary>
 
 ```diff
 @@ -339,9 +339,11 @@
@@ -230,7 +230,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse/src/main_tests.rs</b> <code>(23kB ➞ 24kB: -5 +45)</code></summary>
+<summary><b>crates/diffuse/src/main_tests.rs</b> <code>(24kB +1.6kB: -5 +45)</code></summary>
 
 ```diff
 @@ -130,21 +130,61 @@
@@ -305,7 +305,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse/tests/cli.rs</b> <code>(48kB ➞ 51kB: -0 +64)</code></summary>
+<summary><b>crates/diffuse/tests/cli.rs</b> <code>(51kB +2.5kB: -0 +64)</code></summary>
 
 ```diff
 @@ -1587,4 +1587,68 @@
@@ -382,7 +382,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/theme/detect.rs</b> <code>(6kB: -2 +19)</code></summary>
+<summary><b>crates/diffuse-render/src/theme/detect.rs</b> <code>(6kB +0.7kB: -2 +19)</code></summary>
 
 ```diff
 @@ -167,9 +167,12 @@
@@ -427,7 +427,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/theme/tests.rs</b> <code>(24kB ➞ 27kB: -1 +54)</code></summary>
+<summary><b>crates/diffuse-render/src/theme/tests.rs</b> <code>(27kB +2.4kB: -1 +54)</code></summary>
 
 ```diff
 @@ -1,10 +1,15 @@

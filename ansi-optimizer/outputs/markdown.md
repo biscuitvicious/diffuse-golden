@@ -4,19 +4,19 @@
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `crates/diffuse-render/src/ansi.rs` | `12kB ➞ 22kB` | -1 | +267 |
-| `crates/diffuse-render/src/diff.rs` | `20kB` | -3 | +5 |
-| `crates/diffuse-render/src/markdown.rs` | `16kB` | -1 | +2 |
-| `crates/diffuse/tests/cli.rs` | `51kB ➞ 54kB` | -2 | +75 |
-| `crates/diffuse-render/src/ansi/tests.rs` | `3.3kB ➞ 8kB` | -0 | +143 |
-| `crates/diffuse-render/src/diff/tests.rs` | `26kB` | -2 | +10 |
-| `crates/diffuse-tui/src/app/render.rs` | `53kB` | -3 | +7 |
-| `crates/diffuse-tui/src/app/tests.rs` | `168kB ➞ 169kB` | -9 | +39 |
-| `crates/diffuse-tui/src/app/geometry/tests.rs` | `14kB` | -2 | +6 |
-| `crates/diffuse-tui/src/view/modals/tests.rs` | `24kB ➞ 25kB` | -0 | +20 |
+| `crates/diffuse-render/src/ansi.rs` | `22kB +9kB` | -1 | +267 |
+| `crates/diffuse-render/src/diff.rs` | `20kB +203B` | -3 | +5 |
+| `crates/diffuse-render/src/markdown.rs` | `16kB +54B` | -1 | +2 |
+| `crates/diffuse/tests/cli.rs` | `54kB +2.8kB` | -2 | +75 |
+| `crates/diffuse-render/src/ansi/tests.rs` | `8kB +4.8kB` | -0 | +143 |
+| `crates/diffuse-render/src/diff/tests.rs` | `26kB +319B` | -2 | +10 |
+| `crates/diffuse-tui/src/app/render.rs` | `53kB +232B` | -3 | +7 |
+| `crates/diffuse-tui/src/app/tests.rs` | `169kB +1.1kB` | -9 | +39 |
+| `crates/diffuse-tui/src/app/geometry/tests.rs` | `14kB +150B` | -2 | +6 |
+| `crates/diffuse-tui/src/view/modals/tests.rs` | `25kB +0.8kB` | -0 | +20 |
 
 <details open>
-<summary><b>crates/diffuse-render/src/ansi.rs</b> <code>(12kB ➞ 22kB: -1 +267)</code></summary>
+<summary><b>crates/diffuse-render/src/ansi.rs</b> <code>(22kB +9kB: -1 +267)</code></summary>
 
 ```diff
 @@ -2,9 +2,12 @@
@@ -309,7 +309,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/diff.rs</b> <code>(20kB: -3 +5)</code></summary>
+<summary><b>crates/diffuse-render/src/diff.rs</b> <code>(20kB +203B: -3 +5)</code></summary>
 
 ```diff
 @@ -9,9 +9,9 @@
@@ -354,7 +354,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/markdown.rs</b> <code>(16kB: -1 +2)</code></summary>
+<summary><b>crates/diffuse-render/src/markdown.rs</b> <code>(16kB +54B: -1 +2)</code></summary>
 
 ```diff
 @@ -6,8 +6,9 @@
@@ -384,7 +384,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse/tests/cli.rs</b> <code>(51kB ➞ 54kB: -2 +75)</code></summary>
+<summary><b>crates/diffuse/tests/cli.rs</b> <code>(54kB +2.8kB: -2 +75)</code></summary>
 
 ```diff
 @@ -743,16 +743,89 @@
@@ -484,7 +484,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/ansi/tests.rs</b> <code>(3.3kB ➞ 8kB: -0 +143)</code></summary>
+<summary><b>crates/diffuse-render/src/ansi/tests.rs</b> <code>(8kB +4.8kB: -0 +143)</code></summary>
 
 ```diff
 @@ -119,4 +119,147 @@
@@ -640,7 +640,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/diff/tests.rs</b> <code>(26kB: -2 +10)</code></summary>
+<summary><b>crates/diffuse-render/src/diff/tests.rs</b> <code>(26kB +319B: -2 +10)</code></summary>
 
 ```diff
 @@ -52,10 +52,18 @@
@@ -669,7 +669,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/render.rs</b> <code>(53kB: -3 +7)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/render.rs</b> <code>(53kB +232B: -3 +7)</code></summary>
 
 ```diff
 @@ -8,9 +8,11 @@
@@ -716,7 +716,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(168kB ➞ 169kB: -9 +39)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(169kB +1.1kB: -9 +39)</code></summary>
 
 ```diff
 @@ -375,16 +375,21 @@
@@ -785,7 +785,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/geometry/tests.rs</b> <code>(14kB: -2 +6)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/geometry/tests.rs</b> <code>(14kB +150B: -2 +6)</code></summary>
 
 ```diff
 @@ -175,11 +175,15 @@
@@ -811,7 +811,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/view/modals/tests.rs</b> <code>(24kB ➞ 25kB: -0 +20)</code></summary>
+<summary><b>crates/diffuse-tui/src/view/modals/tests.rs</b> <code>(25kB +0.8kB: -0 +20)</code></summary>
 
 ```diff
 @@ -815,4 +815,24 @@

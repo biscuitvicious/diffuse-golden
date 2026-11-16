@@ -4,13 +4,13 @@
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `crates/diffuse-core/src/cluster.rs` | `8kB ➞ 9kB` | -0 | +6 |
-| `crates/diffuse-core/src/cluster/dp.rs` | `115kB ➞ 117kB` | -0 | +37 |
-| `crates/diffuse-core/src/cluster/pairing.rs` | `17kB ➞ 20kB` | -42 | +113 |
-| `crates/diffuse-core/src/cluster/tests.rs` | `85kB ➞ 92kB` | -7 | +221 |
+| `crates/diffuse-core/src/cluster.rs` | `9kB +331B` | -0 | +6 |
+| `crates/diffuse-core/src/cluster/dp.rs` | `117kB +1.9kB` | -0 | +37 |
+| `crates/diffuse-core/src/cluster/pairing.rs` | `20kB +2.8kB` | -42 | +113 |
+| `crates/diffuse-core/src/cluster/tests.rs` | `92kB +7kB` | -7 | +221 |
 
 <details open>
-<summary><b>crates/diffuse-core/src/cluster.rs</b> <code>(8kB ➞ 9kB: -0 +6)</code></summary>
+<summary><b>crates/diffuse-core/src/cluster.rs</b> <code>(9kB +331B: -0 +6)</code></summary>
 
 ```diff
 @@ -5,8 +5,9 @@
@@ -53,7 +53,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/cluster/dp.rs</b> <code>(115kB ➞ 117kB: -0 +37)</code></summary>
+<summary><b>crates/diffuse-core/src/cluster/dp.rs</b> <code>(117kB +1.9kB: -0 +37)</code></summary>
 
 ```diff
 @@ -226,8 +226,18 @@
@@ -201,7 +201,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/cluster/pairing.rs</b> <code>(17kB ➞ 20kB: -42 +113)</code></summary>
+<summary><b>crates/diffuse-core/src/cluster/pairing.rs</b> <code>(20kB +2.8kB: -42 +113)</code></summary>
 
 ```diff
 @@ -90,28 +90,100 @@
@@ -484,7 +484,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/cluster/tests.rs</b> <code>(85kB ➞ 92kB: -7 +221)</code></summary>
+<summary><b>crates/diffuse-core/src/cluster/tests.rs</b> <code>(92kB +7kB: -7 +221)</code></summary>
 
 ```diff
 @@ -139,8 +139,9 @@

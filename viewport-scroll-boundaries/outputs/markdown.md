@@ -4,15 +4,15 @@
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `crates/diffuse-tui/src/app/dispatch.rs` | `21kB` | -8 | +4 |
-| `crates/diffuse-tui/src/app/geometry.rs` | `18kB ➞ 19kB` | -5 | +12 |
-| `crates/diffuse-tui/src/app/navigation.rs` | `18kB ➞ 19kB` | -2 | +8 |
-| `crates/diffuse-tui/src/event/tests.rs` | `28kB ➞ 29kB` | -0 | +50 |
-| `crates/diffuse-tui/src/app/geometry/tests.rs` | `14kB ➞ 15kB` | -0 | +26 |
-| `crates/diffuse-tui/src/app/navigation/tests.rs` | `44kB ➞ 46kB` | -0 | +42 |
+| `crates/diffuse-tui/src/app/dispatch.rs` | `21kB −48B` | -8 | +4 |
+| `crates/diffuse-tui/src/app/geometry.rs` | `19kB +206B` | -5 | +12 |
+| `crates/diffuse-tui/src/app/navigation.rs` | `19kB +434B` | -2 | +8 |
+| `crates/diffuse-tui/src/event/tests.rs` | `29kB +1.5kB` | -0 | +50 |
+| `crates/diffuse-tui/src/app/geometry/tests.rs` | `15kB +0.8kB` | -0 | +26 |
+| `crates/diffuse-tui/src/app/navigation/tests.rs` | `46kB +1.6kB` | -0 | +42 |
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/dispatch.rs</b> <code>(21kB: -8 +4)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/dispatch.rs</b> <code>(21kB −48B: -8 +4)</code></summary>
 
 ```diff
 @@ -42,21 +42,17 @@
@@ -44,7 +44,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/geometry.rs</b> <code>(18kB ➞ 19kB: -5 +12)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/geometry.rs</b> <code>(19kB +206B: -5 +12)</code></summary>
 
 ```diff
 @@ -261,12 +261,19 @@
@@ -75,7 +75,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/navigation.rs</b> <code>(18kB ➞ 19kB: -2 +8)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/navigation.rs</b> <code>(19kB +434B: -2 +8)</code></summary>
 
 ```diff
 @@ -387,9 +387,12 @@
@@ -112,7 +112,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/event/tests.rs</b> <code>(28kB ➞ 29kB: -0 +50)</code></summary>
+<summary><b>crates/diffuse-tui/src/event/tests.rs</b> <code>(29kB +1.5kB: -0 +50)</code></summary>
 
 ```diff
 @@ -987,4 +987,54 @@
@@ -175,7 +175,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/geometry/tests.rs</b> <code>(14kB ➞ 15kB: -0 +26)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/geometry/tests.rs</b> <code>(15kB +0.8kB: -0 +26)</code></summary>
 
 ```diff
 @@ -350,8 +350,34 @@
@@ -218,7 +218,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/navigation/tests.rs</b> <code>(44kB ➞ 46kB: -0 +42)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/navigation/tests.rs</b> <code>(46kB +1.6kB: -0 +42)</code></summary>
 
 ```diff
 @@ -198,8 +198,50 @@
