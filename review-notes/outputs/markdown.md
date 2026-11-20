@@ -1,19 +1,19 @@
 ### Diff Summary
 
-**16 files changed**: **-189** deletions, **+673** additions
+**16 files changed**: **-186** deletions, **+670** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `crates/diffuse-core/src/git.rs` | `36kB +372B` | -0 | +8 |
-| `crates/diffuse-core/src/notes.rs` | `30kB +3kB` | -46 | +130 |
+| `crates/diffuse-core/src/notes.rs` | `30kB +3kB` | -43 | +127 |
 | `crates/diffuse-core/src/parse.rs` | `28kB +9B` | -1 | +1 |
 | `crates/diffuse-core/src/pipeline.rs` | `54kB +284B` | -1 | +8 |
 | `crates/diffuse-core/src/wire.rs` | `42kB +19B` | -0 | +1 |
 | `crates/diffuse-tui/tests/app_integration.rs` | `25kB +72B` | -3 | +5 |
-| `crates/diffuse/src/notes_cli.rs` | `24kB −51B` | -4 | +3 |
+| `crates/diffuse/src/notes_cli.rs` | `24kB −51B` | -5 | +4 |
 | `crates/diffuse-core/src/notes/tests.rs` | `34kB +4.2kB` | -0 | +126 |
 | `crates/diffuse-core/src/pipeline/tests.rs` | `70kB +2.7kB` | -11 | +87 |
-| `crates/diffuse-tui/src/app/notes.rs` | `27kB −1.9kB` | -93 | +52 |
+| `crates/diffuse-tui/src/app/notes.rs` | `27kB −1.9kB` | -92 | +51 |
 | `crates/diffuse-tui/src/app/render.rs` | `46kB −39B` | -6 | +2 |
 | `crates/diffuse-tui/src/app/tests.rs` | `150kB +72B` | -3 | +5 |
 | `crates/diffuse-tui/src/view/diff_grid.rs` | `19kB +99B` | -8 | +12 |
@@ -47,7 +47,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/notes.rs</b> <code>(30kB +3kB: -46 +130)</code></summary>
+<summary><b>crates/diffuse-core/src/notes.rs</b> <code>(30kB +3kB: -43 +127)</code></summary>
 
 ```diff
 @@ -28,9 +28,9 @@
@@ -61,7 +61,7 @@
  /// Lifecycle status of a review note.
  #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 
-@@ -338,16 +338,34 @@
+@@ -338,119 +338,187 @@
  pub struct LineHash(pub NonZero<u32>);
  
  impl LineHash {
@@ -102,8 +102,7 @@
          let val = if hash == 0 { 1 } else { hash };
          // SAFETY: val is guaranteed non-zero.
          Self(unsafe { NonZero::new_unchecked(val) })
-
-@@ -355,102 +373,152 @@
+     }
  
      /// Parse a line hash from a hexadecimal string (up to 8 hex chars).
      pub fn from_hex(hex: &str) -> Result<Self, ParseIntError> {
@@ -506,7 +505,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse/src/notes_cli.rs</b> <code>(24kB −51B: -4 +3)</code></summary>
+<summary><b>crates/diffuse/src/notes_cli.rs</b> <code>(24kB −51B: -5 +4)</code></summary>
 
 ```diff
 @@ -9,9 +9,9 @@
@@ -916,7 +915,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/notes.rs</b> <code>(27kB −1.9kB: -93 +52)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/notes.rs</b> <code>(27kB −1.9kB: -92 +51)</code></summary>
 
 ```diff
 @@ -4,9 +4,9 @@

@@ -7,11 +7,11 @@
 | `crates/diffuse-render/src/ansi.rs` | `22kB +9kB` | -1 | +267 |
 | `crates/diffuse-render/src/diff.rs` | `20kB +203B` | -3 | +5 |
 | `crates/diffuse-render/src/markdown.rs` | `16kB +54B` | -1 | +2 |
-| `crates/diffuse/tests/cli.rs` | `54kB +2.8kB` | -2 | +75 |
+| `crates/diffuse/tests/cli.rs` | `54kB +2.8kB` | -3 | +76 |
 | `crates/diffuse-render/src/ansi/tests.rs` | `8kB +4.8kB` | -0 | +143 |
 | `crates/diffuse-render/src/diff/tests.rs` | `26kB +319B` | -2 | +10 |
 | `crates/diffuse-tui/src/app/render.rs` | `53kB +232B` | -3 | +7 |
-| `crates/diffuse-tui/src/app/tests.rs` | `169kB +1.1kB` | -9 | +39 |
+| `crates/diffuse-tui/src/app/tests.rs` | `169kB +1.1kB` | -8 | +38 |
 | `crates/diffuse-tui/src/app/geometry/tests.rs` | `14kB +150B` | -2 | +6 |
 | `crates/diffuse-tui/src/view/modals/tests.rs` | `25kB +0.8kB` | -0 | +20 |
 
@@ -384,7 +384,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse/tests/cli.rs</b> <code>(54kB +2.8kB: -2 +75)</code></summary>
+<summary><b>crates/diffuse/tests/cli.rs</b> <code>(54kB +2.8kB: -3 +76)</code></summary>
 
 ```diff
 @@ -743,16 +743,89 @@
@@ -716,7 +716,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(169kB +1.1kB: -9 +39)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/tests.rs</b> <code>(169kB +1.1kB: -8 +38)</code></summary>
 
 ```diff
 @@ -375,16 +375,21 @@
