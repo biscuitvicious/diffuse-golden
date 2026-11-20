@@ -1294,7 +1294,7 @@
 > 💬 **Lines 63-64**: Synthetic hunk test: isolated context hunk synthesized in an otherwise unmodified region of a modified file. Exercises zero-count hunk divider without count badge.
 >
 > [!NOTE]
-> 🔄 **Lines 344-351**: Old implementation formatted unit and count directly here; replaced by summary_part logic.
+> 🔄 **Lines 345-355**: Old implementation formatted unit and count directly here; replaced by summary_part logic.
 >
 
 </details>
