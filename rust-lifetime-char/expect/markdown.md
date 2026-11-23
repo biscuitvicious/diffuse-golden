@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**100 files changed**: **-1736** deletions, **+3460** additions
+**100 files changed**: **-1735** deletions, **+3459** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -25,7 +25,7 @@
 | `crates/diffuse-core/src/moves.rs` | `5kB +10B` | -1 | +3 |
 | `crates/diffuse-core/src/notes.rs` | `14kB +21B` | -4 | +5 |
 | `crates/diffuse-core/src/parse.rs` | `27kB +496B` | -2 | +13 |
-| `crates/diffuse-core/src/pipeline.rs` | `45kB −0.8kB` | -116 | +115 |
+| `crates/diffuse-core/src/pipeline.rs` | `45kB −0.8kB` | -115 | +114 |
 | `crates/diffuse-core/src/repo.rs` | `10kB +7B` | -1 | +2 |
 | `crates/diffuse-core/src/shift.rs` | `16kB +10B` | -1 | +3 |
 | `crates/diffuse-core/src/similarity.rs` | `7kB +10B` | -1 | +3 |
@@ -1199,7 +1199,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/pipeline.rs</b> <code>(45kB −0.8kB: -116 +115)</code></summary>
+<summary><b>crates/diffuse-core/src/pipeline.rs</b> <code>(45kB −0.8kB: -115 +114)</code></summary>
 
 ```diff
 @@ -19,24 +19,36 @@

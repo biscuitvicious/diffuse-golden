@@ -1,19 +1,19 @@
 ### Diff Summary
 
-**26 files changed**: **-1207** deletions, **+1095** additions
+**26 files changed**: **-1206** deletions, **+1094** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `CODE_STYLE.md` | `9kB +156B` | -1 | +1 |
 | `crates/diffuse-core/src/apply.rs` | `10kB +384B` | -6 | +18 |
 | `crates/diffuse-core/src/cluster.rs` | `9kB +90B` | -3 | +5 |
-| `crates/diffuse-core/src/collapse.rs` | `86kB −0.7kB` | -110 | +99 |
+| `crates/diffuse-core/src/collapse.rs` | `86kB −0.7kB` | -108 | +97 |
 | `crates/diffuse-core/src/counts.rs` | `6kB +50B` | -4 | +4 |
 | `crates/diffuse-core/src/merge.rs` | `17kB +193B` | -11 | +20 |
 | `crates/diffuse-core/src/moves.rs` | `5kB −11B` | -16 | +18 |
 | `crates/diffuse-core/src/old_content.rs` | `7kB +66B` | -6 | +8 |
 | `crates/diffuse-core/src/parse.rs` | `32kB +3kB` | -188 | +305 |
-| `crates/diffuse-core/src/pipeline.rs` | `54kB +17B` | -39 | +50 |
+| `crates/diffuse-core/src/pipeline.rs` | `54kB +17B` | -40 | +51 |
 | `crates/diffuse-core/src/shift.rs` | `16kB −163B` | -18 | +18 |
 | `crates/diffuse-core/src/visible.rs` | `1.3kB +57B` | -3 | +6 |
 | `crates/diffuse-core/src/wire.rs` | `59kB +265B` | -37 | +55 |
@@ -151,7 +151,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/collapse.rs</b> <code>(86kB −0.7kB: -110 +99)</code></summary>
+<summary><b>crates/diffuse-core/src/collapse.rs</b> <code>(86kB −0.7kB: -108 +97)</code></summary>
 
 ```diff
 @@ -281,16 +281,16 @@
@@ -1564,7 +1564,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/pipeline.rs</b> <code>(54kB +17B: -39 +50)</code></summary>
+<summary><b>crates/diffuse-core/src/pipeline.rs</b> <code>(54kB +17B: -40 +51)</code></summary>
 
 ```diff
 @@ -23,9 +23,8 @@

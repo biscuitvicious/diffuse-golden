@@ -1,11 +1,11 @@
 ### Diff Summary
 
-**17 files changed**: **-153** deletions, **+6915** additions
+**17 files changed**: **-154** deletions, **+6916** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `AGENTS.md` | `7kB +2kB` | -25 | +56 |
-| `PLAN.md` | `24kB +4.9kB` | -112 | +179 |
+| `PLAN.md` | `24kB +4.9kB` | -113 | +180 |
 | `README.md` | `5kB +0.9kB` | -16 | +30 |
 | `extension/pi/.gitignore` | `added, +25B` | -0 | +3 |
 | `extension/pi/AGENTS.md` | `added, +13kB` | -0 | +235 |
@@ -165,7 +165,7 @@
 </details>
 
 <details open>
-<summary><b>PLAN.md</b> <code>(24kB +4.9kB: -112 +179)</code></summary>
+<summary><b>PLAN.md</b> <code>(24kB +4.9kB: -113 +180)</code></summary>
 
 ```diff
 @@ -1,9 +1,9 @@

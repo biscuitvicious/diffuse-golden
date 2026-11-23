@@ -1,14 +1,14 @@
 ### Diff Summary
 
-**204 files changed**: **-10424** deletions, **+40497** additions
+**204 files changed**: **-10420** deletions, **+40493** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `AGENTS.md` | `9kB +2.8kB` | -14 | +52 |
+| `AGENTS.md` | `9kB +2.8kB` | -13 | +51 |
 | `CODE_STYLE.md` | `8kB +3.1kB` | -18 | +53 |
 | `Cargo.lock` | `59kB +52kB` | -4 | +2201 |
 | `Cargo.toml` | `1.3kB −56B` | -26 | +31 |
-| `README.md` | `11kB +5kB` | -110 | +320 |
+| `README.md` | `11kB +5kB` | -108 | +318 |
 | `TODO.md` | `11kB +9kB` | -13 | +49 |
 | `scripts/check.sh` | `3.7kB +1.9kB` | -16 | +68 |
 | `tests/AGENTS.md` | `9kB +3.6kB` | -22 | +93 |
@@ -16,7 +16,7 @@
 | `extension/pi/README.md` | `3.2kB` | -2 | +2 |
 | `extension/pi/index.ts` | `97B +58B` | -0 | +5 |
 | `extension/pi/package.json` | `460B −175B` | -4 | +2 |
-| `extension/pi/review.ts` | `2kB −4.4kB` | -183 | +40 |
+| `extension/pi/review.ts` | `2kB −4.4kB` | -182 | +39 |
 | `extension/pi/scripts/build-bin.sh` | `0.9kB +233B` | -5 | +11 |
 | `extension/pi/scripts/install.sh` | `1.3kB +40B` | -1 | +2 |
 | `extension/pi/src/backend.ts` | `2.3kB −3.5kB` | -124 | +5 |
@@ -210,7 +210,7 @@
 | `src/visible.rs` | `deleted, −10kB` | -341 | +0 |
 
 <details open>
-<summary><b>AGENTS.md</b> <code>(9kB +2.8kB: -14 +52)</code></summary>
+<summary><b>AGENTS.md</b> <code>(9kB +2.8kB: -13 +51)</code></summary>
 
 ```diff
 @@ -15,27 +15,26 @@
@@ -2922,7 +2922,7 @@
 </details>
 
 <details open>
-<summary><b>README.md</b> <code>(11kB +5kB: -110 +320)</code></summary>
+<summary><b>README.md</b> <code>(11kB +5kB: -108 +318)</code></summary>
 
 ```diff
 @@ -1,124 +1,334 @@
@@ -4056,7 +4056,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/review.ts</b> <code>(2kB −4.4kB: -183 +40)</code></summary>
+<summary><b>extension/pi/review.ts</b> <code>(2kB −4.4kB: -182 +39)</code></summary>
 
 ```diff
 @@ -1,51 +1,16 @@

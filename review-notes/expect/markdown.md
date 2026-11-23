@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**16 files changed**: **-186** deletions, **+670** additions
+**16 files changed**: **-185** deletions, **+669** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -10,7 +10,7 @@
 | `crates/diffuse-core/src/pipeline.rs` | `54kB +284B` | -1 | +8 |
 | `crates/diffuse-core/src/wire.rs` | `42kB +19B` | -0 | +1 |
 | `crates/diffuse-tui/tests/app_integration.rs` | `25kB +72B` | -3 | +5 |
-| `crates/diffuse/src/notes_cli.rs` | `24kB −51B` | -5 | +4 |
+| `crates/diffuse/src/notes_cli.rs` | `24kB −51B` | -4 | +3 |
 | `crates/diffuse-core/src/notes/tests.rs` | `34kB +4.2kB` | -0 | +126 |
 | `crates/diffuse-core/src/pipeline/tests.rs` | `70kB +2.7kB` | -11 | +87 |
 | `crates/diffuse-tui/src/app/notes.rs` | `27kB −1.9kB` | -92 | +51 |
@@ -505,7 +505,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse/src/notes_cli.rs</b> <code>(24kB −51B: -5 +4)</code></summary>
+<summary><b>crates/diffuse/src/notes_cli.rs</b> <code>(24kB −51B: -4 +3)</code></summary>
 
 ```diff
 @@ -9,9 +9,9 @@
