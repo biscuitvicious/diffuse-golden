@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**100 files changed**: **-1737** deletions, **+3461** additions
+**100 files changed**: **-1736** deletions, **+3460** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -65,7 +65,7 @@
 | `crates/diffuse-core/src/lcs/tests.rs` | `30kB −193B` | -8 | +6 |
 | `crates/diffuse-core/src/logging/tests.rs` | `14kB +17B` | -6 | +10 |
 | `crates/diffuse-core/src/merge/tests.rs` | `27kB +0.8kB` | -17 | +50 |
-| `crates/diffuse-core/src/notes/tests.rs` | `18kB +64B` | -32 | +35 |
+| `crates/diffuse-core/src/notes/tests.rs` | `18kB +64B` | -31 | +34 |
 | `crates/diffuse-core/src/pipeline/tests.rs` | `55kB −207B` | -96 | +94 |
 | `crates/diffuse-core/src/reflow/tests.rs` | `3kB` | -2 | +2 |
 | `crates/diffuse-core/src/repo/tests.rs` | `7kB +1B` | -2 | +2 |
@@ -7482,7 +7482,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/notes/tests.rs</b> <code>(18kB +64B: -32 +35)</code></summary>
+<summary><b>crates/diffuse-core/src/notes/tests.rs</b> <code>(18kB +64B: -31 +34)</code></summary>
 
 ```diff
 @@ -1,8 +1,11 @@

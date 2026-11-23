@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**204 files changed**: **-10430** deletions, **+40503** additions
+**204 files changed**: **-10424** deletions, **+40497** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -8,7 +8,7 @@
 | `CODE_STYLE.md` | `8kB +3.1kB` | -18 | +53 |
 | `Cargo.lock` | `59kB +52kB` | -4 | +2201 |
 | `Cargo.toml` | `1.3kB −56B` | -26 | +31 |
-| `README.md` | `11kB +5kB` | -113 | +323 |
+| `README.md` | `11kB +5kB` | -110 | +320 |
 | `TODO.md` | `11kB +9kB` | -13 | +49 |
 | `scripts/check.sh` | `3.7kB +1.9kB` | -16 | +68 |
 | `tests/AGENTS.md` | `9kB +3.6kB` | -22 | +93 |
@@ -33,8 +33,8 @@
 | `src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs` | `renamed, 3.4kB +31B` | -0 | +1 |
 | `src/similarity/tests.rs -> crates/diffuse-core/src/similarity/tests.rs` | `renamed, 2.8kB −96B` | -14 | +14 |
 | `src/apply.rs -> crates/diffuse-core/src/apply/mod.rs` | `renamed, 10kB −1.6kB` | -46 | +1 |
-| `src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs` | `renamed, 45kB +154B` | -176 | +175 |
-| `src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs` | `renamed, 28kB +9kB` | -89 | +408 |
+| `src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs` | `renamed, 45kB +154B` | -174 | +173 |
+| `src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs` | `renamed, 28kB +9kB` | -88 | +407 |
 | `src/syntax/tests.rs -> crates/diffuse-syntax/src/tests.rs` | `renamed, 15kB +4.6kB` | -14 | +158 |
 | `src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs` | `renamed, 7kB −407B` | -43 | +36 |
 | `src/parse/tests.rs -> crates/diffuse-core/src/parse/tests.rs` | `renamed, 4.4kB +0.9kB` | -0 | +36 |
@@ -2922,7 +2922,7 @@
 </details>
 
 <details open>
-<summary><b>README.md</b> <code>(11kB +5kB: -113 +323)</code></summary>
+<summary><b>README.md</b> <code>(11kB +5kB: -110 +320)</code></summary>
 
 ```diff
 @@ -1,124 +1,334 @@
@@ -6648,7 +6648,7 @@
 </details>
 
 <details open>
-<summary><b>src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs</b> <code>(renamed, 45kB +154B: -176 +175)</code></summary>
+<summary><b>src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs</b> <code>(renamed, 45kB +154B: -174 +173)</code></summary>
 
 ```diff
 @@ -1,14 +1,16 @@
@@ -7415,7 +7415,7 @@
 </details>
 
 <details open>
-<summary><b>src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs</b> <code>(renamed, 28kB +9kB: -89 +408)</code></summary>
+<summary><b>src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs</b> <code>(renamed, 28kB +9kB: -88 +407)</code></summary>
 
 ```diff
 @@ -7,73 +7,325 @@

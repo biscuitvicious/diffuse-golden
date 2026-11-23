@@ -1,15 +1,15 @@
 ### Diff Summary
 
-**29 files changed**: **-116** deletions, **+682** additions
+**29 files changed**: **-114** deletions, **+680** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `crates/diffuse-core/src/collapse.rs` | `28kB +0.7kB` | -18 | +32 |
+| `crates/diffuse-core/src/collapse.rs` | `28kB +0.7kB` | -17 | +31 |
 | `crates/diffuse-core/src/lib.rs` | `0.9kB +25B` | -0 | +1 |
 | `crates/diffuse-core/src/parse.rs` | `27kB +1.9kB` | -23 | +85 |
 | `crates/diffuse-core/src/pipeline.rs` | `45kB +60B` | -0 | +2 |
 | `crates/diffuse-core/src/token.rs` | `23kB +1.8kB` | -0 | +60 |
-| `crates/diffuse-core/src/wire.rs` | `31kB +432B` | -17 | +26 |
+| `crates/diffuse-core/src/wire.rs` | `31kB +432B` | -16 | +25 |
 | `crates/diffuse-render/src/diff.rs` | `7kB +27B` | -3 | +3 |
 | `crates/diffuse-render/src/row.rs` | `26kB +2.4kB` | -44 | +92 |
 | `crates/diffuse-tui/src/event.rs` | `14kB +494B` | -1 | +15 |
@@ -35,7 +35,7 @@
 | `crates/diffuse-tui/src/view/modals/tests.rs` | `24kB +21B` | -0 | +1 |
 
 <details open>
-<summary><b>crates/diffuse-core/src/collapse.rs</b> <code>(28kB +0.7kB: -18 +32)</code></summary>
+<summary><b>crates/diffuse-core/src/collapse.rs</b> <code>(28kB +0.7kB: -17 +31)</code></summary>
 
 ```diff
 @@ -14,9 +14,9 @@
@@ -530,7 +530,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/wire.rs</b> <code>(31kB +432B: -17 +26)</code></summary>
+<summary><b>crates/diffuse-core/src/wire.rs</b> <code>(31kB +432B: -16 +25)</code></summary>
 
 ```diff
 @@ -14,8 +14,10 @@

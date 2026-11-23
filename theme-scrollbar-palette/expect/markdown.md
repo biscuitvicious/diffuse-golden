@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**34 files changed**: **-648** deletions, **+1374** additions
+**34 files changed**: **-646** deletions, **+1372** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -24,7 +24,7 @@
 | `crates/diffuse-render/src/markdown/tests.rs` | `32kB +237B` | -5 | +14 |
 | `crates/diffuse-render/src/row/tests.rs` | `11kB +144B` | -16 | +18 |
 | `crates/diffuse-render/src/theme/palette.rs` | `9kB −7kB` | -256 | +60 |
-| `crates/diffuse-render/src/theme/tests.rs` | `5kB +1kB` | -45 | +62 |
+| `crates/diffuse-render/src/theme/tests.rs` | `5kB +1kB` | -43 | +60 |
 | `crates/diffuse-tui/src/app/dispatch.rs` | `20kB −227B` | -56 | +51 |
 | `crates/diffuse-tui/src/app/geometry.rs` | `14kB +3.3kB` | -0 | +80 |
 | `crates/diffuse-tui/src/app/render.rs` | `32kB +1.6kB` | -67 | +100 |
@@ -1693,7 +1693,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/theme/tests.rs</b> <code>(5kB +1kB: -45 +62)</code></summary>
+<summary><b>crates/diffuse-render/src/theme/tests.rs</b> <code>(5kB +1kB: -43 +60)</code></summary>
 
 ```diff
 @@ -1,22 +1,37 @@

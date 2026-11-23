@@ -1,11 +1,11 @@
 ### Diff Summary
 
-**6 files changed**: **-12** deletions, **+139** additions
+**6 files changed**: **-11** deletions, **+138** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `crates/diffuse-tui/src/app/dispatch.rs` | `21kB −48B` | -6 | +2 |
-| `crates/diffuse-tui/src/app/geometry.rs` | `19kB +206B` | -4 | +11 |
+| `crates/diffuse-tui/src/app/geometry.rs` | `19kB +206B` | -3 | +10 |
 | `crates/diffuse-tui/src/app/navigation.rs` | `19kB +434B` | -2 | +8 |
 | `crates/diffuse-tui/src/event/tests.rs` | `29kB +1.5kB` | -0 | +50 |
 | `crates/diffuse-tui/src/app/geometry/tests.rs` | `15kB +0.8kB` | -0 | +26 |
@@ -44,7 +44,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/geometry.rs</b> <code>(19kB +206B: -4 +11)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/geometry.rs</b> <code>(19kB +206B: -3 +10)</code></summary>
 
 ```diff
 @@ -261,12 +261,19 @@
