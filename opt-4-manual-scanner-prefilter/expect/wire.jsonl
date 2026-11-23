@@ -1,469 +1,469 @@
 {"t":"file_header","path":"src/collapse/mod.rs","status":"modified","oldBytes":37052,"newBytes":38920,"newLineCount":808,"oldLineCount":776,"hunkCount":3}
 {"t":"hunk_header","oldStart":319,"oldCount":13,"newStart":319,"newCount":36,"rowCount":36}
-["ctx",319,319,[[" ","        ",["// broken by the first in the eager order (the smallest k at the","com"]]]]
-["ctx",320,320,[[" ","        ",["// winning length).","com"]]]]
-["ctx",321,321,[[" ","        ",["let ","kw"],"ot_chars ",["= ","op"],["content_char_len","fn"],["(&","op"],"r",[".","op"],"text",[");","op"]]]]
-["ctx",322,322,[[" ","        ",["let mut ","kw"],"best_run_len ",["= ","op"],["0","num"],[";","op"]]]]
-["add",null,323,[["+","        ",["// One scratch DP buffer reused across every window of this del — the","com"]]]]
-["add",null,324,[["+","        ",["// 42k per-window ","com"],["`","dlm"],"vec",["![]","op"],["`","dlm"],[" allocs (across the whole hunk) collapse to","com"]]]]
-["add",null,325,[["+","        ",["// a single grow-once buffer (move the data down the call chain,","com"]]]]
-["add",null,326,[["+","        ",["// don't reallocate per call).","com"]]]]
-["add",null,327,[["+","        ",["let mut ","kw"],"lcs_scratch",[": ","op"],["Vec","ty"],["<","op"],["u32","ty"],["> = ","op"],["Vec","ty"],["::","op"],["new","fn"],["();","op"]]]]
-["ctx",323,328,[[" ","        ",["for ","kw"],"sr ",["in ","kw"],["&","op"],"add_runs ",["{","op"]]]]
-["ctx",324,329,[[" ","            ",["let ","kw"],"n ",["= ","op"],"sr",[".","op"],"adds",[".","op"],["len","fn"],["();","op"]]]]
-["ctx",325,330,[[" ","            ",["if ","kw"],"n ",["< ","op"],["2","num"]," ",["{","op"]]]]
-["ctx",326,331,[[" ","                ",["continue","kw"],[";","op"]]]]
-["ctx",327,332,[[" ","            ",["}","op"]]]]
-["add",null,333,[["+","            ",["// The TOKEN-PRESENCE pre-filter (O(1) per window): the LCS's","com"]]]]
-["add",null,334,[["+","            ",["// matched chars ≤ the window's add-tokens whose ids are in the","com"]]]]
-["add",null,335,[["+","            ",["// del's id-set (","com"],["`","dlm"],"add_common",["`","dlm"],["). Build a prefix sum over the run's","com"]]]]
-["add",null,336,[["+","            ",["// concatenated ids once (per del, per run); each window's","com"]]]]
-["add",null,337,[["+","            ",["// add_common is a prefix difference. If it can't reach 0.25 of","com"]]]]
-["add",null,338,[["+","            ",["// max(del, window) chars, the DP is SKIPPED — the 42k window","com"]]]]
-["add",null,339,[["+","            ",["// DP calls collapse to the few that share real tokens with the","com"]]]]
-["add",null,340,[["+","            ",["// del.","com"]]]]
-["add",null,341,[["+","            ",["let mut ","kw"],"add_common_prefix",[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],["> = ","op"],["Vec","ty"],["::","op"],["with_capacity","fn"],["(","op"],"sr",[".","op"],"ids",[".","op"],["len","fn"],["() + ","op"],["1","num"],[");","op"]]]]
-["add",null,342,[["+","            add_common_prefix",[".","op"],["push","fn"],["(","op"],["0","num"],[");","op"]]]]
-["add",null,343,[["+","            ",["for ","kw"],"t ",["in ","kw"],["0","num"],["..","op"],"sr",[".","op"],"ids",[".","op"],["len","fn"],["() {","op"]]]]
-["add",null,344,[["+","                ",["let ","kw"],"add ",["= ","op"],["if ","kw"],"del_set",[".","op"],["contains","fn"],["(&","op"],"sr",[".","op"],"ids",["[","op"],"t",["]) {","op"]]]]
-["add",null,345,[["+","                    sr",[".","op"],"tok_chars",["[","op"],"t",["]","op"]]]]
-["add",null,346,[["+","                ",["} ","op"],["else ","kw"],["{","op"]]]]
-["add",null,347,[["+","                    ",["0","num"]]]]
-["add",null,348,[["+","                ",["};","op"]]]]
-["add",null,349,[["+","                add_common_prefix",[".","op"],["push","fn"],["(*","op"],"add_common_prefix",[".","op"],["last","fn"],["().","op"],["unwrap","fn"],["() + ","op"],"add",[");","op"]]]]
-["add",null,350,[["+","            ",["}","op"]]]]
-["ctx",328,351,[[" ","            ",["for ","kw"],"k ",["in ","kw"],["0","num"],["..","op"],"n ",["{","op"]]]]
-["ctx",329,352,[[" ","                ",["for ","kw"],"w ",["in ","kw"],["2","num"],["..=(","op"],"n ",["- ","op"],"k",[") {","op"]]]]
-["ctx",330,353,[[" ","                    ",["if ","kw"],"w ",["<= ","op"],"best_run_len ",["{","op"]]]]
-["ctx",331,354,[[" ","                        ",["continue","kw"],["; ","op"],["// cannot be STRICTLY longer than the best","com"]]]]
+{"t":"row","k":"ctx","ol":319,"nl":319,"r":[[" ","        ",["// broken by the first in the eager order (the smallest k at the","com"]]]}
+{"t":"row","k":"ctx","ol":320,"nl":320,"r":[[" ","        ",["// winning length).","com"]]]}
+{"t":"row","k":"ctx","ol":321,"nl":321,"r":[[" ","        ",["let ","kw"],"ot_chars ",["= ","op"],["content_char_len","fn"],["(&","op"],"r",[".","op"],"text",[");","op"]]]}
+{"t":"row","k":"ctx","ol":322,"nl":322,"r":[[" ","        ",["let mut ","kw"],"best_run_len ",["= ","op"],["0","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":323,"r":[["+","        ",["// One scratch DP buffer reused across every window of this del — the","com"]]]}
+{"t":"row","k":"add","nl":324,"r":[["+","        ",["// 42k per-window ","com"],["`","dlm"],"vec",["![]","op"],["`","dlm"],[" allocs (across the whole hunk) collapse to","com"]]]}
+{"t":"row","k":"add","nl":325,"r":[["+","        ",["// a single grow-once buffer (move the data down the call chain,","com"]]]}
+{"t":"row","k":"add","nl":326,"r":[["+","        ",["// don't reallocate per call).","com"]]]}
+{"t":"row","k":"add","nl":327,"r":[["+","        ",["let mut ","kw"],"lcs_scratch",[": ","op"],["Vec","ty"],["<","op"],["u32","ty"],["> = ","op"],["Vec","ty"],["::","op"],["new","fn"],["();","op"]]]}
+{"t":"row","k":"ctx","ol":323,"nl":328,"r":[[" ","        ",["for ","kw"],"sr ",["in ","kw"],["&","op"],"add_runs ",["{","op"]]]}
+{"t":"row","k":"ctx","ol":324,"nl":329,"r":[[" ","            ",["let ","kw"],"n ",["= ","op"],"sr",[".","op"],"adds",[".","op"],["len","fn"],["();","op"]]]}
+{"t":"row","k":"ctx","ol":325,"nl":330,"r":[[" ","            ",["if ","kw"],"n ",["< ","op"],["2","num"]," ",["{","op"]]]}
+{"t":"row","k":"ctx","ol":326,"nl":331,"r":[[" ","                ",["continue","kw"],[";","op"]]]}
+{"t":"row","k":"ctx","ol":327,"nl":332,"r":[[" ","            ",["}","op"]]]}
+{"t":"row","k":"add","nl":333,"r":[["+","            ",["// The TOKEN-PRESENCE pre-filter (O(1) per window): the LCS's","com"]]]}
+{"t":"row","k":"add","nl":334,"r":[["+","            ",["// matched chars ≤ the window's add-tokens whose ids are in the","com"]]]}
+{"t":"row","k":"add","nl":335,"r":[["+","            ",["// del's id-set (","com"],["`","dlm"],"add_common",["`","dlm"],["). Build a prefix sum over the run's","com"]]]}
+{"t":"row","k":"add","nl":336,"r":[["+","            ",["// concatenated ids once (per del, per run); each window's","com"]]]}
+{"t":"row","k":"add","nl":337,"r":[["+","            ",["// add_common is a prefix difference. If it can't reach 0.25 of","com"]]]}
+{"t":"row","k":"add","nl":338,"r":[["+","            ",["// max(del, window) chars, the DP is SKIPPED — the 42k window","com"]]]}
+{"t":"row","k":"add","nl":339,"r":[["+","            ",["// DP calls collapse to the few that share real tokens with the","com"]]]}
+{"t":"row","k":"add","nl":340,"r":[["+","            ",["// del.","com"]]]}
+{"t":"row","k":"add","nl":341,"r":[["+","            ",["let mut ","kw"],"add_common_prefix",[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],["> = ","op"],["Vec","ty"],["::","op"],["with_capacity","fn"],["(","op"],"sr",[".","op"],"ids",[".","op"],["len","fn"],["() + ","op"],["1","num"],[");","op"]]]}
+{"t":"row","k":"add","nl":342,"r":[["+","            add_common_prefix",[".","op"],["push","fn"],["(","op"],["0","num"],[");","op"]]]}
+{"t":"row","k":"add","nl":343,"r":[["+","            ",["for ","kw"],"t ",["in ","kw"],["0","num"],["..","op"],"sr",[".","op"],"ids",[".","op"],["len","fn"],["() {","op"]]]}
+{"t":"row","k":"add","nl":344,"r":[["+","                ",["let ","kw"],"add ",["= ","op"],["if ","kw"],"del_set",[".","op"],["contains","fn"],["(&","op"],"sr",[".","op"],"ids",["[","op"],"t",["]) {","op"]]]}
+{"t":"row","k":"add","nl":345,"r":[["+","                    sr",[".","op"],"tok_chars",["[","op"],"t",["]","op"]]]}
+{"t":"row","k":"add","nl":346,"r":[["+","                ",["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":347,"r":[["+","                    ",["0","num"]]]}
+{"t":"row","k":"add","nl":348,"r":[["+","                ",["};","op"]]]}
+{"t":"row","k":"add","nl":349,"r":[["+","                add_common_prefix",[".","op"],["push","fn"],["(*","op"],"add_common_prefix",[".","op"],["last","fn"],["().","op"],["unwrap","fn"],["() + ","op"],"add",[");","op"]]]}
+{"t":"row","k":"add","nl":350,"r":[["+","            ",["}","op"]]]}
+{"t":"row","k":"ctx","ol":328,"nl":351,"r":[[" ","            ",["for ","kw"],"k ",["in ","kw"],["0","num"],["..","op"],"n ",["{","op"]]]}
+{"t":"row","k":"ctx","ol":329,"nl":352,"r":[[" ","                ",["for ","kw"],"w ",["in ","kw"],["2","num"],["..=(","op"],"n ",["- ","op"],"k",[") {","op"]]]}
+{"t":"row","k":"ctx","ol":330,"nl":353,"r":[[" ","                    ",["if ","kw"],"w ",["<= ","op"],"best_run_len ",["{","op"]]]}
+{"t":"row","k":"ctx","ol":331,"nl":354,"r":[[" ","                        ",["continue","kw"],["; ","op"],["// cannot be STRICTLY longer than the best","com"]]]}
 {"t":"hunk_header","oldStart":360,"oldCount":8,"newStart":383,"newCount":16,"rowCount":16}
-["ctx",360,383,[[" ","                    ",["let ","kw"],"tok_hi ",["= ","op"],"sr",[".","op"],"tok_prefix",["[","op"],"k ",["+ ","op"],"w",["];","op"]]]]
-["ctx",361,384,[[" ","                    ",["let ","kw"],"nt_ids ",["= &","op"],"sr",[".","op"],"ids",["[","op"],"tok_lo",["..","op"],"tok_hi",["];","op"]]]]
-["ctx",362,385,[[" ","                    ",["let ","kw"],"nt_tok_chars ",["= &","op"],"sr",[".","op"],"tok_chars",["[","op"],"tok_lo",["..","op"],"tok_hi",["];","op"]]]]
-["ctx",363,386,[[" ","                    ",["let ","kw"],"nt_chars ",["= ","op"],"sr",[".","op"],"chars_prefix",["[","op"],"k ",["+ ","op"],"w",["] - ","op"],"sr",[".","op"],"chars_prefix",["[","op"],"k",["];","op"]]]]
-["add",null,387,[["+","                    ",["// The O(1) skip: the matched ≤ add_common (prefix diff);","com"]]]]
-["add",null,388,[["+","                    ",["// if it can't reach 0.25 of max(del, window) chars, the","com"]]]]
-["add",null,389,[["+","                    ",["// DP is pointless. Cuts the 42k DP calls to the windows","com"]]]]
-["add",null,390,[["+","                    ",["// that share real tokens with this del.","com"]]]]
-["add",null,391,[["+","                    ",["let ","kw"],"add_common ",["= ","op"],"add_common_prefix",["[","op"],"tok_hi",["] - ","op"],"add_common_prefix",["[","op"],"tok_lo",["];","op"]]]]
-["add",null,392,[["+","                    ",["if ","kw"],["(","op"],"add_common ",["as ","kw"],["f64","ty"],[") < ","op"],["0.25","num"]," ",["* (","op"],"ot_chars",[".","op"],["max","fn"],["(","op"],"nt_chars",[")) ","op"],["as ","kw"],["f64 ","ty"],["{","op"]]]]
-["add",null,393,[["+","                        ",["continue","kw"],[";","op"]]]]
-["add",null,394,[["+","                    ",["}","op"]]]]
-["ctx",364,395,[[" ","                    ",["// The trimmed join is only needed when the window is","com"]]]]
-["ctx",365,396,[[" ","                    ",["// all-blank (nt_ids empty ⟺ every add's content-token","com"]]]]
-["ctx",366,397,[[" ","                    ",["// list is empty) — the empty-token tie-break branch.","com"]]]]
-["ctx",367,398,[[" ","                    ",["// The old per-window LineTokens set ","com"],["`","dlm"],"trimmed",[": ","op"],["\"\"","str"],["`","dlm"]]]]
+{"t":"row","k":"ctx","ol":360,"nl":383,"r":[[" ","                    ",["let ","kw"],"tok_hi ",["= ","op"],"sr",[".","op"],"tok_prefix",["[","op"],"k ",["+ ","op"],"w",["];","op"]]]}
+{"t":"row","k":"ctx","ol":361,"nl":384,"r":[[" ","                    ",["let ","kw"],"nt_ids ",["= &","op"],"sr",[".","op"],"ids",["[","op"],"tok_lo",["..","op"],"tok_hi",["];","op"]]]}
+{"t":"row","k":"ctx","ol":362,"nl":385,"r":[[" ","                    ",["let ","kw"],"nt_tok_chars ",["= &","op"],"sr",[".","op"],"tok_chars",["[","op"],"tok_lo",["..","op"],"tok_hi",["];","op"]]]}
+{"t":"row","k":"ctx","ol":363,"nl":386,"r":[[" ","                    ",["let ","kw"],"nt_chars ",["= ","op"],"sr",[".","op"],"chars_prefix",["[","op"],"k ",["+ ","op"],"w",["] - ","op"],"sr",[".","op"],"chars_prefix",["[","op"],"k",["];","op"]]]}
+{"t":"row","k":"add","nl":387,"r":[["+","                    ",["// The O(1) skip: the matched ≤ add_common (prefix diff);","com"]]]}
+{"t":"row","k":"add","nl":388,"r":[["+","                    ",["// if it can't reach 0.25 of max(del, window) chars, the","com"]]]}
+{"t":"row","k":"add","nl":389,"r":[["+","                    ",["// DP is pointless. Cuts the 42k DP calls to the windows","com"]]]}
+{"t":"row","k":"add","nl":390,"r":[["+","                    ",["// that share real tokens with this del.","com"]]]}
+{"t":"row","k":"add","nl":391,"r":[["+","                    ",["let ","kw"],"add_common ",["= ","op"],"add_common_prefix",["[","op"],"tok_hi",["] - ","op"],"add_common_prefix",["[","op"],"tok_lo",["];","op"]]]}
+{"t":"row","k":"add","nl":392,"r":[["+","                    ",["if ","kw"],["(","op"],"add_common ",["as ","kw"],["f64","ty"],[") < ","op"],["0.25","num"]," ",["* (","op"],"ot_chars",[".","op"],["max","fn"],["(","op"],"nt_chars",[")) ","op"],["as ","kw"],["f64 ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":393,"r":[["+","                        ",["continue","kw"],[";","op"]]]}
+{"t":"row","k":"add","nl":394,"r":[["+","                    ",["}","op"]]]}
+{"t":"row","k":"ctx","ol":364,"nl":395,"r":[[" ","                    ",["// The trimmed join is only needed when the window is","com"]]]}
+{"t":"row","k":"ctx","ol":365,"nl":396,"r":[[" ","                    ",["// all-blank (nt_ids empty ⟺ every add's content-token","com"]]]}
+{"t":"row","k":"ctx","ol":366,"nl":397,"r":[[" ","                    ",["// list is empty) — the empty-token tie-break branch.","com"]]]}
+{"t":"row","k":"ctx","ol":367,"nl":398,"r":[[" ","                    ",["// The old per-window LineTokens set ","com"],["`","dlm"],"trimmed",[": ","op"],["\"\"","str"],["`","dlm"]]]}
 {"t":"hunk_header","oldStart":384,"oldCount":8,"newStart":415,"newCount":9,"rowCount":9}
-["ctx",384,415,[[" ","                        nt_chars",[",","op"]]]]
-["ctx",385,416,[[" ","                        ",["&","op"],"nt_trimmed",[",","op"]]]]
-["ctx",386,417,[[" ","                        ",["&","op"],"interner",[".","op"],"ws",[",","op"]]]]
-["ctx",387,418,[[" ","                        ",["&","op"],"interner",[".","op"],"alnum",[",","op"]]]]
-["add",null,419,[["+","                        ",["&","op"],["mut ","kw"],"lcs_scratch",[",","op"]]]]
-["ctx",388,420,[[" ","                    ",[");","op"]]]]
-["ctx",389,421,[[" ","                    ",["if ","kw"],"sim ",[">= ","op"],["0.25","num"]," ",["{","op"]]]]
-["ctx",390,422,[[" ","                        best_run ",["= ","op"],["Some","ty"],["(","op"],"win",[".","op"],["to_vec","fn"],["());","op"]]]]
-["ctx",391,423,[[" ","                        best_run_len ",["= ","op"],"w",[";","op"]]]]
+{"t":"row","k":"ctx","ol":384,"nl":415,"r":[[" ","                        nt_chars",[",","op"]]]}
+{"t":"row","k":"ctx","ol":385,"nl":416,"r":[[" ","                        ",["&","op"],"nt_trimmed",[",","op"]]]}
+{"t":"row","k":"ctx","ol":386,"nl":417,"r":[[" ","                        ",["&","op"],"interner",[".","op"],"ws",[",","op"]]]}
+{"t":"row","k":"ctx","ol":387,"nl":418,"r":[[" ","                        ",["&","op"],"interner",[".","op"],"alnum",[",","op"]]]}
+{"t":"row","k":"add","nl":419,"r":[["+","                        ",["&","op"],["mut ","kw"],"lcs_scratch",[",","op"]]]}
+{"t":"row","k":"ctx","ol":388,"nl":420,"r":[[" ","                    ",[");","op"]]]}
+{"t":"row","k":"ctx","ol":389,"nl":421,"r":[[" ","                    ",["if ","kw"],"sim ",[">= ","op"],["0.25","num"]," ",["{","op"]]]}
+{"t":"row","k":"ctx","ol":390,"nl":422,"r":[[" ","                        best_run ",["= ","op"],["Some","ty"],["(","op"],"win",[".","op"],["to_vec","fn"],["());","op"]]]}
+{"t":"row","k":"ctx","ol":391,"nl":423,"r":[[" ","                        best_run_len ",["= ","op"],"w",[";","op"]]]}
 {"t":"file_footer","path":"src/collapse/mod.rs","counts":{"adds":32,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"src/lcs/mod.rs","status":"modified","oldBytes":13044,"newBytes":15377,"newLineCount":380,"oldLineCount":311,"hunkCount":1}
 {"t":"hunk_header","oldStart":231,"oldCount":8,"newStart":231,"newCount":77,"rowCount":77}
-["ctx",231,231,[[" ","    ",["}","op"]]]]
-["ctx",232,232,[[" ","    pairs"]]]
-["ctx",233,233,[[" ",["}","op"]]]]
-["ctx",234,234,[]]
-["add",null,235,[["+",["/// The matched CHAR count of the LCS over interned ids — the window","com"]]]]
-["add",null,236,[["+",["/// scan's ","com"],["`","dlm"],"sim",["`","dlm"],[" needs only this (NOT the pairs themselves). Same DP + the","com"]]]]
-["add",null,237,[["+",["/// SAME tie-break ladder as ","com"],["`","dlm"],"lcs_pairs_ids",["`","dlm"],[", but accumulates ","com"],["`","dlm"],"b_token_chars",["[","op"],"j",["]","op"],["`","dlm"]]]]
-["add",null,238,[["+",["/// on each match instead of building a HashMap — the window scan's 42k","com"]]]]
-["add",null,239,[["+",["/// per-call HashMaps (alloc + per-pair inserts) were the remaining scan","com"]]]]
-["add",null,240,[["+",["/// cost. Behavior-identical to ","com"],["`","dlm"],["lcs_pairs_ids","fn"],["(...).","op"],["values","fn"],["().","op"],["map","fn"],["(","op"],["char","ty"],[").","op"],"sum",["`","dlm"],[".","com"]]]]
-["add",null,241,[["+",["pub fn ","kw"],["lcs_matched_chars_ids","fn"],["(","op"]]]]
-["add",null,242,[["+","    a",[": &[","op"],["u32","ty"],["],","op"]]]]
-["add",null,243,[["+","    b",[": &[","op"],["u32","ty"],["],","op"]]]]
-["add",null,244,[["+","    id_ws",[": &[","op"],["bool","ty"],["],","op"]]]]
-["add",null,245,[["+","    id_alnum",[": &[","op"],["bool","ty"],["],","op"]]]]
-["add",null,246,[["+","    b_token_chars",[": &[","op"],["usize","ty"],["],","op"]]]]
-["add",null,247,[["+","    scratch",[": &","op"],["mut ","kw"],["Vec","ty"],["<","op"],["u32","ty"],[">,","op"]]]]
-["add",null,248,[["+",[") -> ","op"],["usize ","ty"],["{","op"]]]]
-["add",null,249,[["+","    ",["let ","kw"],"n ",["= ","op"],"a",[".","op"],["len","fn"],["();","op"]]]]
-["add",null,250,[["+","    ",["let ","kw"],"m ",["= ","op"],"b",[".","op"],["len","fn"],["();","op"]]]]
-["add",null,251,[["+","    ",["if ","kw"],"n ",["== ","op"],["0","num"]," ",["|| ","op"],"m ",["== ","op"],["0","num"]," ",["{","op"]]]]
-["add",null,252,[["+","        ",["return ","kw"],["0","num"],[";","op"]]]]
-["add",null,253,[["+","    ",["}","op"]]]]
-["add",null,254,[["+","    ",["// Reuse a single caller-supplied buffer across ALL window scans — the","com"]]]]
-["add",null,255,[["+","    ",["// 42k per-call ","com"],["`","dlm"],"vec",["![(","op"],"n",["+","op"],["1","num"],[")*(","op"],"m",["+","op"],["1","num"],[")]","op"],["`","dlm"],[" allocs (132MB zeroed) were the","com"]]]]
-["add",null,256,[["+","    ",["// scan's remaining cost. clear+resize reuses the backing allocation","com"]]]]
-["add",null,257,[["+","    ",["// when it's already big enough (no realloc after the first big window).","com"]]]]
-["add",null,258,[["+","    scratch",[".","op"],["clear","fn"],["();","op"]]]]
-["add",null,259,[["+","    scratch",[".","op"],["resize","fn"],["((","op"],"n ",["+ ","op"],["1","num"],[") * (","op"],"m ",["+ ","op"],["1","num"],["), ","op"],["0","num"],[");","op"]]]]
-["add",null,260,[["+","    ",["let ","kw"],"dp ",["= ","op"],"scratch",[".","op"],["as_mut_slice","fn"],["();","op"]]]]
-["add",null,261,[["+","    ",["for ","kw"],"i ",["in ","kw"],["(","op"],["0","num"],["..","op"],"n",[").","op"],["rev","fn"],["() {","op"]]]]
-["add",null,262,[["+","        ",["let ","kw"],"row ",["= ","op"],"i ",["* (","op"],"m ",["+ ","op"],["1","num"],[");","op"]]]]
-["add",null,263,[["+","        ",["let ","kw"],"next ",["= ","op"],"row ",["+ ","op"],"m ",["+ ","op"],["1","num"],[";","op"]]]]
-["add",null,264,[["+","        ",["let ","kw"],"ai ",["= ","op"],"a",["[","op"],"i",["];","op"]]]]
-["add",null,265,[["+","        ",["for ","kw"],"j ",["in ","kw"],["(","op"],["0","num"],["..","op"],"m",[").","op"],["rev","fn"],["() {","op"]]]]
-["add",null,266,[["+","            dp",["[","op"],"row ",["+ ","op"],"j",["] = ","op"],["if ","kw"],"ai ",["== ","op"],"b",["[","op"],"j",["] {","op"]]]]
-["add",null,267,[["+","                dp",["[","op"],"next ",["+ ","op"],"j ",["+ ","op"],["1","num"],["] + ","op"],["1","num"]]]]
-["add",null,268,[["+","            ",["} ","op"],["else ","kw"],["{","op"]]]]
-["add",null,269,[["+","                dp",["[","op"],"next ",["+ ","op"],"j",["].","op"],["max","fn"],["(","op"],"dp",["[","op"],"row ",["+ ","op"],"j ",["+ ","op"],["1","num"],["])","op"]]]]
-["add",null,270,[["+","            ",["};","op"]]]]
-["add",null,271,[["+","        ",["}","op"]]]]
-["add",null,272,[["+","    ",["}","op"]]]]
-["add",null,273,[["+","    ",["let mut ","kw"],"matched ",["= ","op"],["0","num"],["usize","ty"],[";","op"]]]]
-["add",null,274,[["+","    ",["let mut ","kw"],"i ",["= ","op"],["0","num"],[";","op"]]]]
-["add",null,275,[["+","    ",["let mut ","kw"],"j ",["= ","op"],["0","num"],[";","op"]]]]
-["add",null,276,[["+","    ",["while ","kw"],"i ",["< ","op"],"n ",["&& ","op"],"j ",["< ","op"],"m ",["{","op"]]]]
-["add",null,277,[["+","        ",["if ","kw"],"a",["[","op"],"i",["] == ","op"],"b",["[","op"],"j",["] {","op"]]]]
-["add",null,278,[["+","            matched ",["+= ","op"],"b_token_chars",["[","op"],"j",["];","op"]]]]
-["add",null,279,[["+","            i ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,280,[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,281,[["+","        ",["} ","op"],["else if ","kw"],"dp",["[(","op"],"i ",["+ ","op"],["1","num"],[") * (","op"],"m ",["+ ","op"],["1","num"],[") + ","op"],"j",["] > ","op"],"dp",["[","op"],"i ",["* (","op"],"m ",["+ ","op"],["1","num"],[") + ","op"],"j ",["+ ","op"],["1","num"],["] {","op"]]]]
-["add",null,282,[["+","            i ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,283,[["+","        ",["} ","op"],["else if ","kw"],"dp",["[(","op"],"i ",["+ ","op"],["1","num"],[") * (","op"],"m ",["+ ","op"],["1","num"],[") + ","op"],"j",["] < ","op"],"dp",["[","op"],"i ",["* (","op"],"m ",["+ ","op"],["1","num"],[") + ","op"],"j ",["+ ","op"],["1","num"],["] {","op"]]]]
-["add",null,284,[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,285,[["+","        ",["} ","op"],["else if ","kw"],"id_ws",["[","op"],"a",["[","op"],"i",["] ","op"],["as ","kw"],["usize","ty"],["] && !","op"],"id_ws",["[","op"],"b",["[","op"],"j",["] ","op"],["as ","kw"],["usize","ty"],["] {","op"]]]]
-["add",null,286,[["+","            ",["if ","kw"],"i ",["+ ","op"],["1","num"]," ",["< ","op"],"n ",["&& ","op"],"a",["[","op"],"i ",["+ ","op"],["1","num"],["] == ","op"],"b",["[","op"],"j",["] {","op"]]]]
-["add",null,287,[["+","                i ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,288,[["+","            ",["} ","op"],["else ","kw"],["{","op"]]]]
-["add",null,289,[["+","                j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,290,[["+","            ",["}","op"]]]]
-["add",null,291,[["+","        ",["} ","op"],["else if ","kw"],"id_ws",["[","op"],"b",["[","op"],"j",["] ","op"],["as ","kw"],["usize","ty"],["] && !","op"],"id_ws",["[","op"],"a",["[","op"],"i",["] ","op"],["as ","kw"],["usize","ty"],["] {","op"]]]]
-["add",null,292,[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,293,[["+","        ",["} ","op"],["else if ","kw"],["!","op"],"b",["[","op"],"j ",["+ ","op"],["1","num"],["..].","op"],["iter","fn"],["().","op"],["any","fn"],["(|","op"],"t",["| *","op"],"t ",["== ","op"],"a",["[","op"],"i",["])","op"]]]]
-["add",null,294,[["+","            ",["|| (!","op"],"id_alnum",["[","op"],"a",["[","op"],"i",["] ","op"],["as ","kw"],["usize","ty"],["] && ","op"],"id_alnum",["[","op"],"b",["[","op"],"j",["] ","op"],["as ","kw"],["usize","ty"],["])","op"]]]]
-["add",null,295,[["+","        ",["{","op"]]]]
-["add",null,296,[["+","            i ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,297,[["+","        ",["} ","op"],["else ","kw"],["{","op"]]]]
-["add",null,298,[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,299,[["+","        ",["}","op"]]]]
-["add",null,300,[["+","    ",["}","op"]]]]
-["add",null,301,[["+","    matched"]]]
-["add",null,302,[["+",["}","op"]]]]
-["add",null,303,[]]
-["ctx",235,304,[[" ",["/// Char-offset spans of the UNMATCHED (changed) tokens in ","com"],["`","dlm"],"toks",["`","dlm"],[".","com"]]]]
-["ctx",236,305,[[" ",["pub fn ","kw"],["spans_from","fn"],["(","op"]]]]
-["ctx",237,306,[[" ","    text",[": &","op"],["str","ty"],[",","op"]]]]
-["ctx",238,307,[[" ","    toks",[": &[","op"],["String","ty"],["],","op"]]]]
+{"t":"row","k":"ctx","ol":231,"nl":231,"r":[[" ","    ",["}","op"]]]}
+{"t":"row","k":"ctx","ol":232,"nl":232,"r":[[" ","    pairs"]]}
+{"t":"row","k":"ctx","ol":233,"nl":233,"r":[[" ",["}","op"]]]}
+{"t":"row","k":"ctx","ol":234,"nl":234}
+{"t":"row","k":"add","nl":235,"r":[["+",["/// The matched CHAR count of the LCS over interned ids — the window","com"]]]}
+{"t":"row","k":"add","nl":236,"r":[["+",["/// scan's ","com"],["`","dlm"],"sim",["`","dlm"],[" needs only this (NOT the pairs themselves). Same DP + the","com"]]]}
+{"t":"row","k":"add","nl":237,"r":[["+",["/// SAME tie-break ladder as ","com"],["`","dlm"],"lcs_pairs_ids",["`","dlm"],[", but accumulates ","com"],["`","dlm"],"b_token_chars",["[","op"],"j",["]","op"],["`","dlm"]]]}
+{"t":"row","k":"add","nl":238,"r":[["+",["/// on each match instead of building a HashMap — the window scan's 42k","com"]]]}
+{"t":"row","k":"add","nl":239,"r":[["+",["/// per-call HashMaps (alloc + per-pair inserts) were the remaining scan","com"]]]}
+{"t":"row","k":"add","nl":240,"r":[["+",["/// cost. Behavior-identical to ","com"],["`","dlm"],["lcs_pairs_ids","fn"],["(...).","op"],["values","fn"],["().","op"],["map","fn"],["(","op"],["char","ty"],[").","op"],"sum",["`","dlm"],[".","com"]]]}
+{"t":"row","k":"add","nl":241,"r":[["+",["pub fn ","kw"],["lcs_matched_chars_ids","fn"],["(","op"]]]}
+{"t":"row","k":"add","nl":242,"r":[["+","    a",[": &[","op"],["u32","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":243,"r":[["+","    b",[": &[","op"],["u32","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":244,"r":[["+","    id_ws",[": &[","op"],["bool","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":245,"r":[["+","    id_alnum",[": &[","op"],["bool","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":246,"r":[["+","    b_token_chars",[": &[","op"],["usize","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":247,"r":[["+","    scratch",[": &","op"],["mut ","kw"],["Vec","ty"],["<","op"],["u32","ty"],[">,","op"]]]}
+{"t":"row","k":"add","nl":248,"r":[["+",[") -> ","op"],["usize ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":249,"r":[["+","    ",["let ","kw"],"n ",["= ","op"],"a",[".","op"],["len","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":250,"r":[["+","    ",["let ","kw"],"m ",["= ","op"],"b",[".","op"],["len","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":251,"r":[["+","    ",["if ","kw"],"n ",["== ","op"],["0","num"]," ",["|| ","op"],"m ",["== ","op"],["0","num"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":252,"r":[["+","        ",["return ","kw"],["0","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":253,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":254,"r":[["+","    ",["// Reuse a single caller-supplied buffer across ALL window scans — the","com"]]]}
+{"t":"row","k":"add","nl":255,"r":[["+","    ",["// 42k per-call ","com"],["`","dlm"],"vec",["![(","op"],"n",["+","op"],["1","num"],[")*(","op"],"m",["+","op"],["1","num"],[")]","op"],["`","dlm"],[" allocs (132MB zeroed) were the","com"]]]}
+{"t":"row","k":"add","nl":256,"r":[["+","    ",["// scan's remaining cost. clear+resize reuses the backing allocation","com"]]]}
+{"t":"row","k":"add","nl":257,"r":[["+","    ",["// when it's already big enough (no realloc after the first big window).","com"]]]}
+{"t":"row","k":"add","nl":258,"r":[["+","    scratch",[".","op"],["clear","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":259,"r":[["+","    scratch",[".","op"],["resize","fn"],["((","op"],"n ",["+ ","op"],["1","num"],[") * (","op"],"m ",["+ ","op"],["1","num"],["), ","op"],["0","num"],[");","op"]]]}
+{"t":"row","k":"add","nl":260,"r":[["+","    ",["let ","kw"],"dp ",["= ","op"],"scratch",[".","op"],["as_mut_slice","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":261,"r":[["+","    ",["for ","kw"],"i ",["in ","kw"],["(","op"],["0","num"],["..","op"],"n",[").","op"],["rev","fn"],["() {","op"]]]}
+{"t":"row","k":"add","nl":262,"r":[["+","        ",["let ","kw"],"row ",["= ","op"],"i ",["* (","op"],"m ",["+ ","op"],["1","num"],[");","op"]]]}
+{"t":"row","k":"add","nl":263,"r":[["+","        ",["let ","kw"],"next ",["= ","op"],"row ",["+ ","op"],"m ",["+ ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":264,"r":[["+","        ",["let ","kw"],"ai ",["= ","op"],"a",["[","op"],"i",["];","op"]]]}
+{"t":"row","k":"add","nl":265,"r":[["+","        ",["for ","kw"],"j ",["in ","kw"],["(","op"],["0","num"],["..","op"],"m",[").","op"],["rev","fn"],["() {","op"]]]}
+{"t":"row","k":"add","nl":266,"r":[["+","            dp",["[","op"],"row ",["+ ","op"],"j",["] = ","op"],["if ","kw"],"ai ",["== ","op"],"b",["[","op"],"j",["] {","op"]]]}
+{"t":"row","k":"add","nl":267,"r":[["+","                dp",["[","op"],"next ",["+ ","op"],"j ",["+ ","op"],["1","num"],["] + ","op"],["1","num"]]]}
+{"t":"row","k":"add","nl":268,"r":[["+","            ",["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":269,"r":[["+","                dp",["[","op"],"next ",["+ ","op"],"j",["].","op"],["max","fn"],["(","op"],"dp",["[","op"],"row ",["+ ","op"],"j ",["+ ","op"],["1","num"],["])","op"]]]}
+{"t":"row","k":"add","nl":270,"r":[["+","            ",["};","op"]]]}
+{"t":"row","k":"add","nl":271,"r":[["+","        ",["}","op"]]]}
+{"t":"row","k":"add","nl":272,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":273,"r":[["+","    ",["let mut ","kw"],"matched ",["= ","op"],["0","num"],["usize","ty"],[";","op"]]]}
+{"t":"row","k":"add","nl":274,"r":[["+","    ",["let mut ","kw"],"i ",["= ","op"],["0","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":275,"r":[["+","    ",["let mut ","kw"],"j ",["= ","op"],["0","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":276,"r":[["+","    ",["while ","kw"],"i ",["< ","op"],"n ",["&& ","op"],"j ",["< ","op"],"m ",["{","op"]]]}
+{"t":"row","k":"add","nl":277,"r":[["+","        ",["if ","kw"],"a",["[","op"],"i",["] == ","op"],"b",["[","op"],"j",["] {","op"]]]}
+{"t":"row","k":"add","nl":278,"r":[["+","            matched ",["+= ","op"],"b_token_chars",["[","op"],"j",["];","op"]]]}
+{"t":"row","k":"add","nl":279,"r":[["+","            i ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":280,"r":[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":281,"r":[["+","        ",["} ","op"],["else if ","kw"],"dp",["[(","op"],"i ",["+ ","op"],["1","num"],[") * (","op"],"m ",["+ ","op"],["1","num"],[") + ","op"],"j",["] > ","op"],"dp",["[","op"],"i ",["* (","op"],"m ",["+ ","op"],["1","num"],[") + ","op"],"j ",["+ ","op"],["1","num"],["] {","op"]]]}
+{"t":"row","k":"add","nl":282,"r":[["+","            i ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":283,"r":[["+","        ",["} ","op"],["else if ","kw"],"dp",["[(","op"],"i ",["+ ","op"],["1","num"],[") * (","op"],"m ",["+ ","op"],["1","num"],[") + ","op"],"j",["] < ","op"],"dp",["[","op"],"i ",["* (","op"],"m ",["+ ","op"],["1","num"],[") + ","op"],"j ",["+ ","op"],["1","num"],["] {","op"]]]}
+{"t":"row","k":"add","nl":284,"r":[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":285,"r":[["+","        ",["} ","op"],["else if ","kw"],"id_ws",["[","op"],"a",["[","op"],"i",["] ","op"],["as ","kw"],["usize","ty"],["] && !","op"],"id_ws",["[","op"],"b",["[","op"],"j",["] ","op"],["as ","kw"],["usize","ty"],["] {","op"]]]}
+{"t":"row","k":"add","nl":286,"r":[["+","            ",["if ","kw"],"i ",["+ ","op"],["1","num"]," ",["< ","op"],"n ",["&& ","op"],"a",["[","op"],"i ",["+ ","op"],["1","num"],["] == ","op"],"b",["[","op"],"j",["] {","op"]]]}
+{"t":"row","k":"add","nl":287,"r":[["+","                i ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":288,"r":[["+","            ",["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":289,"r":[["+","                j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":290,"r":[["+","            ",["}","op"]]]}
+{"t":"row","k":"add","nl":291,"r":[["+","        ",["} ","op"],["else if ","kw"],"id_ws",["[","op"],"b",["[","op"],"j",["] ","op"],["as ","kw"],["usize","ty"],["] && !","op"],"id_ws",["[","op"],"a",["[","op"],"i",["] ","op"],["as ","kw"],["usize","ty"],["] {","op"]]]}
+{"t":"row","k":"add","nl":292,"r":[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":293,"r":[["+","        ",["} ","op"],["else if ","kw"],["!","op"],"b",["[","op"],"j ",["+ ","op"],["1","num"],["..].","op"],["iter","fn"],["().","op"],["any","fn"],["(|","op"],"t",["| *","op"],"t ",["== ","op"],"a",["[","op"],"i",["])","op"]]]}
+{"t":"row","k":"add","nl":294,"r":[["+","            ",["|| (!","op"],"id_alnum",["[","op"],"a",["[","op"],"i",["] ","op"],["as ","kw"],["usize","ty"],["] && ","op"],"id_alnum",["[","op"],"b",["[","op"],"j",["] ","op"],["as ","kw"],["usize","ty"],["])","op"]]]}
+{"t":"row","k":"add","nl":295,"r":[["+","        ",["{","op"]]]}
+{"t":"row","k":"add","nl":296,"r":[["+","            i ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":297,"r":[["+","        ",["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":298,"r":[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":299,"r":[["+","        ",["}","op"]]]}
+{"t":"row","k":"add","nl":300,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":301,"r":[["+","    matched"]]}
+{"t":"row","k":"add","nl":302,"r":[["+",["}","op"]]]}
+{"t":"row","k":"add","nl":303}
+{"t":"row","k":"ctx","ol":235,"nl":304,"r":[[" ",["/// Char-offset spans of the UNMATCHED (changed) tokens in ","com"],["`","dlm"],"toks",["`","dlm"],[".","com"]]]}
+{"t":"row","k":"ctx","ol":236,"nl":305,"r":[[" ",["pub fn ","kw"],["spans_from","fn"],["(","op"]]]}
+{"t":"row","k":"ctx","ol":237,"nl":306,"r":[[" ","    text",[": &","op"],["str","ty"],[",","op"]]]}
+{"t":"row","k":"ctx","ol":238,"nl":307,"r":[[" ","    toks",[": &[","op"],["String","ty"],["],","op"]]]}
 {"t":"file_footer","path":"src/lcs/mod.rs","counts":{"adds":69,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"src/similarity/mod.rs","status":"modified","oldBytes":7761,"newBytes":7762,"newLineCount":216,"oldLineCount":217,"hunkCount":1}
 {"t":"hunk_header","oldStart":173,"oldCount":25,"newStart":173,"newCount":24,"rowCount":28}
-["ctx",173,173,[[" ",["/// Behavior-identical to ","com"],["`","dlm"],["line_similarity_parts_tokens","fn"],["(…).","op"],"sim",["`","dlm"],[" — the","com"]]]]
-["ctx",174,174,[[" ",["/// window scan builds NO per-window ","com"],["`","dlm"],["LineTokens","ty"],["`","dlm"],[": the run's ids/chars are","com"]]]]
-["ctx",175,175,[[" ",["/// precomputed once and each window is a slice into them (move the data,","com"]]]]
-["ctx",176,176,[[" ",["/// don't clone it per window).","com"]]]]
-["add",null,177,[["+",["#[","op"],["allow","fn"],["(","op"],"clippy",["::","op"],"too_many_arguments",[")]","op"]]]]
-["ctx",177,178,[[" ",["pub fn ","kw"],["sim_window","fn"],["(","op"]]]]
-["ctx",178,179,[[" ","    ot",[": &","op"],["LineTokens","ty"],[",","op"]]]]
-["ctx",179,180,[[" ","    nt_ids",[": &[","op"],["u32","ty"],["],","op"]]]]
-["ctx",180,181,[[" ","    nt_token_chars",[": &[","op"],["usize","ty"],["],","op"]]]]
-["ctx",181,182,[[" ","    nt_chars",[": ","op"],["usize","ty"],[",","op"]]]]
-["ctx",182,183,[[" ","    nt_trimmed",[": &","op"],["str","ty"],[",","op"]]]]
-["ctx",183,184,[[" ","    ws",[": &[","op"],["bool","ty"],["],","op"]]]]
-["ctx",184,185,[[" ","    alnum",[": &[","op"],["bool","ty"],["],","op"]]]]
-["add",null,186,[["+","    scratch",[": &","op"],["mut ","kw"],["Vec","ty"],["<","op"],["u32","ty"],[">,","op"]]]]
-["ctx",185,187,[[" ",[") -> ","op"],["f64 ","ty"],["{","op"]]]]
-["ctx",186,188,[[" ","    ",["if ","kw"],"ot",[".","op"],"tokens",[".","op"],["is_empty","fn"],["() || ","op"],"nt_ids",[".","op"],["is_empty","fn"],["() {","op"]]]]
-["ctx",187,189,[[" ","        ",["return if ","kw"],"ot",[".","op"],"trimmed ",["== ","op"],"nt_trimmed ",["{ ","op"],["1.0","num"]," ",["} ","op"],["else ","kw"],["{ ","op"],["0.0","num"]," ",["};","op"]]]]
-["ctx",188,190,[[" ","    ",["}","op"]]]]
-["add",null,191,[["+","    "],[">",["let","kw"]," matched"],["+",[" =","op"]]],{"group":{"id":3,"slot":1,"n":6,"m":3}}]
-["mod",189,192,[["+","    "],[" ","    "],["-","let pairs = "],[" ",["crate","kw"],["::","op"],"lcs",["::","op"],["lcs_","fn"]],["-","pairs"],[">",["matched_chars","fn"]],[" ",["_ids","fn"],["(&","op"],"ot",[".","op"],"ids",[",","op"]," nt_ids",[",","op"]," ws",[",","op"]," alnum"],["+",[",","op"]," nt_token_chars",[",","op"]," scratch"],[" ",[");","op"]]],{"group":{"id":3,"slot":2,"n":6,"m":3}}]
-["del",190,null,[["-","    "],["<","let"],["-"," mut"],["<"," matched"],["-",": usize = 0;"]],{"group":{"id":3,"slot":3,"n":6,"m":3}}]
-["del",191,null,[["-","    for j in pairs.values() {"]],{"group":{"id":3,"slot":4,"n":6,"m":3}}]
-["del",192,null,[["-","        "],["<","matched"],["-"," += nt_token"],["<","_chars"],["-","[*j];"]],{"group":{"id":3,"slot":5,"n":6,"m":3}}]
-["del",193,null,[["-","    }"]],{"group":{"id":3,"slot":6,"n":6,"m":3}}]
-["ctx",194,193,[[" ","    ",["let ","kw"],"total ",["= ","op"],"ot",[".","op"],"chars",[".","op"],["max","fn"],["(","op"],"nt_chars",[");","op"]]]]
-["ctx",195,194,[[" ","    ",["if ","kw"],"total ",["> ","op"],["0","num"]," ",["{","op"]]]]
-["ctx",196,195,[[" ","        matched ",["as ","kw"],["f64 ","ty"],["/ ","op"],"total ",["as ","kw"],["f64","ty"]]]]
-["ctx",197,196,[[" ","    ",["} ","op"],["else ","kw"],["{","op"]]]]
+{"t":"row","k":"ctx","ol":173,"nl":173,"r":[[" ",["/// Behavior-identical to ","com"],["`","dlm"],["line_similarity_parts_tokens","fn"],["(…).","op"],"sim",["`","dlm"],[" — the","com"]]]}
+{"t":"row","k":"ctx","ol":174,"nl":174,"r":[[" ",["/// window scan builds NO per-window ","com"],["`","dlm"],["LineTokens","ty"],["`","dlm"],[": the run's ids/chars are","com"]]]}
+{"t":"row","k":"ctx","ol":175,"nl":175,"r":[[" ",["/// precomputed once and each window is a slice into them (move the data,","com"]]]}
+{"t":"row","k":"ctx","ol":176,"nl":176,"r":[[" ",["/// don't clone it per window).","com"]]]}
+{"t":"row","k":"add","nl":177,"r":[["+",["#[","op"],["allow","fn"],["(","op"],"clippy",["::","op"],"too_many_arguments",[")]","op"]]]}
+{"t":"row","k":"ctx","ol":177,"nl":178,"r":[[" ",["pub fn ","kw"],["sim_window","fn"],["(","op"]]]}
+{"t":"row","k":"ctx","ol":178,"nl":179,"r":[[" ","    ot",[": &","op"],["LineTokens","ty"],[",","op"]]]}
+{"t":"row","k":"ctx","ol":179,"nl":180,"r":[[" ","    nt_ids",[": &[","op"],["u32","ty"],["],","op"]]]}
+{"t":"row","k":"ctx","ol":180,"nl":181,"r":[[" ","    nt_token_chars",[": &[","op"],["usize","ty"],["],","op"]]]}
+{"t":"row","k":"ctx","ol":181,"nl":182,"r":[[" ","    nt_chars",[": ","op"],["usize","ty"],[",","op"]]]}
+{"t":"row","k":"ctx","ol":182,"nl":183,"r":[[" ","    nt_trimmed",[": &","op"],["str","ty"],[",","op"]]]}
+{"t":"row","k":"ctx","ol":183,"nl":184,"r":[[" ","    ws",[": &[","op"],["bool","ty"],["],","op"]]]}
+{"t":"row","k":"ctx","ol":184,"nl":185,"r":[[" ","    alnum",[": &[","op"],["bool","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":186,"r":[["+","    scratch",[": &","op"],["mut ","kw"],["Vec","ty"],["<","op"],["u32","ty"],[">,","op"]]]}
+{"t":"row","k":"ctx","ol":185,"nl":187,"r":[[" ",[") -> ","op"],["f64 ","ty"],["{","op"]]]}
+{"t":"row","k":"ctx","ol":186,"nl":188,"r":[[" ","    ",["if ","kw"],"ot",[".","op"],"tokens",[".","op"],["is_empty","fn"],["() || ","op"],"nt_ids",[".","op"],["is_empty","fn"],["() {","op"]]]}
+{"t":"row","k":"ctx","ol":187,"nl":189,"r":[[" ","        ",["return if ","kw"],"ot",[".","op"],"trimmed ",["== ","op"],"nt_trimmed ",["{ ","op"],["1.0","num"]," ",["} ","op"],["else ","kw"],["{ ","op"],["0.0","num"]," ",["};","op"]]]}
+{"t":"row","k":"ctx","ol":188,"nl":190,"r":[[" ","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":191,"r":[["+","    "],[">",["let","kw"]," matched"],["+",[" =","op"]]],"g":{"id":3,"slot":1,"n":6,"m":3}}
+{"t":"row","k":"mod","ol":189,"nl":192,"r":[["+","    "],[" ","    "],["-","let pairs = "],[" ",["crate","kw"],["::","op"],"lcs",["::","op"],["lcs_","fn"]],["-","pairs"],[">",["matched_chars","fn"]],[" ",["_ids","fn"],["(&","op"],"ot",[".","op"],"ids",[",","op"]," nt_ids",[",","op"]," ws",[",","op"]," alnum"],["+",[",","op"]," nt_token_chars",[",","op"]," scratch"],[" ",[");","op"]]],"g":{"id":3,"slot":2,"n":6,"m":3}}
+{"t":"row","k":"del","ol":190,"r":[["-","    "],["<","let"],["-"," mut"],["<"," matched"],["-",": usize = 0;"]],"g":{"id":3,"slot":3,"n":6,"m":3}}
+{"t":"row","k":"del","ol":191,"r":[["-","    for j in pairs.values() {"]],"g":{"id":3,"slot":4,"n":6,"m":3}}
+{"t":"row","k":"del","ol":192,"r":[["-","        "],["<","matched"],["-"," += nt_token"],["<","_chars"],["-","[*j];"]],"g":{"id":3,"slot":5,"n":6,"m":3}}
+{"t":"row","k":"del","ol":193,"r":[["-","    }"]],"g":{"id":3,"slot":6,"n":6,"m":3}}
+{"t":"row","k":"ctx","ol":194,"nl":193,"r":[[" ","    ",["let ","kw"],"total ",["= ","op"],"ot",[".","op"],"chars",[".","op"],["max","fn"],["(","op"],"nt_chars",[");","op"]]]}
+{"t":"row","k":"ctx","ol":195,"nl":194,"r":[[" ","    ",["if ","kw"],"total ",["> ","op"],["0","num"]," ",["{","op"]]]}
+{"t":"row","k":"ctx","ol":196,"nl":195,"r":[[" ","        matched ",["as ","kw"],["f64 ","ty"],["/ ","op"],"total ",["as ","kw"],["f64","ty"]]]}
+{"t":"row","k":"ctx","ol":197,"nl":196,"r":[[" ","    ",["} ","op"],["else ","kw"],["{","op"]]]}
 {"t":"file_footer","path":"src/similarity/mod.rs","counts":{"adds":3,"dels":4,"mods":1,"movs":0}}
 {"t":"file_header","path":"src/syntax/mod.rs","status":"modified","oldBytes":21831,"newBytes":30403,"newLineCount":819,"oldLineCount":571,"hunkCount":3}
 {"t":"hunk_header","oldStart":280,"oldCount":8,"newStart":280,"newCount":253,"rowCount":253}
-["ctx",280,280,[[" ",["pub const ","kw"],["MD_SGR_STRIKE","ty"],[": ","op"],["u32 ","ty"],["= ","op"],["9","num"],[";","op"]]]]
-["ctx",281,281,[]]
-["ctx",282,282,[[" ",["/// Classify a run of text into semantic tokens (plain ","com"],["`","dlm"],"text",["`","dlm"],[" when there is","com"]]]]
-["ctx",283,283,[[" ",["/// no profile).","com"]]]]
-["add",null,284,[["+",["/// The token spans of the syntax regex's ","com"],["`","dlm"],"find_iter",["`","dlm"],[" — a hand-rolled","com"]]]]
-["add",null,285,[["+",["/// char-class scanner that produces the SAME byte-offset spans as","com"]]]]
-["add",null,286,[["+",["/// ","com"],["`","dlm"],["token_re_for","fn"],["(","op"],"profile",[").","op"],["find_iter","fn"],["(","op"],"text",[")","op"],["`","dlm"],[", in the same alternation order","com"]]]]
-["add",null,287,[["+",["/// (first match wins). The regex crate takes the SLOW NFA path on this","com"]]]]
-["add",null,288,[["+",["/// alternation (the ","com"],["`","dlm"],["\\","op"],"b",["`","dlm"],[" word boundaries + non-greedy block comments +","com"]]]]
-["add",null,289,[["+",["/// ~12 alternatives defeat the DFA) — ~47µs/call, the whole classify cost.","com"]]]]
-["add",null,290,[["+",["/// This scanner is ~ns/char: a ~50× cut. The color logic in","com"]]]]
-["add",null,291,[["+",["/// ","com"],["`","dlm"],"classify_tokens",["`","dlm"],[" runs unchanged on these spans (behavior-identical,","com"]]]]
-["add",null,292,[["+",["/// golden-gated).","com"]]]]
-["add",null,293,[["+",["fn ","kw"],["syntax_token_spans","fn"],["(","op"],"text",[": &","op"],["str","ty"],[", ","op"],"profile",[": &","op"],["LangProfile","ty"],[") -> ","op"],["Vec","ty"],["<(","op"],["usize","ty"],[", ","op"],["usize","ty"],[")> {","op"]]]]
-["add",null,294,[["+","    ",["let ","kw"],"chars",[": ","op"],["Vec","ty"],["<(","op"],["usize","ty"],[", ","op"],["char","ty"],[")> = ","op"],"text",[".","op"],["char_indices","fn"],["().","op"],["collect","fn"],["();","op"]]]]
-["add",null,295,[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]]
-["add",null,296,[["+","    ",["let ","kw"],"end_off ",["= |","op"],"i",[": ","op"],["usize","ty"],["| ","op"],["if ","kw"],"i ",["< ","op"],"n ",["{ ","op"],"chars",["[","op"],"i",["].","op"],["0","num"]," ",["} ","op"],["else ","kw"],["{ ","op"],"text",[".","op"],["len","fn"],["() };","op"]]]]
-["add",null,297,[["+","    ",["let mut ","kw"],"out ",["= ","op"],["Vec","ty"],["::","op"],["new","fn"],["();","op"]]]]
-["add",null,298,[["+","    ",["let mut ","kw"],"i ",["= ","op"],["0","num"],[";","op"]]]]
-["add",null,299,[["+","    ",["while ","kw"],"i ",["< ","op"],"n ",["{","op"]]]]
-["add",null,300,[["+","        ",["let ","kw"],"start_off ",["= ","op"],"chars",["[","op"],"i",["].","op"],["0","num"],[";","op"]]]]
-["add",null,301,[["+","        ",["let ","kw"],"c ",["= ","op"],"chars",["[","op"],"i",["].","op"],["1","num"],[";","op"]]]]
-["add",null,302,[["+","        ",["// Try the alternation in the TS's fixed order; first match wins.","com"]]]]
-["add",null,303,[["+","        ",["// The ","com"],["`","dlm"],["#","op"],["`","dlm"],["-comment and ","com"],["`","dlm"],["/","op"],["`","dlm"],["-comment both scan to EOL — one merged arm.","com"]]]]
-["add",null,304,[["+","        ",["let ","kw"],"next ",["= ","op"],["if ","kw"],["(","op"],"profile",[".","op"],"hash_comment ",["&& ","op"],"c ",["== ","op"],["'#'","chr"],[")","op"]]]]
-["add",null,305,[["+","            ",["|| (","op"],"profile",[".","op"],"line_comment ",["&& ","op"],"c ",["== ","op"],["'/'","chr"]," ",["&& ","op"],"i ",["+ ","op"],["1","num"]," ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"i ",["+ ","op"],["1","num"],["].","op"],["1","num"]," ",["== ","op"],["'/'","chr"],[")","op"]]]]
-["add",null,306,[["+","        ",["{","op"]]]]
-["add",null,307,[["+","            ",["scan_to_eol","fn"],["(&","op"],"chars",[", ","op"],"i",[")","op"]]]]
-["add",null,308,[["+","        ",["} ","op"],["else if ","kw"],"profile",[".","op"],"block_comment ",["&& ","op"],"c ",["== ","op"],["'/'","chr"]," ",["&& ","op"],"i ",["+ ","op"],["1","num"]," ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"i ",["+ ","op"],["1","num"],["].","op"],["1","num"]," ",["== ","op"],["'*'","chr"]," ",["{","op"]]]]
-["add",null,309,[["+","            ",["scan_block","fn"],["(&","op"],"chars",[", ","op"],"i",[").","op"],["unwrap_or","fn"],["(","op"],"i ",["+ ","op"],["1","num"],[")","op"]]]]
-["add",null,310,[["+","        ",["} ","op"],["else if ","kw"],"c ",["== ","op"],["'r'","chr"]," ",["{","op"]]]]
-["add",null,311,[["+","            ",["scan_raw","fn"],["(&","op"],"chars",[", ","op"],"i",[").","op"],["unwrap_or_else","fn"],["(|| ","op"],["scan_ident","fn"],["(&","op"],"chars",[", ","op"],"i",["))","op"]]]]
-["add",null,312,[["+","        ",["} ","op"],["else if ","kw"],"c ",["== ","op"],["'\"'","chr"]," ",["{","op"]]]]
-["add",null,313,[["+","            ",["scan_dstr","fn"],["(&","op"],"chars",[", ","op"],"i",[")","op"]]]]
-["add",null,314,[["+","        ",["} ","op"],["else if ","kw"],"c ",["== ","op"],["'\\''","chr"]," ",["{","op"]]]]
-["add",null,315,[["+","            ",["scan_sstr","fn"],["(&","op"],"chars",[", ","op"],"i",[")","op"]]]]
-["add",null,316,[["+","        ",["} ","op"],["else if ","kw"],"c ",["== ","op"],["'`'","chr"]," ",["{","op"]]]]
-["add",null,317,[["+","            ",["scan_bt","fn"],["(&","op"],"chars",[", ","op"],"i",[")","op"]]]]
-["add",null,318,[["+","        ",["} ","op"],["else if ","kw"],"c ",["== ","op"],["'0'","chr"]," ",["&& ","op"],"i ",["+ ","op"],["1","num"]," ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"i ",["+ ","op"],["1","num"],["].","op"],["1","num"]," ",["== ","op"],["'x'","chr"]," ",["{","op"]]]]
-["add",null,319,[["+","            ",["// \\b0x[0-9a-fA-F_]+\\b. The leading \\b is satisfied (a '0'","com"]]]]
-["add",null,320,[["+","            ",["// start never follows a word char — idents consume those).","com"]]]]
-["add",null,321,[["+","            ",["scan_hex","fn"],["(&","op"],"chars",[", ","op"],"i ",["+ ","op"],["2","num"],[").","op"],["unwrap_or_else","fn"],["(|| ","op"],["scan_num_or_other","fn"],["(&","op"],"chars",[", ","op"],"i",["))","op"]]]]
-["add",null,322,[["+","        ",["} ","op"],["else if ","kw"],"c",[".","op"],["is_ascii_digit","fn"],["() {","op"]]]]
-["add",null,323,[["+","            ",["scan_num_or_other","fn"],["(&","op"],"chars",[", ","op"],"i",[")","op"]]]]
-["add",null,324,[["+","        ",["} ","op"],["else if ","kw"],"c",[".","op"],["is_ascii_alphabetic","fn"],["() || ","op"],"c ",["== ","op"],["'_'","chr"]," ",["{","op"]]]]
-["add",null,325,[["+","            ",["scan_ident","fn"],["(&","op"],"chars",[", ","op"],"i",[")","op"]]]]
-["add",null,326,[["+","        ",["} ","op"],["else if ","kw"],"c",[".","op"],["is_whitespace","fn"],["() {","op"]]]]
-["add",null,327,[["+","            ",["scan_ws","fn"],["(&","op"],"chars",[", ","op"],"i",[")","op"]]]]
-["add",null,328,[["+","        ",["} ","op"],["else ","kw"],["{","op"]]]]
-["add",null,329,[["+","            i ",["+ ","op"],["1","num"]," ",["// RE_OTHER: one char (. does not match \\n, but \\n is ws)","com"]]]]
-["add",null,330,[["+","        ",["};","op"]]]]
-["add",null,331,[["+","        out",[".","op"],["push","fn"],["((","op"],"start_off",[", ","op"],["end_off","fn"],["(","op"],"next",[")));","op"]]]]
-["add",null,332,[["+","        i ",["= ","op"],"next",[";","op"]]]]
-["add",null,333,[["+","    ",["}","op"]]]]
-["add",null,334,[["+","    out"]]]
-["add",null,335,[["+",["}","op"]]]]
-["add",null,336,[]]
-["add",null,337,[["+",["// ","com"],["`","dlm"],["#[^\\","op"],"n",["]*","op"],["`","dlm"],[" / ","com"],["`","dlm"],["//[^\\n]*","com"],["`","dlm"],[" — to end of line (the char before the next ","com"],["`","dlm"],["\\","op"],"n",["`","dlm"],[").","com"]]]]
-["add",null,338,[["+",["fn ","kw"],["scan_to_eol","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["usize ","ty"],["{","op"]]]]
-["add",null,339,[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]]
-["add",null,340,[["+","    ",["let mut ","kw"],"j ",["= ","op"],"i ",["+ ","op"],["1","num"],[";","op"]]]]
-["add",null,341,[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["!= ","op"],["'\\n'","chr"]," ",["{","op"]]]]
-["add",null,342,[["+","        j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,343,[["+","    ",["}","op"]]]]
-["add",null,344,[["+","    j"]]]
-["add",null,345,[["+",["}","op"]]]]
-["add",null,346,[]]
-["add",null,347,[["+",["// ","com"],["`","dlm"],["/*[\\s\\S]*?*/","com"],["`","dlm"],[" — the FIRST ","com"],["`","dlm"],["*/","op"],["`","dlm"],[" (non-greedy). None if unterminated","com"]]]]
-["add",null,348,[["+",["// (the regex requires the closing ","com"],["`","dlm"],["*/","op"],["`","dlm"],["; unterminated → no block match).","com"]]]]
-["add",null,349,[["+",["fn ","kw"],["scan_block","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["Option","ty"],["<","op"],["usize","ty"],["> {","op"]]]]
-["add",null,350,[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]]
-["add",null,351,[["+","    ",["let mut ","kw"],"j ",["= ","op"],"i ",["+ ","op"],["2","num"],[";","op"]]]]
-["add",null,352,[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["{","op"]]]]
-["add",null,353,[["+","        ",["if ","kw"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'*'","chr"]," ",["&& ","op"],"j ",["+ ","op"],["1","num"]," ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"j ",["+ ","op"],["1","num"],["].","op"],["1","num"]," ",["== ","op"],["'/'","chr"]," ",["{","op"]]]]
-["add",null,354,[["+","            ",["return ","kw"],["Some","ty"],["(","op"],"j ",["+ ","op"],["2","num"],[");","op"]]]]
-["add",null,355,[["+","        ",["}","op"]]]]
-["add",null,356,[["+","        j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,357,[["+","    ",["}","op"]]]]
-["add",null,358,[["+","    ",["None","ty"]]]]
-["add",null,359,[["+",["}","op"]]]]
-["add",null,360,[]]
-["add",null,361,[["+",["// ","com"],["`","dlm"],"r",["#*","op"],["\"(?:[^\"","str"],["\\\\]|\\\\.)*","op"],["\"","str"],["#*","op"],["`","dlm"],[" — the raw string. Opening ","com"],["`","dlm"],["#*","op"],["`","dlm"],[" is the run before","com"]]]]
-["add",null,362,[["+",["// the ","com"],["`","dlm"],["\"","str"],["`","dlm"],["; trailing ","com"],["`","dlm"],["#*","op"],["`","dlm"],[" is an independent run after the closing ","com"],["`","dlm"],["\"","str"],["`","dlm"]]]]
-["add",null,363,[["+",["// (the regex does NOT tie the counts). None if malformed.","com"]]]]
-["add",null,364,[["+",["fn ","kw"],["scan_raw","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["Option","ty"],["<","op"],["usize","ty"],["> {","op"]]]]
-["add",null,365,[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]]
-["add",null,366,[["+","    ",["let mut ","kw"],"j ",["= ","op"],"i ",["+ ","op"],["1","num"],[";","op"]]]]
-["add",null,367,[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'#'","chr"]," ",["{","op"]]]]
-["add",null,368,[["+","        j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,369,[["+","    ",["}","op"]]]]
-["add",null,370,[["+","    ",["if ","kw"],"j ",[">= ","op"],"n ",["|| ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["!= ","op"],["'\"'","chr"]," ",["{","op"]]]]
-["add",null,371,[["+","        ",["return ","kw"],["None","ty"],[";","op"]]]]
-["add",null,372,[["+","    ",["}","op"]]]]
-["add",null,373,[["+","    j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,374,[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["!= ","op"],["'\"'","chr"]," ",["{","op"]]]]
-["add",null,375,[["+","        ",["// ","com"],["`","dlm"],["\\\\.","op"],["`","dlm"],[" skips one escaped char.","com"]]]]
-["add",null,376,[["+","        j ",["+= ","op"],["if ","kw"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'\\\\'","chr"]," ",["{ ","op"],["2","num"]," ",["} ","op"],["else ","kw"],["{ ","op"],["1","num"]," ",["};","op"]]]]
-["add",null,377,[["+","    ",["}","op"]]]]
-["add",null,378,[["+","    ",["if ","kw"],"j ",[">= ","op"],"n ",["{","op"]]]]
-["add",null,379,[["+","        ",["return ","kw"],["None","ty"],[";","op"]]]]
-["add",null,380,[["+","    ",["}","op"]]]]
-["add",null,381,[["+","    j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,382,[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'#'","chr"]," ",["{","op"]]]]
-["add",null,383,[["+","        j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,384,[["+","    ",["}","op"]]]]
-["add",null,385,[["+","    ",["Some","ty"],["(","op"],"j",[")","op"]]]]
-["add",null,386,[["+",["}","op"]]]]
-["add",null,387,[]]
-["add",null,388,[["+",["// ","com"],["`","dlm"],["\"(?:[^\"","str"],["\\\\\\","op"],"n",["]|\\\\.)*","op"],["\"","str"],["`","dlm"],[" / ","com"],["`","dlm"],["'...'","op"],["`","dlm"],[" / `","com"],["`","dlm"]," ",["`","dlm"],["...","com"],["`","dlm"]," ",["`","dlm"],["` — to the closing quote,","com"]]]]
-["add",null,389,[["+",["// no raw newline. The string ends at EOF if no closing quote (the regex","com"]]]]
-["add",null,390,[["+",["// ","com"],["`","dlm"],["*","op"],["`","dlm"],[" allows no close — the ","com"],["`","dlm"],["[...]*","op"],["`","dlm"],[" matches to end and the ","com"],["`","dlm"],["\"","str"],["`","dlm"],[" is…","com"]]]]
-["add",null,391,[["+",["// actually required: the pattern is ","com"],["`","dlm"],["\"(?:[^\"","str"],["\\\\\\","op"],"n",["]|\\\\.)*","op"],["\"","str"],["`","dlm"],[" — the trailing","com"]]]]
-["add",null,392,[["+",["// ","com"],["`","dlm"],["\"","str"],["`","dlm"],[" IS required. No close → no match → ","com"],["`","dlm"],[".","op"],["`","dlm"],[" for the quote char.","com"]]]]
-["add",null,393,[["+",["fn ","kw"],["scan_quoted","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[", ","op"],"quote",[": ","op"],["char","ty"],[") -> ","op"],["Option","ty"],["<","op"],["usize","ty"],["> {","op"]]]]
-["add",null,394,[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]]
-["add",null,395,[["+","    ",["let mut ","kw"],"j ",["= ","op"],"i ",["+ ","op"],["1","num"],[";","op"]]]]
-["add",null,396,[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["{","op"]]]]
-["add",null,397,[["+","        ",["let ","kw"],"c ",["= ","op"],"chars",["[","op"],"j",["].","op"],["1","num"],[";","op"]]]]
-["add",null,398,[["+","        ",["if ","kw"],"c ",["== ","op"],["'\\\\'","chr"]," ",["{","op"]]]]
-["add",null,399,[["+","            j ",["+= ","op"],["2","num"],[";","op"]]]]
-["add",null,400,[["+","        ",["} ","op"],["else if ","kw"],"c ",["== ","op"],"quote ",["{","op"]]]]
-["add",null,401,[["+","            ",["return ","kw"],["Some","ty"],["(","op"],"j ",["+ ","op"],["1","num"],[");","op"]]]]
-["add",null,402,[["+","        ",["} ","op"],["else if ","kw"],"c ",["== ","op"],["'\\n'","chr"]," ",["{","op"]]]]
-["add",null,403,[["+","            ",["return ","kw"],["None","ty"],[";","op"]]]]
-["add",null,404,[["+","        ",["} ","op"],["else ","kw"],["{","op"]]]]
-["add",null,405,[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,406,[["+","        ",["}","op"]]]]
-["add",null,407,[["+","    ",["}","op"]]]]
-["add",null,408,[["+","    ",["None","ty"]]]]
-["add",null,409,[["+",["}","op"]]]]
-["add",null,410,[]]
-["add",null,411,[["+",["fn ","kw"],["scan_dstr","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["usize ","ty"],["{","op"]]]]
-["add",null,412,[["+","    ",["scan_quoted","fn"],["(","op"],"chars",[", ","op"],"i",[", ","op"],["'\"'","chr"],[").","op"],["unwrap_or","fn"],["(","op"],"i ",["+ ","op"],["1","num"],[")","op"]]]]
-["add",null,413,[["+",["}","op"]]]]
-["add",null,414,[["+",["fn ","kw"],["scan_sstr","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["usize ","ty"],["{","op"]]]]
-["add",null,415,[["+","    ",["scan_quoted","fn"],["(","op"],"chars",[", ","op"],"i",[", ","op"],["'\\''","chr"],[").","op"],["unwrap_or","fn"],["(","op"],"i ",["+ ","op"],["1","num"],[")","op"]]]]
-["add",null,416,[["+",["}","op"]]]]
-["add",null,417,[["+",["fn ","kw"],["scan_bt","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["usize ","ty"],["{","op"]]]]
-["add",null,418,[["+","    ",["scan_quoted","fn"],["(","op"],"chars",[", ","op"],"i",[", ","op"],["'`'","chr"],[").","op"],["unwrap_or","fn"],["(","op"],"i ",["+ ","op"],["1","num"],[")","op"]]]]
-["add",null,419,[["+",["}","op"]]]]
-["add",null,420,[]]
-["add",null,421,[["+",["// ","com"],["`","dlm"],["[","op"],["0","num"],["-","op"],["9","num"],"a",["-","op"],"fA",["-","op"],["F_","ty"],["]+","op"],["`","dlm"],[" then ","com"],["`","dlm"],["\\","op"],"b",["`","dlm"],[": trailing word boundary. None if no hex digit","com"]]]]
-["add",null,422,[["+",["// or the trailing char is a word char (the ","com"],["`","dlm"],["+","op"],["`","dlm"],[" needs ≥1 hex digit, and the","com"]]]]
-["add",null,423,[["+",["// ","com"],["`","dlm"],["\\","op"],"b",["`","dlm"],[" needs a non-word after — a trailing word char fails the whole hex).","com"]]]]
-["add",null,424,[["+",["fn ","kw"],["scan_hex","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["Option","ty"],["<","op"],["usize","ty"],["> {","op"]]]]
-["add",null,425,[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]]
-["add",null,426,[["+","    ",["let mut ","kw"],"j ",["= ","op"],"i",[";","op"]]]]
-["add",null,427,[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["{","op"]]]]
-["add",null,428,[["+","        ",["let ","kw"],"c ",["= ","op"],"chars",["[","op"],"j",["].","op"],["1","num"],[";","op"]]]]
-["add",null,429,[["+","        ",["if ","kw"],"c",[".","op"],["is_ascii_hexdigit","fn"],["() || ","op"],"c ",["== ","op"],["'_'","chr"]," ",["{","op"]]]]
-["add",null,430,[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,431,[["+","        ",["} ","op"],["else ","kw"],["{","op"]]]]
-["add",null,432,[["+","            ",["break","kw"],[";","op"]]]]
-["add",null,433,[["+","        ",["}","op"]]]]
-["add",null,434,[["+","    ",["}","op"]]]]
-["add",null,435,[["+","    ",["if ","kw"],"j ",["== ","op"],"i ",["{","op"]]]]
-["add",null,436,[["+","        ",["return ","kw"],["None","ty"],["; ","op"],["// ","com"],["`","dlm"],["+","op"],["`","dlm"],[" needs ≥1 hex digit","com"]]]]
-["add",null,437,[["+","    ",["}","op"]]]]
-["add",null,438,[["+","    ",["// trailing \\b: next char non-word (or EOF).","com"]]]]
-["add",null,439,[["+","    ",["if ","kw"],"j ",["< ","op"],"n ",["&& ","op"],["is_word_char","fn"],["(","op"],"chars",["[","op"],"j",["].","op"],["1","num"],[") {","op"]]]]
-["add",null,440,[["+","        ",["return ","kw"],["None","ty"],[";","op"]]]]
-["add",null,441,[["+","    ",["}","op"]]]]
-["add",null,442,[["+","    ",["Some","ty"],["(","op"],"j",[")","op"]]]]
-["add",null,443,[["+",["}","op"]]]]
-["add",null,444,[]]
-["add",null,445,[["+",["// ","com"],["`","dlm"],["\\","op"],"b",["\\","op"],"d",["[\\","op"],"d_",["]*(?:\\.[\\","op"],"d_",["]+)?(?:[","op"],"eE",["][+-]?\\","op"],"d",["+)?\\","op"],"b",["`","dlm"],[". Scan the full greedy num","com"]]]]
-["add",null,446,[["+",["// (digits, optional decimal, optional exponent), then verify the trailing","com"]]]]
-["add",null,447,[["+",["// ","com"],["`","dlm"],["\\","op"],"b",["`","dlm"],[". If it fails, the regex backtracks: drop the exponent, then the","com"]]]]
-["add",null,448,[["+",["// decimal, down to the bare digit run — the first drop whose end sits","com"]]]]
-["add",null,449,[["+",["// before a non-word char wins. If even the bare digit run fails the","com"]]]]
-["add",null,450,[["+",["// trailing ","com"],["`","dlm"],["\\","op"],"b",["`","dlm"],[" (a word char immediately follows, e.g. ","com"],["`","dlm"],["5","num"],"x",["`","dlm"],["), the whole","com"]]]]
-["add",null,451,[["+",["// num fails → the single digit is ","com"],["`","dlm"],[".","op"],["`","dlm"],[" (RE_OTHER).","com"]]]]
-["add",null,452,[["+",["fn ","kw"],["scan_num_or_other","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["usize ","ty"],["{","op"]]]]
-["add",null,453,[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]]
-["add",null,454,[["+","    ",["// bare digit run ","com"],["`","dlm"],["\\","op"],"d",["[\\","op"],"d_",["]*","op"],["`","dlm"]]]]
-["add",null,455,[["+","    ",["let mut ","kw"],"digits_end ",["= ","op"],"i",[";","op"]]]]
-["add",null,456,[["+","    ",["while ","kw"],"digits_end ",["< ","op"],"n ",["{","op"]]]]
-["add",null,457,[["+","        ",["let ","kw"],"c ",["= ","op"],"chars",["[","op"],"digits_end",["].","op"],["1","num"],[";","op"]]]]
-["add",null,458,[["+","        ",["if ","kw"],"c",[".","op"],["is_ascii_digit","fn"],["() || ","op"],"c ",["== ","op"],["'_'","chr"]," ",["{","op"]]]]
-["add",null,459,[["+","            digits_end ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,460,[["+","        ",["} ","op"],["else ","kw"],["{","op"]]]]
-["add",null,461,[["+","            ",["break","kw"],[";","op"]]]]
-["add",null,462,[["+","        ",["}","op"]]]]
-["add",null,463,[["+","    ",["}","op"]]]]
-["add",null,464,[["+","    ",["// optional decimal ","com"],["`","dlm"],["\\.[\\","op"],"d_",["]+","op"],["`","dlm"]]]]
-["add",null,465,[["+","    ",["let mut ","kw"],"after_dec ",["= ","op"],"digits_end",[";","op"]]]]
-["add",null,466,[["+","    ",["if ","kw"],"digits_end ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"digits_end",["].","op"],["1","num"]," ",["== ","op"],["'.'","chr"]," ",["{","op"]]]]
-["add",null,467,[["+","        ",["let mut ","kw"],"j ",["= ","op"],"digits_end ",["+ ","op"],["1","num"],[";","op"]]]]
-["add",null,468,[["+","        ",["while ","kw"],"j ",["< ","op"],"n ",["&& (","op"],"chars",["[","op"],"j",["].","op"],["1","num"],[".","op"],["is_ascii_digit","fn"],["() || ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'_'","chr"],[") {","op"]]]]
-["add",null,469,[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,470,[["+","        ",["}","op"]]]]
-["add",null,471,[["+","        ",["if ","kw"],"j ",["> ","op"],"digits_end ",["+ ","op"],["1","num"]," ",["{","op"]]]]
-["add",null,472,[["+","            after_dec ",["= ","op"],"j",[";","op"]]]]
-["add",null,473,[["+","        ",["}","op"]]]]
-["add",null,474,[["+","    ",["}","op"]]]]
-["add",null,475,[["+","    ",["// optional exponent ","com"],["`","dlm"],["[","op"],"eE",["][+-]?\\","op"],"d",["+","op"],["`","dlm"]]]]
-["add",null,476,[["+","    ",["let mut ","kw"],"after_exp ",["= ","op"],"after_dec",[";","op"]]]]
-["add",null,477,[["+","    ",["if ","kw"],"after_dec ",["< ","op"],"n ",["&& (","op"],"chars",["[","op"],"after_dec",["].","op"],["1","num"]," ",["== ","op"],["'e'","chr"]," ",["|| ","op"],"chars",["[","op"],"after_dec",["].","op"],["1","num"]," ",["== ","op"],["'E'","chr"],[") {","op"]]]]
-["add",null,478,[["+","        ",["let mut ","kw"],"j ",["= ","op"],"after_dec ",["+ ","op"],["1","num"],[";","op"]]]]
-["add",null,479,[["+","        ",["if ","kw"],"j ",["< ","op"],"n ",["&& (","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'+'","chr"]," ",["|| ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'-'","chr"],[") {","op"]]]]
-["add",null,480,[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,481,[["+","        ",["}","op"]]]]
-["add",null,482,[["+","        ",["let ","kw"],"start_digits ",["= ","op"],"j",[";","op"]]]]
-["add",null,483,[["+","        ",["while ","kw"],"j ",["< ","op"],"n ",["&& (","op"],"chars",["[","op"],"j",["].","op"],["1","num"],[".","op"],["is_ascii_digit","fn"],["() || ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'_'","chr"],[") {","op"]]]]
-["add",null,484,[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,485,[["+","        ",["}","op"]]]]
-["add",null,486,[["+","        ",["if ","kw"],"j ",["> ","op"],"start_digits ",["{","op"]]]]
-["add",null,487,[["+","            after_exp ",["= ","op"],"j",[";","op"]]]]
-["add",null,488,[["+","        ",["}","op"]]]]
-["add",null,489,[["+","    ",["}","op"]]]]
-["add",null,490,[["+","    ",["// Backtrack ladder (longest first): full, without exp, without decimal.","com"]]]]
-["add",null,491,[["+","    ",["for ","kw"],["&","op"],"end ",["in ","kw"],["&[","op"],"after_exp",[", ","op"],"after_dec",[", ","op"],"digits_end",["] {","op"]]]]
-["add",null,492,[["+","        ",["let ","kw"],"tail_ok ",["= ","op"],"end ",[">= ","op"],"n ",["|| !","op"],["is_word_char","fn"],["(","op"],"chars",["[","op"],"end",["].","op"],["1","num"],[");","op"]]]]
-["add",null,493,[["+","        ",["if ","kw"],"tail_ok ",["{","op"]]]]
-["add",null,494,[["+","            ",["return ","kw"],"end",[";","op"]]]]
-["add",null,495,[["+","        ",["}","op"]]]]
-["add",null,496,[["+","    ",["}","op"]]]]
-["add",null,497,[["+","    i ",["+ ","op"],["1","num"]," ",["// bare digit run followed by a word char → num fails → RE_OTHER ","com"],["`","dlm"],[".","op"],["`","dlm"]]]]
-["add",null,498,[["+",["}","op"]]]]
-["add",null,499,[]]
-["add",null,500,[["+",["// ","com"],["`","dlm"],["[","op"],["A","ty"],["-","op"],["Za","ty"],["-","op"],"z_",["][","op"],["A","ty"],["-","op"],["Za","ty"],["-","op"],"z0",["-","op"],["9_","num"],["]*","op"],["`","dlm"]]]]
-["add",null,501,[["+",["fn ","kw"],["scan_ident","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["usize ","ty"],["{","op"]]]]
-["add",null,502,[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]]
-["add",null,503,[["+","    ",["let mut ","kw"],"j ",["= ","op"],"i ",["+ ","op"],["1","num"],[";","op"]]]]
-["add",null,504,[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["{","op"]]]]
-["add",null,505,[["+","        ",["let ","kw"],"c ",["= ","op"],"chars",["[","op"],"j",["].","op"],["1","num"],[";","op"]]]]
-["add",null,506,[["+","        ",["if ","kw"],"c",[".","op"],["is_ascii_alphanumeric","fn"],["() || ","op"],"c ",["== ","op"],["'_'","chr"]," ",["{","op"]]]]
-["add",null,507,[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,508,[["+","        ",["} ","op"],["else ","kw"],["{","op"]]]]
-["add",null,509,[["+","            ",["break","kw"],[";","op"]]]]
-["add",null,510,[["+","        ",["}","op"]]]]
-["add",null,511,[["+","    ",["}","op"]]]]
-["add",null,512,[["+","    j"]]]
-["add",null,513,[["+",["}","op"]]]]
-["add",null,514,[]]
-["add",null,515,[["+",["// ","com"],["`","dlm"],["\\","op"],"s",["+","op"],["`","dlm"],[" (Unicode whitespace, like the regex crate's ","com"],["`","dlm"],["\\","op"],"s",["`","dlm"],[").","com"]]]]
-["add",null,516,[["+",["fn ","kw"],["scan_ws","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["usize ","ty"],["{","op"]]]]
-["add",null,517,[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]]
-["add",null,518,[["+","    ",["let mut ","kw"],"j ",["= ","op"],"i ",["+ ","op"],["1","num"],[";","op"]]]]
-["add",null,519,[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"j",["].","op"],["1","num"],[".","op"],["is_whitespace","fn"],["() {","op"]]]]
-["add",null,520,[["+","        j ",["+= ","op"],["1","num"],[";","op"]]]]
-["add",null,521,[["+","    ",["}","op"]]]]
-["add",null,522,[["+","    j"]]]
-["add",null,523,[["+",["}","op"]]]]
-["add",null,524,[]]
-["add",null,525,[["+",["fn ","kw"],["is_word_char","fn"],["(","op"],"c",[": ","op"],["char","ty"],[") -> ","op"],["bool ","ty"],["{","op"]]]]
-["add",null,526,[["+","    c",[".","op"],["is_ascii_alphanumeric","fn"],["() || ","op"],"c ",["== ","op"],["'_'","chr"]]]]
-["add",null,527,[["+",["}","op"]]]]
-["add",null,528,[]]
-["ctx",284,529,[[" ",["pub fn ","kw"],["classify_tokens","fn"],["(","op"],"text",[": &","op"],["str","ty"],[", ","op"],"profile",[": ","op"],["Option","ty"],["<&","op"],["LangProfile","ty"],[">) -> ","op"],["Vec","ty"],["<","op"],["ClassifiedToken","ty"],["> {","op"]]]]
-["ctx",285,530,[[" ","    ",["let ","kw"],["Some","ty"],["(","op"],"profile",[") = ","op"],"profile ",["else ","kw"],["{","op"]]]]
-["ctx",286,531,[[" ","        ",["return ","kw"],"vec",["![","op"],["ClassifiedToken ","ty"],["{","op"]]]]
-["ctx",287,532,[[" ","            color",[": ","op"],["\"text\"","str"],[".","op"],["into","fn"],["(),","op"]]]]
+{"t":"row","k":"ctx","ol":280,"nl":280,"r":[[" ",["pub const ","kw"],["MD_SGR_STRIKE","ty"],[": ","op"],["u32 ","ty"],["= ","op"],["9","num"],[";","op"]]]}
+{"t":"row","k":"ctx","ol":281,"nl":281}
+{"t":"row","k":"ctx","ol":282,"nl":282,"r":[[" ",["/// Classify a run of text into semantic tokens (plain ","com"],["`","dlm"],"text",["`","dlm"],[" when there is","com"]]]}
+{"t":"row","k":"ctx","ol":283,"nl":283,"r":[[" ",["/// no profile).","com"]]]}
+{"t":"row","k":"add","nl":284,"r":[["+",["/// The token spans of the syntax regex's ","com"],["`","dlm"],"find_iter",["`","dlm"],[" — a hand-rolled","com"]]]}
+{"t":"row","k":"add","nl":285,"r":[["+",["/// char-class scanner that produces the SAME byte-offset spans as","com"]]]}
+{"t":"row","k":"add","nl":286,"r":[["+",["/// ","com"],["`","dlm"],["token_re_for","fn"],["(","op"],"profile",[").","op"],["find_iter","fn"],["(","op"],"text",[")","op"],["`","dlm"],[", in the same alternation order","com"]]]}
+{"t":"row","k":"add","nl":287,"r":[["+",["/// (first match wins). The regex crate takes the SLOW NFA path on this","com"]]]}
+{"t":"row","k":"add","nl":288,"r":[["+",["/// alternation (the ","com"],["`","dlm"],["\\","op"],"b",["`","dlm"],[" word boundaries + non-greedy block comments +","com"]]]}
+{"t":"row","k":"add","nl":289,"r":[["+",["/// ~12 alternatives defeat the DFA) — ~47µs/call, the whole classify cost.","com"]]]}
+{"t":"row","k":"add","nl":290,"r":[["+",["/// This scanner is ~ns/char: a ~50× cut. The color logic in","com"]]]}
+{"t":"row","k":"add","nl":291,"r":[["+",["/// ","com"],["`","dlm"],"classify_tokens",["`","dlm"],[" runs unchanged on these spans (behavior-identical,","com"]]]}
+{"t":"row","k":"add","nl":292,"r":[["+",["/// golden-gated).","com"]]]}
+{"t":"row","k":"add","nl":293,"r":[["+",["fn ","kw"],["syntax_token_spans","fn"],["(","op"],"text",[": &","op"],["str","ty"],[", ","op"],"profile",[": &","op"],["LangProfile","ty"],[") -> ","op"],["Vec","ty"],["<(","op"],["usize","ty"],[", ","op"],["usize","ty"],[")> {","op"]]]}
+{"t":"row","k":"add","nl":294,"r":[["+","    ",["let ","kw"],"chars",[": ","op"],["Vec","ty"],["<(","op"],["usize","ty"],[", ","op"],["char","ty"],[")> = ","op"],"text",[".","op"],["char_indices","fn"],["().","op"],["collect","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":295,"r":[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":296,"r":[["+","    ",["let ","kw"],"end_off ",["= |","op"],"i",[": ","op"],["usize","ty"],["| ","op"],["if ","kw"],"i ",["< ","op"],"n ",["{ ","op"],"chars",["[","op"],"i",["].","op"],["0","num"]," ",["} ","op"],["else ","kw"],["{ ","op"],"text",[".","op"],["len","fn"],["() };","op"]]]}
+{"t":"row","k":"add","nl":297,"r":[["+","    ",["let mut ","kw"],"out ",["= ","op"],["Vec","ty"],["::","op"],["new","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":298,"r":[["+","    ",["let mut ","kw"],"i ",["= ","op"],["0","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":299,"r":[["+","    ",["while ","kw"],"i ",["< ","op"],"n ",["{","op"]]]}
+{"t":"row","k":"add","nl":300,"r":[["+","        ",["let ","kw"],"start_off ",["= ","op"],"chars",["[","op"],"i",["].","op"],["0","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":301,"r":[["+","        ",["let ","kw"],"c ",["= ","op"],"chars",["[","op"],"i",["].","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":302,"r":[["+","        ",["// Try the alternation in the TS's fixed order; first match wins.","com"]]]}
+{"t":"row","k":"add","nl":303,"r":[["+","        ",["// The ","com"],["`","dlm"],["#","op"],["`","dlm"],["-comment and ","com"],["`","dlm"],["/","op"],["`","dlm"],["-comment both scan to EOL — one merged arm.","com"]]]}
+{"t":"row","k":"add","nl":304,"r":[["+","        ",["let ","kw"],"next ",["= ","op"],["if ","kw"],["(","op"],"profile",[".","op"],"hash_comment ",["&& ","op"],"c ",["== ","op"],["'#'","chr"],[")","op"]]]}
+{"t":"row","k":"add","nl":305,"r":[["+","            ",["|| (","op"],"profile",[".","op"],"line_comment ",["&& ","op"],"c ",["== ","op"],["'/'","chr"]," ",["&& ","op"],"i ",["+ ","op"],["1","num"]," ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"i ",["+ ","op"],["1","num"],["].","op"],["1","num"]," ",["== ","op"],["'/'","chr"],[")","op"]]]}
+{"t":"row","k":"add","nl":306,"r":[["+","        ",["{","op"]]]}
+{"t":"row","k":"add","nl":307,"r":[["+","            ",["scan_to_eol","fn"],["(&","op"],"chars",[", ","op"],"i",[")","op"]]]}
+{"t":"row","k":"add","nl":308,"r":[["+","        ",["} ","op"],["else if ","kw"],"profile",[".","op"],"block_comment ",["&& ","op"],"c ",["== ","op"],["'/'","chr"]," ",["&& ","op"],"i ",["+ ","op"],["1","num"]," ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"i ",["+ ","op"],["1","num"],["].","op"],["1","num"]," ",["== ","op"],["'*'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":309,"r":[["+","            ",["scan_block","fn"],["(&","op"],"chars",[", ","op"],"i",[").","op"],["unwrap_or","fn"],["(","op"],"i ",["+ ","op"],["1","num"],[")","op"]]]}
+{"t":"row","k":"add","nl":310,"r":[["+","        ",["} ","op"],["else if ","kw"],"c ",["== ","op"],["'r'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":311,"r":[["+","            ",["scan_raw","fn"],["(&","op"],"chars",[", ","op"],"i",[").","op"],["unwrap_or_else","fn"],["(|| ","op"],["scan_ident","fn"],["(&","op"],"chars",[", ","op"],"i",["))","op"]]]}
+{"t":"row","k":"add","nl":312,"r":[["+","        ",["} ","op"],["else if ","kw"],"c ",["== ","op"],["'\"'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":313,"r":[["+","            ",["scan_dstr","fn"],["(&","op"],"chars",[", ","op"],"i",[")","op"]]]}
+{"t":"row","k":"add","nl":314,"r":[["+","        ",["} ","op"],["else if ","kw"],"c ",["== ","op"],["'\\''","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":315,"r":[["+","            ",["scan_sstr","fn"],["(&","op"],"chars",[", ","op"],"i",[")","op"]]]}
+{"t":"row","k":"add","nl":316,"r":[["+","        ",["} ","op"],["else if ","kw"],"c ",["== ","op"],["'`'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":317,"r":[["+","            ",["scan_bt","fn"],["(&","op"],"chars",[", ","op"],"i",[")","op"]]]}
+{"t":"row","k":"add","nl":318,"r":[["+","        ",["} ","op"],["else if ","kw"],"c ",["== ","op"],["'0'","chr"]," ",["&& ","op"],"i ",["+ ","op"],["1","num"]," ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"i ",["+ ","op"],["1","num"],["].","op"],["1","num"]," ",["== ","op"],["'x'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":319,"r":[["+","            ",["// \\b0x[0-9a-fA-F_]+\\b. The leading \\b is satisfied (a '0'","com"]]]}
+{"t":"row","k":"add","nl":320,"r":[["+","            ",["// start never follows a word char — idents consume those).","com"]]]}
+{"t":"row","k":"add","nl":321,"r":[["+","            ",["scan_hex","fn"],["(&","op"],"chars",[", ","op"],"i ",["+ ","op"],["2","num"],[").","op"],["unwrap_or_else","fn"],["(|| ","op"],["scan_num_or_other","fn"],["(&","op"],"chars",[", ","op"],"i",["))","op"]]]}
+{"t":"row","k":"add","nl":322,"r":[["+","        ",["} ","op"],["else if ","kw"],"c",[".","op"],["is_ascii_digit","fn"],["() {","op"]]]}
+{"t":"row","k":"add","nl":323,"r":[["+","            ",["scan_num_or_other","fn"],["(&","op"],"chars",[", ","op"],"i",[")","op"]]]}
+{"t":"row","k":"add","nl":324,"r":[["+","        ",["} ","op"],["else if ","kw"],"c",[".","op"],["is_ascii_alphabetic","fn"],["() || ","op"],"c ",["== ","op"],["'_'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":325,"r":[["+","            ",["scan_ident","fn"],["(&","op"],"chars",[", ","op"],"i",[")","op"]]]}
+{"t":"row","k":"add","nl":326,"r":[["+","        ",["} ","op"],["else if ","kw"],"c",[".","op"],["is_whitespace","fn"],["() {","op"]]]}
+{"t":"row","k":"add","nl":327,"r":[["+","            ",["scan_ws","fn"],["(&","op"],"chars",[", ","op"],"i",[")","op"]]]}
+{"t":"row","k":"add","nl":328,"r":[["+","        ",["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":329,"r":[["+","            i ",["+ ","op"],["1","num"]," ",["// RE_OTHER: one char (. does not match \\n, but \\n is ws)","com"]]]}
+{"t":"row","k":"add","nl":330,"r":[["+","        ",["};","op"]]]}
+{"t":"row","k":"add","nl":331,"r":[["+","        out",[".","op"],["push","fn"],["((","op"],"start_off",[", ","op"],["end_off","fn"],["(","op"],"next",[")));","op"]]]}
+{"t":"row","k":"add","nl":332,"r":[["+","        i ",["= ","op"],"next",[";","op"]]]}
+{"t":"row","k":"add","nl":333,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":334,"r":[["+","    out"]]}
+{"t":"row","k":"add","nl":335,"r":[["+",["}","op"]]]}
+{"t":"row","k":"add","nl":336}
+{"t":"row","k":"add","nl":337,"r":[["+",["// ","com"],["`","dlm"],["#[^\\","op"],"n",["]*","op"],["`","dlm"],[" / ","com"],["`","dlm"],["//[^\\n]*","com"],["`","dlm"],[" — to end of line (the char before the next ","com"],["`","dlm"],["\\","op"],"n",["`","dlm"],[").","com"]]]}
+{"t":"row","k":"add","nl":338,"r":[["+",["fn ","kw"],["scan_to_eol","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["usize ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":339,"r":[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":340,"r":[["+","    ",["let mut ","kw"],"j ",["= ","op"],"i ",["+ ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":341,"r":[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["!= ","op"],["'\\n'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":342,"r":[["+","        j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":343,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":344,"r":[["+","    j"]]}
+{"t":"row","k":"add","nl":345,"r":[["+",["}","op"]]]}
+{"t":"row","k":"add","nl":346}
+{"t":"row","k":"add","nl":347,"r":[["+",["// ","com"],["`","dlm"],["/*[\\s\\S]*?*/","com"],["`","dlm"],[" — the FIRST ","com"],["`","dlm"],["*/","op"],["`","dlm"],[" (non-greedy). None if unterminated","com"]]]}
+{"t":"row","k":"add","nl":348,"r":[["+",["// (the regex requires the closing ","com"],["`","dlm"],["*/","op"],["`","dlm"],["; unterminated → no block match).","com"]]]}
+{"t":"row","k":"add","nl":349,"r":[["+",["fn ","kw"],["scan_block","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["Option","ty"],["<","op"],["usize","ty"],["> {","op"]]]}
+{"t":"row","k":"add","nl":350,"r":[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":351,"r":[["+","    ",["let mut ","kw"],"j ",["= ","op"],"i ",["+ ","op"],["2","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":352,"r":[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["{","op"]]]}
+{"t":"row","k":"add","nl":353,"r":[["+","        ",["if ","kw"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'*'","chr"]," ",["&& ","op"],"j ",["+ ","op"],["1","num"]," ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"j ",["+ ","op"],["1","num"],["].","op"],["1","num"]," ",["== ","op"],["'/'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":354,"r":[["+","            ",["return ","kw"],["Some","ty"],["(","op"],"j ",["+ ","op"],["2","num"],[");","op"]]]}
+{"t":"row","k":"add","nl":355,"r":[["+","        ",["}","op"]]]}
+{"t":"row","k":"add","nl":356,"r":[["+","        j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":357,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":358,"r":[["+","    ",["None","ty"]]]}
+{"t":"row","k":"add","nl":359,"r":[["+",["}","op"]]]}
+{"t":"row","k":"add","nl":360}
+{"t":"row","k":"add","nl":361,"r":[["+",["// ","com"],["`","dlm"],"r",["#*","op"],["\"(?:[^\"","str"],["\\\\]|\\\\.)*","op"],["\"","str"],["#*","op"],["`","dlm"],[" — the raw string. Opening ","com"],["`","dlm"],["#*","op"],["`","dlm"],[" is the run before","com"]]]}
+{"t":"row","k":"add","nl":362,"r":[["+",["// the ","com"],["`","dlm"],["\"","str"],["`","dlm"],["; trailing ","com"],["`","dlm"],["#*","op"],["`","dlm"],[" is an independent run after the closing ","com"],["`","dlm"],["\"","str"],["`","dlm"]]]}
+{"t":"row","k":"add","nl":363,"r":[["+",["// (the regex does NOT tie the counts). None if malformed.","com"]]]}
+{"t":"row","k":"add","nl":364,"r":[["+",["fn ","kw"],["scan_raw","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["Option","ty"],["<","op"],["usize","ty"],["> {","op"]]]}
+{"t":"row","k":"add","nl":365,"r":[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":366,"r":[["+","    ",["let mut ","kw"],"j ",["= ","op"],"i ",["+ ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":367,"r":[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'#'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":368,"r":[["+","        j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":369,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":370,"r":[["+","    ",["if ","kw"],"j ",[">= ","op"],"n ",["|| ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["!= ","op"],["'\"'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":371,"r":[["+","        ",["return ","kw"],["None","ty"],[";","op"]]]}
+{"t":"row","k":"add","nl":372,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":373,"r":[["+","    j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":374,"r":[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["!= ","op"],["'\"'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":375,"r":[["+","        ",["// ","com"],["`","dlm"],["\\\\.","op"],["`","dlm"],[" skips one escaped char.","com"]]]}
+{"t":"row","k":"add","nl":376,"r":[["+","        j ",["+= ","op"],["if ","kw"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'\\\\'","chr"]," ",["{ ","op"],["2","num"]," ",["} ","op"],["else ","kw"],["{ ","op"],["1","num"]," ",["};","op"]]]}
+{"t":"row","k":"add","nl":377,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":378,"r":[["+","    ",["if ","kw"],"j ",[">= ","op"],"n ",["{","op"]]]}
+{"t":"row","k":"add","nl":379,"r":[["+","        ",["return ","kw"],["None","ty"],[";","op"]]]}
+{"t":"row","k":"add","nl":380,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":381,"r":[["+","    j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":382,"r":[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'#'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":383,"r":[["+","        j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":384,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":385,"r":[["+","    ",["Some","ty"],["(","op"],"j",[")","op"]]]}
+{"t":"row","k":"add","nl":386,"r":[["+",["}","op"]]]}
+{"t":"row","k":"add","nl":387}
+{"t":"row","k":"add","nl":388,"r":[["+",["// ","com"],["`","dlm"],["\"(?:[^\"","str"],["\\\\\\","op"],"n",["]|\\\\.)*","op"],["\"","str"],["`","dlm"],[" / ","com"],["`","dlm"],["'...'","op"],["`","dlm"],[" / `","com"],["`","dlm"]," ",["`","dlm"],["...","com"],["`","dlm"]," ",["`","dlm"],["` — to the closing quote,","com"]]]}
+{"t":"row","k":"add","nl":389,"r":[["+",["// no raw newline. The string ends at EOF if no closing quote (the regex","com"]]]}
+{"t":"row","k":"add","nl":390,"r":[["+",["// ","com"],["`","dlm"],["*","op"],["`","dlm"],[" allows no close — the ","com"],["`","dlm"],["[...]*","op"],["`","dlm"],[" matches to end and the ","com"],["`","dlm"],["\"","str"],["`","dlm"],[" is…","com"]]]}
+{"t":"row","k":"add","nl":391,"r":[["+",["// actually required: the pattern is ","com"],["`","dlm"],["\"(?:[^\"","str"],["\\\\\\","op"],"n",["]|\\\\.)*","op"],["\"","str"],["`","dlm"],[" — the trailing","com"]]]}
+{"t":"row","k":"add","nl":392,"r":[["+",["// ","com"],["`","dlm"],["\"","str"],["`","dlm"],[" IS required. No close → no match → ","com"],["`","dlm"],[".","op"],["`","dlm"],[" for the quote char.","com"]]]}
+{"t":"row","k":"add","nl":393,"r":[["+",["fn ","kw"],["scan_quoted","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[", ","op"],"quote",[": ","op"],["char","ty"],[") -> ","op"],["Option","ty"],["<","op"],["usize","ty"],["> {","op"]]]}
+{"t":"row","k":"add","nl":394,"r":[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":395,"r":[["+","    ",["let mut ","kw"],"j ",["= ","op"],"i ",["+ ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":396,"r":[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["{","op"]]]}
+{"t":"row","k":"add","nl":397,"r":[["+","        ",["let ","kw"],"c ",["= ","op"],"chars",["[","op"],"j",["].","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":398,"r":[["+","        ",["if ","kw"],"c ",["== ","op"],["'\\\\'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":399,"r":[["+","            j ",["+= ","op"],["2","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":400,"r":[["+","        ",["} ","op"],["else if ","kw"],"c ",["== ","op"],"quote ",["{","op"]]]}
+{"t":"row","k":"add","nl":401,"r":[["+","            ",["return ","kw"],["Some","ty"],["(","op"],"j ",["+ ","op"],["1","num"],[");","op"]]]}
+{"t":"row","k":"add","nl":402,"r":[["+","        ",["} ","op"],["else if ","kw"],"c ",["== ","op"],["'\\n'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":403,"r":[["+","            ",["return ","kw"],["None","ty"],[";","op"]]]}
+{"t":"row","k":"add","nl":404,"r":[["+","        ",["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":405,"r":[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":406,"r":[["+","        ",["}","op"]]]}
+{"t":"row","k":"add","nl":407,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":408,"r":[["+","    ",["None","ty"]]]}
+{"t":"row","k":"add","nl":409,"r":[["+",["}","op"]]]}
+{"t":"row","k":"add","nl":410}
+{"t":"row","k":"add","nl":411,"r":[["+",["fn ","kw"],["scan_dstr","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["usize ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":412,"r":[["+","    ",["scan_quoted","fn"],["(","op"],"chars",[", ","op"],"i",[", ","op"],["'\"'","chr"],[").","op"],["unwrap_or","fn"],["(","op"],"i ",["+ ","op"],["1","num"],[")","op"]]]}
+{"t":"row","k":"add","nl":413,"r":[["+",["}","op"]]]}
+{"t":"row","k":"add","nl":414,"r":[["+",["fn ","kw"],["scan_sstr","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["usize ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":415,"r":[["+","    ",["scan_quoted","fn"],["(","op"],"chars",[", ","op"],"i",[", ","op"],["'\\''","chr"],[").","op"],["unwrap_or","fn"],["(","op"],"i ",["+ ","op"],["1","num"],[")","op"]]]}
+{"t":"row","k":"add","nl":416,"r":[["+",["}","op"]]]}
+{"t":"row","k":"add","nl":417,"r":[["+",["fn ","kw"],["scan_bt","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["usize ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":418,"r":[["+","    ",["scan_quoted","fn"],["(","op"],"chars",[", ","op"],"i",[", ","op"],["'`'","chr"],[").","op"],["unwrap_or","fn"],["(","op"],"i ",["+ ","op"],["1","num"],[")","op"]]]}
+{"t":"row","k":"add","nl":419,"r":[["+",["}","op"]]]}
+{"t":"row","k":"add","nl":420}
+{"t":"row","k":"add","nl":421,"r":[["+",["// ","com"],["`","dlm"],["[","op"],["0","num"],["-","op"],["9","num"],"a",["-","op"],"fA",["-","op"],["F_","ty"],["]+","op"],["`","dlm"],[" then ","com"],["`","dlm"],["\\","op"],"b",["`","dlm"],[": trailing word boundary. None if no hex digit","com"]]]}
+{"t":"row","k":"add","nl":422,"r":[["+",["// or the trailing char is a word char (the ","com"],["`","dlm"],["+","op"],["`","dlm"],[" needs ≥1 hex digit, and the","com"]]]}
+{"t":"row","k":"add","nl":423,"r":[["+",["// ","com"],["`","dlm"],["\\","op"],"b",["`","dlm"],[" needs a non-word after — a trailing word char fails the whole hex).","com"]]]}
+{"t":"row","k":"add","nl":424,"r":[["+",["fn ","kw"],["scan_hex","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["Option","ty"],["<","op"],["usize","ty"],["> {","op"]]]}
+{"t":"row","k":"add","nl":425,"r":[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":426,"r":[["+","    ",["let mut ","kw"],"j ",["= ","op"],"i",[";","op"]]]}
+{"t":"row","k":"add","nl":427,"r":[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["{","op"]]]}
+{"t":"row","k":"add","nl":428,"r":[["+","        ",["let ","kw"],"c ",["= ","op"],"chars",["[","op"],"j",["].","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":429,"r":[["+","        ",["if ","kw"],"c",[".","op"],["is_ascii_hexdigit","fn"],["() || ","op"],"c ",["== ","op"],["'_'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":430,"r":[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":431,"r":[["+","        ",["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":432,"r":[["+","            ",["break","kw"],[";","op"]]]}
+{"t":"row","k":"add","nl":433,"r":[["+","        ",["}","op"]]]}
+{"t":"row","k":"add","nl":434,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":435,"r":[["+","    ",["if ","kw"],"j ",["== ","op"],"i ",["{","op"]]]}
+{"t":"row","k":"add","nl":436,"r":[["+","        ",["return ","kw"],["None","ty"],["; ","op"],["// ","com"],["`","dlm"],["+","op"],["`","dlm"],[" needs ≥1 hex digit","com"]]]}
+{"t":"row","k":"add","nl":437,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":438,"r":[["+","    ",["// trailing \\b: next char non-word (or EOF).","com"]]]}
+{"t":"row","k":"add","nl":439,"r":[["+","    ",["if ","kw"],"j ",["< ","op"],"n ",["&& ","op"],["is_word_char","fn"],["(","op"],"chars",["[","op"],"j",["].","op"],["1","num"],[") {","op"]]]}
+{"t":"row","k":"add","nl":440,"r":[["+","        ",["return ","kw"],["None","ty"],[";","op"]]]}
+{"t":"row","k":"add","nl":441,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":442,"r":[["+","    ",["Some","ty"],["(","op"],"j",[")","op"]]]}
+{"t":"row","k":"add","nl":443,"r":[["+",["}","op"]]]}
+{"t":"row","k":"add","nl":444}
+{"t":"row","k":"add","nl":445,"r":[["+",["// ","com"],["`","dlm"],["\\","op"],"b",["\\","op"],"d",["[\\","op"],"d_",["]*(?:\\.[\\","op"],"d_",["]+)?(?:[","op"],"eE",["][+-]?\\","op"],"d",["+)?\\","op"],"b",["`","dlm"],[". Scan the full greedy num","com"]]]}
+{"t":"row","k":"add","nl":446,"r":[["+",["// (digits, optional decimal, optional exponent), then verify the trailing","com"]]]}
+{"t":"row","k":"add","nl":447,"r":[["+",["// ","com"],["`","dlm"],["\\","op"],"b",["`","dlm"],[". If it fails, the regex backtracks: drop the exponent, then the","com"]]]}
+{"t":"row","k":"add","nl":448,"r":[["+",["// decimal, down to the bare digit run — the first drop whose end sits","com"]]]}
+{"t":"row","k":"add","nl":449,"r":[["+",["// before a non-word char wins. If even the bare digit run fails the","com"]]]}
+{"t":"row","k":"add","nl":450,"r":[["+",["// trailing ","com"],["`","dlm"],["\\","op"],"b",["`","dlm"],[" (a word char immediately follows, e.g. ","com"],["`","dlm"],["5","num"],"x",["`","dlm"],["), the whole","com"]]]}
+{"t":"row","k":"add","nl":451,"r":[["+",["// num fails → the single digit is ","com"],["`","dlm"],[".","op"],["`","dlm"],[" (RE_OTHER).","com"]]]}
+{"t":"row","k":"add","nl":452,"r":[["+",["fn ","kw"],["scan_num_or_other","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["usize ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":453,"r":[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":454,"r":[["+","    ",["// bare digit run ","com"],["`","dlm"],["\\","op"],"d",["[\\","op"],"d_",["]*","op"],["`","dlm"]]]}
+{"t":"row","k":"add","nl":455,"r":[["+","    ",["let mut ","kw"],"digits_end ",["= ","op"],"i",[";","op"]]]}
+{"t":"row","k":"add","nl":456,"r":[["+","    ",["while ","kw"],"digits_end ",["< ","op"],"n ",["{","op"]]]}
+{"t":"row","k":"add","nl":457,"r":[["+","        ",["let ","kw"],"c ",["= ","op"],"chars",["[","op"],"digits_end",["].","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":458,"r":[["+","        ",["if ","kw"],"c",[".","op"],["is_ascii_digit","fn"],["() || ","op"],"c ",["== ","op"],["'_'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":459,"r":[["+","            digits_end ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":460,"r":[["+","        ",["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":461,"r":[["+","            ",["break","kw"],[";","op"]]]}
+{"t":"row","k":"add","nl":462,"r":[["+","        ",["}","op"]]]}
+{"t":"row","k":"add","nl":463,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":464,"r":[["+","    ",["// optional decimal ","com"],["`","dlm"],["\\.[\\","op"],"d_",["]+","op"],["`","dlm"]]]}
+{"t":"row","k":"add","nl":465,"r":[["+","    ",["let mut ","kw"],"after_dec ",["= ","op"],"digits_end",[";","op"]]]}
+{"t":"row","k":"add","nl":466,"r":[["+","    ",["if ","kw"],"digits_end ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"digits_end",["].","op"],["1","num"]," ",["== ","op"],["'.'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":467,"r":[["+","        ",["let mut ","kw"],"j ",["= ","op"],"digits_end ",["+ ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":468,"r":[["+","        ",["while ","kw"],"j ",["< ","op"],"n ",["&& (","op"],"chars",["[","op"],"j",["].","op"],["1","num"],[".","op"],["is_ascii_digit","fn"],["() || ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'_'","chr"],[") {","op"]]]}
+{"t":"row","k":"add","nl":469,"r":[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":470,"r":[["+","        ",["}","op"]]]}
+{"t":"row","k":"add","nl":471,"r":[["+","        ",["if ","kw"],"j ",["> ","op"],"digits_end ",["+ ","op"],["1","num"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":472,"r":[["+","            after_dec ",["= ","op"],"j",[";","op"]]]}
+{"t":"row","k":"add","nl":473,"r":[["+","        ",["}","op"]]]}
+{"t":"row","k":"add","nl":474,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":475,"r":[["+","    ",["// optional exponent ","com"],["`","dlm"],["[","op"],"eE",["][+-]?\\","op"],"d",["+","op"],["`","dlm"]]]}
+{"t":"row","k":"add","nl":476,"r":[["+","    ",["let mut ","kw"],"after_exp ",["= ","op"],"after_dec",[";","op"]]]}
+{"t":"row","k":"add","nl":477,"r":[["+","    ",["if ","kw"],"after_dec ",["< ","op"],"n ",["&& (","op"],"chars",["[","op"],"after_dec",["].","op"],["1","num"]," ",["== ","op"],["'e'","chr"]," ",["|| ","op"],"chars",["[","op"],"after_dec",["].","op"],["1","num"]," ",["== ","op"],["'E'","chr"],[") {","op"]]]}
+{"t":"row","k":"add","nl":478,"r":[["+","        ",["let mut ","kw"],"j ",["= ","op"],"after_dec ",["+ ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":479,"r":[["+","        ",["if ","kw"],"j ",["< ","op"],"n ",["&& (","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'+'","chr"]," ",["|| ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'-'","chr"],[") {","op"]]]}
+{"t":"row","k":"add","nl":480,"r":[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":481,"r":[["+","        ",["}","op"]]]}
+{"t":"row","k":"add","nl":482,"r":[["+","        ",["let ","kw"],"start_digits ",["= ","op"],"j",[";","op"]]]}
+{"t":"row","k":"add","nl":483,"r":[["+","        ",["while ","kw"],"j ",["< ","op"],"n ",["&& (","op"],"chars",["[","op"],"j",["].","op"],["1","num"],[".","op"],["is_ascii_digit","fn"],["() || ","op"],"chars",["[","op"],"j",["].","op"],["1","num"]," ",["== ","op"],["'_'","chr"],[") {","op"]]]}
+{"t":"row","k":"add","nl":484,"r":[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":485,"r":[["+","        ",["}","op"]]]}
+{"t":"row","k":"add","nl":486,"r":[["+","        ",["if ","kw"],"j ",["> ","op"],"start_digits ",["{","op"]]]}
+{"t":"row","k":"add","nl":487,"r":[["+","            after_exp ",["= ","op"],"j",[";","op"]]]}
+{"t":"row","k":"add","nl":488,"r":[["+","        ",["}","op"]]]}
+{"t":"row","k":"add","nl":489,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":490,"r":[["+","    ",["// Backtrack ladder (longest first): full, without exp, without decimal.","com"]]]}
+{"t":"row","k":"add","nl":491,"r":[["+","    ",["for ","kw"],["&","op"],"end ",["in ","kw"],["&[","op"],"after_exp",[", ","op"],"after_dec",[", ","op"],"digits_end",["] {","op"]]]}
+{"t":"row","k":"add","nl":492,"r":[["+","        ",["let ","kw"],"tail_ok ",["= ","op"],"end ",[">= ","op"],"n ",["|| !","op"],["is_word_char","fn"],["(","op"],"chars",["[","op"],"end",["].","op"],["1","num"],[");","op"]]]}
+{"t":"row","k":"add","nl":493,"r":[["+","        ",["if ","kw"],"tail_ok ",["{","op"]]]}
+{"t":"row","k":"add","nl":494,"r":[["+","            ",["return ","kw"],"end",[";","op"]]]}
+{"t":"row","k":"add","nl":495,"r":[["+","        ",["}","op"]]]}
+{"t":"row","k":"add","nl":496,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":497,"r":[["+","    i ",["+ ","op"],["1","num"]," ",["// bare digit run followed by a word char → num fails → RE_OTHER ","com"],["`","dlm"],[".","op"],["`","dlm"]]]}
+{"t":"row","k":"add","nl":498,"r":[["+",["}","op"]]]}
+{"t":"row","k":"add","nl":499}
+{"t":"row","k":"add","nl":500,"r":[["+",["// ","com"],["`","dlm"],["[","op"],["A","ty"],["-","op"],["Za","ty"],["-","op"],"z_",["][","op"],["A","ty"],["-","op"],["Za","ty"],["-","op"],"z0",["-","op"],["9_","num"],["]*","op"],["`","dlm"]]]}
+{"t":"row","k":"add","nl":501,"r":[["+",["fn ","kw"],["scan_ident","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["usize ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":502,"r":[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":503,"r":[["+","    ",["let mut ","kw"],"j ",["= ","op"],"i ",["+ ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":504,"r":[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["{","op"]]]}
+{"t":"row","k":"add","nl":505,"r":[["+","        ",["let ","kw"],"c ",["= ","op"],"chars",["[","op"],"j",["].","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":506,"r":[["+","        ",["if ","kw"],"c",[".","op"],["is_ascii_alphanumeric","fn"],["() || ","op"],"c ",["== ","op"],["'_'","chr"]," ",["{","op"]]]}
+{"t":"row","k":"add","nl":507,"r":[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":508,"r":[["+","        ",["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":509,"r":[["+","            ",["break","kw"],[";","op"]]]}
+{"t":"row","k":"add","nl":510,"r":[["+","        ",["}","op"]]]}
+{"t":"row","k":"add","nl":511,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":512,"r":[["+","    j"]]}
+{"t":"row","k":"add","nl":513,"r":[["+",["}","op"]]]}
+{"t":"row","k":"add","nl":514}
+{"t":"row","k":"add","nl":515,"r":[["+",["// ","com"],["`","dlm"],["\\","op"],"s",["+","op"],["`","dlm"],[" (Unicode whitespace, like the regex crate's ","com"],["`","dlm"],["\\","op"],"s",["`","dlm"],[").","com"]]]}
+{"t":"row","k":"add","nl":516,"r":[["+",["fn ","kw"],["scan_ws","fn"],["(","op"],"chars",[": &[(","op"],["usize","ty"],[", ","op"],["char","ty"],[")], ","op"],"i",[": ","op"],["usize","ty"],[") -> ","op"],["usize ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":517,"r":[["+","    ",["let ","kw"],"n ",["= ","op"],"chars",[".","op"],["len","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":518,"r":[["+","    ",["let mut ","kw"],"j ",["= ","op"],"i ",["+ ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":519,"r":[["+","    ",["while ","kw"],"j ",["< ","op"],"n ",["&& ","op"],"chars",["[","op"],"j",["].","op"],["1","num"],[".","op"],["is_whitespace","fn"],["() {","op"]]]}
+{"t":"row","k":"add","nl":520,"r":[["+","        j ",["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":521,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":522,"r":[["+","    j"]]}
+{"t":"row","k":"add","nl":523,"r":[["+",["}","op"]]]}
+{"t":"row","k":"add","nl":524}
+{"t":"row","k":"add","nl":525,"r":[["+",["fn ","kw"],["is_word_char","fn"],["(","op"],"c",[": ","op"],["char","ty"],[") -> ","op"],["bool ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":526,"r":[["+","    c",[".","op"],["is_ascii_alphanumeric","fn"],["() || ","op"],"c ",["== ","op"],["'_'","chr"]]]}
+{"t":"row","k":"add","nl":527,"r":[["+",["}","op"]]]}
+{"t":"row","k":"add","nl":528}
+{"t":"row","k":"ctx","ol":284,"nl":529,"r":[[" ",["pub fn ","kw"],["classify_tokens","fn"],["(","op"],"text",[": &","op"],["str","ty"],[", ","op"],"profile",[": ","op"],["Option","ty"],["<&","op"],["LangProfile","ty"],[">) -> ","op"],["Vec","ty"],["<","op"],["ClassifiedToken","ty"],["> {","op"]]]}
+{"t":"row","k":"ctx","ol":285,"nl":530,"r":[[" ","    ",["let ","kw"],["Some","ty"],["(","op"],"profile",[") = ","op"],"profile ",["else ","kw"],["{","op"]]]}
+{"t":"row","k":"ctx","ol":286,"nl":531,"r":[[" ","        ",["return ","kw"],"vec",["![","op"],["ClassifiedToken ","ty"],["{","op"]]]}
+{"t":"row","k":"ctx","ol":287,"nl":532,"r":[[" ","            color",[": ","op"],["\"text\"","str"],[".","op"],["into","fn"],["(),","op"]]]}
 {"t":"hunk_header","oldStart":295,"oldCount":21,"newStart":540,"newCount":24,"rowCount":25}
-["ctx",295,540,[[" ","            sgr",[": ","op"],["None","ty"],[",","op"]]]]
-["ctx",296,541,[[" ","            text",[": ","op"],"text",[".","op"],["into","fn"],["(),","op"]]]]
-["ctx",297,542,[[" ","        ",["}];","op"]]]]
-["ctx",298,543,[[" ","    ",["}","op"]]]]
-["del",299,null,[["-","    let re = token_re_for(profile);"]]]
-["add",null,544,[["+","    ",["// The hand-rolled scanner produces the same spans as the regex's","com"]]]]
-["add",null,545,[["+","    ",["// find_iter (see ","com"],["`","dlm"],"syntax_token_spans",["`","dlm"],[") — the regex crate's NFA path","com"]]]]
-["add",null,546,[["+","    ",["// on this alternation was the whole classify cost (~50× slower).","com"]]]]
-["add",null,547,[["+","    ",["let ","kw"],"spans ",["= ","op"],["syntax_token_spans","fn"],["(","op"],"text",[", ","op"],"profile",[");","op"]]]]
-["mod",300,548,[[" ","    ",["let mut","kw"]," out",[": ","op"],["Vec","ty"],["<","op"],["ClassifiedToken","ty"],["> = ","op"],["Vec","ty"],["::","op"]],["-","new()"],["+",["with_capacity","fn"],["(","op"],"spans",[".","op"],["len","fn"],["())","op"]],[" ",[";","op"]]]]
-["ctx",301,549,[[" ","    ",["let mut ","kw"],"last ",["= ","op"],["0","num"],["usize","ty"],[";","op"]]]]
-["mod",302,550,[[" ","    ",["for ","kw"]],["-","m in re.find_iter"],[" ",["(","op"]],["-","text"],["+","start",[",","op"]," end"],[" ",[") ","op"]],["+",["in","kw"]," spans "],[" ",["{","op"]]]]
-["mod",303,551,[[" ","        ",["if ","kw"]],["-","m."],[" ","start"],["-","()"],[" ",[" >","op"]," last ",["{","op"]]]]
-["ctx",304,552,[[" ","            out",[".","op"],["push","fn"],["(","op"],["ClassifiedToken ","ty"],["{","op"]]]]
-["ctx",305,553,[[" ","                color",[": ","op"],["\"text\"","str"],[".","op"],["into","fn"],["(),","op"]]]]
-["ctx",306,554,[[" ","                sgr",[": ","op"],["None","ty"],[",","op"]]]]
-["mod",307,555,[[" ","                text",[":","op"]," text",["[","op"],"last",["..","op"]],["-","m."],[" ","start"],["-","()"],[" ",["].","op"],["into","fn"],["(),","op"]]]]
-["ctx",308,556,[[" ","            ",["});","op"]]]]
-["ctx",309,557,[[" ","        ",["}","op"]]]]
-["mod",310,558,[[" ","        ",["let","kw"]," tok ",["= ","op"]],["-","m.as_str()"],["+",["&","op"],"text",["[","op"],"start",["..","op"],"end",["]","op"]],[" ",[";","op"]]]]
-["mod",311,559,[[" ","        ",["let","kw"]," next ",["=","op"]," text",["[","op"]],["-","m."],[" ","end"],["-","()"],[" ",["..].","op"],["chars","fn"],["().","op"],["next","fn"],["();","op"]]]]
-["ctx",312,560,[[" ","        ",["let ","kw"],"color ",["= ","op"],["if ","kw"],["(","op"],"profile",[".","op"],"hash_comment ",["&& ","op"],"tok",[".","op"],["starts_with","fn"],["(","op"],["'#'","chr"],["))","op"]]]]
-["ctx",313,561,[[" ","            ",["|| ","op"],"tok",[".","op"],["starts_with","fn"],["(","op"],["\"//\"","str"],[")","op"]]]]
-["ctx",314,562,[[" ","            ",["|| ","op"],"tok",[".","op"],["starts_with","fn"],["(","op"],["\"/*\"","str"],[")","op"]]]]
-["ctx",315,563,[[" ","        ",["{","op"]]]]
+{"t":"row","k":"ctx","ol":295,"nl":540,"r":[[" ","            sgr",[": ","op"],["None","ty"],[",","op"]]]}
+{"t":"row","k":"ctx","ol":296,"nl":541,"r":[[" ","            text",[": ","op"],"text",[".","op"],["into","fn"],["(),","op"]]]}
+{"t":"row","k":"ctx","ol":297,"nl":542,"r":[[" ","        ",["}];","op"]]]}
+{"t":"row","k":"ctx","ol":298,"nl":543,"r":[[" ","    ",["}","op"]]]}
+{"t":"row","k":"del","ol":299,"r":[["-","    let re = token_re_for(profile);"]]}
+{"t":"row","k":"add","nl":544,"r":[["+","    ",["// The hand-rolled scanner produces the same spans as the regex's","com"]]]}
+{"t":"row","k":"add","nl":545,"r":[["+","    ",["// find_iter (see ","com"],["`","dlm"],"syntax_token_spans",["`","dlm"],[") — the regex crate's NFA path","com"]]]}
+{"t":"row","k":"add","nl":546,"r":[["+","    ",["// on this alternation was the whole classify cost (~50× slower).","com"]]]}
+{"t":"row","k":"add","nl":547,"r":[["+","    ",["let ","kw"],"spans ",["= ","op"],["syntax_token_spans","fn"],["(","op"],"text",[", ","op"],"profile",[");","op"]]]}
+{"t":"row","k":"mod","ol":300,"nl":548,"r":[[" ","    ",["let mut","kw"]," out",[": ","op"],["Vec","ty"],["<","op"],["ClassifiedToken","ty"],["> = ","op"],["Vec","ty"],["::","op"]],["-","new()"],["+",["with_capacity","fn"],["(","op"],"spans",[".","op"],["len","fn"],["())","op"]],[" ",[";","op"]]]}
+{"t":"row","k":"ctx","ol":301,"nl":549,"r":[[" ","    ",["let mut ","kw"],"last ",["= ","op"],["0","num"],["usize","ty"],[";","op"]]]}
+{"t":"row","k":"mod","ol":302,"nl":550,"r":[[" ","    ",["for ","kw"]],["-","m in re.find_iter"],[" ",["(","op"]],["-","text"],["+","start",[",","op"]," end"],[" ",[") ","op"]],["+",["in","kw"]," spans "],[" ",["{","op"]]]}
+{"t":"row","k":"mod","ol":303,"nl":551,"r":[[" ","        ",["if ","kw"]],["-","m."],[" ","start"],["-","()"],[" ",[" >","op"]," last ",["{","op"]]]}
+{"t":"row","k":"ctx","ol":304,"nl":552,"r":[[" ","            out",[".","op"],["push","fn"],["(","op"],["ClassifiedToken ","ty"],["{","op"]]]}
+{"t":"row","k":"ctx","ol":305,"nl":553,"r":[[" ","                color",[": ","op"],["\"text\"","str"],[".","op"],["into","fn"],["(),","op"]]]}
+{"t":"row","k":"ctx","ol":306,"nl":554,"r":[[" ","                sgr",[": ","op"],["None","ty"],[",","op"]]]}
+{"t":"row","k":"mod","ol":307,"nl":555,"r":[[" ","                text",[":","op"]," text",["[","op"],"last",["..","op"]],["-","m."],[" ","start"],["-","()"],[" ",["].","op"],["into","fn"],["(),","op"]]]}
+{"t":"row","k":"ctx","ol":308,"nl":556,"r":[[" ","            ",["});","op"]]]}
+{"t":"row","k":"ctx","ol":309,"nl":557,"r":[[" ","        ",["}","op"]]]}
+{"t":"row","k":"mod","ol":310,"nl":558,"r":[[" ","        ",["let","kw"]," tok ",["= ","op"]],["-","m.as_str()"],["+",["&","op"],"text",["[","op"],"start",["..","op"],"end",["]","op"]],[" ",[";","op"]]]}
+{"t":"row","k":"mod","ol":311,"nl":559,"r":[[" ","        ",["let","kw"]," next ",["=","op"]," text",["[","op"]],["-","m."],[" ","end"],["-","()"],[" ",["..].","op"],["chars","fn"],["().","op"],["next","fn"],["();","op"]]]}
+{"t":"row","k":"ctx","ol":312,"nl":560,"r":[[" ","        ",["let ","kw"],"color ",["= ","op"],["if ","kw"],["(","op"],"profile",[".","op"],"hash_comment ",["&& ","op"],"tok",[".","op"],["starts_with","fn"],["(","op"],["'#'","chr"],["))","op"]]]}
+{"t":"row","k":"ctx","ol":313,"nl":561,"r":[[" ","            ",["|| ","op"],"tok",[".","op"],["starts_with","fn"],["(","op"],["\"//\"","str"],[")","op"]]]}
+{"t":"row","k":"ctx","ol":314,"nl":562,"r":[[" ","            ",["|| ","op"],"tok",[".","op"],["starts_with","fn"],["(","op"],["\"/*\"","str"],[")","op"]]]}
+{"t":"row","k":"ctx","ol":315,"nl":563,"r":[[" ","        ",["{","op"]]]}
 {"t":"hunk_header","oldStart":350,"oldCount":9,"newStart":598,"newCount":9,"rowCount":9}
-["ctx",350,598,[[" ","            color",[": ","op"],"color",[".","op"],["into","fn"],["(),","op"]]]]
-["ctx",351,599,[[" ","            sgr",[": ","op"],["None","ty"],[",","op"]]]]
-["ctx",352,600,[[" ","            text",[": ","op"],"tok",[".","op"],["into","fn"],["(),","op"]]]]
-["ctx",353,601,[[" ","        ",["});","op"]]]]
-["mod",354,602,[[" ","        last ",["= ","op"]],["-","m."],[" ","end"],["-","()"],[" ",[";","op"]]]]
-["ctx",355,603,[[" ","    ",["}","op"]]]]
-["ctx",356,604,[[" ","    ",["if ","kw"],"last ",["< ","op"],"text",[".","op"],["len","fn"],["() {","op"]]]]
-["ctx",357,605,[[" ","        out",[".","op"],["push","fn"],["(","op"],["ClassifiedToken ","ty"],["{","op"]]]]
-["ctx",358,606,[[" ","            color",[": ","op"],["\"text\"","str"],[".","op"],["into","fn"],["(),","op"]]]]
+{"t":"row","k":"ctx","ol":350,"nl":598,"r":[[" ","            color",[": ","op"],"color",[".","op"],["into","fn"],["(),","op"]]]}
+{"t":"row","k":"ctx","ol":351,"nl":599,"r":[[" ","            sgr",[": ","op"],["None","ty"],[",","op"]]]}
+{"t":"row","k":"ctx","ol":352,"nl":600,"r":[[" ","            text",[": ","op"],"tok",[".","op"],["into","fn"],["(),","op"]]]}
+{"t":"row","k":"ctx","ol":353,"nl":601,"r":[[" ","        ",["});","op"]]]}
+{"t":"row","k":"mod","ol":354,"nl":602,"r":[[" ","        last ",["= ","op"]],["-","m."],[" ","end"],["-","()"],[" ",[";","op"]]]}
+{"t":"row","k":"ctx","ol":355,"nl":603,"r":[[" ","    ",["}","op"]]]}
+{"t":"row","k":"ctx","ol":356,"nl":604,"r":[[" ","    ",["if ","kw"],"last ",["< ","op"],"text",[".","op"],["len","fn"],["() {","op"]]]}
+{"t":"row","k":"ctx","ol":357,"nl":605,"r":[[" ","        out",[".","op"],["push","fn"],["(","op"],["ClassifiedToken ","ty"],["{","op"]]]}
+{"t":"row","k":"ctx","ol":358,"nl":606,"r":[[" ","            color",[": ","op"],["\"text\"","str"],[".","op"],["into","fn"],["(),","op"]]]}
 {"t":"file_footer","path":"src/syntax/mod.rs","counts":{"adds":249,"dels":1,"mods":7,"movs":0}}
