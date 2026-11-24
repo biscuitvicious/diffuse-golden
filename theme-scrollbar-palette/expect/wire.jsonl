@@ -157,7 +157,7 @@
 {"t":"row","k":"ctx","ol":115,"nl":111,"r":[[" ","    t_end",["=$(","op"],"date ",["+%","op"],"s",["%","op"],"N",[")","op"]]]}
 {"t":"file_footer","path":"scripts/check.sh","counts":{"adds":3,"dels":7,"mods":3,"movs":0}}
 {"t":"file_header","path":"scripts/install.sh","status":"modified","oldBytes":683,"newBytes":1279,"newLineCount":34,"oldLineCount":18,"hunkCount":1}
-{"t":"hunk_header","oldStart":3,"oldCount":16,"newStart":3,"newCount":32,"rowCount":38}
+{"t":"hunk_header","oldStart":3,"oldCount":16,"newStart":3,"newCount":32,"rowCount":39}
 {"t":"row","k":"ctx","ol":3,"nl":3}
 {"t":"row","k":"ctx","ol":4,"nl":4,"r":[[" ",["# scripts/install.sh: build and install the canonical diffuse binary","com"]]]}
 {"t":"row","k":"ctx","ol":5,"nl":5,"r":[[" ",["# into the local user environment (~/.cargo/bin/diffuse) using the","com"]]]}
@@ -174,29 +174,30 @@
 {"t":"row","k":"ctx","ol":8,"nl":15,"r":[[" ","TOOLCHAIN",["=","op"],["\"$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*\"","str"],["\\([^","op"],["\"]*\\)\"","str"],[".*/\\","op"],["1","num"],["/","op"],"p",["' ","op"],"rust",["-","op"],"toolchain",[".","op"],"toml",[")","op"],["\"","str"]]]}
 {"t":"row","k":"add","nl":16,"r":[["+","CARGO",["=(","op"],"cargo",[")","op"]]]}
 {"t":"row","k":"ctx","ol":9,"nl":17,"r":[[" ",["if ","kw"],["[ -","op"],"n ",["\"$TOOLCHAIN\"","str"]," ",["]; ","op"],["then","kw"]]]}
-{"t":"row","k":"mod","ol":10,"nl":18,"r":[[" ","  "],["+","CARGO",["=(","op"]],[" ","cargo ",["\"+$TOOLCHAIN\"","str"]],["-"," "],["<","install "],["-","--locked --path crates/"],["<","diffuse"],["-"," --force \"$@\""],["+",[")","op"]]],"g":{"id":10,"slot":0,"n":8,"m":16}}
-{"t":"row","k":"add","nl":19,"r":[["+",["fi","kw"]]],"g":{"id":10,"slot":1,"n":8,"m":16}}
-{"t":"row","k":"add","nl":20,"g":{"id":10,"slot":2,"n":8,"m":16}}
-{"t":"row","k":"add","nl":21,"r":[["+",["# ","com"]],[">",["diffuse","com"]],["+",["-harvest is opt-in: the default ","com"]],[">",["install ","com"]],["+",["ships only the diffuse CLI.","com"]]],"g":{"id":10,"slot":3,"n":8,"m":16}}
-{"t":"row","k":"add","nl":22,"r":[["+","BINS",["=(--","op"],"bin diffuse",[")","op"]]],"g":{"id":10,"slot":4,"n":8,"m":16}}
-{"t":"row","k":"add","nl":23,"r":[["+",["if ","kw"],["[ ","op"],["\"${INSTALL_HARVEST:-}\"","str"]," ",["= ","op"],["\"1\"","str"]," ",["]; ","op"],["then","kw"]]],"g":{"id":10,"slot":5,"n":8,"m":16}}
-{"t":"row","k":"add","nl":24,"r":[["+","  BINS",["+=(--","op"],"bin diffuse",["-","op"],"harvest",[")","op"]]],"g":{"id":10,"slot":6,"n":8,"m":16}}
-{"t":"row","k":"add","nl":25,"r":[["+",["fi","kw"]]],"g":{"id":10,"slot":7,"n":8,"m":16}}
-{"t":"row","k":"add","nl":26,"g":{"id":10,"slot":8,"n":8,"m":16}}
-{"t":"row","k":"add","nl":27,"r":[["+","PROFILE",["=","op"],["\"${PROFILE:-release}\"","str"]]],"g":{"id":10,"slot":9,"n":8,"m":16}}
-{"t":"row","k":"add","nl":28,"r":[["+",["if ","kw"],["[ ","op"],["\"$PROFILE\"","str"]," ",["= ","op"],["\"dev\"","str"]," ",["]; ","op"],["then","kw"]]],"g":{"id":10,"slot":10,"n":8,"m":16}}
-{"t":"row","k":"add","nl":29,"r":[["+","  ",["\"${CARGO[@]}\"","str"]," install ",["--","op"],"locked ",["--","op"],"debug ",["--","op"],"path crates",["/","op"],"diffuse ",["\"${BINS[@]}\"","str"]," "],[">",["--","op"],"force ",["\"$@\"","str"]]],"g":{"id":10,"slot":11,"n":8,"m":16}}
-{"t":"row","k":"add","nl":30,"r":[["+","  ",["echo ","kw"],["\"diffuse binary installed to $(which diffuse) (dev)\"","str"]]],"g":{"id":10,"slot":12,"n":8,"m":16}}
-{"t":"row","k":"mod","ol":11,"nl":31,"r":[[" ",["else","kw"]]],"g":{"id":10,"slot":13,"n":8,"m":16}}
-{"t":"row","k":"del","ol":12,"r":[["-","  cargo"],["<"," install --locked --path crates/diffuse --force \"$@\""]],"g":{"id":10,"slot":14,"n":8,"m":16}}
-{"t":"row","k":"del","ol":13,"r":[["-","fi"]],"g":{"id":10,"slot":15,"n":8,"m":16}}
-{"t":"row","k":"add","nl":32,"r":[["+","  ",["\"${CARGO[@]}\"","str"]],[">"," install ",["--","op"],"locked ",["--","op"],"path crates",["/","op"],"diffuse "],["+",["\"${BINS[@]}\"","str"]," ",["--","op"],"force ",["\"$@\"","str"]]],"g":{"id":10,"slot":16,"n":8,"m":16}}
-{"t":"row","k":"mod","ol":14,"nl":33,"r":[["+","  "],[" ",["echo ","kw"],["\"diffuse binary installed to $(which diffuse)\"","str"]]],"g":{"id":10,"slot":17,"n":8,"m":16}}
-{"t":"row","k":"del","ol":15,"g":{"id":10,"slot":18,"n":8,"m":16}}
-{"t":"row","k":"del","ol":16,"r":[["-","if [ -f \"extension/pi/scripts/install.sh\" ]; then"]],"g":{"id":10,"slot":19,"n":8,"m":16}}
-{"t":"row","k":"del","ol":17,"r":[["-","  PROFILE=release ./extension/pi/scripts/install.sh"]],"g":{"id":10,"slot":20,"n":8,"m":16}}
+{"t":"row","k":"add","nl":18,"r":[["+","  CARGO",["=(","op"],"cargo ",["\"+$TOOLCHAIN\"","str"],[")","op"]]]}
+{"t":"row","k":"del","ol":10,"r":[["-","  cargo \"+$TOOLCHAIN\""],["<"," install "],["-","--locked --path crates/"],["<","diffuse"],["-"," --force \"$@\""]],"g":{"id":11,"slot":0,"n":8,"m":15}}
+{"t":"row","k":"add","nl":19,"r":[["+",["fi","kw"]]],"g":{"id":11,"slot":1,"n":8,"m":15}}
+{"t":"row","k":"add","nl":20,"g":{"id":11,"slot":2,"n":8,"m":15}}
+{"t":"row","k":"add","nl":21,"r":[["+",["# ","com"]],[">",["diffuse","com"]],["+",["-harvest is opt-in: the default","com"]],[">",[" install ","com"]],["+",["ships only the diffuse CLI.","com"]]],"g":{"id":11,"slot":3,"n":8,"m":15}}
+{"t":"row","k":"add","nl":22,"r":[["+","BINS",["=(--","op"],"bin diffuse",[")","op"]]],"g":{"id":11,"slot":4,"n":8,"m":15}}
+{"t":"row","k":"add","nl":23,"r":[["+",["if ","kw"],["[ ","op"],["\"${INSTALL_HARVEST:-}\"","str"]," ",["= ","op"],["\"1\"","str"]," ",["]; ","op"],["then","kw"]]],"g":{"id":11,"slot":5,"n":8,"m":15}}
+{"t":"row","k":"add","nl":24,"r":[["+","  BINS",["+=(--","op"],"bin diffuse",["-","op"],"harvest",[")","op"]]],"g":{"id":11,"slot":6,"n":8,"m":15}}
+{"t":"row","k":"add","nl":25,"r":[["+",["fi","kw"]]],"g":{"id":11,"slot":7,"n":8,"m":15}}
+{"t":"row","k":"add","nl":26,"g":{"id":11,"slot":8,"n":8,"m":15}}
+{"t":"row","k":"add","nl":27,"r":[["+","PROFILE",["=","op"],["\"${PROFILE:-release}\"","str"]]],"g":{"id":11,"slot":9,"n":8,"m":15}}
+{"t":"row","k":"add","nl":28,"r":[["+",["if ","kw"],["[ ","op"],["\"$PROFILE\"","str"]," ",["= ","op"],["\"dev\"","str"]," ",["]; ","op"],["then","kw"]]],"g":{"id":11,"slot":10,"n":8,"m":15}}
+{"t":"row","k":"add","nl":29,"r":[["+","  ",["\"${CARGO[@]}\"","str"]," install ",["--","op"],"locked ",["--","op"],"debug ",["--","op"],"path crates",["/","op"],"diffuse ",["\"${BINS[@]}\"","str"]," "],[">",["--","op"],"force ",["\"$@\"","str"]]],"g":{"id":11,"slot":11,"n":8,"m":15}}
+{"t":"row","k":"add","nl":30,"r":[["+","  ",["echo ","kw"],["\"diffuse binary installed to $(which diffuse) (dev)\"","str"]]],"g":{"id":11,"slot":12,"n":8,"m":15}}
+{"t":"row","k":"mod","ol":11,"nl":31,"r":[[" ",["else","kw"]]],"g":{"id":11,"slot":13,"n":8,"m":15}}
+{"t":"row","k":"del","ol":12,"r":[["-","  cargo"],["<"," install --locked --path crates/diffuse --force \"$@\""]],"g":{"id":11,"slot":14,"n":8,"m":15}}
+{"t":"row","k":"del","ol":13,"r":[["-","fi"]],"g":{"id":11,"slot":15,"n":8,"m":15}}
+{"t":"row","k":"add","nl":32,"r":[["+","  ",["\"${CARGO[@]}\"","str"]],[">"," install ",["--","op"],"locked ",["--","op"],"path crates",["/","op"],"diffuse "],["+",["\"${BINS[@]}\"","str"]," ",["--","op"],"force ",["\"$@\"","str"]]],"g":{"id":11,"slot":16,"n":8,"m":15}}
+{"t":"row","k":"mod","ol":14,"nl":33,"r":[["+","  "],[" ",["echo ","kw"],["\"diffuse binary installed to $(which diffuse)\"","str"]]],"g":{"id":11,"slot":17,"n":8,"m":15}}
+{"t":"row","k":"del","ol":15,"g":{"id":11,"slot":18,"n":8,"m":15}}
+{"t":"row","k":"del","ol":16,"r":[["-","if [ -f \"extension/pi/scripts/install.sh\" ]; then"]],"g":{"id":11,"slot":19,"n":8,"m":15}}
+{"t":"row","k":"del","ol":17,"r":[["-","  PROFILE=release ./extension/pi/scripts/install.sh"]],"g":{"id":11,"slot":20,"n":8,"m":15}}
 {"t":"row","k":"ctx","ol":18,"nl":34,"r":[[" ",["fi","kw"]]]}
-{"t":"file_footer","path":"scripts/install.sh","counts":{"adds":22,"dels":6,"mods":3,"movs":0}}
+{"t":"file_footer","path":"scripts/install.sh","counts":{"adds":23,"dels":7,"mods":2,"movs":0}}
 {"t":"file_header","path":"extension/pi/AGENTS.md","status":"modified","oldBytes":1928,"newBytes":2004,"newLineCount":42,"oldLineCount":41,"hunkCount":1}
 {"t":"hunk_header","oldStart":23,"oldCount":8,"newStart":23,"newCount":9,"rowCount":9}
 {"t":"row","k":"ctx","ol":23,"nl":23,"r":[[" ","src/persistence.ts     # notes database reader for summary notification"]]}
@@ -1441,40 +1442,40 @@
 {"t":"row","k":"mod","ol":65,"nl":83,"r":[[" ","    ",[");","op"]]],"g":{"id":15,"slot":2,"n":8,"m":6}}
 {"t":"row","k":"mod","ol":66,"nl":84,"r":[[" ","    assert_eq",["!(","op"]],["-","s_add.fg"],[">","add"],[" ","_style"],["-","(), Style::new()"],[" ",[".","op"],"fg"],["-","(Color::Fixed(150))"],["+",[",","op"]," theme",[".","op"],"palette",[".","op"],"add_fg"],[" ",[");","op"]]],"g":{"id":15,"slot":3,"n":8,"m":6}}
 {"t":"row","k":"ctx","ol":67,"nl":85}
-{"t":"row","k":"del","ol":68,"r":[["-","    let s_del = S_DEL;"]],"g":{"id":22,"slot":5,"n":8,"m":6}}
-{"t":"row","k":"add","nl":86,"r":[["+","    ",["let","kw"]," del_style ",["=","op"]," theme",[".","op"],["row_style","fn"],["(","op"],"diffuse_core",["::","op"],"parse",["::","op"],["RowKind","ty"],["::","op"],["Del","ty"],[");","op"]]],"g":{"id":22,"slot":6,"n":8,"m":6}}
-{"t":"row","k":"mod","ol":69,"nl":87,"r":[[" ","    assert_eq",["!(","op"]],["-","s_del"],["+","del_style"],[" ",[".","op"],["fill_style","fn"],["(), ","op"],["None","ty"],[");","op"]]],"g":{"id":22,"slot":7,"n":8,"m":6}}
-{"t":"row","k":"mod","ol":70,"nl":88,"r":[[" ","    assert_eq",["!(","op"]],["-","s_del"],["+","del_style"],[" ",[".","op"],["fill_cursor_style","fn"],["(), ","op"],["None","ty"],[");","op"]]],"g":{"id":22,"slot":8,"n":8,"m":6}}
+{"t":"row","k":"del","ol":68,"r":[["-","    let s_del = S_DEL;"]],"g":{"id":24,"slot":5,"n":8,"m":6}}
+{"t":"row","k":"add","nl":86,"r":[["+","    ",["let","kw"]," del_style ",["=","op"]," theme",[".","op"],["row_style","fn"],["(","op"],"diffuse_core",["::","op"],"parse",["::","op"],["RowKind","ty"],["::","op"],["Del","ty"],[");","op"]]],"g":{"id":24,"slot":6,"n":8,"m":6}}
+{"t":"row","k":"mod","ol":69,"nl":87,"r":[[" ","    assert_eq",["!(","op"]],["-","s_del"],["+","del_style"],[" ",[".","op"],["fill_style","fn"],["(), ","op"],["None","ty"],[");","op"]]],"g":{"id":24,"slot":7,"n":8,"m":6}}
+{"t":"row","k":"mod","ol":70,"nl":88,"r":[[" ","    assert_eq",["!(","op"]],["-","s_del"],["+","del_style"],[" ",[".","op"],["fill_cursor_style","fn"],["(), ","op"],["None","ty"],[");","op"]]],"g":{"id":24,"slot":8,"n":8,"m":6}}
 {"t":"row","k":"ctx","ol":71,"nl":89,"r":[[" ",["}","op"]]]}
 {"t":"row","k":"ctx","ol":72,"nl":90}
 {"t":"row","k":"ctx","ol":73,"nl":91,"r":[[" ",["#[","op"],"test",["]","op"]]]}
 {"t":"row","k":"ctx","ol":74,"nl":92,"r":[[" ",["fn ","kw"],["test_theme_from_name_and_env","fn"],["() {","op"]]]}
 {"t":"row","k":"del","ol":75,"r":[["-","    assert_eq!(DiffuseTheme::from_name(\"magic\"), Some(DiffuseTheme::MAGIC));"]]}
 {"t":"row","k":"ctx","ol":76,"nl":93,"r":[[" ","    assert_eq",["!(","op"]]]}
-{"t":"row","k":"mod","ol":77,"nl":94,"r":[[" ","        ",["DiffuseTheme","ty"],["::","op"],["from_name","fn"],["(","op"],["\"","str"]],["-","deep_black"],["+",["default","str"]],[" ",["\"","str"],["),","op"]]],"g":{"id":18,"slot":0,"n":3,"m":4}}
-{"t":"row","k":"mod","ol":78,"nl":95,"r":[[" ","        ",["Some","ty"],["(","op"],["DiffuseTheme","ty"],["::","op"]],["-","DEEP_BLACK"],["+",["DEFAULT","ty"]],[" ",[")","op"]]],"g":{"id":18,"slot":1,"n":3,"m":4}}
+{"t":"row","k":"mod","ol":77,"nl":94,"r":[[" ","        ",["DiffuseTheme","ty"],["::","op"],["from_name","fn"],["(","op"],["\"","str"]],["-","deep_black"],["+",["default","str"]],[" ",["\"","str"],["),","op"]]]}
+{"t":"row","k":"mod","ol":78,"nl":95,"r":[[" ","        ",["Some","ty"],["(","op"],["DiffuseTheme","ty"],["::","op"]],["-","DEEP_BLACK"],["+",["DEFAULT","ty"]],[" ",[")","op"]]]}
 {"t":"row","k":"ctx","ol":79,"nl":96,"r":[[" ","    ",[");","op"]]]}
-{"t":"row","k":"add","nl":97,"r":[["+","    assert_eq",["!(","op"],["DiffuseTheme","ty"],["::","op"],["from_name","fn"],["(","op"],["\"DARK\"","str"],["), ","op"],["Some","ty"],["(","op"],["DiffuseTheme","ty"],["::","op"],["DEFAULT","ty"],["));","op"]]],"g":{"id":23,"slot":3,"n":3,"m":4}}
+{"t":"row","k":"add","nl":97,"r":[["+","    assert_eq",["!(","op"],["DiffuseTheme","ty"],["::","op"],["from_name","fn"],["(","op"],["\"DARK\"","str"],["), ","op"],["Some","ty"],["(","op"],["DiffuseTheme","ty"],["::","op"],["DEFAULT","ty"],["));","op"]]]}
 {"t":"row","k":"ctx","ol":80,"nl":98,"r":[[" ","    assert_eq",["!(","op"]]]}
-{"t":"row","k":"mod","ol":81,"nl":99,"r":[[" ","        ",["DiffuseTheme","ty"],["::","op"],["from_name","fn"],["(","op"],["\"","str"]],["-","DARK"],["+",["black","str"]],[" ",["\"","str"],["),","op"]]],"g":{"id":19,"slot":0,"n":7,"m":3}}
-{"t":"row","k":"mod","ol":82,"nl":100,"r":[[" ","        ",["Some","ty"],["(","op"],["DiffuseTheme","ty"],["::","op"]],["-","DEEP_BLACK"],["+",["DEFAULT","ty"]],[" ",[")","op"]]],"g":{"id":19,"slot":1,"n":7,"m":3}}
+{"t":"row","k":"mod","ol":81,"nl":99,"r":[[" ","        ",["DiffuseTheme","ty"],["::","op"],["from_name","fn"],["(","op"],["\"","str"]],["-","DARK"],["+",["black","str"]],[" ",["\"","str"],["),","op"]]],"g":{"id":21,"slot":0,"n":7,"m":3}}
+{"t":"row","k":"mod","ol":82,"nl":100,"r":[[" ","        ",["Some","ty"],["(","op"],["DiffuseTheme","ty"],["::","op"]],["-","DEEP_BLACK"],["+",["DEFAULT","ty"]],[" ",[")","op"]]],"g":{"id":21,"slot":1,"n":7,"m":3}}
 {"t":"row","k":"ctx","ol":83,"nl":101,"r":[[" ","    ",[");","op"]]]}
-{"t":"row","k":"del","ol":84,"r":[["-","    assert_eq!("]],"g":{"id":24,"slot":3,"n":7,"m":3}}
-{"t":"row","k":"del","ol":85,"r":[["-","        DiffuseTheme::from_name(\"legacy\"),"]],"g":{"id":24,"slot":4,"n":7,"m":3}}
-{"t":"row","k":"del","ol":86,"r":[["-","        Some(DiffuseTheme::LEGACY)"]],"g":{"id":24,"slot":5,"n":7,"m":3}}
-{"t":"row","k":"del","ol":87,"r":[["-","    );"]],"g":{"id":24,"slot":6,"n":7,"m":3}}
+{"t":"row","k":"del","ol":84,"r":[["-","    assert_eq!("]],"g":{"id":25,"slot":3,"n":7,"m":3}}
+{"t":"row","k":"del","ol":85,"r":[["-","        DiffuseTheme::from_name(\"legacy\"),"]],"g":{"id":25,"slot":4,"n":7,"m":3}}
+{"t":"row","k":"del","ol":86,"r":[["-","        Some(DiffuseTheme::LEGACY)"]],"g":{"id":25,"slot":5,"n":7,"m":3}}
+{"t":"row","k":"del","ol":87,"r":[["-","    );"]],"g":{"id":25,"slot":6,"n":7,"m":3}}
 {"t":"row","k":"ctx","ol":88,"nl":102,"r":[[" ","    assert_eq",["!(","op"],["DiffuseTheme","ty"],["::","op"],["from_name","fn"],["(","op"],["\"nonexistent\"","str"],["), ","op"],["None","ty"],[");","op"]]]}
 {"t":"row","k":"del","ol":89}
-{"t":"row","k":"add","nl":103,"r":[["+","    assert_eq",["!(","op"],["DiffuseTheme","ty"],["::","op"],["from_name","fn"],["(","op"],["\"\"","str"],["), ","op"],["None","ty"],[");","op"]]],"g":{"id":21,"slot":0,"n":5,"m":10}}
-{"t":"row","k":"add","nl":104,"r":[["+","    assert_eq",["!(","op"],["DiffuseTheme","ty"],["::","op"],["from_name","fn"],["(","op"],["\"unknown-theme\"","str"],["), ","op"],["None","ty"],[");","op"]]],"g":{"id":21,"slot":1,"n":5,"m":10}}
-{"t":"row","k":"add","nl":105,"g":{"id":21,"slot":2,"n":5,"m":10}}
+{"t":"row","k":"add","nl":103,"r":[["+","    assert_eq",["!(","op"],["DiffuseTheme","ty"],["::","op"],["from_name","fn"],["(","op"],["\"\"","str"],["), ","op"],["None","ty"],[");","op"]]],"g":{"id":23,"slot":0,"n":5,"m":10}}
+{"t":"row","k":"add","nl":104,"r":[["+","    assert_eq",["!(","op"],["DiffuseTheme","ty"],["::","op"],["from_name","fn"],["(","op"],["\"unknown-theme\"","str"],["), ","op"],["None","ty"],[");","op"]]],"g":{"id":23,"slot":1,"n":5,"m":10}}
+{"t":"row","k":"add","nl":105,"g":{"id":23,"slot":2,"n":5,"m":10}}
 {"t":"row","k":"ctx","ol":90,"nl":106,"r":[[" ","    ",["unsafe ","kw"],["{","op"]]]}
-{"t":"row","k":"mod","ol":91,"nl":107,"r":[[" ","        std",["::","op"],"env",["::","op"],["set_var","fn"],["(","op"],["\"DIFFUSE_THEME\"","str"],[", ","op"],["\"","str"]],["-","deep_black"],["+",["default","str"]],[" ",["\"","str"],[");","op"]]],"g":{"id":25,"slot":4,"n":5,"m":10}}
-{"t":"row","k":"mod","ol":92,"nl":108,"r":[[" ","        assert_eq",["!(","op"],["DiffuseTheme","ty"],["::","op"],["from_env","fn"],["(), ","op"],["DiffuseTheme","ty"],["::","op"]],["-","DEEP_BLACK"],["+",["DEFAULT","ty"]],[" ",[");","op"]]],"g":{"id":25,"slot":5,"n":5,"m":10}}
-{"t":"row","k":"add","nl":109,"r":[["+","        std",["::","op"],"env",["::","op"],["remove_var","fn"],["(","op"],["\"DIFFUSE_THEME\"","str"],[");","op"]]],"g":{"id":25,"slot":6,"n":5,"m":10}}
-{"t":"row","k":"add","nl":110,"r":[["+","        assert_eq",["!(","op"],["DiffuseTheme","ty"],["::","op"],["from_env","fn"],["(), ","op"],["DiffuseTheme","ty"],["::","op"],["DEFAULT","ty"],[");","op"]]],"g":{"id":25,"slot":7,"n":5,"m":10}}
-{"t":"row","k":"mod","ol":93,"nl":111,"r":[[" ","        std",["::","op"],"env",["::","op"],["set_var","fn"],["(","op"],["\"DIFFUSE_THEME\"","str"],[", ","op"],["\"","str"]],["-","magic"],["+",["invalid","str"]],[" ",["\"","str"],[");","op"]]],"g":{"id":25,"slot":8,"n":5,"m":10}}
-{"t":"row","k":"mod","ol":94,"nl":112,"r":[[" ","        assert_eq",["!(","op"],["DiffuseTheme","ty"],["::","op"],["from_env","fn"],["(), ","op"],["DiffuseTheme","ty"],["::","op"]],["-","MAGIC"],["+",["DEFAULT","ty"]],[" ",[");","op"]]],"g":{"id":25,"slot":9,"n":5,"m":10}}
+{"t":"row","k":"mod","ol":91,"nl":107,"r":[[" ","        std",["::","op"],"env",["::","op"],["set_var","fn"],["(","op"],["\"DIFFUSE_THEME\"","str"],[", ","op"],["\"","str"]],["-","deep_black"],["+",["default","str"]],[" ",["\"","str"],[");","op"]]],"g":{"id":26,"slot":4,"n":5,"m":10}}
+{"t":"row","k":"mod","ol":92,"nl":108,"r":[[" ","        assert_eq",["!(","op"],["DiffuseTheme","ty"],["::","op"],["from_env","fn"],["(), ","op"],["DiffuseTheme","ty"],["::","op"]],["-","DEEP_BLACK"],["+",["DEFAULT","ty"]],[" ",[");","op"]]],"g":{"id":26,"slot":5,"n":5,"m":10}}
+{"t":"row","k":"add","nl":109,"r":[["+","        std",["::","op"],"env",["::","op"],["remove_var","fn"],["(","op"],["\"DIFFUSE_THEME\"","str"],[");","op"]]],"g":{"id":26,"slot":6,"n":5,"m":10}}
+{"t":"row","k":"add","nl":110,"r":[["+","        assert_eq",["!(","op"],["DiffuseTheme","ty"],["::","op"],["from_env","fn"],["(), ","op"],["DiffuseTheme","ty"],["::","op"],["DEFAULT","ty"],[");","op"]]],"g":{"id":26,"slot":7,"n":5,"m":10}}
+{"t":"row","k":"mod","ol":93,"nl":111,"r":[[" ","        std",["::","op"],"env",["::","op"],["set_var","fn"],["(","op"],["\"DIFFUSE_THEME\"","str"],[", ","op"],["\"","str"]],["-","magic"],["+",["invalid","str"]],[" ",["\"","str"],[");","op"]]],"g":{"id":26,"slot":8,"n":5,"m":10}}
+{"t":"row","k":"mod","ol":94,"nl":112,"r":[[" ","        assert_eq",["!(","op"],["DiffuseTheme","ty"],["::","op"],["from_env","fn"],["(), ","op"],["DiffuseTheme","ty"],["::","op"]],["-","MAGIC"],["+",["DEFAULT","ty"]],[" ",[");","op"]]],"g":{"id":26,"slot":9,"n":5,"m":10}}
 {"t":"row","k":"ctx","ol":95,"nl":113,"r":[[" ","        std",["::","op"],"env",["::","op"],["remove_var","fn"],["(","op"],["\"DIFFUSE_THEME\"","str"],[");","op"]]]}
 {"t":"row","k":"del","ol":96,"r":[["-","        assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::MAGIC);"]]}
 {"t":"row","k":"ctx","ol":97,"nl":114,"r":[[" ","    ",["}","op"]]]}
@@ -1516,47 +1517,47 @@
 {"t":"row","k":"del","ol":177,"r":[["-","                // narrow screens the wrapped arrows sit flush against the"]]}
 {"t":"row","k":"del","ol":178,"r":[["-","                // border column)."]]}
 {"t":"row","k":"del","ol":179,"r":[["-","                let mut on_divider_block = false;"]]}
+{"t":"row","k":"del","ol":180,"r":[["-","                if in_viewport && is_on_scrollbar {"]]}
+{"t":"row","k":"del","ol":181,"r":[["-","                    let target_vis = self.scroll + (row - header_offset);"]]}
+{"t":"row","k":"del","ol":182,"r":[["-","                    let (starts, counts, _seg, _total) ="]]}
+{"t":"row","k":"del","ol":183,"r":[["-","                        self.visual_geometry(self.last_content_width);"]]}
+{"t":"row","k":"del","ol":184,"r":[["-","                    on_divider_block ="]]}
+{"t":"row","k":"del","ol":185,"r":[["-","                        starts"]]}
+{"t":"row","k":"del","ol":186,"r":[["-","                            .iter()"]]}
+{"t":"row","k":"del","ol":187,"r":[["-","                            .zip(counts.iter())"]]}
+{"t":"row","k":"del","ol":188,"r":[["-","                            .enumerate()"]]}
+{"t":"row","k":"del","ol":189,"r":[["-","                            .any(|(i, (&s, &c))| {"]]}
+{"t":"row","k":"del","ol":190,"r":[["-","                                target_vis >= s"]]}
+{"t":"row","k":"del","ol":191,"r":[["-","                                    && target_vis < s + c"]]}
+{"t":"row","k":"del","ol":192,"r":[["-","                                    && self.hunk_starts.iter().any(|hs| hs.flat == i)"]]}
+{"t":"row","k":"del","ol":193,"r":[["-","                            });"]]}
+{"t":"row","k":"del","ol":194,"r":[["-","                }"]]}
 {"t":"row","k":"add","nl":182,"r":[["+","                ",["// Divider arrows stay clickable across the row's content","com"]]]}
 {"t":"row","k":"add","nl":183,"r":[["+","                ",["// columns via the divider hit-test below.","com"]]]}
-{"t":"row","k":"add","nl":184,"r":[["+","                ",["let","kw"]," scrollbar_seek ",["=","op"]],[">"," is_on_scrollbar"],["+",[";","op"]]],"g":{"id":11,"slot":0,"n":16,"m":11}}
-{"t":"row","k":"mod","ol":180,"nl":185,"r":[[" ","                ",["if ","kw"]],["-","in_viewport &&"],["<"," is_on_scrollbar"],["+","scrollbar_seek"],[" ",[" {","op"]]],"g":{"id":11,"slot":1,"n":16,"m":11}}
-{"t":"row","k":"del","ol":181,"r":[["-","                    let target_vis = self.scroll + (row - header_offset);"]],"g":{"id":11,"slot":2,"n":16,"m":11}}
-{"t":"row","k":"del","ol":182,"r":[["-","                    let (starts, counts, _seg, _total) ="]],"g":{"id":11,"slot":3,"n":16,"m":11}}
-{"t":"row","k":"del","ol":183,"r":[["-","                        self.visual_geometry(self.last_content_width);"]],"g":{"id":11,"slot":4,"n":16,"m":11}}
-{"t":"row","k":"del","ol":184,"r":[["-","                    on_divider_block ="]],"g":{"id":11,"slot":5,"n":16,"m":11}}
-{"t":"row","k":"del","ol":185,"r":[["-","                        starts"]],"g":{"id":11,"slot":6,"n":16,"m":11}}
-{"t":"row","k":"del","ol":186,"r":[["-","                            .iter()"]],"g":{"id":11,"slot":7,"n":16,"m":11}}
-{"t":"row","k":"del","ol":187,"r":[["-","                            .zip(counts.iter())"]],"g":{"id":11,"slot":8,"n":16,"m":11}}
-{"t":"row","k":"del","ol":188,"r":[["-","                            .enumerate()"]],"g":{"id":11,"slot":9,"n":16,"m":11}}
-{"t":"row","k":"del","ol":189,"r":[["-","                            .any(|(i, (&s, &c))| {"]],"g":{"id":11,"slot":10,"n":16,"m":11}}
-{"t":"row","k":"del","ol":190,"r":[["-","                                target_vis >= s"]],"g":{"id":11,"slot":11,"n":16,"m":11}}
-{"t":"row","k":"del","ol":191,"r":[["-","                                    && target_vis < s + c"]],"g":{"id":11,"slot":12,"n":16,"m":11}}
-{"t":"row","k":"del","ol":192,"r":[["-","                                    && self.hunk_starts.iter().any(|hs| hs.flat == i)"]],"g":{"id":11,"slot":13,"n":16,"m":11}}
-{"t":"row","k":"del","ol":193,"r":[["-","                            });"]],"g":{"id":11,"slot":14,"n":16,"m":11}}
-{"t":"row","k":"del","ol":194,"r":[["-","                }"]],"g":{"id":11,"slot":15,"n":16,"m":11}}
-{"t":"row","k":"del","ol":195,"r":[["-","                let scrollbar_seek = is_on_scrollbar && !on_divider_block;"]],"g":{"id":11,"slot":16,"n":16,"m":11}}
-{"t":"row","k":"add","nl":186,"r":[["+","                    ",["// Click and drag share one exact mapping from pointer","com"]]],"g":{"id":11,"slot":17,"n":16,"m":11}}
-{"t":"row","k":"add","nl":187,"r":[["+","                    ",["// row to scroll position.","com"]]],"g":{"id":11,"slot":18,"n":16,"m":11}}
-{"t":"row","k":"add","nl":188,"r":[["+","                    ",["//","com"]]],"g":{"id":11,"slot":19,"n":16,"m":11}}
-{"t":"row","k":"add","nl":189,"r":[["+","                    ",["// The scrollbar widget spans the full terminal height","com"]]],"g":{"id":11,"slot":20,"n":16,"m":11}}
-{"t":"row","k":"add","nl":190,"r":[["+","                    ",["// (screen_height), but the viewport it represents is","com"]]],"g":{"id":11,"slot":21,"n":16,"m":11}}
-{"t":"row","k":"add","nl":191,"r":[["+","                    ",["// only ","com"],["`","dlm"],"vh",["`","dlm"],[" rows tall. The mapping must therefore use","com"]]],"g":{"id":11,"slot":22,"n":16,"m":11}}
-{"t":"row","k":"add","nl":192,"r":[["+","                    ",["// the viewport-relative row and the viewport height so","com"]]],"g":{"id":11,"slot":23,"n":16,"m":11}}
-{"t":"row","k":"add","nl":193,"r":[["+","                    ",["// the pointer position on the track corresponds to the","com"]]],"g":{"id":11,"slot":24,"n":16,"m":11}}
-{"t":"row","k":"add","nl":194,"r":[["+","                    ",["// visible content area, not the full screen.","com"]]],"g":{"id":11,"slot":25,"n":16,"m":11}}
+{"t":"row","k":"mod","ol":195,"nl":184,"r":[[" ","                ",["let","kw"]," scrollbar_seek ",["=","op"]," is_on_scrollbar"],["-"," && !on_divider_block"],[" ",[";","op"]]]}
 {"t":"row","k":"del","ol":196,"r":[["-","                if scrollbar_seek && in_viewport {"]]}
+{"t":"row","k":"add","nl":185,"r":[["+","                ",["if ","kw"],"scrollbar_seek ",["{","op"]]]}
+{"t":"row","k":"add","nl":186,"r":[["+","                    ",["// Click and drag share one exact mapping from pointer","com"]]]}
+{"t":"row","k":"add","nl":187,"r":[["+","                    ",["// row to scroll position.","com"]]]}
+{"t":"row","k":"add","nl":188,"r":[["+","                    ",["//","com"]]]}
+{"t":"row","k":"add","nl":189,"r":[["+","                    ",["// The scrollbar widget spans the full terminal height","com"]]]}
+{"t":"row","k":"add","nl":190,"r":[["+","                    ",["// (screen_height), but the viewport it represents is","com"]]]}
+{"t":"row","k":"add","nl":191,"r":[["+","                    ",["// only ","com"],["`","dlm"],"vh",["`","dlm"],[" rows tall. The mapping must therefore use","com"]]]}
+{"t":"row","k":"add","nl":192,"r":[["+","                    ",["// the viewport-relative row and the viewport height so","com"]]]}
+{"t":"row","k":"add","nl":193,"r":[["+","                    ",["// the pointer position on the track corresponds to the","com"]]]}
+{"t":"row","k":"add","nl":194,"r":[["+","                    ",["// visible content area, not the full screen.","com"]]]}
 {"t":"row","k":"ctx","ol":197,"nl":195,"r":[[" ","                    ",["self","kw"],[".","op"],"is_dragging_scrollbar ",["= ","op"],["true","kw"],[";","op"]]]}
 {"t":"row","k":"del","ol":198,"r":[["-","                    let row_in_vh = row - header_offset;"]]}
 {"t":"row","k":"ctx","ol":199,"nl":196,"r":[[" ","                    ",["let ","kw"],["(","op"],"_starts",[", ","op"],"_counts",[", ","op"],"_seg",[", ","op"],"total_vis",[") =","op"]]]}
 {"t":"row","k":"ctx","ol":200,"nl":197,"r":[[" ","                        ",["self","kw"],[".","op"],["visual_geometry","fn"],["(","op"],["self","kw"],[".","op"],"last_content_width",[");","op"]]]}
 {"t":"row","k":"ctx","ol":201,"nl":198,"r":[[" ","                    ",["let ","kw"],"max_scroll ",["= ","op"],"total_vis",[".","op"],["saturating_sub","fn"],["(","op"],"vh",[");","op"]]]}
-{"t":"row","k":"add","nl":199,"r":[["+","                    ",["let ","kw"],"row_relative ",["= ","op"],"row",[".","op"],["saturating_sub","fn"],["(","op"],"header_offset",[");","op"]]]}
-{"t":"row","k":"del","ol":202,"r":[["-","                    if"],["<"," max_scroll"],["-"," > 0 && vh > 1 {"]],"g":{"id":14,"slot":0,"n":5,"m":3}}
-{"t":"row","k":"mod","ol":203,"nl":200,"r":[["-","    "],[" ","                    ",["let","kw"]," target_vis ",["= ","op"]],["-","((row_in_vh as f64 / "],["+",["Self","kw"],["::","op"],["scrollbar_scroll_for_row","fn"]],[" ",["(","op"],"vh"],["-"," - 1) as f64) *"],["+",[",","op"]],[" "," max_scroll"],["-"," as f64"],["+",[",","op"]," row_relative"],[" ",[")","op"]],["+",[";","op"]]],"g":{"id":14,"slot":1,"n":5,"m":3}}
-{"t":"row","k":"del","ol":204,"r":[["-","                            .round() as usize;"]],"g":{"id":14,"slot":2,"n":5,"m":3}}
-{"t":"row","k":"add","nl":201,"r":[["+","                    tracing",["::","op"],"debug",["!(","op"],"row",[",","op"]," col",[",","op"]," target_vis",[",","op"]],[">"," max_scroll"],["+",[", ","op"],["\"scrollbar mousedown\"","str"],[");","op"]]],"g":{"id":14,"slot":3,"n":5,"m":3}}
-{"t":"row","k":"mod","ol":205,"nl":202,"r":[["-","    "],[" ","                    ",["self","kw"],[".","op"],["scroll_to_visual","fn"],["(","op"],"target_vis",[");","op"]]],"g":{"id":14,"slot":4,"n":5,"m":3}}
-{"t":"row","k":"del","ol":206,"r":[["-","                    }"]],"g":{"id":14,"slot":5,"n":5,"m":3}}
+{"t":"row","k":"del","ol":202,"r":[["-","                    if"],["<"," max_scroll"],["-"," > 0 && vh > 1 {"]],"g":{"id":15,"slot":0,"n":5,"m":4}}
+{"t":"row","k":"add","nl":199,"r":[["+","                    ",["let","kw"]," row_relative ",["=","op"]," row",[".","op"],["saturating_sub","fn"],["(","op"],"header_offset",[");","op"]]],"g":{"id":15,"slot":1,"n":5,"m":4}}
+{"t":"row","k":"mod","ol":203,"nl":200,"r":[["-","    "],[" ","                    ",["let","kw"]," target_vis ",["= ","op"]],["-","((row_in_vh as f64 / "],["+",["Self","kw"],["::","op"],["scrollbar_scroll_for_row","fn"]],[" ",["(","op"],"vh"],["-"," - 1) as f64) *"],["+",[",","op"]],[" "," max_scroll"],["-"," as f64"],["+",[",","op"]," row_relative"],[" ",[")","op"]],["+",[";","op"]]],"g":{"id":15,"slot":2,"n":5,"m":4}}
+{"t":"row","k":"del","ol":204,"r":[["-","                            .round() as usize;"]],"g":{"id":15,"slot":3,"n":5,"m":4}}
+{"t":"row","k":"add","nl":201,"r":[["+","                    tracing",["::","op"],"debug",["!(","op"],"row",[",","op"]," col",[",","op"]," target_vis",[",","op"]],[">"," max_scroll"],["+",[", ","op"],["\"scrollbar mousedown\"","str"],[");","op"]]],"g":{"id":15,"slot":4,"n":5,"m":4}}
+{"t":"row","k":"mod","ol":205,"nl":202,"r":[["-","    "],[" ","                    ",["self","kw"],[".","op"],["scroll_to_visual","fn"],["(","op"],"target_vis",[");","op"]]],"g":{"id":15,"slot":5,"n":5,"m":4}}
+{"t":"row","k":"del","ol":206,"r":[["-","                    }"]],"g":{"id":15,"slot":6,"n":5,"m":4}}
 {"t":"row","k":"ctx","ol":207,"nl":203,"r":[[" ","                ",["} ","op"],["else if ","kw"],"in_viewport ",["{","op"]]]}
 {"t":"row","k":"ctx","ol":208,"nl":204,"r":[[" ","                    ",["self","kw"],[".","op"],"is_dragging_scrollbar ",["= ","op"],["false","kw"],[";","op"]]]}
 {"t":"row","k":"ctx","ol":209,"nl":205,"r":[[" ","                    ",["let ","kw"],"target_vis ",["= ","op"],["self","kw"],[".","op"],"scroll ",["+ (","op"],"row ",["- ","op"],"header_offset",[");","op"]]]}
