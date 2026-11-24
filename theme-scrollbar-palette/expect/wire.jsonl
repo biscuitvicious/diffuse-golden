@@ -61,9 +61,9 @@
 {"t":"row","k":"ctx","ol":131,"nl":136,"r":[[" ",["- `","dlm"],["target/","cde"],["`","dlm"],", ",["`","dlm"],["extension/*/node_modules/","cde"],["`","dlm"],", and ",["`","dlm"],["extension/pi/bin/","cde"],["`","dlm"]," are"]]}
 {"t":"row","k":"ctx","ol":132,"nl":137,"r":[[" ","  gitignored (build artifacts)."]]}
 {"t":"row","k":"del","ol":133,"r":[["-","- `extension/pi/scripts/build-bin.sh` builds the diffuse binary;"]]}
-{"t":"row","k":"add","nl":138,"r":[["+",["- ","dlm"],"Install: ",["`","dlm"],["./scripts/check.sh","cde"],["`","dlm"]," installs"],[">"," the "],["+","dev CLI binary and "],[">","syncs "],["+","the"]],"g":{"id":11,"slot":0,"n":1,"m":3}}
+{"t":"row","k":"add","nl":138,"r":[["+",["- ","dlm"],"Install: ",["`","dlm"],["./scripts/check.sh","cde"],["`","dlm"]," installs the dev CLI binary and syncs the"]],"g":{"id":11,"slot":0,"n":1,"m":3}}
 {"t":"row","k":"add","nl":139,"r":[["+","  dev pi extension automatically (explicit"]],"g":{"id":11,"slot":1,"n":1,"m":3}}
-{"t":"row","k":"mod","ol":134,"nl":140,"r":[[" ","  ",["`","dlm"],["extension/pi/scripts/install.sh","cde"],["`","dlm"]," "],["<","syncs "],["-","review.ts +"],["<"," the "],["-","binary into"],["+","only if requested); ",["`","dlm"],["./scripts/install.sh","cde"],["`","dlm"]]],"g":{"id":11,"slot":2,"n":1,"m":3}}
+{"t":"row","k":"mod","ol":134,"nl":140,"r":[[" ","  ",["`","dlm"],["extension/pi/scripts/install.sh","cde"],["`","dlm"]," "],["-","syncs review.ts + the binary into"],["+","only if requested); ",["`","dlm"],["./scripts/install.sh","cde"],["`","dlm"]]],"g":{"id":11,"slot":2,"n":1,"m":3}}
 {"t":"row","k":"del","ol":135,"r":[["-","  `~/.pi/agent/extensions/` for pi (`/reload` to pick it up)."]]}
 {"t":"row","k":"add","nl":141,"r":[["+","  builds the release CLI (pinned toolchain, ",["`","dlm"],["--locked","cde"],["`","dlm"],") for release-profile"]]}
 {"t":"row","k":"add","nl":142,"r":[["+","  demand."]]}
@@ -175,10 +175,10 @@
 {"t":"row","k":"add","nl":16,"r":[["+","CARGO",["=(","op"],"cargo",[")","op"]]]}
 {"t":"row","k":"ctx","ol":9,"nl":17,"r":[[" ",["if ","kw"],["[ -","op"],"n ",["\"$TOOLCHAIN\"","str"]," ",["]; ","op"],["then","kw"]]]}
 {"t":"row","k":"add","nl":18,"r":[["+","  CARGO",["=(","op"],"cargo ",["\"+$TOOLCHAIN\"","str"],[")","op"]]]}
-{"t":"row","k":"del","ol":10,"r":[["-","  cargo \"+$TOOLCHAIN\""],["<"," install "],["-","--locked --path crates/"],["<","diffuse"],["-"," --force \"$@\""]],"g":{"id":11,"slot":0,"n":8,"m":15}}
+{"t":"row","k":"del","ol":10,"r":[["-","  cargo \"+$TOOLCHAIN\" install --locked --path crates/diffuse --force \"$@\""]],"g":{"id":11,"slot":0,"n":8,"m":15}}
 {"t":"row","k":"add","nl":19,"r":[["+",["fi","kw"]]],"g":{"id":11,"slot":1,"n":8,"m":15}}
 {"t":"row","k":"add","nl":20,"g":{"id":11,"slot":2,"n":8,"m":15}}
-{"t":"row","k":"add","nl":21,"r":[["+",["# ","com"]],[">",["diffuse","com"]],["+",["-harvest is opt-in: the default","com"]],[">",[" install ","com"]],["+",["ships only the diffuse CLI.","com"]]],"g":{"id":11,"slot":3,"n":8,"m":15}}
+{"t":"row","k":"add","nl":21,"r":[["+",["# diffuse-harvest is opt-in: the default install ships only the diffuse CLI.","com"]]],"g":{"id":11,"slot":3,"n":8,"m":15}}
 {"t":"row","k":"add","nl":22,"r":[["+","BINS",["=(--","op"],"bin diffuse",[")","op"]]],"g":{"id":11,"slot":4,"n":8,"m":15}}
 {"t":"row","k":"add","nl":23,"r":[["+",["if ","kw"],["[ ","op"],["\"${INSTALL_HARVEST:-}\"","str"]," ",["= ","op"],["\"1\"","str"]," ",["]; ","op"],["then","kw"]]],"g":{"id":11,"slot":5,"n":8,"m":15}}
 {"t":"row","k":"add","nl":24,"r":[["+","  BINS",["+=(--","op"],"bin diffuse",["-","op"],"harvest",[")","op"]]],"g":{"id":11,"slot":6,"n":8,"m":15}}
@@ -1551,11 +1551,11 @@
 {"t":"row","k":"ctx","ol":199,"nl":196,"r":[[" ","                    ",["let ","kw"],["(","op"],"_starts",[", ","op"],"_counts",[", ","op"],"_seg",[", ","op"],"total_vis",[") =","op"]]]}
 {"t":"row","k":"ctx","ol":200,"nl":197,"r":[[" ","                        ",["self","kw"],[".","op"],["visual_geometry","fn"],["(","op"],["self","kw"],[".","op"],"last_content_width",[");","op"]]]}
 {"t":"row","k":"ctx","ol":201,"nl":198,"r":[[" ","                    ",["let ","kw"],"max_scroll ",["= ","op"],"total_vis",[".","op"],["saturating_sub","fn"],["(","op"],"vh",[");","op"]]]}
-{"t":"row","k":"del","ol":202,"r":[["-","                    if"],["<"," max_scroll"],["-"," > 0 && vh > 1 {"]],"g":{"id":15,"slot":0,"n":5,"m":4}}
+{"t":"row","k":"del","ol":202,"r":[["-","                    if max_scroll > 0 && vh > 1 {"]],"g":{"id":15,"slot":0,"n":5,"m":4}}
 {"t":"row","k":"add","nl":199,"r":[["+","                    ",["let","kw"]," row_relative ",["=","op"]," row",[".","op"],["saturating_sub","fn"],["(","op"],"header_offset",[");","op"]]],"g":{"id":15,"slot":1,"n":5,"m":4}}
 {"t":"row","k":"mod","ol":203,"nl":200,"r":[["-","    "],[" ","                    ",["let","kw"]," target_vis ",["= ","op"]],["-","((row_in_vh as f64 / "],["+",["Self","kw"],["::","op"],["scrollbar_scroll_for_row","fn"]],[" ",["(","op"],"vh"],["-"," - 1) as f64) *"],["+",[",","op"]],[" "," max_scroll"],["-"," as f64"],["+",[",","op"]," row_relative"],[" ",[")","op"]],["+",[";","op"]]],"g":{"id":15,"slot":2,"n":5,"m":4}}
 {"t":"row","k":"del","ol":204,"r":[["-","                            .round() as usize;"]],"g":{"id":15,"slot":3,"n":5,"m":4}}
-{"t":"row","k":"add","nl":201,"r":[["+","                    tracing",["::","op"],"debug",["!(","op"],"row",[",","op"]," col",[",","op"]," target_vis",[",","op"]],[">"," max_scroll"],["+",[", ","op"],["\"scrollbar mousedown\"","str"],[");","op"]]],"g":{"id":15,"slot":4,"n":5,"m":4}}
+{"t":"row","k":"add","nl":201,"r":[["+","                    tracing",["::","op"],"debug",["!(","op"],"row",[",","op"]," col",[",","op"]," target_vis",[",","op"]," max_scroll",[", ","op"],["\"scrollbar mousedown\"","str"],[");","op"]]],"g":{"id":15,"slot":4,"n":5,"m":4}}
 {"t":"row","k":"mod","ol":205,"nl":202,"r":[["-","    "],[" ","                    ",["self","kw"],[".","op"],["scroll_to_visual","fn"],["(","op"],"target_vis",[");","op"]]],"g":{"id":15,"slot":5,"n":5,"m":4}}
 {"t":"row","k":"del","ol":206,"r":[["-","                    }"]],"g":{"id":15,"slot":6,"n":5,"m":4}}
 {"t":"row","k":"ctx","ol":207,"nl":203,"r":[[" ","                ",["} ","op"],["else if ","kw"],"in_viewport ",["{","op"]]]}
@@ -1989,9 +1989,9 @@
 {"t":"row","k":"del","ol":797,"r":[["-","            } else {"]],"g":{"id":1,"slot":7,"n":12,"m":3}}
 {"t":"row","k":"del","ol":798,"r":[["-","                ((self.scroll as f64 / max_scroll as f64) * (vh.saturating_sub(thumb_size)) as f64)"]],"g":{"id":1,"slot":8,"n":12,"m":3}}
 {"t":"row","k":"del","ol":799,"r":[["-","                    .round() as usize"]],"g":{"id":1,"slot":9,"n":12,"m":3}}
-{"t":"row","k":"del","ol":800,"r":[["-","            }"],["<",";"]],"g":{"id":1,"slot":10,"n":12,"m":3}}
+{"t":"row","k":"del","ol":800,"r":[["-","            };"]],"g":{"id":1,"slot":10,"n":12,"m":3}}
 {"t":"row","k":"del","ol":801,"r":[["-","            (thumb_size, thumb_offset)"]],"g":{"id":1,"slot":11,"n":12,"m":3}}
-{"t":"row","k":"add","nl":832,"r":[["+","            ",["let","kw"]," header_vis ",["=","op"]," counts",[".","op"],["first","fn"],["().","op"],["copied","fn"],["().","op"],["unwrap_or","fn"],["(","op"],["1","num"],[")","op"]],[">",[";","op"]]],"g":{"id":1,"slot":12,"n":12,"m":3}}
+{"t":"row","k":"add","nl":832,"r":[["+","            ",["let","kw"]," header_vis ",["=","op"]," counts",[".","op"],["first","fn"],["().","op"],["copied","fn"],["().","op"],["unwrap_or","fn"],["(","op"],["1","num"],[");","op"]]],"g":{"id":1,"slot":12,"n":12,"m":3}}
 {"t":"row","k":"add","nl":833,"r":[["+","            ",["Self","kw"],["::","op"],["scrollbar_thumb_for","fn"],["(","op"],"track_h",[",","op"]," vh",[",","op"]," total_vis_lines",[", ","op"],["self","kw"],[".","op"],"scroll",[",","op"]," header_vis",[")","op"]]],"g":{"id":1,"slot":13,"n":12,"m":3}}
 {"t":"row","k":"add","nl":834,"r":[["+","                ",[".","op"],["unwrap_or","fn"],["((","op"],["0","num"],[", ","op"],["0","num"],["))","op"]]]}
 {"t":"row","k":"ctx","ol":802,"nl":835,"r":[[" ","        ",["} ","op"],["else ","kw"],["{","op"]]]}
