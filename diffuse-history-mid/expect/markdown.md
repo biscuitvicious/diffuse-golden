@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**204 files changed**: **-10420** deletions, **+40493** additions
+**204 files changed**: **-10419** deletions, **+40492** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -16,7 +16,7 @@
 | `extension/pi/README.md` | `3.2kB` | -2 | +2 |
 | `extension/pi/index.ts` | `97B +58B` | -0 | +5 |
 | `extension/pi/package.json` | `460B −175B` | -4 | +2 |
-| `extension/pi/review.ts` | `2kB −4.4kB` | -182 | +39 |
+| `extension/pi/review.ts` | `2kB −4.4kB` | -181 | +38 |
 | `extension/pi/scripts/build-bin.sh` | `0.9kB +233B` | -5 | +11 |
 | `extension/pi/scripts/install.sh` | `1.3kB +40B` | -1 | +2 |
 | `extension/pi/src/backend.ts` | `2.3kB −3.5kB` | -124 | +5 |
@@ -4056,7 +4056,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/review.ts</b> <code>(2kB −4.4kB: -182 +39)</code></summary>
+<summary><b>extension/pi/review.ts</b> <code>(2kB −4.4kB: -181 +38)</code></summary>
 
 ```diff
 @@ -1,51 +1,16 @@

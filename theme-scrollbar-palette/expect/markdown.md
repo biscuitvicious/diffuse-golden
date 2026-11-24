@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**34 files changed**: **-647** deletions, **+1373** additions
+**34 files changed**: **-646** deletions, **+1372** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -8,7 +8,7 @@
 | `GUIDELINES.md` | `6kB +0.6kB` | -0 | +2 |
 | `README.md` | `11kB −35B` | -3 | +2 |
 | `scripts/check.sh` | `3.5kB −179B` | -10 | +6 |
-| `scripts/install.sh` | `1.2kB +0.6kB` | -9 | +25 |
+| `scripts/install.sh` | `1.2kB +0.6kB` | -8 | +24 |
 | `extension/pi/AGENTS.md` | `2kB +76B` | -0 | +1 |
 | `crates/diffuse-render/src/markdown.rs` | `12kB +123B` | -2 | +5 |
 | `crates/diffuse-render/src/theme.rs` | `7kB −1.3kB` | -64 | +15 |
@@ -237,7 +237,7 @@
 </details>
 
 <details open>
-<summary><b>scripts/install.sh</b> <code>(1.2kB +0.6kB: -9 +25)</code></summary>
+<summary><b>scripts/install.sh</b> <code>(1.2kB +0.6kB: -8 +24)</code></summary>
 
 ```diff
 @@ -3,16 +3,32 @@
