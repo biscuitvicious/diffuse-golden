@@ -157,7 +157,7 @@
 {"t":"row","k":"ctx","ol":115,"nl":111,"r":[[" ","    t_end",["=$(","op"],"date ",["+%","op"],"s",["%","op"],"N",[")","op"]]]}
 {"t":"file_footer","path":"scripts/check.sh","counts":{"adds":3,"dels":7,"mods":3,"movs":0}}
 {"t":"file_header","path":"scripts/install.sh","status":"modified","oldBytes":683,"newBytes":1279,"newLineCount":34,"oldLineCount":18,"hunkCount":1}
-{"t":"hunk_header","oldStart":3,"oldCount":16,"newStart":3,"newCount":32,"rowCount":39}
+{"t":"hunk_header","oldStart":3,"oldCount":16,"newStart":3,"newCount":32,"rowCount":38}
 {"t":"row","k":"ctx","ol":3,"nl":3}
 {"t":"row","k":"ctx","ol":4,"nl":4,"r":[[" ",["# scripts/install.sh: build and install the canonical diffuse binary","com"]]]}
 {"t":"row","k":"ctx","ol":5,"nl":5,"r":[[" ",["# into the local user environment (~/.cargo/bin/diffuse) using the","com"]]]}
@@ -174,30 +174,29 @@
 {"t":"row","k":"ctx","ol":8,"nl":15,"r":[[" ","TOOLCHAIN",["=","op"],["\"$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*\"","str"],["\\([^","op"],["\"]*\\)\"","str"],[".*/\\","op"],["1","num"],["/","op"],"p",["' ","op"],"rust",["-","op"],"toolchain",[".","op"],"toml",[")","op"],["\"","str"]]]}
 {"t":"row","k":"add","nl":16,"r":[["+","CARGO",["=(","op"],"cargo",[")","op"]]]}
 {"t":"row","k":"ctx","ol":9,"nl":17,"r":[[" ",["if ","kw"],["[ -","op"],"n ",["\"$TOOLCHAIN\"","str"]," ",["]; ","op"],["then","kw"]]]}
+{"t":"row","k":"del","ol":10,"r":[["-","  cargo \"+$TOOLCHAIN\" install --locked --path crates/diffuse --force \"$@\""]]}
 {"t":"row","k":"add","nl":18,"r":[["+","  CARGO",["=(","op"],"cargo ",["\"+$TOOLCHAIN\"","str"],[")","op"]]]}
-{"t":"row","k":"del","ol":10,"r":[["-","  cargo \"+$TOOLCHAIN\" install --locked --path crates/diffuse --force \"$@\""]],"g":{"id":11,"slot":0,"n":8,"m":15}}
-{"t":"row","k":"add","nl":19,"r":[["+",["fi","kw"]]],"g":{"id":11,"slot":1,"n":8,"m":15}}
-{"t":"row","k":"add","nl":20,"g":{"id":11,"slot":2,"n":8,"m":15}}
-{"t":"row","k":"add","nl":21,"r":[["+",["# diffuse-harvest is opt-in: the default install ships only the diffuse CLI.","com"]]],"g":{"id":11,"slot":3,"n":8,"m":15}}
-{"t":"row","k":"add","nl":22,"r":[["+","BINS",["=(--","op"],"bin diffuse",[")","op"]]],"g":{"id":11,"slot":4,"n":8,"m":15}}
-{"t":"row","k":"add","nl":23,"r":[["+",["if ","kw"],["[ ","op"],["\"${INSTALL_HARVEST:-}\"","str"]," ",["= ","op"],["\"1\"","str"]," ",["]; ","op"],["then","kw"]]],"g":{"id":11,"slot":5,"n":8,"m":15}}
-{"t":"row","k":"add","nl":24,"r":[["+","  BINS",["+=(--","op"],"bin diffuse",["-","op"],"harvest",[")","op"]]],"g":{"id":11,"slot":6,"n":8,"m":15}}
-{"t":"row","k":"add","nl":25,"r":[["+",["fi","kw"]]],"g":{"id":11,"slot":7,"n":8,"m":15}}
-{"t":"row","k":"add","nl":26,"g":{"id":11,"slot":8,"n":8,"m":15}}
-{"t":"row","k":"add","nl":27,"r":[["+","PROFILE",["=","op"],["\"${PROFILE:-release}\"","str"]]],"g":{"id":11,"slot":9,"n":8,"m":15}}
-{"t":"row","k":"add","nl":28,"r":[["+",["if ","kw"],["[ ","op"],["\"$PROFILE\"","str"]," ",["= ","op"],["\"dev\"","str"]," ",["]; ","op"],["then","kw"]]],"g":{"id":11,"slot":10,"n":8,"m":15}}
-{"t":"row","k":"add","nl":29,"r":[["+","  ",["\"${CARGO[@]}\"","str"]," install ",["--","op"],"locked ",["--","op"],"debug ",["--","op"],"path crates",["/","op"],"diffuse ",["\"${BINS[@]}\"","str"]," ",["--","op"],"force ",["\"$@\"","str"]]],"g":{"id":11,"slot":11,"n":8,"m":15}}
-{"t":"row","k":"add","nl":30,"r":[["+","  ",["echo ","kw"],["\"diffuse binary installed to $(which diffuse) (dev)\"","str"]]],"g":{"id":11,"slot":12,"n":8,"m":15}}
-{"t":"row","k":"ctx","ol":11,"nl":31,"r":[[" ",["else","kw"]]],"g":{"id":11,"slot":13,"n":8,"m":15}}
-{"t":"row","k":"del","ol":12,"r":[["-","  cargo"],["<"," install --locked --path crates/diffuse --force \"$@\""]],"g":{"id":11,"slot":14,"n":8,"m":15}}
-{"t":"row","k":"del","ol":13,"r":[["-","fi"]],"g":{"id":11,"slot":15,"n":8,"m":15}}
-{"t":"row","k":"add","nl":32,"r":[["+","  ",["\"${CARGO[@]}\"","str"]],[">"," install ",["--","op"],"locked ",["--","op"],"path crates",["/","op"],"diffuse "],["+",["\"${BINS[@]}\"","str"]," "],[">",["--","op"],"force ",["\"$@\"","str"]]],"g":{"id":11,"slot":16,"n":8,"m":15}}
-{"t":"row","k":"mod","ol":14,"nl":33,"r":[["+","  "],[" ",["echo ","kw"],["\"diffuse binary installed to $(which diffuse)\"","str"]]],"g":{"id":11,"slot":17,"n":8,"m":15}}
-{"t":"row","k":"del","ol":15,"g":{"id":11,"slot":18,"n":8,"m":15}}
-{"t":"row","k":"del","ol":16,"r":[["-","if [ -f \"extension/pi/scripts/install.sh\" ]; then"]],"g":{"id":11,"slot":19,"n":8,"m":15}}
-{"t":"row","k":"del","ol":17,"r":[["-","  PROFILE=release ./extension/pi/scripts/install.sh"]],"g":{"id":11,"slot":20,"n":8,"m":15}}
+{"t":"row","k":"add","nl":19,"r":[["+",["fi","kw"]]]}
+{"t":"row","k":"add","nl":20}
+{"t":"row","k":"add","nl":21,"r":[["+",["# diffuse-harvest is opt-in: the default install ships only the diffuse CLI.","com"]]]}
+{"t":"row","k":"add","nl":22,"r":[["+","BINS",["=(--","op"],"bin diffuse",[")","op"]]]}
+{"t":"row","k":"add","nl":23,"r":[["+",["if ","kw"],["[ ","op"],["\"${INSTALL_HARVEST:-}\"","str"]," ",["= ","op"],["\"1\"","str"]," ",["]; ","op"],["then","kw"]]]}
+{"t":"row","k":"add","nl":24,"r":[["+","  BINS",["+=(--","op"],"bin diffuse",["-","op"],"harvest",[")","op"]]]}
+{"t":"row","k":"add","nl":25,"r":[["+",["fi","kw"]]]}
+{"t":"row","k":"add","nl":26}
+{"t":"row","k":"add","nl":27,"r":[["+","PROFILE",["=","op"],["\"${PROFILE:-release}\"","str"]]]}
+{"t":"row","k":"add","nl":28,"r":[["+",["if ","kw"],["[ ","op"],["\"$PROFILE\"","str"]," ",["= ","op"],["\"dev\"","str"]," ",["]; ","op"],["then","kw"]]]}
+{"t":"row","k":"add","nl":29,"r":[["+","  ",["\"${CARGO[@]}\"","str"]," install ",["--","op"],"locked ",["--","op"],"debug ",["--","op"],"path crates",["/","op"],"diffuse ",["\"${BINS[@]}\"","str"]," ",["--","op"],"force ",["\"$@\"","str"]]]}
+{"t":"row","k":"add","nl":30,"r":[["+","  ",["echo ","kw"],["\"diffuse binary installed to $(which diffuse) (dev)\"","str"]]]}
+{"t":"row","k":"ctx","ol":11,"nl":31,"r":[[" ",["else","kw"]]]}
+{"t":"row","k":"mod","ol":12,"nl":32,"r":[[" ","  "],["-","cargo"],["+",["\"${CARGO[@]}\"","str"]],[" "," install ",["--","op"],"locked ",["--","op"],"path crates",["/","op"],"diffuse "],["+",["\"${BINS[@]}\"","str"]," "],[" ",["--","op"],"force ",["\"$@\"","str"]]]}
+{"t":"row","k":"del","ol":13,"r":[["-","fi"]]}
+{"t":"row","k":"mod","ol":14,"nl":33,"r":[["+","  "],[" ",["echo ","kw"],["\"diffuse binary installed to $(which diffuse)\"","str"]]]}
+{"t":"row","k":"del","ol":15}
+{"t":"row","k":"del","ol":16,"r":[["-","if [ -f \"extension/pi/scripts/install.sh\" ]; then"]]}
+{"t":"row","k":"del","ol":17,"r":[["-","  PROFILE=release ./extension/pi/scripts/install.sh"]]}
 {"t":"row","k":"ctx","ol":18,"nl":34,"r":[[" ",["fi","kw"]]]}
-{"t":"file_footer","path":"scripts/install.sh","counts":{"adds":23,"dels":7,"mods":1,"movs":0}}
+{"t":"file_footer","path":"scripts/install.sh","counts":{"adds":22,"dels":6,"mods":2,"movs":0}}
 {"t":"file_header","path":"extension/pi/AGENTS.md","status":"modified","oldBytes":1928,"newBytes":2004,"newLineCount":42,"oldLineCount":41,"hunkCount":1}
 {"t":"hunk_header","oldStart":23,"oldCount":8,"newStart":23,"newCount":9,"rowCount":9}
 {"t":"row","k":"ctx","ol":23,"nl":23,"r":[[" ","src/persistence.ts     # notes database reader for summary notification"]]}
