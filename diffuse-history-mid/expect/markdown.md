@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**204 files changed**: **-10419** deletions, **+40492** additions
+**204 files changed**: **-10417** deletions, **+40490** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -22,7 +22,7 @@
 | `extension/pi/src/backend.ts` | `2.3kB −3.5kB` | -124 | +5 |
 | `extension/pi/src/persistence.ts` | `0.7kB −3.1kB` | -115 | +12 |
 | `extension/pi/test/runner.ts` | `88B +34B` | -2 | +6 |
-| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, 7kB +252B` | -41 | +59 |
+| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, 7kB +252B` | -39 | +57 |
 | `src/shift/tests.rs -> crates/diffuse-core/src/shift/tests.rs` | `renamed, 11kB +1.5kB` | -37 | +90 |
 | `src/parse/mod.rs -> crates/diffuse-core/src/parse/mod.rs` | `renamed, 20kB +2.8kB` | -35 | +127 |
 | `src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs` | `renamed, 3.1kB +72B` | -5 | +6 |
@@ -4716,7 +4716,7 @@
 </details>
 
 <details open>
-<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, 7kB +252B: -41 +59)</code></summary>
+<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, 7kB +252B: -39 +57)</code></summary>
 
 ```diff
 @@ -2,84 +2,91 @@

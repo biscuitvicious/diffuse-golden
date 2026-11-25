@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**100 files changed**: **-1736** deletions, **+3460** additions
+**100 files changed**: **-1737** deletions, **+3461** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | `crates/diffuse-core/src/similarity.rs` | `7kB +10B` | -1 | +3 |
 | `crates/diffuse-core/src/streaming.rs` | `13kB −109B` | -16 | +19 |
 | `crates/diffuse-core/src/tape.rs` | `24kB −1B` | -8 | +10 |
-| `crates/diffuse-core/src/wire.rs` | `41kB +10kB` | -46 | +364 |
+| `crates/diffuse-core/src/wire.rs` | `41kB +10kB` | -47 | +365 |
 | `crates/diffuse-core/tests/big_hunk_perf.rs` | `4.5kB +3B` | -4 | +8 |
 | `crates/diffuse-render/src/ansi.rs` | `12kB −27B` | -8 | +8 |
 | `crates/diffuse-render/src/diff.rs` | `7kB +125B` | -6 | +10 |
@@ -2108,7 +2108,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/wire.rs</b> <code>(41kB +10kB: -46 +364)</code></summary>
+<summary><b>crates/diffuse-core/src/wire.rs</b> <code>(41kB +10kB: -47 +365)</code></summary>
 
 ```diff
 @@ -3,9 +3,13 @@
