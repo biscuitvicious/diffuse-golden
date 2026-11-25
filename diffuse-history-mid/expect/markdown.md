@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**204 files changed**: **-10417** deletions, **+40490** additions
+**204 files changed**: **-10416** deletions, **+40489** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -34,7 +34,7 @@
 | `src/similarity/tests.rs -> crates/diffuse-core/src/similarity/tests.rs` | `renamed, 2.8kB −96B` | -14 | +14 |
 | `src/apply.rs -> crates/diffuse-core/src/apply/mod.rs` | `renamed, 10kB −1.6kB` | -46 | +1 |
 | `src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs` | `renamed, 45kB +154B` | -174 | +173 |
-| `src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs` | `renamed, 28kB +9kB` | -88 | +407 |
+| `src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs` | `renamed, 28kB +9kB` | -87 | +406 |
 | `src/syntax/tests.rs -> crates/diffuse-syntax/src/tests.rs` | `renamed, 15kB +4.6kB` | -14 | +158 |
 | `src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs` | `renamed, 7kB −407B` | -43 | +36 |
 | `src/parse/tests.rs -> crates/diffuse-core/src/parse/tests.rs` | `renamed, 4.4kB +0.9kB` | -0 | +36 |
@@ -7415,7 +7415,7 @@
 </details>
 
 <details open>
-<summary><b>src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs</b> <code>(renamed, 28kB +9kB: -88 +407)</code></summary>
+<summary><b>src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs</b> <code>(renamed, 28kB +9kB: -87 +406)</code></summary>
 
 ```diff
 @@ -7,73 +7,325 @@
