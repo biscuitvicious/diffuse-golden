@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**38 files changed**: **-1711** deletions, **+3171** additions
+**38 files changed**: **-1710** deletions, **+3170** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -39,7 +39,7 @@
 | `crates/diffuse-tui/src/event/tests.rs` | `30kB +321B` | -8 | +17 |
 | `crates/diffuse-tui/src/view/modals.rs` | `32kB +3B` | -1 | +1 |
 | `crates/diffuse-tui/src/app/navigation/tests.rs` | `47kB +70B` | -2 | +2 |
-| `crates/diffuse-tui/src/app/notes/tests.rs` | `65kB +10kB` | -138 | +416 |
+| `crates/diffuse-tui/src/app/notes/tests.rs` | `65kB +10kB` | -137 | +415 |
 | `crates/diffuse-tui/src/app/selection/tests.rs` | `6kB +2.1kB` | -9 | +89 |
 | `crates/diffuse-tui/src/view/header/tests.rs` | `49kB +23B` | -13 | +11 |
 
@@ -7033,7 +7033,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/notes/tests.rs</b> <code>(65kB +10kB: -138 +416)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/notes/tests.rs</b> <code>(65kB +10kB: -137 +415)</code></summary>
 
 ```diff
 @@ -3,18 +3,25 @@

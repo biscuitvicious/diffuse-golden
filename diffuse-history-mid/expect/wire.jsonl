@@ -2648,7 +2648,7 @@
 {"t":"row","k":"add","nl":49,"r":[["+","debug ",["= ","op"],["1","num"]]]}
 {"t":"file_footer","path":"Cargo.toml","counts":{"adds":27,"dels":22,"mods":3,"movs":0}}
 {"t":"file_header","path":"README.md","status":"modified","oldBytes":5523,"newBytes":11114,"newLineCount":334,"oldLineCount":124,"hunkCount":1}
-{"t":"hunk_header","oldStart":1,"oldCount":124,"newStart":1,"newCount":334,"rowCount":425}
+{"t":"hunk_header","oldStart":1,"oldCount":124,"newStart":1,"newCount":334,"rowCount":426}
 {"t":"row","k":"ctx","ol":1,"nl":1,"r":[[" ",["#","dlm"]," ",["diffuse","dlm",1]]]}
 {"t":"row","k":"ctx","ol":2,"nl":2}
 {"t":"row","k":"add","nl":3,"r":[["+",["[![","dlm"],["Crates.io","lnk",4],["](","dlm"],["https://img.shields.io/badge/crates.io-v0.1.0-orange.svg)](https://crates.io","url",4],[")","dlm"]]]}
@@ -3021,12 +3021,13 @@
 {"t":"row","k":"ctx","ol":83,"nl":310}
 {"t":"row","k":"ctx","ol":84,"nl":311,"r":[[" ",["```bash","fbd"]]]}
 {"t":"row","k":"del","ol":85,"r":[["-","cargo build                      # the lib + the binary"]]}
+{"t":"row","k":"del","ol":86,"r":[["-","cargo test                       # unit tests + the golden acceptance test"]]}
+{"t":"row","k":"del","ol":87,"r":[["-","cargo clippy -- -D warnings"]]}
 {"t":"row","k":"add","nl":312,"r":[["+",["# Run the complete verification gate (fmt, clippy, cargo tests, doctests, and extension tests)","com"]]]}
 {"t":"row","k":"add","nl":313,"r":[["+",["./","op"],"scripts",["/","op"],"check",[".","op"],"sh"]]}
 {"t":"row","k":"add","nl":314}
 {"t":"row","k":"add","nl":315,"r":[["+",["# Run only cargo tests across workspace","com"]]]}
-{"t":"row","k":"mod","ol":86,"nl":316,"r":[[" ","cargo test"],["-","                       # unit tests + the golden acceptance test"]]}
-{"t":"row","k":"del","ol":87,"r":[["-","cargo clippy -- -D warnings"]]}
+{"t":"row","k":"add","nl":316,"r":[["+","cargo test"]]}
 {"t":"row","k":"add","nl":317}
 {"t":"row","k":"add","nl":318,"r":[["+",["# Run doc-tests for the unified diffuse facade","com"]]]}
 {"t":"row","k":"mod","ol":88,"nl":319,"r":[[" ","cargo "],["-","fmt --all --"],["+","test ",["-","op"],"p diffuse"],[" ",[" --","op"]],["-","check"],["+","doc"]]}
@@ -3074,7 +3075,7 @@
 {"t":"row","k":"del","ol":123,"r":[["-","deliberate: it separates \"did the port break anything\" from \"would a"]]}
 {"t":"row","k":"del","ol":124,"r":[["-","redesign be better\"."]]}
 {"t":"row","k":"add","nl":334,"r":[["+","MIT © Daniel"]]}
-{"t":"file_footer","path":"README.md","counts":{"adds":301,"dels":91,"mods":8,"movs":0},"fences":[{"start":49,"end":49,"lang":"sh"},{"start":55,"end":55,"lang":"sh"},{"start":61,"end":83,"lang":"sh"},{"start":148,"end":149,"lang":"toml"},{"start":169,"end":196,"lang":"rs"},{"start":206,"end":214,"lang":"rs"},{"start":224,"end":239,"lang":"rs"},{"start":249,"end":267,"lang":"rs"},{"start":275,"end":289,"lang":""},{"start":297,"end":302,"lang":""},{"start":312,"end":319,"lang":"sh"},{"start":327,"end":327,"lang":"sh"}]}
+{"t":"file_footer","path":"README.md","counts":{"adds":302,"dels":92,"mods":7,"movs":0},"fences":[{"start":49,"end":49,"lang":"sh"},{"start":55,"end":55,"lang":"sh"},{"start":61,"end":83,"lang":"sh"},{"start":148,"end":149,"lang":"toml"},{"start":169,"end":196,"lang":"rs"},{"start":206,"end":214,"lang":"rs"},{"start":224,"end":239,"lang":"rs"},{"start":249,"end":267,"lang":"rs"},{"start":275,"end":289,"lang":""},{"start":297,"end":302,"lang":""},{"start":312,"end":319,"lang":"sh"},{"start":327,"end":327,"lang":"sh"}]}
 {"t":"file_header","path":"TODO.md","status":"modified","oldBytes":2422,"newBytes":11495,"newLineCount":63,"oldLineCount":27,"hunkCount":1}
 {"t":"hunk_header","oldStart":1,"oldCount":27,"newStart":1,"newCount":63,"rowCount":65}
 {"t":"row","k":"ctx","ol":1,"nl":1,"r":[[" ",["#","dlm"]," ",["diffuse — TODO & Future Roadmap","dlm",1]]]}
@@ -5853,8 +5854,8 @@
 {"t":"row","k":"mod","ol":52,"nl":55,"r":[[" ","    assert",["!(","op"]],["+","rs",[".","op"]],[" ",["is_comment_line","fn"],["(","op"],["\"/* block\"","str"]],["-",", false"],[" ",["));","op"]]]}
 {"t":"row","k":"mod","ol":53,"nl":56,"r":[[" ","    assert",["!(","op"]],["+","rs",[".","op"]],[" ",["is_comment_line","fn"],["(","op"],["\"* continuation\"","str"]],["-",", false"],[" ",["));","op"]]]}
 {"t":"row","k":"mod","ol":54,"nl":57,"r":[[" ","    assert",["!(","op"]],["+","py",[".","op"]],[" ",["is_comment_line","fn"],["(","op"],["\"# derive\"","str"]],["-",", true"],[" ",["), ","op"],["\"py hash comment\"","str"],[");","op"]]]}
-{"t":"row","k":"mod","ol":55,"nl":58,"r":[[" ","    assert",["!(","op"]],["+",["!","op"],"rs",[".","op"]],[">",["is_comment_line","fn"],["(","op"],["\"#[derive]\"","str"],["),","op"]],["+"," "],[">",["\"rust # is not a comment\"","str"],[");","op"]]],"g":{"id":1,"slot":0,"n":4,"m":1}}
-{"t":"row","k":"del","ol":56,"r":[["-","        !"],["<","is_comment_line(\"#[derive]\""],["-",", false"],["<","),"]],"g":{"id":1,"slot":1,"n":4,"m":1}}
+{"t":"row","k":"del","ol":55,"r":[["-","    "],["<","assert!("]],"g":{"id":1,"slot":0,"n":4,"m":1}}
+{"t":"row","k":"mod","ol":56,"nl":58,"r":[["-","    "],[" ","    "],["-","!"],[">","assert",["!(","op"]],["+",["!","op"],"rs",[".","op"]],[" ",["is_comment_line","fn"],["(","op"],["\"#[derive]\"","str"]],[">",[")","op"]],[" ",[", ","op"]],["-","false"],[">",["\"rust # is not a comment\"","str"]],[" ",[")","op"]],["-",","],[">",[";","op"]]],"g":{"id":1,"slot":1,"n":4,"m":1}}
 {"t":"row","k":"del","ol":57,"r":[["-","        "],["<","\"rust # is not a comment\""]],"g":{"id":1,"slot":2,"n":4,"m":1}}
 {"t":"row","k":"del","ol":58,"r":[["-","    "],["<",");"]],"g":{"id":1,"slot":3,"n":4,"m":1}}
 {"t":"row","k":"mod","ol":59,"nl":59,"r":[[" ","    assert",["!(!","op"]],["+","rs",[".","op"]],[" ",["is_comment_line","fn"],["(","op"],["\"let x = 1;\"","str"]],["-",", false"],[" ",["));","op"]]]}
@@ -6484,25 +6485,25 @@
 {"t":"row","k":"del","ol":1239}
 {"t":"row","k":"del","ol":1240,"r":[["-","    // The first addition in collapsed should be at 1063 (NOT 1061)"]]}
 {"t":"row","k":"mod","ol":1241,"nl":1229,"r":[[" ","    assert_eq",["!(","op"],"collapsed",["[","op"]],["-","4"],["+",["1","num"]],[" ",["].","op"],["kind","fn"],["(), ","op"],["RowKind","ty"],["::","op"]],["-","Add"],["+",["Del","ty"]],[" ",[");","op"]]]}
-{"t":"row","k":"mod","ol":1242,"nl":1230,"r":[[" ","    assert_eq",["!(","op"]],["<","collapsed["],["-","4"],["<","]."],["-","new_line"],["<","(),"],["-"," Some(1063)"],["<",");"]],"g":{"id":2,"slot":0,"n":1,"m":5}}
-{"t":"row","k":"add","nl":1231,"r":[["+","        "],[">","collapsed",["[","op"]],["+",["5","num"]],[">",["].","op"]],["+",["kind","fn"]],[">",["(),","op"]]],"g":{"id":2,"slot":1,"n":1,"m":5}}
-{"t":"row","k":"add","nl":1232,"r":[["+","        ",["RowKind","ty"],["::","op"],["Ctx","ty"],[",","op"]]],"g":{"id":2,"slot":2,"n":1,"m":5}}
-{"t":"row","k":"add","nl":1233,"r":[["+","        ",["\"released brace is context\"","str"]]],"g":{"id":2,"slot":3,"n":1,"m":5}}
-{"t":"row","k":"add","nl":1234,"r":[["+","    "],[">",[");","op"]]],"g":{"id":2,"slot":4,"n":1,"m":5}}
+{"t":"row","k":"add","nl":1230,"r":[["+","    assert_eq",["!(","op"]]]}
+{"t":"row","k":"add","nl":1231,"r":[["+","        collapsed",["[","op"],["5","num"],["].","op"],["kind","fn"],["(),","op"]]]}
+{"t":"row","k":"add","nl":1232,"r":[["+","        ",["RowKind","ty"],["::","op"],["Ctx","ty"],[",","op"]]]}
+{"t":"row","k":"add","nl":1233,"r":[["+","        ",["\"released brace is context\"","str"]]]}
+{"t":"row","k":"add","nl":1234,"r":[["+","    ",[");","op"]]]}
+{"t":"row","k":"mod","ol":1242,"nl":1235,"r":[[" ","    assert_eq",["!(","op"],"collapsed",["[","op"]],["-","4"],["+",["5","num"]],[" ",["].","op"],["new_line","fn"],["(), ","op"],["Some","ty"],["(","op"]],["-","1063"],["+",["1061","num"]],[" ",["));","op"]]]}
 {"t":"row","k":"del","ol":1243}
 {"t":"row","k":"del","ol":1244,"r":[["-","    // The additions should end with lines 1066 (\"    }\") and 1067 (\"\")"]]}
-{"t":"row","k":"mod","ol":1245,"nl":1235,"r":[[" ","    assert_eq",["!(","op"],"collapsed"],["-",".last().unwrap()"],["+",["[","op"],["5","num"],["]","op"]],[" ",[".","op"],["new_line","fn"],["(), ","op"],["Some","ty"],["(","op"]],["-","1067"],["+",["1061","num"]],[" ",["));","op"]]]}
-{"t":"row","k":"mod","ol":1246,"nl":1236,"r":[[" ","    assert_eq",["!(","op"]],["<","collapsed"],["-",".last().unwrap().text"],["<","(),"],["-"," "],["<","\"\");"]],"g":{"id":3,"slot":0,"n":1,"m":5}}
-{"t":"row","k":"add","nl":1237,"r":[["+","        "],[">","collapsed"],["+",["[","op"],["6","num"],["].","op"],["kind","fn"]],[">",["(),","op"]]],"g":{"id":3,"slot":1,"n":1,"m":5}}
-{"t":"row","k":"add","nl":1238,"r":[["+","        ",["RowKind","ty"],["::","op"],["Ctx","ty"],[",","op"]]],"g":{"id":3,"slot":2,"n":1,"m":5}}
-{"t":"row","k":"add","nl":1239,"r":[["+","        "],[">",["\"","str"]],["+",["released blank is context","str"]],[">",["\"","str"]]],"g":{"id":3,"slot":3,"n":1,"m":5}}
-{"t":"row","k":"add","nl":1240,"r":[["+","    "],[">",[");","op"]]],"g":{"id":3,"slot":4,"n":1,"m":5}}
-{"t":"row","k":"add","nl":1241,"r":[["+","    assert_eq",["!(","op"],"collapsed",["[","op"],["6","num"],["].","op"],["new_line","fn"],["(), ","op"],["Some","ty"],["(","op"],["1062","num"],["));","op"]]]}
-{"t":"row","k":"add","nl":1242,"r":[["+","    assert_eq",["!(","op"],"collapsed",["[","op"],["7","num"],["].","op"],["kind","fn"],["(), ","op"],["RowKind","ty"],["::","op"],["Add","ty"],[");","op"]]]}
-{"t":"row","k":"mod","ol":1247,"nl":1243,"r":[[" ","    assert_eq",["!(","op"],"collapsed",["[","op"]],["-","collapsed.len() - 2"],["+",["7","num"]],[" ",["].","op"]],["-","text"],["+",["new_line","fn"]],[" ",["(), ","op"]],["-","\"    }\""],["+",["Some","ty"],["(","op"],["1063","num"],[")","op"]],[" ",[");","op"]]]}
-{"t":"row","k":"add","nl":1244,"r":[["+","    assert_eq",["!(","op"],"collapsed",["[","op"],["10","num"],["].","op"],["kind","fn"],["(), ","op"],["RowKind","ty"],["::","op"],["Add","ty"],[", ","op"],["\"absorbed brace is add\"","str"],[");","op"]]]}
-{"t":"row","k":"mod","ol":1248,"nl":1245,"r":[[" ","    assert_eq",["!(","op"],"collapsed",["[","op"]],["-","collapsed.len() - 2"],["+",["10","num"]],[" ",["].","op"],["new_line","fn"],["(), ","op"],["Some","ty"],["(","op"],["1066","num"],[")","op"]],["<",");"],["+",[");","op"]]],"g":{"id":5,"slot":0,"n":1,"m":2}}
-{"t":"row","k":"add","nl":1246,"r":[["+","    assert_eq",["!(","op"],"collapsed",["[","op"],["11","num"],["].","op"],["new_line","fn"],["(), ","op"],["Some","ty"],["(","op"],["1067","num"],[")","op"]],[">",[");","op"]]],"g":{"id":5,"slot":1,"n":1,"m":2}}
+{"t":"row","k":"add","nl":1236,"r":[["+","    assert_eq",["!(","op"]]]}
+{"t":"row","k":"add","nl":1237,"r":[["+","        collapsed",["[","op"],["6","num"],["].","op"],["kind","fn"],["(),","op"]]]}
+{"t":"row","k":"add","nl":1238,"r":[["+","        ",["RowKind","ty"],["::","op"],["Ctx","ty"],[",","op"]]]}
+{"t":"row","k":"add","nl":1239,"r":[["+","        ",["\"released blank is context\"","str"]]]}
+{"t":"row","k":"add","nl":1240,"r":[["+","    ",[");","op"]]]}
+{"t":"row","k":"mod","ol":1245,"nl":1241,"r":[[" ","    assert_eq",["!(","op"],"collapsed"],["-",".last().unwrap()"],["+",["[","op"],["6","num"],["]","op"]],[" ",[".","op"],["new_line","fn"],["(), ","op"],["Some","ty"],["(","op"]],["-","1067"],["+",["1062","num"]],[" ",["));","op"]]]}
+{"t":"row","k":"mod","ol":1246,"nl":1242,"r":[[" ","    assert_eq",["!(","op"],"collapsed"],["-",".last().unwrap().text"],["+",["[","op"],["7","num"],["].","op"],["kind","fn"]],[" ",["(), ","op"]],["-","\"\""],["+",["RowKind","ty"],["::","op"],["Add","ty"]],[" ",[");","op"]]]}
+{"t":"row","k":"mod","ol":1247,"nl":1243,"r":[[" ","    assert_eq",["!(","op"],"collapsed",["[","op"]],["-","collapsed.len() - 2"],["<","]."],["-","text"],["<","(), \""],["-","    }"],["<","\");"],["+",["7","num"],["].","op"],["new_line","fn"],["(), ","op"],["Some","ty"],["(","op"],["1063","num"],["));","op"]]],"g":{"id":2,"slot":0,"n":1,"m":2}}
+{"t":"row","k":"add","nl":1244,"r":[["+","    assert_eq",["!(","op"],"collapsed",["[","op"],["10","num"]],[">",["].","op"]],["+",["kind","fn"]],[">",["(), ","op"]],["+",["RowKind","ty"],["::","op"],["Add","ty"],[", ","op"]],[">",["\"","str"]],["+",["absorbed brace is add","str"]],[">",["\"","str"],[");","op"]]],"g":{"id":2,"slot":1,"n":1,"m":2}}
+{"t":"row","k":"mod","ol":1248,"nl":1245,"r":[[" ","    assert_eq",["!(","op"],"collapsed",["[","op"]],["-","collapsed.len() - 2"],["+",["10","num"]],[" ",["].","op"],["new_line","fn"],["(), ","op"],["Some","ty"],["(","op"],["1066","num"],[")","op"]],["<",");"],["+",[");","op"]]],"g":{"id":3,"slot":0,"n":1,"m":2}}
+{"t":"row","k":"add","nl":1246,"r":[["+","    assert_eq",["!(","op"],"collapsed",["[","op"],["11","num"],["].","op"],["new_line","fn"],["(), ","op"],["Some","ty"],["(","op"],["1067","num"],[")","op"]],[">",[");","op"]]],"g":{"id":3,"slot":1,"n":1,"m":2}}
 {"t":"row","k":"ctx","ol":1249,"nl":1247,"r":[[" ",["}","op"]]]}
 {"t":"row","k":"ctx","ol":1250,"nl":1248}
 {"t":"row","k":"ctx","ol":1251,"nl":1249,"r":[[" ",["#[","op"],"test",["]","op"]]]}
