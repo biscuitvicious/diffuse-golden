@@ -1,13 +1,13 @@
 ### Diff Summary
 
-**10 files changed**: **-23** deletions, **+574** additions
+**10 files changed**: **-22** deletions, **+573** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `crates/diffuse-render/src/ansi.rs` | `22kB +9kB` | -1 | +267 |
 | `crates/diffuse-render/src/diff.rs` | `20kB +203B` | -3 | +5 |
 | `crates/diffuse-render/src/markdown.rs` | `16kB +54B` | -1 | +2 |
-| `crates/diffuse/tests/cli.rs` | `54kB +2.8kB` | -3 | +76 |
+| `crates/diffuse/tests/cli.rs` | `54kB +2.8kB` | -2 | +75 |
 | `crates/diffuse-render/src/ansi/tests.rs` | `8kB +4.8kB` | -0 | +143 |
 | `crates/diffuse-render/src/diff/tests.rs` | `26kB +319B` | -2 | +10 |
 | `crates/diffuse-tui/src/app/render.rs` | `53kB +232B` | -3 | +7 |
@@ -384,7 +384,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse/tests/cli.rs</b> <code>(54kB +2.8kB: -3 +76)</code></summary>
+<summary><b>crates/diffuse/tests/cli.rs</b> <code>(54kB +2.8kB: -2 +75)</code></summary>
 
 ```diff
 @@ -743,16 +743,89 @@

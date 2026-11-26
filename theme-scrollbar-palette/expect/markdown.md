@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**34 files changed**: **-645** deletions, **+1371** additions
+**34 files changed**: **-641** deletions, **+1367** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -8,7 +8,7 @@
 | `GUIDELINES.md` | `6kB +0.6kB` | -0 | +2 |
 | `README.md` | `11kB −35B` | -3 | +2 |
 | `scripts/check.sh` | `3.5kB −179B` | -10 | +6 |
-| `scripts/install.sh` | `1.2kB +0.6kB` | -8 | +24 |
+| `scripts/install.sh` | `1.2kB +0.6kB` | -7 | +23 |
 | `extension/pi/AGENTS.md` | `2kB +76B` | -0 | +1 |
 | `crates/diffuse-render/src/markdown.rs` | `12kB +123B` | -2 | +5 |
 | `crates/diffuse-render/src/theme.rs` | `7kB −1.3kB` | -64 | +15 |
@@ -24,10 +24,10 @@
 | `crates/diffuse-render/src/markdown/tests.rs` | `32kB +237B` | -5 | +14 |
 | `crates/diffuse-render/src/row/tests.rs` | `11kB +144B` | -16 | +18 |
 | `crates/diffuse-render/src/theme/palette.rs` | `9kB −7kB` | -256 | +60 |
-| `crates/diffuse-render/src/theme/tests.rs` | `5kB +1kB` | -43 | +60 |
+| `crates/diffuse-render/src/theme/tests.rs` | `5kB +1kB` | -42 | +59 |
 | `crates/diffuse-tui/src/app/dispatch.rs` | `20kB −227B` | -56 | +51 |
 | `crates/diffuse-tui/src/app/geometry.rs` | `14kB +3.3kB` | -0 | +80 |
-| `crates/diffuse-tui/src/app/render.rs` | `32kB +1.6kB` | -67 | +100 |
+| `crates/diffuse-tui/src/app/render.rs` | `32kB +1.6kB` | -65 | +98 |
 | `crates/diffuse-tui/src/app/tests.rs` | `95kB +19kB` | -10 | +621 |
 | `crates/diffuse-tui/src/view/diff_grid.rs` | `16kB +0.6kB` | -19 | +35 |
 | `crates/diffuse-tui/src/view/header.rs` | `16kB` | -1 | +1 |
@@ -237,7 +237,7 @@
 </details>
 
 <details open>
-<summary><b>scripts/install.sh</b> <code>(1.2kB +0.6kB: -8 +24)</code></summary>
+<summary><b>scripts/install.sh</b> <code>(1.2kB +0.6kB: -7 +23)</code></summary>
 
 ```diff
 @@ -3,16 +3,32 @@
@@ -1693,7 +1693,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-render/src/theme/tests.rs</b> <code>(5kB +1kB: -43 +60)</code></summary>
+<summary><b>crates/diffuse-render/src/theme/tests.rs</b> <code>(5kB +1kB: -42 +59)</code></summary>
 
 ```diff
 @@ -1,22 +1,37 @@
@@ -2129,7 +2129,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/app/render.rs</b> <code>(32kB +1.6kB: -67 +100)</code></summary>
+<summary><b>crates/diffuse-tui/src/app/render.rs</b> <code>(32kB +1.6kB: -65 +98)</code></summary>
 
 ```diff
 @@ -1,9 +1,9 @@
