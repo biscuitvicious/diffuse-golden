@@ -5,8 +5,8 @@
 {"t":"row","k":"ctx","ol":261,"nl":261}
 {"t":"row","k":"ctx","ol":262,"nl":262,"r":[[" ","    ",["/// Automatically detect the theme based on the terminal's background mode.","com"]]]}
 {"t":"row","k":"add","nl":263,"r":[["+","    ",["/// Environment indicators only — never queries the terminal, so this is","com"]]]}
-{"t":"row","k":"add","nl":264,"r":[["+","    ",["/// safe in one-shot (pager/pipe) modes. Falls back to","com"]]]}
-{"t":"row","k":"mod","ol":263,"nl":265,"r":[[" ","    ",["/// ","com"]],["-","Falls back to "],[" ",["`","dlm"],["DiffuseTheme","ty"],["::","op"],["DEFAULT","ty"],["`","dlm"],[" when detection is unavailable.","com"]]]}
+{"t":"row","k":"add","nl":264,"r":[["+","    ",["/// safe in one-shot (pager/pipe) modes. ","com"]],[">",["Falls back to","com"]]],"g":{"id":1,"slot":0,"n":1,"m":2}}
+{"t":"row","k":"mod","ol":263,"nl":265,"r":[[" ","    "],["-","/// "],["<","Falls back to"],["+",["///","com"]],[" ",[" ","com"],["`","dlm"],["DiffuseTheme","ty"],["::","op"],["DEFAULT","ty"],["`","dlm"],[" when detection is unavailable.","com"]]],"g":{"id":1,"slot":1,"n":1,"m":2}}
 {"t":"row","k":"ctx","ol":264,"nl":266,"r":[[" ","    ",["#[","op"],"must_use",["]","op"]]]}
 {"t":"row","k":"ctx","ol":265,"nl":267,"r":[[" ","    ",["pub fn ","kw"],["auto_detect","fn"],["() -> ","op"],["Self ","kw"],["{","op"]]]}
 {"t":"row","k":"ctx","ol":266,"nl":268,"r":[[" ","        ",["match ","kw"],["detect_terminal_mode","fn"],["() {","op"]]]}
@@ -71,8 +71,8 @@
 {"t":"row","k":"ctx","ol":340,"nl":340,"r":[[" ","        help_heading ",["= ","op"],["\"Theme & Styling\"","str"],[",","op"]]]}
 {"t":"row","k":"ctx","ol":341,"nl":341,"r":[[" ","        help ",["= ","op"],["\"Color theme: 'auto', 'default'/'dark', 'light'\"","str"],[",","op"]]]}
 {"t":"row","k":"ctx","ol":342,"nl":342,"r":[[" ","        long_help ",["= ","op"],["\"","str"],["Color ","ty"],"palette theme ",["for ","kw"],"terminal rendering",[". \\","op"]]]}
-{"t":"row","k":"mod","ol":343,"nl":343,"r":[[" ",["'","op"],"auto",["' (","op"],"default",[") ","op"]],["-","queries terminal"],["+","detects the"],[" "," background "],["-","luminance"],["+","via ",["COLORFGBG ","ty"],["/","op"]," environment",[",","op"]," and"],[" "," via "],["<","OSC 11 "],["-","/ COLORFGBG;"],["<"," \\"],["+",["\\","op"]]],"g":{"id":1,"slot":0,"n":1,"m":2}}
-{"t":"row","k":"add","nl":344,"r":[["+","an "],[">",["OSC ","ty"],["11","num"]," "],["+","terminal query ",["in","kw"]," interactive ",["TUI","ty"]," mode only ",["(","op"],"one",["-","op"],"shot pager",["/","op"],"pipe"],[">",[" \\","op"]]],"g":{"id":1,"slot":1,"n":1,"m":2}}
+{"t":"row","k":"mod","ol":343,"nl":343,"r":[[" ",["'","op"],"auto",["' (","op"],"default",[") ","op"]],["-","queries terminal"],["+","detects the"],[" "," background "],["-","luminance "],[" ","via "],["-","OSC 11 / "],[" ",["COLORFGBG","ty"]],["-",";"],["+",[" /","op"]," environment",[",","op"]," and via"],[" ",[" \\","op"]]]}
+{"t":"row","k":"add","nl":344,"r":[["+","an ",["OSC ","ty"],["11","num"]," terminal query ",["in","kw"]," interactive ",["TUI","ty"]," mode only ",["(","op"],"one",["-","op"],"shot pager",["/","op"],"pipe ",["\\","op"]]]}
 {"t":"row","k":"add","nl":345,"r":[["+","modes never query",[", ","op"],"so nothing can leak into the shell",["); \\","op"]]]}
 {"t":"row","k":"ctx","ol":344,"nl":346,"r":[[" ",["'","op"],"default",["'/'","chr"],"dark",["' ","op"],"applies deep dark theme",["; '","op"],"light",["' ","op"],"applies high",["-","op"],"contrast light theme",[". \\","op"]]]}
 {"t":"row","k":"ctx","ol":345,"nl":347,"r":[[" ",["Overrides ","ty"],"the ",["DIFFUSE_THEME ","ty"],"environment variable",[".","op"],["\"","str"]]]}
@@ -193,11 +193,11 @@
 {"t":"row","k":"ctx","ol":132,"nl":132,"r":[[" ","    ",["let ","kw"],"_guard ",["= ","op"],["ENV_MUTEX","ty"],[".","op"],["lock","fn"],["().","op"],["unwrap","fn"],["();","op"]]]}
 {"t":"row","k":"ctx","ol":133,"nl":133,"r":[[" ","    ",["unsafe ","kw"],["{ ","op"],"env",["::","op"],["remove_var","fn"],["(","op"],["\"DIFFUSE_THEME\"","str"],[") };","op"]]]}
 {"t":"row","k":"add","nl":134,"r":[["+","    "],[">","assert_eq",["!(","op"]]],"g":{"id":1,"slot":0,"n":1,"m":4}}
-{"t":"row","k":"mod","ol":134,"nl":135,"r":[["+","    "],[" ","    "],["<","assert_eq!("],[" ",["super","kw"],["::","op"],["resolve_theme","fn"],["(","op"],["Some","ty"],["(","op"],["\"dark\"","str"]],["<",")"],[" ",["), ","op"]],["<","DiffuseTheme::DEFAULT"],["+",["false","kw"]],[" ",[")","op"]],["<",";"],["+",[",","op"]]],"g":{"id":1,"slot":1,"n":1,"m":4}}
+{"t":"row","k":"mod","ol":134,"nl":135,"r":[["+","    "],[" ","    "],["<","assert_eq!("],[" ",["super","kw"],["::","op"],["resolve_theme","fn"],["(","op"],["Some","ty"],["(","op"],["\"dark\"","str"],[")","op"]],["+",[", ","op"],["false","kw"]],[" ",["),","op"]],["-"," "],["<","DiffuseTheme::DEFAULT);"]],"g":{"id":1,"slot":1,"n":1,"m":4}}
 {"t":"row","k":"add","nl":136,"r":[["+","        "],[">",["DiffuseTheme","ty"],["::","op"],["DEFAULT","ty"]]],"g":{"id":1,"slot":2,"n":1,"m":4}}
 {"t":"row","k":"add","nl":137,"r":[["+","    "],[">",[");","op"]]],"g":{"id":1,"slot":3,"n":1,"m":4}}
 {"t":"row","k":"add","nl":138,"r":[["+","    "],[">","assert_eq",["!(","op"]]],"g":{"id":2,"slot":0,"n":1,"m":4}}
-{"t":"row","k":"mod","ol":135,"nl":139,"r":[["+","    "],[" ","    "],["<","assert_eq!("],[" ",["super","kw"],["::","op"],["resolve_theme","fn"],["(","op"],["Some","ty"],["(","op"],["\"light\"","str"]],["<",")"],[" ",["), ","op"]],["<","DiffuseTheme::LIGHT"],["+",["false","kw"]],[" ",[")","op"]],["<",";"],["+",[",","op"]]],"g":{"id":2,"slot":1,"n":1,"m":4}}
+{"t":"row","k":"mod","ol":135,"nl":139,"r":[["+","    "],[" ","    "],["<","assert_eq!("],[" ",["super","kw"],["::","op"],["resolve_theme","fn"],["(","op"],["Some","ty"],["(","op"],["\"light\"","str"],[")","op"]],["+",[", ","op"],["false","kw"]],[" ",["),","op"]],["-"," "],["<","DiffuseTheme::LIGHT);"]],"g":{"id":2,"slot":1,"n":1,"m":4}}
 {"t":"row","k":"add","nl":140,"r":[["+","        "],[">",["DiffuseTheme","ty"],["::","op"],["LIGHT","ty"]]],"g":{"id":2,"slot":2,"n":1,"m":4}}
 {"t":"row","k":"add","nl":141,"r":[["+","    "],[">",[");","op"]]],"g":{"id":2,"slot":3,"n":1,"m":4}}
 {"t":"row","k":"mod","ol":136,"nl":142,"r":[[" ","    ",["let","kw"]," auto_theme ",["= ","op"],["super","kw"],["::","op"],["resolve_theme","fn"],["(","op"],["Some","ty"],["(","op"],["\"auto\"","str"],[")","op"]],["+",[", ","op"],["false","kw"]],[" ",[");","op"]]]}
