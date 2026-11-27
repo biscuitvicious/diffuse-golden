@@ -1,11 +1,11 @@
 ### Diff Summary
 
-**204 files changed**: **-10393** deletions, **+40466** additions
+**204 files changed**: **-10389** deletions, **+40462** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `AGENTS.md` | `9kB +2.8kB` | -11 | +49 |
-| `CODE_STYLE.md` | `8kB +3.1kB` | -18 | +53 |
+| `CODE_STYLE.md` | `8kB +3.1kB` | -17 | +52 |
 | `Cargo.lock` | `59kB +52kB` | -4 | +2201 |
 | `Cargo.toml` | `1.3kB −56B` | -25 | +30 |
 | `README.md` | `11kB +5kB` | -99 | +309 |
@@ -16,13 +16,13 @@
 | `extension/pi/README.md` | `3.2kB` | -2 | +2 |
 | `extension/pi/index.ts` | `97B +58B` | -0 | +5 |
 | `extension/pi/package.json` | `460B −175B` | -4 | +2 |
-| `extension/pi/review.ts` | `2kB −4.4kB` | -182 | +39 |
+| `extension/pi/review.ts` | `2kB −4.4kB` | -181 | +38 |
 | `extension/pi/scripts/build-bin.sh` | `0.9kB +233B` | -5 | +11 |
 | `extension/pi/scripts/install.sh` | `1.3kB +40B` | -1 | +2 |
 | `extension/pi/src/backend.ts` | `2.3kB −3.5kB` | -124 | +5 |
 | `extension/pi/src/persistence.ts` | `0.7kB −3.1kB` | -115 | +12 |
 | `extension/pi/test/runner.ts` | `88B +34B` | -2 | +6 |
-| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, 7kB +252B` | -41 | +59 |
+| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, 7kB +252B` | -39 | +57 |
 | `src/shift/tests.rs -> crates/diffuse-core/src/shift/tests.rs` | `renamed, 11kB +1.5kB` | -36 | +89 |
 | `src/parse/mod.rs -> crates/diffuse-core/src/parse/mod.rs` | `renamed, 20kB +2.8kB` | -35 | +127 |
 | `src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs` | `renamed, 3.1kB +72B` | -5 | +6 |
@@ -312,7 +312,7 @@
 </details>
 
 <details open>
-<summary><b>CODE_STYLE.md</b> <code>(8kB +3.1kB: -18 +53)</code></summary>
+<summary><b>CODE_STYLE.md</b> <code>(8kB +3.1kB: -17 +52)</code></summary>
 
 ```diff
 @@ -32,35 +32,70 @@
@@ -4056,7 +4056,7 @@
 </details>
 
 <details open>
-<summary><b>extension/pi/review.ts</b> <code>(2kB −4.4kB: -182 +39)</code></summary>
+<summary><b>extension/pi/review.ts</b> <code>(2kB −4.4kB: -181 +38)</code></summary>
 
 ```diff
 @@ -1,51 +1,16 @@
@@ -4716,7 +4716,7 @@
 </details>
 
 <details open>
-<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, 7kB +252B: -41 +59)</code></summary>
+<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, 7kB +252B: -39 +57)</code></summary>
 
 ```diff
 @@ -2,84 +2,91 @@

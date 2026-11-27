@@ -400,7 +400,7 @@
 {"t":"row","k":"ctx","ol":15,"nl":15,"r":[[" ","    ",["},","op"]]]}
 {"t":"row","k":"ctx","ol":16,"nl":16,"r":[[" ","    prelude",["::*,","op"]]]}
 {"t":"row","k":"ctx","ol":17,"nl":17,"r":[[" ",["};","op"]]]}
-{"t":"hunk_header","oldStart":385,"oldCount":13,"newStart":385,"newCount":12,"rowCount":13}
+{"t":"hunk_header","oldStart":385,"oldCount":13,"newStart":385,"newCount":12,"rowCount":14}
 {"t":"row","k":"ctx","ol":385,"nl":385,"r":[[" ","                ",["};","op"]]]}
 {"t":"row","k":"ctx","ol":386,"nl":386,"r":[[" ","                ",["synthesize_source_lines","fn"],["(","op"],"repo_root",[", &","op"],"file_path",[", ","op"],"side_val",[", ","op"],"start_line",[", ","op"],"end_line",[")","op"]]]}
 {"t":"row","k":"ctx","ol":387,"nl":387,"r":[[" ","            ",["};","op"]]]}
@@ -409,12 +409,13 @@
 {"t":"row","k":"del","ol":390,"r":[["-","            //    point)"]]}
 {"t":"row","k":"ctx","ol":391,"nl":390,"r":[[" ","            ",["let ","kw"],"line_hash_val ",["= ","op"],"source_lines_val"]]}
 {"t":"row","k":"ctx","ol":392,"nl":391,"r":[[" ","                ",[".","op"],["as_ref","fn"],["()","op"]]]}
-{"t":"row","k":"mod","ol":393,"nl":392,"r":[[" ","                ",[".","op"]],["-","and_then"],["+",["map","fn"]],[" ",["(|","op"],"s",["| ","op"]],["+",["LineHash","ty"],["::","op"],["from_lines","fn"],["(","op"]],[" ","s",[".","op"],["lines","fn"],["()","op"]],["-",".last().map(hash_line_content"],[" ",["));","op"]]]}
+{"t":"row","k":"del","ol":393,"r":[["-","                .and_then(|s| s.lines().last().map(hash_line_content));"]]}
+{"t":"row","k":"add","nl":392,"r":[["+","                ",[".","op"],["map","fn"],["(|","op"],"s",["| ","op"],["LineHash","ty"],["::","op"],["from_lines","fn"],["(","op"],"s",[".","op"],["lines","fn"],["()));","op"]]]}
 {"t":"row","k":"ctx","ol":394,"nl":393}
 {"t":"row","k":"ctx","ol":395,"nl":394,"r":[[" ","            ",["// 7. Generate note ID","com"]]]}
 {"t":"row","k":"ctx","ol":396,"nl":395,"r":[[" ","            ",["let ","kw"],"note_id ",["= ","op"],["generate_note_id","fn"],["();","op"]]]}
 {"t":"row","k":"ctx","ol":397,"nl":396}
-{"t":"file_footer","path":"crates/diffuse/src/notes_cli.rs","counts":{"adds":0,"dels":1,"mods":3,"movs":0}}
+{"t":"file_footer","path":"crates/diffuse/src/notes_cli.rs","counts":{"adds":1,"dels":2,"mods":2,"movs":0}}
 {"t":"file_header","path":"crates/diffuse-core/src/notes/tests.rs","status":"modified","oldBytes":30210,"newBytes":34512,"newLineCount":1129,"oldLineCount":1003,"hunkCount":2}
 {"t":"hunk_header","oldStart":598,"oldCount":10,"newStart":598,"newCount":126,"rowCount":126}
 {"t":"row","k":"ctx","ol":598,"nl":598,"r":[[" ","        line_hash",[": ","op"],["None","ty"],[",","op"]]]}
@@ -1135,17 +1136,18 @@
 {"t":"row","k":"ctx","ol":38,"nl":42,"r":[[" ","    ",[".","op"],["into_iter","fn"],["()","op"]]]}
 {"t":"row","k":"ctx","ol":39,"nl":43,"r":[[" ","    ",[".","op"],["collect","fn"],["();","op"]]]}
 {"t":"row","k":"ctx","ol":40,"nl":44,"r":[[" ","    ",["run_pipeline_full","fn"],["(","op"]]]}
-{"t":"hunk_header","oldStart":303,"oldCount":19,"newStart":307,"newCount":23,"rowCount":23}
+{"t":"hunk_header","oldStart":303,"oldCount":19,"newStart":307,"newCount":23,"rowCount":24}
 {"t":"row","k":"ctx","ol":303,"nl":307,"r":[[" ","    ",[");","op"]]]}
 {"t":"row","k":"ctx","ol":304,"nl":308,"r":[[" ","    ",["let ","kw"],"file ",["= ","op"],"state",[".","op"],["current_file","fn"],["().","op"],["unwrap","fn"],["().","op"],"path",[".","op"],["clone","fn"],["();","op"]]]}
 {"t":"row","k":"ctx","ol":305,"nl":309,"r":[[" ","    ",["let ","kw"],"banner_idx ",["= ","op"],"state",[".","op"],["first_row_of_file","fn"],["(","op"],"state",[".","op"],["current_file_idx","fn"],["());","op"]]]}
 {"t":"row","k":"ctx","ol":306,"nl":310}
-{"t":"row","k":"mod","ol":307,"nl":311,"r":[[" ","    ",["// Multi-line range 1025..=1027: ","com"]],["-","last line is 1027 (\"    let y = 2;\")"],["+",["compound hash across all selected lines","com"]]]}
-{"t":"row","k":"mod","ol":308,"nl":312,"r":[[" ","    ",["let ","kw"]],["-","last_line"],["+","compound"],[" ","_hash ",["= ","op"]],["-","hash_line_content"],["+",["LineHash","ty"],["::","op"],["from_lines","fn"]],[" ",["(","op"]],["<","\"    let y = 2;\");"],["+",["[","op"]]],"g":{"id":1,"slot":0,"n":1,"m":5}}
-{"t":"row","k":"add","nl":313,"r":[["+","        ",["\"    let x = 1;\"","str"],[",","op"]]],"g":{"id":1,"slot":1,"n":1,"m":5}}
-{"t":"row","k":"add","nl":314,"r":[["+","        ",["\"    // new comment — em dash updated\"","str"],[",","op"]]],"g":{"id":1,"slot":2,"n":1,"m":5}}
-{"t":"row","k":"add","nl":315,"r":[["+","        "],[">",["\"    let y = 2;\"","str"]],["+",[",","op"]]],"g":{"id":1,"slot":3,"n":1,"m":5}}
-{"t":"row","k":"add","nl":316,"r":[["+","    ",["]","op"]],[">",[");","op"]]],"g":{"id":1,"slot":4,"n":1,"m":5}}
+{"t":"row","k":"mod","ol":307,"nl":311,"r":[[" ","    ",["// Multi-line range 1025..=1027: ","com"]],["-","last line is 1027 (\"    let y = 2;\")"],["+",["compound ","com"]],[">",["hash","com"]],["+",[" across all selected lines","com"]]],"g":{"id":1,"slot":0,"n":2,"m":1}}
+{"t":"row","k":"del","ol":308,"r":[["-","    let last_line_hash = "],["<","hash"],["-","_line_content(\"    let y = 2;\");"]],"g":{"id":1,"slot":1,"n":2,"m":1}}
+{"t":"row","k":"add","nl":312,"r":[["+","    ",["let ","kw"],"compound_hash ",["= ","op"],["LineHash","ty"],["::","op"],["from_lines","fn"],["([","op"]]]}
+{"t":"row","k":"add","nl":313,"r":[["+","        ",["\"    let x = 1;\"","str"],[",","op"]]]}
+{"t":"row","k":"add","nl":314,"r":[["+","        ",["\"    // new comment — em dash updated\"","str"],[",","op"]]]}
+{"t":"row","k":"add","nl":315,"r":[["+","        ",["\"    let y = 2;\"","str"],[",","op"]]]}
+{"t":"row","k":"add","nl":316,"r":[["+","    ",["]);","op"]]]}
 {"t":"row","k":"ctx","ol":309,"nl":317,"r":[[" ","    ",["let ","kw"],"valid_multiline ",["= ","op"],["ReviewNote ","ty"],["{","op"]]]}
 {"t":"row","k":"ctx","ol":310,"nl":318,"r":[[" ","        id",[": ","op"],["\"multi-valid\"","str"],[".","op"],["into","fn"],["(),","op"]]]}
 {"t":"row","k":"ctx","ol":311,"nl":319,"r":[[" ","        file",[": ","op"],"file",[".","op"],["clone","fn"],["(),","op"]]]}
@@ -1363,7 +1365,7 @@
 {"t":"row","k":"add","nl":1452,"r":[["+","        ",["\"callout must be placed at target row\"","str"]]]}
 {"t":"row","k":"add","nl":1453,"r":[["+","    ",[");","op"]]]}
 {"t":"row","k":"add","nl":1454,"r":[["+",["}","op"]]]}
-{"t":"file_footer","path":"crates/diffuse-tui/src/app/notes/tests.rs","counts":{"adds":187,"dels":1,"mods":8,"movs":0}}
+{"t":"file_footer","path":"crates/diffuse-tui/src/app/notes/tests.rs","counts":{"adds":188,"dels":2,"mods":7,"movs":0}}
 {"t":"file_header","path":"crates/diffuse-tui/src/view/diff_grid/tests.rs","status":"modified","oldBytes":27457,"newBytes":28387,"newLineCount":973,"oldLineCount":941,"hunkCount":2}
 {"t":"hunk_header","oldStart":335,"oldCount":9,"newStart":335,"newCount":10,"rowCount":10}
 {"t":"row","k":"ctx","ol":335,"nl":335,"r":[[" ","        ",["false","kw"],[",","op"]]]}
