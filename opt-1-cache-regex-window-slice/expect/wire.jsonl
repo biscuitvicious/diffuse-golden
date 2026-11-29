@@ -1,420 +1,420 @@
 {"t":"file_header","path":"Cargo.toml","status":"modified","oldBytes":509,"newBytes":1404,"newLineCount":44,"oldLineCount":22,"hunkCount":1}
 {"t":"hunk_header","oldStart":19,"oldCount":4,"newStart":19,"newCount":26,"rowCount":26}
-{"t":"row","k":"ctx","ol":19,"nl":19,"r":[[" ","serde_json ",["= ","op"],["\"1\"","str"]]]}
-{"t":"row","k":"ctx","ol":20,"nl":20,"r":[[" ","regex ",["= ","op"],["\"1\"","str"]]]}
+{"t":"row","k":"ctx","ol":19,"nl":19,"r":[[" ",["serde_json "],["= ","op"],["\"1\"","str"]]]}
+{"t":"row","k":"ctx","ol":20,"nl":20,"r":[[" ",["regex "],["= ","op"],["\"1\"","str"]]]}
 {"t":"row","k":"ctx","ol":21,"nl":21}
-{"t":"row","k":"ctx","ol":22,"nl":22,"r":[[" ",["[","op"],"dev",["-","op"],"dependencies",["]","op"]]]}
+{"t":"row","k":"ctx","ol":22,"nl":22,"r":[[" ",["[","op"],["dev"],["-","op"],["dependencies"],["]","op"]]]}
 {"t":"row","k":"add","nl":23}
 {"t":"row","k":"add","nl":24,"r":[["+",["# The regex crate is ~20-50x slower in an unoptimized dev build (the automata","com"]]]}
 {"t":"row","k":"add","nl":25,"r":[["+",["# matching), and the engine's hot loops (the parse, the tokenizer, the syntax)","com"]]]}
-{"t":"row","k":"add","nl":26,"r":[["+",["# are regex-bound. Optimize it (and its dep) even in dev, so ","com"],["`","dlm"],"cargo test",["`","dlm"],["'s","com"]]]}
+{"t":"row","k":"add","nl":26,"r":[["+",["# are regex-bound. Optimize it (and its dep) even in dev, so ","com"],["`","dlm"],["cargo test"],["`","dlm"],["'s","com"]]]}
 {"t":"row","k":"add","nl":27,"r":[["+",["# golden acceptance — the validation farm — runs fast without a release build.","com"]]]}
-{"t":"row","k":"add","nl":28,"r":[["+",["[","op"],"profile",[".","op"],"dev",[".","op"],"package",[".","op"],"regex",["]","op"]]]}
-{"t":"row","k":"add","nl":29,"r":[["+","opt",["-","op"],"level ",["= ","op"],["3","num"]]]}
+{"t":"row","k":"add","nl":28,"r":[["+",["[","op"],["profile"],[".","op"],["dev"],[".","op"],["package"],[".","op"],["regex"],["]","op"]]]}
+{"t":"row","k":"add","nl":29,"r":[["+",["opt"],["-","op"],["level "],["= ","op"],["3","num"]]]}
 {"t":"row","k":"add","nl":30}
-{"t":"row","k":"add","nl":31,"r":[["+",["[","op"],"profile",[".","op"],"dev",[".","op"],"package",[".","op"],"regex",["-","op"],"automata",["]","op"]]]}
-{"t":"row","k":"add","nl":32,"r":[["+","opt",["-","op"],"level ",["= ","op"],["3","num"]]]}
+{"t":"row","k":"add","nl":31,"r":[["+",["[","op"],["profile"],[".","op"],["dev"],[".","op"],["package"],[".","op"],["regex"],["-","op"],["automata"],["]","op"]]]}
+{"t":"row","k":"add","nl":32,"r":[["+",["opt"],["-","op"],["level "],["= ","op"],["3","num"]]]}
 {"t":"row","k":"add","nl":33}
-{"t":"row","k":"add","nl":34,"r":[["+",["[","op"],"profile",[".","op"],"dev",[".","op"],"package",[".","op"],"regex",["-","op"],"syntax",["]","op"]]]}
-{"t":"row","k":"add","nl":35,"r":[["+","opt",["-","op"],"level ",["= ","op"],["3","num"]]]}
+{"t":"row","k":"add","nl":34,"r":[["+",["[","op"],["profile"],[".","op"],["dev"],[".","op"],["package"],[".","op"],["regex"],["-","op"],["syntax"],["]","op"]]]}
+{"t":"row","k":"add","nl":35,"r":[["+",["opt"],["-","op"],["level "],["= ","op"],["3","num"]]]}
 {"t":"row","k":"add","nl":36}
 {"t":"row","k":"add","nl":37,"r":[["+",["# The validation farm runs the engine in the DEV profile (cargo test). The","com"]]]}
 {"t":"row","k":"add","nl":38,"r":[["+",["# dev builds are unoptimized (~8x slower than release) — the golden","com"]]]}
 {"t":"row","k":"add","nl":39,"r":[["+",["# acceptance and the growing corpus farm would crawl. Optimize the dev","com"]]]}
 {"t":"row","k":"add","nl":40,"r":[["+",["# profile itself (the compile time grows a bit; the tests run fast).","com"]]]}
-{"t":"row","k":"add","nl":41,"r":[["+",["[","op"],"profile",[".","op"],"dev",["]","op"]]]}
-{"t":"row","k":"add","nl":42,"r":[["+","opt",["-","op"],"level ",["= ","op"],["1","num"]]]}
+{"t":"row","k":"add","nl":41,"r":[["+",["[","op"],["profile"],[".","op"],["dev"],["]","op"]]]}
+{"t":"row","k":"add","nl":42,"r":[["+",["opt"],["-","op"],["level "],["= ","op"],["1","num"]]]}
 {"t":"row","k":"add","nl":43,"r":[["+",["# compile was ~2.5x slower than opt-level 1 for little gain — 1 is the","com"]]]}
 {"t":"row","k":"add","nl":44,"r":[["+",["# sweet spot (fast enough tests, fast builds).","com"]]]}
 {"t":"file_footer","path":"Cargo.toml","counts":{"adds":22,"dels":0,"mods":0,"movs":0}}
 {"t":"file_header","path":"src/collapse/mod.rs","status":"modified","oldBytes":32021,"newBytes":37081,"newLineCount":777,"oldLineCount":670,"hunkCount":8}
 {"t":"hunk_header","oldStart":10,"oldCount":9,"newStart":10,"newCount":12,"rowCount":12}
 {"t":"row","k":"ctx","ol":10,"nl":10}
-{"t":"row","k":"ctx","ol":11,"nl":11,"r":[[" ",["use crate","kw"],["::","op"],"lcs",["::{","op"],"char_slice",[", ","op"],"word_spans",["};","op"]]]}
-{"t":"row","k":"ctx","ol":12,"nl":12,"r":[[" ",["use crate","kw"],["::","op"],"merge",["::","op"],"wholesale_pair",[";","op"]]]}
-{"t":"row","k":"ctx","ol":13,"nl":13,"r":[[" ",["use crate","kw"],["::","op"],"parse",["::{","op"],["Hunk","ty"],[", ","op"],["Row","ty"],[", ","op"],["RowKind","ty"],["};","op"]]]}
-{"t":"row","k":"mod","ol":14,"nl":14,"r":[[" ",["use crate","kw"],["::","op"],"similarity",["::{","op"]],["<","content_char_len, is_comment_line, line_similarity_parts};"]],"g":{"id":1,"slot":0,"n":1,"m":4}}
-{"t":"row","k":"add","nl":15,"r":[["+","    ",["LineTokens","ty"],[", ","op"],["TokenInterner","ty"],[", ","op"]],[">","content_char_len",[",","op"]," is_comment_line",[",","op"]," line_similarity_parts"],["+","_tokens",[",","op"]]],"g":{"id":1,"slot":1,"n":1,"m":4}}
-{"t":"row","k":"add","nl":16,"r":[["+","    sim_window",[",","op"]]],"g":{"id":1,"slot":2,"n":1,"m":4}}
+{"t":"row","k":"ctx","ol":11,"nl":11,"r":[[" ",["use crate","kw"],["::","op"],["lcs"],["::{","op"],["char_slice"],[", ","op"],["word_spans"],["};","op"]]]}
+{"t":"row","k":"ctx","ol":12,"nl":12,"r":[[" ",["use crate","kw"],["::","op"],["merge"],["::","op"],["wholesale_pair"],[";","op"]]]}
+{"t":"row","k":"ctx","ol":13,"nl":13,"r":[[" ",["use crate","kw"],["::","op"],["parse"],["::{","op"],["Hunk","ty"],[", ","op"],["Row","ty"],[", ","op"],["RowKind","ty"],["};","op"]]]}
+{"t":"row","k":"mod","ol":14,"nl":14,"r":[[" ",["use crate","kw"],["::","op"],["similarity"],["::{","op"]],["<",["content_char_len, is_comment_line, line_similarity_parts};"]]],"g":{"id":1,"slot":0,"n":1,"m":4}}
+{"t":"row","k":"add","nl":15,"r":[["+",["    "],["LineTokens","ty"],[", ","op"],["TokenInterner","ty"],[", ","op"]],[">",["content_char_len"],[",","op"],[" is_comment_line"],[",","op"],[" line_similarity_parts"]],["+",["_tokens"],[",","op"]]],"g":{"id":1,"slot":1,"n":1,"m":4}}
+{"t":"row","k":"add","nl":16,"r":[["+",["    sim_window"],[",","op"]]],"g":{"id":1,"slot":2,"n":1,"m":4}}
 {"t":"row","k":"add","nl":17,"r":[[">",["};","op"]]],"g":{"id":1,"slot":3,"n":1,"m":4}}
-{"t":"row","k":"ctx","ol":15,"nl":18,"r":[[" ",["use crate","kw"],["::","op"],"tail",["::{","op"],"fn_of",[", ","op"],"is_tail_before_closing",["};","op"]]]}
-{"t":"row","k":"ctx","ol":16,"nl":19,"r":[[" ",["use ","kw"],"std",["::","op"],"collections",["::{","op"],["HashMap","ty"],[", ","op"],["HashSet","ty"],["};","op"]]]}
+{"t":"row","k":"ctx","ol":15,"nl":18,"r":[[" ",["use crate","kw"],["::","op"],["tail"],["::{","op"],["fn_of"],[", ","op"],["is_tail_before_closing"],["};","op"]]]}
+{"t":"row","k":"ctx","ol":16,"nl":19,"r":[[" ",["use ","kw"],["std"],["::","op"],["collections"],["::{","op"],["HashMap","ty"],[", ","op"],["HashSet","ty"],["};","op"]]]}
 {"t":"row","k":"ctx","ol":17,"nl":20}
 {"t":"row","k":"ctx","ol":18,"nl":21,"r":[[" ",["/// Collapse each FIFO del→add pair into a single \"mod\" row: the new line","com"]]]}
 {"t":"hunk_header","oldStart":79,"oldCount":10,"newStart":82,"newCount":43,"rowCount":43}
-{"t":"row","k":"ctx","ol":79,"nl":82,"r":[[" ","    ",["// content-char prefix makes a window's length O(1) (the eager scan","com"]]]}
-{"t":"row","k":"ctx","ol":80,"nl":83,"r":[[" ","    ",["// re-tokenized every window's join) and gives the 4× bound below.","com"]]]}
-{"t":"row","k":"ctx","ol":81,"nl":84,"r":[[" ","    ",["struct ","kw"],["AddRun ","ty"],["{","op"]]]}
-{"t":"row","k":"ctx","ol":82,"nl":85,"r":[[" ","        adds",[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],[">,           ","op"],["// pending_adds' row ids","com"]]]}
-{"t":"row","k":"mod","ol":83,"nl":86,"r":[[" ","        content_prefix",[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],[">, ","op"],["// prefix sums of the lines' content chars","com"]],["+",[" (the 4× bound)","com"]]]}
-{"t":"row","k":"add","nl":87,"r":[["+","        ",["// The run's content tokens CONCATENATED once — each window is a","com"]]]}
-{"t":"row","k":"add","nl":88,"r":[["+","        ",["// slice into these (no per-window clone). ","com"],["`","dlm"],"tok_prefix",["[","op"],"i",["]","op"],["`","dlm"],[" is the","com"]]]}
-{"t":"row","k":"add","nl":89,"r":[["+","        ",["// token offset where add ","com"],["`","dlm"],"i",["`","dlm"],[" begins; window ","com"],["`","dlm"],["[","op"],"k",[", ","op"],"k",["+","op"],"w",[")","op"],["`","dlm"],[" →","com"]]]}
-{"t":"row","k":"add","nl":90,"r":[["+","        ",["// ids/tok_chars over ","com"],["`","dlm"],["[","op"],"tok_prefix",["[","op"],"k",["], ","op"],"tok_prefix",["[","op"],"k",["+","op"],"w",["])","op"],["`","dlm"],[".","com"]]]}
-{"t":"row","k":"add","nl":91,"r":[["+","        ids",[": ","op"],["Vec","ty"],["<","op"],["u32","ty"],[">,","op"]]]}
-{"t":"row","k":"add","nl":92,"r":[["+","        tok_chars",[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],[">,","op"]]]}
-{"t":"row","k":"add","nl":93,"r":[["+","        tok_prefix",[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],[">,","op"]]]}
-{"t":"row","k":"add","nl":94,"r":[["+","        chars_prefix",[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],[">, ","op"],["// prefix sums of the lines' (all-token) chars","com"]]]}
-{"t":"row","k":"add","nl":95,"r":[["+","    ",["}","op"]]]}
-{"t":"row","k":"mov","nl":96,"r":[["+","    ",["// The dels' row ids, in order — the TS iterates ","com"],["`","dlm"],"h",[".","op"],"rows",["`","dlm"],[".","com"]]],"ms":"tgt"}
-{"t":"row","k":"mov","nl":97,"r":[["+","    ",["let ","kw"],"del_ids",[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],["> = ","op"],"h"]],"ms":"tgt"}
-{"t":"row","k":"mov","nl":98,"r":[["+","        ",[".","op"],"rows"]],"ms":"tgt"}
-{"t":"row","k":"mov","nl":99,"r":[["+","        ",[".","op"],["iter","fn"],["()","op"]]],"ms":"tgt"}
-{"t":"row","k":"mov","nl":100,"r":[["+","        ",[".","op"],["enumerate","fn"],["()","op"]]],"ms":"tgt"}
-{"t":"row","k":"mov","nl":101,"r":[["+","        ",[".","op"],["filter","fn"],["(|(","op"],"_",[", ","op"],"r",[")| ","op"],"r",[".","op"],"kind ",["== ","op"],["RowKind","ty"],["::","op"],["Del","ty"],[")","op"]]],"ms":"tgt"}
-{"t":"row","k":"mov","nl":102,"r":[["+","        ",[".","op"],["map","fn"],["(|(","op"],"i",[", ","op"],"_",[")| ","op"],"i",[")","op"]]],"ms":"tgt"}
-{"t":"row","k":"mov","nl":103,"r":[["+","        ",[".","op"],["collect","fn"],["();","op"]]],"ms":"tgt"}
-{"t":"row","k":"add","nl":104,"r":[["+","    ",["// The pairing compares every del against every candidate add — the same","com"]]]}
-{"t":"row","k":"add","nl":105,"r":[["+","    ",["// lines re-tokenized for each pair. Tokenize each row ONCE: the dels","com"]]]}
-{"t":"row","k":"add","nl":106,"r":[["+","    ",["// (by row id) and the adds (by row id — the rows' texts are fixed even","com"]]]}
-{"t":"row","k":"add","nl":107,"r":[["+","    ",["// as pending_adds is consumed). The window scan's joined text is the","com"]]]}
-{"t":"row","k":"add","nl":108,"r":[["+","    ",["// concatenation of its lines' content tokens, so the cached add tokens","com"]]]}
-{"t":"row","k":"add","nl":109,"r":[["+","    ",["// also serve the stretch windows — the run's concatenated ids/tok_chars","com"]]]}
-{"t":"row","k":"add","nl":110,"r":[["+","    ",["// live in the AddRun (no per-window clone).","com"]]]}
-{"t":"row","k":"add","nl":111,"r":[["+","    ",["let mut ","kw"],"interner ",["= ","op"],["TokenInterner","ty"],["::","op"],["new","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":112,"r":[["+","    ",["let mut ","kw"],"del_tokens",[": ","op"],["HashMap","ty"],["<","op"],["usize","ty"],[", ","op"],["LineTokens","ty"],["> = ","op"],["HashMap","ty"],["::","op"],["new","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":113,"r":[["+","    ",["let mut ","kw"],"add_tokens",[": ","op"],["HashMap","ty"],["<","op"],["usize","ty"],[", ","op"],["LineTokens","ty"],["> = ","op"],["HashMap","ty"],["::","op"],["new","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":114,"r":[["+","    ",["for ","kw"],["&","op"],"ri ",["in ","kw"],["&","op"],"del_ids ",["{","op"]]]}
-{"t":"row","k":"add","nl":115,"r":[["+","        del_tokens",[".","op"],["insert","fn"],["(","op"],"ri",[", ","op"],"interner",[".","op"],["line_tokens","fn"],["(&","op"],"h",[".","op"],"rows",["[","op"],"ri",["].","op"],"text",["));","op"]]]}
-{"t":"row","k":"add","nl":116,"r":[["+","    ",["}","op"]]]}
-{"t":"row","k":"add","nl":117,"r":[["+","    ",["for ","kw"],["&","op"],"ai ",["in ","kw"],["&","op"],"pending_adds ",["{","op"]]]}
-{"t":"row","k":"add","nl":118,"r":[["+","        add_tokens",[".","op"],["insert","fn"],["(","op"],"ai",[", ","op"],"interner",[".","op"],["line_tokens","fn"],["(&","op"],"h",[".","op"],"rows",["[","op"],"ai",["].","op"],"text",["));","op"]]]}
-{"t":"row","k":"ctx","ol":84,"nl":119,"r":[[" ","    ",["}","op"]]]}
+{"t":"row","k":"ctx","ol":79,"nl":82,"r":[[" ",["    "],["// content-char prefix makes a window's length O(1) (the eager scan","com"]]]}
+{"t":"row","k":"ctx","ol":80,"nl":83,"r":[[" ",["    "],["// re-tokenized every window's join) and gives the 4× bound below.","com"]]]}
+{"t":"row","k":"ctx","ol":81,"nl":84,"r":[[" ",["    "],["struct ","kw"],["AddRun ","ty"],["{","op"]]]}
+{"t":"row","k":"ctx","ol":82,"nl":85,"r":[[" ",["        adds"],[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],[">,           ","op"],["// pending_adds' row ids","com"]]]}
+{"t":"row","k":"mod","ol":83,"nl":86,"r":[[" ",["        content_prefix"],[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],[">, ","op"],["// prefix sums of the lines' content chars","com"]],["+",[" (the 4× bound)","com"]]]}
+{"t":"row","k":"add","nl":87,"r":[["+",["        "],["// The run's content tokens CONCATENATED once — each window is a","com"]]]}
+{"t":"row","k":"add","nl":88,"r":[["+",["        "],["// slice into these (no per-window clone). ","com"],["`","dlm"],["tok_prefix"],["[","op"],["i"],["]","op"],["`","dlm"],[" is the","com"]]]}
+{"t":"row","k":"add","nl":89,"r":[["+",["        "],["// token offset where add ","com"],["`","dlm"],["i"],["`","dlm"],[" begins; window ","com"],["`","dlm"],["[","op"],["k"],[", ","op"],["k"],["+","op"],["w"],[")","op"],["`","dlm"],[" →","com"]]]}
+{"t":"row","k":"add","nl":90,"r":[["+",["        "],["// ids/tok_chars over ","com"],["`","dlm"],["[","op"],["tok_prefix"],["[","op"],["k"],["], ","op"],["tok_prefix"],["[","op"],["k"],["+","op"],["w"],["])","op"],["`","dlm"],[".","com"]]]}
+{"t":"row","k":"add","nl":91,"r":[["+",["        ids"],[": ","op"],["Vec","ty"],["<","op"],["u32","ty"],[">,","op"]]]}
+{"t":"row","k":"add","nl":92,"r":[["+",["        tok_chars"],[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],[">,","op"]]]}
+{"t":"row","k":"add","nl":93,"r":[["+",["        tok_prefix"],[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],[">,","op"]]]}
+{"t":"row","k":"add","nl":94,"r":[["+",["        chars_prefix"],[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],[">, ","op"],["// prefix sums of the lines' (all-token) chars","com"]]]}
+{"t":"row","k":"add","nl":95,"r":[["+",["    "],["}","op"]]]}
+{"t":"row","k":"mov","nl":96,"r":[["+",["    "],["// The dels' row ids, in order — the TS iterates ","com"],["`","dlm"],["h"],[".","op"],["rows"],["`","dlm"],[".","com"]]],"ms":"tgt"}
+{"t":"row","k":"mov","nl":97,"r":[["+",["    "],["let ","kw"],["del_ids"],[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],["> = ","op"],["h"]]],"ms":"tgt"}
+{"t":"row","k":"mov","nl":98,"r":[["+",["        "],[".","op"],["rows"]]],"ms":"tgt"}
+{"t":"row","k":"mov","nl":99,"r":[["+",["        "],[".","op"],["iter","fn"],["()","op"]]],"ms":"tgt"}
+{"t":"row","k":"mov","nl":100,"r":[["+",["        "],[".","op"],["enumerate","fn"],["()","op"]]],"ms":"tgt"}
+{"t":"row","k":"mov","nl":101,"r":[["+",["        "],[".","op"],["filter","fn"],["(|(","op"],["_"],[", ","op"],["r"],[")| ","op"],["r"],[".","op"],["kind "],["== ","op"],["RowKind","ty"],["::","op"],["Del","ty"],[")","op"]]],"ms":"tgt"}
+{"t":"row","k":"mov","nl":102,"r":[["+",["        "],[".","op"],["map","fn"],["(|(","op"],["i"],[", ","op"],["_"],[")| ","op"],["i"],[")","op"]]],"ms":"tgt"}
+{"t":"row","k":"mov","nl":103,"r":[["+",["        "],[".","op"],["collect","fn"],["();","op"]]],"ms":"tgt"}
+{"t":"row","k":"add","nl":104,"r":[["+",["    "],["// The pairing compares every del against every candidate add — the same","com"]]]}
+{"t":"row","k":"add","nl":105,"r":[["+",["    "],["// lines re-tokenized for each pair. Tokenize each row ONCE: the dels","com"]]]}
+{"t":"row","k":"add","nl":106,"r":[["+",["    "],["// (by row id) and the adds (by row id — the rows' texts are fixed even","com"]]]}
+{"t":"row","k":"add","nl":107,"r":[["+",["    "],["// as pending_adds is consumed). The window scan's joined text is the","com"]]]}
+{"t":"row","k":"add","nl":108,"r":[["+",["    "],["// concatenation of its lines' content tokens, so the cached add tokens","com"]]]}
+{"t":"row","k":"add","nl":109,"r":[["+",["    "],["// also serve the stretch windows — the run's concatenated ids/tok_chars","com"]]]}
+{"t":"row","k":"add","nl":110,"r":[["+",["    "],["// live in the AddRun (no per-window clone).","com"]]]}
+{"t":"row","k":"add","nl":111,"r":[["+",["    "],["let mut ","kw"],["interner "],["= ","op"],["TokenInterner","ty"],["::","op"],["new","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":112,"r":[["+",["    "],["let mut ","kw"],["del_tokens"],[": ","op"],["HashMap","ty"],["<","op"],["usize","ty"],[", ","op"],["LineTokens","ty"],["> = ","op"],["HashMap","ty"],["::","op"],["new","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":113,"r":[["+",["    "],["let mut ","kw"],["add_tokens"],[": ","op"],["HashMap","ty"],["<","op"],["usize","ty"],[", ","op"],["LineTokens","ty"],["> = ","op"],["HashMap","ty"],["::","op"],["new","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":114,"r":[["+",["    "],["for ","kw"],["&","op"],["ri "],["in ","kw"],["&","op"],["del_ids "],["{","op"]]]}
+{"t":"row","k":"add","nl":115,"r":[["+",["        del_tokens"],[".","op"],["insert","fn"],["(","op"],["ri"],[", ","op"],["interner"],[".","op"],["line_tokens","fn"],["(&","op"],["h"],[".","op"],["rows"],["[","op"],["ri"],["].","op"],["text"],["));","op"]]]}
+{"t":"row","k":"add","nl":116,"r":[["+",["    "],["}","op"]]]}
+{"t":"row","k":"add","nl":117,"r":[["+",["    "],["for ","kw"],["&","op"],["ai "],["in ","kw"],["&","op"],["pending_adds "],["{","op"]]]}
+{"t":"row","k":"add","nl":118,"r":[["+",["        add_tokens"],[".","op"],["insert","fn"],["(","op"],["ai"],[", ","op"],["interner"],[".","op"],["line_tokens","fn"],["(&","op"],["h"],[".","op"],["rows"],["[","op"],["ai"],["].","op"],["text"],["));","op"]]]}
+{"t":"row","k":"ctx","ol":84,"nl":119,"r":[[" ",["    "],["}","op"]]]}
 {"t":"row","k":"add","nl":120}
-{"t":"row","k":"ctx","ol":85,"nl":121,"r":[[" ","    ",["let mut ","kw"],"add_runs",[": ","op"],["Vec","ty"],["<","op"],["AddRun","ty"],["> = ","op"],["Vec","ty"],["::","op"],["new","fn"],["();","op"]]]}
-{"t":"row","k":"ctx","ol":86,"nl":122,"r":[[" ","    ",["let mut ","kw"],"i ",["= ","op"],["0","num"],[";","op"]]]}
-{"t":"row","k":"ctx","ol":87,"nl":123,"r":[[" ","    ",["while ","kw"],"i ",["< ","op"],"pending_adds",[".","op"],["len","fn"],["() {","op"]]]}
-{"t":"row","k":"ctx","ol":88,"nl":124,"r":[[" ","        ",["let mut ","kw"],"run ",["= ","op"],"vec",["![","op"],"pending_adds",["[","op"],"i",["]];","op"]]]}
+{"t":"row","k":"ctx","ol":85,"nl":121,"r":[[" ",["    "],["let mut ","kw"],["add_runs"],[": ","op"],["Vec","ty"],["<","op"],["AddRun","ty"],["> = ","op"],["Vec","ty"],["::","op"],["new","fn"],["();","op"]]]}
+{"t":"row","k":"ctx","ol":86,"nl":122,"r":[[" ",["    "],["let mut ","kw"],["i "],["= ","op"],["0","num"],[";","op"]]]}
+{"t":"row","k":"ctx","ol":87,"nl":123,"r":[[" ",["    "],["while ","kw"],["i "],["< ","op"],["pending_adds"],[".","op"],["len","fn"],["() {","op"]]]}
+{"t":"row","k":"ctx","ol":88,"nl":124,"r":[[" ",["        "],["let mut ","kw"],["run "],["= ","op"],["vec"],["![","op"],["pending_adds"],["[","op"],["i"],["]];","op"]]]}
 {"t":"hunk_header","oldStart":96,"oldCount":16,"newStart":132,"newCount":31,"rowCount":31}
-{"t":"row","k":"ctx","ol":96,"nl":132,"r":[[" ","            i ",["+= ","op"],["1","num"],[";","op"]]]}
-{"t":"row","k":"ctx","ol":97,"nl":133,"r":[[" ","            run",[".","op"],["push","fn"],["(","op"],"pending_adds",["[","op"],"i",["]);","op"]]]}
-{"t":"row","k":"ctx","ol":98,"nl":134,"r":[[" ","        ",["}","op"]]]}
-{"t":"row","k":"ctx","ol":99,"nl":135,"r":[[" ","        ",["let mut ","kw"],"content_prefix ",["= ","op"],["Vec","ty"],["::","op"],["with_capacity","fn"],["(","op"],"run",[".","op"],["len","fn"],["() + ","op"],["1","num"],[");","op"]]]}
-{"t":"row","k":"add","nl":136,"r":[["+","        ",["let mut ","kw"],"chars_prefix ",["= ","op"],["Vec","ty"],["::","op"],["with_capacity","fn"],["(","op"],"run",[".","op"],["len","fn"],["() + ","op"],["1","num"],[");","op"]]]}
-{"t":"row","k":"add","nl":137,"r":[["+","        ",["let mut ","kw"],"tok_prefix ",["= ","op"],["Vec","ty"],["::","op"],["with_capacity","fn"],["(","op"],"run",[".","op"],["len","fn"],["() + ","op"],["1","num"],[");","op"]]]}
-{"t":"row","k":"add","nl":138,"r":[["+","        ",["let mut ","kw"],"ids ",["= ","op"],["Vec","ty"],["::","op"],["new","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":139,"r":[["+","        ",["let mut ","kw"],"tok_chars ",["= ","op"],["Vec","ty"],["::","op"],["new","fn"],["();","op"]]]}
-{"t":"row","k":"ctx","ol":100,"nl":140,"r":[[" ","        content_prefix",[".","op"],["push","fn"],["(","op"],["0","num"],[");","op"]]]}
-{"t":"row","k":"add","nl":141,"r":[["+","        chars_prefix",[".","op"],["push","fn"],["(","op"],["0","num"],[");","op"]]]}
-{"t":"row","k":"add","nl":142,"r":[["+","        tok_prefix",[".","op"],["push","fn"],["(","op"],["0","num"],[");","op"]]]}
-{"t":"row","k":"ctx","ol":101,"nl":143,"r":[[" ","        ",["for ","kw"],["&","op"],"ai ",["in ","kw"],["&","op"],"run ",["{","op"]]]}
-{"t":"row","k":"mod","ol":102,"nl":144,"r":[[" ","            ",["let ","kw"]],["-","last"],["+","at"],[" ",[" = ","op"]],["-","*"],["<","content_prefix"],["-",".last"],["+","add_tokens",[".","op"],["get","fn"]],[" ",["(","op"]],["+",["&","op"],"ai"],[" ",[").","op"],["unwrap","fn"],["();","op"]]],"g":{"id":1,"slot":0,"n":1,"m":2}}
-{"t":"row","k":"add","nl":145,"r":[["+","            "],[">","content_prefix"]],"g":{"id":1,"slot":1,"n":1,"m":2}}
-{"t":"row","k":"mod","ol":103,"nl":146,"r":[["+","    "],[" ","            "],["+",[".","op"],["push","fn"],["(*","op"]],[" ","content_prefix",[".","op"]],["-","push("],[" ",["last","fn"]],["+",["().","op"],["unwrap","fn"],["()","op"]],[" ",[" + ","op"],["content_char_len","fn"],["(&","op"],"h",[".","op"],"rows",["[","op"],"ai",["].","op"],"text",["));","op"]]]}
-{"t":"row","k":"add","nl":147,"r":[["+","            chars_prefix",[".","op"],["push","fn"],["(*","op"],"chars_prefix",[".","op"],["last","fn"],["().","op"],["unwrap","fn"],["() + ","op"],"at",[".","op"],"chars",[");","op"]]]}
-{"t":"row","k":"add","nl":148,"r":[["+","            ids",[".","op"],["extend_from_slice","fn"],["(&","op"],"at",[".","op"],"ids",[");","op"]]]}
-{"t":"row","k":"add","nl":149,"r":[["+","            tok_chars",[".","op"],["extend_from_slice","fn"],["(&","op"],"at",[".","op"],"token_chars",[");","op"]]]}
-{"t":"row","k":"add","nl":150,"r":[["+","            tok_prefix",[".","op"],["push","fn"],["(","op"],"ids",[".","op"],["len","fn"],["());","op"]]]}
-{"t":"row","k":"ctx","ol":104,"nl":151,"r":[[" ","        ",["}","op"]]]}
-{"t":"row","k":"ctx","ol":105,"nl":152,"r":[[" ","        add_runs",[".","op"],["push","fn"],["(","op"],["AddRun ","ty"],["{","op"]]]}
-{"t":"row","k":"ctx","ol":106,"nl":153,"r":[[" ","            adds",[": ","op"],"run",[",","op"]]]}
-{"t":"row","k":"ctx","ol":107,"nl":154,"r":[[" ","            content_prefix",[",","op"]]]}
-{"t":"row","k":"add","nl":155,"r":[["+","            ids",[",","op"]]]}
-{"t":"row","k":"add","nl":156,"r":[["+","            tok_chars",[",","op"]]]}
-{"t":"row","k":"add","nl":157,"r":[["+","            tok_prefix",[",","op"]]]}
-{"t":"row","k":"add","nl":158,"r":[["+","            chars_prefix",[",","op"]]]}
-{"t":"row","k":"ctx","ol":108,"nl":159,"r":[[" ","        ",["});","op"]]]}
-{"t":"row","k":"ctx","ol":109,"nl":160,"r":[[" ","        i ",["+= ","op"],["1","num"],[";","op"]]]}
-{"t":"row","k":"ctx","ol":110,"nl":161,"r":[[" ","    ",["}","op"]]]}
-{"t":"row","k":"ctx","ol":111,"nl":162,"r":[[" ","    ",["let mut ","kw"],"pair_of",[": ","op"],["HashMap","ty"],["<","op"],["usize","ty"],[", ","op"],["usize","ty"],["> = ","op"],["HashMap","ty"],["::","op"],["new","fn"],["(); ","op"],["// add row id -> del row id","com"]]]}
+{"t":"row","k":"ctx","ol":96,"nl":132,"r":[[" ",["            i "],["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"ctx","ol":97,"nl":133,"r":[[" ",["            run"],[".","op"],["push","fn"],["(","op"],["pending_adds"],["[","op"],["i"],["]);","op"]]]}
+{"t":"row","k":"ctx","ol":98,"nl":134,"r":[[" ",["        "],["}","op"]]]}
+{"t":"row","k":"ctx","ol":99,"nl":135,"r":[[" ",["        "],["let mut ","kw"],["content_prefix "],["= ","op"],["Vec","ty"],["::","op"],["with_capacity","fn"],["(","op"],["run"],[".","op"],["len","fn"],["() + ","op"],["1","num"],[");","op"]]]}
+{"t":"row","k":"add","nl":136,"r":[["+",["        "],["let mut ","kw"],["chars_prefix "],["= ","op"],["Vec","ty"],["::","op"],["with_capacity","fn"],["(","op"],["run"],[".","op"],["len","fn"],["() + ","op"],["1","num"],[");","op"]]]}
+{"t":"row","k":"add","nl":137,"r":[["+",["        "],["let mut ","kw"],["tok_prefix "],["= ","op"],["Vec","ty"],["::","op"],["with_capacity","fn"],["(","op"],["run"],[".","op"],["len","fn"],["() + ","op"],["1","num"],[");","op"]]]}
+{"t":"row","k":"add","nl":138,"r":[["+",["        "],["let mut ","kw"],["ids "],["= ","op"],["Vec","ty"],["::","op"],["new","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":139,"r":[["+",["        "],["let mut ","kw"],["tok_chars "],["= ","op"],["Vec","ty"],["::","op"],["new","fn"],["();","op"]]]}
+{"t":"row","k":"ctx","ol":100,"nl":140,"r":[[" ",["        content_prefix"],[".","op"],["push","fn"],["(","op"],["0","num"],[");","op"]]]}
+{"t":"row","k":"add","nl":141,"r":[["+",["        chars_prefix"],[".","op"],["push","fn"],["(","op"],["0","num"],[");","op"]]]}
+{"t":"row","k":"add","nl":142,"r":[["+",["        tok_prefix"],[".","op"],["push","fn"],["(","op"],["0","num"],[");","op"]]]}
+{"t":"row","k":"ctx","ol":101,"nl":143,"r":[[" ",["        "],["for ","kw"],["&","op"],["ai "],["in ","kw"],["&","op"],["run "],["{","op"]]]}
+{"t":"row","k":"mod","ol":102,"nl":144,"r":[[" ",["            "],["let ","kw"]],["-",["last"]],["+",["at"]],[" ",[" = ","op"]],["-",["*"]],["<",["content_prefix"]],["-",[".last"]],["+",["add_tokens"],[".","op"],["get","fn"]],[" ",["(","op"]],["+",["&","op"],["ai"]],[" ",[").","op"],["unwrap","fn"],["();","op"]]],"g":{"id":1,"slot":0,"n":1,"m":2}}
+{"t":"row","k":"add","nl":145,"r":[["+",["            "]],[">",["content_prefix"]]],"g":{"id":1,"slot":1,"n":1,"m":2}}
+{"t":"row","k":"mod","ol":103,"nl":146,"r":[["+",["    "]],[" ",["            "]],["+",[".","op"],["push","fn"],["(*","op"]],[" ",["content_prefix"],[".","op"]],["-",["push("]],[" ",["last","fn"]],["+",["().","op"],["unwrap","fn"],["()","op"]],[" ",[" + ","op"],["content_char_len","fn"],["(&","op"],["h"],[".","op"],["rows"],["[","op"],["ai"],["].","op"],["text"],["));","op"]]]}
+{"t":"row","k":"add","nl":147,"r":[["+",["            chars_prefix"],[".","op"],["push","fn"],["(*","op"],["chars_prefix"],[".","op"],["last","fn"],["().","op"],["unwrap","fn"],["() + ","op"],["at"],[".","op"],["chars"],[");","op"]]]}
+{"t":"row","k":"add","nl":148,"r":[["+",["            ids"],[".","op"],["extend_from_slice","fn"],["(&","op"],["at"],[".","op"],["ids"],[");","op"]]]}
+{"t":"row","k":"add","nl":149,"r":[["+",["            tok_chars"],[".","op"],["extend_from_slice","fn"],["(&","op"],["at"],[".","op"],["token_chars"],[");","op"]]]}
+{"t":"row","k":"add","nl":150,"r":[["+",["            tok_prefix"],[".","op"],["push","fn"],["(","op"],["ids"],[".","op"],["len","fn"],["());","op"]]]}
+{"t":"row","k":"ctx","ol":104,"nl":151,"r":[[" ",["        "],["}","op"]]]}
+{"t":"row","k":"ctx","ol":105,"nl":152,"r":[[" ",["        add_runs"],[".","op"],["push","fn"],["(","op"],["AddRun ","ty"],["{","op"]]]}
+{"t":"row","k":"ctx","ol":106,"nl":153,"r":[[" ",["            adds"],[": ","op"],["run"],[",","op"]]]}
+{"t":"row","k":"ctx","ol":107,"nl":154,"r":[[" ",["            content_prefix"],[",","op"]]]}
+{"t":"row","k":"add","nl":155,"r":[["+",["            ids"],[",","op"]]]}
+{"t":"row","k":"add","nl":156,"r":[["+",["            tok_chars"],[",","op"]]]}
+{"t":"row","k":"add","nl":157,"r":[["+",["            tok_prefix"],[",","op"]]]}
+{"t":"row","k":"add","nl":158,"r":[["+",["            chars_prefix"],[",","op"]]]}
+{"t":"row","k":"ctx","ol":108,"nl":159,"r":[[" ",["        "],["});","op"]]]}
+{"t":"row","k":"ctx","ol":109,"nl":160,"r":[[" ",["        i "],["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"ctx","ol":110,"nl":161,"r":[[" ",["    "],["}","op"]]]}
+{"t":"row","k":"ctx","ol":111,"nl":162,"r":[[" ",["    "],["let mut ","kw"],["pair_of"],[": ","op"],["HashMap","ty"],["<","op"],["usize","ty"],[", ","op"],["usize","ty"],["> = ","op"],["HashMap","ty"],["::","op"],["new","fn"],["(); ","op"],["// add row id -> del row id","com"]]]}
 {"t":"hunk_header","oldStart":123,"oldCount":17,"newStart":174,"newCount":8,"rowCount":17}
-{"t":"row","k":"ctx","ol":123,"nl":174,"r":[[" ","    ",["// the add fills — instead of the first del pairing while the rest","com"]]]}
-{"t":"row","k":"ctx","ol":124,"nl":175,"r":[[" ","    ",["// floats as ","com"],["`","dlm"],["-","op"],["`","dlm"],[" rows after the closed method.","com"]]]}
-{"t":"row","k":"ctx","ol":125,"nl":176,"r":[[" ","    ",["let mut ","kw"],"reverse_stretch_of",[": ","op"],["HashMap","ty"],["<","op"],["usize","ty"],[", ","op"],["Vec","ty"],["<","op"],["usize","ty"],[">> = ","op"],["HashMap","ty"],["::","op"],["new","fn"],["(); ","op"],["// del row id -> the run","com"]]]}
+{"t":"row","k":"ctx","ol":123,"nl":174,"r":[[" ",["    "],["// the add fills — instead of the first del pairing while the rest","com"]]]}
+{"t":"row","k":"ctx","ol":124,"nl":175,"r":[[" ",["    "],["// floats as ","com"],["`","dlm"],["-","op"],["`","dlm"],[" rows after the closed method.","com"]]]}
+{"t":"row","k":"ctx","ol":125,"nl":176,"r":[[" ",["    "],["let mut ","kw"],["reverse_stretch_of"],[": ","op"],["HashMap","ty"],["<","op"],["usize","ty"],[", ","op"],["Vec","ty"],["<","op"],["usize","ty"],[">> = ","op"],["HashMap","ty"],["::","op"],["new","fn"],["(); ","op"],["// del row id -> the run","com"]]]}
 {"t":"row","k":"ctx","ol":126,"nl":177}
-{"t":"row","k":"mov","ol":127,"r":[["-","    // The dels' row ids, in order — the TS iterates `h.rows`."]],"ms":"src"}
-{"t":"row","k":"mov","ol":128,"r":[["-","    let del_ids: Vec<usize> = h"]],"ms":"src"}
-{"t":"row","k":"mov","ol":129,"r":[["-","        .rows"]],"ms":"src"}
-{"t":"row","k":"mov","ol":130,"r":[["-","        .iter()"]],"ms":"src"}
-{"t":"row","k":"mov","ol":131,"r":[["-","        .enumerate()"]],"ms":"src"}
-{"t":"row","k":"mov","ol":132,"r":[["-","        .filter(|(_, r)| r.kind == RowKind::Del)"]],"ms":"src"}
-{"t":"row","k":"mov","ol":133,"r":[["-","        .map(|(i, _)| i)"]],"ms":"src"}
-{"t":"row","k":"mov","ol":134,"r":[["-","        .collect();"]],"ms":"src"}
+{"t":"row","k":"mov","ol":127,"r":[["-",["    // The dels' row ids, in order — the TS iterates `h.rows`."]]],"ms":"src"}
+{"t":"row","k":"mov","ol":128,"r":[["-",["    let del_ids: Vec<usize> = h"]]],"ms":"src"}
+{"t":"row","k":"mov","ol":129,"r":[["-",["        .rows"]]],"ms":"src"}
+{"t":"row","k":"mov","ol":130,"r":[["-",["        .iter()"]]],"ms":"src"}
+{"t":"row","k":"mov","ol":131,"r":[["-",["        .enumerate()"]]],"ms":"src"}
+{"t":"row","k":"mov","ol":132,"r":[["-",["        .filter(|(_, r)| r.kind == RowKind::Del)"]]],"ms":"src"}
+{"t":"row","k":"mov","ol":133,"r":[["-",["        .map(|(i, _)| i)"]]],"ms":"src"}
+{"t":"row","k":"mov","ol":134,"r":[["-",["        .collect();"]]],"ms":"src"}
 {"t":"row","k":"del","ol":135}
-{"t":"row","k":"ctx","ol":136,"nl":178,"r":[[" ","    ",["for ","kw"],["&","op"],"ri ",["in ","kw"],["&","op"],"del_ids ",["{","op"]]]}
-{"t":"row","k":"ctx","ol":137,"nl":179,"r":[[" ","        ",["let ","kw"],"r ",["= &","op"],"h",[".","op"],"rows",["[","op"],"ri",["];","op"]]]}
-{"t":"row","k":"ctx","ol":138,"nl":180,"r":[[" ","        ",["if ","kw"],"r",[".","op"],"moved ",["{","op"]]]}
-{"t":"row","k":"ctx","ol":139,"nl":181,"r":[[" ","            ",["continue","kw"],[";","op"]]]}
+{"t":"row","k":"ctx","ol":136,"nl":178,"r":[[" ",["    "],["for ","kw"],["&","op"],["ri "],["in ","kw"],["&","op"],["del_ids "],["{","op"]]]}
+{"t":"row","k":"ctx","ol":137,"nl":179,"r":[[" ",["        "],["let ","kw"],["r "],["= &","op"],["h"],[".","op"],["rows"],["[","op"],["ri"],["];","op"]]]}
+{"t":"row","k":"ctx","ol":138,"nl":180,"r":[[" ",["        "],["if ","kw"],["r"],[".","op"],["moved "],["{","op"]]]}
+{"t":"row","k":"ctx","ol":139,"nl":181,"r":[[" ",["            "],["continue","kw"],[";","op"]]]}
 {"t":"hunk_header","oldStart":165,"oldCount":10,"newStart":207,"newCount":16,"rowCount":16}
-{"t":"row","k":"ctx","ol":165,"nl":207,"r":[[" ","            ",["&& ","op"],"new_content",[".","op"],["is_some_and","fn"],["(|","op"],"c",["| ","op"],"c",[".","op"],["iter","fn"],["().","op"],["any","fn"],["(|","op"],"l",["| ","op"],"l",[".","op"],["trim","fn"],["() == ","op"],"r_trim",["))","op"]]]}
-{"t":"row","k":"ctx","ol":166,"nl":208,"r":[[" ","        ",["{","op"]]]}
-{"t":"row","k":"ctx","ol":167,"nl":209,"r":[[" ","            ",["continue","kw"],[";","op"]]]}
-{"t":"row","k":"ctx","ol":168,"nl":210,"r":[[" ","        ",["}","op"]]]}
-{"t":"row","k":"add","nl":211,"r":[["+","        ",["// The del's tail-ness and fn are FIXED per del — hoisted out of the","com"]]]}
-{"t":"row","k":"add","nl":212,"r":[["+","        ",["// candidate loop (the brace bonus needs them; recomputing the","com"]]]}
-{"t":"row","k":"add","nl":213,"r":[["+","        ",["// backward fn scan per candidate cost as much as the LCS it bounds).","com"]]]}
-{"t":"row","k":"add","nl":214,"r":[["+","        ",["let ","kw"],"del_is_tail ",["= ","op"],["is_tail_before_closing","fn"],["(","op"],"r",[".","op"],"old_line",[", ","op"],["true","kw"],[", ","op"],"old_content",[", ","op"],"new_content",[");","op"]]]}
-{"t":"row","k":"add","nl":215,"r":[["+","        ",["let ","kw"],"del_fn ",["= ","op"],["fn_of","fn"],["(","op"],"old_content",[", ","op"],"r",[".","op"],"old_line",[");","op"]]]}
-{"t":"row","k":"ctx","ol":169,"nl":216,"r":[[" ","        ",["let mut ","kw"],"best",[": ","op"],["Option","ty"],["<","op"],["usize","ty"],["> = ","op"],["None","ty"],["; ","op"],["// add row id","com"]]]}
-{"t":"row","k":"ctx","ol":170,"nl":217,"r":[[" ","        ",["let mut ","kw"],"best_score ",["= ","op"],["0.15","num"],["; ","op"],["// threshold: meaningful replacements only","com"]]]}
-{"t":"row","k":"add","nl":218,"r":[["+","        ",["let ","kw"],"del_set",[": ","op"],"std",["::","op"],"collections",["::","op"],["HashSet","ty"],["<","op"],["u32","ty"],["> = ","op"],"del_tokens",["[&","op"],"ri",["].","op"],"ids",[".","op"],["iter","fn"],["().","op"],["copied","fn"],["().","op"],["collect","fn"],["();","op"]]]}
-{"t":"row","k":"ctx","ol":171,"nl":219,"r":[[" ","        ",["let mut ","kw"],"best_run",[": ","op"],["Option","ty"],["<","op"],["Vec","ty"],["<","op"],["usize","ty"],[">> = ","op"],["None","ty"],[";","op"]]]}
-{"t":"row","k":"ctx","ol":172,"nl":220,"r":[[" ","        ",["let mut ","kw"],"best_run_score ",["= ","op"],["0.25","num"],["; ","op"],["// the stretch threshold: the run must read","com"]]]}
-{"t":"row","k":"ctx","ol":173,"nl":221,"r":[[" ","        ",["// as \"the same line\" restructured across the added rows.","com"]]]}
-{"t":"row","k":"ctx","ol":174,"nl":222,"r":[[" ","        ",["for ","kw"],["&","op"],"ai ",["in ","kw"],["&","op"],"pending_adds ",["{","op"]]]}
+{"t":"row","k":"ctx","ol":165,"nl":207,"r":[[" ",["            "],["&& ","op"],["new_content"],[".","op"],["is_some_and","fn"],["(|","op"],["c"],["| ","op"],["c"],[".","op"],["iter","fn"],["().","op"],["any","fn"],["(|","op"],["l"],["| ","op"],["l"],[".","op"],["trim","fn"],["() == ","op"],["r_trim"],["))","op"]]]}
+{"t":"row","k":"ctx","ol":166,"nl":208,"r":[[" ",["        "],["{","op"]]]}
+{"t":"row","k":"ctx","ol":167,"nl":209,"r":[[" ",["            "],["continue","kw"],[";","op"]]]}
+{"t":"row","k":"ctx","ol":168,"nl":210,"r":[[" ",["        "],["}","op"]]]}
+{"t":"row","k":"add","nl":211,"r":[["+",["        "],["// The del's tail-ness and fn are FIXED per del — hoisted out of the","com"]]]}
+{"t":"row","k":"add","nl":212,"r":[["+",["        "],["// candidate loop (the brace bonus needs them; recomputing the","com"]]]}
+{"t":"row","k":"add","nl":213,"r":[["+",["        "],["// backward fn scan per candidate cost as much as the LCS it bounds).","com"]]]}
+{"t":"row","k":"add","nl":214,"r":[["+",["        "],["let ","kw"],["del_is_tail "],["= ","op"],["is_tail_before_closing","fn"],["(","op"],["r"],[".","op"],["old_line"],[", ","op"],["true","kw"],[", ","op"],["old_content"],[", ","op"],["new_content"],[");","op"]]]}
+{"t":"row","k":"add","nl":215,"r":[["+",["        "],["let ","kw"],["del_fn "],["= ","op"],["fn_of","fn"],["(","op"],["old_content"],[", ","op"],["r"],[".","op"],["old_line"],[");","op"]]]}
+{"t":"row","k":"ctx","ol":169,"nl":216,"r":[[" ",["        "],["let mut ","kw"],["best"],[": ","op"],["Option","ty"],["<","op"],["usize","ty"],["> = ","op"],["None","ty"],["; ","op"],["// add row id","com"]]]}
+{"t":"row","k":"ctx","ol":170,"nl":217,"r":[[" ",["        "],["let mut ","kw"],["best_score "],["= ","op"],["0.15","num"],["; ","op"],["// threshold: meaningful replacements only","com"]]]}
+{"t":"row","k":"add","nl":218,"r":[["+",["        "],["let ","kw"],["del_set"],[": ","op"],["std"],["::","op"],["collections"],["::","op"],["HashSet","ty"],["<","op"],["u32","ty"],["> = ","op"],["del_tokens"],["[&","op"],["ri"],["].","op"],["ids"],[".","op"],["iter","fn"],["().","op"],["copied","fn"],["().","op"],["collect","fn"],["();","op"]]]}
+{"t":"row","k":"ctx","ol":171,"nl":219,"r":[[" ",["        "],["let mut ","kw"],["best_run"],[": ","op"],["Option","ty"],["<","op"],["Vec","ty"],["<","op"],["usize","ty"],[">> = ","op"],["None","ty"],[";","op"]]]}
+{"t":"row","k":"ctx","ol":172,"nl":220,"r":[[" ",["        "],["let mut ","kw"],["best_run_score "],["= ","op"],["0.25","num"],["; ","op"],["// the stretch threshold: the run must read","com"]]]}
+{"t":"row","k":"ctx","ol":173,"nl":221,"r":[[" ",["        "],["// as \"the same line\" restructured across the added rows.","com"]]]}
+{"t":"row","k":"ctx","ol":174,"nl":222,"r":[[" ",["        "],["for ","kw"],["&","op"],["ai "],["in ","kw"],["&","op"],["pending_adds "],["{","op"]]]}
 {"t":"hunk_header","oldStart":182,"oldCount":29,"newStart":230,"newCount":8,"rowCount":29}
-{"t":"row","k":"ctx","ol":182,"nl":230,"r":[[" ","                ",["{","op"]]]}
-{"t":"row","k":"ctx","ol":183,"nl":231,"r":[[" ","                    ",["continue","kw"],["; ","op"],["// a reflow del — its text is verbatim inside the add","com"]]]}
-{"t":"row","k":"ctx","ol":184,"nl":232,"r":[[" ","                ",["}","op"]]]}
-{"t":"row","k":"ctx","ol":185,"nl":233,"r":[[" ","            ",["}","op"]]]}
-{"t":"row","k":"del","ol":186,"r":[["-","            // A fragment pair: the add's content is (almost) entirely matched"]]}
-{"t":"row","k":"del","ol":187,"r":[["-","            // inside the del with weak overall similarity — the one-line `use`"]]}
-{"t":"row","k":"del","ol":188,"r":[["-","            // statement split into a 7-line block, and this add is one"]]}
-{"t":"row","k":"del","ol":189,"r":[["-","            // arbitrary fragment of it. Pairing it as \"the\" replacement"]]}
-{"t":"row","k":"del","ol":190,"r":[["-","            // renders the mod as the whole old line struck against one new"]]}
-{"t":"row","k":"del","ol":191,"r":[["-","            // fragment — misleading. Large-overlap pairs (`resolved_layers` →"]]}
-{"t":"row","k":"del","ol":192,"r":[["-","            // `layers`, a shortened line) keep the add-fraction high but score"]]}
-{"t":"row","k":"del","ol":193,"r":[["-","            // well above this band; a growth pair (`None` → `return None;`)"]]}
-{"t":"row","k":"del","ol":194,"r":[["-","            // matches only part of the add and is unaffected. A ONE-TO-ONE"]]}
-{"t":"row","k":"del","ol":195,"r":[["-","            // rename (`.resolved_layers` → `.layers` — the del has a single"]]}
-{"t":"row","k":"del","ol":196,"r":[["-","            // candidate add) is never a split: the rejection applies only"]]}
-{"t":"row","k":"del","ol":197,"r":[["-","            // when the old line's content could be spread across several"]]}
-{"t":"row","k":"del","ol":198,"r":[["-","            // additions."]]}
-{"t":"row","k":"del","ol":199,"r":[["-","            let parts = line_similarity_parts(&r.text, &a.text);"]]}
-{"t":"row","k":"del","ol":200,"r":[["-","            if parts.add_total > 0"]]}
-{"t":"row","k":"del","ol":201,"r":[["-","                && parts.add_matched as f64 >= parts.add_total as f64 * 0.8"]]}
-{"t":"row","k":"del","ol":202,"r":[["-","                && parts.sim < 0.5"]]}
-{"t":"row","k":"del","ol":203,"r":[["-","                && pending_adds.len() > 1"]]}
-{"t":"row","k":"del","ol":204,"r":[["-","            {"]]}
-{"t":"row","k":"del","ol":205,"r":[["-","                continue;"]]}
-{"t":"row","k":"del","ol":206,"r":[["-","            }"]]}
-{"t":"row","k":"ctx","ol":207,"nl":234,"r":[[" ","            ",["// A ","com"],["`","dlm"],["return","kw"],["`","dlm"],[" pairs with a ","com"],["`","dlm"],["return","kw"],["`","dlm"],[" — the old `return","com"]]]}
-{"t":"row","k":"ctx","ol":208,"nl":235,"r":[[" ","            ",["// self.results…","com"],["`","dlm"]," must ",["match ","kw"],"the new ",["`","dlm"],["return None;","com"],["`","dlm"]," ",["(","op"],["`","dlm"],["return ` +","com"]]]}
-{"t":"row","k":"ctx","ol":209,"nl":236,"r":[[" ","            ",["// struck expr + fill + ","com"],["`","dlm"],[";","op"],["`","dlm"],["), not a nearby pop line that merely","com"]]]}
-{"t":"row","k":"ctx","ol":210,"nl":237,"r":[[" ","            ",["// shares ","com"],["`","dlm"],["self","kw"],[".","op"],["`","dlm"],["/","com"],["`","dlm"],["borrow_mut","fn"],["()","op"],["`","dlm"],["/","com"],["`","dlm"],"key",["`","dlm"],[" fragments. Definitive:","com"]]]}
+{"t":"row","k":"ctx","ol":182,"nl":230,"r":[[" ",["                "],["{","op"]]]}
+{"t":"row","k":"ctx","ol":183,"nl":231,"r":[[" ",["                    "],["continue","kw"],["; ","op"],["// a reflow del — its text is verbatim inside the add","com"]]]}
+{"t":"row","k":"ctx","ol":184,"nl":232,"r":[[" ",["                "],["}","op"]]]}
+{"t":"row","k":"ctx","ol":185,"nl":233,"r":[[" ",["            "],["}","op"]]]}
+{"t":"row","k":"del","ol":186,"r":[["-",["            // A fragment pair: the add's content is (almost) entirely matched"]]]}
+{"t":"row","k":"del","ol":187,"r":[["-",["            // inside the del with weak overall similarity — the one-line `use`"]]]}
+{"t":"row","k":"del","ol":188,"r":[["-",["            // statement split into a 7-line block, and this add is one"]]]}
+{"t":"row","k":"del","ol":189,"r":[["-",["            // arbitrary fragment of it. Pairing it as \"the\" replacement"]]]}
+{"t":"row","k":"del","ol":190,"r":[["-",["            // renders the mod as the whole old line struck against one new"]]]}
+{"t":"row","k":"del","ol":191,"r":[["-",["            // fragment — misleading. Large-overlap pairs (`resolved_layers` →"]]]}
+{"t":"row","k":"del","ol":192,"r":[["-",["            // `layers`, a shortened line) keep the add-fraction high but score"]]]}
+{"t":"row","k":"del","ol":193,"r":[["-",["            // well above this band; a growth pair (`None` → `return None;`)"]]]}
+{"t":"row","k":"del","ol":194,"r":[["-",["            // matches only part of the add and is unaffected. A ONE-TO-ONE"]]]}
+{"t":"row","k":"del","ol":195,"r":[["-",["            // rename (`.resolved_layers` → `.layers` — the del has a single"]]]}
+{"t":"row","k":"del","ol":196,"r":[["-",["            // candidate add) is never a split: the rejection applies only"]]]}
+{"t":"row","k":"del","ol":197,"r":[["-",["            // when the old line's content could be spread across several"]]]}
+{"t":"row","k":"del","ol":198,"r":[["-",["            // additions."]]]}
+{"t":"row","k":"del","ol":199,"r":[["-",["            let parts = line_similarity_parts(&r.text, &a.text);"]]]}
+{"t":"row","k":"del","ol":200,"r":[["-",["            if parts.add_total > 0"]]]}
+{"t":"row","k":"del","ol":201,"r":[["-",["                && parts.add_matched as f64 >= parts.add_total as f64 * 0.8"]]]}
+{"t":"row","k":"del","ol":202,"r":[["-",["                && parts.sim < 0.5"]]]}
+{"t":"row","k":"del","ol":203,"r":[["-",["                && pending_adds.len() > 1"]]]}
+{"t":"row","k":"del","ol":204,"r":[["-",["            {"]]]}
+{"t":"row","k":"del","ol":205,"r":[["-",["                continue;"]]]}
+{"t":"row","k":"del","ol":206,"r":[["-",["            }"]]]}
+{"t":"row","k":"ctx","ol":207,"nl":234,"r":[[" ",["            "],["// A ","com"],["`","dlm"],["return","kw"],["`","dlm"],[" pairs with a ","com"],["`","dlm"],["return","kw"],["`","dlm"],[" — the old `return","com"]]]}
+{"t":"row","k":"ctx","ol":208,"nl":235,"r":[[" ",["            "],["// self.results…","com"],["`","dlm"],[" must "],["match ","kw"],["the new "],["`","dlm"],["return None;","com"],["`","dlm"],[" "],["(","op"],["`","dlm"],["return ` +","com"]]]}
+{"t":"row","k":"ctx","ol":209,"nl":236,"r":[[" ",["            "],["// struck expr + fill + ","com"],["`","dlm"],[";","op"],["`","dlm"],["), not a nearby pop line that merely","com"]]]}
+{"t":"row","k":"ctx","ol":210,"nl":237,"r":[[" ",["            "],["// shares ","com"],["`","dlm"],["self","kw"],[".","op"],["`","dlm"],["/","com"],["`","dlm"],["borrow_mut","fn"],["()","op"],["`","dlm"],["/","com"],["`","dlm"],["key"],["`","dlm"],[" fragments. Definitive:","com"]]]}
 {"t":"hunk_header","oldStart":214,"oldCount":23,"newStart":241,"newCount":70,"rowCount":78}
-{"t":"row","k":"ctx","ol":214,"nl":241,"r":[[" ","            ",["// before the ","com"],["`","dlm"],["}","op"],["`","dlm"],[" (","com"],["`","dlm"],["~~","op"],["None","ty"],["~~","op"],["Some","ty"],["(","op"],"result",[")","op"],["`","dlm"],["), not a mid-block","com"]]]}
-{"t":"row","k":"ctx","ol":215,"nl":242,"r":[[" ","            ",["// ","com"],["`","dlm"],["return ","kw"],["None","ty"],[";","op"],["`","dlm"],[" that merely shares the word. When several tails","com"]]]}
-{"t":"row","k":"ctx","ol":216,"nl":243,"r":[[" ","            ",["// tie, the one anchored in the same surrounding context wins","com"]]]}
-{"t":"row","k":"ctx","ol":217,"nl":244,"r":[[" ","            ",["// (the pops before both ","com"],["`","dlm"],["None","ty"],["`","dlm"],[" and ","com"],["`","dlm"],["Some","ty"],["(","op"],"result",[")","op"],["`","dlm"],[").","com"]]]}
-{"t":"row","k":"del","ol":218,"r":[["-","            let brace_tail = is_tail_before_closing(r.old_line, true, old_content, new_content)"]]}
-{"t":"row","k":"del","ol":219,"r":[["-","                && is_tail_before_closing(a.new_line, false, old_content, new_content);"]]}
-{"t":"row","k":"del","ol":220,"r":[["-","            // The tail's fn must match the del's fn — the blank line between"]]}
-{"t":"row","k":"del","ol":221,"r":[["-","            // fn bodies is the section boundary (`Some(result)` is in"]]}
-{"t":"row","k":"del","ol":222,"r":[["-","            // `lookup`, the same fn as the old `None`; the `epoch` fn's"]]}
-{"t":"row","k":"del","ol":223,"r":[["-","            // tail is a different fn)."]]}
-{"t":"row","k":"del","ol":224,"r":[["-","            let same_fn = fn_of(old_content, r.old_line) == fn_of(new_content, a.new_line);"]]}
-{"t":"row","k":"add","nl":245,"r":[["+","            ",["// The bonuses are computed BEFORE the LCS: the sim's upper bound","com"]]]}
-{"t":"row","k":"add","nl":246,"r":[["+","            ",["// (matched ≤ min(ot, nt) chars → sim ≤ min/max) plus the bonuses","com"]]]}
-{"t":"row","k":"add","nl":247,"r":[["+","            ",["// decides whether the LCS can beat the current best at all — the","com"]]]}
-{"t":"row","k":"add","nl":248,"r":[["+","            ",["// pairing's D×A LCS runs collapse to the candidates that could","com"]]]}
-{"t":"row","k":"add","nl":249,"r":[["+","            ",["// actually win.","com"]]]}
-{"t":"row","k":"mod","ol":225,"nl":250,"r":[[" ","            ",["let ","kw"]],["-","score"],["+","return_bonus"],[" ",[" = ","op"],["if","kw"]," r",[".","op"],"text",[".","op"],["trim_start","fn"],["().","op"],["starts_with","fn"],["(","op"],["\"return \"","str"],[")","op"]]]}
-{"t":"row","k":"ctx","ol":226,"nl":251,"r":[[" ","                ",["&& ","op"],"a",[".","op"],"text",[".","op"],["trim_start","fn"],["().","op"],["starts_with","fn"],["(","op"],["\"return \"","str"],[")","op"]]]}
-{"t":"row","k":"ctx","ol":227,"nl":252,"r":[[" ","            ",["{","op"]]]}
-{"t":"row","k":"ctx","ol":228,"nl":253,"r":[[" ","                ",["1.0","num"]]]}
-{"t":"row","k":"ctx","ol":229,"nl":254,"r":[[" ","            ",["} ","op"],["else ","kw"],["{","op"]]]}
-{"t":"row","k":"ctx","ol":230,"nl":255,"r":[[" ","                ",["0.0","num"]]]}
-{"t":"row","k":"del","ol":231,"r":[["-","            } + if brace_tail && same_fn { 1.0 } else { 0.0 }"]]}
-{"t":"row","k":"add","nl":256,"r":[["+","            ",["};","op"]]]}
-{"t":"row","k":"add","nl":257,"r":[["+","            ",["let ","kw"],"dt ",["= &","op"],"del_tokens",["[&","op"],"ri",["];","op"]]]}
-{"t":"row","k":"add","nl":258,"r":[["+","            ",["let ","kw"],"at ",["= &","op"],"add_tokens",["[&","op"],"ai",["];","op"]]]}
-{"t":"row","k":"add","nl":259,"r":[["+","            ",["let ","kw"],"brace_bonus ",["= ","op"],["if ","kw"],"del_is_tail"]]}
-{"t":"row","k":"add","nl":260,"r":[["+","                ",["&& ","op"],["is_tail_before_closing","fn"],["(","op"],"a",[".","op"],"new_line",[", ","op"],["false","kw"],[", ","op"],"old_content",[", ","op"],"new_content",[")","op"]]]}
-{"t":"row","k":"add","nl":261,"r":[["+","                ",["&& ","op"],"del_fn ",["== ","op"],["fn_of","fn"],["(","op"],"new_content",[", ","op"],"a",[".","op"],"new_line",[")","op"]]]}
-{"t":"row","k":"add","nl":262,"r":[["+","            ",["{","op"]]]}
-{"t":"row","k":"add","nl":263,"r":[["+","                ",["1.0","num"]]]}
-{"t":"row","k":"add","nl":264,"r":[["+","            ",["} ","op"],["else ","kw"],["{","op"]]]}
-{"t":"row","k":"add","nl":265,"r":[["+","                ",["0.0","num"]]]}
-{"t":"row","k":"add","nl":266,"r":[["+","            ",["};","op"]]]}
-{"t":"row","k":"add","nl":267,"r":[["+","            ",["let ","kw"],"bonus ",["= ","op"],"return_bonus ",["+ ","op"],"brace_bonus",[";","op"]]]}
-{"t":"row","k":"add","nl":268,"r":[["+","            ",["let ","kw"],"sim_max ",["= ","op"],["if ","kw"],"dt",[".","op"],"tokens",[".","op"],["is_empty","fn"],["() && ","op"],"at",[".","op"],"tokens",[".","op"],["is_empty","fn"],["() {","op"]]]}
-{"t":"row","k":"add","nl":269,"r":[["+","                ",["1.0","num"]," ",["// two blank-ish lines: sim is 1.0 when the trims match","com"]]]}
-{"t":"row","k":"add","nl":270,"r":[["+","            ",["} ","op"],["else if ","kw"],"dt",[".","op"],"chars ",["== ","op"],["0","num"]," ",["|| ","op"],"at",[".","op"],"chars ",["== ","op"],["0","num"]," ",["{","op"]]]}
-{"t":"row","k":"add","nl":271,"r":[["+","                ",["0.0","num"]]]}
-{"t":"row","k":"add","nl":272,"r":[["+","            ",["} ","op"],["else ","kw"],["{","op"]]]}
-{"t":"row","k":"add","nl":273,"r":[["+","                ",["// The TOKEN-PRESENCE upper bound: the LCS pairs EQUAL tokens,","com"]]]}
-{"t":"row","k":"add","nl":274,"r":[["+","                ",["// so the matched chars ≤ the add's tokens whose ids appear in","com"]]]}
-{"t":"row","k":"add","nl":275,"r":[["+","                ",["// the del (and vice versa). Tighter than min/max — the","com"]]]}
-{"t":"row","k":"add","nl":276,"r":[["+","                ",["// pairing's LCS runs collapse to the candidates that share","com"]]]}
-{"t":"row","k":"add","nl":277,"r":[["+","                ",["// actual tokens.","com"]]]}
-{"t":"row","k":"add","nl":278,"r":[["+","                ",["let ","kw"],"add_common",[": ","op"],["usize ","ty"],["= ","op"],"at"]]}
-{"t":"row","k":"add","nl":279,"r":[["+","                    ",[".","op"],"ids"]]}
-{"t":"row","k":"add","nl":280,"r":[["+","                    ",[".","op"],["iter","fn"],["()","op"]]]}
-{"t":"row","k":"add","nl":281,"r":[["+","                    ",[".","op"],["enumerate","fn"],["()","op"]]]}
-{"t":"row","k":"add","nl":282,"r":[["+","                    ",[".","op"],["filter","fn"],["(|(","op"],"_",[", ","op"],"id",[")| ","op"],"del_set",[".","op"],["contains","fn"],["(","op"],"id",["))","op"]]]}
-{"t":"row","k":"add","nl":283,"r":[["+","                    ",[".","op"],["map","fn"],["(|(","op"],"i",[", ","op"],"_",[")| ","op"],"at",[".","op"],"token_chars",["[","op"],"i",["])","op"]]]}
-{"t":"row","k":"add","nl":284,"r":[["+","                    ",[".","op"],["sum","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":285,"r":[["+","                ",["let ","kw"],"add_set",[": ","op"],"std",["::","op"],"collections",["::","op"],["HashSet","ty"],["<","op"],["u32","ty"],["> = ","op"],"at",[".","op"],"ids",[".","op"],["iter","fn"],["().","op"],["copied","fn"],["().","op"],["collect","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":286,"r":[["+","                ",["let ","kw"],"del_common",[": ","op"],["usize ","ty"],["= ","op"],"dt"]]}
-{"t":"row","k":"add","nl":287,"r":[["+","                    ",[".","op"],"ids"]]}
-{"t":"row","k":"add","nl":288,"r":[["+","                    ",[".","op"],["iter","fn"],["()","op"]]]}
-{"t":"row","k":"add","nl":289,"r":[["+","                    ",[".","op"],["enumerate","fn"],["()","op"]]]}
-{"t":"row","k":"add","nl":290,"r":[["+","                    ",[".","op"],["filter","fn"],["(|(","op"],"_",[", ","op"],"id",[")| ","op"],"add_set",[".","op"],["contains","fn"],["(","op"],"id",["))","op"]]]}
-{"t":"row","k":"add","nl":291,"r":[["+","                    ",[".","op"],["map","fn"],["(|(","op"],"i",[", ","op"],"_",[")| ","op"],"dt",[".","op"],"token_chars",["[","op"],"i",["])","op"]]]}
-{"t":"row","k":"add","nl":292,"r":[["+","                    ",[".","op"],["sum","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":293,"r":[["+","                add_common",[".","op"],["min","fn"],["(","op"],"del_common",[") ","op"],["as ","kw"],["f64 ","ty"],["/ ","op"],"dt",[".","op"],"chars",[".","op"],["max","fn"],["(","op"],"at",[".","op"],"chars",[") ","op"],["as ","kw"],["f64","ty"]]]}
-{"t":"row","k":"add","nl":294,"r":[["+","            ",["};","op"]]]}
-{"t":"row","k":"add","nl":295,"r":[["+","            ",["if ","kw"],"bonus ",["+ ","op"],"sim_max ",["<= ","op"],"best_score ",["{","op"]]]}
-{"t":"row","k":"add","nl":296,"r":[["+","                ",["continue","kw"],["; ","op"],["// can never beat the current best","com"]]]}
-{"t":"row","k":"add","nl":297,"r":[["+","            ",["}","op"]]]}
-{"t":"row","k":"add","nl":298,"r":[["+","            ",["let ","kw"],"parts ",["= ","op"],["line_similarity_parts_tokens","fn"],["(","op"],"dt",[", ","op"],"at",[", &","op"],"interner",[".","op"],"ws",[", &","op"],"interner",[".","op"],"alnum",[");","op"]]]}
-{"t":"row","k":"add","nl":299,"r":[["+","            ",["if ","kw"],"parts",[".","op"],"add_total ",["> ","op"],["0","num"]]]}
-{"t":"row","k":"add","nl":300,"r":[["+","                ",["&& ","op"],"parts",[".","op"],"add_matched ",["as ","kw"],["f64 ","ty"],[">= ","op"],"parts",[".","op"],"add_total ",["as ","kw"],["f64 ","ty"],["* ","op"],["0.8","num"]]]}
-{"t":"row","k":"add","nl":301,"r":[["+","                ",["&& ","op"],"parts",[".","op"],"sim ",["< ","op"],["0.5","num"]]]}
-{"t":"row","k":"add","nl":302,"r":[["+","                ",["&& ","op"],"pending_adds",[".","op"],["len","fn"],["() > ","op"],["1","num"]]]}
-{"t":"row","k":"add","nl":303,"r":[["+","            ",["{","op"]]]}
-{"t":"row","k":"add","nl":304,"r":[["+","                ",["continue","kw"],[";","op"]]]}
-{"t":"row","k":"add","nl":305,"r":[["+","            ",["}","op"]]]}
-{"t":"row","k":"mod","ol":232,"nl":306,"r":[["-","    "],[" ","            "],["+",["let","kw"]," score ",["=","op"]," return_bonus ",["+","op"]," brace_bonus "],[" ",["+","op"]," parts",[".","op"],"sim",[";","op"]]]}
-{"t":"row","k":"ctx","ol":233,"nl":307,"r":[[" ","            ",["if ","kw"],"score ",["> ","op"],"best_score ",["{","op"]]]}
-{"t":"row","k":"ctx","ol":234,"nl":308,"r":[[" ","                best_score ",["= ","op"],"score",[";","op"]]]}
-{"t":"row","k":"ctx","ol":235,"nl":309,"r":[[" ","                best ",["= ","op"],["Some","ty"],["(","op"],"ai",[");","op"]]]}
-{"t":"row","k":"ctx","ol":236,"nl":310,"r":[[" ","            ",["}","op"]]]}
+{"t":"row","k":"ctx","ol":214,"nl":241,"r":[[" ",["            "],["// before the ","com"],["`","dlm"],["}","op"],["`","dlm"],[" (","com"],["`","dlm"],["~~","op"],["None","ty"],["~~","op"],["Some","ty"],["(","op"],["result"],[")","op"],["`","dlm"],["), not a mid-block","com"]]]}
+{"t":"row","k":"ctx","ol":215,"nl":242,"r":[[" ",["            "],["// ","com"],["`","dlm"],["return ","kw"],["None","ty"],[";","op"],["`","dlm"],[" that merely shares the word. When several tails","com"]]]}
+{"t":"row","k":"ctx","ol":216,"nl":243,"r":[[" ",["            "],["// tie, the one anchored in the same surrounding context wins","com"]]]}
+{"t":"row","k":"ctx","ol":217,"nl":244,"r":[[" ",["            "],["// (the pops before both ","com"],["`","dlm"],["None","ty"],["`","dlm"],[" and ","com"],["`","dlm"],["Some","ty"],["(","op"],["result"],[")","op"],["`","dlm"],[").","com"]]]}
+{"t":"row","k":"del","ol":218,"r":[["-",["            let brace_tail = is_tail_before_closing(r.old_line, true, old_content, new_content)"]]]}
+{"t":"row","k":"del","ol":219,"r":[["-",["                && is_tail_before_closing(a.new_line, false, old_content, new_content);"]]]}
+{"t":"row","k":"del","ol":220,"r":[["-",["            // The tail's fn must match the del's fn — the blank line between"]]]}
+{"t":"row","k":"del","ol":221,"r":[["-",["            // fn bodies is the section boundary (`Some(result)` is in"]]]}
+{"t":"row","k":"del","ol":222,"r":[["-",["            // `lookup`, the same fn as the old `None`; the `epoch` fn's"]]]}
+{"t":"row","k":"del","ol":223,"r":[["-",["            // tail is a different fn)."]]]}
+{"t":"row","k":"del","ol":224,"r":[["-",["            let same_fn = fn_of(old_content, r.old_line) == fn_of(new_content, a.new_line);"]]]}
+{"t":"row","k":"add","nl":245,"r":[["+",["            "],["// The bonuses are computed BEFORE the LCS: the sim's upper bound","com"]]]}
+{"t":"row","k":"add","nl":246,"r":[["+",["            "],["// (matched ≤ min(ot, nt) chars → sim ≤ min/max) plus the bonuses","com"]]]}
+{"t":"row","k":"add","nl":247,"r":[["+",["            "],["// decides whether the LCS can beat the current best at all — the","com"]]]}
+{"t":"row","k":"add","nl":248,"r":[["+",["            "],["// pairing's D×A LCS runs collapse to the candidates that could","com"]]]}
+{"t":"row","k":"add","nl":249,"r":[["+",["            "],["// actually win.","com"]]]}
+{"t":"row","k":"mod","ol":225,"nl":250,"r":[[" ",["            "],["let ","kw"]],["-",["score"]],["+",["return_bonus"]],[" ",[" = ","op"],["if","kw"],[" r"],[".","op"],["text"],[".","op"],["trim_start","fn"],["().","op"],["starts_with","fn"],["(","op"],["\"return \"","str"],[")","op"]]]}
+{"t":"row","k":"ctx","ol":226,"nl":251,"r":[[" ",["                "],["&& ","op"],["a"],[".","op"],["text"],[".","op"],["trim_start","fn"],["().","op"],["starts_with","fn"],["(","op"],["\"return \"","str"],[")","op"]]]}
+{"t":"row","k":"ctx","ol":227,"nl":252,"r":[[" ",["            "],["{","op"]]]}
+{"t":"row","k":"ctx","ol":228,"nl":253,"r":[[" ",["                "],["1.0","num"]]]}
+{"t":"row","k":"ctx","ol":229,"nl":254,"r":[[" ",["            "],["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"ctx","ol":230,"nl":255,"r":[[" ",["                "],["0.0","num"]]]}
+{"t":"row","k":"del","ol":231,"r":[["-",["            } + if brace_tail && same_fn { 1.0 } else { 0.0 }"]]]}
+{"t":"row","k":"add","nl":256,"r":[["+",["            "],["};","op"]]]}
+{"t":"row","k":"add","nl":257,"r":[["+",["            "],["let ","kw"],["dt "],["= &","op"],["del_tokens"],["[&","op"],["ri"],["];","op"]]]}
+{"t":"row","k":"add","nl":258,"r":[["+",["            "],["let ","kw"],["at "],["= &","op"],["add_tokens"],["[&","op"],["ai"],["];","op"]]]}
+{"t":"row","k":"add","nl":259,"r":[["+",["            "],["let ","kw"],["brace_bonus "],["= ","op"],["if ","kw"],["del_is_tail"]]]}
+{"t":"row","k":"add","nl":260,"r":[["+",["                "],["&& ","op"],["is_tail_before_closing","fn"],["(","op"],["a"],[".","op"],["new_line"],[", ","op"],["false","kw"],[", ","op"],["old_content"],[", ","op"],["new_content"],[")","op"]]]}
+{"t":"row","k":"add","nl":261,"r":[["+",["                "],["&& ","op"],["del_fn "],["== ","op"],["fn_of","fn"],["(","op"],["new_content"],[", ","op"],["a"],[".","op"],["new_line"],[")","op"]]]}
+{"t":"row","k":"add","nl":262,"r":[["+",["            "],["{","op"]]]}
+{"t":"row","k":"add","nl":263,"r":[["+",["                "],["1.0","num"]]]}
+{"t":"row","k":"add","nl":264,"r":[["+",["            "],["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":265,"r":[["+",["                "],["0.0","num"]]]}
+{"t":"row","k":"add","nl":266,"r":[["+",["            "],["};","op"]]]}
+{"t":"row","k":"add","nl":267,"r":[["+",["            "],["let ","kw"],["bonus "],["= ","op"],["return_bonus "],["+ ","op"],["brace_bonus"],[";","op"]]]}
+{"t":"row","k":"add","nl":268,"r":[["+",["            "],["let ","kw"],["sim_max "],["= ","op"],["if ","kw"],["dt"],[".","op"],["tokens"],[".","op"],["is_empty","fn"],["() && ","op"],["at"],[".","op"],["tokens"],[".","op"],["is_empty","fn"],["() {","op"]]]}
+{"t":"row","k":"add","nl":269,"r":[["+",["                "],["1.0","num"],[" "],["// two blank-ish lines: sim is 1.0 when the trims match","com"]]]}
+{"t":"row","k":"add","nl":270,"r":[["+",["            "],["} ","op"],["else if ","kw"],["dt"],[".","op"],["chars "],["== ","op"],["0","num"],[" "],["|| ","op"],["at"],[".","op"],["chars "],["== ","op"],["0","num"],[" "],["{","op"]]]}
+{"t":"row","k":"add","nl":271,"r":[["+",["                "],["0.0","num"]]]}
+{"t":"row","k":"add","nl":272,"r":[["+",["            "],["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":273,"r":[["+",["                "],["// The TOKEN-PRESENCE upper bound: the LCS pairs EQUAL tokens,","com"]]]}
+{"t":"row","k":"add","nl":274,"r":[["+",["                "],["// so the matched chars ≤ the add's tokens whose ids appear in","com"]]]}
+{"t":"row","k":"add","nl":275,"r":[["+",["                "],["// the del (and vice versa). Tighter than min/max — the","com"]]]}
+{"t":"row","k":"add","nl":276,"r":[["+",["                "],["// pairing's LCS runs collapse to the candidates that share","com"]]]}
+{"t":"row","k":"add","nl":277,"r":[["+",["                "],["// actual tokens.","com"]]]}
+{"t":"row","k":"add","nl":278,"r":[["+",["                "],["let ","kw"],["add_common"],[": ","op"],["usize ","ty"],["= ","op"],["at"]]]}
+{"t":"row","k":"add","nl":279,"r":[["+",["                    "],[".","op"],["ids"]]]}
+{"t":"row","k":"add","nl":280,"r":[["+",["                    "],[".","op"],["iter","fn"],["()","op"]]]}
+{"t":"row","k":"add","nl":281,"r":[["+",["                    "],[".","op"],["enumerate","fn"],["()","op"]]]}
+{"t":"row","k":"add","nl":282,"r":[["+",["                    "],[".","op"],["filter","fn"],["(|(","op"],["_"],[", ","op"],["id"],[")| ","op"],["del_set"],[".","op"],["contains","fn"],["(","op"],["id"],["))","op"]]]}
+{"t":"row","k":"add","nl":283,"r":[["+",["                    "],[".","op"],["map","fn"],["(|(","op"],["i"],[", ","op"],["_"],[")| ","op"],["at"],[".","op"],["token_chars"],["[","op"],["i"],["])","op"]]]}
+{"t":"row","k":"add","nl":284,"r":[["+",["                    "],[".","op"],["sum","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":285,"r":[["+",["                "],["let ","kw"],["add_set"],[": ","op"],["std"],["::","op"],["collections"],["::","op"],["HashSet","ty"],["<","op"],["u32","ty"],["> = ","op"],["at"],[".","op"],["ids"],[".","op"],["iter","fn"],["().","op"],["copied","fn"],["().","op"],["collect","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":286,"r":[["+",["                "],["let ","kw"],["del_common"],[": ","op"],["usize ","ty"],["= ","op"],["dt"]]]}
+{"t":"row","k":"add","nl":287,"r":[["+",["                    "],[".","op"],["ids"]]]}
+{"t":"row","k":"add","nl":288,"r":[["+",["                    "],[".","op"],["iter","fn"],["()","op"]]]}
+{"t":"row","k":"add","nl":289,"r":[["+",["                    "],[".","op"],["enumerate","fn"],["()","op"]]]}
+{"t":"row","k":"add","nl":290,"r":[["+",["                    "],[".","op"],["filter","fn"],["(|(","op"],["_"],[", ","op"],["id"],[")| ","op"],["add_set"],[".","op"],["contains","fn"],["(","op"],["id"],["))","op"]]]}
+{"t":"row","k":"add","nl":291,"r":[["+",["                    "],[".","op"],["map","fn"],["(|(","op"],["i"],[", ","op"],["_"],[")| ","op"],["dt"],[".","op"],["token_chars"],["[","op"],["i"],["])","op"]]]}
+{"t":"row","k":"add","nl":292,"r":[["+",["                    "],[".","op"],["sum","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":293,"r":[["+",["                add_common"],[".","op"],["min","fn"],["(","op"],["del_common"],[") ","op"],["as ","kw"],["f64 ","ty"],["/ ","op"],["dt"],[".","op"],["chars"],[".","op"],["max","fn"],["(","op"],["at"],[".","op"],["chars"],[") ","op"],["as ","kw"],["f64","ty"]]]}
+{"t":"row","k":"add","nl":294,"r":[["+",["            "],["};","op"]]]}
+{"t":"row","k":"add","nl":295,"r":[["+",["            "],["if ","kw"],["bonus "],["+ ","op"],["sim_max "],["<= ","op"],["best_score "],["{","op"]]]}
+{"t":"row","k":"add","nl":296,"r":[["+",["                "],["continue","kw"],["; ","op"],["// can never beat the current best","com"]]]}
+{"t":"row","k":"add","nl":297,"r":[["+",["            "],["}","op"]]]}
+{"t":"row","k":"add","nl":298,"r":[["+",["            "],["let ","kw"],["parts "],["= ","op"],["line_similarity_parts_tokens","fn"],["(","op"],["dt"],[", ","op"],["at"],[", &","op"],["interner"],[".","op"],["ws"],[", &","op"],["interner"],[".","op"],["alnum"],[");","op"]]]}
+{"t":"row","k":"add","nl":299,"r":[["+",["            "],["if ","kw"],["parts"],[".","op"],["add_total "],["> ","op"],["0","num"]]]}
+{"t":"row","k":"add","nl":300,"r":[["+",["                "],["&& ","op"],["parts"],[".","op"],["add_matched "],["as ","kw"],["f64 ","ty"],[">= ","op"],["parts"],[".","op"],["add_total "],["as ","kw"],["f64 ","ty"],["* ","op"],["0.8","num"]]]}
+{"t":"row","k":"add","nl":301,"r":[["+",["                "],["&& ","op"],["parts"],[".","op"],["sim "],["< ","op"],["0.5","num"]]]}
+{"t":"row","k":"add","nl":302,"r":[["+",["                "],["&& ","op"],["pending_adds"],[".","op"],["len","fn"],["() > ","op"],["1","num"]]]}
+{"t":"row","k":"add","nl":303,"r":[["+",["            "],["{","op"]]]}
+{"t":"row","k":"add","nl":304,"r":[["+",["                "],["continue","kw"],[";","op"]]]}
+{"t":"row","k":"add","nl":305,"r":[["+",["            "],["}","op"]]]}
+{"t":"row","k":"mod","ol":232,"nl":306,"r":[["-",["    "]],[" ",["            "]],["+",["let","kw"],[" score "],["=","op"],[" return_bonus "],["+","op"],[" brace_bonus "]],[" ",["+","op"],[" parts"],[".","op"],["sim"],[";","op"]]]}
+{"t":"row","k":"ctx","ol":233,"nl":307,"r":[[" ",["            "],["if ","kw"],["score "],["> ","op"],["best_score "],["{","op"]]]}
+{"t":"row","k":"ctx","ol":234,"nl":308,"r":[[" ",["                best_score "],["= ","op"],["score"],[";","op"]]]}
+{"t":"row","k":"ctx","ol":235,"nl":309,"r":[[" ",["                best "],["= ","op"],["Some","ty"],["(","op"],["ai"],[");","op"]]]}
+{"t":"row","k":"ctx","ol":236,"nl":310,"r":[[" ",["            "],["}","op"]]]}
 {"t":"hunk_header","oldStart":273,"oldCount":14,"newStart":347,"newCount":47,"rowCount":48}
-{"t":"row","k":"ctx","ol":273,"nl":347,"r":[[" ","                        ",["|| ","op"],"win",[".","op"],["iter","fn"],["().","op"],["all","fn"],["(|","op"],"a",["| !","op"],"consumed_adds",[".","op"],["contains","fn"],["(","op"],"a",["));","op"]]]}
-{"t":"row","k":"ctx","ol":274,"nl":348,"r":[[" ","                    ",["if ","kw"],["!","op"],"live ",["{","op"]]]}
-{"t":"row","k":"ctx","ol":275,"nl":349,"r":[[" ","                        ",["continue","kw"],[";","op"]]]}
-{"t":"row","k":"ctx","ol":276,"nl":350,"r":[[" ","                    ",["}","op"]]]}
-{"t":"row","k":"del","ol":277,"r":[["-","                    let text = win"]]}
-{"t":"row","k":"add","nl":351,"r":[["+","                    ",["// The window's joined text tokenizes to the concatenation","com"]]]}
-{"t":"row","k":"add","nl":352,"r":[["+","                    ",["// of its lines' cached content tokens (the join is \"\\n\" —","com"]]]}
-{"t":"row","k":"add","nl":353,"r":[["+","                    ",["// a whitespace token, filtered by the content pass). The","com"]]]}
-{"t":"row","k":"add","nl":354,"r":[["+","                    ",["// run's concatenated ids/tok_chars live ONCE in the","com"]]]}
-{"t":"row","k":"add","nl":355,"r":[["+","                    ",["// AddRun; this window is a SLICE into them — no per-window","com"]]]}
-{"t":"row","k":"add","nl":356,"r":[["+","                    ",["// LineTokens clone (move the data, don't reclone it per","com"]]]}
-{"t":"row","k":"add","nl":357,"r":[["+","                    ",["// window: the O(dels × windows) clones were the scan's","com"]]]}
-{"t":"row","k":"add","nl":358,"r":[["+","                    ",["// whole cost).","com"]]]}
-{"t":"row","k":"add","nl":359,"r":[["+","                    ",["let ","kw"],"tok_lo ",["= ","op"],"sr",[".","op"],"tok_prefix",["[","op"],"k",["];","op"]]]}
-{"t":"row","k":"add","nl":360,"r":[["+","                    ",["let ","kw"],"tok_hi ",["= ","op"],"sr",[".","op"],"tok_prefix",["[","op"],"k ",["+ ","op"],"w",["];","op"]]]}
-{"t":"row","k":"add","nl":361,"r":[["+","                    ",["let ","kw"],"nt_ids ",["= &","op"],"sr",[".","op"],"ids",["[","op"],"tok_lo",["..","op"],"tok_hi",["];","op"]]]}
-{"t":"row","k":"add","nl":362,"r":[["+","                    ",["let ","kw"],"nt_tok_chars ",["= &","op"],"sr",[".","op"],"tok_chars",["[","op"],"tok_lo",["..","op"],"tok_hi",["];","op"]]]}
-{"t":"row","k":"add","nl":363,"r":[["+","                    ",["let ","kw"],"nt_chars ",["= ","op"],"sr",[".","op"],"chars_prefix",["[","op"],"k ",["+ ","op"],"w",["] - ","op"],"sr",[".","op"],"chars_prefix",["[","op"],"k",["];","op"]]]}
-{"t":"row","k":"add","nl":364,"r":[["+","                    ",["// The trimmed join is only needed when the window is","com"]]]}
-{"t":"row","k":"add","nl":365,"r":[["+","                    ",["// all-blank (nt_ids empty ⟺ every add's content-token","com"]]]}
-{"t":"row","k":"add","nl":366,"r":[["+","                    ",["// list is empty) — the empty-token tie-break branch.","com"]]]}
-{"t":"row","k":"add","nl":367,"r":[["+","                    ",["// The old per-window LineTokens set ","com"],["`","dlm"],"trimmed",[": ","op"],["\"\"","str"],["`","dlm"]]]}
-{"t":"row","k":"add","nl":368,"r":[["+","                    ",["// otherwise; replicate that (and skip the per-window","com"]]]}
-{"t":"row","k":"add","nl":369,"r":[["+","                    ",["// String allocation in the common case).","com"]]]}
-{"t":"row","k":"add","nl":370,"r":[["+","                    ",["let ","kw"],"nt_trimmed ",["= ","op"],["if ","kw"],"nt_ids",[".","op"],["is_empty","fn"],["() {","op"]]]}
-{"t":"row","k":"add","nl":371,"r":[["+","                        win"]]}
-{"t":"row","k":"ctx","ol":278,"nl":372,"r":[["+","    "],[" ",["                        .","op"],["iter","fn"],["()","op"]]]}
-{"t":"row","k":"mod","ol":279,"nl":373,"r":[["+","    "],[" ",["                        .","op"],["map","fn"],["(|&","op"],"ai",["|","op"]," h",[".","op"],"rows",["[","op"],"ai",["].","op"],"text",[".","op"]],["-","as_str"],["+",["trim","fn"]],[" ",["())","op"]]]}
-{"t":"row","k":"ctx","ol":280,"nl":374,"r":[["+","    "],[" ",["                        .","op"],"collect",["::<","op"],["Vec","ty"],["<","op"],"_",[">>()","op"]]]}
-{"t":"row","k":"mod","ol":281,"nl":375,"r":[["+","    "],[" ",["                        .","op"],["join","fn"],["(","op"],["\"\\n\"","str"],[")","op"]],["-",";"]]}
-{"t":"row","k":"add","nl":376,"r":[["+","                            ",[".","op"],["trim","fn"],["()","op"]]]}
-{"t":"row","k":"add","nl":377,"r":[["+","                            ",[".","op"],["to_string","fn"],["()","op"]]]}
-{"t":"row","k":"add","nl":378,"r":[["+","                    ",["} ","op"],["else ","kw"],["{","op"]]]}
-{"t":"row","k":"add","nl":379,"r":[["+","                        ",["String","ty"],["::","op"],["new","fn"],["()","op"]]]}
-{"t":"row","k":"add","nl":380,"r":[["+","                    ",["};","op"]]]}
-{"t":"row","k":"mod","ol":282,"nl":381,"r":[[" ","                    ",["let","kw"]," sim ",["= ","op"]],["-","line_similarity_parts(&r.text, &text)."],[" ",["sim","fn"]],["<",";"],["+",["_window","fn"],["(","op"]]],"g":{"id":1,"slot":0,"n":1,"m":9}}
-{"t":"row","k":"add","nl":382,"r":[["+","                        ",["&","op"],"del_tokens",["[&","op"],"ri",["],","op"]]],"g":{"id":1,"slot":1,"n":1,"m":9}}
-{"t":"row","k":"add","nl":383,"r":[["+","                        nt_ids",[",","op"]]],"g":{"id":1,"slot":2,"n":1,"m":9}}
-{"t":"row","k":"add","nl":384,"r":[["+","                        nt_tok_chars",[",","op"]]],"g":{"id":1,"slot":3,"n":1,"m":9}}
-{"t":"row","k":"add","nl":385,"r":[["+","                        nt_chars",[",","op"]]],"g":{"id":1,"slot":4,"n":1,"m":9}}
-{"t":"row","k":"add","nl":386,"r":[["+","                        ",["&","op"],"nt_trimmed",[",","op"]]],"g":{"id":1,"slot":5,"n":1,"m":9}}
-{"t":"row","k":"add","nl":387,"r":[["+","                        ",["&","op"],"interner",[".","op"],"ws",[",","op"]]],"g":{"id":1,"slot":6,"n":1,"m":9}}
-{"t":"row","k":"add","nl":388,"r":[["+","                        ",["&","op"],"interner",[".","op"],"alnum",[",","op"]]],"g":{"id":1,"slot":7,"n":1,"m":9}}
-{"t":"row","k":"add","nl":389,"r":[["+","                    ",[")","op"]],[">",[";","op"]]],"g":{"id":1,"slot":8,"n":1,"m":9}}
-{"t":"row","k":"ctx","ol":283,"nl":390,"r":[[" ","                    ",["if ","kw"],"sim ",[">= ","op"],["0.25","num"]," ",["{","op"]]]}
-{"t":"row","k":"ctx","ol":284,"nl":391,"r":[[" ","                        best_run ",["= ","op"],["Some","ty"],["(","op"],"win",[".","op"],["to_vec","fn"],["());","op"]]]}
-{"t":"row","k":"ctx","ol":285,"nl":392,"r":[[" ","                        best_run_len ",["= ","op"],"w",[";","op"]]]}
-{"t":"row","k":"ctx","ol":286,"nl":393,"r":[[" ","                        best_run_score ",["= ","op"],"sim",[";","op"]]]}
+{"t":"row","k":"ctx","ol":273,"nl":347,"r":[[" ",["                        "],["|| ","op"],["win"],[".","op"],["iter","fn"],["().","op"],["all","fn"],["(|","op"],["a"],["| !","op"],["consumed_adds"],[".","op"],["contains","fn"],["(","op"],["a"],["));","op"]]]}
+{"t":"row","k":"ctx","ol":274,"nl":348,"r":[[" ",["                    "],["if ","kw"],["!","op"],["live "],["{","op"]]]}
+{"t":"row","k":"ctx","ol":275,"nl":349,"r":[[" ",["                        "],["continue","kw"],[";","op"]]]}
+{"t":"row","k":"ctx","ol":276,"nl":350,"r":[[" ",["                    "],["}","op"]]]}
+{"t":"row","k":"del","ol":277,"r":[["-",["                    let text = win"]]]}
+{"t":"row","k":"add","nl":351,"r":[["+",["                    "],["// The window's joined text tokenizes to the concatenation","com"]]]}
+{"t":"row","k":"add","nl":352,"r":[["+",["                    "],["// of its lines' cached content tokens (the join is \"\\n\" —","com"]]]}
+{"t":"row","k":"add","nl":353,"r":[["+",["                    "],["// a whitespace token, filtered by the content pass). The","com"]]]}
+{"t":"row","k":"add","nl":354,"r":[["+",["                    "],["// run's concatenated ids/tok_chars live ONCE in the","com"]]]}
+{"t":"row","k":"add","nl":355,"r":[["+",["                    "],["// AddRun; this window is a SLICE into them — no per-window","com"]]]}
+{"t":"row","k":"add","nl":356,"r":[["+",["                    "],["// LineTokens clone (move the data, don't reclone it per","com"]]]}
+{"t":"row","k":"add","nl":357,"r":[["+",["                    "],["// window: the O(dels × windows) clones were the scan's","com"]]]}
+{"t":"row","k":"add","nl":358,"r":[["+",["                    "],["// whole cost).","com"]]]}
+{"t":"row","k":"add","nl":359,"r":[["+",["                    "],["let ","kw"],["tok_lo "],["= ","op"],["sr"],[".","op"],["tok_prefix"],["[","op"],["k"],["];","op"]]]}
+{"t":"row","k":"add","nl":360,"r":[["+",["                    "],["let ","kw"],["tok_hi "],["= ","op"],["sr"],[".","op"],["tok_prefix"],["[","op"],["k "],["+ ","op"],["w"],["];","op"]]]}
+{"t":"row","k":"add","nl":361,"r":[["+",["                    "],["let ","kw"],["nt_ids "],["= &","op"],["sr"],[".","op"],["ids"],["[","op"],["tok_lo"],["..","op"],["tok_hi"],["];","op"]]]}
+{"t":"row","k":"add","nl":362,"r":[["+",["                    "],["let ","kw"],["nt_tok_chars "],["= &","op"],["sr"],[".","op"],["tok_chars"],["[","op"],["tok_lo"],["..","op"],["tok_hi"],["];","op"]]]}
+{"t":"row","k":"add","nl":363,"r":[["+",["                    "],["let ","kw"],["nt_chars "],["= ","op"],["sr"],[".","op"],["chars_prefix"],["[","op"],["k "],["+ ","op"],["w"],["] - ","op"],["sr"],[".","op"],["chars_prefix"],["[","op"],["k"],["];","op"]]]}
+{"t":"row","k":"add","nl":364,"r":[["+",["                    "],["// The trimmed join is only needed when the window is","com"]]]}
+{"t":"row","k":"add","nl":365,"r":[["+",["                    "],["// all-blank (nt_ids empty ⟺ every add's content-token","com"]]]}
+{"t":"row","k":"add","nl":366,"r":[["+",["                    "],["// list is empty) — the empty-token tie-break branch.","com"]]]}
+{"t":"row","k":"add","nl":367,"r":[["+",["                    "],["// The old per-window LineTokens set ","com"],["`","dlm"],["trimmed"],[": ","op"],["\"\"","str"],["`","dlm"]]]}
+{"t":"row","k":"add","nl":368,"r":[["+",["                    "],["// otherwise; replicate that (and skip the per-window","com"]]]}
+{"t":"row","k":"add","nl":369,"r":[["+",["                    "],["// String allocation in the common case).","com"]]]}
+{"t":"row","k":"add","nl":370,"r":[["+",["                    "],["let ","kw"],["nt_trimmed "],["= ","op"],["if ","kw"],["nt_ids"],[".","op"],["is_empty","fn"],["() {","op"]]]}
+{"t":"row","k":"add","nl":371,"r":[["+",["                        win"]]]}
+{"t":"row","k":"ctx","ol":278,"nl":372,"r":[["+",["    "]],[" ",["                        .","op"],["iter","fn"],["()","op"]]]}
+{"t":"row","k":"mod","ol":279,"nl":373,"r":[["+",["    "]],[" ",["                        .","op"],["map","fn"],["(|&","op"],["ai"],["|","op"],[" h"],[".","op"],["rows"],["[","op"],["ai"],["].","op"],["text"],[".","op"]],["-",["as_str"]],["+",["trim","fn"]],[" ",["())","op"]]]}
+{"t":"row","k":"ctx","ol":280,"nl":374,"r":[["+",["    "]],[" ",["                        .","op"],["collect"],["::<","op"],["Vec","ty"],["<","op"],["_"],[">>()","op"]]]}
+{"t":"row","k":"mod","ol":281,"nl":375,"r":[["+",["    "]],[" ",["                        .","op"],["join","fn"],["(","op"],["\"\\n\"","str"],[")","op"]],["-",[";"]]]}
+{"t":"row","k":"add","nl":376,"r":[["+",["                            "],[".","op"],["trim","fn"],["()","op"]]]}
+{"t":"row","k":"add","nl":377,"r":[["+",["                            "],[".","op"],["to_string","fn"],["()","op"]]]}
+{"t":"row","k":"add","nl":378,"r":[["+",["                    "],["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":379,"r":[["+",["                        "],["String","ty"],["::","op"],["new","fn"],["()","op"]]]}
+{"t":"row","k":"add","nl":380,"r":[["+",["                    "],["};","op"]]]}
+{"t":"row","k":"mod","ol":282,"nl":381,"r":[[" ",["                    "],["let","kw"],[" sim "],["= ","op"]],["-",["line_similarity_parts(&r.text, &text)."]],[" ",["sim","fn"]],["<",[";"]],["+",["_window","fn"],["(","op"]]],"g":{"id":1,"slot":0,"n":1,"m":9}}
+{"t":"row","k":"add","nl":382,"r":[["+",["                        "],["&","op"],["del_tokens"],["[&","op"],["ri"],["],","op"]]],"g":{"id":1,"slot":1,"n":1,"m":9}}
+{"t":"row","k":"add","nl":383,"r":[["+",["                        nt_ids"],[",","op"]]],"g":{"id":1,"slot":2,"n":1,"m":9}}
+{"t":"row","k":"add","nl":384,"r":[["+",["                        nt_tok_chars"],[",","op"]]],"g":{"id":1,"slot":3,"n":1,"m":9}}
+{"t":"row","k":"add","nl":385,"r":[["+",["                        nt_chars"],[",","op"]]],"g":{"id":1,"slot":4,"n":1,"m":9}}
+{"t":"row","k":"add","nl":386,"r":[["+",["                        "],["&","op"],["nt_trimmed"],[",","op"]]],"g":{"id":1,"slot":5,"n":1,"m":9}}
+{"t":"row","k":"add","nl":387,"r":[["+",["                        "],["&","op"],["interner"],[".","op"],["ws"],[",","op"]]],"g":{"id":1,"slot":6,"n":1,"m":9}}
+{"t":"row","k":"add","nl":388,"r":[["+",["                        "],["&","op"],["interner"],[".","op"],["alnum"],[",","op"]]],"g":{"id":1,"slot":7,"n":1,"m":9}}
+{"t":"row","k":"add","nl":389,"r":[["+",["                    "],[")","op"]],[">",[";","op"]]],"g":{"id":1,"slot":8,"n":1,"m":9}}
+{"t":"row","k":"ctx","ol":283,"nl":390,"r":[[" ",["                    "],["if ","kw"],["sim "],[">= ","op"],["0.25","num"],[" "],["{","op"]]]}
+{"t":"row","k":"ctx","ol":284,"nl":391,"r":[[" ",["                        best_run "],["= ","op"],["Some","ty"],["(","op"],["win"],[".","op"],["to_vec","fn"],["());","op"]]]}
+{"t":"row","k":"ctx","ol":285,"nl":392,"r":[[" ",["                        best_run_len "],["= ","op"],["w"],[";","op"]]]}
+{"t":"row","k":"ctx","ol":286,"nl":393,"r":[[" ",["                        best_run_score "],["= ","op"],["sim"],[";","op"]]]}
 {"t":"file_footer","path":"src/collapse/mod.rs","counts":{"adds":138,"dels":31,"mods":9,"movs":8}}
 {"t":"file_header","path":"src/lcs/mod.rs","status":"modified","oldBytes":9833,"newBytes":13044,"newLineCount":311,"oldLineCount":237,"hunkCount":2}
 {"t":"hunk_header","oldStart":84,"oldCount":14,"newStart":84,"newCount":14,"rowCount":14}
 {"t":"row","k":"ctx","ol":84,"nl":84}
-{"t":"row","k":"ctx","ol":85,"nl":85,"r":[[" ",["/// The TS ","com"],["`","dlm"],["/\\","op"],"s",["/","op"],["`","dlm"],[" test — ASCII whitespace (JS ","com"],["`","dlm"],["\\","op"],"s",["`","dlm"],[" without the ","com"],["`","dlm"],"u",["`","dlm"],[" flag),","com"]]]}
-{"t":"row","k":"ctx","ol":86,"nl":86,"r":[[" ",["/// NOT Unicode whitespace. Tokens from ","com"],["`","dlm"],"tokenize_line",["`","dlm"],[" are single-class, so","com"]]]}
-{"t":"row","k":"ctx","ol":87,"nl":87,"r":[[" ",["/// ","com"],["`","dlm"],"any",["`","dlm"],[" over the token is equivalent to the JS regex test.","com"]]]}
-{"t":"row","k":"mod","ol":88,"nl":88,"r":[["+",["pub ","kw"]],[" ",["fn ","kw"],["token_is_ws","fn"],["(","op"],"t",[": &","op"],["str","ty"],[") -> ","op"],["bool ","ty"],["{","op"]]]}
-{"t":"row","k":"ctx","ol":89,"nl":89,"r":[[" ","    t",[".","op"],["chars","fn"],["().","op"],["any","fn"],["(|","op"],"c",["| ","op"],"c",[".","op"],["is_ascii_whitespace","fn"],["())","op"]]]}
+{"t":"row","k":"ctx","ol":85,"nl":85,"r":[[" ",["/// The TS ","com"],["`","dlm"],["/\\","op"],["s"],["/","op"],["`","dlm"],[" test — ASCII whitespace (JS ","com"],["`","dlm"],["\\","op"],["s"],["`","dlm"],[" without the ","com"],["`","dlm"],["u"],["`","dlm"],[" flag),","com"]]]}
+{"t":"row","k":"ctx","ol":86,"nl":86,"r":[[" ",["/// NOT Unicode whitespace. Tokens from ","com"],["`","dlm"],["tokenize_line"],["`","dlm"],[" are single-class, so","com"]]]}
+{"t":"row","k":"ctx","ol":87,"nl":87,"r":[[" ",["/// ","com"],["`","dlm"],["any"],["`","dlm"],[" over the token is equivalent to the JS regex test.","com"]]]}
+{"t":"row","k":"mod","ol":88,"nl":88,"r":[["+",["pub ","kw"]],[" ",["fn ","kw"],["token_is_ws","fn"],["(","op"],["t"],[": &","op"],["str","ty"],[") -> ","op"],["bool ","ty"],["{","op"]]]}
+{"t":"row","k":"ctx","ol":89,"nl":89,"r":[[" ",["    t"],[".","op"],["chars","fn"],["().","op"],["any","fn"],["(|","op"],["c"],["| ","op"],["c"],[".","op"],["is_ascii_whitespace","fn"],["())","op"]]]}
 {"t":"row","k":"ctx","ol":90,"nl":90,"r":[[" ",["}","op"]]]}
 {"t":"row","k":"ctx","ol":91,"nl":91}
-{"t":"row","k":"ctx","ol":92,"nl":92,"r":[[" ",["/// The TS ","com"],["`","dlm"],["/[","op"],["A","ty"],["-","op"],["Za","ty"],["-","op"],"z0",["-","op"],["9","num"],["]/","op"],["`","dlm"],[" test — any ASCII alphanumeric char.","com"]]]}
-{"t":"row","k":"mod","ol":93,"nl":93,"r":[["+",["pub ","kw"]],[" ",["fn ","kw"],["token_is_alnum","fn"],["(","op"],"t",[": &","op"],["str","ty"],[") -> ","op"],["bool ","ty"],["{","op"]]]}
-{"t":"row","k":"ctx","ol":94,"nl":94,"r":[[" ","    t",[".","op"],["chars","fn"],["().","op"],["any","fn"],["(|","op"],"c",["| ","op"],"c",[".","op"],["is_ascii_alphanumeric","fn"],["())","op"]]]}
+{"t":"row","k":"ctx","ol":92,"nl":92,"r":[[" ",["/// The TS ","com"],["`","dlm"],["/[","op"],["A","ty"],["-","op"],["Za","ty"],["-","op"],["z0"],["-","op"],["9","num"],["]/","op"],["`","dlm"],[" test — any ASCII alphanumeric char.","com"]]]}
+{"t":"row","k":"mod","ol":93,"nl":93,"r":[["+",["pub ","kw"]],[" ",["fn ","kw"],["token_is_alnum","fn"],["(","op"],["t"],[": &","op"],["str","ty"],[") -> ","op"],["bool ","ty"],["{","op"]]]}
+{"t":"row","k":"ctx","ol":94,"nl":94,"r":[[" ",["    t"],[".","op"],["chars","fn"],["().","op"],["any","fn"],["(|","op"],["c"],["| ","op"],["c"],[".","op"],["is_ascii_alphanumeric","fn"],["())","op"]]]}
 {"t":"row","k":"ctx","ol":95,"nl":95,"r":[[" ",["}","op"]]]}
 {"t":"row","k":"ctx","ol":96,"nl":96}
 {"t":"row","k":"ctx","ol":97,"nl":97,"r":[[" ",["/// LCS backtrace: map of old-token index → matched new-token index.","com"]]]}
 {"t":"hunk_header","oldStart":157,"oldCount":8,"newStart":157,"newCount":82,"rowCount":82}
-{"t":"row","k":"ctx","ol":157,"nl":157,"r":[[" ","    ",["}","op"]]]}
-{"t":"row","k":"ctx","ol":158,"nl":158,"r":[[" ","    pairs"]]}
+{"t":"row","k":"ctx","ol":157,"nl":157,"r":[[" ",["    "],["}","op"]]]}
+{"t":"row","k":"ctx","ol":158,"nl":158,"r":[[" ",["    pairs"]]]}
 {"t":"row","k":"ctx","ol":159,"nl":159,"r":[[" ",["}","op"]]]}
 {"t":"row","k":"ctx","ol":160,"nl":160}
 {"t":"row","k":"add","nl":161,"r":[["+",["/// The LCS over INTERNED token ids — the pairing's hot inner loop (D×A","com"]]]}
 {"t":"row","k":"add","nl":162,"r":[["+",["/// runs per hunk). The String equality becomes a u32 compare; the tie-break","com"]]]}
-{"t":"row","k":"add","nl":163,"r":[["+",["/// ladder's ","com"],["`","dlm"],"token_is_ws",["`","dlm"],["/","com"],["`","dlm"],"token_is_alnum",["`","dlm"],[" become array lookups (the","com"]]]}
-{"t":"row","k":"add","nl":164,"r":[["+",["/// interner assigns one flag per id). Behavior-identical to ","com"],["`","dlm"],"lcs_pairs",["`","dlm"],[".","com"]]]}
+{"t":"row","k":"add","nl":163,"r":[["+",["/// ladder's ","com"],["`","dlm"],["token_is_ws"],["`","dlm"],["/","com"],["`","dlm"],["token_is_alnum"],["`","dlm"],[" become array lookups (the","com"]]]}
+{"t":"row","k":"add","nl":164,"r":[["+",["/// interner assigns one flag per id). Behavior-identical to ","com"],["`","dlm"],["lcs_pairs"],["`","dlm"],[".","com"]]]}
 {"t":"row","k":"add","nl":165,"r":[["+",["pub fn ","kw"],["lcs_pairs_ids","fn"],["(","op"]]]}
-{"t":"row","k":"add","nl":166,"r":[["+","    a",[": &[","op"],["u32","ty"],["],","op"]]]}
-{"t":"row","k":"add","nl":167,"r":[["+","    b",[": &[","op"],["u32","ty"],["],","op"]]]}
-{"t":"row","k":"add","nl":168,"r":[["+","    id_ws",[": &[","op"],["bool","ty"],["],","op"]]]}
-{"t":"row","k":"add","nl":169,"r":[["+","    id_alnum",[": &[","op"],["bool","ty"],["],","op"]]]}
-{"t":"row","k":"add","nl":170,"r":[["+",[") -> ","op"],"std",["::","op"],"collections",["::","op"],["HashMap","ty"],["<","op"],["usize","ty"],[", ","op"],["usize","ty"],["> {","op"]]]}
-{"t":"row","k":"add","nl":171,"r":[["+","    ",["let ","kw"],"n ",["= ","op"],"a",[".","op"],["len","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":172,"r":[["+","    ",["let ","kw"],"m ",["= ","op"],"b",[".","op"],["len","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":173,"r":[["+","    ",["if ","kw"],"n ",["== ","op"],["0","num"]," ",["|| ","op"],"m ",["== ","op"],["0","num"]," ",["{","op"]]]}
-{"t":"row","k":"add","nl":174,"r":[["+","        ",["return ","kw"],"std",["::","op"],"collections",["::","op"],["HashMap","ty"],["::","op"],["new","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":175,"r":[["+","    ",["}","op"]]]}
-{"t":"row","k":"add","nl":176,"r":[["+","    ",["let mut ","kw"],"dp ",["= ","op"],"vec",["![","op"],["0","num"],["u32","ty"],["; (","op"],"n ",["+ ","op"],["1","num"],[") * (","op"],"m ",["+ ","op"],["1","num"],[")];","op"]]]}
-{"t":"row","k":"add","nl":177,"r":[["+","    ",["for ","kw"],"i ",["in ","kw"],["(","op"],["0","num"],["..","op"],"n",[").","op"],["rev","fn"],["() {","op"]]]}
-{"t":"row","k":"add","nl":178,"r":[["+","        ",["let ","kw"],"row ",["= ","op"],"i ",["* (","op"],"m ",["+ ","op"],["1","num"],[");","op"]]]}
-{"t":"row","k":"add","nl":179,"r":[["+","        ",["let ","kw"],"next ",["= ","op"],"row ",["+ ","op"],"m ",["+ ","op"],["1","num"],[";","op"]]]}
-{"t":"row","k":"add","nl":180,"r":[["+","        ",["let ","kw"],"ai ",["= ","op"],"a",["[","op"],"i",["];","op"]]]}
-{"t":"row","k":"add","nl":181,"r":[["+","        ",["for ","kw"],"j ",["in ","kw"],["(","op"],["0","num"],["..","op"],"m",[").","op"],["rev","fn"],["() {","op"]]]}
-{"t":"row","k":"add","nl":182,"r":[["+","            dp",["[","op"],"row ",["+ ","op"],"j",["] = ","op"],["if ","kw"],"ai ",["== ","op"],"b",["[","op"],"j",["] {","op"]]]}
-{"t":"row","k":"add","nl":183,"r":[["+","                dp",["[","op"],"next ",["+ ","op"],"j ",["+ ","op"],["1","num"],["] + ","op"],["1","num"]]]}
-{"t":"row","k":"add","nl":184,"r":[["+","            ",["} ","op"],["else ","kw"],["{","op"]]]}
-{"t":"row","k":"add","nl":185,"r":[["+","                dp",["[","op"],"next ",["+ ","op"],"j",["].","op"],["max","fn"],["(","op"],"dp",["[","op"],"row ",["+ ","op"],"j ",["+ ","op"],["1","num"],["])","op"]]]}
-{"t":"row","k":"add","nl":186,"r":[["+","            ",["};","op"]]]}
-{"t":"row","k":"add","nl":187,"r":[["+","        ",["}","op"]]]}
-{"t":"row","k":"add","nl":188,"r":[["+","    ",["}","op"]]]}
-{"t":"row","k":"add","nl":189,"r":[["+","    ",["let mut ","kw"],"pairs ",["= ","op"],"std",["::","op"],"collections",["::","op"],["HashMap","ty"],["::","op"],["new","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":190,"r":[["+","    ",["let mut ","kw"],"i ",["= ","op"],["0","num"],[";","op"]]]}
-{"t":"row","k":"add","nl":191,"r":[["+","    ",["let mut ","kw"],"j ",["= ","op"],["0","num"],[";","op"]]]}
-{"t":"row","k":"add","nl":192,"r":[["+","    ",["while ","kw"],"i ",["< ","op"],"n ",["&& ","op"],"j ",["< ","op"],"m ",["{","op"]]]}
-{"t":"row","k":"add","nl":193,"r":[["+","        ",["if ","kw"],"a",["[","op"],"i",["] == ","op"],"b",["[","op"],"j",["] {","op"]]]}
-{"t":"row","k":"add","nl":194,"r":[["+","            pairs",[".","op"],["insert","fn"],["(","op"],"i",[", ","op"],"j",[");","op"]]]}
-{"t":"row","k":"add","nl":195,"r":[["+","            i ",["+= ","op"],["1","num"],[";","op"]]]}
-{"t":"row","k":"add","nl":196,"r":[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]}
-{"t":"row","k":"add","nl":197,"r":[["+","        ",["} ","op"],["else if ","kw"],"dp",["[(","op"],"i ",["+ ","op"],["1","num"],[") * (","op"],"m ",["+ ","op"],["1","num"],[") + ","op"],"j",["] > ","op"],"dp",["[","op"],"i ",["* (","op"],"m ",["+ ","op"],["1","num"],[") + ","op"],"j ",["+ ","op"],["1","num"],["] {","op"]]]}
-{"t":"row","k":"add","nl":198,"r":[["+","            i ",["+= ","op"],["1","num"],[";","op"]]]}
-{"t":"row","k":"add","nl":199,"r":[["+","        ",["} ","op"],["else if ","kw"],"dp",["[(","op"],"i ",["+ ","op"],["1","num"],[") * (","op"],"m ",["+ ","op"],["1","num"],[") + ","op"],"j",["] < ","op"],"dp",["[","op"],"i ",["* (","op"],"m ",["+ ","op"],["1","num"],[") + ","op"],"j ",["+ ","op"],["1","num"],["] {","op"]]]}
-{"t":"row","k":"add","nl":200,"r":[["+","            j ",["+= ","op"],["1","num"],[";","op"]]]}
-{"t":"row","k":"add","nl":201,"r":[["+","        ",["} ","op"],["else if ","kw"],"id_ws",["[","op"],"a",["[","op"],"i",["] ","op"],["as ","kw"],["usize","ty"],["] && !","op"],"id_ws",["[","op"],"b",["[","op"],"j",["] ","op"],["as ","kw"],["usize","ty"],["] {","op"]]]}
-{"t":"row","k":"add","nl":202,"r":[["+","            ",["// A space on the del side: when the del's NEXT token pairs with","com"]]]}
-{"t":"row","k":"add","nl":203,"r":[["+","            ",["// the add's word, the space yields — the word pair survives","com"]]]}
-{"t":"row","k":"add","nl":204,"r":[["+","            ",["// (","com"],["`","dlm"],["\"Found in lower layer\"","str"],["`","dlm"],[" → ","com"],["`","dlm"],["\"Found in layer below …\"","str"],["`","dlm"],[" keeps","com"]]]}
-{"t":"row","k":"add","nl":205,"r":[["+","            ",["// the old ","com"],["`","dlm"],"layer",["`","dlm"],[" matched to the new ","com"],["`","dlm"],"layer",["`","dlm"],[" instead of the old","com"]]]}
-{"t":"row","k":"add","nl":206,"r":[["+","            ",["// ","com"],["`","dlm"]," ",["`","dlm"],[" pairing ahead of it and the ","com"],["`","dlm"],"layer",["`","dlm"],[" striking alone).","com"]]]}
-{"t":"row","k":"add","nl":207,"r":[["+","            ",["if ","kw"],"i ",["+ ","op"],["1","num"]," ",["< ","op"],"n ",["&& ","op"],"a",["[","op"],"i ",["+ ","op"],["1","num"],["] == ","op"],"b",["[","op"],"j",["] {","op"]]]}
-{"t":"row","k":"add","nl":208,"r":[["+","                i ",["+= ","op"],["1","num"],[";","op"]]]}
-{"t":"row","k":"add","nl":209,"r":[["+","            ",["} ","op"],["else ","kw"],["{","op"]]]}
-{"t":"row","k":"add","nl":210,"r":[["+","                j ",["+= ","op"],["1","num"],["; ","op"],["// otherwise the add may pair later","com"]]]}
-{"t":"row","k":"add","nl":211,"r":[["+","            ",["}","op"]]]}
-{"t":"row","k":"add","nl":212,"r":[["+","        ",["} ","op"],["else if ","kw"],"id_ws",["[","op"],"b",["[","op"],"j",["] ","op"],["as ","kw"],["usize","ty"],["] && !","op"],"id_ws",["[","op"],"a",["[","op"],"i",["] ","op"],["as ","kw"],["usize","ty"],["] {","op"]]]}
-{"t":"row","k":"add","nl":213,"r":[["+","            j ",["+= ","op"],["1","num"],["; ","op"],["// a space on the add side yields: keep the del — a WORD del","com"]]]}
-{"t":"row","k":"add","nl":214,"r":[["+","        ",["// must survive to pair with its counterpart further along","com"]]]}
-{"t":"row","k":"add","nl":215,"r":[["+","        ",["// (","com"],["`","dlm"],"k",["`","dlm"],[" survives the intervening ","com"],["`","dlm"],["let ","kw"],["Some","ty"],["(","op"],"floor",[") = ","op"],"floor",["`","dlm"]]]}
-{"t":"row","k":"add","nl":216,"r":[["+","        ",["// span to pair with the later ","com"],["`","dlm"],"k",["`","dlm"],["), never be skipped for a space","com"]]]}
-{"t":"row","k":"add","nl":217,"r":[["+","        ",["} ","op"],["else if ","kw"],["!","op"],"b",["[","op"],"j ",["+ ","op"],["1","num"],["..].","op"],["iter","fn"],["().","op"],["any","fn"],["(|","op"],"t",["| *","op"],"t ",["== ","op"],"a",["[","op"],"i",["]) {","op"]]]}
-{"t":"row","k":"add","nl":218,"r":[["+","            i ",["+= ","op"],["1","num"],["; ","op"],["// the del token has no counterpart anywhere later in the","com"]]]}
-{"t":"row","k":"add","nl":219,"r":[["+","        ",["// add (","com"],["`","dlm"],"resolved",["`","dlm"],[" in ","com"],["`","dlm"],"resolved_layers",["`","dlm"],[" → ","com"],["`","dlm"],"layers",["`","dlm"],[") — dropping it","com"]]]}
-{"t":"row","k":"add","nl":220,"r":[["+","        ",["// lets the following ","com"],["`","dlm"],"layers",["`","dlm"],[" pair with the add's ","com"],["`","dlm"],"layers",["`","dlm"]]]}
-{"t":"row","k":"add","nl":221,"r":[["+","        ",["// (the meaningful ","com"],["`","dlm"],["self","kw"],[".","op"],["`","dlm"],[" + ","com"],["`","dlm"],"layers",["`","dlm"],[" run survives, the","com"]]]}
-{"t":"row","k":"add","nl":222,"r":[["+","        ",["// coincidental ","com"],["`","dlm"],"_",["`","dlm"],["-of-","com"],["`","dlm"],"sub_path",["`","dlm"],[" tie-break does not steal it)","com"]]]}
-{"t":"row","k":"add","nl":223,"r":[["+","        ",["} ","op"],["else if ","kw"],["!","op"],"id_alnum",["[","op"],"a",["[","op"],"i",["] ","op"],["as ","kw"],["usize","ty"],["] && ","op"],"id_alnum",["[","op"],"b",["[","op"],"j",["] ","op"],["as ","kw"],["usize","ty"],["] {","op"]]]}
-{"t":"row","k":"add","nl":224,"r":[["+","            i ",["+= ","op"],["1","num"],["; ","op"],["// the del's punctuation (","com"],["`","dlm"],"_",["`","dlm"],[" after ","com"],["`","dlm"],"resolved",["`","dlm"],[") has no word","com"]]]}
-{"t":"row","k":"add","nl":225,"r":[["+","        ",["// counterpart at this spot — a later word (","com"],["`","dlm"],"layers",["`","dlm"],[") pairs","com"]]]}
-{"t":"row","k":"add","nl":226,"r":[["+","        ",["// with the add's ","com"],["`","dlm"],"layers",["`","dlm"],[", not with a stray underscore","com"]]]}
-{"t":"row","k":"add","nl":227,"r":[["+","        ",["} ","op"],["else ","kw"],["{","op"]]]}
-{"t":"row","k":"add","nl":228,"r":[["+","            j ",["+= ","op"],["1","num"],["; ","op"],["// both meaningful: keep the del — it pairs with its own","com"]]]}
-{"t":"row","k":"add","nl":229,"r":[["+","            ",["// counterpart later, or becomes a standalone del span","com"]]]}
-{"t":"row","k":"add","nl":230,"r":[["+","        ",["}","op"]]]}
-{"t":"row","k":"add","nl":231,"r":[["+","    ",["}","op"]]]}
-{"t":"row","k":"add","nl":232,"r":[["+","    pairs"]]}
+{"t":"row","k":"add","nl":166,"r":[["+",["    a"],[": &[","op"],["u32","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":167,"r":[["+",["    b"],[": &[","op"],["u32","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":168,"r":[["+",["    id_ws"],[": &[","op"],["bool","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":169,"r":[["+",["    id_alnum"],[": &[","op"],["bool","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":170,"r":[["+",[") -> ","op"],["std"],["::","op"],["collections"],["::","op"],["HashMap","ty"],["<","op"],["usize","ty"],[", ","op"],["usize","ty"],["> {","op"]]]}
+{"t":"row","k":"add","nl":171,"r":[["+",["    "],["let ","kw"],["n "],["= ","op"],["a"],[".","op"],["len","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":172,"r":[["+",["    "],["let ","kw"],["m "],["= ","op"],["b"],[".","op"],["len","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":173,"r":[["+",["    "],["if ","kw"],["n "],["== ","op"],["0","num"],[" "],["|| ","op"],["m "],["== ","op"],["0","num"],[" "],["{","op"]]]}
+{"t":"row","k":"add","nl":174,"r":[["+",["        "],["return ","kw"],["std"],["::","op"],["collections"],["::","op"],["HashMap","ty"],["::","op"],["new","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":175,"r":[["+",["    "],["}","op"]]]}
+{"t":"row","k":"add","nl":176,"r":[["+",["    "],["let mut ","kw"],["dp "],["= ","op"],["vec"],["![","op"],["0","num"],["u32","ty"],["; (","op"],["n "],["+ ","op"],["1","num"],[") * (","op"],["m "],["+ ","op"],["1","num"],[")];","op"]]]}
+{"t":"row","k":"add","nl":177,"r":[["+",["    "],["for ","kw"],["i "],["in ","kw"],["(","op"],["0","num"],["..","op"],["n"],[").","op"],["rev","fn"],["() {","op"]]]}
+{"t":"row","k":"add","nl":178,"r":[["+",["        "],["let ","kw"],["row "],["= ","op"],["i "],["* (","op"],["m "],["+ ","op"],["1","num"],[");","op"]]]}
+{"t":"row","k":"add","nl":179,"r":[["+",["        "],["let ","kw"],["next "],["= ","op"],["row "],["+ ","op"],["m "],["+ ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":180,"r":[["+",["        "],["let ","kw"],["ai "],["= ","op"],["a"],["[","op"],["i"],["];","op"]]]}
+{"t":"row","k":"add","nl":181,"r":[["+",["        "],["for ","kw"],["j "],["in ","kw"],["(","op"],["0","num"],["..","op"],["m"],[").","op"],["rev","fn"],["() {","op"]]]}
+{"t":"row","k":"add","nl":182,"r":[["+",["            dp"],["[","op"],["row "],["+ ","op"],["j"],["] = ","op"],["if ","kw"],["ai "],["== ","op"],["b"],["[","op"],["j"],["] {","op"]]]}
+{"t":"row","k":"add","nl":183,"r":[["+",["                dp"],["[","op"],["next "],["+ ","op"],["j "],["+ ","op"],["1","num"],["] + ","op"],["1","num"]]]}
+{"t":"row","k":"add","nl":184,"r":[["+",["            "],["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":185,"r":[["+",["                dp"],["[","op"],["next "],["+ ","op"],["j"],["].","op"],["max","fn"],["(","op"],["dp"],["[","op"],["row "],["+ ","op"],["j "],["+ ","op"],["1","num"],["])","op"]]]}
+{"t":"row","k":"add","nl":186,"r":[["+",["            "],["};","op"]]]}
+{"t":"row","k":"add","nl":187,"r":[["+",["        "],["}","op"]]]}
+{"t":"row","k":"add","nl":188,"r":[["+",["    "],["}","op"]]]}
+{"t":"row","k":"add","nl":189,"r":[["+",["    "],["let mut ","kw"],["pairs "],["= ","op"],["std"],["::","op"],["collections"],["::","op"],["HashMap","ty"],["::","op"],["new","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":190,"r":[["+",["    "],["let mut ","kw"],["i "],["= ","op"],["0","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":191,"r":[["+",["    "],["let mut ","kw"],["j "],["= ","op"],["0","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":192,"r":[["+",["    "],["while ","kw"],["i "],["< ","op"],["n "],["&& ","op"],["j "],["< ","op"],["m "],["{","op"]]]}
+{"t":"row","k":"add","nl":193,"r":[["+",["        "],["if ","kw"],["a"],["[","op"],["i"],["] == ","op"],["b"],["[","op"],["j"],["] {","op"]]]}
+{"t":"row","k":"add","nl":194,"r":[["+",["            pairs"],[".","op"],["insert","fn"],["(","op"],["i"],[", ","op"],["j"],[");","op"]]]}
+{"t":"row","k":"add","nl":195,"r":[["+",["            i "],["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":196,"r":[["+",["            j "],["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":197,"r":[["+",["        "],["} ","op"],["else if ","kw"],["dp"],["[(","op"],["i "],["+ ","op"],["1","num"],[") * (","op"],["m "],["+ ","op"],["1","num"],[") + ","op"],["j"],["] > ","op"],["dp"],["[","op"],["i "],["* (","op"],["m "],["+ ","op"],["1","num"],[") + ","op"],["j "],["+ ","op"],["1","num"],["] {","op"]]]}
+{"t":"row","k":"add","nl":198,"r":[["+",["            i "],["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":199,"r":[["+",["        "],["} ","op"],["else if ","kw"],["dp"],["[(","op"],["i "],["+ ","op"],["1","num"],[") * (","op"],["m "],["+ ","op"],["1","num"],[") + ","op"],["j"],["] < ","op"],["dp"],["[","op"],["i "],["* (","op"],["m "],["+ ","op"],["1","num"],[") + ","op"],["j "],["+ ","op"],["1","num"],["] {","op"]]]}
+{"t":"row","k":"add","nl":200,"r":[["+",["            j "],["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":201,"r":[["+",["        "],["} ","op"],["else if ","kw"],["id_ws"],["[","op"],["a"],["[","op"],["i"],["] ","op"],["as ","kw"],["usize","ty"],["] && !","op"],["id_ws"],["[","op"],["b"],["[","op"],["j"],["] ","op"],["as ","kw"],["usize","ty"],["] {","op"]]]}
+{"t":"row","k":"add","nl":202,"r":[["+",["            "],["// A space on the del side: when the del's NEXT token pairs with","com"]]]}
+{"t":"row","k":"add","nl":203,"r":[["+",["            "],["// the add's word, the space yields — the word pair survives","com"]]]}
+{"t":"row","k":"add","nl":204,"r":[["+",["            "],["// (","com"],["`","dlm"],["\"Found in lower layer\"","str"],["`","dlm"],[" → ","com"],["`","dlm"],["\"Found in layer below …\"","str"],["`","dlm"],[" keeps","com"]]]}
+{"t":"row","k":"add","nl":205,"r":[["+",["            "],["// the old ","com"],["`","dlm"],["layer"],["`","dlm"],[" matched to the new ","com"],["`","dlm"],["layer"],["`","dlm"],[" instead of the old","com"]]]}
+{"t":"row","k":"add","nl":206,"r":[["+",["            "],["// ","com"],["`","dlm"],[" "],["`","dlm"],[" pairing ahead of it and the ","com"],["`","dlm"],["layer"],["`","dlm"],[" striking alone).","com"]]]}
+{"t":"row","k":"add","nl":207,"r":[["+",["            "],["if ","kw"],["i "],["+ ","op"],["1","num"],[" "],["< ","op"],["n "],["&& ","op"],["a"],["[","op"],["i "],["+ ","op"],["1","num"],["] == ","op"],["b"],["[","op"],["j"],["] {","op"]]]}
+{"t":"row","k":"add","nl":208,"r":[["+",["                i "],["+= ","op"],["1","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":209,"r":[["+",["            "],["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":210,"r":[["+",["                j "],["+= ","op"],["1","num"],["; ","op"],["// otherwise the add may pair later","com"]]]}
+{"t":"row","k":"add","nl":211,"r":[["+",["            "],["}","op"]]]}
+{"t":"row","k":"add","nl":212,"r":[["+",["        "],["} ","op"],["else if ","kw"],["id_ws"],["[","op"],["b"],["[","op"],["j"],["] ","op"],["as ","kw"],["usize","ty"],["] && !","op"],["id_ws"],["[","op"],["a"],["[","op"],["i"],["] ","op"],["as ","kw"],["usize","ty"],["] {","op"]]]}
+{"t":"row","k":"add","nl":213,"r":[["+",["            j "],["+= ","op"],["1","num"],["; ","op"],["// a space on the add side yields: keep the del — a WORD del","com"]]]}
+{"t":"row","k":"add","nl":214,"r":[["+",["        "],["// must survive to pair with its counterpart further along","com"]]]}
+{"t":"row","k":"add","nl":215,"r":[["+",["        "],["// (","com"],["`","dlm"],["k"],["`","dlm"],[" survives the intervening ","com"],["`","dlm"],["let ","kw"],["Some","ty"],["(","op"],["floor"],[") = ","op"],["floor"],["`","dlm"]]]}
+{"t":"row","k":"add","nl":216,"r":[["+",["        "],["// span to pair with the later ","com"],["`","dlm"],["k"],["`","dlm"],["), never be skipped for a space","com"]]]}
+{"t":"row","k":"add","nl":217,"r":[["+",["        "],["} ","op"],["else if ","kw"],["!","op"],["b"],["[","op"],["j "],["+ ","op"],["1","num"],["..].","op"],["iter","fn"],["().","op"],["any","fn"],["(|","op"],["t"],["| *","op"],["t "],["== ","op"],["a"],["[","op"],["i"],["]) {","op"]]]}
+{"t":"row","k":"add","nl":218,"r":[["+",["            i "],["+= ","op"],["1","num"],["; ","op"],["// the del token has no counterpart anywhere later in the","com"]]]}
+{"t":"row","k":"add","nl":219,"r":[["+",["        "],["// add (","com"],["`","dlm"],["resolved"],["`","dlm"],[" in ","com"],["`","dlm"],["resolved_layers"],["`","dlm"],[" → ","com"],["`","dlm"],["layers"],["`","dlm"],[") — dropping it","com"]]]}
+{"t":"row","k":"add","nl":220,"r":[["+",["        "],["// lets the following ","com"],["`","dlm"],["layers"],["`","dlm"],[" pair with the add's ","com"],["`","dlm"],["layers"],["`","dlm"]]]}
+{"t":"row","k":"add","nl":221,"r":[["+",["        "],["// (the meaningful ","com"],["`","dlm"],["self","kw"],[".","op"],["`","dlm"],[" + ","com"],["`","dlm"],["layers"],["`","dlm"],[" run survives, the","com"]]]}
+{"t":"row","k":"add","nl":222,"r":[["+",["        "],["// coincidental ","com"],["`","dlm"],["_"],["`","dlm"],["-of-","com"],["`","dlm"],["sub_path"],["`","dlm"],[" tie-break does not steal it)","com"]]]}
+{"t":"row","k":"add","nl":223,"r":[["+",["        "],["} ","op"],["else if ","kw"],["!","op"],["id_alnum"],["[","op"],["a"],["[","op"],["i"],["] ","op"],["as ","kw"],["usize","ty"],["] && ","op"],["id_alnum"],["[","op"],["b"],["[","op"],["j"],["] ","op"],["as ","kw"],["usize","ty"],["] {","op"]]]}
+{"t":"row","k":"add","nl":224,"r":[["+",["            i "],["+= ","op"],["1","num"],["; ","op"],["// the del's punctuation (","com"],["`","dlm"],["_"],["`","dlm"],[" after ","com"],["`","dlm"],["resolved"],["`","dlm"],[") has no word","com"]]]}
+{"t":"row","k":"add","nl":225,"r":[["+",["        "],["// counterpart at this spot — a later word (","com"],["`","dlm"],["layers"],["`","dlm"],[") pairs","com"]]]}
+{"t":"row","k":"add","nl":226,"r":[["+",["        "],["// with the add's ","com"],["`","dlm"],["layers"],["`","dlm"],[", not with a stray underscore","com"]]]}
+{"t":"row","k":"add","nl":227,"r":[["+",["        "],["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":228,"r":[["+",["            j "],["+= ","op"],["1","num"],["; ","op"],["// both meaningful: keep the del — it pairs with its own","com"]]]}
+{"t":"row","k":"add","nl":229,"r":[["+",["            "],["// counterpart later, or becomes a standalone del span","com"]]]}
+{"t":"row","k":"add","nl":230,"r":[["+",["        "],["}","op"]]]}
+{"t":"row","k":"add","nl":231,"r":[["+",["    "],["}","op"]]]}
+{"t":"row","k":"add","nl":232,"r":[["+",["    pairs"]]]}
 {"t":"row","k":"add","nl":233,"r":[["+",["}","op"]]]}
 {"t":"row","k":"add","nl":234}
-{"t":"row","k":"ctx","ol":161,"nl":235,"r":[[" ",["/// Char-offset spans of the UNMATCHED (changed) tokens in ","com"],["`","dlm"],"toks",["`","dlm"],[".","com"]]]}
+{"t":"row","k":"ctx","ol":161,"nl":235,"r":[[" ",["/// Char-offset spans of the UNMATCHED (changed) tokens in ","com"],["`","dlm"],["toks"],["`","dlm"],[".","com"]]]}
 {"t":"row","k":"ctx","ol":162,"nl":236,"r":[[" ",["pub fn ","kw"],["spans_from","fn"],["(","op"]]]}
-{"t":"row","k":"ctx","ol":163,"nl":237,"r":[[" ","    text",[": &","op"],["str","ty"],[",","op"]]]}
-{"t":"row","k":"ctx","ol":164,"nl":238,"r":[[" ","    toks",[": &[","op"],["String","ty"],["],","op"]]]}
+{"t":"row","k":"ctx","ol":163,"nl":237,"r":[[" ",["    text"],[": &","op"],["str","ty"],[",","op"]]]}
+{"t":"row","k":"ctx","ol":164,"nl":238,"r":[[" ",["    toks"],[": &[","op"],["String","ty"],["],","op"]]]}
 {"t":"file_footer","path":"src/lcs/mod.rs","counts":{"adds":74,"dels":0,"mods":2,"movs":0}}
 {"t":"file_header","path":"src/similarity/mod.rs","status":"modified","oldBytes":3394,"newBytes":7761,"newLineCount":217,"oldLineCount":89,"hunkCount":1}
 {"t":"hunk_header","oldStart":70,"oldCount":8,"newStart":70,"newCount":136,"rowCount":136}
-{"t":"row","k":"ctx","ol":70,"nl":70,"r":[[" ","        ",[".","op"],["map","fn"],["(|","op"],"t",["| ","op"],["char_len","fn"],["(&","op"],"t",["))","op"]]]}
-{"t":"row","k":"ctx","ol":71,"nl":71,"r":[[" ","        ",[".","op"],["sum","fn"],["()","op"]]]}
+{"t":"row","k":"ctx","ol":70,"nl":70,"r":[[" ",["        "],[".","op"],["map","fn"],["(|","op"],["t"],["| ","op"],["char_len","fn"],["(&","op"],["t"],["))","op"]]]}
+{"t":"row","k":"ctx","ol":71,"nl":71,"r":[[" ",["        "],[".","op"],["sum","fn"],["()","op"]]]}
 {"t":"row","k":"ctx","ol":72,"nl":72,"r":[[" ",["}","op"]]]}
 {"t":"row","k":"ctx","ol":73,"nl":73}
 {"t":"row","k":"add","nl":74,"r":[["+",["/// The content-filtered tokens + the char sum — the PRECOMPUTED form of a","com"]]]}
@@ -424,15 +424,15 @@
 {"t":"row","k":"add","nl":78,"r":[["+",["/// and O(dels+adds). The tokens are INTERNED (the LCS compares u32 ids, not","com"]]]}
 {"t":"row","k":"add","nl":79,"r":[["+",["/// Strings — the pairing's hot inner loop).","com"]]]}
 {"t":"row","k":"add","nl":80,"r":[["+",["pub struct ","kw"],["LineTokens ","ty"],["{","op"]]]}
-{"t":"row","k":"add","nl":81,"r":[["+","    ",["pub ","kw"],"tokens",[": ","op"],["Vec","ty"],["<","op"],["String","ty"],[">,","op"]]]}
-{"t":"row","k":"add","nl":82,"r":[["+","    ",["/// The interned ids (one per content token) — the LCS input.","com"]]]}
-{"t":"row","k":"add","nl":83,"r":[["+","    ",["pub ","kw"],"ids",[": ","op"],["Vec","ty"],["<","op"],["u32","ty"],[">,","op"]]]}
-{"t":"row","k":"add","nl":84,"r":[["+","    ",["/// Each token's char length (the token-presence bound's sums).","com"]]]}
-{"t":"row","k":"add","nl":85,"r":[["+","    ",["pub ","kw"],"token_chars",[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],[">,","op"]]]}
-{"t":"row","k":"add","nl":86,"r":[["+","    ",["pub ","kw"],"chars",[": ","op"],["usize","ty"],[",","op"]]]}
-{"t":"row","k":"add","nl":87,"r":[["+","    ",["/// The whitespace-trimmed original (the empty-token case's tie-break:","com"]]]}
-{"t":"row","k":"add","nl":88,"r":[["+","    ",["/// two blank-ish lines score 1.0 when their trims match).","com"]]]}
-{"t":"row","k":"add","nl":89,"r":[["+","    ",["pub ","kw"],"trimmed",[": ","op"],["String","ty"],[",","op"]]]}
+{"t":"row","k":"add","nl":81,"r":[["+",["    "],["pub ","kw"],["tokens"],[": ","op"],["Vec","ty"],["<","op"],["String","ty"],[">,","op"]]]}
+{"t":"row","k":"add","nl":82,"r":[["+",["    "],["/// The interned ids (one per content token) — the LCS input.","com"]]]}
+{"t":"row","k":"add","nl":83,"r":[["+",["    "],["pub ","kw"],["ids"],[": ","op"],["Vec","ty"],["<","op"],["u32","ty"],[">,","op"]]]}
+{"t":"row","k":"add","nl":84,"r":[["+",["    "],["/// Each token's char length (the token-presence bound's sums).","com"]]]}
+{"t":"row","k":"add","nl":85,"r":[["+",["    "],["pub ","kw"],["token_chars"],[": ","op"],["Vec","ty"],["<","op"],["usize","ty"],[">,","op"]]]}
+{"t":"row","k":"add","nl":86,"r":[["+",["    "],["pub ","kw"],["chars"],[": ","op"],["usize","ty"],[",","op"]]]}
+{"t":"row","k":"add","nl":87,"r":[["+",["    "],["/// The whitespace-trimmed original (the empty-token case's tie-break:","com"]]]}
+{"t":"row","k":"add","nl":88,"r":[["+",["    "],["/// two blank-ish lines score 1.0 when their trims match).","com"]]]}
+{"t":"row","k":"add","nl":89,"r":[["+",["    "],["pub ","kw"],["trimmed"],[": ","op"],["String","ty"],[",","op"]]]}
 {"t":"row","k":"add","nl":90,"r":[["+",["}","op"]]]}
 {"t":"row","k":"add","nl":91}
 {"t":"row","k":"add","nl":92,"r":[["+",["/// The token interner: assigns one u32 id per distinct token + records the","com"]]]}
@@ -440,109 +440,109 @@
 {"t":"row","k":"add","nl":94,"r":[["+",["/// rows, so identical tokens in different lines compare by id.","com"]]]}
 {"t":"row","k":"add","nl":95,"r":[["+",["#[","op"],["derive","fn"],["(","op"],["Default","ty"],[")]","op"]]]}
 {"t":"row","k":"add","nl":96,"r":[["+",["pub struct ","kw"],["TokenInterner ","ty"],["{","op"]]]}
-{"t":"row","k":"add","nl":97,"r":[["+","    map",[": ","op"],"std",["::","op"],"collections",["::","op"],["HashMap","ty"],["<","op"],["String","ty"],[", ","op"],["u32","ty"],[">,","op"]]]}
-{"t":"row","k":"add","nl":98,"r":[["+","    ",["pub ","kw"],"ws",[": ","op"],["Vec","ty"],["<","op"],["bool","ty"],[">,","op"]]]}
-{"t":"row","k":"add","nl":99,"r":[["+","    ",["pub ","kw"],"alnum",[": ","op"],["Vec","ty"],["<","op"],["bool","ty"],[">,","op"]]]}
+{"t":"row","k":"add","nl":97,"r":[["+",["    map"],[": ","op"],["std"],["::","op"],["collections"],["::","op"],["HashMap","ty"],["<","op"],["String","ty"],[", ","op"],["u32","ty"],[">,","op"]]]}
+{"t":"row","k":"add","nl":98,"r":[["+",["    "],["pub ","kw"],["ws"],[": ","op"],["Vec","ty"],["<","op"],["bool","ty"],[">,","op"]]]}
+{"t":"row","k":"add","nl":99,"r":[["+",["    "],["pub ","kw"],["alnum"],[": ","op"],["Vec","ty"],["<","op"],["bool","ty"],[">,","op"]]]}
 {"t":"row","k":"add","nl":100,"r":[["+",["}","op"]]]}
 {"t":"row","k":"add","nl":101}
 {"t":"row","k":"add","nl":102,"r":[["+",["impl ","kw"],["TokenInterner ","ty"],["{","op"]]]}
-{"t":"row","k":"add","nl":103,"r":[["+","    ",["pub fn ","kw"],["new","fn"],["() -> ","op"],["Self ","kw"],["{","op"]]]}
-{"t":"row","k":"add","nl":104,"r":[["+","        ",["Self","kw"],["::","op"],["default","fn"],["()","op"]]]}
-{"t":"row","k":"add","nl":105,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":103,"r":[["+",["    "],["pub fn ","kw"],["new","fn"],["() -> ","op"],["Self ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":104,"r":[["+",["        "],["Self","kw"],["::","op"],["default","fn"],["()","op"]]]}
+{"t":"row","k":"add","nl":105,"r":[["+",["    "],["}","op"]]]}
 {"t":"row","k":"add","nl":106}
-{"t":"row","k":"add","nl":107,"r":[["+","    ",["fn ","kw"],["intern","fn"],["(&","op"],["mut self","kw"],[", ","op"],"token",[": &","op"],["str","ty"],[") -> ","op"],["u32 ","ty"],["{","op"]]]}
-{"t":"row","k":"add","nl":108,"r":[["+","        ",["if let ","kw"],["Some","ty"],["(&","op"],"id",[") = ","op"],["self","kw"],[".","op"],"map",[".","op"],["get","fn"],["(","op"],"token",[") {","op"]]]}
-{"t":"row","k":"add","nl":109,"r":[["+","            ",["return ","kw"],"id",[";","op"]]]}
-{"t":"row","k":"add","nl":110,"r":[["+","        ",["}","op"]]]}
-{"t":"row","k":"add","nl":111,"r":[["+","        ",["let ","kw"],"id ",["= ","op"],["self","kw"],[".","op"],"map",[".","op"],["len","fn"],["() ","op"],["as ","kw"],["u32","ty"],[";","op"]]]}
-{"t":"row","k":"add","nl":112,"r":[["+","        ",["self","kw"],[".","op"],"map",[".","op"],["insert","fn"],["(","op"],"token",[".","op"],["to_string","fn"],["(), ","op"],"id",[");","op"]]]}
-{"t":"row","k":"add","nl":113,"r":[["+","        ",["self","kw"],[".","op"],"ws",[".","op"],["push","fn"],["(","op"],["crate","kw"],["::","op"],"lcs",["::","op"],["token_is_ws","fn"],["(","op"],"token",["));","op"]]]}
-{"t":"row","k":"add","nl":114,"r":[["+","        ",["self","kw"],[".","op"],"alnum",[".","op"],["push","fn"],["(","op"],["crate","kw"],["::","op"],"lcs",["::","op"],["token_is_alnum","fn"],["(","op"],"token",["));","op"]]]}
-{"t":"row","k":"add","nl":115,"r":[["+","        id"]]}
-{"t":"row","k":"add","nl":116,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":107,"r":[["+",["    "],["fn ","kw"],["intern","fn"],["(&","op"],["mut self","kw"],[", ","op"],["token"],[": &","op"],["str","ty"],[") -> ","op"],["u32 ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":108,"r":[["+",["        "],["if let ","kw"],["Some","ty"],["(&","op"],["id"],[") = ","op"],["self","kw"],[".","op"],["map"],[".","op"],["get","fn"],["(","op"],["token"],[") {","op"]]]}
+{"t":"row","k":"add","nl":109,"r":[["+",["            "],["return ","kw"],["id"],[";","op"]]]}
+{"t":"row","k":"add","nl":110,"r":[["+",["        "],["}","op"]]]}
+{"t":"row","k":"add","nl":111,"r":[["+",["        "],["let ","kw"],["id "],["= ","op"],["self","kw"],[".","op"],["map"],[".","op"],["len","fn"],["() ","op"],["as ","kw"],["u32","ty"],[";","op"]]]}
+{"t":"row","k":"add","nl":112,"r":[["+",["        "],["self","kw"],[".","op"],["map"],[".","op"],["insert","fn"],["(","op"],["token"],[".","op"],["to_string","fn"],["(), ","op"],["id"],[");","op"]]]}
+{"t":"row","k":"add","nl":113,"r":[["+",["        "],["self","kw"],[".","op"],["ws"],[".","op"],["push","fn"],["(","op"],["crate","kw"],["::","op"],["lcs"],["::","op"],["token_is_ws","fn"],["(","op"],["token"],["));","op"]]]}
+{"t":"row","k":"add","nl":114,"r":[["+",["        "],["self","kw"],[".","op"],["alnum"],[".","op"],["push","fn"],["(","op"],["crate","kw"],["::","op"],["lcs"],["::","op"],["token_is_alnum","fn"],["(","op"],["token"],["));","op"]]]}
+{"t":"row","k":"add","nl":115,"r":[["+",["        id"]]]}
+{"t":"row","k":"add","nl":116,"r":[["+",["    "],["}","op"]]]}
 {"t":"row","k":"add","nl":117}
-{"t":"row","k":"add","nl":118,"r":[["+","    ",["/// Tokenize + filter + intern a line once.","com"]]]}
-{"t":"row","k":"add","nl":119,"r":[["+","    ",["pub fn ","kw"],["line_tokens","fn"],["(&","op"],["mut self","kw"],[", ","op"],"text",[": &","op"],["str","ty"],[") -> ","op"],["LineTokens ","ty"],["{","op"]]]}
-{"t":"row","k":"add","nl":120,"r":[["+","        ",["let ","kw"],"tokens ",["= ","op"],["tokenize_line","fn"],["(","op"],"text",[")","op"]]]}
-{"t":"row","k":"add","nl":121,"r":[["+","            ",[".","op"],["into_iter","fn"],["()","op"]]]}
-{"t":"row","k":"add","nl":122,"r":[["+","            ",[".","op"],["filter","fn"],["(|","op"],"t",["| !","op"],"t",[".","op"],["trim","fn"],["().","op"],["is_empty","fn"],["())","op"]]]}
-{"t":"row","k":"add","nl":123,"r":[["+","            ",[".","op"],"collect",["::<","op"],["Vec","ty"],["<","op"],"_",[">>();","op"]]]}
-{"t":"row","k":"add","nl":124,"r":[["+","        ",["let ","kw"],"ids ",["= ","op"],"tokens",[".","op"],["iter","fn"],["().","op"],["map","fn"],["(|","op"],"t",["| ","op"],["self","kw"],[".","op"],["intern","fn"],["(","op"],"t",[")).","op"],"collect",["::<","op"],["Vec","ty"],["<","op"],"_",[">>();","op"]]]}
-{"t":"row","k":"add","nl":125,"r":[["+","        ",["let ","kw"],"token_chars ",["= ","op"],"tokens",[".","op"],["iter","fn"],["().","op"],["map","fn"],["(|","op"],"t",["| ","op"],["char_len","fn"],["(","op"],"t",[")).","op"],"collect",["::<","op"],["Vec","ty"],["<","op"],"_",[">>();","op"]]]}
-{"t":"row","k":"add","nl":126,"r":[["+","        ",["let ","kw"],"chars ",["= ","op"],"token_chars",[".","op"],["iter","fn"],["().","op"],["sum","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":127,"r":[["+","        ",["LineTokens ","ty"],["{","op"]]]}
-{"t":"row","k":"add","nl":128,"r":[["+","            trimmed",[": ","op"],"text",[".","op"],["trim","fn"],["().","op"],["to_string","fn"],["(),","op"]]]}
-{"t":"row","k":"add","nl":129,"r":[["+","            tokens",[",","op"]]]}
-{"t":"row","k":"add","nl":130,"r":[["+","            ids",[",","op"]]]}
-{"t":"row","k":"add","nl":131,"r":[["+","            token_chars",[",","op"]]]}
-{"t":"row","k":"add","nl":132,"r":[["+","            chars",[",","op"]]]}
-{"t":"row","k":"add","nl":133,"r":[["+","        ",["}","op"]]]}
-{"t":"row","k":"add","nl":134,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":118,"r":[["+",["    "],["/// Tokenize + filter + intern a line once.","com"]]]}
+{"t":"row","k":"add","nl":119,"r":[["+",["    "],["pub fn ","kw"],["line_tokens","fn"],["(&","op"],["mut self","kw"],[", ","op"],["text"],[": &","op"],["str","ty"],[") -> ","op"],["LineTokens ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":120,"r":[["+",["        "],["let ","kw"],["tokens "],["= ","op"],["tokenize_line","fn"],["(","op"],["text"],[")","op"]]]}
+{"t":"row","k":"add","nl":121,"r":[["+",["            "],[".","op"],["into_iter","fn"],["()","op"]]]}
+{"t":"row","k":"add","nl":122,"r":[["+",["            "],[".","op"],["filter","fn"],["(|","op"],["t"],["| !","op"],["t"],[".","op"],["trim","fn"],["().","op"],["is_empty","fn"],["())","op"]]]}
+{"t":"row","k":"add","nl":123,"r":[["+",["            "],[".","op"],["collect"],["::<","op"],["Vec","ty"],["<","op"],["_"],[">>();","op"]]]}
+{"t":"row","k":"add","nl":124,"r":[["+",["        "],["let ","kw"],["ids "],["= ","op"],["tokens"],[".","op"],["iter","fn"],["().","op"],["map","fn"],["(|","op"],["t"],["| ","op"],["self","kw"],[".","op"],["intern","fn"],["(","op"],["t"],[")).","op"],["collect"],["::<","op"],["Vec","ty"],["<","op"],["_"],[">>();","op"]]]}
+{"t":"row","k":"add","nl":125,"r":[["+",["        "],["let ","kw"],["token_chars "],["= ","op"],["tokens"],[".","op"],["iter","fn"],["().","op"],["map","fn"],["(|","op"],["t"],["| ","op"],["char_len","fn"],["(","op"],["t"],[")).","op"],["collect"],["::<","op"],["Vec","ty"],["<","op"],["_"],[">>();","op"]]]}
+{"t":"row","k":"add","nl":126,"r":[["+",["        "],["let ","kw"],["chars "],["= ","op"],["token_chars"],[".","op"],["iter","fn"],["().","op"],["sum","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":127,"r":[["+",["        "],["LineTokens ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":128,"r":[["+",["            trimmed"],[": ","op"],["text"],[".","op"],["trim","fn"],["().","op"],["to_string","fn"],["(),","op"]]]}
+{"t":"row","k":"add","nl":129,"r":[["+",["            tokens"],[",","op"]]]}
+{"t":"row","k":"add","nl":130,"r":[["+",["            ids"],[",","op"]]]}
+{"t":"row","k":"add","nl":131,"r":[["+",["            token_chars"],[",","op"]]]}
+{"t":"row","k":"add","nl":132,"r":[["+",["            chars"],[",","op"]]]}
+{"t":"row","k":"add","nl":133,"r":[["+",["        "],["}","op"]]]}
+{"t":"row","k":"add","nl":134,"r":[["+",["    "],["}","op"]]]}
 {"t":"row","k":"add","nl":135,"r":[["+",["}","op"]]]}
 {"t":"row","k":"add","nl":136}
-{"t":"row","k":"add","nl":137,"r":[["+",["/// The similarity over PRETOKENIZED lines (","com"],["`","dlm"],"line_similarity",["`","dlm"],[" on cached","com"]]]}
-{"t":"row","k":"add","nl":138,"r":[["+",["/// tokens — identical results, no re-tokenization). ","com"],["`","dlm"],"ws",["`","dlm"],["/","com"],["`","dlm"],"alnum",["`","dlm"],[" are the","com"]]]}
+{"t":"row","k":"add","nl":137,"r":[["+",["/// The similarity over PRETOKENIZED lines (","com"],["`","dlm"],["line_similarity"],["`","dlm"],[" on cached","com"]]]}
+{"t":"row","k":"add","nl":138,"r":[["+",["/// tokens — identical results, no re-tokenization). ","com"],["`","dlm"],["ws"],["`","dlm"],["/","com"],["`","dlm"],["alnum"],["`","dlm"],[" are the","com"]]]}
 {"t":"row","k":"add","nl":139,"r":[["+",["/// interner's per-id flags (the LCS tie-break ladder).","com"]]]}
 {"t":"row","k":"add","nl":140,"r":[["+",["pub fn ","kw"],["line_similarity_parts_tokens","fn"],["(","op"]]]}
-{"t":"row","k":"add","nl":141,"r":[["+","    ot",[": &","op"],["LineTokens","ty"],[",","op"]]]}
-{"t":"row","k":"add","nl":142,"r":[["+","    nt",[": &","op"],["LineTokens","ty"],[",","op"]]]}
-{"t":"row","k":"add","nl":143,"r":[["+","    ws",[": &[","op"],["bool","ty"],["],","op"]]]}
-{"t":"row","k":"add","nl":144,"r":[["+","    alnum",[": &[","op"],["bool","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":141,"r":[["+",["    ot"],[": &","op"],["LineTokens","ty"],[",","op"]]]}
+{"t":"row","k":"add","nl":142,"r":[["+",["    nt"],[": &","op"],["LineTokens","ty"],[",","op"]]]}
+{"t":"row","k":"add","nl":143,"r":[["+",["    ws"],[": &[","op"],["bool","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":144,"r":[["+",["    alnum"],[": &[","op"],["bool","ty"],["],","op"]]]}
 {"t":"row","k":"add","nl":145,"r":[["+",[") -> ","op"],["SimilarityParts ","ty"],["{","op"]]]}
-{"t":"row","k":"add","nl":146,"r":[["+","    ",["if ","kw"],"ot",[".","op"],"tokens",[".","op"],["is_empty","fn"],["() || ","op"],"nt",[".","op"],"tokens",[".","op"],["is_empty","fn"],["() {","op"]]]}
-{"t":"row","k":"add","nl":147,"r":[["+","        ",["return ","kw"],["SimilarityParts ","ty"],["{","op"]]]}
-{"t":"row","k":"add","nl":148,"r":[["+","            sim",[": ","op"],["if ","kw"],"ot",[".","op"],"trimmed ",["== ","op"],"nt",[".","op"],"trimmed ",["{ ","op"],["1.0","num"]," ",["} ","op"],["else ","kw"],["{ ","op"],["0.0","num"]," ",["},","op"]]]}
-{"t":"row","k":"add","nl":149,"r":[["+","            add_matched",[": ","op"],["0","num"],[",","op"]]]}
-{"t":"row","k":"add","nl":150,"r":[["+","            add_total",[": ","op"],["0","num"],[",","op"]]]}
-{"t":"row","k":"add","nl":151,"r":[["+","        ",["};","op"]]]}
-{"t":"row","k":"add","nl":152,"r":[["+","    ",["}","op"]]]}
-{"t":"row","k":"add","nl":153,"r":[["+","    ",["let ","kw"],"pairs ",["= ","op"],["crate","kw"],["::","op"],"lcs",["::","op"],["lcs_pairs_ids","fn"],["(&","op"],"ot",[".","op"],"ids",[", &","op"],"nt",[".","op"],"ids",[", ","op"],"ws",[", ","op"],"alnum",[");","op"]]]}
-{"t":"row","k":"add","nl":154,"r":[["+","    ",["let mut ","kw"],"matched",[": ","op"],["usize ","ty"],["= ","op"],["0","num"],[";","op"]]]}
-{"t":"row","k":"add","nl":155,"r":[["+","    ",["for ","kw"],"j ",["in ","kw"],"pairs",[".","op"],["values","fn"],["() {","op"]]]}
-{"t":"row","k":"add","nl":156,"r":[["+","        matched ",["+= ","op"],["char_len","fn"],["(&","op"],"nt",[".","op"],"tokens",["[*","op"],"j",["]);","op"]]]}
-{"t":"row","k":"add","nl":157,"r":[["+","    ",["}","op"]]]}
-{"t":"row","k":"add","nl":158,"r":[["+","    ",["let ","kw"],"total ",["= ","op"],"ot",[".","op"],"chars",[".","op"],["max","fn"],["(","op"],"nt",[".","op"],"chars",[");","op"]]]}
-{"t":"row","k":"add","nl":159,"r":[["+","    ",["SimilarityParts ","ty"],["{","op"]]]}
-{"t":"row","k":"add","nl":160,"r":[["+","        sim",[": ","op"],["if ","kw"],"total ",["> ","op"],["0","num"]," ",["{","op"]]]}
-{"t":"row","k":"add","nl":161,"r":[["+","            matched ",["as ","kw"],["f64 ","ty"],["/ ","op"],"total ",["as ","kw"],["f64","ty"]]]}
-{"t":"row","k":"add","nl":162,"r":[["+","        ",["} ","op"],["else ","kw"],["{","op"]]]}
-{"t":"row","k":"add","nl":163,"r":[["+","            ",["0.0","num"]]]}
-{"t":"row","k":"add","nl":164,"r":[["+","        ",["},","op"]]]}
-{"t":"row","k":"add","nl":165,"r":[["+","        add_matched",[": ","op"],"matched",[",","op"]]]}
-{"t":"row","k":"add","nl":166,"r":[["+","        add_total",[": ","op"],"nt",[".","op"],"chars",[",","op"]]]}
-{"t":"row","k":"add","nl":167,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":146,"r":[["+",["    "],["if ","kw"],["ot"],[".","op"],["tokens"],[".","op"],["is_empty","fn"],["() || ","op"],["nt"],[".","op"],["tokens"],[".","op"],["is_empty","fn"],["() {","op"]]]}
+{"t":"row","k":"add","nl":147,"r":[["+",["        "],["return ","kw"],["SimilarityParts ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":148,"r":[["+",["            sim"],[": ","op"],["if ","kw"],["ot"],[".","op"],["trimmed "],["== ","op"],["nt"],[".","op"],["trimmed "],["{ ","op"],["1.0","num"],[" "],["} ","op"],["else ","kw"],["{ ","op"],["0.0","num"],[" "],["},","op"]]]}
+{"t":"row","k":"add","nl":149,"r":[["+",["            add_matched"],[": ","op"],["0","num"],[",","op"]]]}
+{"t":"row","k":"add","nl":150,"r":[["+",["            add_total"],[": ","op"],["0","num"],[",","op"]]]}
+{"t":"row","k":"add","nl":151,"r":[["+",["        "],["};","op"]]]}
+{"t":"row","k":"add","nl":152,"r":[["+",["    "],["}","op"]]]}
+{"t":"row","k":"add","nl":153,"r":[["+",["    "],["let ","kw"],["pairs "],["= ","op"],["crate","kw"],["::","op"],["lcs"],["::","op"],["lcs_pairs_ids","fn"],["(&","op"],["ot"],[".","op"],["ids"],[", &","op"],["nt"],[".","op"],["ids"],[", ","op"],["ws"],[", ","op"],["alnum"],[");","op"]]]}
+{"t":"row","k":"add","nl":154,"r":[["+",["    "],["let mut ","kw"],["matched"],[": ","op"],["usize ","ty"],["= ","op"],["0","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":155,"r":[["+",["    "],["for ","kw"],["j "],["in ","kw"],["pairs"],[".","op"],["values","fn"],["() {","op"]]]}
+{"t":"row","k":"add","nl":156,"r":[["+",["        matched "],["+= ","op"],["char_len","fn"],["(&","op"],["nt"],[".","op"],["tokens"],["[*","op"],["j"],["]);","op"]]]}
+{"t":"row","k":"add","nl":157,"r":[["+",["    "],["}","op"]]]}
+{"t":"row","k":"add","nl":158,"r":[["+",["    "],["let ","kw"],["total "],["= ","op"],["ot"],[".","op"],["chars"],[".","op"],["max","fn"],["(","op"],["nt"],[".","op"],["chars"],[");","op"]]]}
+{"t":"row","k":"add","nl":159,"r":[["+",["    "],["SimilarityParts ","ty"],["{","op"]]]}
+{"t":"row","k":"add","nl":160,"r":[["+",["        sim"],[": ","op"],["if ","kw"],["total "],["> ","op"],["0","num"],[" "],["{","op"]]]}
+{"t":"row","k":"add","nl":161,"r":[["+",["            matched "],["as ","kw"],["f64 ","ty"],["/ ","op"],["total "],["as ","kw"],["f64","ty"]]]}
+{"t":"row","k":"add","nl":162,"r":[["+",["        "],["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":163,"r":[["+",["            "],["0.0","num"]]]}
+{"t":"row","k":"add","nl":164,"r":[["+",["        "],["},","op"]]]}
+{"t":"row","k":"add","nl":165,"r":[["+",["        add_matched"],[": ","op"],["matched"],[",","op"]]]}
+{"t":"row","k":"add","nl":166,"r":[["+",["        add_total"],[": ","op"],["nt"],[".","op"],["chars"],[",","op"]]]}
+{"t":"row","k":"add","nl":167,"r":[["+",["    "],["}","op"]]]}
 {"t":"row","k":"add","nl":168,"r":[["+",["}","op"]]]}
 {"t":"row","k":"add","nl":169}
-{"t":"row","k":"add","nl":170,"r":[["+",["/// The similarity of a del (","com"],["`","dlm"],"ot",["`","dlm"],[") against a stretch WINDOW whose content","com"]]]}
-{"t":"row","k":"add","nl":171,"r":[["+",["/// tokens are a contiguous slice ","com"],["`","dlm"],"nt_ids",["`","dlm"],[" of some add-run's concatenated","com"]]]}
-{"t":"row","k":"add","nl":172,"r":[["+",["/// ids (with the matching ","com"],["`","dlm"],"nt_token_chars",["`","dlm"],[" and the window's total ","com"],["`","dlm"],"nt_chars",["`","dlm"],[").","com"]]]}
-{"t":"row","k":"add","nl":173,"r":[["+",["/// Behavior-identical to ","com"],["`","dlm"],["line_similarity_parts_tokens","fn"],["(…).","op"],"sim",["`","dlm"],[" — the","com"]]]}
+{"t":"row","k":"add","nl":170,"r":[["+",["/// The similarity of a del (","com"],["`","dlm"],["ot"],["`","dlm"],[") against a stretch WINDOW whose content","com"]]]}
+{"t":"row","k":"add","nl":171,"r":[["+",["/// tokens are a contiguous slice ","com"],["`","dlm"],["nt_ids"],["`","dlm"],[" of some add-run's concatenated","com"]]]}
+{"t":"row","k":"add","nl":172,"r":[["+",["/// ids (with the matching ","com"],["`","dlm"],["nt_token_chars"],["`","dlm"],[" and the window's total ","com"],["`","dlm"],["nt_chars"],["`","dlm"],[").","com"]]]}
+{"t":"row","k":"add","nl":173,"r":[["+",["/// Behavior-identical to ","com"],["`","dlm"],["line_similarity_parts_tokens","fn"],["(…).","op"],["sim"],["`","dlm"],[" — the","com"]]]}
 {"t":"row","k":"add","nl":174,"r":[["+",["/// window scan builds NO per-window ","com"],["`","dlm"],["LineTokens","ty"],["`","dlm"],[": the run's ids/chars are","com"]]]}
 {"t":"row","k":"add","nl":175,"r":[["+",["/// precomputed once and each window is a slice into them (move the data,","com"]]]}
 {"t":"row","k":"add","nl":176,"r":[["+",["/// don't clone it per window).","com"]]]}
 {"t":"row","k":"add","nl":177,"r":[["+",["pub fn ","kw"],["sim_window","fn"],["(","op"]]]}
-{"t":"row","k":"add","nl":178,"r":[["+","    ot",[": &","op"],["LineTokens","ty"],[",","op"]]]}
-{"t":"row","k":"add","nl":179,"r":[["+","    nt_ids",[": &[","op"],["u32","ty"],["],","op"]]]}
-{"t":"row","k":"add","nl":180,"r":[["+","    nt_token_chars",[": &[","op"],["usize","ty"],["],","op"]]]}
-{"t":"row","k":"add","nl":181,"r":[["+","    nt_chars",[": ","op"],["usize","ty"],[",","op"]]]}
-{"t":"row","k":"add","nl":182,"r":[["+","    nt_trimmed",[": &","op"],["str","ty"],[",","op"]]]}
-{"t":"row","k":"add","nl":183,"r":[["+","    ws",[": &[","op"],["bool","ty"],["],","op"]]]}
-{"t":"row","k":"add","nl":184,"r":[["+","    alnum",[": &[","op"],["bool","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":178,"r":[["+",["    ot"],[": &","op"],["LineTokens","ty"],[",","op"]]]}
+{"t":"row","k":"add","nl":179,"r":[["+",["    nt_ids"],[": &[","op"],["u32","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":180,"r":[["+",["    nt_token_chars"],[": &[","op"],["usize","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":181,"r":[["+",["    nt_chars"],[": ","op"],["usize","ty"],[",","op"]]]}
+{"t":"row","k":"add","nl":182,"r":[["+",["    nt_trimmed"],[": &","op"],["str","ty"],[",","op"]]]}
+{"t":"row","k":"add","nl":183,"r":[["+",["    ws"],[": &[","op"],["bool","ty"],["],","op"]]]}
+{"t":"row","k":"add","nl":184,"r":[["+",["    alnum"],[": &[","op"],["bool","ty"],["],","op"]]]}
 {"t":"row","k":"add","nl":185,"r":[["+",[") -> ","op"],["f64 ","ty"],["{","op"]]]}
-{"t":"row","k":"add","nl":186,"r":[["+","    ",["if ","kw"],"ot",[".","op"],"tokens",[".","op"],["is_empty","fn"],["() || ","op"],"nt_ids",[".","op"],["is_empty","fn"],["() {","op"]]]}
-{"t":"row","k":"add","nl":187,"r":[["+","        ",["return if ","kw"],"ot",[".","op"],"trimmed ",["== ","op"],"nt_trimmed ",["{ ","op"],["1.0","num"]," ",["} ","op"],["else ","kw"],["{ ","op"],["0.0","num"]," ",["};","op"]]]}
-{"t":"row","k":"add","nl":188,"r":[["+","    ",["}","op"]]]}
-{"t":"row","k":"add","nl":189,"r":[["+","    ",["let ","kw"],"pairs ",["= ","op"],["crate","kw"],["::","op"],"lcs",["::","op"],["lcs_pairs_ids","fn"],["(&","op"],"ot",[".","op"],"ids",[", ","op"],"nt_ids",[", ","op"],"ws",[", ","op"],"alnum",[");","op"]]]}
-{"t":"row","k":"add","nl":190,"r":[["+","    ",["let mut ","kw"],"matched",[": ","op"],["usize ","ty"],["= ","op"],["0","num"],[";","op"]]]}
-{"t":"row","k":"add","nl":191,"r":[["+","    ",["for ","kw"],"j ",["in ","kw"],"pairs",[".","op"],["values","fn"],["() {","op"]]]}
-{"t":"row","k":"add","nl":192,"r":[["+","        matched ",["+= ","op"],"nt_token_chars",["[*","op"],"j",["];","op"]]]}
-{"t":"row","k":"add","nl":193,"r":[["+","    ",["}","op"]]]}
-{"t":"row","k":"add","nl":194,"r":[["+","    ",["let ","kw"],"total ",["= ","op"],"ot",[".","op"],"chars",[".","op"],["max","fn"],["(","op"],"nt_chars",[");","op"]]]}
-{"t":"row","k":"add","nl":195,"r":[["+","    ",["if ","kw"],"total ",["> ","op"],["0","num"]," ",["{","op"]]]}
-{"t":"row","k":"add","nl":196,"r":[["+","        matched ",["as ","kw"],["f64 ","ty"],["/ ","op"],"total ",["as ","kw"],["f64","ty"]]]}
-{"t":"row","k":"add","nl":197,"r":[["+","    ",["} ","op"],["else ","kw"],["{","op"]]]}
-{"t":"row","k":"add","nl":198,"r":[["+","        ",["0.0","num"]]]}
-{"t":"row","k":"add","nl":199,"r":[["+","    ",["}","op"]]]}
+{"t":"row","k":"add","nl":186,"r":[["+",["    "],["if ","kw"],["ot"],[".","op"],["tokens"],[".","op"],["is_empty","fn"],["() || ","op"],["nt_ids"],[".","op"],["is_empty","fn"],["() {","op"]]]}
+{"t":"row","k":"add","nl":187,"r":[["+",["        "],["return if ","kw"],["ot"],[".","op"],["trimmed "],["== ","op"],["nt_trimmed "],["{ ","op"],["1.0","num"],[" "],["} ","op"],["else ","kw"],["{ ","op"],["0.0","num"],[" "],["};","op"]]]}
+{"t":"row","k":"add","nl":188,"r":[["+",["    "],["}","op"]]]}
+{"t":"row","k":"add","nl":189,"r":[["+",["    "],["let ","kw"],["pairs "],["= ","op"],["crate","kw"],["::","op"],["lcs"],["::","op"],["lcs_pairs_ids","fn"],["(&","op"],["ot"],[".","op"],["ids"],[", ","op"],["nt_ids"],[", ","op"],["ws"],[", ","op"],["alnum"],[");","op"]]]}
+{"t":"row","k":"add","nl":190,"r":[["+",["    "],["let mut ","kw"],["matched"],[": ","op"],["usize ","ty"],["= ","op"],["0","num"],[";","op"]]]}
+{"t":"row","k":"add","nl":191,"r":[["+",["    "],["for ","kw"],["j "],["in ","kw"],["pairs"],[".","op"],["values","fn"],["() {","op"]]]}
+{"t":"row","k":"add","nl":192,"r":[["+",["        matched "],["+= ","op"],["nt_token_chars"],["[*","op"],["j"],["];","op"]]]}
+{"t":"row","k":"add","nl":193,"r":[["+",["    "],["}","op"]]]}
+{"t":"row","k":"add","nl":194,"r":[["+",["    "],["let ","kw"],["total "],["= ","op"],["ot"],[".","op"],["chars"],[".","op"],["max","fn"],["(","op"],["nt_chars"],[");","op"]]]}
+{"t":"row","k":"add","nl":195,"r":[["+",["    "],["if ","kw"],["total "],["> ","op"],["0","num"],[" "],["{","op"]]]}
+{"t":"row","k":"add","nl":196,"r":[["+",["        matched "],["as ","kw"],["f64 ","ty"],["/ ","op"],["total "],["as ","kw"],["f64","ty"]]]}
+{"t":"row","k":"add","nl":197,"r":[["+",["    "],["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"add","nl":198,"r":[["+",["        "],["0.0","num"]]]}
+{"t":"row","k":"add","nl":199,"r":[["+",["    "],["}","op"]]]}
 {"t":"row","k":"add","nl":200,"r":[["+",["}","op"]]]}
 {"t":"row","k":"add","nl":201}
 {"t":"row","k":"ctx","ol":74,"nl":202,"r":[[" ",["/// A line that starts a comment (per-language): ","com"],["`","dlm"],["///","com"],["`","dlm"],[", ","com"],["`","dlm"],["//","com"],["`","dlm"],[", ","com"],["`","dlm"],["/*","op"],["`","dlm"],[", ","com"],["`","dlm"],["*","op"],["`","dlm"]]]}
@@ -553,36 +553,36 @@
 {"t":"file_header","path":"src/syntax/mod.rs","status":"modified","oldBytes":20064,"newBytes":20590,"newLineCount":547,"oldLineCount":534,"hunkCount":2}
 {"t":"hunk_header","oldStart":199,"oldCount":11,"newStart":199,"newCount":22,"rowCount":23}
 {"t":"row","k":"ctx","ol":199,"nl":199,"r":[[" ",["/// alternation in the TS's fixed order.","com"]]]}
-{"t":"row","k":"ctx","ol":200,"nl":200,"r":[[" ",["pub fn ","kw"],["token_re_for","fn"],["(","op"],"profile",[": &","op"],["LangProfile","ty"],[") -> ","op"],["Regex ","ty"],["{","op"]]]}
-{"t":"row","k":"ctx","ol":201,"nl":201,"r":[[" ","    ",["static ","kw"],["CACHE","ty"],[": ","op"],["OnceLock","ty"],["<","op"],"std",["::","op"],"sync",["::","op"],["Mutex","ty"],["<","op"],"std",["::","op"],"collections",["::","op"],["HashMap","ty"],["<","op"],["u8","ty"],[", ","op"],["Regex","ty"],[">>> =","op"]]]}
-{"t":"row","k":"ctx","ol":202,"nl":202,"r":[[" ","        ",["OnceLock","ty"],["::","op"],["new","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":203,"r":[["+","    ",["// The key: the profile's feature flags (the regex depends on them —","com"]]],"g":{"id":1,"slot":0,"n":2,"m":2}}
-{"t":"row","k":"mod","ol":203,"nl":204,"r":[[" ","    ",["// ","com"]],["-","("],["+",["comment kinds). ","com"]],[" ",["The TS caches per profile; ","com"]],["-","the profile set is small and fixed — "],[" ",["a","com"]],["+",[" ","com"]],[">",["per-","com"]],["+",["flags ","com"]],[">",["code works the","com"]]],"g":{"id":1,"slot":1,"n":2,"m":2}}
-{"t":"row","k":"del","ol":204,"r":[["-","    // "],["<","per-"],["-","lang "],["<","code "],["-","key "],["<","works the"],["-"," same.)"]],"g":{"id":1,"slot":2,"n":2,"m":2}}
-{"t":"row","k":"add","nl":205,"r":[["+","    ",["// same. THE CACHE MUST BE USED — the regex compile is expensive and the","com"]]]}
-{"t":"row","k":"add","nl":206,"r":[["+","    ",["// classify runs per row (and per merged fragment).","com"]]]}
-{"t":"row","k":"add","nl":207,"r":[["+","    ",["let ","kw"],"key ",["= (","op"],["u8","ty"],["::","op"],["from","fn"],["(","op"],"profile",[".","op"],"hash_comment",["))","op"]]]}
-{"t":"row","k":"add","nl":208,"r":[["+","        ",["| (","op"],["u8","ty"],["::","op"],["from","fn"],["(","op"],"profile",[".","op"],"line_comment",[") << ","op"],["1","num"],[")","op"]]]}
-{"t":"row","k":"add","nl":209,"r":[["+","        ",["| (","op"],["u8","ty"],["::","op"],["from","fn"],["(","op"],"profile",[".","op"],"block_comment",[") << ","op"],["2","num"],[");","op"]]]}
-{"t":"row","k":"mod","ol":205,"nl":210,"r":[[" ","    ",["let ","kw"]],["-","_"],["+","cache"],[" ",[" = ","op"],["CACHE","ty"],[".","op"],["get_or_init","fn"],["(||","op"]," std",["::","op"],"sync",["::","op"],["Mutex","ty"],["::","op"],["new","fn"],["(","op"],"std",["::","op"],"collections",["::","op"],["HashMap","ty"],["::","op"],["new","fn"],["()));","op"]]]}
-{"t":"row","k":"add","nl":211,"r":[["+","    ",["{","op"]]]}
-{"t":"row","k":"add","nl":212,"r":[["+","        ",["let ","kw"],"guard ",["= ","op"],"cache",[".","op"],["lock","fn"],["().","op"],["unwrap","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":213,"r":[["+","        ",["if let ","kw"],["Some","ty"],["(","op"],"re",[") = ","op"],"guard",[".","op"],["get","fn"],["(&","op"],"key",[") {","op"]]]}
-{"t":"row","k":"add","nl":214,"r":[["+","            ",["return ","kw"],"re",[".","op"],["clone","fn"],["();","op"]]]}
-{"t":"row","k":"add","nl":215,"r":[["+","        ",["}","op"]]]}
-{"t":"row","k":"add","nl":216,"r":[["+","    ",["}","op"]]]}
-{"t":"row","k":"ctx","ol":206,"nl":217,"r":[[" ","    ",["let ","kw"],"parts",[": ","op"],["Vec","ty"],["<&","op"],["str","ty"],["> = [","op"]]]}
-{"t":"row","k":"ctx","ol":207,"nl":218,"r":[[" ","        ",["if ","kw"],"profile",[".","op"],"hash_comment ",["{","op"]]]}
-{"t":"row","k":"ctx","ol":208,"nl":219,"r":[[" ","            ",["Some","ty"],["(","op"],["RE_HASH","ty"],[")","op"]]]}
-{"t":"row","k":"ctx","ol":209,"nl":220,"r":[[" ","        ",["} ","op"],["else ","kw"],["{","op"]]]}
+{"t":"row","k":"ctx","ol":200,"nl":200,"r":[[" ",["pub fn ","kw"],["token_re_for","fn"],["(","op"],["profile"],[": &","op"],["LangProfile","ty"],[") -> ","op"],["Regex ","ty"],["{","op"]]]}
+{"t":"row","k":"ctx","ol":201,"nl":201,"r":[[" ",["    "],["static ","kw"],["CACHE","ty"],[": ","op"],["OnceLock","ty"],["<","op"],["std"],["::","op"],["sync"],["::","op"],["Mutex","ty"],["<","op"],["std"],["::","op"],["collections"],["::","op"],["HashMap","ty"],["<","op"],["u8","ty"],[", ","op"],["Regex","ty"],[">>> =","op"]]]}
+{"t":"row","k":"ctx","ol":202,"nl":202,"r":[[" ",["        "],["OnceLock","ty"],["::","op"],["new","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":203,"r":[["+",["    "],["// The key: the profile's feature flags (the regex depends on them —","com"]]],"g":{"id":1,"slot":0,"n":2,"m":2}}
+{"t":"row","k":"mod","ol":203,"nl":204,"r":[[" ",["    "],["// ","com"]],["-",["("]],["+",["comment kinds). ","com"]],[" ",["The TS caches per profile; ","com"]],["-",["the profile set is small and fixed — "]],[" ",["a","com"]],["+",[" ","com"]],[">",["per-","com"]],["+",["flags ","com"]],[">",["code works the","com"]]],"g":{"id":1,"slot":1,"n":2,"m":2}}
+{"t":"row","k":"del","ol":204,"r":[["-",["    // "]],["<",["per-"]],["-",["lang "]],["<",["code "]],["-",["key "]],["<",["works the"]],["-",[" same.)"]]],"g":{"id":1,"slot":2,"n":2,"m":2}}
+{"t":"row","k":"add","nl":205,"r":[["+",["    "],["// same. THE CACHE MUST BE USED — the regex compile is expensive and the","com"]]]}
+{"t":"row","k":"add","nl":206,"r":[["+",["    "],["// classify runs per row (and per merged fragment).","com"]]]}
+{"t":"row","k":"add","nl":207,"r":[["+",["    "],["let ","kw"],["key "],["= (","op"],["u8","ty"],["::","op"],["from","fn"],["(","op"],["profile"],[".","op"],["hash_comment"],["))","op"]]]}
+{"t":"row","k":"add","nl":208,"r":[["+",["        "],["| (","op"],["u8","ty"],["::","op"],["from","fn"],["(","op"],["profile"],[".","op"],["line_comment"],[") << ","op"],["1","num"],[")","op"]]]}
+{"t":"row","k":"add","nl":209,"r":[["+",["        "],["| (","op"],["u8","ty"],["::","op"],["from","fn"],["(","op"],["profile"],[".","op"],["block_comment"],[") << ","op"],["2","num"],[");","op"]]]}
+{"t":"row","k":"mod","ol":205,"nl":210,"r":[[" ",["    "],["let ","kw"]],["-",["_"]],["+",["cache"]],[" ",[" = ","op"],["CACHE","ty"],[".","op"],["get_or_init","fn"],["(||","op"],[" std"],["::","op"],["sync"],["::","op"],["Mutex","ty"],["::","op"],["new","fn"],["(","op"],["std"],["::","op"],["collections"],["::","op"],["HashMap","ty"],["::","op"],["new","fn"],["()));","op"]]]}
+{"t":"row","k":"add","nl":211,"r":[["+",["    "],["{","op"]]]}
+{"t":"row","k":"add","nl":212,"r":[["+",["        "],["let ","kw"],["guard "],["= ","op"],["cache"],[".","op"],["lock","fn"],["().","op"],["unwrap","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":213,"r":[["+",["        "],["if let ","kw"],["Some","ty"],["(","op"],["re"],[") = ","op"],["guard"],[".","op"],["get","fn"],["(&","op"],["key"],[") {","op"]]]}
+{"t":"row","k":"add","nl":214,"r":[["+",["            "],["return ","kw"],["re"],[".","op"],["clone","fn"],["();","op"]]]}
+{"t":"row","k":"add","nl":215,"r":[["+",["        "],["}","op"]]]}
+{"t":"row","k":"add","nl":216,"r":[["+",["    "],["}","op"]]]}
+{"t":"row","k":"ctx","ol":206,"nl":217,"r":[[" ",["    "],["let ","kw"],["parts"],[": ","op"],["Vec","ty"],["<&","op"],["str","ty"],["> = [","op"]]]}
+{"t":"row","k":"ctx","ol":207,"nl":218,"r":[[" ",["        "],["if ","kw"],["profile"],[".","op"],["hash_comment "],["{","op"]]]}
+{"t":"row","k":"ctx","ol":208,"nl":219,"r":[[" ",["            "],["Some","ty"],["(","op"],["RE_HASH","ty"],[")","op"]]]}
+{"t":"row","k":"ctx","ol":209,"nl":220,"r":[[" ",["        "],["} ","op"],["else ","kw"],["{","op"]]]}
 {"t":"hunk_header","oldStart":231,"oldCount":9,"newStart":242,"newCount":11,"rowCount":11}
-{"t":"row","k":"ctx","ol":231,"nl":242,"r":[[" ","    ",["]","op"]]]}
-{"t":"row","k":"ctx","ol":232,"nl":243,"r":[[" ","    ",[".","op"],["into_iter","fn"],["()","op"]]]}
-{"t":"row","k":"ctx","ol":233,"nl":244,"r":[[" ","    ",[".","op"],["flatten","fn"],["()","op"]]]}
-{"t":"row","k":"ctx","ol":234,"nl":245,"r":[[" ","    ",[".","op"],["collect","fn"],["();","op"]]]}
-{"t":"row","k":"mod","ol":235,"nl":246,"r":[[" ","    "],["+",["let","kw"]," re ",["= ","op"]],[" ",["Regex","ty"],["::","op"],["new","fn"],["(&","op"],"format",["!(","op"],["\"({})\"","str"],[",","op"]," parts",[".","op"],["join","fn"],["(","op"],["\"|\"","str"],["))).","op"],["expect","fn"],["(","op"],["\"token regex\"","str"],[")","op"]],["+",[";","op"]]]}
-{"t":"row","k":"add","nl":247,"r":[["+","    cache",[".","op"],["lock","fn"],["().","op"],["unwrap","fn"],["().","op"],["insert","fn"],["(","op"],"key",[", ","op"],"re",[".","op"],["clone","fn"],["());","op"]]]}
-{"t":"row","k":"add","nl":248,"r":[["+","    re"]]}
+{"t":"row","k":"ctx","ol":231,"nl":242,"r":[[" ",["    "],["]","op"]]]}
+{"t":"row","k":"ctx","ol":232,"nl":243,"r":[[" ",["    "],[".","op"],["into_iter","fn"],["()","op"]]]}
+{"t":"row","k":"ctx","ol":233,"nl":244,"r":[[" ",["    "],[".","op"],["flatten","fn"],["()","op"]]]}
+{"t":"row","k":"ctx","ol":234,"nl":245,"r":[[" ",["    "],[".","op"],["collect","fn"],["();","op"]]]}
+{"t":"row","k":"mod","ol":235,"nl":246,"r":[[" ",["    "]],["+",["let","kw"],[" re "],["= ","op"]],[" ",["Regex","ty"],["::","op"],["new","fn"],["(&","op"],["format"],["!(","op"],["\"({})\"","str"],[",","op"],[" parts"],[".","op"],["join","fn"],["(","op"],["\"|\"","str"],["))).","op"],["expect","fn"],["(","op"],["\"token regex\"","str"],[")","op"]],["+",[";","op"]]]}
+{"t":"row","k":"add","nl":247,"r":[["+",["    cache"],[".","op"],["lock","fn"],["().","op"],["unwrap","fn"],["().","op"],["insert","fn"],["(","op"],["key"],[", ","op"],["re"],[".","op"],["clone","fn"],["());","op"]]]}
+{"t":"row","k":"add","nl":248,"r":[["+",["    re"]]]}
 {"t":"row","k":"ctx","ol":236,"nl":249,"r":[[" ",["}","op"]]]}
 {"t":"row","k":"ctx","ol":237,"nl":250}
 {"t":"row","k":"ctx","ol":238,"nl":251,"r":[[" ",["/// A classified token: the semantic color name + its text (+ an optional","com"]]]}
