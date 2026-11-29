@@ -1,11 +1,11 @@
 ### Diff Summary
 
-**16 files changed**: **-185** deletions, **+669** additions
+**16 files changed**: **-167** deletions, **+651** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
 | `crates/diffuse-core/src/git.rs` | `36kB +372B` | -0 | +8 |
-| `crates/diffuse-core/src/notes.rs` | `30kB +3kB` | -43 | +127 |
+| `crates/diffuse-core/src/notes.rs` | `30kB +3kB` | -28 | +112 |
 | `crates/diffuse-core/src/parse.rs` | `28kB +9B` | -1 | +1 |
 | `crates/diffuse-core/src/pipeline.rs` | `54kB +284B` | -1 | +8 |
 | `crates/diffuse-core/src/wire.rs` | `42kB +19B` | -0 | +1 |
@@ -16,7 +16,7 @@
 | `crates/diffuse-tui/src/app/notes.rs` | `27kB −1.9kB` | -92 | +51 |
 | `crates/diffuse-tui/src/app/render.rs` | `46kB −39B` | -6 | +2 |
 | `crates/diffuse-tui/src/app/tests.rs` | `150kB +72B` | -3 | +5 |
-| `crates/diffuse-tui/src/view/diff_grid.rs` | `19kB +99B` | -8 | +12 |
+| `crates/diffuse-tui/src/view/diff_grid.rs` | `19kB +99B` | -5 | +9 |
 | `crates/diffuse-tui/src/app/navigation/tests.rs` | `44kB +72B` | -3 | +5 |
 | `crates/diffuse-tui/src/app/notes/tests.rs` | `46kB +6kB` | -9 | +195 |
 | `crates/diffuse-tui/src/view/diff_grid/tests.rs` | `28kB +0.9kB` | -1 | +33 |
@@ -47,7 +47,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/notes.rs</b> <code>(30kB +3kB: -43 +127)</code></summary>
+<summary><b>crates/diffuse-core/src/notes.rs</b> <code>(30kB +3kB: -28 +112)</code></summary>
 
 ```diff
 @@ -28,9 +28,9 @@
@@ -1232,7 +1232,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-tui/src/view/diff_grid.rs</b> <code>(19kB +99B: -8 +12)</code></summary>
+<summary><b>crates/diffuse-tui/src/view/diff_grid.rs</b> <code>(19kB +99B: -5 +9)</code></summary>
 
 ```diff
 @@ -59,10 +59,10 @@

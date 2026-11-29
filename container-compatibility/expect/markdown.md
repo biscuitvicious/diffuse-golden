@@ -1,12 +1,12 @@
 ### Diff Summary
 
-**8 files changed**: **-113** deletions, **+304** additions
+**8 files changed**: **-102** deletions, **+293** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
-| `crates/diffuse-algo/src/dyck.rs` | `27kB +1.9kB` | -51 | +115 |
+| `crates/diffuse-algo/src/dyck.rs` | `27kB +1.9kB` | -50 | +114 |
 | `crates/diffuse-algo/src/lib.rs` | `8kB +33B` | -2 | +2 |
-| `crates/diffuse-core/src/collapse.rs` | `110kB +28B` | -12 | +15 |
+| `crates/diffuse-core/src/collapse.rs` | `110kB +28B` | -2 | +5 |
 | `crates/diffuse-core/src/lcs.rs` | `51kB +0.9kB` | -0 | +28 |
 | `crates/diffuse-core/src/tape.rs` | `32kB +0.9kB` | -1 | +16 |
 | `crates/diffuse-core/src/token.rs` | `25kB +483B` | -33 | +47 |
@@ -14,7 +14,7 @@
 | `crates/diffuse-core/src/tape/tests.rs` | `24kB +2.5kB` | -0 | +79 |
 
 <details open>
-<summary><b>crates/diffuse-algo/src/dyck.rs</b> <code>(27kB +1.9kB: -51 +115)</code></summary>
+<summary><b>crates/diffuse-algo/src/dyck.rs</b> <code>(27kB +1.9kB: -50 +114)</code></summary>
 
 ```diff
 @@ -295,50 +295,102 @@
@@ -266,7 +266,7 @@
 </details>
 
 <details open>
-<summary><b>crates/diffuse-core/src/collapse.rs</b> <code>(110kB +28B: -12 +15)</code></summary>
+<summary><b>crates/diffuse-core/src/collapse.rs</b> <code>(110kB +28B: -2 +5)</code></summary>
 
 ```diff
 @@ -2451,12 +2451,13 @@
