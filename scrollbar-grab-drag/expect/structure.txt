@@ -1,0 +1,1037 @@
+=== crates/diffuse-tui/src/app.rs ===
+@@ -84,8 +84,9 @@
+  84   84   │    pub on_demand_rx: Option<mpsc::Receiver<(usize, OutputFile)>>,
+  85   85   │    pub last_content_width: usize,
+  86   86   │    pub terminal_width: usize,
+  87   87   │    pub is_dragging_scrollbar: bool,
+       88  +│    pub scrollbar_drag_grab: Option<usize>,
+  88   89   │    pub last_viewport_start: usize,
+  89   90   │    pub is_streaming: bool,
+  90   91   │    pub commit_range: Option<String>,
+  91   92   │    pub last_stream_activity: Option<Instant>,
+@@ -185,8 +186,9 @@
+ 185  186   │            on_demand_rx: None,
+ 186  187   │            last_content_width: 80,
+ 187  188   │            terminal_width: 80,
+ 188  189   │            is_dragging_scrollbar: false,
+      190  +│            scrollbar_drag_grab: None,
+ 189  191   │            last_viewport_start: 2,
+ 190  192   │            is_streaming: false,
+ 191  193   │            commit_range: None,
+ 192  194   │            last_stream_activity: None,
+
+=== crates/diffuse-tui/src/command.rs ===
+@@ -70,10 +70,18 @@
+  70   70   │        row: usize,
+  71   71   │        col: usize,
+  72   72   │        shift: bool,
+  73   73   │    },
+  74   74 ╭~│    MouseScrollUp[-(usize)][<,][+ {]
+       75 │+│        n: usize,
+       76 │+│        row: usize,
+       77 │+│        col: usize,
+       78 │+│[+    }][>,]
+  75   79 ╭~│    MouseScrollDown[-(usize)][<,][+ {]
+       80 │+│        n: usize,
+       81 │+│        row: usize,
+       82 │+│        col: usize,
+       83 │+│[+    }][>,]
+  76   84   │    MouseDrag {
+  77   85   │        row: usize,
+  78   86   │        col: usize,
+  79   87   │        shift: bool,
+
+=== crates/diffuse-tui/src/event.rs ===
+@@ -324,14 +324,16 @@
+ 324  324   │    let col = mouse.column as usize;
+ 325  325   │    let row = mouse.row as usize;
+ 326  326   │    let shift = mouse.modifiers.contains(KeyModifiers::SHIFT);
+ 327  327   │
+      328  +│    tracing::debug!(kind = ?mouse.kind, row, col, shift, "tui raw mouse event");
+      329  +│
+ 328  330   │    match mouse.kind {
+ 329  331   │        MouseEventKind::ScrollDown => {
+ 330  332  ~│            state.execute(TuiCommand::MouseScrollDown[-(3)][+ { n: 3, row, col }]);
+ 331  333   │        }
+ 332  334   │        MouseEventKind::ScrollUp => {
+ 333  335  ~│            state.execute(TuiCommand::MouseScrollUp[-(3)][+ { n: 3, row, col }]);
+ 334  336   │        }
+ 335  337   │        MouseEventKind::Down(MouseButton::Left) => {
+ 336  338   │            state.execute(TuiCommand::MouseClick { row, col, shift });
+ 337  339   │        }
+
+=== crates/diffuse-tui/src/app/dispatch.rs ===
+@@ -41,18 +41,18 @@
+  41   41   │                for _ in 0..n {
+  42   42   │                    self.move_up_wrap();
+  43   43   │                }
+  44   44   │            }
+  45   45  ~│            TuiCommand::MouseScrollUp[-(n)][+ { n, row, col }] => {
+  46       <│[-    ]            self.scroll_to_visual(self.scroll.saturating_sub(n));
+       46  +│                self.on_mouse_scroll(true, n, row, col);
+  47   47   │            }
+  48   48   │            TuiCommand::MoveDown(n) => {
+  49   49   │                for _ in 0..n {
+  50   50   │                    self.move_down_wrap();
+  51   51   │                }
+  52   52   │            }
+  53   53  ~│            TuiCommand::MouseScrollDown[-(n)][+ { n, row, col }] => {
+  54       <│[-    ]            self.scroll_to_visual(self.scroll + n);
+       54  +│                self.on_mouse_scroll(false, n, row, col);
+  55   55   │            }
+  56   56   │            TuiCommand::PageUp => self.page_up(),
+  57   57   │            TuiCommand::PageDown => self.page_down(),
+  58   58   │            TuiCommand::HalfPageUp => {
+@@ -221,180 +221,164 @@
+ 221  221   │                // including alongside the header and ribbon rows.
+ 222  222   │                let track_h = self.screen_height;
+ 223  223   │                let is_on_scrollbar = col >= cw && row < track_h;
+ 224  224   │                let in_viewport = row >= header_offset && row < header_offset + vh;
+      225  +│                tracing::debug!(
+      226  +│                    row,
+      227  +│                    col,
+      228  +│                    shift,
+      229  +│                    cw,
+      230  +│                    track_h,
+      231  +│                    is_on_scrollbar,
+      232  +│                    in_viewport,
+      233  +│                    "MouseClick"
+      234  +│                );
+ 225  235   │                // Divider arrows stay clickable across the row's content
+ 226  236   │                // columns via the divider hit-test below.
+ 227       -│                let scrollbar_seek = is_on_scrollbar;
+ 228  237  ~│                if [-scrollbar_seek][+is_on_scrollbar] {
+ 229       -│                    // Click and drag share one exact mapping from pointer
+ 230       -│                    // row to scroll position.
+ 231       -│                    //
+ 232       -│                    // The scrollbar widget spans the full terminal height
+ 233       -│                    // (screen_height), but the viewport it represents is
+ 234       -│                    // only `vh` rows tall. The mapping must therefore use
+ 235       -│                    // the viewport-relative row and the viewport height so
+ 236       -│                    // the pointer position on the track corresponds to the
+ 237       -│                    // visible content area, not the full screen.
+ 238       -│                    self.is_dragging_scrollbar = true;
+ 239       -│                    let (_starts, _counts, _seg, total_vis) =
+ 240       -│                        self.cached_geometry_tuple(self.last_content_width);
+ 241       -│                    let max_scroll = total_vis.saturating_sub(vh);
+ 242       -│                    let row_relative = row.saturating_sub(header_offset);
+ 243       -│                    let target_vis = Self::scrollbar_scroll_for_row(vh, max_scroll, row_relative);
+ 244       -│                    tracing::debug!(row, col, target_vis, max_scroll, "scrollbar mousedown");
+ 245       -│                    self.scroll_to_visual(target_vis);
+      238  +│                    self.on_scrollbar_click(row, col);
+ 246  239  ~│                } else [-if in_viewport ]{
+ 247  240   │                    self.is_dragging_scrollbar = false;
+      241  +│                    self.scrollbar_drag_grab = None;
+      242  +│                    if in_viewport {
+ 248  243   │[+    ]                    let row_in_viewport = row - header_offset;
+ 249  244   │[+    ]                    let target_vis = self.viewport_row_to_visual(row_in_viewport);
+ 250  245   │[+    ]                    let geo = self.cached_geometry(self.last_content_width);
+ 251  246   │[+    ]                    let starts = &geo.starts;
+ 252  247   │[+    ]                    let counts = &geo.counts;
+ 253  248   │[+    ]                    let nav_counts = &geo.nav_counts;
+ 254  249   │[+    ]                    let div_at: HashMap<usize, (usize, usize)> = if self.raw_diff {
+ 255  250   │[+    ]                        HashMap::new()
+ 256  251   │[+    ]                    } else {
+ 257  252   │[+    ]                        self.hunk_starts
+ 258  253   │[+    ]                            .iter()
+ 259  254   │[+    ]                            .map(|h| (h.flat, (h.file, h.hunk)))
+ 260  255   │[+    ]                            .collect()
+ 261  256   │[+    ]                    };
+ 262  257   │
+ 263  258   │[+    ]                    for (i, &s) in starts.iter().enumerate() {
+ 264  259   │[+    ]                        if target_vis >= s && target_vis < s + counts[i] {
+ 265  260   │[+    ]                            let div_lines = if let Some(&(div_fi, div_hi)) = div_at.get(&i) {
+ 266  261   │[+    ]                                self.hunk_div_seg_count(div_fi, div_hi, cw)
+ 267  262   │[+    ]                            } else {
+ 268  263   │[+    ]                                0
+ 269  264   │[+    ]                            };
+ 270  265   │
+ 271  266   │[+    ]                            if target_vis < s + div_lines
+ 272  267   │[+    ]                                && let Some(&(div_fi, div_hi)) = div_at.get(&i)
+ 273  268   │[+    ]                                && let Some(f) = self.output.files.get(div_fi)
+ 274  269   │[+    ]                                && let Some(hunk) = f.hunks.get(div_hi)
+ 275  270   │[+    ]                            {
+ 276  271   │[+    ]                                let hidden_gap = self.hunk_leading_gap(div_fi, div_hi);
+ 277  272   │[+    ]                                if hidden_gap > 0 {
+ 278  273   │[+    ]                                    // The divider may wrap across several
+ 279  274   │[+    ]                                    // visual segments on narrow screens;
+ 280  275   │[+    ]                                    // the
+ 281  276   │[+    ]                                    // hit area is the glyph's screen cells
+ 282  277   │[+    ]                                    // after wrapping.
+ 283  278   │[+    ]                                    let seg_off = target_vis - s;
+ 284  279   │[+    ]                                    let txt = hunk_divider_text(
+ 285  280   │[+    ]                                        crate::render::Badge {
+ 286  281   │[+    ]                                            idx: div_hi,
+ 287  282   │[+    ]                                            total: f.hunks.len(),
+ 288  283   │[+    ]                                        },
+ 289  284   │[+    ]                                        hunk,
+ 290  285   │[+    ]                                        hidden_gap,
+ 291  286   │[+    ]                                    );
+ 292  287   │
+ 293  288 ╭~│[+    ]                                    let hit =[+ ][>|pat: &str| ][+{]
+ 294  289 │~│[+    ]                                        [<|pat: &str| ]wrapped_glyph_hit(&txt, pat, seg_off, col, cw)[<;]
+      290 │+│[+                                        }][>;]
+ 295  291   │
+ 296  292   │[+    ]                                    let mut handled = true;
+ 297  293   │[+    ]                                    if div_hi == 0 && hit("▼") {
+ 298  294   │[+    ]                                        self.expand_hunk_above(div_fi, 0);
+ 299  295   │[+    ]                                    } else if div_hi > 0 && hit("⬍") {
+ 300  296   │[+    ]                                        self.expand_hunk_both(div_fi, div_hi - 1);
+ 301  297   │[+    ]                                    } else if div_hi > 0 && hit("▲") {
+ 302  298   │[+    ]                                        self.expand_hunk_below(div_fi, div_hi - 1);
+ 303  299   │[+    ]                                    } else if div_hi > 0 && hit("▼") {
+ 304  300   │[+    ]                                        self.expand_hunk_above(div_fi, div_hi);
+ 305  301   │[+    ]                                    } else {
+ 306  302   │[+    ]                                        handled = false;
+ 307  303   │[+    ]                                    }
+ 308  304   │[+    ]                                    if handled {
+ 309  305   │[+    ]                                        break;
+ 310  306   │[+    ]                                    }
+ 311  307   │[+    ]                                }
+ 312  308   │[+    ]                            }
+ 313  309   │
+ 314  310   │[+    ]                            // Clicking the collapse/expand triangle on a file
+ 315  311   │[+    ]                            // header toggles the file — the click is swallowed
+ 316  312   │[+    ]                            // and does not select the row.
+ 317  313   │[+    ]                            if let Some(item) = self.flat.get(i)
+ 318  314   │[+    ]                                && item.is_file_header()
+ 319  315   │[+    ]                            {
+ 320  316   │[+    ]                                let is_binary = self
+ 321  317   │[+    ]                                    .output
+ 322  318   │[+    ]                                    .files
+ 323  319   │[+    ]                                    .get(item.file_idx)
+ 324  320   │[+    ]                                    .is_some_and(|f| f.is_binary);
+ 325  321   │[+    ]                                if !is_binary {
+ 326  322   │[+    ]                                    let seg_off = target_vis - s;
+ 327  323   │[+    ]                                    let eff_col = seg_off * cw + col;
+ 328  324   │[+    ]                                    let c = crate::view::diff_grid::FILE_HEADER_INDICATOR_COL;
+ 329  325   │[+    ]                                    let hit_indicator =
+ 330  326   │[+    ]                                        eff_col >= c.saturating_sub(1) && eff_col <= c + 1;
+ 331  327   │[+    ]                                    if hit_indicator {
+ 332  328   │[+    ]                                        let fi = item.file_idx;
+ 333  329   │[+    ]                                        self.execute(TuiCommand::ToggleCollapseFile(Some(fi)));
+ 334  330   │[+    ]                                        break;
+ 335  331   │[+    ]                                    }
+ 336  332   │[+    ]                                }
+ 337  333   │[+    ]                            }
+ 338  334   │
+ 339  335   │[+    ]                            if let Some(item) = self.flat.get(i)
+ 340  336   │[+    ]                                && !self.raw_diff
+ 341  337   │[+    ]                                && item.is_bottom_gap_divider()
+ 342  338   │[+    ]                            {
+ 343  339   │[+    ]                                let seg_off = target_vis - s;
+ 344  340   │[+    ]                                let gap = self.hunk_trailing_gap(item.file_idx);
+ 345  341   │[+    ]                                let txt = crate::view::diff_grid::bottom_gap_divider_text(gap);
+ 346  342   │[+    ]                                if wrapped_glyph_hit(&txt, "▲", seg_off, col, cw) {
+ 347  343   │[+    ]                                    let last_hi = item.hunk_idx().unwrap_or(0);
+ 348  344   │[+    ]                                    self.expand_hunk_below(item.file_idx, last_hi);
+ 349  345   │[+    ]                                    break;
+ 350  346   │[+    ]                                }
+ 351  347   │[+    ]                            }
+ 352  348   │
+ 353  349   │[+    ]                            let prev_row = self.row_idx;
+ 354  350   │[+    ]                            self.row_idx = i;
+      351 ╭+│[+                                ][>self.vis_line =]
+ 355  352 │~│[+        ]                            [<self.vis_line =][- ](target_vis - s).min(nav_counts[i].saturating_sub(1));
+ 356  353   │
+ 357  354   │[+    ]                            if shift {
+ 358  355   │[+    ]                                let pivot = self.sel_pivot.unwrap_or(prev_row);
+ 359  356   │[+    ]                                self.anchor = Some(pivot);
+ 360  357   │[+    ]                                self.confirmed_sel = self.compute_selection();
+ 361  358   │[+    ]                                self.anchor = None;
+ 362  359   │[+    ]                            } else {
+ 363  360   │[+    ]                                self.anchor = None;
+ 364  361   │[+    ]                                self.confirmed_sel = None;
+ 365  362   │[+    ]                                self.sel_pivot = Some(i);
+ 366  363   │[+    ]                            }
+ 367  364   │[+    ]                            break;
+      365  +│                            }
+ 368  366   │                        }
+ 369  367   │                    }
+ 370  368   │                }
+ 371  369   │            }
+ 372  370   │            TuiCommand::MouseDrag { row, col: _, shift } => {
+ 373  371   │                let header_offset = self.last_viewport_start;
+ 374  372   │                let vh = self.viewport_height;
+      373  +│                tracing::debug!(
+      374  +│                    row,
+      375  +│                    shift,
+      376  +│                    is_dragging_scrollbar = self.is_dragging_scrollbar,
+      377  +│                    "MouseDrag"
+      378  +│                );
+ 375  379   │                if self.is_dragging_scrollbar {
+ 376       -│                    // Same exact mapping as click-seek: pointer row to
+ 377       -│                    // scroll, no special cases.
+ 378       -│                    //
+ 379       -│                    // The scrollbar widget spans the full terminal height
+ 380       -│                    // (screen_height), but the viewport it represents is
+ 381       -│                    // only `vh` rows tall. The mapping must therefore use
+ 382       -│                    // the viewport-relative row and the viewport height so
+ 383       -│                    // the pointer position on the track corresponds to the
+ 384       -│                    // visible content area, not the full screen.
+ 385       -│                    let (_, _, _, total_vis) = self.cached_geometry_tuple(self.last_content_width);
+ 386       -│                    let max_scroll = total_vis.saturating_sub(vh);
+ 387       -│                    let row_relative = row.saturating_sub(header_offset);
+ 388       -│                    let target_vis = Self::scrollbar_scroll_for_row(vh, max_scroll, row_relative);
+ 389       -│                    tracing::debug!(
+ 390       -│                        row,
+ 391       -│                        target_vis,
+ 392       -│                        max_scroll,
+ 393       -│                        prev_scroll = self.scroll,
+ 394       -│                        "scrollbar drag"
+ 395       -│                    );
+ 396       -│                    self.scroll_to_visual(target_vis);
+      380  +│                    self.on_scrollbar_drag(row);
+ 397  381   │                } else if row >= header_offset && row < header_offset + vh {
+ 398  382   │                    let prev_row = self.row_idx;
+ 399  383   │                    if self.anchor.is_none() {
+ 400  384   │                        let pivot = if shift {
+@@ -418,16 +402,119 @@
+ 418  402   │                        }
+ 419  403   │                    }
+ 420  404   │                }
+ 421  405   │            }
+ 422  406  ~│            TuiCommand::EndMouseDrag => [-{][+self.on_mouse_drag_end(),]
+      407  +│        }
+      408  +│    }
+      409  +│
+      410  +│    fn on_mouse_scroll(&mut self, up: bool, n: usize, row: usize, col: usize) {
+      411  +│        let cw = self.last_content_width;
+      412  +│        let track_h = self.screen_height;
+      413  +│        let vh = self.viewport_height;
+      414  +│        tracing::debug!(
+      415  +│            up,
+      416  +│            row,
+      417  +│            col,
+      418  +│            n,
+      419  +│            is_dragging_scrollbar = self.is_dragging_scrollbar,
+      420  +│            "on_mouse_scroll"
+      421  +│        );
+      422  +│        let (_, _, _, total_vis) = self.cached_geometry_tuple(cw);
+      423  +│        let has_scrollbar = !self.raw_diff && total_vis > vh && vh > 2;
+      424  +│        if has_scrollbar && col >= cw.saturating_sub(1) && row < track_h {
+      425  +│            let step = Self::scrollbar_step(track_h, vh, total_vis, n);
+      426  +│            if up {
+      427  +│                self.scroll_to_visual(self.scroll + step);
+      428  +│            } else {
+      429  +│                self.scroll_to_visual(self.scroll.saturating_sub(step));
+      430  +│            }
+      431  +│        } else if up {
+      432  >│[-    ]            self.scroll_to_visual(self.scroll.saturating_sub(n));
+      433  +│        } else {
+      434  >│[-    ]            self.scroll_to_visual(self.scroll + n);
+      435  +│        }
+      436  +│    }
+      437  +│
+      438  +│    fn on_scrollbar_click(&mut self, row: usize, col: usize) {
+      439  +│        let cw = self.last_content_width;
+      440  +│        let track_h = self.screen_height;
+      441  +│        let vh = self.viewport_height;
+      442  +│        self.is_dragging_scrollbar = true;
+      443  +│        let (_starts, counts, _seg, total_vis) = self.cached_geometry_tuple(cw);
+      444  +│        let header_vis = counts.first().copied().unwrap_or(1);
+      445  +│        if let Some((thumb_off, thumb_size)) =
+      446  +│            Self::scrollbar_thumb_for(track_h, vh, total_vis, self.scroll, header_vis)
+      447  +│        {
+      448  +│            if row >= thumb_off && row < thumb_off + thumb_size {
+      449  +│                // Clicked directly on the thumb: preserve current scroll position
+      450  +│                // and record the relative grab offset within the thumb.
+      451  +│                self.scrollbar_drag_grab = Some(row - thumb_off);
+      452  +│                tracing::debug!(
+      453  +│                    row,
+      454  +│                    col,
+      455  +│                    thumb_off,
+      456  +│                    thumb_size,
+      457  +│                    grab = row - thumb_off,
+      458  +│                    "scrollbar thumb grab (no snap)"
+      459  +│                );
+      460  +│            } else {
+      461  +│                // Clicked on the track outside the thumb: snap immediately.
+      462  +│                let target_vis =
+      463  +│                    Self::scrollbar_scroll_for_row(track_h, vh, total_vis, header_vis, row);
+      464  +│                tracing::debug!(row, col, target_vis, "scrollbar track seek");
+      465  +│                self.scroll_to_visual(target_vis);
+      466  +│                if let Some((new_off, new_size)) =
+      467  +│                    Self::scrollbar_thumb_for(track_h, vh, total_vis, target_vis, header_vis)
+      468  +│                {
+      469  +│                    let grab = row.saturating_sub(new_off).min(new_size.saturating_sub(1));
+      470  +│                    self.scrollbar_drag_grab = Some(grab);
+      471  +│                } else {
+      472  +│                    self.scrollbar_drag_grab = None;
+      473  +│                }
+      474  +│            }
+      475  +│        } else {
+      476  +│            let target_vis =
+      477  +│                Self::scrollbar_scroll_for_row(track_h, vh, total_vis, header_vis, row);
+      478  +│            tracing::debug!(row, col, target_vis, "scrollbar mousedown");
+      479  +│            self.scroll_to_visual(target_vis);
+      480  +│            self.scrollbar_drag_grab = None;
+      481  +│        }
+      482  +│    }
+      483  +│
+      484  +│    fn on_scrollbar_drag(&mut self, row: usize) {
+      485  +│        let cw = self.last_content_width;
+      486  +│        let track_h = self.screen_height;
+      487  +│        let vh = self.viewport_height;
+      488  +│        let (_, counts, _, total_vis) = self.cached_geometry_tuple(cw);
+      489  +│        let header_vis = counts.first().copied().unwrap_or(1);
+      490  +│        let target_vis = if let Some(grab) = self.scrollbar_drag_grab {
+      491  +│            let target_offset = row.saturating_sub(grab);
+      492  +│            Self::scrollbar_scroll_for_offset(track_h, vh, total_vis, header_vis, target_offset)
+      493  +│        } else {
+      494  +│            Self::scrollbar_scroll_for_row(track_h, vh, total_vis, header_vis, row)
+      495  +│        };
+      496  +│        tracing::debug!(
+      497  +│            row,
+      498  +│            target_vis,
+      499  +│            grab = self.scrollbar_drag_grab,
+      500  +│            prev_scroll = self.scroll,
+      501  +│            "scrollbar drag"
+      502  +│        );
+      503  +│        self.scroll_to_visual(target_vis);
+      504  +│    }
+      505  +│
+      506  +│    fn on_mouse_drag_end(&mut self) {
+      507  +│        tracing::debug!(
+      508  +│            is_dragging_scrollbar = self.is_dragging_scrollbar,
+      509  +│            "EndMouseDrag"
+      510  +│        );
+ 423  511   │[-        ]        self.is_dragging_scrollbar = false;
+      512  +│        self.scrollbar_drag_grab = None;
+ 424  513   │[-        ]        if let Some(anchor) = self.anchor {
+ 425  514   │[-        ]            if anchor != self.row_idx {
+ 426  515   │[-        ]                self.confirmed_sel = self.compute_selection();
+ 427  516   │[-        ]            }
+ 428  517   │[-        ]            self.anchor = None;
+ 429       -│                }
+ 430       -│            }
+ 431  518   │        }
+ 432  519   │    }
+ 433  520   │}
+
+=== crates/diffuse-tui/src/app/geometry.rs ===
+@@ -215,27 +215,61 @@
+ 215  215   │        let (starts, _, _, _) = self.visual_geometry(content_width);
+ 216  216   │        starts.get(hs.flat).copied()
+ 217  217   │    }
+ 218  218   │
+      219  +│    /// Minimum scrollbar thumb height as a fraction of track height.
+      220  +│    pub const SCROLLBAR_MIN_PERCENT: f64 = 0.12;
+      221  +│    /// Absolute floor for scrollbar thumb height in visual lines.
+      222  +│    pub const SCROLLBAR_MIN_THUMB_LINES: usize = 2;
+      223  +│
+ 219  224   │    /// Scrollbar thumb height for a track of height `track_h` over
+ 220  225   │    /// `total_vis_lines` visual lines with a `vh`-high viewport, or `None`
+ 221  226  ~│    /// when no scrollbar applies. [-Minimum 2 rows.][+Clamped to at least]
+      227  +│    /// [`Self::SCROLLBAR_MIN_PERCENT`] of the track height and at least
+      228  +│    /// [`Self::SCROLLBAR_MIN_THUMB_LINES`].
+ 222  229   │    pub(crate) fn scrollbar_thumb_size(
+ 223  230   │        track_h: usize,
+ 224  231   │        vh: usize,
+ 225  232   │        total_vis_lines: usize,
+ 226  233   │    ) -> Option<usize> {
+ 227  234  ~│        if [-track_h <= 2 || ]total_vis_lines <= vh {
+ 228  235   │            return None;
+ 229  236   │        }
+ 230  237  ~│        let max_thumb = track_h.saturating_sub(1)[-.max(2)];
+      238  +│        if max_thumb < Self::SCROLLBAR_MIN_THUMB_LINES {
+      239  +│            return None;
+      240  +│        }
+      241  +│        let min_thumb = ((track_h as f64 * Self::SCROLLBAR_MIN_PERCENT).round() as usize)
+      242  +│            .clamp(Self::SCROLLBAR_MIN_THUMB_LINES, max_thumb);
+ 231      ╭-│[-        ][<Some(]
+ 232  243 │~│[-    ]        [+let prop_thumb = ]((vh as f64 / total_vis_lines as f64) * track_h as f64)[>.round() as usize][+;]
+ 233      │-│[-                ][<.round()]
+ 234  244 │~│[-        ]        [>Some(][+prop_thumb].clamp([-2.0][+min_thumb], max_thumb[- as f64])[< as usize][-,][>)]
+ 235      │-│[-        ][<)]
+ 236  245   │    }
+ 237  246   │
+      247  +│    /// Scroll delta per touch / wheel step on the scrollbar track.
+      248  +│    ///
+      249  +│    /// Computes the kinematic slope of the thumb travel range:
+      250  +│    /// each event moves by `max_scroll / span`, so traversing the track
+      251  +│    /// height in finger gestures navigates through the entire file at 1:1
+      252  +│    /// physical speed. Clamped to at least `min_step`.
+      253  +│    pub(crate) fn scrollbar_step(
+      254  +│        track_h: usize,
+      255  +│        vh: usize,
+      256  +│        total_vis_lines: usize,
+      257  +│        min_step: usize,
+      258  +│    ) -> usize {
+      259  +│        let max_scroll = total_vis_lines.saturating_sub(vh);
+      260  +│        if max_scroll == 0 || track_h <= 1 {
+      261  +│            return min_step;
+      262  +│        }
+      263  +│        let span =
+      264  +│            if let Some(thumb_size) = Self::scrollbar_thumb_size(track_h, vh, total_vis_lines) {
+      265  +│                track_h.saturating_sub(thumb_size).max(1)
+      266  +│            } else {
+      267  +│                track_h.max(1)
+      268  +│            };
+      269  +│        ((max_scroll + span / 2) / span).max(min_step)
+      270  +│    }
+      271  +│
+ 238  272   │    /// Thumb `(offset, size)` for a scrollbar track of height `track_h`
+ 239  273   │    /// over `total_vis_lines` visual lines with a `vh`-high viewport at
+ 240  274   │    /// the given scroll position, or `None` when no scrollbar applies.
+ 241  275   │    /// `header_vis` is the first file header's visual height: the thumb
+@@ -266,9 +300,11 @@
+ 266  300   │            let interior_max = max_scroll.saturating_sub(1);
+ 267  301   │            if interior_max > interior_min {
+ 268  302   │                let t = (scroll.saturating_sub(interior_min) as f64)
+ 269  303   │                    / ((interior_max - interior_min) as f64);
+ 270       -│                1 + (t * (span - 2) as f64).round() as usize
+      304  +│                let num_buckets = span - 1;
+      305  +│                let bucket = ((t * num_buckets as f64).floor() as usize).min(span - 2);
+      306  +│                1 + bucket
+ 271  307   │            } else {
+ 272  308   │                1
+ 273  309   │            }
+ 274  310   │        } else {
+@@ -277,31 +313,77 @@
+ 277  313   │        .min(span);
+ 278  314   │        Some((thumb_offset, thumb_size))
+ 279  315   │    }
+ 280  316   │
+      317  +│    /// Scroll position for a target thumb offset in `0..=span`.
+      318  +│    pub(crate) fn scrollbar_scroll_for_offset(
+      319  +│        track_h: usize,
+      320  +│        vh: usize,
+      321  +│        total_vis_lines: usize,
+      322  +│        header_vis: usize,
+      323  +│        target_offset: usize,
+      324  +│    ) -> usize {
+      325  +│        let max_scroll = total_vis_lines.saturating_sub(vh);
+      326  +│        if max_scroll == 0 || track_h <= 1 {
+      327  +│            return 0;
+      328  +│        }
+      329  +│        let Some(thumb_size) = Self::scrollbar_thumb_size(track_h, vh, total_vis_lines) else {
+      330  +│            return 0;
+      331  +│        };
+      332  +│        let span = track_h.saturating_sub(thumb_size);
+      333  +│        if span == 0 || target_offset == 0 {
+      334  +│            return 0;
+      335  +│        }
+      336  +│        if target_offset >= span {
+      337  +│            return max_scroll;
+      338  +│        }
+      339  +│        let header_vis = header_vis.max(1);
+      340  +│        let interior_min = header_vis;
+      341  +│        let interior_max = max_scroll.saturating_sub(1);
+      342  +│        if interior_max > interior_min {
+      343  +│            let bucket = target_offset - 1;
+      344  +│            let num_buckets = span - 1;
+      345  +│            let t = (bucket as f64 + 0.5) / num_buckets as f64;
+      346  +│            interior_min + (t * (interior_max - interior_min) as f64).round() as usize
+      347  +│        } else {
+      348  +│            interior_min
+      349  +│        }
+      350  +│    }
+      351  +│
+ 281  352 ╭~│    /// Scroll position for a scrollbar pointer at track row `row`: [-one][>exact]
+ 282  353 │~│    /// [<exact][+invertible] mapping used identically by click-seek and drag[- —][+.]
+ 283       -│    /// proportional throughout:
+ 284       -│    ///
+ 285       -│    /// ```text
+ 286       -│    /// scroll = round(clamp(row, 0, H−1) · max_scroll / (H−1))
+ 287       -│    /// ```
+ 288  354   │    ///
+      355  +│    /// Respects the physical travel range `span = track_h - thumb_size`,
+ 289  356  ~│    /// [-Pointer][+ensuring that pointer] row 0 [-always ]yields scroll 0 [-and the last track][+(top of thumb at] row [-always][+0),]
+      357  +│    /// pointer row 1 yields thumb offset 1, the penultimate row yields
+      358  +│    /// `span - 1` (bottom of thumb at `track_h - 2`), and the last row
+ 290  359 ╭~│    /// yields `max_scroll`[-; everything between is proportional with no][+ (bottom of thumb at `track_h - 1`)][>. The thumb]
+ 291      │-│    /// flats, so the thumb moves on every pointer row and never sticks or
+ 292  360 │~│    /// [-snaps][<. The thumb][- ]follows [+smoothly ]through [`Self::scrollbar_thumb_for`][-,][+ with zero]
+ 293       -│    /// whose endpoint pins make pointer extremes, scroll extremes, and
+ 294       -│    /// thumb extremes coincide exactly.
+      361  +│    /// edge snapping.
+ 295  362 ╭~│    pub(crate) fn scrollbar_scroll_for_row([<track_h: usize,][- max_scroll: usize, ][<row: usize) -> usize {]
+      363 │+│[+        ][>track_h: usize,]
+      364 │+│        vh: usize,
+      365 │+│        total_vis_lines: usize,
+      366 │+│        header_vis: usize,
+      367 │+│[+        ][>row: usize][+,]
+      368 │+│[+    ][>) -> usize {]
+      369  +│        let max_scroll = total_vis_lines.saturating_sub(vh);
+ 296  370   │        if max_scroll == 0 || track_h <= 1 {
+ 297  371   │            return 0;
+ 298  372   │        }
+ 299  373   │        if max_scroll == 1 {
+      374  +│            return if row >= track_h / 2 { 1 } else { 0 };
+      375  +│        }
+      376  +│        let Some(thumb_size) = Self::scrollbar_thumb_size(track_h, vh, total_vis_lines) else {
+      377  +│            return 0;
+      378  +│        };
+      379  +│        let span = track_h.saturating_sub(thumb_size);
+      380  +│        if span == 0 {
+ 300  381   │            return 0;
+ 301  382   │        }
+ 302  383   │        let r = row.min(track_h - 1);
+ 303  384  ~│        [+let target_offset = ]((r as f64 / (track_h - 1) as f64) * [-max_scroll][+span] as f64).round() as usize[+;]
+      385  +│        Self::scrollbar_scroll_for_offset(track_h, vh, total_vis_lines, header_vis, target_offset)
+ 304  386   │    }
+ 305  387   │
+ 306  388   │    /// Computes full visual layout mapping: starts, counts, `seg_counts`, and
+ 307  389   │    /// total visual lines. Always freshly computed; frame rendering should
+
+=== crates/diffuse-tui/src/app/tests.rs ===
+@@ -2133,27 +2133,28 @@
+2133 2133   │    );
+2134 2134   │    state.render_frame(80, 30);
+2135 2135   │    let vh = state.viewport_height;
+2136 2136   │    let track_h = state.screen_height;
+2137       -│    let header_offset = state.last_viewport_start;
+2138 2137   │    state.scroll_to_visual(20);
+2139 2138   │    state.render_frame(80, 30);
+2140 2139   │    let scrolled = state.scroll;
+2141 2140   │    assert!(
+2142 2141   │        scrolled > 0,
+2143 2142   │        "must be scrolled into the interior, got {scrolled}"
+2144 2143   │    );
+2145 2144   │    let cw = state.last_content_width;
+2146 2145  ~│    let ([-_][+counts], _, _, total) = state.visual_geometry(cw);
+     2146  +│    let header_vis = counts.first().copied().unwrap_or(1);
+2147 2147   │    let max_scroll = total.saturating_sub(vh);
+2148 2148   │
+2149 2149  ~│    // Clicking the [-thumb row][+track] seeks exactly [-like a track click][+according to the formula]: the mapping
+2150 2150  ~│    // uses the [-viewport-relative][+pointer] row [-and viewport ][+on the full-]height[+ scrollbar track].
+2151       -│    let thumb_row = header_offset + vh / 2;
+2152       -│    let row_relative = thumb_row.saturating_sub(header_offset);
+     2151  +│    let (thumb_off, _) = AppState::scrollbar_thumb_for(track_h, vh, total, scrolled, header_vis)
+     2152  +│        .expect("scrollbar must apply");
+     2153  +│    let track_row = if thumb_off > 2 { 1 } else { track_h - 2 };
+2153 2154  ~│    let want = AppState::scrollbar_scroll_for_row([+track_h, ]vh, [-max_scroll][+total, header_vis], [-row_relative][+track_row]);
+2154 2155   │    state.execute(TuiCommand::MouseClick {
+2155 2156  ~│        row: [-thumb][+track]_row,
+2156 2157   │        col: cw,
+2157 2158   │        shift: false,
+2158 2159   │    });
+2159 2160   │    assert!(
+@@ -2161,9 +2162,9 @@
+2161 2162   │        "bar-column click must start a drag"
+2162 2163   │    );
+2163 2164   │    assert_eq!(
+2164 2165   │        state.scroll, want,
+2165 2166  ~│        "bar-column click [+on empty track ]must seek to the pointer row"
+2166 2167   │    );
+2167 2168   │
+2168 2169   │    state.execute(TuiCommand::MouseClick {
+2169 2170   │        row: 0,
+@@ -2182,8 +2183,89 @@
+2182 2183   │        "last row click must seek to max scroll"
+2183 2184   │    );
+2184 2185   │}
+2185 2186   │
+     2187  +│#[test]
+     2188  +│fn test_scrollbar_click_on_thumb_does_not_snap() {
+     2189  +│    let mut diff =
+     2190  +│        String::from("diff --git a/a.rs b/a.rs\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -1,1 +1,60 @@\\n-old\\n");
+     2191  +│    for i in 1..=60 {
+     2192  +│        diff.push_str(&format!("+line {i}\\n"));
+     2193  +│    }
+     2194  +│    let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
+     2195  +│    let mut state = AppState::new(
+     2196  +│        out,
+     2197  +│        "test_repo".into(),
+     2198  +│        temp_notes_path(),
+     2199  +│        crate::render::DiffuseTheme::DEFAULT,
+     2200  +│    );
+     2201  +│    state.render_frame(80, 30);
+     2202  +│    let vh = state.viewport_height;
+     2203  +│    let track_h = state.screen_height;
+     2204  +│    state.scroll_to_visual(20);
+     2205  +│    state.render_frame(80, 30);
+     2206  +│    let scrolled = state.scroll;
+     2207  +│    assert_eq!(scrolled, 20);
+     2208  +│    let cw = state.last_content_width;
+     2209  +│    let (counts, _, _, total) = state.visual_geometry(cw);
+     2210  +│    let header_vis = counts.first().copied().unwrap_or(1);
+     2211  +│    let (thumb_off, thumb_size) =
+     2212  +│        AppState::scrollbar_thumb_for(track_h, vh, total, scrolled, header_vis)
+     2213  +│            .expect("scrollbar must apply");
+     2214  +│    assert!(thumb_size >= 3, "need thumb size of at least 3 rows");
+     2215  +│
+     2216  +│    // Click near the bottom of the thumb (low on the thumb)
+     2217  +│    let click_row = thumb_off + thumb_size - 1;
+     2218  +│    state.execute(TuiCommand::MouseClick {
+     2219  +│        row: click_row,
+     2220  +│        col: cw,
+     2221  +│        shift: false,
+     2222  +│    });
+     2223  +│
+     2224  +│    assert!(
+     2225  +│        state.is_dragging_scrollbar,
+     2226  +│        "click must start scrollbar drag"
+     2227  +│    );
+     2228  +│    assert_eq!(
+     2229  +│        state.scrollbar_drag_grab,
+     2230  +│        Some(thumb_size - 1),
+     2231  +│        "grab offset must record distance from thumb top"
+     2232  +│    );
+     2233  +│    assert_eq!(
+     2234  +│        state.scroll, 20,
+     2235  +│        "clicking on the thumb must not adjust scroll position (no snap)"
+     2236  +│    );
+     2237  +│
+     2238  +│    // Dragging down by 1 row moves thumb by 1 offset
+     2239  +│    state.execute(TuiCommand::MouseDrag {
+     2240  +│        row: click_row + 1,
+     2241  +│        col: cw,
+     2242  +│        shift: false,
+     2243  +│    });
+     2244  +│    let want_offset = thumb_off + 1;
+     2245  +│    let want_scroll =
+     2246  +│        AppState::scrollbar_scroll_for_offset(track_h, vh, total, header_vis, want_offset);
+     2247  +│    assert_eq!(
+     2248  +│        state.scroll, want_scroll,
+     2249  +│        "dragging must move relative to grab offset"
+     2250  +│    );
+     2251  +│
+     2252  +│    // Releasing clears drag and grab state
+     2253  +│    state.execute(TuiCommand::EndMouseDrag);
+     2254  +│    assert!(!state.is_dragging_scrollbar);
+     2255  +│    assert_eq!(state.scrollbar_drag_grab, None);
+     2256  +│
+     2257  +│    // Clicking outside the thumb on the track (at top row 0) MUST snap immediately
+     2258  +│    assert!(thumb_off > 0);
+     2259  +│    state.execute(TuiCommand::MouseClick {
+     2260  +│        row: 0,
+     2261  +│        col: cw,
+     2262  +│        shift: false,
+     2263  +│    });
+     2264  +│    assert!(state.is_dragging_scrollbar);
+     2265  +│    assert_eq!(state.scroll, 0, "clicking on empty track must snap");
+     2266  +│}
+     2267  +│
+2186 2268   │#[test]
+2187 2269   │fn test_scrollbar_drag_follows_formula_monotonically() {
+2188 2270   │    // Dragging maps pointer rows to scrolls exactly, monotonically, with
+2189 2271   │    // exact extremes — no flats, no jumps.
+@@ -2201,23 +2283,27 @@
+2201 2283   │    );
+2202 2284   │    state.render_frame(80, 24);
+2203 2285   │    let vh = state.viewport_height;
+2204 2286   │    let track_h = state.screen_height;
+2205       -│    let header_offset = state.last_viewport_start;
+2206 2287   │    state.scroll_to_visual(20);
+2207 2288   │    state.render_frame(80, 24);
+2208 2289   │    assert!(state.scroll > 0, "must be scrolled into the interior");
+2209 2290   │    let cw = state.last_content_width;
+2210 2291  ~│    let ([-_][+counts], _, _, total) = state.visual_geometry(cw);
+     2292  +│    let header_vis = counts.first().copied().unwrap_or(1);
+2211 2293   │    let max_scroll = total.saturating_sub(vh);
+2212 2294   │    assert!(max_scroll >= track_h, "need room for a strict sweep");
+2213 2295   │
+     2296  +│    let (thumb_off, _) =
+     2297  +│        AppState::scrollbar_thumb_for(track_h, vh, total, state.scroll, header_vis)
+     2298  +│            .expect("scrollbar must apply");
+2214 2299   │    state.execute(TuiCommand::MouseClick {
+2215 2300  ~│        row: [-track_h / 2][+thumb_off],
+2216 2301   │        col: cw,
+2217 2302   │        shift: false,
+2218 2303   │    });
+2219 2304   │    assert!(state.is_dragging_scrollbar);
+     2305  +│    assert_eq!(state.scrollbar_drag_grab, Some(0));
+2220 2306   │
+2221 2307   │    let mut prev = usize::MAX;
+2222 2308   │    let mut first = true;
+2223 2309   │    for r in 0..track_h {
+@@ -2225,10 +2311,9 @@
+2225 2311   │            row: r,
+2226 2312   │            col: cw,
+2227 2313   │            shift: false,
+2228 2314   │        });
+2229       -│        let row_relative = r.saturating_sub(header_offset);
+2230 2315  ~│        let want = AppState::scrollbar_scroll_for_[-row(][+offset(track_h, ]vh, [-max_scroll][+total, header_vis], [-row_relative][+r]);
+2231 2316   │        assert_eq!(
+2232 2317   │            state.scroll, want,
+2233 2318   │            "drag to row {r} must follow the formula"
+2234 2319   │        );
+@@ -2301,8 +2386,82 @@
+2301 2386   │        "last row must yield max scroll from any grab"
+2302 2387   │    );
+2303 2388   │}
+2304 2389   │
+     2390  +│#[test]
+     2391  +│fn test_scrollbar_touch_scroll_inverts_and_scales_speed() {
+     2392  +│    let mut diff =
+     2393  +│        String::from("diff --git a/a.rs b/a.rs\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -1,1 +1,100 @@\\n-old\\n");
+     2394  +│    for i in 1..=100 {
+     2395  +│        diff.push_str(&format!("+line {i}\\n"));
+     2396  +│    }
+     2397  +│    let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
+     2398  +│    let mut state = AppState::new(
+     2399  +│        out,
+     2400  +│        "test_repo".into(),
+     2401  +│        temp_notes_path(),
+     2402  +│        crate::render::DiffuseTheme::DEFAULT,
+     2403  +│    );
+     2404  +│    state.render_frame(50, 20);
+     2405  +│    let cw = state.last_content_width;
+     2406  +│    let track_h = state.screen_height;
+     2407  +│    let vh = state.viewport_height;
+     2408  +│    let (_, _, _, total_vis) = state.cached_geometry_tuple(cw);
+     2409  +│    let expected_step = AppState::scrollbar_step(track_h, vh, total_vis, 3);
+     2410  +│
+     2411  +│    assert_eq!(state.scroll, 0);
+     2412  +│
+     2413  +│    // In scrollbar column (col >= cw), MouseScrollUp (finger moving down on mobile
+     2414  +│    // touch) scrolls DOWN by the scaled track step:
+     2415  +│    state.execute(TuiCommand::MouseScrollUp {
+     2416  +│        n: 3,
+     2417  +│        row: 10,
+     2418  +│        col: cw,
+     2419  +│    });
+     2420  +│    assert_eq!(state.scroll, expected_step);
+     2421  +│
+     2422  +│    // In penultimate column (col == cw - 1), MouseScrollDown also operates the
+     2423  +│    // scrollbar during drag gestures:
+     2424  +│    state.execute(TuiCommand::MouseScrollDown {
+     2425  +│        n: 3,
+     2426  +│        row: 10,
+     2427  +│        col: cw.saturating_sub(1),
+     2428  +│    });
+     2429  +│    assert_eq!(state.scroll, 0);
+     2430  +│
+     2431  +│    // In content area further in (col < cw - 1), normal viewport scrolling applies:
+     2432  +│    state.execute(TuiCommand::MouseScrollDown {
+     2433  +│        n: 3,
+     2434  +│        row: 10,
+     2435  +│        col: cw.saturating_sub(2),
+     2436  +│    });
+     2437  +│    assert_eq!(state.scroll, 3);
+     2438  +│
+     2439  +│    // Tapping / clicking in the penultimate column (col == cw - 1) must NOT
+     2440  +│    // activate scrollbar dragging:
+     2441  +│    state.execute(TuiCommand::MouseClick {
+     2442  +│        row: 10,
+     2443  +│        col: cw.saturating_sub(1),
+     2444  +│        shift: false,
+     2445  +│    });
+     2446  +│    assert!(
+     2447  +│        !state.is_dragging_scrollbar,
+     2448  +│        "clicking penultimate column must not be treated as scrollbar"
+     2449  +│    );
+     2450  +│
+     2451  +│    // Tapping / clicking in the scrollbar column (col >= cw) DOES activate
+     2452  +│    // scrollbar:
+     2453  +│    state.execute(TuiCommand::MouseClick {
+     2454  +│        row: 10,
+     2455  +│        col: cw,
+     2456  +│        shift: false,
+     2457  +│    });
+     2458  +│    assert!(
+     2459  +│        state.is_dragging_scrollbar,
+     2460  +│        "clicking scrollbar column must activate scrollbar"
+     2461  +│    );
+     2462  +│}
+     2463  +│
+2305 2464   │#[test]
+2306 2465   │fn test_scrollbar_column_spans_full_height() {
+2307 2466   │    // The bar column must run the whole terminal height, including the
+2308 2467   │    // header and ribbon rows — not just the viewport.
+
+=== crates/diffuse-tui/src/app/geometry/tests.rs ===
+@@ -378,29 +378,169 @@
+ 378  378   │        "scrolling 1 line up in large file must move thumb by exactly 1 row, got jump from {off_bottom} to {off_prev}"
+ 379  379   │    );
+ 380  380   │}
+ 381  381   │
+      382  +│#[test]
+      383  +│fn test_scrollbar_thumb_minimum_twelve_percent() {
+      384  +│    // Large document where proportional thumb would be < 1 row:
+      385  +│    // thumb must occupy at least 12% of track height.
+      386  +│    let size = AppState::scrollbar_thumb_size(25, 20, 4000).expect("scrollbar must apply");
+      387  +│    assert_eq!(size, 3, "25-row track must have at least 3-row thumb (12%)");
+      388  +│
+      389  +│    let size_50 = AppState::scrollbar_thumb_size(50, 40, 10000).expect("scrollbar must apply");
+      390  +│    assert_eq!(
+      391  +│        size_50, 6,
+      392  +│        "50-row track must have at least 6-row thumb (12%)"
+      393  +│    );
+      394  +│
+      395  +│    // Short track clamps to at least 2 rows:
+      396  +│    let size_short = AppState::scrollbar_thumb_size(8, 6, 1000).expect("scrollbar must apply");
+      397  +│    assert!(
+      398  +│        size_short >= 2,
+      399  +│        "short track must have at least 2-row thumb"
+      400  +│    );
+      401  +│
+      402  +│    // When content is small, proportional thumb > 12% is preserved:
+      403  +│    let size_prop = AppState::scrollbar_thumb_size(25, 20, 25).expect("scrollbar must apply");
+      404  +│    assert_eq!(
+      405  +│        size_prop, 20,
+      406  +│        "small document preserves proportional thumb size"
+      407  +│    );
+      408  +│
+      409  +│    // Track too short to fit the minimum thumb plus 1 line of travel returns None:
+      410  +│    assert!(AppState::scrollbar_thumb_size(2, 1, 10).is_none());
+      411  +│
+      412  +│    // Track of height 3 gives thumb of 2 rows (leaving 1 row room to travel):
+      413  +│    assert_eq!(AppState::scrollbar_thumb_size(3, 2, 10), Some(2));
+      414  +│}
+      415  +│
+ 382  416   │#[test]
+ 383  417   │fn test_scrollbar_scroll_for_row_formula() {
+ 384  418   │    // Proportional core: row 0 yields 0, the last row yields max_scroll,
+ 385  419   │    // everything between is exact. Live-log scale: 2672-line content on
+ 386  420   │    // a 74-row track.
+      421  +│    let (track_h, vh, total, header_vis) = (74, 50, 2722, 1);
+      422  +│    let max_scroll = total - vh;
+      423 ╭+│[+    ][>assert_eq!(]
+ 387  424 │~│[+    ]    [<assert_eq!(]AppState::scrollbar_scroll_for_row([-74][+track_h, vh, total], [-2672][+header_vis], 0),[- 0][<);]
+      425 │+│        0
+      426 │+│[+    ][>);]
+      427 ╭+│[+    ][>assert_eq!(]
+ 388  428 │~│[+    ]    [<assert_eq!(]AppState::scrollbar_scroll_for_row([-74][+track_h, vh, total], [-2672][+header_vis], 73),[- 2672][<);]
+      429 │+│        max_scroll
+      430 │+│[+    ][>);]
+ 389       -│    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 1), 37);
+ 390       -│    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 72), 2672 - 37);
+ 391       -│    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 2), 73);
+ 392  431   │    // Pointer past the end clamps to the last row.
+      432 ╭+│[+    ][>assert_eq!(]
+ 393  433 │~│[+    ]    [<assert_eq!(]AppState::scrollbar_scroll_for_row([-74][+track_h, vh, total], [-2672][+header_vis], 1000),[- 2672][<);]
+      434 │+│        max_scroll
+      435 │+│[+    ][>);]
+ 394  436   │    // Degenerate inputs yield 0, never divide by zero.
+ 395  437  ~│    assert_eq!(AppState::scrollbar_scroll_for_row(74, [-0][+50, 50, 1], 5), 0);
+ 396  438  ~│    assert_eq!(AppState::scrollbar_scroll_for_row([+1, ]1, 100, [+1, ]0), 0);
+ 397  439   │    // Monotone across the track.
+ 398  440   │    let mut prev = 0;
+ 399  441   │    for r in 1..74 {
+ 400  442  ~│        let s = AppState::scrollbar_scroll_for_row([-74][+track_h, vh, total], [-2672][+header_vis], r);
+ 401  443   │        assert!(s >= prev, "mapping must not go backwards at row {r}");
+ 402  444   │        prev = s;
+      445  +│    }
+      446  +│}
+      447  +│
+      448  +│#[test]
+      449  +│fn test_scrollbar_scroll_for_row_no_edge_snapping() {
+      450  +│    // 25-row screen, 20-row viewport, 1000 lines content.
+      451  +│    let (track_h, vh, total, header_vis) = (25, 20, 1000, 1);
+      452  +│    let max_scroll = total - vh;
+      453  +│    let thumb_size = AppState::scrollbar_thumb_size(track_h, vh, total).unwrap();
+      454  +│    let span = track_h - thumb_size;
+      455  +│
+      456  +│    // Row 0 (top track line) -> thumb at 0:
+      457  +│    let s0 = AppState::scrollbar_scroll_for_row(track_h, vh, total, header_vis, 0);
+      458  +│    assert_eq!(s0, 0);
+      459  +│    let (off0, _) = AppState::scrollbar_thumb_for(track_h, vh, total, s0, header_vis).unwrap();
+      460  +│    assert_eq!(off0, 0);
+      461  +│
+      462  +│    // Row 1 (one line down from top) -> thumb moves down by exactly 1 line to
+      463  +│    // offset 1:
+      464  +│    let s1 = AppState::scrollbar_scroll_for_row(track_h, vh, total, header_vis, 1);
+      465  +│    let (off1, _) = AppState::scrollbar_thumb_for(track_h, vh, total, s1, header_vis).unwrap();
+      466  +│    assert_eq!(
+      467  +│        off1, 1,
+      468  +│        "clicking 1 line down from top must yield offset 1, not 2"
+      469  +│    );
+      470  +│
+      471  +│    // Penultimate row (one line up from bottom) -> thumb moves up by exactly 1
+      472  +│    // line:
+      473  +│    let s_pen = AppState::scrollbar_scroll_for_row(track_h, vh, total, header_vis, track_h - 2);
+      474  +│    let (off_pen, _) =
+      475  +│        AppState::scrollbar_thumb_for(track_h, vh, total, s_pen, header_vis).unwrap();
+      476  +│    assert_eq!(
+      477  +│        off_pen,
+      478  +│        span - 1,
+      479  +│        "clicking 1 line up from bottom must yield offset span - 1"
+      480  +│    );
+      481  +│
+      482  +│    // Last row (bottom track line) -> thumb at bottom:
+      483  +│    let s_last = AppState::scrollbar_scroll_for_row(track_h, vh, total, header_vis, track_h - 1);
+      484  +│    assert_eq!(s_last, max_scroll);
+      485  +│    let (off_last, _) =
+      486  +│        AppState::scrollbar_thumb_for(track_h, vh, total, s_last, header_vis).unwrap();
+      487  +│    assert_eq!(off_last, span);
+      488  +│
+      489  +│    // Every pointer row maps monotonically to thumb offsets with step at most 1:
+      490  +│    let mut prev_off = 0;
+      491  +│    for r in 0..track_h {
+      492  +│        let s = AppState::scrollbar_scroll_for_row(track_h, vh, total, header_vis, r);
+      493  +│        let (off, _) = AppState::scrollbar_thumb_for(track_h, vh, total, s, header_vis).unwrap();
+      494  +│        assert!(off >= prev_off, "thumb must move monotonically, row {r}");
+      495  +│        assert!(
+      496  +│            off - prev_off <= 1,
+      497  +│            "thumb step must never exceed 1 row, got jump from {prev_off} to {off} at row {r}"
+      498  +│        );
+      499  +│        prev_off = off;
+      500  +│    }
+      501  +│}
+      502  +│
+      503  +│#[test]
+      504  +│fn test_scrollbar_scroll_wheel_smooth_on_small_screen() {
+      505  +│    // Phone-sized terminal viewport (e.g. 25-row screen, 20-row viewport)
+      506  +│    // with typical medium diff (e.g. 80 visual lines).
+      507  +│    let (track_h, vh, total, header_vis) = (25, 20, 80, 1);
+      508  +│    let max_scroll = total - vh;
+      509  +│
+      510  +│    // Scrolling down by 3 lines (standard mouse wheel tick):
+      511  +│    let mut prev_off = 0;
+      512  +│    for scroll in (0..=max_scroll).step_by(3) {
+      513  +│        let (off, _) =
+      514  +│            AppState::scrollbar_thumb_for(track_h, vh, total, scroll, header_vis).unwrap();
+      515  +│        assert!(
+      516  +│            off >= prev_off,
+      517  +│            "thumb must move monotonically down, scroll {scroll}"
+      518  +│        );
+      519  +│        assert!(
+      520  +│            off - prev_off <= 1,
+      521  +│            "wheel tick must never jump by 2, got jump from {prev_off} to {off} at scroll {scroll}"
+      522  +│        );
+      523  +│        prev_off = off;
+      524  +│    }
+      525  +│
+      526  +│    // Scrolling up by 3 lines from the bottom:
+      527  +│    let (mut prev_up_off, _) =
+      528  +│        AppState::scrollbar_thumb_for(track_h, vh, total, max_scroll, header_vis).unwrap();
+      529  +│    let mut cur_scroll = max_scroll;
+      530  +│    while cur_scroll > 0 {
+      531  +│        cur_scroll = cur_scroll.saturating_sub(3);
+      532  +│        let (off, _) =
+      533  +│            AppState::scrollbar_thumb_for(track_h, vh, total, cur_scroll, header_vis).unwrap();
+      534  +│        assert!(
+      535  +│            off <= prev_up_off,
+      536  +│            "thumb must move monotonically up, scroll {cur_scroll}"
+      537  +│        );
+      538  +│        assert!(
+      539  +│            prev_up_off - off <= 1,
+      540  +│            "wheel tick up must never jump by 2, got jump from {prev_up_off} to {off} at scroll {cur_scroll}"
+      541  +│        );
+      542  +│        prev_up_off = off;
+ 403  543   │    }
+ 404  544   │}
+ 405  545   │
+ 406  546   │#[test]
+@@ -459,4 +599,27 @@
+ 459  599   │            "frame row {i} must never exceed terminal width 50"
+ 460  600   │        );
+ 461  601   │    }
+ 462  602   │}
+      603  +│
+      604  +│#[test]
+      605  +│fn test_scrollbar_step_kinematic_scaling() {
+      606  +│    // 1. Zero max scroll returns min_step
+      607  +│    assert_eq!(AppState::scrollbar_step(24, 20, 20, 3), 3);
+      608  +│    assert_eq!(AppState::scrollbar_step(24, 20, 15, 3), 3);
+      609  +│
+      610  +│    // 2. track_h <= 1 returns min_step
+      611  +│    assert_eq!(AppState::scrollbar_step(1, 20, 100, 3), 3);
+      612  +│    assert_eq!(AppState::scrollbar_step(0, 20, 100, 3), 3);
+      613  +│
+      614  +│    // 3. Medium diff: track_h=24, vh=20, total=100 -> thumb_size=3, span=21,
+      615  +│    //    max_scroll=80 round(80 / 21) = 4
+      616  +│    assert_eq!(AppState::scrollbar_step(24, 20, 100, 3), 4);
+      617  +│
+      618  +│    // 4. Large diff: track_h=24, vh=20, total=500 -> thumb_size=3, span=21,
+      619  +│    //    max_scroll=480 round(480 / 21) = 23
+      620  +│    assert_eq!(AppState::scrollbar_step(24, 20, 500, 3), 23);
+      621  +│
+      622  +│    // 5. Short diff with small max_scroll clamps to min_step: track_h=24, vh=20,
+      623  +│    //    total=25 -> max_scroll=5, span=21, round(5/21)=0 -> clamped to 3
+      624  +│    assert_eq!(AppState::scrollbar_step(24, 20, 25, 3), 3);
+      625  +│}
+

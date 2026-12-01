@@ -1,0 +1,102 @@
+=== src/bin_pipeline.rs ===
+@@ -134,9 +134,9 @@
+ 134  134   │                text: text.into(),
+ 135  135   │            }];
+ 136  136   │        }
+ 137  137   │        match region {
+ 138  138  ~│            Some(rg) => classify_tokens(text, rg.lang.as_deref().and_then(lang_profile[-).as_ref(])),
+ 139  139   │            None => {
+ 140  140   │                if profile.is_some_and(|p| p.markdown) {
+ 141  141   │                    markdown_tokens(text)
+ 142  142   │                } else {
+@@ -242,9 +242,9 @@
+ 242  242   │        }
+ 243  243   │        let counts = file_counts(f);
+ 244  244   │        // The fence regions: the file's syntax-region spans (generic — md's
+ 245  245   │        // ``` blocks, rust's doc-comment examples, ...).
+ 246  246  ~│        let regions = fence_regions(&f.new_content, profile[-.as_ref()]);
+ 247  247   │        let mut hunks_out = Vec::new();
+ 248  248   │        for h in &f.hunks {
+ 249  249   │            let mut rows_out = Vec::new();
+ 250  250   │            for r in &h.rows {
+@@ -254,9 +254,9 @@
+ 254  254   │                    old_line: r.old_line,
+ 255  255   │                    text: r.text.clone(),
+ 256  256   │                    del_text: r.del_text.clone(),
+ 257  257   │                    spans: r.spans.clone().unwrap_or_default(),
+ 258  258  ~│                    runs: colored_runs(r, profile[-.as_ref()], &regions),
+ 259  259   │                    wholesale: r.kind == RowKind::Mod && crate::merge::is_wholesale_mod(r),
+ 260  260   │                    moved: r.moved,
+ 261  261   │                    tail: r
+ 262  262   │                        .tail
+
+=== src/syntax/mod.rs ===
+@@ -51,9 +51,9 @@
+  51   51   │fn kw(set: &str) -> HashSet<String> {
+  52   52   │    set.split_whitespace().map(String::from).collect()
+  53   53   │}
+  54   54   │
+  55   55  ~│pub fn lang_profile(ext: &str) -> Option[-<][+<&'static ]LangProfile> {
+  56   56   │    // Fence ids are LANGUAGE names (` ```rust `); the profiles are keyed by
+  57   57   │    // the file EXTENSIONS (`rs`). Map the common aliases so a labeled fence
+  58   58   │    // actually highlights.
+  59   59   │    let ext = match ext {
+@@ -176,9 +176,25 @@
+ 176  176   │            markdown: false,
+ 177  177   │        },
+ 178  178   │        _ => return None,
+ 179  179   │    };
+      180  +│    // The profile rebuilds a keyword HashSet + 2 regexes — and
+      181  +│    // lang_profile is called PER ROW inside fence regions (classify_line
+      182  +│    // / classify_frag resolve the region's language). Cache by the
+      183  +│    // canonical ext: build once, leak the Box, hand out a 'static ref so
+      184  +│    // no caller clones or rebuilds (the fence-region classify was the
+      185  +│    // remaining classify cost).
+      186  +│    static CACHE: std::sync::OnceLock<
+      187  +│        std::sync::Mutex<std::collections::HashMap<String, &'static LangProfile>>,
+      188  +│    > = std::sync::OnceLock::new();
+      189  +│    let cache = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+      190  +│    let mut guard = cache.lock().unwrap();
+      191  +│    if let Some(p) = guard.get(ext) {
+      192  +│        return Some(*p);
+      193  +│    }
+      194  +│    let boxed: &'static LangProfile = Box::leak(Box::new(profile));
+      195  +│    guard.insert(ext.to_string(), boxed);
+ 180  196  ~│    Some([-profile][+boxed])
+ 181  197   │}
+ 182  198   │
+ 183  199   │// Regex literal parts; the per-language alternation is composed from
+ 184  200   │// `re.source` (regex escapes, no string-escaping pitfalls).
+@@ -539,9 +555,9 @@
+ 539  555   │                        return out;
+ 540  556   │                    }
+ 541  557   │                    classify_tokens(text, Some(p))
+ 542  558   │                }
+ 543  559  ~│                _ => classify_tokens(text, profile[-.as_ref()]),
+ 544  560   │            }
+ 545  561   │        }
+ 546  562   │        None => {
+ 547  563   │            if file_profile.is_some_and(|p| p.markdown) {
+
+=== src/syntax/tests.rs ===
+@@ -30,9 +30,9 @@
+  30   30   │
+  31   31   │#[test]
+  32   32   │fn syntax_classification() {
+  33   33   │    let rust = lang_profile("rs").unwrap();
+  34   34  ~│    let rs = Some([-&]rust);
+  35   35   │    assert!(has_color("fn main() {", rs, "31", "fn"), "fn keyword");
+  36   36   │    assert!(
+  37   37   │        has_color("let mut x = 42;", rs, "31", "let")
+  38   38   │            && has_color("let mut x = 42;", rs, "31", "mut"),
+@@ -62,9 +62,9 @@
+  62   62   │        "fn still a keyword"
+  63   63   │    );
+  64   64   │    // Hash comments only for hashComment languages (python vs rust attrs).
+  65   65   │    let py = lang_profile("py").unwrap();
+  66   66  ~│    let py_tokens = classify_tokens("# derive", Some([-&]py));
+  67   67   │    assert!(
+  68   68   │        py_tokens.iter().any(|t| t.color == "syntaxComment"),
+  69   69   │        "py hash comment"
+  70   70   │    );
+

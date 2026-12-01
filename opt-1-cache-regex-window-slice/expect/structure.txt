@@ -1,0 +1,590 @@
+=== Cargo.toml ===
+@@ -19,4 +19,26 @@
+  19   19   │serde_json = "1"
+  20   20   │regex = "1"
+  21   21   │
+  22   22   │[dev-dependencies]
+       23  +│
+       24  +│# The regex crate is ~20-50x slower in an unoptimized dev build (the automata
+       25  +│# matching), and the engine's hot loops (the parse, the tokenizer, the syntax)
+       26  +│# are regex-bound. Optimize it (and its dep) even in dev, so `cargo test`'s
+       27  +│# golden acceptance — the validation farm — runs fast without a release build.
+       28  +│[profile.dev.package.regex]
+       29  +│opt-level = 3
+       30  +│
+       31  +│[profile.dev.package.regex-automata]
+       32  +│opt-level = 3
+       33  +│
+       34  +│[profile.dev.package.regex-syntax]
+       35  +│opt-level = 3
+       36  +│
+       37  +│# The validation farm runs the engine in the DEV profile (cargo test). The
+       38  +│# dev builds are unoptimized (~8x slower than release) — the golden
+       39  +│# acceptance and the growing corpus farm would crawl. Optimize the dev
+       40  +│# profile itself (the compile time grows a bit; the tests run fast).
+       41  +│[profile.dev]
+       42  +│opt-level = 1
+       43  +│# compile was ~2.5x slower than opt-level 1 for little gain — 1 is the
+       44  +│# sweet spot (fast enough tests, fast builds).
+
+=== src/collapse/mod.rs ===
+@@ -10,9 +10,12 @@
+  10   10   │
+  11   11   │use crate::lcs::{char_slice, word_spans};
+  12   12   │use crate::merge::wholesale_pair;
+  13   13   │use crate::parse::{Hunk, Row, RowKind};
+  14   14 ╭~│use crate::similarity::{[<content_char_len, is_comment_line, line_similarity_parts};]
+       15 │+│[+    LineTokens, TokenInterner, ][>content_char_len, is_comment_line, line_similarity_parts][+_tokens,]
+       16 │+│    sim_window,
+       17 │+│[>};]
+  15   18   │use crate::tail::{fn_of, is_tail_before_closing};
+  16   19   │use std::collections::{HashMap, HashSet};
+  17   20   │
+  18   21   │/// Collapse each FIFO del→add pair into a single "mod" row: the new line
+@@ -79,10 +82,43 @@
+  79   82   │    // content-char prefix makes a window's length O(1) (the eager scan
+  80   83   │    // re-tokenized every window's join) and gives the 4× bound below.
+  81   84   │    struct AddRun {
+  82   85   │        adds: Vec<usize>,           // pending_adds' row ids
+  83   86  ~│        content_prefix: Vec<usize>, // prefix sums of the lines' content chars[+ (the 4× bound)]
+       87  +│        // The run's content tokens CONCATENATED once — each window is a
+       88  +│        // slice into these (no per-window clone). `tok_prefix[i]` is the
+       89  +│        // token offset where add `i` begins; window `[k, k+w)` →
+       90  +│        // ids/tok_chars over `[tok_prefix[k], tok_prefix[k+w])`.
+       91  +│        ids: Vec<u32>,
+       92  +│        tok_chars: Vec<usize>,
+       93  +│        tok_prefix: Vec<usize>,
+       94  +│        chars_prefix: Vec<usize>, // prefix sums of the lines' (all-token) chars
+       95  +│    }
+       96  >│    // The dels' row ids, in order — the TS iterates `h.rows`.
+       97  >│    let del_ids: Vec<usize> = h
+       98  >│        .rows
+       99  >│        .iter()
+      100  >│        .enumerate()
+      101  >│        .filter(|(_, r)| r.kind == RowKind::Del)
+      102  >│        .map(|(i, _)| i)
+      103  >│        .collect();
+      104  +│    // The pairing compares every del against every candidate add — the same
+      105  +│    // lines re-tokenized for each pair. Tokenize each row ONCE: the dels
+      106  +│    // (by row id) and the adds (by row id — the rows' texts are fixed even
+      107  +│    // as pending_adds is consumed). The window scan's joined text is the
+      108  +│    // concatenation of its lines' content tokens, so the cached add tokens
+      109  +│    // also serve the stretch windows — the run's concatenated ids/tok_chars
+      110  +│    // live in the AddRun (no per-window clone).
+      111  +│    let mut interner = TokenInterner::new();
+      112  +│    let mut del_tokens: HashMap<usize, LineTokens> = HashMap::new();
+      113  +│    let mut add_tokens: HashMap<usize, LineTokens> = HashMap::new();
+      114  +│    for &ri in &del_ids {
+      115  +│        del_tokens.insert(ri, interner.line_tokens(&h.rows[ri].text));
+      116  +│    }
+      117  +│    for &ai in &pending_adds {
+      118  +│        add_tokens.insert(ai, interner.line_tokens(&h.rows[ai].text));
+  84  119   │    }
+      120  +│
+  85  121   │    let mut add_runs: Vec<AddRun> = Vec::new();
+  86  122   │    let mut i = 0;
+  87  123   │    while i < pending_adds.len() {
+  88  124   │        let mut run = vec![pending_adds[i]];
+@@ -96,16 +132,31 @@
+  96  132   │            i += 1;
+  97  133   │            run.push(pending_adds[i]);
+  98  134   │        }
+  99  135   │        let mut content_prefix = Vec::with_capacity(run.len() + 1);
+      136  +│        let mut chars_prefix = Vec::with_capacity(run.len() + 1);
+      137  +│        let mut tok_prefix = Vec::with_capacity(run.len() + 1);
+      138  +│        let mut ids = Vec::new();
+      139  +│        let mut tok_chars = Vec::new();
+ 100  140   │        content_prefix.push(0);
+      141  +│        chars_prefix.push(0);
+      142  +│        tok_prefix.push(0);
+ 101  143   │        for &ai in &run {
+ 102  144 ╭~│            let [-last][+at] = [-*][<content_prefix][-.last][+add_tokens.get]([+&ai]).unwrap();
+      145 │+│[+            ][>content_prefix]
+ 103  146  ~│[+    ]            [+.push(*]content_prefix.[-push(]last[+().unwrap()] + content_char_len(&h.rows[ai].text));
+      147  +│            chars_prefix.push(*chars_prefix.last().unwrap() + at.chars);
+      148  +│            ids.extend_from_slice(&at.ids);
+      149  +│            tok_chars.extend_from_slice(&at.token_chars);
+      150  +│            tok_prefix.push(ids.len());
+ 104  151   │        }
+ 105  152   │        add_runs.push(AddRun {
+ 106  153   │            adds: run,
+ 107  154   │            content_prefix,
+      155  +│            ids,
+      156  +│            tok_chars,
+      157  +│            tok_prefix,
+      158  +│            chars_prefix,
+ 108  159   │        });
+ 109  160   │        i += 1;
+ 110  161   │    }
+ 111  162   │    let mut pair_of: HashMap<usize, usize> = HashMap::new(); // add row id -> del row id
+@@ -123,17 +174,8 @@
+ 123  174   │    // the add fills — instead of the first del pairing while the rest
+ 124  175   │    // floats as `-` rows after the closed method.
+ 125  176   │    let mut reverse_stretch_of: HashMap<usize, Vec<usize>> = HashMap::new(); // del row id -> the run
+ 126  177   │
+ 127       <│    // The dels' row ids, in order — the TS iterates `h.rows`.
+ 128       <│    let del_ids: Vec<usize> = h
+ 129       <│        .rows
+ 130       <│        .iter()
+ 131       <│        .enumerate()
+ 132       <│        .filter(|(_, r)| r.kind == RowKind::Del)
+ 133       <│        .map(|(i, _)| i)
+ 134       <│        .collect();
+ 135       -│
+ 136  178   │    for &ri in &del_ids {
+ 137  179   │        let r = &h.rows[ri];
+ 138  180   │        if r.moved {
+ 139  181   │            continue;
+@@ -165,10 +207,16 @@
+ 165  207   │            && new_content.is_some_and(|c| c.iter().any(|l| l.trim() == r_trim))
+ 166  208   │        {
+ 167  209   │            continue;
+ 168  210   │        }
+      211  +│        // The del's tail-ness and fn are FIXED per del — hoisted out of the
+      212  +│        // candidate loop (the brace bonus needs them; recomputing the
+      213  +│        // backward fn scan per candidate cost as much as the LCS it bounds).
+      214  +│        let del_is_tail = is_tail_before_closing(r.old_line, true, old_content, new_content);
+      215  +│        let del_fn = fn_of(old_content, r.old_line);
+ 169  216   │        let mut best: Option<usize> = None; // add row id
+ 170  217   │        let mut best_score = 0.15; // threshold: meaningful replacements only
+      218  +│        let del_set: std::collections::HashSet<u32> = del_tokens[&ri].ids.iter().copied().collect();
+ 171  219   │        let mut best_run: Option<Vec<usize>> = None;
+ 172  220   │        let mut best_run_score = 0.25; // the stretch threshold: the run must read
+ 173  221   │        // as "the same line" restructured across the added rows.
+ 174  222   │        for &ai in &pending_adds {
+@@ -182,29 +230,8 @@
+ 182  230   │                {
+ 183  231   │                    continue; // a reflow del — its text is verbatim inside the add
+ 184  232   │                }
+ 185  233   │            }
+ 186       -│            // A fragment pair: the add's content is (almost) entirely matched
+ 187       -│            // inside the del with weak overall similarity — the one-line `use`
+ 188       -│            // statement split into a 7-line block, and this add is one
+ 189       -│            // arbitrary fragment of it. Pairing it as "the" replacement
+ 190       -│            // renders the mod as the whole old line struck against one new
+ 191       -│            // fragment — misleading. Large-overlap pairs (`resolved_layers` →
+ 192       -│            // `layers`, a shortened line) keep the add-fraction high but score
+ 193       -│            // well above this band; a growth pair (`None` → `return None;`)
+ 194       -│            // matches only part of the add and is unaffected. A ONE-TO-ONE
+ 195       -│            // rename (`.resolved_layers` → `.layers` — the del has a single
+ 196       -│            // candidate add) is never a split: the rejection applies only
+ 197       -│            // when the old line's content could be spread across several
+ 198       -│            // additions.
+ 199       -│            let parts = line_similarity_parts(&r.text, &a.text);
+ 200       -│            if parts.add_total > 0
+ 201       -│                && parts.add_matched as f64 >= parts.add_total as f64 * 0.8
+ 202       -│                && parts.sim < 0.5
+ 203       -│                && pending_adds.len() > 1
+ 204       -│            {
+ 205       -│                continue;
+ 206       -│            }
+ 207  234   │            // A `return` pairs with a `return` — the old `return
+ 208  235   │            // self.results…` must match the new `return None;` (`return ` +
+ 209  236   │            // struck expr + fill + `;`), not a nearby pop line that merely
+ 210  237   │            // shares `self.`/`borrow_mut()`/`key` fragments. Definitive:
+@@ -214,23 +241,70 @@
+ 214  241   │            // before the `}` (`~~None~~Some(result)`), not a mid-block
+ 215  242   │            // `return None;` that merely shares the word. When several tails
+ 216  243   │            // tie, the one anchored in the same surrounding context wins
+ 217  244   │            // (the pops before both `None` and `Some(result)`).
+ 218       -│            let brace_tail = is_tail_before_closing(r.old_line, true, old_content, new_content)
+ 219       -│                && is_tail_before_closing(a.new_line, false, old_content, new_content);
+ 220       -│            // The tail's fn must match the del's fn — the blank line between
+ 221       -│            // fn bodies is the section boundary (`Some(result)` is in
+ 222       -│            // `lookup`, the same fn as the old `None`; the `epoch` fn's
+ 223       -│            // tail is a different fn).
+ 224       -│            let same_fn = fn_of(old_content, r.old_line) == fn_of(new_content, a.new_line);
+      245  +│            // The bonuses are computed BEFORE the LCS: the sim's upper bound
+      246  +│            // (matched ≤ min(ot, nt) chars → sim ≤ min/max) plus the bonuses
+      247  +│            // decides whether the LCS can beat the current best at all — the
+      248  +│            // pairing's D×A LCS runs collapse to the candidates that could
+      249  +│            // actually win.
+ 225  250  ~│            let [-score][+return_bonus] = if r.text.trim_start().starts_with("return ")
+ 226  251   │                && a.text.trim_start().starts_with("return ")
+ 227  252   │            {
+ 228  253   │                1.0
+ 229  254   │            } else {
+ 230  255   │                0.0
+ 231       -│            } + if brace_tail && same_fn { 1.0 } else { 0.0 }
+      256  +│            };
+      257  +│            let dt = &del_tokens[&ri];
+      258  +│            let at = &add_tokens[&ai];
+      259  +│            let brace_bonus = if del_is_tail
+      260  +│                && is_tail_before_closing(a.new_line, false, old_content, new_content)
+      261  +│                && del_fn == fn_of(new_content, a.new_line)
+      262  +│            {
+      263  +│                1.0
+      264  +│            } else {
+      265  +│                0.0
+      266  +│            };
+      267  +│            let bonus = return_bonus + brace_bonus;
+      268  +│            let sim_max = if dt.tokens.is_empty() && at.tokens.is_empty() {
+      269  +│                1.0 // two blank-ish lines: sim is 1.0 when the trims match
+      270  +│            } else if dt.chars == 0 || at.chars == 0 {
+      271  +│                0.0
+      272  +│            } else {
+      273  +│                // The TOKEN-PRESENCE upper bound: the LCS pairs EQUAL tokens,
+      274  +│                // so the matched chars ≤ the add's tokens whose ids appear in
+      275  +│                // the del (and vice versa). Tighter than min/max — the
+      276  +│                // pairing's LCS runs collapse to the candidates that share
+      277  +│                // actual tokens.
+      278  +│                let add_common: usize = at
+      279  +│                    .ids
+      280  +│                    .iter()
+      281  +│                    .enumerate()
+      282  +│                    .filter(|(_, id)| del_set.contains(id))
+      283  +│                    .map(|(i, _)| at.token_chars[i])
+      284  +│                    .sum();
+      285  +│                let add_set: std::collections::HashSet<u32> = at.ids.iter().copied().collect();
+      286  +│                let del_common: usize = dt
+      287  +│                    .ids
+      288  +│                    .iter()
+      289  +│                    .enumerate()
+      290  +│                    .filter(|(_, id)| add_set.contains(id))
+      291  +│                    .map(|(i, _)| dt.token_chars[i])
+      292  +│                    .sum();
+      293  +│                add_common.min(del_common) as f64 / dt.chars.max(at.chars) as f64
+      294  +│            };
+      295  +│            if bonus + sim_max <= best_score {
+      296  +│                continue; // can never beat the current best
+      297  +│            }
+      298  +│            let parts = line_similarity_parts_tokens(dt, at, &interner.ws, &interner.alnum);
+      299  +│            if parts.add_total > 0
+      300  +│                && parts.add_matched as f64 >= parts.add_total as f64 * 0.8
+      301  +│                && parts.sim < 0.5
+      302  +│                && pending_adds.len() > 1
+      303  +│            {
+      304  +│                continue;
+      305  +│            }
+ 232  306  ~│[-    ]            [+let score = return_bonus + brace_bonus ]+ parts.sim;
+ 233  307   │            if score > best_score {
+ 234  308   │                best_score = score;
+ 235  309   │                best = Some(ai);
+ 236  310   │            }
+@@ -273,14 +347,47 @@
+ 273  347   │                        || win.iter().all(|a| !consumed_adds.contains(a));
+ 274  348   │                    if !live {
+ 275  349   │                        continue;
+ 276  350   │                    }
+ 277       -│                    let text = win
+      351  +│                    // The window's joined text tokenizes to the concatenation
+      352  +│                    // of its lines' cached content tokens (the join is "\\n" —
+      353  +│                    // a whitespace token, filtered by the content pass). The
+      354  +│                    // run's concatenated ids/tok_chars live ONCE in the
+      355  +│                    // AddRun; this window is a SLICE into them — no per-window
+      356  +│                    // LineTokens clone (move the data, don't reclone it per
+      357  +│                    // window: the O(dels × windows) clones were the scan's
+      358  +│                    // whole cost).
+      359  +│                    let tok_lo = sr.tok_prefix[k];
+      360  +│                    let tok_hi = sr.tok_prefix[k + w];
+      361  +│                    let nt_ids = &sr.ids[tok_lo..tok_hi];
+      362  +│                    let nt_tok_chars = &sr.tok_chars[tok_lo..tok_hi];
+      363  +│                    let nt_chars = sr.chars_prefix[k + w] - sr.chars_prefix[k];
+      364  +│                    // The trimmed join is only needed when the window is
+      365  +│                    // all-blank (nt_ids empty ⟺ every add's content-token
+      366  +│                    // list is empty) — the empty-token tie-break branch.
+      367  +│                    // The old per-window LineTokens set `trimmed: ""`
+      368  +│                    // otherwise; replicate that (and skip the per-window
+      369  +│                    // String allocation in the common case).
+      370  +│                    let nt_trimmed = if nt_ids.is_empty() {
+      371  +│                        win
+ 278  372   │[+    ]                        .iter()
+ 279  373  ~│[+    ]                        .map(|&ai| h.rows[ai].text.[-as_str][+trim]())
+ 280  374   │[+    ]                        .collect::<Vec<_>>()
+ 281  375  ~│[+    ]                        .join("\\n")[-;]
+      376  +│                            .trim()
+      377  +│                            .to_string()
+      378  +│                    } else {
+      379  +│                        String::new()
+      380  +│                    };
+ 282  381 ╭~│                    let sim = [-line_similarity_parts(&r.text, &text).]sim[<;][+_window(]
+      382 │+│                        &del_tokens[&ri],
+      383 │+│                        nt_ids,
+      384 │+│                        nt_tok_chars,
+      385 │+│                        nt_chars,
+      386 │+│                        &nt_trimmed,
+      387 │+│                        &interner.ws,
+      388 │+│                        &interner.alnum,
+      389 │+│[+                    )][>;]
+ 283  390   │                    if sim >= 0.25 {
+ 284  391   │                        best_run = Some(win.to_vec());
+ 285  392   │                        best_run_len = w;
+ 286  393   │                        best_run_score = sim;
+
+=== src/lcs/mod.rs ===
+@@ -84,14 +84,14 @@
+  84   84   │
+  85   85   │/// The TS `/\\s/` test — ASCII whitespace (JS `\\s` without the `u` flag),
+  86   86   │/// NOT Unicode whitespace. Tokens from `tokenize_line` are single-class, so
+  87   87   │/// `any` over the token is equivalent to the JS regex test.
+  88   88  ~│[+pub ]fn token_is_ws(t: &str) -> bool {
+  89   89   │    t.chars().any(|c| c.is_ascii_whitespace())
+  90   90   │}
+  91   91   │
+  92   92   │/// The TS `/[A-Za-z0-9]/` test — any ASCII alphanumeric char.
+  93   93  ~│[+pub ]fn token_is_alnum(t: &str) -> bool {
+  94   94   │    t.chars().any(|c| c.is_ascii_alphanumeric())
+  95   95   │}
+  96   96   │
+  97   97   │/// LCS backtrace: map of old-token index → matched new-token index.
+@@ -157,8 +157,82 @@
+ 157  157   │    }
+ 158  158   │    pairs
+ 159  159   │}
+ 160  160   │
+      161  +│/// The LCS over INTERNED token ids — the pairing's hot inner loop (D×A
+      162  +│/// runs per hunk). The String equality becomes a u32 compare; the tie-break
+      163  +│/// ladder's `token_is_ws`/`token_is_alnum` become array lookups (the
+      164  +│/// interner assigns one flag per id). Behavior-identical to `lcs_pairs`.
+      165  +│pub fn lcs_pairs_ids(
+      166  +│    a: &[u32],
+      167  +│    b: &[u32],
+      168  +│    id_ws: &[bool],
+      169  +│    id_alnum: &[bool],
+      170  +│) -> std::collections::HashMap<usize, usize> {
+      171  +│    let n = a.len();
+      172  +│    let m = b.len();
+      173  +│    if n == 0 || m == 0 {
+      174  +│        return std::collections::HashMap::new();
+      175  +│    }
+      176  +│    let mut dp = vec![0u32; (n + 1) * (m + 1)];
+      177  +│    for i in (0..n).rev() {
+      178  +│        let row = i * (m + 1);
+      179  +│        let next = row + m + 1;
+      180  +│        let ai = a[i];
+      181  +│        for j in (0..m).rev() {
+      182  +│            dp[row + j] = if ai == b[j] {
+      183  +│                dp[next + j + 1] + 1
+      184  +│            } else {
+      185  +│                dp[next + j].max(dp[row + j + 1])
+      186  +│            };
+      187  +│        }
+      188  +│    }
+      189  +│    let mut pairs = std::collections::HashMap::new();
+      190  +│    let mut i = 0;
+      191  +│    let mut j = 0;
+      192  +│    while i < n && j < m {
+      193  +│        if a[i] == b[j] {
+      194  +│            pairs.insert(i, j);
+      195  +│            i += 1;
+      196  +│            j += 1;
+      197  +│        } else if dp[(i + 1) * (m + 1) + j] > dp[i * (m + 1) + j + 1] {
+      198  +│            i += 1;
+      199  +│        } else if dp[(i + 1) * (m + 1) + j] < dp[i * (m + 1) + j + 1] {
+      200  +│            j += 1;
+      201  +│        } else if id_ws[a[i] as usize] && !id_ws[b[j] as usize] {
+      202  +│            // A space on the del side: when the del's NEXT token pairs with
+      203  +│            // the add's word, the space yields — the word pair survives
+      204  +│            // (`"Found in lower layer"` → `"Found in layer below …"` keeps
+      205  +│            // the old `layer` matched to the new `layer` instead of the old
+      206  +│            // ` ` pairing ahead of it and the `layer` striking alone).
+      207  +│            if i + 1 < n && a[i + 1] == b[j] {
+      208  +│                i += 1;
+      209  +│            } else {
+      210  +│                j += 1; // otherwise the add may pair later
+      211  +│            }
+      212  +│        } else if id_ws[b[j] as usize] && !id_ws[a[i] as usize] {
+      213  +│            j += 1; // a space on the add side yields: keep the del — a WORD del
+      214  +│        // must survive to pair with its counterpart further along
+      215  +│        // (`k` survives the intervening `let Some(floor) = floor`
+      216  +│        // span to pair with the later `k`), never be skipped for a space
+      217  +│        } else if !b[j + 1..].iter().any(|t| *t == a[i]) {
+      218  +│            i += 1; // the del token has no counterpart anywhere later in the
+      219  +│        // add (`resolved` in `resolved_layers` → `layers`) — dropping it
+      220  +│        // lets the following `layers` pair with the add's `layers`
+      221  +│        // (the meaningful `self.` + `layers` run survives, the
+      222  +│        // coincidental `_`-of-`sub_path` tie-break does not steal it)
+      223  +│        } else if !id_alnum[a[i] as usize] && id_alnum[b[j] as usize] {
+      224  +│            i += 1; // the del's punctuation (`_` after `resolved`) has no word
+      225  +│        // counterpart at this spot — a later word (`layers`) pairs
+      226  +│        // with the add's `layers`, not with a stray underscore
+      227  +│        } else {
+      228  +│            j += 1; // both meaningful: keep the del — it pairs with its own
+      229  +│            // counterpart later, or becomes a standalone del span
+      230  +│        }
+      231  +│    }
+      232  +│    pairs
+      233  +│}
+      234  +│
+ 161  235   │/// Char-offset spans of the UNMATCHED (changed) tokens in `toks`.
+ 162  236   │pub fn spans_from(
+ 163  237   │    text: &str,
+ 164  238   │    toks: &[String],
+
+=== src/similarity/mod.rs ===
+@@ -70,8 +70,136 @@
+  70   70   │        .map(|t| char_len(&t))
+  71   71   │        .sum()
+  72   72   │}
+  73   73   │
+       74  +│/// The content-filtered tokens + the char sum — the PRECOMPUTED form of a
+       75  +│/// line's similarity inputs. The collapse's pairing compares every del
+       76  +│/// against every candidate add; tokenizing each row ONCE per hunk (instead
+       77  +│/// of once per pair) is the difference between O(dels×adds) tokenizations
+       78  +│/// and O(dels+adds). The tokens are INTERNED (the LCS compares u32 ids, not
+       79  +│/// Strings — the pairing's hot inner loop).
+       80  +│pub struct LineTokens {
+       81  +│    pub tokens: Vec<String>,
+       82  +│    /// The interned ids (one per content token) — the LCS input.
+       83  +│    pub ids: Vec<u32>,
+       84  +│    /// Each token's char length (the token-presence bound's sums).
+       85  +│    pub token_chars: Vec<usize>,
+       86  +│    pub chars: usize,
+       87  +│    /// The whitespace-trimmed original (the empty-token case's tie-break:
+       88  +│    /// two blank-ish lines score 1.0 when their trims match).
+       89  +│    pub trimmed: String,
+       90  +│}
+       91  +│
+       92  +│/// The token interner: assigns one u32 id per distinct token + records the
+       93  +│/// tie-break ladder's per-token flags (ws/alnum). Shared across a hunk's
+       94  +│/// rows, so identical tokens in different lines compare by id.
+       95  +│#[derive(Default)]
+       96  +│pub struct TokenInterner {
+       97  +│    map: std::collections::HashMap<String, u32>,
+       98  +│    pub ws: Vec<bool>,
+       99  +│    pub alnum: Vec<bool>,
+      100  +│}
+      101  +│
+      102  +│impl TokenInterner {
+      103  +│    pub fn new() -> Self {
+      104  +│        Self::default()
+      105  +│    }
+      106  +│
+      107  +│    fn intern(&mut self, token: &str) -> u32 {
+      108  +│        if let Some(&id) = self.map.get(token) {
+      109  +│            return id;
+      110  +│        }
+      111  +│        let id = self.map.len() as u32;
+      112  +│        self.map.insert(token.to_string(), id);
+      113  +│        self.ws.push(crate::lcs::token_is_ws(token));
+      114  +│        self.alnum.push(crate::lcs::token_is_alnum(token));
+      115  +│        id
+      116  +│    }
+      117  +│
+      118  +│    /// Tokenize + filter + intern a line once.
+      119  +│    pub fn line_tokens(&mut self, text: &str) -> LineTokens {
+      120  +│        let tokens = tokenize_line(text)
+      121  +│            .into_iter()
+      122  +│            .filter(|t| !t.trim().is_empty())
+      123  +│            .collect::<Vec<_>>();
+      124  +│        let ids = tokens.iter().map(|t| self.intern(t)).collect::<Vec<_>>();
+      125  +│        let token_chars = tokens.iter().map(|t| char_len(t)).collect::<Vec<_>>();
+      126  +│        let chars = token_chars.iter().sum();
+      127  +│        LineTokens {
+      128  +│            trimmed: text.trim().to_string(),
+      129  +│            tokens,
+      130  +│            ids,
+      131  +│            token_chars,
+      132  +│            chars,
+      133  +│        }
+      134  +│    }
+      135  +│}
+      136  +│
+      137  +│/// The similarity over PRETOKENIZED lines (`line_similarity` on cached
+      138  +│/// tokens — identical results, no re-tokenization). `ws`/`alnum` are the
+      139  +│/// interner's per-id flags (the LCS tie-break ladder).
+      140  +│pub fn line_similarity_parts_tokens(
+      141  +│    ot: &LineTokens,
+      142  +│    nt: &LineTokens,
+      143  +│    ws: &[bool],
+      144  +│    alnum: &[bool],
+      145  +│) -> SimilarityParts {
+      146  +│    if ot.tokens.is_empty() || nt.tokens.is_empty() {
+      147  +│        return SimilarityParts {
+      148  +│            sim: if ot.trimmed == nt.trimmed { 1.0 } else { 0.0 },
+      149  +│            add_matched: 0,
+      150  +│            add_total: 0,
+      151  +│        };
+      152  +│    }
+      153  +│    let pairs = crate::lcs::lcs_pairs_ids(&ot.ids, &nt.ids, ws, alnum);
+      154  +│    let mut matched: usize = 0;
+      155  +│    for j in pairs.values() {
+      156  +│        matched += char_len(&nt.tokens[*j]);
+      157  +│    }
+      158  +│    let total = ot.chars.max(nt.chars);
+      159  +│    SimilarityParts {
+      160  +│        sim: if total > 0 {
+      161  +│            matched as f64 / total as f64
+      162  +│        } else {
+      163  +│            0.0
+      164  +│        },
+      165  +│        add_matched: matched,
+      166  +│        add_total: nt.chars,
+      167  +│    }
+      168  +│}
+      169  +│
+      170  +│/// The similarity of a del (`ot`) against a stretch WINDOW whose content
+      171  +│/// tokens are a contiguous slice `nt_ids` of some add-run's concatenated
+      172  +│/// ids (with the matching `nt_token_chars` and the window's total `nt_chars`).
+      173  +│/// Behavior-identical to `line_similarity_parts_tokens(…).sim` — the
+      174  +│/// window scan builds NO per-window `LineTokens`: the run's ids/chars are
+      175  +│/// precomputed once and each window is a slice into them (move the data,
+      176  +│/// don't clone it per window).
+      177  +│pub fn sim_window(
+      178  +│    ot: &LineTokens,
+      179  +│    nt_ids: &[u32],
+      180  +│    nt_token_chars: &[usize],
+      181  +│    nt_chars: usize,
+      182  +│    nt_trimmed: &str,
+      183  +│    ws: &[bool],
+      184  +│    alnum: &[bool],
+      185  +│) -> f64 {
+      186  +│    if ot.tokens.is_empty() || nt_ids.is_empty() {
+      187  +│        return if ot.trimmed == nt_trimmed { 1.0 } else { 0.0 };
+      188  +│    }
+      189  +│    let pairs = crate::lcs::lcs_pairs_ids(&ot.ids, nt_ids, ws, alnum);
+      190  +│    let mut matched: usize = 0;
+      191  +│    for j in pairs.values() {
+      192  +│        matched += nt_token_chars[*j];
+      193  +│    }
+      194  +│    let total = ot.chars.max(nt_chars);
+      195  +│    if total > 0 {
+      196  +│        matched as f64 / total as f64
+      197  +│    } else {
+      198  +│        0.0
+      199  +│    }
+      200  +│}
+      201  +│
+  74  202   │/// A line that starts a comment (per-language): `///`, `//`, `/*`, `*`
+  75  203   │/// continuations, and `#` for hash-comment languages. A comment run is its
+  76  204   │/// own section — the mod's tail stops at one instead of gluing an unrelated
+  77  205   │/// doc block onto the changed lines.
+
+=== src/syntax/mod.rs ===
+@@ -199,11 +199,22 @@
+ 199  199   │/// alternation in the TS's fixed order.
+ 200  200   │pub fn token_re_for(profile: &LangProfile) -> Regex {
+ 201  201   │    static CACHE: OnceLock<std::sync::Mutex<std::collections::HashMap<u8, Regex>>> =
+ 202  202   │        OnceLock::new();
+      203 ╭+│    // The key: the profile's feature flags (the regex depends on them —
+ 203  204 │~│    // [-(][+comment kinds). ]The TS caches per profile; [-the profile set is small and fixed — ]a[+ ][>per-][+flags ][>code works the]
+ 204      │-│[-    // ][<per-][-lang ][<code ][-key ][<works the][- same.)]
+      205  +│    // same. THE CACHE MUST BE USED — the regex compile is expensive and the
+      206  +│    // classify runs per row (and per merged fragment).
+      207  +│    let key = (u8::from(profile.hash_comment))
+      208  +│        | (u8::from(profile.line_comment) << 1)
+      209  +│        | (u8::from(profile.block_comment) << 2);
+ 205  210  ~│    let [-_][+cache] = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+      211  +│    {
+      212  +│        let guard = cache.lock().unwrap();
+      213  +│        if let Some(re) = guard.get(&key) {
+      214  +│            return re.clone();
+      215  +│        }
+      216  +│    }
+ 206  217   │    let parts: Vec<&str> = [
+ 207  218   │        if profile.hash_comment {
+ 208  219   │            Some(RE_HASH)
+ 209  220   │        } else {
+@@ -231,9 +242,11 @@
+ 231  242   │    ]
+ 232  243   │    .into_iter()
+ 233  244   │    .flatten()
+ 234  245   │    .collect();
+ 235  246  ~│    [+let re = ]Regex::new(&format!("({})", parts.join("|"))).expect("token regex")[+;]
+      247  +│    cache.lock().unwrap().insert(key, re.clone());
+      248  +│    re
+ 236  249   │}
+ 237  250   │
+ 238  251   │/// A classified token: the semantic color name + its text (+ an optional
+ 239  252   │/// SGR attribute — the markdown emphasis: bold/italic/underline/strike).
+

@@ -1,0 +1,962 @@
+=== crates/diffuse-core/src/cluster.rs ===
+@@ -5,8 +5,9 @@
+   5    5   │pub mod pairing;
+   6    6   │pub mod render;
+   7    7   │
+   8    8   │use diffuse_syntax::profile::LangProfile;
+        9  +│use rustc_hash::FxHashSet;
+   9   10   │
+  10   11   │use crate::parse::{Hunk, Row};
+  11   12   │
+  12   13   │/// Classification of syntactic construct for change runs.
+@@ -92,8 +93,12 @@
+  92   93   │    pub new_rows: Vec<Row>,
+  93   94   │    /// Following context lines immediately after this cluster (for brace/syntax
+  94   95   │    /// anchor proximity).
+  95   96   │    pub following_ctx: Vec<&'a str>,
+       97  +│    /// Old line numbers with surplus verbatim survival elsewhere: pairing
+       98  +│    /// one as `Mod` pays `Weights::survives_elsewhere_penalty` instead of
+       99  +│    /// being vetoed. Filled by `dp_pairing`; empty by default.
+      100  +│    pub del_survival: FxHashSet<u32>,
+  96  101   │    pub section: SyntaxSectionKind,
+  97  102   │}
+  98  103   │
+  99  104   │impl<'a> ChangeCluster<'a> {
+@@ -253,8 +258,9 @@
+ 253  258   │                preceding_ctx,
+ 254  259   │                old_rows,
+ 255  260   │                new_rows,
+ 256  261   │                following_ctx,
+      262  +│                del_survival: FxHashSet::default(),
+ 257  263   │                section: first_kind,
+ 258  264   │            }));
+ 259  265   │        }
+ 260  266   │    }
+
+=== crates/diffuse-core/src/cluster/dp.rs ===
+@@ -226,8 +226,18 @@
+ 226  226   │    /// mods; higher absorbs content-anchored mods into `Expand` blocks and
+ 227  227   │    /// breaks true inline edits for keyword-coincidence rival pairings
+ 228  228   │    /// (review-notes `{r}` → `{repo_name}`). Keep unless the grid is rerun.
+ 229  229   │    pub boundary_proximity_bonus: f64,
+      230  +│    /// Penalty for pairing a del whose text survives elsewhere with
+      231  +│    /// multiplicity intact (a twin copy remains, so the del instance is
+      232  +│    /// redundant rather than transformed): the successor to the old
+      233  +│    /// `guarded_dels` veto. A veto blocked genuine high-similarity
+      234  +│    /// modifications along with the garbage; a penalty lets content decide.
+      235  +│    /// Sized at 150.0: below the ~200-point margin of a genuine
+      236  +│    /// high-similarity modification (which must keep pairing), while any
+      237  +│    /// positive value keeps already content-negative garbage pairs
+      238  +│    /// unpaired. Golden review gates any change.
+      239  +│    pub survives_elsewhere_penalty: f64,
+ 230  240   │    /// Bonus for statement head keyword agreement when similarity is
+ 231  241   │    /// sufficient.
+ 232  242   │    pub head_agree_bonus: f64,
+ 233  243   │    /// Bonus for matching compound block closing delimiters (e.g. `};` or `}`).
+@@ -263,8 +273,9 @@
+ 263  273   │            row_cost: 5.0,
+ 264  274   │            sprawl_penalty: 2.0,
+ 265  275   │            slot_continuity_bonus: 250.0,
+ 266  276   │            boundary_proximity_bonus: 500.0,
+      277  +│            survives_elsewhere_penalty: 150.0,
+ 267  278   │            head_agree_bonus: 80.0,
+ 268  279   │            close_agree_bonus: 250.0,
+ 269  280   │            indent_penalty_factor: 5.0,
+ 270  281   │            min_containment_len: DEFAULT_MIN_CONTAINMENT_LEN,
+@@ -1456,8 +1467,11 @@
+1456 1467   │    pub property_key: Option<u32>,
+1457 1468   │    pub close_tail: CloseDelimiter,
+1458 1469   │    pub exact_close: CloseDelimiter,
+1459 1470   │    pub is_terminal_return: bool,
+     1471  +│    /// Verbatim twin survives elsewhere with multiplicity intact: pairing
+     1472  +│    /// this del as `Mod` pays `Weights::survives_elsewhere_penalty`.
+     1473  +│    pub survives_in_new: bool,
+1460 1474   │}
+1461 1475   │
+1462 1476   │/// Scratch arena for DP cluster solving to reuse memory across clusters.
+1463 1477   │#[derive(Default)]
+@@ -1766,8 +1780,9 @@
+1766 1780   │                preceding_ctx,
+1767 1781   │                old_rows: cluster.old_rows[curr_i..ai].to_vec(),
+1768 1782   │                new_rows: cluster.new_rows[curr_j..aj].to_vec(),
+1769 1783   │                following_ctx,
+     1784  +│                del_survival: cluster.del_survival.clone(),
+1770 1785   │                section: cluster.section,
+1771 1786   │            };
+1772 1787   │            let sub_sol = solve_cluster_with_arena(&sub_cluster, profile, w, arena);
+1773 1788   │            total_rows.extend(sub_sol.rows);
+@@ -1810,8 +1825,9 @@
+1810 1825   │                preceding_ctx,
+1811 1826   │                old_rows: vec![cluster.old_rows[ai].clone()],
+1812 1827   │                new_rows: vec![cluster.new_rows[aj].clone()],
+1813 1828   │                following_ctx,
+     1829  +│                del_survival: cluster.del_survival.clone(),
+1814 1830   │                section: cluster.section,
+1815 1831   │            };
+1816 1832   │            let sub_sol = solve_cluster_with_arena(&sub_cluster, profile, w, arena);
+1817 1833   │            total_rows.extend(sub_sol.rows);
+@@ -1834,8 +1850,9 @@
+1834 1850   │            preceding_ctx,
+1835 1851   │            old_rows: cluster.old_rows[curr_i..m].to_vec(),
+1836 1852   │            new_rows: cluster.new_rows[curr_j..n].to_vec(),
+1837 1853   │            following_ctx,
+     1854  +│            del_survival: cluster.del_survival.clone(),
+1838 1855   │            section: cluster.section,
+1839 1856   │        };
+1840 1857   │        let sub_sol = solve_cluster_with_arena(&sub_cluster, profile, w, arena);
+1841 1858   │        total_rows.extend(sub_sol.rows);
+@@ -2084,8 +2101,11 @@
+2084 2101   │            property_key,
+2085 2102   │            close_tail,
+2086 2103   │            exact_close,
+2087 2104   │            is_terminal_return,
+     2105  +│            survives_in_new: r
+     2106  +│                .old_line()
+     2107  +│                .is_some_and(|n| cluster.del_survival.contains(&n)),
+2088 2108   │        });
+2089 2109   │    }
+2090 2110   │
+2091 2111   │    for (j, r) in cluster.new_rows.iter().enumerate() {
+@@ -2152,8 +2172,9 @@
+2152 2172   │            property_key,
+2153 2173   │            close_tail,
+2154 2174   │            exact_close,
+2155 2175   │            is_terminal_return,
+     2176  +│            survives_in_new: false,
+2156 2177   │        });
+2157 2178   │    }
+2158 2179   │
+2159 2180   │    // Full matrix solve with the given corridor bounds, reporting whether
+@@ -2522,8 +2543,13 @@
+2522 2543   │                        let max_possible_mod_s = base + w.matched_char_reward * max_matched as f64
+2523 2544   │                            - w.sprawl_penalty * (total - max_matched) as f64
+2524 2545   │                            - w.row_cost
+2525 2546   │                            - indent_penalty
+     2547  +│                            - if om.survives_in_new {
+     2548  +│                                w.survives_elsewhere_penalty
+     2549  +│                            } else {
+     2550  +│                                0.0
+     2551  +│                            }
+2526 2552   │                            + max_syn_bonus
+2527 2553   │                            + max_close
+2528 2554   │                            + max_open;
+2529 2555   │                        let next_diag_score = target_diag.score;
+@@ -2691,12 +2717,23 @@
+2691 2717   │                        } else {
+2692 2718   │                            0.0
+2693 2719   │                        };
+2694 2720   │
+     2721  +│                        // Verbatim twins surviving elsewhere pay the survival
+     2722  +│                        // penalty instead of being vetoed: clear content
+     2723  +│                        // wins still form, slot-coincidence pairings fall
+     2724  +│                        // back to `Del` + `Add`.
+     2725  +│                        let survives_penalty = if om.survives_in_new {
+     2726  +│                            w.survives_elsewhere_penalty
+     2727  +│                        } else {
+     2728  +│                            0.0
+     2729  +│                        };
+     2730  +│
+2695 2731   │                        let s = base + w.matched_char_reward * matched as f64
+2696 2732   │                            - penalty
+2697 2733   │                            - w.row_cost
+2698 2734   │                            - indent_penalty
+     2735  +│                            - survives_penalty
+2699 2736   │                            + syntax
+2700 2737   │                            + (effective_close_bonus + open_bonus) * proximity_gate;
+2701 2738   │                        if let Some(target) = grid.get_mut(i + 1, j + 1)
+2702 2739   │                            && s > target.score
+
+=== crates/diffuse-core/src/cluster/pairing.rs ===
+@@ -90,28 +90,100 @@
+  90   90   │    cache.insert((old_side, line), computed);
+  91   91   │    computed
+  92   92   │}
+  93   93   │
+  94       -│/// The dels the legacy `pass_pairing` refuses to pair (its top-of-loop
+  95       -│/// guards), computed identically — the DP's pairs over these dels are
+  96       -│/// dropped so both engines leave the same rows standalone.
+       94  +│/// Per-del pairing guards for one hunk: hard vetoes plus soft survival
+       95  +│/// signals. Relocated lines (`is_moved`) stay hard-guarded — moves.rs owns
+       96  +│/// relocations. Verbatim twins surviving elsewhere are *not* vetoed: they
+       97  +│/// are reported as soft signals carrying multiplicity accounting, and the
+       98  +│/// DP penalizes (rather than forbids) pairing them, so high-similarity
+       99  +│/// modifications still form while slot-coincidence pairings fall back to
+      100  +│/// `Del` + `Add`.
+      101  +│#[derive(Default)]
+      102  +│pub(crate) struct DelGuards {
+      103  +│    /// Global row indices that must never pair.
+      104  +│    pub hard: FxHashSet<usize>,
+      105  +│    /// Old line numbers with surplus verbatim survival elsewhere
+      106  +│    /// (`count_new >= count_old` in the resolved scope): pairing one as
+      107  +│    /// `Mod` pays `Weights::survives_elsewhere_penalty`.
+      108  +│    pub soft: FxHashSet<u32>,
+      109  +│}
+      110  +│
+      111  +│/// True when `trim` survives with multiplicity intact in the resolved
+      112  +│/// scope: the new count covers a non-zero old count, so this del instance
+      113  +│/// is redundant (a surviving twin) rather than transformed. A modified
+      114  +│/// instance always drops the new count below the old one and is exempt.
+      115  +│/// The non-zero old count also keeps synthetic contents (which may omit
+      116  +│/// the del text entirely) from ever penalizing. Scope mirrors the old
+      117  +│/// veto: the enclosing function when both bodies resolve, otherwise the
+      118  +│/// whole file; unavailable content never penalizes.
+      119  +│fn surplus_survival<'a>(
+      120  +│    trim: &str,
+      121  +│    del_fn: Option<&str>,
+      122  +│    old_content: Option<&'a [&'a str]>,
+      123  +│    new_content: Option<&'a [&'a str]>,
+      124  +│    profile: Option<&LangProfile>,
+      125  +│    old_counts: &mut Option<FxHashMap<&'a str, usize>>,
+      126  +│    new_counts: &mut Option<FxHashMap<&'a str, usize>>,
+      127  +│) -> bool {
+      128  +│    // Count occurrences of one trimmed line.
+      129  +│    fn count_in(lines: &[&str], trim: &str) -> usize {
+      130  +│        lines.iter().filter(|l| l.trim() == trim).count()
+      131  +│    }
+      132  +│    if let Some(dfn) = del_fn
+      133  +│        && let (Some(old_body), Some(new_body)) = (
+      134  +│            crate::scope::fn_body_lines(old_content, dfn, profile),
+      135  +│            crate::scope::fn_body_lines(new_content, dfn, profile),
+      136  +│        )
+      137  +│    {
+      138  +│        // Surplus needs a non-zero baseline: a twin can only remain
+      139  +│        // where one existed.
+      140  +│        return count_in(new_body, trim) >= count_in(old_body, trim).max(1);
+      141  +│    }
+      142  +│    match (old_content, new_content) {
+      143  +│        (Some(old), Some(new)) => {
+      144  +│            let old_map = old_counts.get_or_insert_with(|| {
+      145  +│                let mut m = FxHashMap::default();
+      146  +│                for l in old.iter() {
+      147  +│                    let s: &'a str = l;
+      148  +│                    *m.entry(s.trim()).or_insert(0) += 1;
+      149  +│                }
+      150  +│                m
+      151  +│            });
+      152  +│            let new_map = new_counts.get_or_insert_with(|| {
+      153  +│                let mut m = FxHashMap::default();
+      154  +│                for l in new.iter() {
+      155  +│                    let s: &'a str = l;
+      156  +│                    *m.entry(s.trim()).or_insert(0) += 1;
+      157  +│                }
+      158  +│                m
+      159  +│            });
+      160  +│            new_map.get(trim).copied().unwrap_or(0)
+      161  +│                >= old_map.get(trim).copied().unwrap_or(0).max(1)
+      162  +│        }
+      163  +│        _ => false,
+      164  +│    }
+      165  +│}
+      166  +│
+  97  167  ~│pub(crate) fn [-guarded][+classify]_dels<'a>(
+  98  168   │    h: &Hunk,
+  99  169   │    old_content: Option<&'a [&'a str]>,
+ 100  170   │    new_content: Option<&'a [&'a str]>,
+ 101  171   │    profile: Option<&LangProfile>,
+ 102  172   │    fn_cache: &mut FnScopeCache<'a>,
+ 103       -│) -> FxHashSet<usize> {
+      173  +│) -> DelGuards {
+ 104  174   │    if !h
+ 105  175   │        .rows
+ 106  176   │        .iter()
+ 107  177   │        .any(|r| matches!(r, Row::Del(_) | Row::MovSrc(_)))
+ 108  178   │    {
+ 109  179  ~│        return [-FxHashSet][+DelGuards]::default();
+ 110  180   │    }
+ 111  181   │
+      182  +│    let mut hard = FxHashSet::default();
+ 112  183  ~│    let mut [-skip][+soft] = FxHashSet::default();
+ 113  184  ~│    let mut new_[-trimmed_set][+counts]: Option<FxHash[-Set][+Map]<&str[+, usize]>> = None;
+      185  +│    let mut old_counts: Option<FxHashMap<&str, usize>> = None;
+ 114  186   │    let has_any_moved = h.rows.iter().any(|a| a.is_moved());
+ 115  187   │
+ 116  188   │    let same_hunk_add_trimmed: FxHashSet<&str> = h
+ 117  189   │        .rows
+@@ -172,13 +244,18 @@
+ 172  244   │        }
+ 173  245   │    }
+ 174  246   │
+ 175  247   │    for (ri, r) in h.rows.iter().enumerate() {
+      248  +│        // Del and moved-source rows carry old line numbers by construction;
+      249  +│        // everything else skips classification entirely.
+      250  +│        let Some(line_num) = (match r {
+ 176  251  ~│[+    ]        [-if !matches!(r, ]Row::Del([-_][+d]) | Row::MovSrc([-_][+d) => Some(d.num.get(]))[- {][+,]
+      252  +│            _ => None,
+      253  +│        }) else {
+ 177  254   │            continue;
+ 178  255  ~│        }[+;]
+ 179  256   │        if r.is_moved() {
+ 180  257  ~│            [-skip][+hard].insert(ri);
+ 181  258   │            continue;
+ 182  259   │        }
+ 183  260   │        let r_trim = r.text().trim();
+ 184  261   │        let was_moved = has_any_moved
+@@ -187,9 +264,9 @@
+ 187  264   │                .old_line()
+ 188  265   │                .is_some_and(|num| moved_old_lines.contains(&num))
+ 189  266   │                || moved_trimmed.contains(r_trim));
+ 190  267   │        if was_moved {
+ 191  268  ~│            [-skip][+hard].insert(ri);
+ 192  269   │            continue;
+ 193  270   │        }
+ 194  271   │        let has_same_hunk_add = same_hunk_add_trimmed.contains(r_trim);
+ 195  272   │        let has_same_hunk_property_add = profile.is_some_and(|p| {
+@@ -213,31 +290,22 @@
+ 213  290   │        if !r_trim.is_empty()
+ 214  291   │            && !tail_candidate
+ 215  292   │            && !has_same_hunk_add
+ 216  293   │            && !has_same_hunk_property_add
+      294  +│            && surplus_survival(
+      295  +│                r_trim,
+      296  +│                del_fn,
+      297  +│                old_content,
+      298  +│                new_content,
+      299  +│                profile,
+      300  +│                &mut old_counts,
+      301  +│                &mut new_counts,
+      302  +│            )
+ 217  303   │        {
+ 218       -│            let in_new = if let Some(dfn) = del_fn {
+ 219       -│                // If function scope is known, check whether the line survives
+ 220       -│                // within the SAME function in the new file,
+ 221       -│                // rather than an unrelated scope.
+ 222       -│                if let Some(body) = crate::scope::fn_body_lines(new_content, dfn, profile) {
+ 223       -│                    body.iter().any(|l| l.trim() == r_trim)
+ 224       -│                } else {
+ 225       -│                    false
+ 226       -│                }
+ 227       -│            } else if let Some(nc) = new_content {
+ 228       -│                let set =
+ 229       -│                    new_trimmed_set.get_or_insert_with(|| nc.iter().map(|l| l.trim()).collect());
+ 230       -│                set.contains(r_trim)
+ 231       -│            } else {
+ 232       -│                false
+ 233       -│            };
+ 234       -│            if in_new {
+ 235  304  ~│[-    ]            [-skip][+soft].insert([-ri][+line_num]);
+ 236       -│            }
+ 237  305   │        }
+ 238  306   │    }
+ 239       -│    skip
+      307  +│    DelGuards { hard, soft }
+ 240  308   │}
+ 241  309   │
+ 242  310   │fn is_fragment_pair_rejected<'a>(
+ 243  311   │    gd: usize,
+@@ -266,9 +334,9 @@
+ 266  334   │/// DP pairing: partition the hunk's change runs into clusters, solve each
+ 267  335   │/// with the DP, and convert the transitions into the legacy `pair_of` map
+ 268  336   │/// (global add row index -> global del row index). 1-to-1 `Mod`/`Mov`
+ 269  337   │/// transitions pair directly; block transitions contribute their anchor
+ 270  338  ~│/// pair; [+hard-]guarded [+(relocated) ]dels never pair.
+ 271  339   │pub static T_DP: [AtomicU64; 6] = [const { AtomicU64::new(0) }; 6];
+ 272  340   │
+ 273  341   │pub fn dp_pairing(
+ 274  342   │    h: &Hunk,
+@@ -284,9 +352,9 @@
+ 284  352   │        atomic::Ordering::Relaxed,
+ 285  353   │    );
+ 286  354   │
+ 287  355   │    let mut fn_cache: FnScopeCache = FxHashMap::default();
+ 288  356  ~│    let guards = [-guarded][+classify]_dels(h, old_content, new_content, profile, &mut fn_cache);
+ 289  357   │    let t2 = Instant::now();
+ 290  358   │    T_DP[1].fetch_add(
+ 291  359   │        t2.duration_since(t1).as_micros() as u64,
+ 292  360   │        atomic::Ordering::Relaxed,
+@@ -332,9 +400,12 @@
+ 332  400   │    // capacity instead of regrowing from zero per hunk.
+ 333  401   │    super::dp::with_tls_arena(|arena| {
+ 334  402   │        for seg in segments {
+ 335  403   │            let cluster = match seg {
+ 336  404  ~│                HunkSegment::Cluster([+mut ]c) => [-c,][+{]
+      405  +│                    c.del_survival = guards.soft.clone();
+      406  +│                    c
+      407  +│                }
+ 337  408   │                HunkSegment::Context(_) => continue,
+ 338  409   │            };
+ 339  410   │            let t_s0 = Instant::now();
+ 340  411   │            let sol = super::dp::solve_cluster_with_arena(
+@@ -376,9 +447,9 @@
+ 376  447   │                        ni += 1;
+ 377  448   │                    }
+ 378  449   │                    dp::DpOp::Mod { .. } | dp::DpOp::Mov => {
+ 379  450   │                        if let (Some(gd), Some(ga)) = (global_del(oi), global_add(ni))
+ 380  451  ~│                            && !guards[+.hard].contains(&gd)
+ 381  452   │                            && !h.rows[gd].is_moved()
+ 382  453   │                            && !h.rows[ga].is_moved()
+ 383  454   │                            && !pair_of.contains_key(&ga)
+ 384  455   │                            && !is_fragment_pair_rejected(
+@@ -397,9 +468,9 @@
+ 397  468   │                        ni += 1;
+ 398  469   │                    }
+ 399  470   │                    dp::DpOp::Expand { anchor, k, .. } => {
+ 400  471   │                        if let (Some(gd), Some(ga)) = (global_del(oi), global_add(ni + anchor))
+ 401  472  ~│                            && !guards[+.hard].contains(&gd)
+ 402  473   │                            && !h.rows[gd].is_moved()
+ 403  474   │                            && !h.rows[ga].is_moved()
+ 404  475   │                            && !pair_of.contains_key(&ga)
+ 405  476   │                            && !is_fragment_pair_rejected(
+@@ -435,9 +506,9 @@
+ 435  506   │                        ni += k;
+ 436  507   │                    }
+ 437  508   │                    dp::DpOp::Collapse { anchor, k, .. } => {
+ 438  509   │                        if let (Some(gd), Some(ga)) = (global_del(oi + anchor), global_add(ni))
+ 439  510  ~│                            && !guards[+.hard].contains(&gd)
+ 440  511   │                            && !h.rows[gd].is_moved()
+ 441  512   │                            && !h.rows[ga].is_moved()
+ 442  513   │                            && !pair_of.contains_key(&ga)
+ 443  514   │                            && !is_fragment_pair_rejected(
+@@ -454,9 +525,9 @@
+ 454  525   │                            let mut block_dels = Vec::with_capacity(*k);
+ 455  526   │                            let mut all_valid = true;
+ 456  527   │                            for offset in 0..*k {
+ 457  528   │                                if let Some(d) = global_del(oi + offset) {
+ 458  529  ~│                                    if guards[+.hard].contains(&d) || h.rows[d].is_moved() {
+ 459  530   │                                        all_valid = false;
+ 460  531   │                                        break;
+ 461  532   │                                    }
+ 462  533   │                                    block_dels.push(d);
+
+=== crates/diffuse-core/src/cluster/tests.rs ===
+@@ -139,8 +139,9 @@
+ 139  139   │        preceding_ctx: Vec::new(),
+ 140  140   │        old_rows: old,
+ 141  141   │        new_rows: new,
+ 142  142   │        following_ctx: Vec::new(),
+      143  +│        del_survival: rustc_hash::FxHashSet::default(),
+ 143  144   │        section: SyntaxSectionKind::Code,
+ 144  145   │    }
+ 145  146   │}
+ 146  147   │
+@@ -600,8 +601,9 @@
+ 600  601   │        preceding_ctx: Vec::new(),
+ 601  602   │        old_rows,
+ 602  603   │        new_rows,
+ 603  604   │        following_ctx: Vec::new(),
+      605  +│        del_survival: rustc_hash::FxHashSet::default(),
+ 604  606   │        section: SyntaxSectionKind::Code,
+ 605  607   │    };
+ 606  608   │    let rs = lang_profile("rs");
+ 607  609   │    let sol = dp::solve_cluster(&cluster, rs);
+@@ -693,8 +695,9 @@
+ 693  695   │        preceding_ctx: vec!["        if !fingerprint.is_valid() {"],
+ 694  696   │        old_rows,
+ 695  697   │        new_rows,
+ 696  698   │        following_ctx: vec!["    }"],
+      699  +│        del_survival: rustc_hash::FxHashSet::default(),
+ 697  700   │        section: SyntaxSectionKind::Code,
+ 698  701   │    };
+ 699  702   │    let rs = lang_profile("rs");
+ 700  703   │    let sol = dp::solve_cluster(&cluster, rs);
+@@ -737,8 +740,9 @@
+ 737  740   │        preceding_ctx: vec!["//! Header"],
+ 738  741   │        old_rows,
+ 739  742   │        new_rows,
+ 740  743   │        following_ctx: vec!["//!"],
+      744  +│        del_survival: rustc_hash::FxHashSet::default(),
+ 741  745   │        section: SyntaxSectionKind::DocComment,
+ 742  746   │    };
+ 743  747   │    let sol = dp::solve_cluster(&cluster, rs);
+ 744  748   │    assert_eq!(sol.rows.len(), 3);
+@@ -817,8 +821,9 @@
+ 817  821   │        preceding_ctx: vec!["fn test() {"],
+ 818  822   │        old_rows,
+ 819  823   │        new_rows,
+ 820  824   │        following_ctx: vec!["}"],
+      825  +│        del_survival: rustc_hash::FxHashSet::default(),
+ 821  826   │        section: SyntaxSectionKind::Code,
+ 822  827   │    };
+ 823  828   │
+ 824  829   │    // Default weights (min_containment_len = 8) pairs as Mod
+@@ -910,8 +915,9 @@
+ 910  915   │        preceding_ctx: vec!["    }"],
+ 911  916   │        old_rows,
+ 912  917   │        new_rows,
+ 913  918   │        following_ctx: vec!["    let mut unmark_positions: Vec<RowPos> = Vec::new();"],
+      919  +│        del_survival: rustc_hash::FxHashSet::default(),
+ 914  920   │        section: SyntaxSectionKind::LineComment,
+ 915  921   │    };
+ 916  922   │    let sol = dp::solve_cluster(&cluster, rs);
+ 917  923   │    assert!(
+@@ -950,8 +956,9 @@
+ 950  956   │        preceding_ctx: vec!["fn transform() {"],
+ 951  957   │        old_rows: old_rows_expand,
+ 952  958   │        new_rows: new_rows_expand,
+ 953  959   │        following_ctx: vec!["}"],
+      960  +│        del_survival: rustc_hash::FxHashSet::default(),
+ 954  961   │        section: SyntaxSectionKind::Code,
+ 955  962   │    };
+ 956  963   │    let sol_expand = dp::solve_cluster(&cluster_expand, rs);
+ 957  964   │    assert!(
+@@ -981,8 +988,9 @@
+ 981  988   │        preceding_ctx: vec!["fn transform() {"],
+ 982  989   │        old_rows: old_rows_collapse,
+ 983  990   │        new_rows: new_rows_collapse,
+ 984  991   │        following_ctx: vec!["}"],
+      992  +│        del_survival: rustc_hash::FxHashSet::default(),
+ 985  993   │        section: SyntaxSectionKind::Code,
+ 986  994   │    };
+ 987  995   │    let sol_collapse = dp::solve_cluster(&cluster_collapse, rs);
+ 988  996   │    assert!(
+@@ -1016,8 +1024,9 @@
+1016 1024   │        preceding_ctx: vec!["fn transform() {"],
+1017 1025   │        old_rows,
+1018 1026   │        new_rows,
+1019 1027   │        following_ctx: vec!["}"],
+     1028  +│        del_survival: rustc_hash::FxHashSet::default(),
+1020 1029   │        section: SyntaxSectionKind::Code,
+1021 1030   │    };
+1022 1031   │    let sol = dp::solve_cluster(&cluster, rs);
+1023 1032   │    assert!(
+@@ -1055,8 +1064,9 @@
+1055 1064   │        preceding_ctx: vec!["fn setup() {"],
+1056 1065   │        old_rows,
+1057 1066   │        new_rows,
+1058 1067   │        following_ctx: vec!["}"],
+     1068  +│        del_survival: rustc_hash::FxHashSet::default(),
+1059 1069   │        section: SyntaxSectionKind::Code,
+1060 1070   │    };
+1061 1071   │    let sol = dp::solve_cluster(&cluster, rs);
+1062 1072   │    // 2 out of 3 lines match content (coverage 66.7% >= min_block_line_coverage
+@@ -1097,8 +1107,9 @@
+1097 1107   │        preceding_ctx: vec!["fn setup() {"],
+1098 1108   │        old_rows,
+1099 1109   │        new_rows,
+1100 1110   │        following_ctx: vec!["}"],
+     1111  +│        del_survival: rustc_hash::FxHashSet::default(),
+1101 1112   │        section: SyntaxSectionKind::Code,
+1102 1113   │    };
+1103 1114   │    let sol = dp::solve_cluster(&cluster, rs);
+1104 1115   │    assert!(
+@@ -1127,8 +1138,9 @@
+1127 1138   │        preceding_ctx: vec!["fn process() {"],
+1128 1139   │        old_rows,
+1129 1140   │        new_rows,
+1130 1141   │        following_ctx: vec!["}"],
+     1142  +│        del_survival: rustc_hash::FxHashSet::default(),
+1131 1143   │        section: SyntaxSectionKind::Code,
+1132 1144   │    };
+1133 1145   │    let sol = dp::solve_cluster(&cluster, rs);
+1134 1146   │    assert!(
+@@ -1157,8 +1169,9 @@
+1157 1169   │        preceding_ctx: vec!["fn process() {"],
+1158 1170   │        old_rows,
+1159 1171   │        new_rows,
+1160 1172   │        following_ctx: vec!["}"],
+     1173  +│        del_survival: rustc_hash::FxHashSet::default(),
+1161 1174   │        section: SyntaxSectionKind::Code,
+1162 1175   │    };
+1163 1176   │    let sol = dp::solve_cluster(&cluster, rs);
+1164 1177   │    assert!(
+@@ -1186,8 +1199,9 @@
+1186 1199   │        preceding_ctx: vec!["fn process() {"],
+1187 1200   │        old_rows,
+1188 1201   │        new_rows,
+1189 1202   │        following_ctx: vec!["}"],
+     1203  +│        del_survival: rustc_hash::FxHashSet::default(),
+1190 1204   │        section: SyntaxSectionKind::Code,
+1191 1205   │    };
+1192 1206   │    let sol = dp::solve_cluster(&cluster, rs);
+1193 1207   │    assert!(
+@@ -1215,8 +1229,9 @@
+1215 1229   │        preceding_ctx: vec!["fn process() {"],
+1216 1230   │        old_rows,
+1217 1231   │        new_rows,
+1218 1232   │        following_ctx: vec!["}"],
+     1233  +│        del_survival: rustc_hash::FxHashSet::default(),
+1219 1234   │        section: SyntaxSectionKind::Code,
+1220 1235   │    };
+1221 1236   │    let sol = dp::solve_cluster(&cluster, rs);
+1222 1237   │    assert!(
+@@ -1243,8 +1258,9 @@
+1243 1258   │        preceding_ctx: vec!["fn process() {"],
+1244 1259   │        old_rows,
+1245 1260   │        new_rows,
+1246 1261   │        following_ctx: vec!["}"],
+     1262  +│        del_survival: rustc_hash::FxHashSet::default(),
+1247 1263   │        section: SyntaxSectionKind::Code,
+1248 1264   │    };
+1249 1265   │    let sol = dp::solve_cluster(&cluster, rs);
+1250 1266   │    assert!(
+@@ -1275,8 +1291,9 @@
+1275 1291   │        preceding_ctx: vec!["fn process() {"],
+1276 1292   │        old_rows,
+1277 1293   │        new_rows,
+1278 1294   │        following_ctx: vec!["}"],
+     1295  +│        del_survival: rustc_hash::FxHashSet::default(),
+1279 1296   │        section: SyntaxSectionKind::Code,
+1280 1297   │    };
+1281 1298   │    let sol = dp::solve_cluster(&cluster, rs);
+1282 1299   │    assert!(
+@@ -1430,8 +1447,9 @@
+1430 1447   │        preceding_ctx: vec![],
+1431 1448   │        old_rows: h.rows[..4].to_vec(),
+1432 1449   │        new_rows: h.rows[4..].to_vec(),
+1433 1450   │        following_ctx: vec![],
+     1451  +│        del_survival: rustc_hash::FxHashSet::default(),
+1434 1452   │        section: crate::cluster::SyntaxSectionKind::Code,
+1435 1453   │    };
+1436 1454   │    let mut arena = crate::cluster::dp::DpScratchArena::default();
+1437 1455   │    let sol = crate::cluster::dp::solve_cluster_with_arena(
+@@ -1690,8 +1708,9 @@
+1690 1708   │        old_rows,
+1691 1709   │        new_rows,
+1692 1710   │        preceding_ctx: vec![],
+1693 1711   │        following_ctx: vec![],
+     1712  +│        del_survival: rustc_hash::FxHashSet::default(),
+1694 1713   │        section: SyntaxSectionKind::Code,
+1695 1714   │    };
+1696 1715   │
+1697 1716   │    // Cap at 100: 20 * 20 = 400 > 100, falls back to wholesale (20 dels + 20
+@@ -1767,8 +1786,9 @@
+1767 1786   │        preceding_ctx: Vec::new(),
+1768 1787   │        old_rows,
+1769 1788   │        new_rows,
+1770 1789   │        following_ctx: Vec::new(),
+     1790  +│        del_survival: rustc_hash::FxHashSet::default(),
+1771 1791   │        section: SyntaxSectionKind::Code,
+1772 1792   │    };
+1773 1793   │
+1774 1794   │    let sol = dp::solve_cluster_with(&cluster, None, &dp::Weights::default());
+@@ -1829,8 +1849,9 @@
+1829 1849   │        preceding_ctx: Vec::new(),
+1830 1850   │        old_rows,
+1831 1851   │        new_rows,
+1832 1852   │        following_ctx: Vec::new(),
+     1853  +│        del_survival: rustc_hash::FxHashSet::default(),
+1833 1854   │        section: SyntaxSectionKind::Code,
+1834 1855   │    };
+1835 1856   │
+1836 1857   │    let sol = dp::solve_cluster_with(&cluster, None, &dp::Weights::default());
+@@ -1902,8 +1923,9 @@
+1902 1923   │        preceding_ctx: Vec::new(),
+1903 1924   │        old_rows,
+1904 1925   │        new_rows,
+1905 1926   │        following_ctx: Vec::new(),
+     1927  +│        del_survival: rustc_hash::FxHashSet::default(),
+1906 1928   │        section: SyntaxSectionKind::Code,
+1907 1929   │    };
+1908 1930   │
+1909 1931   │    let sol = dp::solve_cluster_with(&cluster, None, &dp::Weights::default());
+@@ -2007,8 +2029,9 @@
+2007 2029   │                ))
+2008 2030   │            })
+2009 2031   │            .collect(),
+2010 2032   │        following_ctx: Vec::new(),
+     2033  +│        del_survival: rustc_hash::FxHashSet::default(),
+2011 2034   │        section: SyntaxSectionKind::Code,
+2012 2035   │    };
+2013 2036   │    ScoringFixture {
+2014 2037   │        cluster,
+@@ -2089,8 +2112,9 @@
+2089 2112   │            LineNum::new(1).unwrap(),
+2090 2113   │            new_text.to_string(),
+2091 2114   │        ))],
+2092 2115   │        following_ctx: Vec::new(),
+     2116  +│        del_survival: rustc_hash::FxHashSet::default(),
+2093 2117   │        section: SyntaxSectionKind::Code,
+2094 2118   │    };
+2095 2119   │
+2096 2120   │    let needed = mod_pair_needs_scoring(
+@@ -2219,8 +2243,9 @@
+2219 2243   │        preceding_ctx: Vec::new(),
+2220 2244   │        old_rows,
+2221 2245   │        new_rows,
+2222 2246   │        following_ctx: Vec::new(),
+     2247  +│        del_survival: rustc_hash::FxHashSet::default(),
+2223 2248   │        section: SyntaxSectionKind::Code,
+2224 2249   │    };
+2225 2250   │
+2226 2251   │    let mut arena = dp::DpScratchArena::default();
+@@ -2258,8 +2283,9 @@
+2258 2283   │                ))
+2259 2284   │            })
+2260 2285   │            .collect(),
+2261 2286   │        following_ctx: Vec::new(),
+     2287  +│        del_survival: rustc_hash::FxHashSet::default(),
+2262 2288   │        section: SyntaxSectionKind::Code,
+2263 2289   │    };
+2264 2290   │    assert!(
+2265 2291   │        dp::solve_cluster_with_anchors(&all_diff_cluster, rs, &Weights::default(), &mut arena)
+@@ -2309,8 +2335,9 @@
+2309 2335   │        preceding_ctx: Vec::new(),
+2310 2336   │        old_rows,
+2311 2337   │        new_rows,
+2312 2338   │        following_ctx: Vec::new(),
+     2339  +│        del_survival: rustc_hash::FxHashSet::default(),
+2313 2340   │        section: SyntaxSectionKind::Code,
+2314 2341   │    };
+2315 2342   │
+2316 2343   │    let mut arena = dp::DpScratchArena::default();
+@@ -2402,13 +2429,14 @@
+2402 2429   │        above_ctx: 0,
+2403 2430   │        below_ctx: 0,
+2404 2431   │    };
+2405 2432   │    let mut fn_cache = rustc_hash::FxHashMap::default();
+2406 2433  ~│    let [-guarded][+guards] = super::pairing::[-guarded][+classify]_dels(&h, None, None, rs, &mut fn_cache);
+2407 2434   │    // Since neither del survives in new_content and neither is identical,
+2408       -│    // guarded should not skip them
+     2435  +│    // classification must guard nothing neither hard nor soft
+2409 2436  ~│    assert!(![-guarded][+guards.hard].contains(&0));
+2410 2437  ~│    assert!(![-guarded][+guards.hard].contains(&1));
+     2438  +│    assert!(guards.soft.is_empty());
+2411 2439   │}
+2412 2440   │
+2413 2441   │#[test]
+2414 2442   │fn test_mod_pair_precomputed_invariants_and_prefix_containment() {
+@@ -2454,8 +2482,9 @@
+2454 2482   │            )),
+2455 2483   │            Row::Add(AddLine::new(LineNum::new(2).unwrap(), new_text.to_string())),
+2456 2484   │        ],
+2457 2485   │        following_ctx: Vec::new(),
+     2486  +│        del_survival: rustc_hash::FxHashSet::default(),
+2458 2487   │        section: SyntaxSectionKind::LineComment,
+2459 2488   │    };
+2460 2489   │
+2461 2490   │    // (0, 1) has offset_diff = 1 > 0 and comment = true, so min_ratio is 0.65.
+@@ -2555,8 +2584,9 @@
+2555 2584   │        preceding_ctx: vec!["    assert_eq!(", "        pfx_line.to_string(),"],
+2556 2585   │        old_rows,
+2557 2586   │        new_rows,
+2558 2587   │        following_ctx: vec!["    );"],
+     2588  +│        del_survival: rustc_hash::FxHashSet::default(),
+2559 2589   │        section: SyntaxSectionKind::Code,
+2560 2590   │    };
+2561 2591   │    let sol = dp::solve_cluster(&cluster, rs);
+2562 2592   │    assert_eq!(signature(&sol), ["mod", "add"]);
+@@ -2573,10 +2603,12 @@
+2573 2603   │}
+2574 2604   │
+2575 2605   │/// The terminal-return/common-indent tail path still needs token evidence:
+2576 2606   │/// zero word overlap at close_dist 1 must not pair, even with the bonus.
+     2607  +│/// Dissimilar lines stay unpaired at the solve level even with identical
+     2608  +│/// surroundings: guards this against regressing into a forced pairing.
+2577 2609   │#[test]
+2578 2610  ~│fn test_[-tail][+dissimilar]_pair_[-requires_matched_floor][+stays_unpaired]() {
+2579 2611   │    let rs = lang_profile("rs");
+2580 2612   │    let old_rows = vec![Row::Del(DelLine::new(
+2581 2613   │        LineNum::new(3).unwrap(),
+2582 2614   │        "        \\" diffuse \\u{2212}5 +20 ~3 \\u{b7} crates/diffuse-tui/src/\\"",
+@@ -2589,16 +2621,17 @@
+2589 2621   │        preceding_ctx: vec![],
+2590 2622   │        old_rows,
+2591 2623   │        new_rows,
+2592 2624   │        following_ctx: vec!["    );"],
+     2625  +│        del_survival: rustc_hash::FxHashSet::default(),
+2593 2626   │        section: SyntaxSectionKind::Code,
+2594 2627   │    };
+2595 2628   │    let sol = dp::solve_cluster(&cluster, rs);
+2596 2629   │    assert_eq!(signature(&sol), ["del", "add"]);
+2597 2630   │}
+2598 2631   │
+2599 2632  ~│/// Short closers still pair on content alone: the [-cap][+δ sizing] must not break[- the]
+2600 2633  ~│/// [+the ]rule's namesake case.
+2601 2634   │#[test]
+2602 2635   │fn test_short_closer_pairs_without_tail_bonus() {
+2603 2636   │    let rs = lang_profile("rs");
+2604 2637   │    let old_rows = vec![Row::Del(DelLine::new(LineNum::new(10).unwrap(), "    }"))];
+@@ -2607,8 +2640,9 @@
+2607 2640   │        preceding_ctx: vec!["    foo();"],
+2608 2641   │        old_rows,
+2609 2642   │        new_rows,
+2610 2643   │        following_ctx: vec!["    bar();"],
+     2644  +│        del_survival: rustc_hash::FxHashSet::default(),
+2611 2645   │        section: SyntaxSectionKind::Code,
+2612 2646   │    };
+2613 2647   │    let sol = dp::solve_cluster(&cluster, rs);
+2614 2648   │    assert_eq!(signature(&sol), ["mod"]);
+@@ -2636,8 +2670,9 @@
+2636 2670   │        preceding_ctx: vec!["    fn f() {"],
+2637 2671   │        old_rows,
+2638 2672   │        new_rows,
+2639 2673   │        following_ctx: vec![],
+     2674  +│        del_survival: rustc_hash::FxHashSet::default(),
+2640 2675   │        section: SyntaxSectionKind::Code,
+2641 2676   │    };
+2642 2677   │    let sol = dp::solve_cluster(&cluster, rs);
+2643 2678   │    assert_eq!(signature(&sol), ["add", "mod"]);
+@@ -2651,4 +2686,183 @@
+2651 2686   │        }
+2652 2687   │        other => panic!("expected [add, mod], got: {other:?}"),
+2653 2688   │    }
+2654 2689   │}
+     2690  +│
+     2691  +│/// Surplus survival must not veto a high-similarity modification: the del
+     2692  +│/// text has a verbatim twin elsewhere in the new file, but the nearby add
+     2693  +│/// is its obvious 95%-overlap counterpart. Must pair as Mod.
+     2694  +│#[test]
+     2695  +│fn test_surviving_duplicate_high_similarity_pairs_as_mod() {
+     2696  +│    let rows = vec![
+     2697  +│        Row::Del(DelLine::new(
+     2698  +│            LineNum::new(10).unwrap(),
+     2699  +│            "        let x = 1;",
+     2700  +│        )),
+     2701  +│        Row::Add(AddLine::new(
+     2702  +│            LineNum::new(10).unwrap(),
+     2703  +│            "        let x = 2;",
+     2704  +│        )),
+     2705  +│    ];
+     2706  +│    let h = Hunk {
+     2707  +│        old_start: 10,
+     2708  +│        old_count: 1,
+     2709  +│        new_start: 10,
+     2710  +│        new_count: 1,
+     2711  +│        section: String::new(),
+     2712  +│        rows,
+     2713  +│        above_ctx: 0,
+     2714  +│        below_ctx: 0,
+     2715  +│    };
+     2716  +│    let old = ["fn f() {", "        let x = 1;", "}"];
+     2717  +│    let new = [
+     2718  +│        "fn f() {",
+     2719  +│        "        let x = 2;",
+     2720  +│        "}",
+     2721  +│        "fn g() {",
+     2722  +│        "        let x = 1;",
+     2723  +│        "}",
+     2724  +│    ];
+     2725  +│    let res = super::pairing::dp_pairing(&h, Some(&old[..]), Some(&new[..]), None);
+     2726  +│    assert_eq!(
+     2727  +│        res.pair_of.get(&1),
+     2728  +│        Some(&0),
+     2729  +│        "surviving twin elsewhere must not veto the modification pair"
+     2730  +│    );
+     2731  +│}
+     2732  +│
+     2733  +│/// Surplus survival with no content behind the rival: stays unpaired even
+     2734  +│/// once the veto becomes a penalty.
+     2735  +│#[test]
+     2736  +│fn test_surviving_duplicate_dissimilar_stays_unpaired() {
+     2737  +│    let rows = vec![
+     2738  +│        Row::Del(DelLine::new(
+     2739  +│            LineNum::new(10).unwrap(),
+     2740  +│            "        \\" diffuse \\u{2212}5 +20 ~3 \\u{b7} crates/diffuse-tui/src/\\"",
+     2741  +│        )),
+     2742  +│        Row::Add(AddLine::new(
+     2743  +│            LineNum::new(10).unwrap(),
+     2744  +│            "        \\"header must omit the directory prefix\\"",
+     2745  +│        )),
+     2746  +│    ];
+     2747  +│    let h = Hunk {
+     2748  +│        old_start: 10,
+     2749  +│        old_count: 1,
+     2750  +│        new_start: 10,
+     2751  +│        new_count: 1,
+     2752  +│        section: String::new(),
+     2753  +│        rows,
+     2754  +│        above_ctx: 0,
+     2755  +│        below_ctx: 0,
+     2756  +│    };
+     2757  +│    let old = [
+     2758  +│        "fn f() {",
+     2759  +│        "        \\" diffuse \\u{2212}5 +20 ~3 \\u{b7} crates/diffuse-tui/src/\\"",
+     2760  +│        "    );",
+     2761  +│    ];
+     2762  +│    let new = [
+     2763  +│        "fn f() {",
+     2764  +│        "        \\"header must omit the directory prefix\\"",
+     2765  +│        "    );",
+     2766  +│        "fn g() {",
+     2767  +│        "        \\" diffuse \\u{2212}5 +20 ~3 \\u{b7} crates/diffuse-tui/src/\\"",
+     2768  +│        "}",
+     2769  +│    ];
+     2770  +│    let res = super::pairing::dp_pairing(&h, Some(&old[..]), Some(&new[..]), None);
+     2771  +│    assert!(
+     2772  +│        res.pair_of.is_empty(),
+     2773  +│        "dissimilar rival must stay unpaired, got: {:?}",
+     2774  +│        res.pair_of
+     2775  +│    );
+     2776  +│}
+     2777  +│
+     2778  +│/// Same-function twin: fn-scoped survival still pairs high-similarity mods.
+     2779  +│#[test]
+     2780  +│fn test_same_function_twin_pairs_as_mod() {
+     2781  +│    let rs = lang_profile("rs");
+     2782  +│    let rows = vec![
+     2783  +│        Row::Del(DelLine::new(LineNum::new(2).unwrap(), "        let x = 1;")),
+     2784  +│        Row::Add(AddLine::new(LineNum::new(2).unwrap(), "        let x = 2;")),
+     2785  +│    ];
+     2786  +│    let h = Hunk {
+     2787  +│        old_start: 1,
+     2788  +│        old_count: 3,
+     2789  +│        new_start: 1,
+     2790  +│        new_count: 4,
+     2791  +│        section: String::new(),
+     2792  +│        rows,
+     2793  +│        above_ctx: 0,
+     2794  +│        below_ctx: 0,
+     2795  +│    };
+     2796  +│    let old = ["fn f() {", "        let x = 1;", "}"];
+     2797  +│    let new = ["fn f() {", "        let x = 2;", "        let x = 1;", "}"];
+     2798  +│    let res = super::pairing::dp_pairing(&h, Some(&old[..]), Some(&new[..]), rs);
+     2799  +│    assert_eq!(
+     2800  +│        res.pair_of.get(&1),
+     2801  +│        Some(&0),
+     2802  +│        "same-function twin must not veto the modification pair"
+     2803  +│    );
+     2804  +│}
+     2805  +│
+     2806  +│/// Twin in a different function: scope-narrowed survival never penalizes.
+     2807  +│#[test]
+     2808  +│fn test_different_function_twin_pairs_as_mod() {
+     2809  +│    let rs = lang_profile("rs");
+     2810  +│    let rows = vec![
+     2811  +│        Row::Del(DelLine::new(LineNum::new(2).unwrap(), "        let x = 1;")),
+     2812  +│        Row::Add(AddLine::new(LineNum::new(2).unwrap(), "        let x = 2;")),
+     2813  +│    ];
+     2814  +│    let h = Hunk {
+     2815  +│        old_start: 1,
+     2816  +│        old_count: 3,
+     2817  +│        new_start: 1,
+     2818  +│        new_count: 3,
+     2819  +│        section: String::new(),
+     2820  +│        rows,
+     2821  +│        above_ctx: 0,
+     2822  +│        below_ctx: 0,
+     2823  +│    };
+     2824  +│    let old = ["fn f() {", "        let x = 1;", "}"];
+     2825  +│    let new = [
+     2826  +│        "fn f() {",
+     2827  +│        "        let x = 2;",
+     2828  +│        "}",
+     2829  +│        "fn g() {",
+     2830  +│        "        let x = 1;",
+     2831  +│        "}",
+     2832  +│    ];
+     2833  +│    let res = super::pairing::dp_pairing(&h, Some(&old[..]), Some(&new[..]), rs);
+     2834  +│    assert_eq!(
+     2835  +│        res.pair_of.get(&1),
+     2836  +│        Some(&0),
+     2837  +│        "different-function twin is out of scope and must not affect pairing"
+     2838  +│    );
+     2839  +│}
+     2840  +│
+     2841  +│/// Deleted function: the del's fn resolves on the old side but has no new
+     2842  +│/// body, so survival falls back to whole-file counts rather than skipping.
+     2843  +│#[test]
+     2844  +│fn test_deleted_function_falls_back_to_file_counts() {
+     2845  +│    let rs = lang_profile("rs");
+     2846  +│    let rows = vec![
+     2847  +│        Row::Del(DelLine::new(LineNum::new(2).unwrap(), "        let x = 1;")),
+     2848  +│        Row::Add(AddLine::new(LineNum::new(2).unwrap(), "        let x = 2;")),
+     2849  +│    ];
+     2850  +│    let h = Hunk {
+     2851  +│        old_start: 1,
+     2852  +│        old_count: 3,
+     2853  +│        new_start: 1,
+     2854  +│        new_count: 3,
+     2855  +│        section: String::new(),
+     2856  +│        rows,
+     2857  +│        above_ctx: 0,
+     2858  +│        below_ctx: 0,
+     2859  +│    };
+     2860  +│    let old = ["fn f() {", "        let x = 1;", "}"];
+     2861  +│    let new = ["fn g() {", "        let x = 2;", "}"];
+     2862  +│    let res = super::pairing::dp_pairing(&h, Some(&old[..]), Some(&new[..]), rs);
+     2863  +│    assert_eq!(
+     2864  +│        res.pair_of.get(&1),
+     2865  +│        Some(&0),
+     2866  +│        "unresolvable new scope must fall back to file counts, not skip"
+     2867  +│    );
+     2868  +│}
+

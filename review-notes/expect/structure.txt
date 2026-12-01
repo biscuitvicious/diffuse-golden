@@ -1,0 +1,1421 @@
+=== crates/diffuse-core/src/git.rs ===
+@@ -606,8 +606,16 @@
+ 606  606   │                get_blob_data(old_tree_ref, &file_path)
+ 607  607   │            };
+ 608  608   │
+ 609  609   │            if let Some(c) = content {
+      610  +│                let file_lines = crate::pipeline::split_content_lines(&c);
+      611  +│                let file_notes = crate::notes::query_notes_for_file(db, repo, &file_path);
+      612  +│                if !file_notes
+      613  +│                    .iter()
+      614  +│                    .any(|n| crate::notes::note_anchors_in_file(n, &file_lines))
+      615  +│                {
+      616  +│                    continue;
+      617  +│                }
+ 610  618   │                let mut f = crate::parse::DiffFile::new(&file_path);
+ 611  619   │                f.status = crate::parse::FileStatus::Unmodified;
+ 612  620   │                f.new_bytes = size;
+ 613  621   │                f.old_bytes = size;
+
+=== crates/diffuse-core/src/notes.rs ===
+@@ -28,9 +28,9 @@
+  28   28   │        match self {
+  29   29   │            Side::New => Side::Old,
+  30   30   │            Side::Old => Side::New,
+  31   31   │        }
+  32   32   │    }
+  33   33   │}
+  34   34   │
+  35   35   │/// Lifecycle status of a review note.
+  36   36   │#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+@@ -338,117 +338,185 @@
+ 338  338   │pub struct LineHash(pub NonZero<u32>);
+ 339  339   │
+ 340  340   │impl LineHash {
+ 341  341   │    /// Compute a deterministic line hash from trimmed line content.
+ 342       -│    ///
+ 343       -│    /// Uses FNV-1a 32-bit over `content.trim().as_bytes()`. If the hash
+ 344       -│    /// evaluates to 0, wraps to 1 to maintain the non-zero niche invariant.
+ 345  342   │    pub fn from_content(content: &str) -> Self {
+      343  +│        Self::from_lines([content])
+      344  +│    }
+      345  +│
+      346  +│    /// Compute a deterministic compound hash across all lines in an iterator.
+      347  +│    ///
+      348  +│    /// Trims each line individually before hashing with FNV-1a. Between lines,
+      349  +│    /// a newline byte delimiter is mixed in so distinct line boundaries cannot
+      350  +│    /// accidentally collide. If the hash evaluates to 0, wraps to 1 to maintain
+      351  +│    /// the non-zero niche invariant.
+      352  +│    pub fn from_lines<'a, I>(lines: I) -> Self
+      353  +│    where
+      354  +│        I: IntoIterator<Item = &'a str>,
+      355  +│    {
+ 346  356   │        let mut hash: u32 = 0x811c9dc5;
+      357  +│        let mut first = true;
+      358  +│        for line in lines {
+      359  +│            if !first {
+      360  +│                hash ^= b'\\n' as u32;
+      361  +│                hash = hash.wrapping_mul(0x01000193);
+      362  +│            }
+      363  +│            first = false;
+ 347  364  ~│[+    ]        for byte in [-content][+line].trim().as_bytes() {
+ 348  365   │[+    ]            hash ^= *byte as u32;
+ 349  366   │[+    ]            hash = hash.wrapping_mul(0x01000193);
+      367  +│            }
+ 350  368   │        }
+ 351  369   │        let val = if hash == 0 { 1 } else { hash };
+ 352  370   │        // SAFETY: val is guaranteed non-zero.
+ 353  371   │        Self(unsafe { NonZero::new_unchecked(val) })
+ 354  372   │    }
+ 355  373   │
+ 356  374   │    /// Parse a line hash from a hexadecimal string (up to 8 hex chars).
+ 357  375   │    pub fn from_hex(hex: &str) -> Result<Self, ParseIntError> {
+ 358  376   │        let val = u32::from_str_radix(hex.trim(), 16)?;
+ 359  377   │        let val = if val == 0 { 1 } else { val };
+ 360  378   │        // SAFETY: val is guaranteed non-zero.
+ 361  379   │        Ok(Self(unsafe { NonZero::new_unchecked(val) }))
+ 362  380   │    }
+ 363  381   │
+ 364  382   │    /// The raw non-zero integer representation.
+ 365  383   │    pub const fn get(self) -> u32 {
+ 366  384   │        self.0.get()
+ 367  385   │    }
+ 368  386   │
+ 369  387   │    /// Check if this hash matches the trimmed content of a line.
+ 370  388   │    pub fn matches_content(self, content: &str) -> bool {
+ 371  389   │        Self::from_content(content) == self
+ 372  390   │    }
+ 373  391   │
+ 374  392   │    /// Return the formatted 8-character hexadecimal string.
+ 375  393   │    pub fn to_hex(self) -> String {
+ 376  394   │        format!("{:08x}", self.0.get())
+ 377  395   │    }
+ 378  396   │}
+ 379  397   │
+ 380  398   │impl fmt::Display for LineHash {
+ 381  399   │    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+ 382  400   │        write!(f, "{:08x}", self.0.get())
+ 383  401   │    }
+ 384  402   │}
+ 385  403   │
+ 386  404   │impl fmt::LowerHex for LineHash {
+ 387  405   │    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+ 388  406   │        write!(f, "{:08x}", self.0.get())
+ 389  407   │    }
+ 390  408   │}
+ 391  409   │
+ 392  410   │impl Serialize for LineHash {
+ 393  411   │    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+ 394  412   │    where
+ 395  413   │        S: Serializer,
+ 396  414   │    {
+ 397  415   │        serializer.serialize_str(&self.to_string())
+ 398  416   │    }
+ 399  417   │}
+ 400  418   │
+ 401  419   │impl<'de> Deserialize<'de> for LineHash {
+ 402  420   │    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+ 403  421   │    where
+ 404  422   │        D: Deserializer<'de>,
+ 405  423   │    {
+ 406  424   │        struct LineHashVisitor;
+ 407  425   │
+ 408  426   │        impl<'de> serde::de::Visitor<'de> for LineHashVisitor {
+ 409  427   │            type Value = LineHash;
+ 410  428   │
+ 411  429   │            fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
+ 412  430   │                formatter.write_str("a 1-8 character hexadecimal string or u32 integer")
+ 413  431   │            }
+ 414  432   │
+ 415  433   │            fn visit_str<E>(self, v: &str) -> Result<LineHash, E>
+ 416  434   │            where
+ 417  435   │                E: serde::de::Error,
+ 418  436   │            {
+ 419  437   │                LineHash::from_hex(v).map_err(serde::de::Error::custom)
+ 420  438   │            }
+ 421  439   │
+ 422  440   │            fn visit_u64<E>(self, v: u64) -> Result<LineHash, E>
+ 423  441   │            where
+ 424  442   │                E: serde::de::Error,
+ 425  443   │            {
+ 426  444   │                let val = if (v as u32) == 0 { 1 } else { v as u32 };
+ 427  445   │                // SAFETY: val is guaranteed non-zero.
+ 428  446   │                Ok(LineHash(unsafe { NonZero::new_unchecked(val) }))
+ 429  447   │            }
+ 430  448   │        }
+ 431  449   │
+ 432  450   │        deserializer.deserialize_any(LineHashVisitor)
+ 433  451   │    }
+ 434  452   │}
+ 435  453   │
+ 436  454   │/// Convenience alias: compute the deterministic line hash from line content.
+ 437  455   │pub fn hash_line_content(content: &str) -> LineHash {
+ 438  456   │    LineHash::from_content(content)
+ 439  457   │}
+ 440  458   │
+ 441  459  ~│/// Check whether a note anchors cleanly against [-the content of its target][+a single] line[+ of content].
+ 442  460   │///
+ 443  461  ~│/// If the note has a recorded `line_hash`[-, returns][+ or] `[-true][+source_lines]`[- only if][+, verifies that] the[- hash]
+ 444  462  ~│/// [-of `line_content`][+line] matches. Notes without a hash [-(legacy)][+or source lines] always [-anchor][+return true.]
+ 445       -│/// by line number.
+ 446  463   │pub fn note_anchors_cleanly(note: &ReviewNote, line_content: &str) -> bool {
+      464  +│    note_anchors_cleanly_lines(note, [line_content])
+      465  +│}
+      466  +│
+      467  +│/// Check whether a note anchors cleanly against all selected lines.
+      468  +│pub fn note_anchors_cleanly_lines<'a, I>(note: &ReviewNote, lines: I) -> bool
+      469  +│where
+      470  +│    I: IntoIterator<Item = &'a str>,
+      471  +│{
+ 447  472  ~│    [-match][+if let Some(expected) =] note.line_hash {
+ 448       -│        Some(expected) => expected.matches_content(line_content),
+      473  +│        LineHash::from_lines(lines) == expected
+      474  +│    } else if let Some(ref src) = note.source_lines {
+      475  +│        LineHash::from_lines(lines) == LineHash::from_lines(src.lines())
+      476  +│    } else {
+ 449  477  ~│        [-None => ]true[-,]
+      478  +│    }
+      479  +│}
+      480  +│
+      481  +│/// Check whether a note anchors cleanly in a file's content lines.
+      482  +│///
+      483  +│/// Returns true only if:
+      484  +│/// 1. The note has a recorded compound hash or source lines to verify against.
+      485  +│/// 2. The note's target range `[start..=end]` is valid and within bounds.
+      486  +│/// 3. All lines in that range match the note's recorded compound hash (or
+      487  +│///    source lines).
+      488  +│/// 4. The matching text chunk is unique across the entire file (appears exactly
+      489  +│///    once).
+      490  +│pub fn note_anchors_in_file<S: AsRef<str>>(note: &ReviewNote, file_lines: &[S]) -> bool {
+      491  +│    if note.line_hash.is_none() && note.source_lines.is_none() {
+      492  +│        return false;
+      493  +│    }
+      494  +│    let (start, end) = (note.start.min(note.end), note.start.max(note.end));
+      495  +│    if start == 0 {
+      496  +│        return false;
+      497  +│    }
+      498  +│    let start_idx = (start - 1) as usize;
+      499  +│    let end_idx = end as usize;
+      500  +│    if end_idx > file_lines.len() || start_idx >= end_idx {
+      501  +│        return false;
+      502  +│    }
+      503  +│    let slice = &file_lines[start_idx..end_idx];
+      504  +│    let len = (end - start + 1) as usize;
+      505  +│    if !note_anchors_cleanly_lines(note, slice.iter().map(|s| s.as_ref())) {
+      506  +│        return false;
+      507  +│    }
+      508  +│
+      509  +│    let mut match_count = 0;
+      510  +│    for window in file_lines.windows(len) {
+      511  +│        if note_anchors_cleanly_lines(note, window.iter().map(|s| s.as_ref())) {
+      512  +│            match_count += 1;
+      513  +│            if match_count > 1 {
+      514  +│                return false;
+      515  +│            }
+      516  +│        }
+ 450  517   │    }
+      518  +│    match_count == 1
+ 451  519   │}
+ 452  520   │
+ 453  521   │/// Load notes from disk. Returns an empty DB if the file does not exist or
+ 454  522   │/// fails to parse.
+@@ -479,15 +547,17 @@
+ 479  547   │        .into_iter()
+ 480  548   │        .flatten()
+ 481  549   │}
+ 482  550   │
+ 483  551  ~│/// Query notes for a [+specific ]file [-from `db`][+path].
+ 484  552   │///
+ 485       -│/// If `repo` is provided:
+ 486       -│/// - First checks an exact match on `repo`.
+      553  +│/// Priority resolution order:
+      554  +│/// - Exact match on bucket `repo` (e.g. `repo@commit` or bare `repo`).
+ 487  555  ~│/// - If [-not found or empty, checks][+`repo` is] commit-scoped [-keys matching ][+(]`[-{]repo[-}@][+@commit]`[-.][+), matches buckets with]
+      556  +│///   compatible commit prefix.
+      557  +│/// - If `repo` is bare (`repo`), matches `{repo}@` buckets.
+ 488  558   │///
+ 489  559  ~│/// If [-still not found or ]`repo` is `None`[+ (standalone review)]:
+ 490  560   │/// - Searches all buckets in `db` for notes matching `file`.
+ 491  561   │pub fn query_notes_for_file<'a>(
+ 492  562   │    db: &'a NotesDB,
+ 493  563   │    repo: Option<&str>,
+@@ -499,17 +569,30 @@
+ 499  569   │            && !notes.is_empty()
+ 500  570   │        {
+ 501  571   │            return notes.iter().collect();
+ 502  572   │        }
+      573  +│        if let Some((repo_name, commit)) = r.split_once('@') {
+      574  +│            let prefix = format!("{repo_name}@");
+      575  +│            return db
+      576  +│                .iter()
+      577  +│                .filter(|(k, _)| {
+      578  +│                    if let Some(hash) = k.strip_prefix(&prefix) {
+      579  +│                        commit.starts_with(hash) || hash.starts_with(commit)
+      580  +│                    } else {
+      581  +│                        false
+      582  +│                    }
+      583  +│                })
+      584  +│                .filter_map(|(_, repo_map)| repo_map.get(file))
+      585  +│                .flatten()
+      586  +│                .collect();
+      587  +│        } else {
+ 503  588   │[+    ]        let prefix = format!("{r}@");
+ 504       -│        let matching: Vec<&'a ReviewNote> = db
+      589  +│            return db
+ 505  590   │[+    ]            .iter()
+ 506  591  ~│[+    ]            .filter(|(k, _)| [+k.as_str() == r || ]k.starts_with(&prefix))
+ 507  592   │[+    ]            .filter_map(|(_, repo_map)| repo_map.get(file))
+ 508  593   │[+    ]            .flatten()
+ 509  594   │[+    ]            .collect();
+ 510       -│        if !matching.is_empty() {
+ 511       -│            return matching;
+ 512  595   │        }
+ 513  596   │    }
+ 514  597   │    db.values()
+ 515  598   │        .filter_map(|repo_map| repo_map.get(file))
+@@ -528,33 +611,34 @@
+ 528  611   │                    files.insert(f.clone());
+ 529  612   │                }
+ 530  613   │            }
+ 531  614   │        }
+      615  +│        if let Some((repo_name, commit)) = r.split_once('@') {
+ 532  616  ~│[+    ]        let prefix = format!("{[-r][+repo_name]}@");
+ 533  617   │[+    ]        for (k, repo_map) in db {
+ 534  618 ╭~│[+    ]            if [+let Some(hash) = ]k.[-starts_with][+strip_prefix](&prefix)[- ][<{]
+      619 │+│                    && (commit.starts_with(hash) || hash.starts_with(commit))
+      620 │+│[+                ][>{]
+ 535  621   │[+    ]                for (f, notes) in repo_map {
+ 536  622   │[+    ]                    if !notes.is_empty() {
+ 537  623   │[+    ]                        files.insert(f.clone());
+ 538  624   │[+    ]                    }
+ 539  625   │[+    ]                }
+ 540  626   │[+    ]            }
+ 541  627   │[+    ]        }
+ 542       -│        if files.is_empty() {
+ 543       -│            let base_r = r.split('@').next().unwrap_or(r);
+      628  +│        } else {
+ 544  629  ~│            let [-base_]prefix = format!("{[-base_]r}@");
+ 545  630   │            for (k, repo_map) in db {
+ 546  631  ~│                if k[- == base_r || k].starts_with(&[-base_]prefix) {
+ 547  632   │                    for (f, notes) in repo_map {
+ 548  633   │                        if !notes.is_empty() {
+ 549  634   │                            files.insert(f.clone());
+ 550  635   │                        }
+ 551  636   │                    }
+ 552  637   │                }
+ 553  638   │            }
+ 554  639   │        }
+ 555       -│    }
+ 556       -│    if files.is_empty() {
+      640  +│    } else {
+ 557  641   │        for repo_map in db.values() {
+ 558  642   │            for (f, notes) in repo_map {
+ 559  643   │                if !notes.is_empty() {
+ 560  644   │                    files.insert(f.clone());
+
+=== crates/diffuse-core/src/parse.rs ===
+@@ -382,9 +382,9 @@
+ 382  382   │    }
+ 383  383   │}
+ 384  384   │
+ 385  385   │/// A hunk: the `@@ -old +new @@` region of a diff.
+ 386  386  ~│#[derive(Clone, PartialEq, Eq, Debug, Serialize[+, Default])]
+ 387  387   │pub struct Hunk {
+ 388  388   │    pub old_start: u32,
+ 389  389   │    pub old_count: u32,
+ 390  390   │    pub new_start: u32,
+
+=== crates/diffuse-core/src/pipeline.rs ===
+@@ -281,9 +281,9 @@
+ 281  281   │        untracked_skipped: Vec::new(),
+ 282  282   │    }
+ 283  283   │}
+ 284  284   │
+ 285  285  ~│[+pub(crate) ]fn split_content_lines(s: &str) -> Vec<&str> {
+ 286  286   │    let stripped = s.strip_suffix('\\r').unwrap_or(s);
+ 287  287   │    let stripped = stripped.strip_suffix('\\n').unwrap_or(stripped);
+ 288  288   │    let stripped = stripped.strip_suffix('\\r').unwrap_or(stripped);
+ 289  289   │    stripped
+@@ -1296,8 +1296,15 @@
+1296 1296   │    //    diff hunks.
+1297 1297   │    let uncovered: Vec<&ReviewNote> = notes
+1298 1298   │        .into_iter()
+1299 1299   │        .filter(|note| {
+     1300  +│            let content_lines = match note.side {
+     1301  +│                Side::New => &f.new_content,
+     1302  +│                Side::Old => &f.old_content,
+     1303  +│            };
+     1304  +│            if !crate::notes::note_anchors_in_file(note, content_lines) {
+     1305  +│                return false;
+     1306  +│            }
+1300 1307   │            !f.hunks.iter().any(|h| match note.side {
+1301 1308   │                Side::New => {
+1302 1309   │                    let h_start = h.new_start;
+1303 1310   │                    let h_end = h.new_start + h.new_count.saturating_sub(1);
+
+=== crates/diffuse-core/src/wire.rs ===
+@@ -693,8 +693,9 @@
+ 693  693   │
+ 694  694   │/// A hunk in the wire contract: change coordinates and its collapsed rows.
+ 695  695   │#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+ 696  696   │#[serde(rename_all = "camelCase")]
+      697  +│#[derive(Default)]
+ 697  698   │pub struct OutputHunk {
+ 698  699   │    pub old_start: u32,
+ 699  700   │    pub old_count: u32,
+ 700  701   │    pub new_start: u32,
+
+=== crates/diffuse-tui/tests/app_integration.rs ===
+@@ -30,18 +30,20 @@
+  30   30   │+    // new comment — em dash updated
+  31   31   │+    let y = 2;
+  32   32   │ }
+  33   33   │"#;
+       34  +│    let prefix: String = (1..1025).map(|i| format!("line {i}\\n")).collect();
+  34   35   │    let new_content = [(
+  35   36   │        "filesystem.rs".to_string(),
+       37 ╭+│        format!(
+  36   38 │~│[+    ]        "[-fn test(][<)][- {\\n][+{prefix}]    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}[+}]\\n"
+       39 │+│[+        ][>)][+,]
+  37       -│            .to_string(),
+  38   40   │    )]
+  39   41   │    .into_iter()
+  40   42   │    .collect();
+  41   43   │    let old_content = [(
+  42   44   │        "filesystem.rs".to_string(),
+  43   45  ~│        [+format!(]"[-fn test() {\\n][+{prefix}]    let x = 1;\\n    // old comment — em dash\\n}[+}]\\n"[-.to_string(]),
+  44   46   │    )]
+  45   47   │    .into_iter()
+  46   48   │    .collect();
+  47   49   │    run_pipeline_full(
+
+=== crates/diffuse/src/notes_cli.rs ===
+@@ -9,9 +9,9 @@
+   9    9   │
+  10   10   │use diffuse::{
+  11   11   │    git::is_inside_work_tree,
+  12   12   │    notes::{
+  13   13  ~│        [+LineHash, ]find_note_in_db, generate_note_id, [-hash_line_content, ]now_millis, reply_to_note_text,
+  14   14   │        synthesize_source_lines, update_note_in_db,
+  15   15   │    },
+  16   16   │    prelude::*,
+  17   17   │};
+@@ -385,13 +385,12 @@
+ 385  385   │                };
+ 386  386   │                synthesize_source_lines(repo_root, &file_path, side_val, start_line, end_line)
+ 387  387   │            };
+ 388  388   │
+ 389  389  ~│            // 6. Calculate [+compound ]line hash [-from the last line][+across all lines] of the source range[- (anchoring]
+ 390       -│            //    point)
+ 391  390   │            let line_hash_val = source_lines_val
+ 392  391   │                .as_ref()
+ 393       -│                .and_then(|s| s.lines().last().map(hash_line_content));
+      392  +│                .map(|s| LineHash::from_lines(s.lines()));
+ 394  393   │
+ 395  394   │            // 7. Generate note ID
+ 396  395   │            let note_id = generate_note_id();
+ 397  396   │
+
+=== crates/diffuse-core/src/notes/tests.rs ===
+@@ -598,10 +598,126 @@
+ 598  598   │        line_hash: None,
+ 599  599   │        ..Default::default()
+ 600  600   │    };
+ 601  601   │    assert!(note_anchors_cleanly(&legacy_note, "any changed content"));
+      602  +│
+      603  +│    // Note with source_lines (no line_hash) -> matches source lines
+      604  +│    let note_with_source = ReviewNote {
+      605  +│        id: "n3".into(),
+      606  +│        file: "src/lib.rs".into(),
+      607  +│        side: Side::New,
+      608  +│        start: 10,
+      609  +│        end: 10,
+      610  +│        text: "source note".into(),
+      611  +│        line_hash: None,
+      612  +│        source_lines: Some("fn foo() {}".into()),
+      613  +│        ..Default::default()
+      614  +│    };
+      615  +│    assert!(note_anchors_cleanly(&note_with_source, "fn foo() {}"));
+      616  +│    assert!(!note_anchors_cleanly(&note_with_source, "fn bar() {}"));
+ 602  617   │}
+ 603  618   │
+      619  +│#[test]
+      620  +│fn test_compound_line_hash_and_note_anchors_in_file() {
+      621  +│    use crate::notes::note_anchors_in_file;
+      622  +│
+      623  +│    // 1. Single-line equivalence
+      624  +│    let single = LineHash::from_lines(["fn foo() {}"]);
+      625  +│    assert_eq!(single, LineHash::from_content("fn foo() {}"));
+      626  +│
+      627  +│    // 2. Multi-line compound hash
+      628  +│    let multi1 = LineHash::from_lines(["fn foo() {", "    let x = 42;", "}"]);
+      629  +│    let multi2 = LineHash::from_lines(["  fn foo() {\\n", "let x = 42;", "  }\\t"]);
+      630  +│    assert_eq!(multi1, multi2);
+      631  +│
+      632  +│    let multi_diff = LineHash::from_lines(["fn foo() {", "    let x = 43;", "}"]);
+      633  +│    assert_ne!(multi1, multi_diff);
+      634  +│
+      635  +│    // 3. note_anchors_in_file with multi-line note
+      636  +│    let file_lines = vec![
+      637  +│        "// header".to_string(),
+      638  +│        "fn foo() {".to_string(),
+      639  +│        "    let x = 42;".to_string(),
+      640  +│        "}".to_string(),
+      641  +│        "// footer".to_string(),
+      642  +│    ];
+      643  +│
+      644  +│    let note_multi = ReviewNote {
+      645  +│        id: "n_multi".into(),
+      646  +│        file: "foo.rs".into(),
+      647  +│        side: Side::New,
+      648  +│        start: 2,
+      649  +│        end: 4,
+      650  +│        text: "check function".into(),
+      651  +│        line_hash: Some(multi1),
+      652  +│        ..Default::default()
+      653  +│    };
+      654  +│
+      655  +│    assert!(note_anchors_in_file(&note_multi, &file_lines));
+      656  +│
+      657  +│    // Modified one line in the middle -> must fail to anchor
+      658  +│    let file_lines_modified = vec![
+      659  +│        "// header".to_string(),
+      660  +│        "fn foo() {".to_string(),
+      661  +│        "    let x = 43;".to_string(),
+      662  +│        "}".to_string(),
+      663  +│        "// footer".to_string(),
+      664  +│    ];
+      665  +│    assert!(!note_anchors_in_file(&note_multi, &file_lines_modified));
+      666  +│
+      667  +│    // Out of bounds -> must fail to anchor
+      668  +│    let short_file = vec!["// header".to_string(), "fn foo() {".to_string()];
+      669  +│    assert!(!note_anchors_in_file(&note_multi, &short_file));
+      670  +│
+      671  +│    // Note without hash or source_lines cannot reanchor
+      672  +│    let legacy_in_bounds = ReviewNote {
+      673  +│        id: "n_leg".into(),
+      674  +│        file: "foo.rs".into(),
+      675  +│        side: Side::New,
+      676  +│        start: 2,
+      677  +│        end: 4,
+      678  +│        text: "legacy note".into(),
+      679  +│        line_hash: None,
+      680  +│        ..Default::default()
+      681  +│    };
+      682  +│    assert!(!note_anchors_in_file(&legacy_in_bounds, &file_lines));
+      683  +│    assert!(!note_anchors_in_file(&legacy_in_bounds, &short_file));
+      684  +│
+      685  +│    // Note with source_lines (no line_hash) -> succeeds when matching, fails when
+      686  +│    // modified
+      687  +│    let note_source = ReviewNote {
+      688  +│        id: "n_src".into(),
+      689  +│        file: "foo.rs".into(),
+      690  +│        side: Side::New,
+      691  +│        start: 2,
+      692  +│        end: 4,
+      693  +│        text: "source lines note".into(),
+      694  +│        line_hash: None,
+      695  +│        source_lines: Some("fn foo() {\\n    let x = 42;\\n}".into()),
+      696  +│        ..Default::default()
+      697  +│    };
+      698  +│    assert!(note_anchors_in_file(&note_source, &file_lines));
+      699  +│    assert!(!note_anchors_in_file(&note_source, &file_lines_modified));
+      700  +│
+      701  +│    // 4. Uniqueness check across the file:
+      702  +│    // If the selected chunk appears more than once anywhere in the file,
+      703  +│    // reanchoring fails.
+      704  +│    let file_with_duplicate = vec![
+      705  +│        "// header".to_string(),
+      706  +│        "fn foo() {".to_string(),
+      707  +│        "    let x = 42;".to_string(),
+      708  +│        "}".to_string(),
+      709  +│        "// duplicate below".to_string(),
+      710  +│        "fn foo() {".to_string(),
+      711  +│        "    let x = 42;".to_string(),
+      712  +│        "}".to_string(),
+      713  +│    ];
+      714  +│    assert!(
+      715  +│        !note_anchors_in_file(&note_multi, &file_with_duplicate),
+      716  +│        "chunk is not unique across the file, must fail to anchor"
+      717  +│    );
+      718  +│}
+      719  +│
+ 604  720   │#[test]
+ 605  721   │fn test_note_serialization_with_line_hash() {
+ 606  722   │    let hash = LineHash::from_hex("12345678").unwrap();
+ 607  723   │    let note = ReviewNote {
+@@ -679,8 +795,18 @@
+ 679  795   │
+ 680  796   │    // 4. Missing file returns empty vec
+ 681  797   │    let missing = query_notes_for_file(&db, None, "src/nonexistent.rs");
+ 682  798   │    assert!(missing.is_empty());
+      799  +│
+      800  +│    // 5. Querying scoped commit does not leak notes from other commits
+      801  +│    let mut db_multi = NotesDB::new();
+      802  +│    add_note(&mut db_multi, "myrepo@commit123", note1.clone());
+      803  +│    add_note(&mut db_multi, "myrepo@commit456", note2.clone());
+      804  +│    let leaked = query_notes_for_file(&db_multi, Some("myrepo@commit123"), "src/other.rs");
+      805  +│    assert!(
+      806  +│        leaked.is_empty(),
+      807  +│        "Notes from commit456 must not leak when querying commit123"
+      808  +│    );
+ 683  809   │}
+ 684  810   │
+ 685  811   │#[test]
+ 686  812   │fn test_note_files_for_repo() {
+
+=== crates/diffuse-core/src/pipeline/tests.rs ===
+@@ -1716,9 +1716,9 @@
+1716 1716   │}
+1717 1717   │
+1718 1718   │#[test]
+1719 1719   │fn test_isolated_note_hunk_synthesis() {
+1720 1720  ~│    use crate::notes::{[+LineHash, ]ReviewNote, Side, add_note};
+1721 1721   │
+1722 1722   │    let mut lines = Vec::new();
+1723 1723   │    for i in 1..=100 {
+1724 1724   │        lines.push(format!("line {i}"));
+@@ -1746,9 +1746,9 @@
+1746 1746   │        start: 80,
+1747 1747   │        end: 80,
+1748 1748   │        text: "isolated review note".into(),
+1749 1749   │        created_at: 1000,
+1750 1750  ~│        line_hash: [-None][+Some(LineHash::from_content("line 80"))],
+1751 1751   │        ..Default::default()
+1752 1752   │    };
+1753 1753   │    add_note(&mut db, "repo", note);
+1754 1754   │
+@@ -1777,9 +1777,9 @@
+1777 1777   │}
+1778 1778   │
+1779 1779   │#[test]
+1780 1780   │fn test_boundary_adjacent_note_merging() {
+1781 1781  ~│    use crate::notes::{[+LineHash, ]ReviewNote, Side, add_note};
+1782 1782   │
+1783 1783   │    let mut lines = Vec::new();
+1784 1784   │    for i in 1..=100 {
+1785 1785   │        lines.push(format!("line {i}"));
+@@ -1809,9 +1809,9 @@
+1809 1809   │        start: 20,
+1810 1810   │        end: 20,
+1811 1811   │        text: "boundary adjacent note".into(),
+1812 1812   │        created_at: 1000,
+1813 1813  ~│        line_hash: [-None][+Some(LineHash::from_content("line 20"))],
+1814 1814   │        ..Default::default()
+1815 1815   │    };
+1816 1816   │    add_note(&mut db, "repo", note);
+1817 1817   │
+@@ -1843,9 +1843,9 @@
+1843 1843   │}
+1844 1844   │
+1845 1845   │#[test]
+1846 1846   │fn test_multi_note_clustering_in_gap() {
+1847 1847  ~│    use crate::notes::{[+LineHash, ]ReviewNote, Side, add_note};
+1848 1848   │
+1849 1849   │    let mut lines = Vec::new();
+1850 1850   │    for i in 1..=100 {
+1851 1851   │        lines.push(format!("line {i}"));
+@@ -1875,9 +1875,9 @@
+1875 1875   │        start: 60,
+1876 1876   │        end: 60,
+1877 1877   │        text: "cluster 1".into(),
+1878 1878   │        created_at: 1000,
+1879 1879  ~│        line_hash: [-None][+Some(LineHash::from_content("line 60"))],
+1880 1880   │        ..Default::default()
+1881 1881   │    };
+1882 1882   │    let note2 = ReviewNote {
+1883 1883   │        id: "note-cluster-2".into(),
+@@ -1886,9 +1886,9 @@
+1886 1886   │        start: 65,
+1887 1887   │        end: 65,
+1888 1888   │        text: "cluster 2".into(),
+1889 1889   │        created_at: 1001,
+1890 1890  ~│        line_hash: [-None][+Some(LineHash::from_content("line 65"))],
+1891 1891   │        ..Default::default()
+1892 1892   │    };
+1893 1893   │    add_note(&mut db, "repo", note1);
+1894 1894   │    add_note(&mut db, "repo", note2);
+@@ -1919,9 +1919,9 @@
+1919 1919   │}
+1920 1920   │
+1921 1921   │#[test]
+1922 1922   │fn test_missing_snapshot_content_fallback() {
+1923 1923  ~│    use crate::notes::{[+LineHash, ]ReviewNote, Side, add_note};
+1924 1924   │
+1925 1925   │    let diff = "\\
+1926 1926   │diff --git a/test.rs b/test.rs
+1927 1927   │--- a/test.rs
+@@ -1940,9 +1940,9 @@
+1940 1940   │        start: 80,
+1941 1941   │        end: 80,
+1942 1942   │        text: "note without snapshot".into(),
+1943 1943   │        created_at: 1000,
+1944 1944  ~│        line_hash: [-None][+Some(LineHash::from_content("line 80"))],
+1945 1945   │        ..Default::default()
+1946 1946   │    };
+1947 1947   │    add_note(&mut db, "repo", note);
+1948 1948   │
+@@ -1961,9 +1961,9 @@
+1961 1961   │}
+1962 1962   │
+1963 1963   │#[test]
+1964 1964   │fn test_note_on_old_side_gap_line_mapping() {
+1965 1965  ~│    use crate::notes::{[+LineHash, ]ReviewNote, Side, add_note};
+1966 1966   │
+1967 1967   │    // Old file: 100 lines
+1968 1968   │    let mut old_lines = Vec::new();
+1969 1969   │    for i in 1..=100 {
+@@ -2011,9 +2011,9 @@
+2011 2011   │        start: 50,
+2012 2012   │        end: 50,
+2013 2013   │        text: "old side note".into(),
+2014 2014   │        created_at: 1000,
+2015 2015  ~│        line_hash: [-None][+Some(LineHash::from_content("old line 50"))],
+2016 2016   │        ..Default::default()
+2017 2017   │    };
+2018 2018   │    add_note(&mut db, "repo", note);
+2019 2019   │
+@@ -2050,4 +2050,80 @@
+2050 2050   │        "Context row for old line 50 must exist"
+2051 2051   │    );
+2052 2052   │    assert_eq!(matching_row.unwrap().new_line, Some(53));
+2053 2053   │}
+     2054  +│
+     2055  +│#[test]
+     2056  +│fn test_synthetic_note_hunk_anchoring() {
+     2057  +│    let diff = "diff --git a/test.rs b/test.rs\\n--- a/test.rs\\n+++ b/test.rs\\n@@ -1,3 +1,3 @@\\n ctx1\\n-old\\n+new\\n ctx2\\n";
+     2058  +│    let new_content: String = (1..=100).map(|i| format!("line {i}\\n")).collect();
+     2059  +│    let old_content: String = (1..=100).map(|i| format!("line {i}\\n")).collect();
+     2060  +│
+     2061  +│    let mut new_map = HashMap::new();
+     2062  +│    new_map.insert("test.rs".to_string(), new_content);
+     2063  +│    let mut old_map = HashMap::new();
+     2064  +│    old_map.insert("test.rs".to_string(), old_content);
+     2065  +│
+     2066  +│    // Note 1: multi-line note (lines 50..=52) that matches cleanly and is unique.
+     2067  +│    let hash = crate::notes::LineHash::from_lines(["line 50", "line 51", "line 52"]);
+     2068  +│    let note_matching = ReviewNote {
+     2069  +│        id: "note-unique".into(),
+     2070  +│        file: "test.rs".into(),
+     2071  +│        side: Side::New,
+     2072  +│        start: 50,
+     2073  +│        end: 52,
+     2074  +│        text: "clean match".into(),
+     2075  +│        line_hash: Some(hash),
+     2076  +│        ..Default::default()
+     2077  +│    };
+     2078  +│
+     2079  +│    let mut db = HashMap::new();
+     2080  +│    crate::notes::add_note(&mut db, "repo", note_matching);
+     2081  +│
+     2082  +│    let opts = PipelineOptions::default()
+     2083  +│        .with_notes(Some(db), Some("repo".to_string()))
+     2084  +│        .with_visual_context(4);
+     2085  +│
+     2086  +│    let output = PipelineInput::new(diff)
+     2087  +│        .with_new_content(new_map.clone())
+     2088  +│        .with_old_content(old_map.clone())
+     2089  +│        .with_options(opts)
+     2090  +│        .run();
+     2091  +│
+     2092  +│    assert_eq!(output.files.len(), 1);
+     2093  +│    let f = &output.files[0];
+     2094  +│    assert_eq!(
+     2095  +│        f.hunks.len(),
+     2096  +│        2,
+     2097  +│        "Hunk must be synthesized for cleanly anchored note"
+     2098  +│    );
+     2099  +│
+     2100  +│    // Note 2: line_hash does NOT match -> no hunk synthesized!
+     2101  +│    let wrong_hash = crate::notes::LineHash::from_lines(["changed 50", "changed 51", "changed 52"]);
+     2102  +│    let note_mismatched = ReviewNote {
+     2103  +│        id: "note-mismatched".into(),
+     2104  +│        file: "test.rs".into(),
+     2105  +│        side: Side::New,
+     2106  +│        start: 50,
+     2107  +│        end: 52,
+     2108  +│        text: "mismatch".into(),
+     2109  +│        line_hash: Some(wrong_hash),
+     2110  +│        ..Default::default()
+     2111  +│    };
+     2112  +│    let mut db2 = HashMap::new();
+     2113  +│    crate::notes::add_note(&mut db2, "repo", note_mismatched);
+     2114  +│    let opts2 = PipelineOptions::default()
+     2115  +│        .with_notes(Some(db2), Some("repo".to_string()))
+     2116  +│        .with_visual_context(4);
+     2117  +│
+     2118  +│    let output2 = PipelineInput::new(diff)
+     2119  +│        .with_new_content(new_map)
+     2120  +│        .with_old_content(old_map)
+     2121  +│        .with_options(opts2)
+     2122  +│        .run();
+     2123  +│
+     2124  +│    assert_eq!(
+     2125  +│        output2.files[0].hunks.len(),
+     2126  +│        1,
+     2127  +│        "Mismatched note must not synthesize a hunk"
+     2128  +│    );
+     2129  +│}
+
+=== crates/diffuse-tui/src/app/notes.rs ===
+@@ -4,9 +4,9 @@
+   4    4   │
+   5    5   │use crate::{render::ColorExt, types::FlatRowKind};
+   6    6   │
+   7    7   │use crate::core::notes::{
+   8    8  ~│    [+LineHash, ]ReviewNote, Side, add_note, [-hash_line_content, ]note_anchors_[-cleanly][+in_file], note_runs, notes_for_file,
+   9    9   │    now_millis, remove_note_by_id, remove_notes, save_notes, update_note_text,
+  10   10   │};
+  11   11   │
+  12   12   │use super::AppState;
+@@ -154,30 +154,15 @@
+ 154  154   │                }
+ 155  155   │            }
+ 156  156   │            return;
+ 157  157   │        }
+ 158  158  ~│        let (file, start, end, is_new, [-line_content][+selected_lines], source_lines) =
+ 159  159   │            if let Some(sel) = self.compute_selection() {
+ 160  160   │                let file = self
+ 161  161   │                    .output
+ 162  162   │                    .files
+ 163  163   │                    .get(sel.file_idx)
+ 164  164   │                    .expect("selection file_idx out of bounds in output.files");
+ 165       -│                let pos = if sel.side_is_new {
+ 166       -│                    self.flat_pos_of_coord(sel.file_idx, Some(sel.end), None)
+ 167       -│                } else {
+ 168       -│                    self.flat_pos_of_coord(sel.file_idx, None, Some(sel.end))
+ 169       -│                };
+ 170       -│                let content = pos
+ 171       -│                    .and_then(|p| self.flat.get(p))
+ 172       -│                    .and_then(|fr| self.row_of(fr))
+ 173       -│                    .map(|r| {
+ 174       -│                        if sel.side_is_new {
+ 175       -│                            r.new_text()
+ 176       -│                        } else {
+ 177       -│                            r.old_text()
+ 178       -│                        }
+ 179       -│                    });
+ 180  165   │                let mut selected_lines = Vec::new();
+ 181  166   │                for fr in &self.flat {
+ 182  167   │                    if fr.file_idx != sel.file_idx {
+ 183  168   │                        continue;
+@@ -200,19 +185,15 @@
+ 200  185   │                            selected_lines.push(text);
+ 201  186   │                        }
+ 202  187   │                    }
+ 203  188   │                }
+ 204  189 ╭~│                let source = [-if ][+(!]selected_lines.is_empty()[- {][+).then][>(][+|| ][>selected_lines.join("\\n"));]
+ 205      │-│                    content.clone()
+ 206      │-│                } else {
+ 207      │-│[-                    Some][<(selected_lines.join("\\n"))]
+ 208      │-│[-                }][<;]
+ 209  190   │                (
+ 210  191   │                    file.path.clone(),
+ 211  192   │                    sel.start,
+ 212  193   │                    sel.end,
+ 213  194   │                    sel.side_is_new,
+ 214       -│                    content,
+      195  +│                    selected_lines,
+ 215  196   │                    source,
+ 216  197   │                )
+ 217  198   │            } else {
+ 218  199   │                let Some(file) = self.current_file() else {
+@@ -233,15 +214,21 @@
+ 233  214   │                    file.path.clone(),
+ 234  215   │                    c,
+ 235  216   │                    c,
+ 236  217   │                    is_new,
+ 237       -│                    Some(text.clone()),
+      218  +│                    vec![text.clone()],
+ 238  219   │                    Some(text),
+ 239  220   │                )
+ 240  221   │            };
+ 241  222   │        self.note_id_counter += 1;
+ 242  223   │        let created_at = now_millis();
+ 243  224 ╭~│        let line_hash = [-line_content.as_deref][+if !selected_lines.is_empty]()[<.map(][-hash_line_content][<);][+ {]
+      225 │+│            Some(LineHash::from_lines(
+      226 │+│[+                selected_lines.iter()][>.map(][+|s| s.as_str()),]
+      227 │+│[+            )][>)]
+      228 │+│        } else {
+      229 │+│            None
+      230 │+│[+        }][>;]
+ 244  231   │        let note_file = file.clone();
+ 245  232   │        let note = ReviewNote {
+ 246  233   │            id: format!(
+ 247  234   │                "{:x}-{:x}-{:x}",
+@@ -491,13 +478,49 @@
+ 491  478   │            self.sync_file_notes(fi);
+ 492  479   │        }
+ 493  480   │    }
+ 494  481   │
+      482  +│    /// Determine which flat row a note anchors to.
+      483  +│    ///
+      484  +│    /// If the note anchors cleanly against the file's content lines, returns
+      485  +│    /// the row index corresponding to `note.end`. Otherwise, falls back to
+      486  +│    /// the file header banner row.
+      487  +│    pub fn note_target_row(&self, file_idx: usize, note: &ReviewNote) -> usize {
+      488  >│[-    ]        let banner_idx = self.first_row_of_file(file_idx);
+      489  +│        let Some(f) = self.output.files.get(file_idx) else {
+      490  +│            return banner_idx;
+      491  +│        };
+      492  +│        let content_lines = match note.side {
+      493  +│            Side::New => &f.new_content,
+      494  +│            Side::Old => &f.old_content,
+      495  +│        };
+      496  +│        if !note_anchors_in_file(note, content_lines) {
+      497  +│            return banner_idx;
+      498  +│        }
+      499  +│        let target_coord = note.start.max(note.end);
+      500  +│        for (i, item) in self.flat.iter().enumerate() {
+      501  +│            if item.file_idx != file_idx {
+      502  +│                continue;
+      503  +│            }
+      504  +│            let Some(r) = self.row_of(item) else {
+      505  +│                continue;
+      506  +│            };
+      507  +│            let coord = match note.side {
+      508  +│                Side::New => r.new_line,
+      509  +│                Side::Old => r.old_line,
+      510  +│            };
+      511  +│            if coord == Some(target_coord) {
+      512  +│                return i;
+      513  +│            }
+      514  +│        }
+      515  +│        banner_idx
+      516  +│    }
+      517  +│
+ 495  518   │    /// Map of flat-row index → pre-rendered note callout lines (`💬
+ 496  519   │    /// <markdown>`). Notes that have a line hash and anchor cleanly to
+ 497  520   │    /// their target line display inline on the last row in their coordinate
+ 498  521 ╭~│    /// range. Notes that do not anchor cleanly[-, or do not have a line hash,][+ ][>display attached to the file]
+ 499  522 │~│    /// [<display attached to the file][- ]banner.
+ 500  523   │    pub(crate) fn note_callouts(&self, content_width: usize) -> HashMap<usize, Vec<String>> {
+ 501  524   │        let mut out: HashMap<usize, Vec<String>> = HashMap::new();
+ 502  525   │        let gutter_fg = crate::render::Color::Rgb(220, 220, 20).fg_code();
+ 503  526   │        let glyph_fg = crate::render::Color::Fixed(255).fg_code();
+@@ -506,45 +529,13 @@
+ 506  529   │        const STRIPE_LEFT: &str = "\\u{258C}";
+ 507  530   │        const BAND_BLOCK: &str = "\\u{2588}";
+ 508  531   │        let text_cols = content_width.saturating_sub(8).max(1);
+ 509  532   │        for (file_idx, f) in self.output.files.iter().enumerate() {
+ 510       <│[-    ]        let banner_idx = self.first_row_of_file(file_idx);
+ 511  533   │            for n in notes_for_file(&self.notes, &self.notes_key, &f.path) {
+ 512  534   │                if !self.show_resolved_notes && n.status.is_resolved() {
+ 513  535   │                    continue;
+ 514       -│                }
+ 515       -│                let mut at: Option<usize> = None;
+ 516       -│                let mut anchor_line_content: Option<String> = None;
+ 517       -│                for (i, item) in self.flat.iter().enumerate() {
+ 518       -│                    if item.file_idx != file_idx {
+ 519       -│                        continue;
+ 520       -│                    }
+ 521       -│                    let Some(r) = self.row_of(item) else {
+ 522       -│                        continue;
+ 523       -│                    };
+ 524       -│                    let (line_num, text) = match n.side {
+ 525       -│                        Side::New => (r.new_line, r.new_text()),
+ 526       -│                        Side::Old => (r.old_line, r.old_text()),
+ 527       -│                    };
+ 528       -│                    if let Some(c) = line_num {
+ 529       -│                        if c == n.end {
+ 530       -│                            anchor_line_content = Some(text);
+ 531       -│                        }
+ 532       -│                        if c >= n.start && c <= n.end {
+ 533       -│                            at = Some(i);
+ 534       -│                        }
+ 535       -│                    }
+ 536  536   │                }
+ 537       -│
+ 538  537  ~│                let target_row = [-if][+self.note_target_row(file_idx,] n[-.line_hash.is_some(])[+;]
+ 539       -│                    && let Some(ref content) = anchor_line_content
+ 540       -│                    && note_anchors_cleanly(n, content)
+ 541       -│                    && let Some(inline_idx) = at
+ 542       -│                {
+ 543       -│                    inline_idx
+ 544       -│                } else {
+ 545       -│                    banner_idx
+ 546       -│                };
+ 547  538   │
+ 548  539   │                let (stripe_color, glyph) = match n.status {
+ 549  540   │                    diffuse_core::notes::NoteStatus::Open => {
+ 550  541   │                        (crate::render::Color::Rgb(250, 75, 40), "💬")
+@@ -619,45 +610,13 @@
+ 619  610   │    ) -> Vec<(&ReviewNote, usize)> {
+ 620  611   │        let text_cols = content_width.saturating_sub(8).max(1);
+ 621  612   │        let mut results = Vec::new();
+ 622  613   │        for (file_idx, f) in self.output.files.iter().enumerate() {
+ 623       -│            let banner_idx = self.first_row_of_file(file_idx);
+ 624  614   │            for n in notes_for_file(&self.notes, &self.notes_key, &f.path) {
+ 625  615   │                if !self.show_resolved_notes && n.status.is_resolved() {
+ 626  616   │                    continue;
+ 627       -│                }
+ 628       -│                let mut at: Option<usize> = None;
+ 629       -│                let mut anchor_line_content: Option<String> = None;
+ 630       -│                for (i, item) in self.flat.iter().enumerate() {
+ 631       -│                    if item.file_idx != file_idx {
+ 632       -│                        continue;
+ 633       -│                    }
+ 634       -│                    let Some(r) = self.row_of(item) else {
+ 635       -│                        continue;
+ 636       -│                    };
+ 637       -│                    let (line_num, text) = match n.side {
+ 638       -│                        Side::New => (r.new_line, r.new_text()),
+ 639       -│                        Side::Old => (r.old_line, r.old_text()),
+ 640       -│                    };
+ 641       -│                    if let Some(c) = line_num {
+ 642       -│                        if c == n.end {
+ 643       -│                            anchor_line_content = Some(text);
+ 644       -│                        }
+ 645       -│                        if c >= n.start && c <= n.end {
+ 646       -│                            at = Some(i);
+ 647       -│                        }
+ 648       -│                    }
+ 649  617   │                }
+ 650       -│
+ 651  618  ~│                let target_row = [-if][+self.note_target_row(file_idx,] n[-.line_hash.is_some(])[+;]
+ 652       -│                    && let Some(ref content) = anchor_line_content
+ 653       -│                    && note_anchors_cleanly(n, content)
+ 654       -│                    && let Some(inline_idx) = at
+ 655       -│                {
+ 656       -│                    inline_idx
+ 657       -│                } else {
+ 658       -│                    banner_idx
+ 659       -│                };
+ 660  619   │
+ 661  620   │                if target_row == row_idx {
+ 662  621   │                    let full_text = if self.show_source_lines
+ 663  622   │                        && let Some(ref src) = n.source_lines
+
+=== crates/diffuse-tui/src/app/render.rs ===
+@@ -889,13 +889,8 @@
+ 889  889   │            }
+ 890  890   │            if vis_i >= content_end_vis {
+ 891  891   │                break;
+ 892  892   │            }
+ 893       -│            if sticky.is_some_and(|s| s.banner_row == idx) {
+ 894       -│                vis_i += count;
+ 895       -│                continue;
+ 896       -│            }
+ 897       -│
+ 898  893   │            let in_band = band[idx];
+ 899  894   │            let in_hunk_extent = !in_band && hunk_extent[idx];
+ 900  895   │
+ 901  896   │            let div_segs = if let Some(&(div_fi, div_hi)) = div_at.get(&idx) {
+@@ -935,10 +930,11 @@
+ 935  930   │                    let file_obj = &self.output.files[item.file_idx];
+ 936  931   │                    let is_collapsed = self.collapsed_files.contains(&item.file_idx);
+ 937  932   │                    let seg_count = seg_counts[idx];
+ 938  933   │                    let common_prefix = self.output.common_directory_prefix();
+      934  +│                    let is_sticky = sticky.is_some_and(|s| s.banner_row == idx);
+ 939  935   │                    for s_idx in 0..seg_count {
+ 940  936  ~│                        if [+!is_sticky && ]vis_i >= content_start_vis && vis_i < content_end_vis {
+ 941  937   │                            let is_selected = idx == self.row_idx && self.vis_line == s_idx;
+ 942  938   │                            let is_current = item.file_idx == self.current_file_idx();
+ 943  939   │                            let text_cols = content_width.max(1);
+ 944  940   │                            let seg_start = s_idx * text_cols;
+
+=== crates/diffuse-tui/src/app/tests.rs ===
+@@ -32,18 +32,20 @@
+  32   32   │+    // new comment — em dash updated
+  33   33   │+    let y = 2;
+  34   34   │ }
+  35   35   │"#;
+       36  +│    let prefix: String = (1..1025).map(|i| format!("line {i}\\n")).collect();
+  36   37   │    let new_content = [(
+  37   38   │        "filesystem.rs".to_string(),
+       39 ╭+│        format!(
+  38   40 │~│[+    ]        "[-fn test(][<)][- {\\n][+{prefix}]    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}[+}]\\n"
+       41 │+│[+        ][>)][+,]
+  39       -│            .to_string(),
+  40   42   │    )]
+  41   43   │    .into_iter()
+  42   44   │    .collect();
+  43   45   │    let old_content = [(
+  44   46   │        "filesystem.rs".to_string(),
+  45   47  ~│        [+format!(]"[-fn test() {\\n][+{prefix}]    let x = 1;\\n    // old comment — em dash\\n}[+}]\\n"[-.to_string(]),
+  46   48   │    )]
+  47   49   │    .into_iter()
+  48   50   │    .collect();
+  49   51   │    run_pipeline_full(
+
+=== crates/diffuse-tui/src/view/diff_grid.rs ===
+@@ -59,10 +59,10 @@
+  59   59   │        None
+  60   60   │    }
+  61   61   │}
+  62   62   │
+  63   63   │/// Char column of the collapse/expand triangle in [`file_header_text`].
+  64   64   │pub const FILE_HEADER_INDICATOR_COL: usize = 5;
+  65   65   │
+  66   66   │/// Indicator prefix (with file position badge) and collapse tag of a file
+  67   67   │/// header banner row: `════ ▼ F3/17 · ` or `════ F3/17 · ` for binaries.
+  68   68   │fn file_header_indicator(file: &OutputFile, badge: Badge, is_collapsed: bool) -> (String, String) {
+@@ -340,15 +340,19 @@
+ 340  340   │
+ 341  341   │    let counts = hunk.counts();
+ 342  342   │    let (dels, adds, mods, movs) = (counts.dels, counts.adds, counts.mods, counts.movs);
+ 343  343   │    let total = dels + adds + mods + movs;
+      344  +│    let summary_part = if total > 0 {
+ 344  345   │[+    ]    let unit = if total == 1 { "line" } else { "lines" };
+ 345  346  ~│[+    ]    let [-summary][+s] = format!("{[+total]} {unit}"[-, total]);
+ 346  347   │[+    ]    let counts_str = format_counts_plain(&counts);
+ 347  348  ~│[+    ]    [-let summary = ]if counts_str.is_empty() {
+ 348       -│        summary
+      349  +│            format!(" · {s}")
+ 349  350   │[+    ]    } else {
+ 350  351  ~│[+    ]        format!("[+ · ]{[-summary][+s]}: {counts_str}")
+      352  +│        }
+      353  +│    } else {
+      354  +│        String::new()
+ 351  355   │    };
+ 352  356   │
+ 353  357   │    let gap_part = if hidden_gap > 0 {
+ 354  358   │        let gap_unit = if hidden_gap == 1 { "line" } else { "lines" };
+@@ -360,9 +364,9 @@
+ 360  364   │        format!(" · {hidden_gap} more {gap_unit}: {arrows}")
+ 361  365   │    } else {
+ 362  366   │        String::new()
+ 363  367   │    };
+ 364  368  ~│    format!("──── {}[- · ]{summary[+_part]}{gap_part} ────", badge.hunk_text())
+ 365  369   │}
+ 366  370   │
+ 367  371   │/// Visual segment count for a divider text: ceiling division, except a
+ 368  372   │/// trailing segment holding only bar dashes (no salient content) never
+
+=== crates/diffuse-tui/src/app/navigation/tests.rs ===
+@@ -19,18 +19,20 @@
+  19   19   │+    // new comment — em dash updated
+  20   20   │+    let y = 2;
+  21   21   │ }
+  22   22   │"#;
+       23  +│    let prefix: String = (1..1025).map(|i| format!("line {i}\\n")).collect();
+  23   24   │    let new_content = [(
+  24   25   │        "filesystem.rs".to_string(),
+       26 ╭+│        format!(
+  25   27 │~│[+    ]        "[-fn test(][<)][- {\\n][+{prefix}]    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}[+}]\\n"
+       28 │+│[+        ][>)][+,]
+  26       -│            .to_string(),
+  27   29   │    )]
+  28   30   │    .into_iter()
+  29   31   │    .collect();
+  30   32   │    let old_content = [(
+  31   33   │        "filesystem.rs".to_string(),
+  32   34  ~│        [+format!(]"[-fn test() {\\n][+{prefix}]    let x = 1;\\n    // old comment — em dash\\n}[+}]\\n"[-.to_string(]),
+  33   35   │    )]
+  34   36   │    .into_iter()
+  35   37   │    .collect();
+  36   38   │    run_pipeline_full(
+
+=== crates/diffuse-tui/src/app/notes/tests.rs ===
+@@ -1,4 +1,6 @@
+        1  +│use std::collections::HashMap;
+        2  +│
+   1    3   │use crate::{
+   2    4   │    app::{AppState, temp_notes_path},
+   3    5   │    core::{
+   4    6   │        PipelineOptions,
+@@ -23,18 +25,20 @@
+  23   25   │+    // new comment — em dash updated
+  24   26   │+    let y = 2;
+  25   27   │ }
+  26   28   │"#;
+       29  +│    let prefix: String = (1..1025).map(|i| format!("line {i}\\n")).collect();
+  27   30   │    let new_content = [(
+  28   31   │        "filesystem.rs".to_string(),
+       32 ╭+│        format!(
+  29   33 │~│[+    ]        "[-fn test(][<)][- {\\n][+{prefix}]    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}[+}]\\n"
+       34 │+│[+        ][>)][+,]
+  30       -│            .to_string(),
+  31   35   │    )]
+  32   36   │    .into_iter()
+  33   37   │    .collect();
+  34   38   │    let old_content = [(
+  35   39   │        "filesystem.rs".to_string(),
+  36   40  ~│        [+format!(]"[-fn test() {\\n][+{prefix}]    let x = 1;\\n    // old comment — em dash\\n}[+}]\\n"[-.to_string(]),
+  37   41   │    )]
+  38   42   │    .into_iter()
+  39   43   │    .collect();
+  40   44   │    run_pipeline_full(
+@@ -303,19 +307,23 @@
+ 303  307   │    );
+ 304  308   │    let file = state.current_file().unwrap().path.clone();
+ 305  309   │    let banner_idx = state.first_row_of_file(state.current_file_idx());
+ 306  310   │
+ 307  311  ~│    // Multi-line range 1025..=1027: [-last line is 1027 ("    let y = 2;")][+compound hash across all selected lines]
+ 308       -│    let last_line_hash = hash_line_content("    let y = 2;");
+      312  +│    let compound_hash = LineHash::from_lines([
+      313  +│        "    let x = 1;",
+      314  +│        "    // new comment — em dash updated",
+      315  +│        "    let y = 2;",
+      316  +│    ]);
+ 309  317   │    let valid_multiline = ReviewNote {
+ 310  318   │        id: "multi-valid".into(),
+ 311  319   │        file: file.clone(),
+ 312  320   │        side: Side::New,
+ 313  321   │        start: 1025,
+ 314  322   │        end: 1027,
+ 315  323   │        text: "multiline note".into(),
+ 316  324   │        created_at: 100,
+ 317  325  ~│        line_hash: Some([-last_line][+compound]_hash),
+ 318  326   │        ..Default::default()
+ 319  327   │    };
+ 320  328   │    add_note(&mut state.notes, &state.notes_key, valid_multiline);
+ 321  329   │    let callouts = state.note_callouts(80);
+@@ -328,10 +336,10 @@
+ 328  336   │        !callouts.contains_key(&banner_idx),
+ 329  337   │        "multiline note anchored to last line must anchor inline, not on file banner"
+ 330  338   │    );
+ 331  339   │
+ 332  340 ╭~│    // If line_hash was for first line [+only ]("    let x = 1;"), it should NOT match[- ][<when]
+ 333  341 │~│    // [>when][+ compound-]anchoring [-against last ][+across the 3-]line[+ range]
+ 334  342   │    state.notes.clear();
+ 335  343   │    let first_line_hash = hash_line_content("    let x = 1;");
+ 336  344   │    let mismatch_multiline = ReviewNote {
+ 337  345   │        id: "multi-mismatch".into(),
+@@ -347,9 +355,9 @@
+ 347  355   │    add_note(&mut state.notes, &state.notes_key, mismatch_multiline);
+ 348  356   │    let callouts_mismatch = state.note_callouts(80);
+ 349  357   │    assert!(
+ 350  358   │        callouts_mismatch.contains_key(&banner_idx),
+ 351  359  ~│        "note with [-first][+single]-line hash must fail [+compound ]anchor [-against last line][+across 3 lines] and be placed on file banner"
+ 352  360   │    );
+ 353  361   │}
+ 354  362   │
+ 355  363   │#[test]
+@@ -1265,4 +1273,182 @@
+1265 1273   │        KeyEvent::new(KeyCode::Char('S'), KeyModifiers::SHIFT),
+1266 1274   │    );
+1267 1275   │    assert!(state.show_source_lines);
+1268 1276   │}
+     1277  +│
+     1278  +│#[test]
+     1279  +│fn test_sticky_banner_note_scrolls_line_by_line_beneath_sticky_header() {
+     1280  +│    let mut state = AppState::new(
+     1281  +│        sample_output(),
+     1282  +│        "test_repo".into(),
+     1283  +│        temp_notes_path(),
+     1284  +│        crate::render::DiffuseTheme::DEFAULT,
+     1285  +│    );
+     1286  +│    let banner_idx = state.first_row_of_file(state.current_file_idx());
+     1287  +│    let file = state.output.files[state.current_file_idx()].path.clone();
+     1288  +│
+     1289  +│    // Add a multi-line note on the banner (unanchored)
+     1290  +│    let note = ReviewNote {
+     1291  +│        id: "banner-multi".into(),
+     1292  +│        file: file.clone(),
+     1293  +│        side: Side::New,
+     1294  +│        start: 9999, // out of range -> unanchored, on file banner
+     1295  +│        end: 9999,
+     1296  +│        text: "Ambiguity guard test: line content matches but chunk is not unique across the file. The uniqueness check prevents false re-anchoring and safely places the note onto the file header banner.".into(),
+     1297  +│        created_at: 100,
+     1298  +│        ..Default::default()
+     1299  +│    };
+     1300  +│    add_note(&mut state.notes, &state.notes_key, note);
+     1301  +│    state.bump_notes();
+     1302  +│
+     1303  +│    let callouts = state.note_callouts(80);
+     1304  +│    assert!(callouts.contains_key(&banner_idx));
+     1305  +│    let note_lines = callouts.get(&banner_idx).unwrap();
+     1306  +│    assert!(
+     1307  +│        note_lines.len() >= 3,
+     1308  +│        "must render into multiple callout lines: got {}",
+     1309  +│        note_lines.len()
+     1310  +│    );
+     1311  +│
+     1312  +│    // At scroll = 0, screen row 0 is the file banner.
+     1313  +│    // Screen row 1 is line 0 of the note ("Ambiguity guard test").
+     1314  +│    // Screen row 2 is line 1 of the note ("uniqueness check").
+     1315  +│    state.scroll = 0;
+     1316  +│    let (lines_0, _, _, _, _) = state.render_diff_viewport_lines(80, 10, 10);
+     1317  +│    assert!(lines_0[0].contains("════"), "row 0 must be file banner");
+     1318  +│    assert!(
+     1319  +│        lines_0[1].contains("Ambiguity guard test"),
+     1320  +│        "row 1 must be note line 0, got: {:?}",
+     1321  +│        lines_0[1]
+     1322  +│    );
+     1323  +│    assert!(
+     1324  +│        lines_0[2].contains("uniqueness check"),
+     1325  +│        "row 2 must be note line 1, got: {:?}",
+     1326  +│        lines_0[2]
+     1327  +│    );
+     1328  +│
+     1329  +│    // Now scroll down by 1 line (scroll = 1):
+     1330  +│    // Sticky banner activates on row 0.
+     1331  +│    // Note line 0 scrolls under the sticky banner.
+     1332  +│    // Screen row 1 must smoothly show note line 1 ("uniqueness check")!
+     1333  +│    state.scroll = 1;
+     1334  +│    let (lines_1, _, _, _, _) = state.render_diff_viewport_lines(80, 10, 10);
+     1335  +│    assert!(lines_1[0].contains("════"), "row 0 must be sticky banner");
+     1336  +│    assert!(
+     1337  +│        lines_1[1].contains("uniqueness check"),
+     1338  +│        "row 1 must smoothly show note line 1 beneath the sticky header, got: {:?}",
+     1339  +│        lines_1[1]
+     1340  +│    );
+     1341  +│
+     1342  +│    // Scroll down by 2 lines (scroll = 2):
+     1343  +│    // Screen row 1 must smoothly show note line 2 ("places the note")!
+     1344  +│    state.scroll = 2;
+     1345  +│    let (lines_2, _, _, _, _) = state.render_diff_viewport_lines(80, 10, 10);
+     1346  +│    assert!(lines_2[0].contains("════"), "row 0 must be sticky banner");
+     1347  +│    assert!(
+     1348  +│        lines_2[1].contains("places the note"),
+     1349  +│        "row 1 must smoothly show note line 2 beneath the sticky header, got: {:?}",
+     1350  +│        lines_2[1]
+     1351  +│    );
+     1352  +│}
+     1353  +│
+     1354  +│#[test]
+     1355  +│fn test_cross_hunk_selection_bridges_and_merges_hunks() {
+     1356  +│    let diff = "\\
+     1357  +│diff --git a/test.rs b/test.rs
+     1358  +│--- a/test.rs
+     1359  +│+++ b/test.rs
+     1360  +│@@ -10,3 +10,3 @@
+     1361  +│ line 10
+     1362  +│-line 11 old
+     1363  +│+line 11 new
+     1364  +│ line 12
+     1365  +│@@ -30,3 +30,3 @@
+     1366  +│ line 30
+     1367  +│-line 31 old
+     1368  +│+line 31 new
+     1369  +│ line 32
+     1370  +│";
+     1371  +│    let file_lines: Vec<String> = (1..=50)
+     1372  +│        .map(|i| {
+     1373  +│            if i == 11 {
+     1374  +│                "line 11 new".to_string()
+     1375  +│            } else if i == 31 {
+     1376  +│                "line 31 new".to_string()
+     1377  +│            } else {
+     1378  +│                format!("line {i}")
+     1379  +│            }
+     1380  +│        })
+     1381  +│        .collect();
+     1382  +│    let content = file_lines.join("\\n") + "\\n";
+     1383  +│    let mut new_map = HashMap::new();
+     1384  +│    new_map.insert("test.rs".to_string(), content.clone());
+     1385  +│
+     1386  +│    // Without notes, pipeline produces 2 hunks: @@ -10,3 @@ and @@ -30,3 @@
+     1387  +│    let base_out = run_pipeline_full(
+     1388  +│        diff,
+     1389  +│        Some(new_map.clone()),
+     1390  +│        None,
+     1391  +│        PipelineOptions::default(),
+     1392  +│    );
+     1393  +│    assert_eq!(
+     1394  +│        base_out.files[0].hunks.len(),
+     1395  +│        2,
+     1396  +│        "must initially have 2 hunks"
+     1397  +│    );
+     1398  +│
+     1399  +│    // Add note spanning lines 11 to 31 (spans both hunks and the gap between them!)
+     1400  +│    let sel_lines: Vec<&str> = file_lines[10..=30].iter().map(|s| s.as_str()).collect();
+     1401  +│    let hash = LineHash::from_lines(sel_lines);
+     1402  +│    let note = ReviewNote {
+     1403  +│        id: "cross-hunk".into(),
+     1404  +│        file: "test.rs".into(),
+     1405  +│        side: Side::New,
+     1406  +│        start: 11,
+     1407  +│        end: 31,
+     1408  +│        text: "Spans across hunk 1 and hunk 2".into(),
+     1409  +│        line_hash: Some(hash),
+     1410  +│        ..Default::default()
+     1411  +│    };
+     1412  +│
+     1413  +│    let mut db = HashMap::new();
+     1414  +│    add_note(&mut db, "test_repo", note);
+     1415  +│
+     1416  +│    let opts = PipelineOptions::default()
+     1417  +│        .with_notes(Some(db.clone()), Some("test_repo".to_string()))
+     1418  +│        .with_visual_context(4);
+     1419  +│
+     1420  +│    let out = run_pipeline_full(diff, Some(new_map), None, opts);
+     1421  +│    // The synthetic context bridges the gap, causing merge_adjacent_hunks to merge
+     1422  +│    // them into 1!
+     1423  +│    assert_eq!(
+     1424  +│        out.files[0].hunks.len(),
+     1425  +│        1,
+     1426  +│        "bridged hunks must merge into a single hunk"
+     1427  +│    );
+     1428  +│
+     1429  +│    let mut state = AppState::new(
+     1430  +│        out,
+     1431  +│        "test_repo".into(),
+     1432  +│        temp_notes_path(),
+     1433  +│        crate::render::DiffuseTheme::DEFAULT,
+     1434  +│    );
+     1435  +│    state.notes = db;
+     1436  +│
+     1437  +│    // The note must anchor inline to line 31, not on the file banner!
+     1438  +│    let banner_idx = state.first_row_of_file(0);
+     1439  +│    let callouts = state.note_callouts(80);
+     1440  +│    assert!(
+     1441  +│        !callouts.contains_key(&banner_idx),
+     1442  +│        "must not be on file banner"
+     1443  +│    );
+     1444  +│
+     1445  +│    let target_row = state.note_target_row(0, &state.notes["test_repo"]["test.rs"][0]);
+     1446  +│    assert_ne!(
+     1447  +│        target_row, banner_idx,
+     1448  +│        "target row must be inside the merged hunk"
+     1449  +│    );
+     1450  +│    assert!(
+     1451  +│        callouts.contains_key(&target_row),
+     1452  +│        "callout must be placed at target row"
+     1453  +│    );
+     1454  +│}
+
+=== crates/diffuse-tui/src/view/diff_grid/tests.rs ===
+@@ -335,9 +335,10 @@
+ 335  335   │        false,
+ 336  336   │        80,
+ 337  337   │        &DiffuseTheme::DEFAULT,
+ 338  338   │    );
+ 339  339  ~│    assert!(contiguous.contains("H2/2 [-· 0 lines ]────"));
+      340  +│    assert!(!contiguous.contains("0 lines"));
+ 340  341   │    assert!(!contiguous.contains("hidden"));
+ 341  342   │
+ 342  343   │    // With content: 2 ctx, 1 del, 4 adds, 1 mod → 6 modified lines (2 context
+ 343  344   │    // lines excluded)
+@@ -371,8 +372,39 @@
+ 371  372   │        &DiffuseTheme::DEFAULT,
+ 372  373   │    );
+ 373  374   │    assert!(expanded.contains("H2/2 · 6 lines: −1 +4 ~1 · 8 more lines: ⬍ · ▲ · ▼ ────"));
+ 374  375   │
+      376  +│    // Zero-change hunk (e.g. synthetic note hunk) -> count badge is omitted
+      377  +│    let zero_hunk = OutputHunk {
+      378  +│        old_start: 10,
+      379  +│        old_count: 5,
+      380  +│        new_start: 10,
+      381  +│        new_count: 5,
+      382  +│        rows: vec![mk(RowKind::Ctx)],
+      383  +│    };
+      384  +│    let zero_div = render_hunk_divider(
+      385  +│        Badge { idx: 0, total: 1 },
+      386  +│        &zero_hunk,
+      387  +│        0,
+      388  +│        false,
+      389  +│        80,
+      390  +│        &DiffuseTheme::DEFAULT,
+      391  +│    );
+      392  +│    assert!(zero_div.contains("H1/1 ────"));
+      393  +│    assert!(!zero_div.contains("0 lines"));
+      394  +│
+      395  +│    // Zero-change hunk with hidden gap -> shows gap without count badge
+      396  +│    let zero_gap_div = render_hunk_divider(
+      397  +│        Badge { idx: 0, total: 1 },
+      398  +│        &zero_hunk,
+      399  +│        30,
+      400  +│        false,
+      401  +│        80,
+      402  +│        &DiffuseTheme::DEFAULT,
+      403  +│    );
+      404  +│    assert!(zero_gap_div.contains("H1/1 · 30 more lines: ▼ ────"));
+      405  +│    assert!(!zero_gap_div.contains("0 lines"));
+      406  +│
+ 375  407   │    // With movs (both source and target count towards modified lines)
+ 376  408   │    h.rows.push(mk(RowKind::Mov));
+ 377  409   │    let with_movs = render_hunk_divider(
+ 378  410   │        Badge { idx: 1, total: 2 },
+

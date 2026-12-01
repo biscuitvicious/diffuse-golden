@@ -1,0 +1,747 @@
+=== crates/diffuse-render/src/ansi.rs ===
+@@ -2,9 +2,12 @@
+   2    2   │//! primitives.
+   3    3   │//!
+   4    4   │//! Enforces that no raw `\\x1b[...]` strings are hardcoded across modules.
+   5    5   │
+   6    6 ╭~│use std::[<fmt::{self, Write};][+{]
+        7 │+│    borrow::Cow,
+        8 │+│[+    ][>fmt::{self, Write][+},]
+        9 │+│[>};]
+   7   10   │
+   8   11   │pub use yansi::{Color, Condition, Paint, Style};
+   9   12   │
+  10   13   │pub const SGR_RESET: &str = "\\x1b[0m";
+@@ -431,6 +434,269 @@
+ 431  434   │    out.push_str(&s[last_copied..]);
+ 432  435   │    out
+ 433  436   │}
+ 434  437   │
+      438  +│/// A tracked SGR cell color: the `None` state of the holding `Option` is
+      439  +│/// the default. Basic SGR colors (`31`, `103`, …) compare equal to their
+      440  +│/// 256-palette twins (`38;5;1`, `48;5;11`, …) — same cell, different
+      441  +│/// spelling.
+      442  +│#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+      443  +│enum SgrColor {
+      444  +│    Fixed(u8),
+      445  +│    Rgb(u8, u8, u8),
+      446  +│}
+      447  +│
+      448  +│/// The tracked subset of SGR cell state relevant to one line.
+      449  +│#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+      450  +│struct SgrState {
+      451  +│    fg: Option<SgrColor>,
+      452  +│    bg: Option<SgrColor>,
+      453  +│    bold: bool,
+      454  +│    dim: bool,
+      455  +│    italic: bool,
+      456  +│    underline: bool,
+      457  +│    strike: bool,
+      458  +│}
+      459  +│
+      460  +│impl SgrState {
+      461  +│    /// Apply one SGR parameter list to the state. Returns `false` when a
+      462  +│    /// parameter falls outside the model (private modes, colons, exotic
+      463  +│    /// codes) — the caller must emit the sequence and stop trusting its
+      464  +│    /// tracked state until a full reset.
+      465  +│    fn apply_params(&mut self, params: &[u32]) -> bool {
+      466  +│        let mut k = 0;
+      467  +│        // `ext_color(38|48)` consumes the mode + color words that follow.
+      468  +│        let ext_color = |k: &mut usize, colored: &mut Option<SgrColor>| -> bool {
+      469  +│            let mode = params.get(*k).copied();
+      470  +│            *k += 1;
+      471  +│            match mode {
+      472  +│                Some(5) => {
+      473  +│                    let n = params.get(*k).copied().unwrap_or(999);
+      474  +│                    *k += 1;
+      475  +│                    if n > 255 {
+      476  +│                        return false;
+      477  +│                    }
+      478  +│                    *colored = Some(SgrColor::Fixed(n as u8));
+      479  +│                    true
+      480  +│                }
+      481  +│                Some(2) => {
+      482  +│                    let mut rgb = [0u8; 3];
+      483  +│                    for c in rgb.iter_mut() {
+      484  +│                        let n = params.get(*k).copied().unwrap_or(999);
+      485  +│                        *k += 1;
+      486  +│                        if n > 255 {
+      487  +│                            return false;
+      488  +│                        }
+      489  +│                        *c = n as u8;
+      490  +│                    }
+      491  +│                    *colored = Some(SgrColor::Rgb(rgb[0], rgb[1], rgb[2]));
+      492  +│                    true
+      493  +│                }
+      494  +│                _ => false,
+      495  +│            }
+      496  +│        };
+      497  +│        while k < params.len() {
+      498  +│            let p = params[k];
+      499  +│            k += 1;
+      500  +│            match p {
+      501  +│                0 => *self = SgrState::default(),
+      502  +│                1 => self.bold = true,
+      503  +│                2 => self.dim = true,
+      504  +│                3 => self.italic = true,
+      505  +│                4 => self.underline = true,
+      506  +│                9 => self.strike = true,
+      507  +│                22 => {
+      508  +│                    self.bold = false;
+      509  +│                    self.dim = false;
+      510  +│                }
+      511  +│                23 => self.italic = false,
+      512  +│                24 => self.underline = false,
+      513  +│                29 => self.strike = false,
+      514  +│                30..=37 => self.fg = Some(SgrColor::Fixed((p - 30) as u8)),
+      515  +│                39 => self.fg = None,
+      516  +│                90..=97 => self.fg = Some(SgrColor::Fixed((p - 90 + 8) as u8)),
+      517  +│                40..=47 => self.bg = Some(SgrColor::Fixed((p - 40) as u8)),
+      518  +│                49 => self.bg = None,
+      519  +│                100..=107 => self.bg = Some(SgrColor::Fixed((p - 100 + 8) as u8)),
+      520  +│                38 => {
+      521  +│                    if !ext_color(&mut k, &mut self.fg) {
+      522  +│                        return false;
+      523  +│                    }
+      524  +│                }
+      525  +│                48 => {
+      526  +│                    if !ext_color(&mut k, &mut self.bg) {
+      527  +│                        return false;
+      528  +│                    }
+      529  +│                }
+      530  +│                _ => return false,
+      531  +│            }
+      532  +│        }
+      533  +│        true
+      534  +│    }
+      535  +│}
+      536  +│
+      537  +│/// Collapse redundant SGR sequences within one terminal line: a sequence
+      538  +│/// whose parameters change nothing about the tracked cell state is dropped.
+      539  +│///
+      540  +│/// Pure deletion machine — output bytes are always a subsequence of input,
+      541  +│/// so rendering can only lose redundancy, never meaning. State starts at
+      542  +│/// the SGR default per call (lines render independently); non-SGR escapes
+      543  +│/// (`\\x1b[K`, …) pass through untouched. Sequences outside the model are
+      544  +│/// emitted verbatim and poison tracking until a full reset, so an exotic
+      545  +│/// code can never cause a later code to be wrongly dropped.
+      546  +│///
+      547  +│/// Streams into any `fmt::Write` sink so renderers never materialize an
+      548  +│/// intermediate string: this is the single implementation backing
+      549  +│/// [`optimize_ansi_line`].
+      550  +│pub fn write_optimized_ansi_line<W: Write>(out: &mut W, line: &str) -> fmt::Result {
+      551  +│    // Parse one `ESC [ … m` body (digits/semicolons only — callers exclude
+      552  +│    // anything else) into parameters. Empty body (`ESC[m`) resets.
+      553  +│    fn parse_params(body: &str) -> Option<Vec<u32>> {
+      554  +│        if body.is_empty() {
+      555  +│            return Some(Vec::new());
+      556  +│        }
+      557  +│        body.split(';')
+      558  +│            .map(|w| {
+      559  +│                if w.is_empty() {
+      560  +│                    Ok(0)
+      561  +│                } else {
+      562  +│                    w.parse::<u32>().map_err(|_| ())
+      563  +│                }
+      564  +│            })
+      565  +│            .collect::<Result<Vec<_>, _>>()
+      566  +│            .ok()
+      567  +│    }
+      568  +│
+      569  +│    let bytes = line.as_bytes();
+      570  +│    let mut last_copied = 0;
+      571  +│    let mut state = SgrState::default();
+      572  +│    // `false` once an unmodeled sequence escapes tracking.
+      573  +│    let mut known = true;
+      574  +│    let mut i = 0;
+      575  +│    while i < bytes.len() {
+      576  +│        // Scan a CSI body. Colons ride along so colon-form SGR (`38:5:1`,
+      577  +│        // which real terminals apply) is recognised as unmodeled rather
+      578  +│        // than silently passed through untracked; anything else ending in
+      579  +│        // a non-`m` final byte is not SGR and passes through untouched.
+      580  +│        let seq_end = if bytes[i] == 0x1b && i + 1 < bytes.len() && bytes[i + 1] == b'[' {
+      581  +│            let mut j = i + 2;
+      582  +│            while j < bytes.len()
+      583  +│                && (bytes[j].is_ascii_digit() || bytes[j] == b';' || bytes[j] == b':')
+      584  +│            {
+      585  +│                j += 1;
+      586  +│            }
+      587  +│            (j < bytes.len() && bytes[j] == b'm').then_some(j)
+      588  +│        } else {
+      589  +│            None
+      590  +│        };
+      591  +│        let Some(j) = seq_end else {
+      592  +│            i += 1;
+      593  +│            continue;
+      594  +│        };
+      595  +│        // Bytes [i..=j]: one SGR-shaped sequence with body [i+2..j].
+      596  +│        let body = &line[i + 2..j];
+      597  +│        // Shared emitter for kept sequences.
+      598  +│        macro_rules! keep {
+      599  +│            () => {
+      600  +│                out.write_str(&line[last_copied..=j])?;
+      601  +│                last_copied = j + 1;
+      602  +│            };
+      603  +│        }
+      604  +│        if body.contains(':') {
+      605  +│            // Unmodeled shape: emit verbatim, poison tracking.
+      606  +│            keep!();
+      607  +│            known = false;
+      608  +│            i = j + 1;
+      609  +│            continue;
+      610  +│        }
+      611  +│        let Some(params) = parse_params(body) else {
+      612  +│            // Unparseable body: emit verbatim, poison tracking.
+      613  +│            keep!();
+      614  +│            known = false;
+      615  +│            i = j + 1;
+      616  +│            continue;
+      617  +│        };
+      618  +│        if !known {
+      619  +│            // Conservatively emit; a full reset re-establishes knowledge.
+      620  +│            keep!();
+      621  +│            if params.iter().all(|&p| p == 0) {
+      622  +│                known = true;
+      623  +│                state = SgrState::default();
+      624  +│            }
+      625  +│            i = j + 1;
+      626  +│            continue;
+      627  +│        }
+      628  +│        let mut sim = state;
+      629  +│        if sim.apply_params(&params) {
+      630  +│            if sim == state {
+      631  +│                // No-op: drop the sequence.
+      632  +│                out.write_str(&line[last_copied..i])?;
+      633  +│                last_copied = j + 1;
+      634  +│            } else {
+      635  +│                keep!();
+      636  +│                state = sim;
+      637  +│            }
+      638  +│        } else {
+      639  +│            keep!();
+      640  +│            known = false;
+      641  +│        }
+      642  +│        i = j + 1;
+      643  +│    }
+      644  +│    out.write_str(&line[last_copied..])?;
+      645  +│    Ok(())
+      646  +│}
+      647  +│
+      648  +│/// Convenience over [`write_optimized_ansi_line`] for callers that need an
+      649  +│/// owned-or-borrowed string: escape-free input borrows (no allocation),
+      650  +│/// anything else builds exactly once through the writer core.
+      651  +│#[must_use]
+      652  +│pub fn optimize_ansi_line(line: &str) -> Cow<'_, str> {
+      653  +│    if !line.contains('\\x1b') {
+      654  +│        return Cow::Borrowed(line);
+      655  +│    }
+      656  +│    let mut out = String::with_capacity(line.len());
+      657  +│    write_optimized_ansi_line(&mut out, line).expect("writing to a String cannot fail");
+      658  +│    Cow::Owned(out)
+      659  +│}
+      660  +│
+      661  +│/// Collapse redundant SGR sequences across a multi-line ANSI document,
+      662  +│/// line by line (each line renders independently, so tracking restarts
+      663  +│/// per line — matching what terminal emulators and the TUI's per-line
+      664  +│/// parser assume). Returns borrowed input when it contains no escapes at
+      665  +│/// all; otherwise rebuilds once through [`write_optimized_ansi_line`].
+      666  +│#[must_use]
+      667  +│pub fn optimize_ansi(output: &str) -> Cow<'_, str> {
+      668  +│    if !output.contains('\\x1b') {
+      669  +│        return Cow::Borrowed(output);
+      670  +│    }
+      671  +│    let mut out: Option<String> = None;
+      672  +│    let mut pos = 0usize;
+      673  +│    for chunk in output.split_inclusive('\\n') {
+      674  +│        let body = chunk.strip_suffix('\\n').unwrap_or(chunk);
+      675  +│        match optimize_ansi_line(body) {
+      676  +│            Cow::Borrowed(_) => {
+      677  +│                if let Some(s) = out.as_mut() {
+      678  +│                    s.push_str(chunk);
+      679  +│                }
+      680  +│            }
+      681  +│            Cow::Owned(opt) => {
+      682  +│                let s = out.get_or_insert_with(|| {
+      683  +│                    let mut v = String::with_capacity(output.len());
+      684  +│                    v.push_str(&output[..pos]);
+      685  +│                    v
+      686  +│                });
+      687  +│                s.push_str(&opt);
+      688  +│                if chunk.len() > body.len() {
+      689  +│                    s.push('\\n');
+      690  +│                }
+      691  +│            }
+      692  +│        }
+      693  +│        pos += chunk.len();
+      694  +│    }
+      695  +│    match out {
+      696  +│        Some(s) => Cow::Owned(s),
+      697  +│        None => Cow::Borrowed(output),
+      698  +│    }
+      699  +│}
+      700  +│
+ 435  701   │#[cfg(test)]
+ 436  702   │mod tests;
+
+=== crates/diffuse-render/src/diff.rs ===
+@@ -9,9 +9,9 @@
+   9    9   │};
+  10   10   │
+  11   11   │use crate::{
+  12   12   │    Badge,
+  13   13  ~│    ansi::{ColorExt, FG_RESET, SGR_RESET, [+optimize_ansi, ]strip_ansi},
+  14   14   │    core::{
+  15   15   │        notes::{ReviewNote, Side as NoteSide, note_anchors_in_file},
+  16   16   │        parse::RowKind,
+  17   17   │        wire::{OutputFile, OutputHunk, OutputNote, OutputRow, PipelineOutput},
+@@ -535,9 +535,11 @@
+ 535  535   │            }
+ 536  536   │        }
+ 537  537   │    }
+ 538  538   │
+ 539       -│    out
+      539  +│    // Drop redundant SGR state transitions per line: identical terminal
+      540  +│    // effect, smaller payload. Wire runs are untouched.
+      541  +│    optimize_ansi(&out).into_owned()
+ 540  542   │}
+ 541  543   │
+ 542  544   │/// Render complete pipeline output in raw mode: flat green/red text with no
+ 543  545   │/// subword highlighting and no mod rows, equivalent to the TUI's `R` (raw diff)
+@@ -648,9 +650,9 @@
+ 648  650   │            row_idx += 1;
+ 649  651   │        }
+ 650  652   │    }
+ 651  653   │
+ 652       -│    out
+      654  +│    optimize_ansi(&out).into_owned()
+ 653  655   │}
+ 654  656   │
+ 655  657   │#[cfg(test)]
+ 656  658   │mod tests;
+
+=== crates/diffuse-render/src/markdown.rs ===
+@@ -6,8 +6,9 @@
+   6    6   │
+   7    7   │use std::borrow::Cow;
+   8    8   │
+   9    9   │use crate::{
+       10  +│    ansi::optimize_ansi,
+  10   11   │    core::{
+  11   12   │        parse::RowKind,
+  12   13   │        wire::{OutputFile, PipelineOutput},
+  13   14   │    },
+@@ -379,9 +380,9 @@
+ 379  380   │        out.push('\\n');
+ 380  381   │        push_md_line(&mut out, "</details>", options.colorize, &theme);
+ 381  382   │    }
+ 382  383   │
+ 383       -│    out
+      384  +│    optimize_ansi(&out).into_owned()
+ 384  385   │}
+ 385  386   │
+ 386  387   │struct MarkdownRenderCtx<'a> {
+ 387  388   │    colorize: bool,
+
+=== crates/diffuse/tests/cli.rs ===
+@@ -743,14 +743,87 @@
+ 743  743   │    assert!(
+ 744  744   │        stdout.contains("@@ -1,2 +1,2 @@"),
+ 745  745   │        "raw output must contain hunk header, got: {stdout}"
+ 746  746   │    );
+ 747  747  ~│    // Number gutter and change type symbols are styled[+: walk SGR]
+      748  +│    // foreground state and assert the symbol renders while its kind color
+      749  +│    // is live (byte adjacency is not asserted — the optimizer legitimately
+      750  +│    // drops redundant repeats, carrying the color forward instead).
+ 748  751   │    assert!(
+ 749       -│        stdout.contains("\\x1b[38;5;120m+") || stdout.contains("\\x1b[38;5;203m-"),
+      752  +│        gutter_symbol_live_color(&stdout, '+', 120) || gutter_symbol_live_color(&stdout, '-', 203),
+ 750  753   │        "change type symbols must be colorized, got: {stdout}"
+ 751  754   │    );
+ 752  755   │    assert!(!stdout.trim_start().starts_with('{'), "must not be JSON");
+      756  +│}
+      757  +│
+      758  +│/// Scan `output` for a gutter line whose change symbol (`+`/`-`) renders
+      759  +│/// while 256-palette foreground `fg` is live. Tracks a tiny subset of SGR
+      760  +│/// (38;5;N, 39/0 resets) — enough to assert visual semantics without
+      761  +│/// depending on exact escape placement.
+      762  +│fn gutter_symbol_live_color(output: &str, symbol: char, fg: u8) -> bool {
+      763  +│    for raw_line in output.lines() {
+      764  +│        let stripped = strip_ansi_codes(raw_line);
+      765  +│        let Some(sym_idx) = stripped.find(symbol) else {
+      766  +│            continue;
+      767  +│        };
+      768  +│        // Only gutter symbols (near line start) count, not code content.
+      769  +│        if sym_idx > 6 {
+      770  +│            continue;
+      771  +│        }
+      772  +│        let mut live_fg: Option<u8> = None;
+      773  +│        let bytes = raw_line.as_bytes();
+      774  +│        let mut i = 0;
+      775  +│        let mut vis_idx = 0usize;
+      776  +│        while i < bytes.len() {
+      777  +│            if bytes[i] == 0x1b && i + 1 < bytes.len() && bytes[i + 1] == b'[' {
+      778  +│                let mut j = i + 2;
+      779  +│                while j < bytes.len() && (bytes[j].is_ascii_digit() || bytes[j] == b';') {
+      780  +│                    j += 1;
+      781  +│                }
+      782  +│                if j < bytes.len() && bytes[j] == b'm' {
+      783  +│                    let body = &raw_line[i + 2..j];
+      784  +│                    let params: Vec<u32> = body.split(';').filter_map(|w| w.parse().ok()).collect();
+      785  +│                    match params.as_slice() {
+      786  +│                        [0] | [] => live_fg = None,
+      787  +│                        [39] => live_fg = None,
+      788  +│                        [38, 5, n] => live_fg = Some(*n as u8),
+      789  +│                        _ => {}
+      790  +│                    }
+      791  +│                    i = j + 1;
+      792  +│                    continue;
+      793  +│                }
+      794  +│            }
+      795  +│            if vis_idx == sym_idx {
+      796  +│                return live_fg == Some(fg);
+      797  +│            }
+      798  +│            vis_idx += raw_line[i..].chars().next().map_or(1, |_c| 1);
+      799  +│            i += raw_line[i..].chars().next().map_or(1, |c| c.len_utf8());
+      800  +│        }
+      801  +│    }
+      802  +│    false
+      803  +│}
+      804  +│
+      805  +│/// Strip `\\x1b[...m` SGR sequences (only) for structural assertions.
+      806  +│fn strip_ansi_codes(s: &str) -> String {
+      807  +│    let bytes = s.as_bytes();
+      808  +│    let mut out = String::with_capacity(s.len());
+      809  +│    let mut i = 0;
+      810  +│    while i < bytes.len() {
+      811  +│        if bytes[i] == 0x1b && i + 1 < bytes.len() && bytes[i + 1] == b'[' {
+      812  +│            let mut j = i + 2;
+      813  +│            while j < bytes.len() && (bytes[j].is_ascii_digit() || bytes[j] == b';') {
+      814  +│                j += 1;
+      815  +│            }
+      816  +│            if j < bytes.len() && bytes[j] == b'm' {
+      817  +│                i = j + 1;
+      818  +│                continue;
+      819  +│            }
+      820  +│        }
+      821  +│        let c = s[i..].chars().next().unwrap_or('\\u{FFFD}');
+      822  +│        out.push(c);
+      823  +│        i += c.len_utf8();
+      824  +│    }
+      825  +│    out
+ 753  826   │}
+ 754  827   │
+ 755  828   │/// `diffuse parse --raw` on a git repo emits raw ANSI diff.
+ 756  829   │#[test]
+
+=== crates/diffuse-render/src/ansi/tests.rs ===
+@@ -119,4 +119,147 @@
+ 119  119   │    assert_ne!(format!("{}", "hello".paint(style)), "hello");
+ 120  120   │
+ 121  121   │    yansi::whenever(Condition::DEFAULT);
+ 122  122   │}
+      123  +│
+      124  +│#[test]
+      125  +│fn test_optimize_ansi_drops_repeated_bg() {
+      126  +│    // The tripled row background from the goldens: second assertion is a
+      127  +│    // no-op and must go; the color change stays.
+      128  +│    let line = "\\x1b[48;2;38;38;38m    assert_eq\\x1b[48;2;38;38;38m\\x1b[38;5;147mlet\\x1b[39m\\x1b[48;2;38;38;38m rest";
+      129  +│    assert_eq!(
+      130  +│        optimize_ansi_line(line).as_ref(),
+      131  +│        "\\x1b[48;2;38;38;38m    assert_eq\\x1b[38;5;147mlet\\x1b[39m rest"
+      132  +│    );
+      133  +│}
+      134  +│
+      135  +│#[test]
+      136  +│fn test_optimize_ansi_keeps_state_changes() {
+      137  +│    let line = "\\x1b[1mBold\\x1b[22m plain \\x1b[9mstruck\\x1b[29m done";
+      138  +│    assert_eq!(optimize_ansi_line(line).as_ref(), line);
+      139  +│}
+      140  +│
+      141  +│#[test]
+      142  +│fn test_optimize_ansi_drops_noop_resets() {
+      143  +│    // FG already default: both the stray {39} and the trailing {0} are
+      144  +│    // no-ops. (Trailing reset with live style is kept — see below.)
+      145  +│    assert_eq!(optimize_ansi_line("plain\\x1b[39m").as_ref(), "plain");
+      146  +│    assert_eq!(optimize_ansi_line("plain\\x1b[0m").as_ref(), "plain");
+      147  +│    assert_eq!(
+      148  +│        optimize_ansi_line("\\x1b[38;5;120mx\\x1b[39m\\x1b[0m").as_ref(),
+      149  +│        "\\x1b[38;5;120mx\\x1b[39m"
+      150  +│    );
+      151  +│}
+      152  +│
+      153  +│#[test]
+      154  +│fn test_optimize_ansi_never_adds_bytes() {
+      155  +│    // Pure deletion machine: no trailing reset is synthesized even with
+      156  +│    // live style — output is always a subsequence of input. (Our emitters
+      157  +│    // terminate every line explicitly, so no leak arises in practice.)
+      158  +│    assert_eq!(
+      159  +│        optimize_ansi_line("\\x1b[38;5;120mabc").as_ref(),
+      160  +│        "\\x1b[38;5;120mabc"
+      161  +│    );
+      162  +│}
+      163  +│
+      164  +│#[test]
+      165  +│fn test_optimize_ansi_tracks_dim_separate_from_bold() {
+      166  +│    // 22 clears both bold and dim: the second 22 is redundant, and bold
+      167  +│    // set while dim is live must still emit.
+      168  +│    assert_eq!(
+      169  +│        optimize_ansi_line("\\x1b[2mdim\\x1b[22m\\x1b[22m").as_ref(),
+      170  +│        "\\x1b[2mdim\\x1b[22m"
+      171  +│    );
+      172  +│    assert_eq!(
+      173  +│        optimize_ansi_line("\\x1b[2m\\x1b[1mboth\\x1b[22m").as_ref(),
+      174  +│        "\\x1b[2m\\x1b[1mboth\\x1b[22m"
+      175  +│    );
+      176  +│}
+      177  +│
+      178  +│#[test]
+      179  +│fn test_optimize_ansi_basic_and_extended_color_equivalence() {
+      180  +│    // 31 and 38;5;1 address the same cell color: the repeat drops.
+      181  +│    assert_eq!(
+      182  +│        optimize_ansi_line("\\x1b[38;5;1m\\x1b[31mred").as_ref(),
+      183  +│        "\\x1b[38;5;1mred"
+      184  +│    );
+      185  +│    assert_eq!(
+      186  +│        optimize_ansi_line("\\x1b[41m\\x1b[48;5;1mbg").as_ref(),
+      187  +│        "\\x1b[41mbg"
+      188  +│    );
+      189  +│}
+      190  +│
+      191  +│#[test]
+      192  +│fn test_optimize_ansi_unknown_codes_force_conservative_mode() {
+      193  +│    // 7 (reverse video) is outside the model: keep it, and keep
+      194  +│    // everything after it until a full reset re-establishes knowledge.
+      195  +│    assert_eq!(
+      196  +│        optimize_ansi_line("\\x1b[7m\\x1b[31m\\x1b[31m\\x1b[0m\\x1b[31mok").as_ref(),
+      197  +│        "\\x1b[7m\\x1b[31m\\x1b[31m\\x1b[0m\\x1b[31mok"
+      198  +│    );
+      199  +│}
+      200  +│
+      201  +│#[test]
+      202  +│fn test_optimize_ansi_passes_through_non_sgr() {
+      203  +│    // Erase-line and friends are not SGR: untouched, state undisturbed.
+      204  +│    assert_eq!(
+      205  +│        optimize_ansi_line("ab\\x1b[K\\x1b[31mcd").as_ref(),
+      206  +│        "ab\\x1b[K\\x1b[31mcd"
+      207  +│    );
+      208  +│    assert_eq!(optimize_ansi_line("").as_ref(), "");
+      209  +│    assert_eq!(optimize_ansi_line("plain text").as_ref(), "plain text");
+      210  +│}
+      211  +│
+      212  +│#[test]
+      213  +│fn test_optimize_ansi_fused_and_empty_reset() {
+      214  +│    // Fused italic+color kept whole; bare ESC[m resets.
+      215  +│    assert_eq!(
+      216  +│        optimize_ansi_line("\\x1b[3;38;5;203mx\\x1b[23m\\x1b[39m").as_ref(),
+      217  +│        "\\x1b[3;38;5;203mx\\x1b[23m\\x1b[39m"
+      218  +│    );
+      219  +│    assert_eq!(optimize_ansi_line("x\\x1b[m").as_ref(), "x");
+      220  +│}
+      221  +│
+      222  +│#[test]
+      223  +│fn test_optimize_ansi_multiline_and_fast_paths() {
+      224  +│    // No escapes at all: borrowed, byte-identical.
+      225  +│    let plain = "no escapes\\nhere\\n";
+      226  +│    assert!(matches!(
+      227  +│        optimize_ansi(plain),
+      228  +│        std::borrow::Cow::Borrowed(_)
+      229  +│    ));
+      230  +│    // Mixed lines: only the redundant line is rewritten, endings kept.
+      231  +│    let doc = "plain\\n\\x1b[48;5;1m\\x1b[48;5;1mbg\\x1b[0m\\ntail";
+      232  +│    assert_eq!(
+      233  +│        optimize_ansi(doc).as_ref(),
+      234  +│        "plain\\n\\x1b[48;5;1mbg\\x1b[0m\\ntail"
+      235  +│    );
+      236  +│    // Fully clean input rebuilds identically through the writer core (the
+      237  +│    // Borrowed fast path covers escape-free input only).
+      238  +│    let clean = "\\x1b[31mred\\x1b[39m\\n";
+      239  +│    assert_eq!(optimize_ansi(clean).as_ref(), clean);
+      240  +│}
+      241  +│
+      242  +│#[test]
+      243  +│fn test_write_optimized_ansi_line_matches_cow() {
+      244  +│    // The writer core and the Cow convenience wrapper must agree exactly
+      245  +│    // on every input class: kept, dropped, unknown, and plain.
+      246  +│    let inputs = [
+      247  +│        "",
+      248  +│        "plain text",
+      249  +│        "\\x1b[48;2;38;38;38m    assert_eq\\x1b[48;2;38;38;38m\\x1b[38;5;147mlet\\x1b[39m rest",
+      250  +│        "\\x1b[1mBold\\x1b[22m plain \\x1b[9mstruck\\x1b[29m done\\x1b[0m",
+      251  +│        "\\x1b[7m\\x1b[31m\\x1b[31m\\x1b[0m\\x1b[31mok",
+      252  +│        "ab\\x1b[K\\x1b[31mcd",
+      253  +│        "\\x1b[3;38;5;203mx\\x1b[23m\\x1b[39m",
+      254  +│        "\\x1b[38;5;1m\\x1b[31mred",
+      255  +│    ];
+      256  +│    for input in inputs {
+      257  +│        let mut buf = String::new();
+      258  +│        write_optimized_ansi_line(&mut buf, input).expect("String write");
+      259  +│        assert_eq!(
+      260  +│            buf,
+      261  +│            optimize_ansi_line(input).as_ref(),
+      262  +│            "writer/Cow agree for {input:?}"
+      263  +│        );
+      264  +│    }
+      265  +│}
+
+=== crates/diffuse-render/src/diff/tests.rs ===
+@@ -52,10 +52,18 @@
+  52   52   │    // Must contain @@ hunk header
+  53   53   │    assert!(rendered.contains("@@ -1,2 +1,2 @@"));
+  54   54   │    // Must contain colorized number gutter
+  55   55   │    assert!(rendered.contains("\\x1b[38;5;120m") || rendered.contains("\\x1b[38;5;203m"));
+  56   56  ~│    // Must contain colorized change symbols + / -[+ : gutter symbol renders]
+       57  +│    // on a colorized line (byte adjacency is not asserted — the optimizer
+       58  +│    // legitimately drops redundant repeats, carrying the color forward).
+       59  +│    let stripped = strip_ansi(&rendered);
+       60 ╭+│[+    ][>assert!(]
+       61 │+│        stripped
+       62 │+│            .lines()
+  57   63 │~│[+        ]    [<assert!(][-rendered][+.any(|l| l].contains("[-\\x1b[38;5;120m][+ 1 ]+") || [-rendered][+l].contains("[-\\x1b[38;5;203m][+ 1 ]-"))[<;][+,]
+       64 │+│        "raw output must gutter-mark the change, got: {stripped:.300}"
+       65 │+│[+    )][>;]
+  58   66   │    // No mod ~ symbols in diff rows
+  59   67   │    let diff_body: Vec<_> = rendered.lines().skip(1).collect();
+  60   68   │    for line in &diff_body {
+  61   69   │        assert!(!line.contains("\\x1b[38;5;214m~"));
+
+=== crates/diffuse-tui/src/app/render.rs ===
+@@ -8,9 +8,11 @@
+   8    8   │};
+   9    9   │
+  10   10   │use crate::{
+  11   11   │    core::parse::RowKind,
+       12 ╭+│[+    ][>render::{]
+  12   13 │~│[+    ]    [<render::{]ColorExt, [+ansi::optimize_ansi, ]render_raw_row, render_row_segment, slice_by_visual_width[<},][+,]
+       14 │+│[+    ][>},]
+  13   15   │    types::{FlatRowKind, StickyHeaderInfo, StickyHunkInfo},
+  14   16   │    view::{
+  15   17   │        bottom_ribbon_lines, clamp_or_pad_ansi,
+  16   18   │        header::{render_bottom_ribbon, render_header_bar, render_status_bar, status_bar_line},
+@@ -200,9 +202,11 @@
+ 200  202   │            } else {
+ 201  203   │                out.push_str("\\x1b[0m");
+ 202  204   │            }
+ 203  205   │        }
+ 204       -│        out
+      206  +│        // Drop redundant SGR state frame-wide (grid, header, ribbon,
+      207  +│        // modals): identical terminal effect per line, smaller payload.
+      208  +│        optimize_ansi(&out).into_owned()
+ 205  209   │    }
+ 206  210   │
+ 207  211   │    /// Switch between the visual (reflowed) and raw unified-diff
+ 208  212   │    /// representations, anchoring the cursor at its exact line: capture
+@@ -589,9 +593,9 @@
+ 589  593   │        }
+ 590  594   │
+ 591  595   │        let paragraph_lines: Vec<ratatui::text::Line> = grid_lines
+ 592  596   │            .into_iter()
+ 593  597  ~│            .map(|l| crate::view::ansi_to_ratatui_line([+optimize_ansi(]&l[+).as_ref()]))
+ 594  598   │            .collect();
+ 595  599   │        let diff_bg = crate::view::to_color(self.theme.palette.bg_base);
+ 596  600   │        let diff_fg = crate::view::to_color(self.theme.palette.text);
+ 597  601   │        f.render_widget(
+
+=== crates/diffuse-tui/src/app/tests.rs ===
+@@ -375,16 +375,21 @@
+ 375  375   │    assert!(sep.is_some());
+ 376  376   │
+ 377  377   │    let frame = state.render_frame(120, 40);
+ 378  378   │    assert!(frame.contains("@@ -1025,6 +1025,8 @@"), "raw @@ header");
+ 379       -│    assert!(
+      379  +│    // Raw markers render in kind colors. Asserted on visible text plus
+      380  +│    // live color, not byte adjacency (the optimizer drops redundant
+      381  +│    // repeats, carrying the color forward instead).
+ 380  382  ~│[-    ]    [-frame.contains][+for ]([+marker, color) in [("-", ]"\\x1b[38;5;203m[--\\x1b[39m\\x1b[23m][+"), ("+", "]\\x1b[38;5;[-203][+120]m")[-,][+] {]
+ 381       -│        "raw deleted lines render red marker and red text"
+ 382       -│    );
+      383  +│        let raw_line = frame
+      384  +│            .lines()
+      385  +│            .find(|l| crate::render::ansi::strip_ansi(l).contains(marker) && l.contains("comment"))
+      386  +│            .unwrap_or_else(|| panic!("raw {marker} marker line must render"));
+ 383  387   │[+    ]    assert!(
+ 384       -│        frame.contains("\\x1b[38;5;120m+\\x1b[39m\\x1b[23m\\x1b[38;5;120m"),
+      388  +│            raw_line.contains(color),
+ 385  389  ~│[+    ]        "raw [-added][+{marker}] lines render [-green][+{color}] marker and [-green ]text[+: {raw_line:?}]"
+ 386  390   │[+    ]    );
+      391  +│    }
+ 387  392   │}
+ 388  393   │
+ 389  394   │#[test]
+ 390  395   │fn test_raw_diff_toggle_anchors_cursor() {
+@@ -5360,4 +5365,29 @@
+5360 5365   │            "shown secondary cell {x} must use the same bg"
+5361 5366   │        );
+5362 5367   │    }
+5363 5368   │}
+     5369  +│
+     5370  +│#[test]
+     5371  +│fn test_tui_frames_emit_optimal_ansi() {
+     5372  +│    // The TUI must not emit redundant SGR state: every frame line is
+     5373  +│    // already a fixed point of the optimizer (no-op codes would bloat
+     5374  +│    // every keystroke's worth of terminal bytes).
+     5375  +│    let mut state = AppState::new(
+     5376  +│        sample_output(),
+     5377  +│        "test_repo".into(),
+     5378  +│        temp_notes_path(),
+     5379  +│        crate::render::DiffuseTheme::DEFAULT,
+     5380  +│    );
+     5381  +│    for (w, h) in [(100, 30), (80, 24), (48, 24)] {
+     5382  +│        let frame = state.render_frame(w, h);
+     5383  +│        for line in frame.lines() {
+     5384  +│            let optimized = crate::render::ansi::optimize_ansi(line);
+     5385  +│            assert_eq!(
+     5386  +│                optimized.as_ref(),
+     5387  +│                line,
+     5388  +│                "frame line carries redundant SGR at {w}x{h}: {line:?}"
+     5389  +│            );
+     5390  +│        }
+     5391  +│        state.move_down();
+     5392  +│    }
+     5393  +│}
+
+=== crates/diffuse-tui/src/app/geometry/tests.rs ===
+@@ -175,11 +175,15 @@
+ 175  175   │        "long line should produce 3+ visual segments in raw mode"
+ 176  176   │    );
+ 177  177   │
+ 178  178   │    let frame = state.render_frame(50, 20);
+      179  +│    let raw_line = frame
+      180  +│        .lines()
+      181  +│        .find(|l| crate::render::ansi::strip_ansi(l).contains("+very long line"))
+      182  +│        .expect("segment 0 must start with gutter line number and + marker followed by green text");
+ 179  183   │    assert!(
+ 180  184  ~│        [-frame][+raw_line].contains("\\x1b[38;5;120m[-+\\x1b[39m\\x1b[23m\\x1b[38;5;120mvery long line]"),
+ 181       -│        "segment 0 must start with gutter line number and + marker followed by green text"
+      185  +│        "marker and text must render green: {raw_line:?}"
+ 182  186   │    );
+ 183  187   │    assert!(
+ 184  188   │        frame.contains("\\x1b[38;5;242m      \\x1b[39m\\x1b[38;5;120m"),
+ 185  189   │        "continuation segments must start with 6-space gutter and green foreground"
+
+=== crates/diffuse-tui/src/view/modals/tests.rs ===
+@@ -815,4 +815,24 @@
+ 815  815   │        " ",
+ 816  816   │        "Col 49 must be 1 char right margin (symmetric!)"
+ 817  817   │    );
+ 818  818   │}
+      819  +│
+      820  +│#[test]
+      821  +│fn test_optimized_ansi_parses_identically() {
+      822  +│    // The SGR optimizer must preserve terminal effect exactly: parsing the
+      823  +│    // optimized line must yield the same ratatui spans as the original.
+      824  +│    let lines = [
+      825  +│        "\\x1b[48;2;38;38;38m    assert_eq\\x1b[48;2;38;38;38m\\x1b[38;5;147mlet\\x1b[39m\\x1b[48;2;38;38;38m rest\\x1b[0m",
+      826  +│        "\\x1b[1mBold\\x1b[22m plain \\x1b[9mstruck\\x1b[29m done\\x1b[0m",
+      827  +│        "\\x1b[3;38;5;203mgutter\\x1b[23m\\x1b[39m plain",
+      828  +│        "\\x1b[38;5;120m\\x1b[38;5;120mdouble set\\x1b[0m",
+      829  +│    ];
+      830  +│    for line in lines {
+      831  +│        let optimized = crate::render::ansi::optimize_ansi_line(line);
+      832  +│        assert_eq!(
+      833  +│            ansi_to_ratatui_line(optimized.as_ref()),
+      834  +│            ansi_to_ratatui_line(line),
+      835  +│            "optimized parse must match for {line:?}"
+      836  +│        );
+      837  +│    }
+      838  +│}
+

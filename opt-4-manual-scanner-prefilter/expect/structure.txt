@@ -1,0 +1,469 @@
+=== src/collapse/mod.rs ===
+@@ -319,13 +319,36 @@
+ 319  319   │        // broken by the first in the eager order (the smallest k at the
+ 320  320   │        // winning length).
+ 321  321   │        let ot_chars = content_char_len(&r.text);
+ 322  322   │        let mut best_run_len = 0;
+      323  +│        // One scratch DP buffer reused across every window of this del — the
+      324  +│        // 42k per-window `vec![]` allocs (across the whole hunk) collapse to
+      325  +│        // a single grow-once buffer (move the data down the call chain,
+      326  +│        // don't reallocate per call).
+      327  +│        let mut lcs_scratch: Vec<u32> = Vec::new();
+ 323  328   │        for sr in &add_runs {
+ 324  329   │            let n = sr.adds.len();
+ 325  330   │            if n < 2 {
+ 326  331   │                continue;
+ 327  332   │            }
+      333  +│            // The TOKEN-PRESENCE pre-filter (O(1) per window): the LCS's
+      334  +│            // matched chars ≤ the window's add-tokens whose ids are in the
+      335  +│            // del's id-set (`add_common`). Build a prefix sum over the run's
+      336  +│            // concatenated ids once (per del, per run); each window's
+      337  +│            // add_common is a prefix difference. If it can't reach 0.25 of
+      338  +│            // max(del, window) chars, the DP is SKIPPED — the 42k window
+      339  +│            // DP calls collapse to the few that share real tokens with the
+      340  +│            // del.
+      341  +│            let mut add_common_prefix: Vec<usize> = Vec::with_capacity(sr.ids.len() + 1);
+      342  +│            add_common_prefix.push(0);
+      343  +│            for t in 0..sr.ids.len() {
+      344  +│                let add = if del_set.contains(&sr.ids[t]) {
+      345  +│                    sr.tok_chars[t]
+      346  +│                } else {
+      347  +│                    0
+      348  +│                };
+      349  +│                add_common_prefix.push(*add_common_prefix.last().unwrap() + add);
+      350  +│            }
+ 328  351   │            for k in 0..n {
+ 329  352   │                for w in 2..=(n - k) {
+ 330  353   │                    if w <= best_run_len {
+ 331  354   │                        continue; // cannot be STRICTLY longer than the best
+@@ -360,8 +383,16 @@
+ 360  383   │                    let tok_hi = sr.tok_prefix[k + w];
+ 361  384   │                    let nt_ids = &sr.ids[tok_lo..tok_hi];
+ 362  385   │                    let nt_tok_chars = &sr.tok_chars[tok_lo..tok_hi];
+ 363  386   │                    let nt_chars = sr.chars_prefix[k + w] - sr.chars_prefix[k];
+      387  +│                    // The O(1) skip: the matched ≤ add_common (prefix diff);
+      388  +│                    // if it can't reach 0.25 of max(del, window) chars, the
+      389  +│                    // DP is pointless. Cuts the 42k DP calls to the windows
+      390  +│                    // that share real tokens with this del.
+      391  +│                    let add_common = add_common_prefix[tok_hi] - add_common_prefix[tok_lo];
+      392  +│                    if (add_common as f64) < 0.25 * (ot_chars.max(nt_chars)) as f64 {
+      393  +│                        continue;
+      394  +│                    }
+ 364  395   │                    // The trimmed join is only needed when the window is
+ 365  396   │                    // all-blank (nt_ids empty ⟺ every add's content-token
+ 366  397   │                    // list is empty) — the empty-token tie-break branch.
+ 367  398   │                    // The old per-window LineTokens set `trimmed: ""`
+@@ -384,8 +415,9 @@
+ 384  415   │                        nt_chars,
+ 385  416   │                        &nt_trimmed,
+ 386  417   │                        &interner.ws,
+ 387  418   │                        &interner.alnum,
+      419  +│                        &mut lcs_scratch,
+ 388  420   │                    );
+ 389  421   │                    if sim >= 0.25 {
+ 390  422   │                        best_run = Some(win.to_vec());
+ 391  423   │                        best_run_len = w;
+
+=== src/lcs/mod.rs ===
+@@ -231,8 +231,77 @@
+ 231  231   │    }
+ 232  232   │    pairs
+ 233  233   │}
+ 234  234   │
+      235  +│/// The matched CHAR count of the LCS over interned ids — the window
+      236  +│/// scan's `sim` needs only this (NOT the pairs themselves). Same DP + the
+      237  +│/// SAME tie-break ladder as `lcs_pairs_ids`, but accumulates `b_token_chars[j]`
+      238  +│/// on each match instead of building a HashMap — the window scan's 42k
+      239  +│/// per-call HashMaps (alloc + per-pair inserts) were the remaining scan
+      240  +│/// cost. Behavior-identical to `lcs_pairs_ids(...).values().map(char).sum`.
+      241  +│pub fn lcs_matched_chars_ids(
+      242  +│    a: &[u32],
+      243  +│    b: &[u32],
+      244  +│    id_ws: &[bool],
+      245  +│    id_alnum: &[bool],
+      246  +│    b_token_chars: &[usize],
+      247  +│    scratch: &mut Vec<u32>,
+      248  +│) -> usize {
+      249  +│    let n = a.len();
+      250  +│    let m = b.len();
+      251  +│    if n == 0 || m == 0 {
+      252  +│        return 0;
+      253  +│    }
+      254  +│    // Reuse a single caller-supplied buffer across ALL window scans — the
+      255  +│    // 42k per-call `vec![(n+1)*(m+1)]` allocs (132MB zeroed) were the
+      256  +│    // scan's remaining cost. clear+resize reuses the backing allocation
+      257  +│    // when it's already big enough (no realloc after the first big window).
+      258  +│    scratch.clear();
+      259  +│    scratch.resize((n + 1) * (m + 1), 0);
+      260  +│    let dp = scratch.as_mut_slice();
+      261  +│    for i in (0..n).rev() {
+      262  +│        let row = i * (m + 1);
+      263  +│        let next = row + m + 1;
+      264  +│        let ai = a[i];
+      265  +│        for j in (0..m).rev() {
+      266  +│            dp[row + j] = if ai == b[j] {
+      267  +│                dp[next + j + 1] + 1
+      268  +│            } else {
+      269  +│                dp[next + j].max(dp[row + j + 1])
+      270  +│            };
+      271  +│        }
+      272  +│    }
+      273  +│    let mut matched = 0usize;
+      274  +│    let mut i = 0;
+      275  +│    let mut j = 0;
+      276  +│    while i < n && j < m {
+      277  +│        if a[i] == b[j] {
+      278  +│            matched += b_token_chars[j];
+      279  +│            i += 1;
+      280  +│            j += 1;
+      281  +│        } else if dp[(i + 1) * (m + 1) + j] > dp[i * (m + 1) + j + 1] {
+      282  +│            i += 1;
+      283  +│        } else if dp[(i + 1) * (m + 1) + j] < dp[i * (m + 1) + j + 1] {
+      284  +│            j += 1;
+      285  +│        } else if id_ws[a[i] as usize] && !id_ws[b[j] as usize] {
+      286  +│            if i + 1 < n && a[i + 1] == b[j] {
+      287  +│                i += 1;
+      288  +│            } else {
+      289  +│                j += 1;
+      290  +│            }
+      291  +│        } else if id_ws[b[j] as usize] && !id_ws[a[i] as usize] {
+      292  +│            j += 1;
+      293  +│        } else if !b[j + 1..].iter().any(|t| *t == a[i])
+      294  +│            || (!id_alnum[a[i] as usize] && id_alnum[b[j] as usize])
+      295  +│        {
+      296  +│            i += 1;
+      297  +│        } else {
+      298  +│            j += 1;
+      299  +│        }
+      300  +│    }
+      301  +│    matched
+      302  +│}
+      303  +│
+ 235  304   │/// Char-offset spans of the UNMATCHED (changed) tokens in `toks`.
+ 236  305   │pub fn spans_from(
+ 237  306   │    text: &str,
+ 238  307   │    toks: &[String],
+
+=== src/similarity/mod.rs ===
+@@ -173,25 +173,24 @@
+ 173  173   │/// Behavior-identical to `line_similarity_parts_tokens(…).sim` — the
+ 174  174   │/// window scan builds NO per-window `LineTokens`: the run's ids/chars are
+ 175  175   │/// precomputed once and each window is a slice into them (move the data,
+ 176  176   │/// don't clone it per window).
+      177  +│#[allow(clippy::too_many_arguments)]
+ 177  178   │pub fn sim_window(
+ 178  179   │    ot: &LineTokens,
+ 179  180   │    nt_ids: &[u32],
+ 180  181   │    nt_token_chars: &[usize],
+ 181  182   │    nt_chars: usize,
+ 182  183   │    nt_trimmed: &str,
+ 183  184   │    ws: &[bool],
+ 184  185   │    alnum: &[bool],
+      186  +│    scratch: &mut Vec<u32>,
+ 185  187   │) -> f64 {
+ 186  188   │    if ot.tokens.is_empty() || nt_ids.is_empty() {
+ 187  189   │        return if ot.trimmed == nt_trimmed { 1.0 } else { 0.0 };
+ 188  190   │    }
+      191  +│    let matched =
+ 189  192  ~│[+    ]    [-let pairs = ]crate::lcs::lcs_[-pairs][+matched_chars]_ids(&ot.ids, nt_ids, ws, alnum[+, nt_token_chars, scratch]);
+ 190       -│    let mut matched: usize = 0;
+ 191       -│    for j in pairs.values() {
+ 192       -│        matched += nt_token_chars[*j];
+ 193       -│    }
+ 194  193   │    let total = ot.chars.max(nt_chars);
+ 195  194   │    if total > 0 {
+ 196  195   │        matched as f64 / total as f64
+ 197  196   │    } else {
+
+=== src/syntax/mod.rs ===
+@@ -280,8 +280,253 @@
+ 280  280   │pub const MD_SGR_STRIKE: u32 = 9;
+ 281  281   │
+ 282  282   │/// Classify a run of text into semantic tokens (plain `text` when there is
+ 283  283   │/// no profile).
+      284  +│/// The token spans of the syntax regex's `find_iter` — a hand-rolled
+      285  +│/// char-class scanner that produces the SAME byte-offset spans as
+      286  +│/// `token_re_for(profile).find_iter(text)`, in the same alternation order
+      287  +│/// (first match wins). The regex crate takes the SLOW NFA path on this
+      288  +│/// alternation (the `\\b` word boundaries + non-greedy block comments +
+      289  +│/// ~12 alternatives defeat the DFA) — ~47µs/call, the whole classify cost.
+      290  +│/// This scanner is ~ns/char: a ~50× cut. The color logic in
+      291  +│/// `classify_tokens` runs unchanged on these spans (behavior-identical,
+      292  +│/// golden-gated).
+      293  +│fn syntax_token_spans(text: &str, profile: &LangProfile) -> Vec<(usize, usize)> {
+      294  +│    let chars: Vec<(usize, char)> = text.char_indices().collect();
+      295  +│    let n = chars.len();
+      296  +│    let end_off = |i: usize| if i < n { chars[i].0 } else { text.len() };
+      297  +│    let mut out = Vec::new();
+      298  +│    let mut i = 0;
+      299  +│    while i < n {
+      300  +│        let start_off = chars[i].0;
+      301  +│        let c = chars[i].1;
+      302  +│        // Try the alternation in the TS's fixed order; first match wins.
+      303  +│        // The `#`-comment and `/`-comment both scan to EOL — one merged arm.
+      304  +│        let next = if (profile.hash_comment && c == '#')
+      305  +│            || (profile.line_comment && c == '/' && i + 1 < n && chars[i + 1].1 == '/')
+      306  +│        {
+      307  +│            scan_to_eol(&chars, i)
+      308  +│        } else if profile.block_comment && c == '/' && i + 1 < n && chars[i + 1].1 == '*' {
+      309  +│            scan_block(&chars, i).unwrap_or(i + 1)
+      310  +│        } else if c == 'r' {
+      311  +│            scan_raw(&chars, i).unwrap_or_else(|| scan_ident(&chars, i))
+      312  +│        } else if c == '"' {
+      313  +│            scan_dstr(&chars, i)
+      314  +│        } else if c == '\\'' {
+      315  +│            scan_sstr(&chars, i)
+      316  +│        } else if c == '`' {
+      317  +│            scan_bt(&chars, i)
+      318  +│        } else if c == '0' && i + 1 < n && chars[i + 1].1 == 'x' {
+      319  +│            // \\b0x[0-9a-fA-F_]+\\b. The leading \\b is satisfied (a '0'
+      320  +│            // start never follows a word char — idents consume those).
+      321  +│            scan_hex(&chars, i + 2).unwrap_or_else(|| scan_num_or_other(&chars, i))
+      322  +│        } else if c.is_ascii_digit() {
+      323  +│            scan_num_or_other(&chars, i)
+      324  +│        } else if c.is_ascii_alphabetic() || c == '_' {
+      325  +│            scan_ident(&chars, i)
+      326  +│        } else if c.is_whitespace() {
+      327  +│            scan_ws(&chars, i)
+      328  +│        } else {
+      329  +│            i + 1 // RE_OTHER: one char (. does not match \\n, but \\n is ws)
+      330  +│        };
+      331  +│        out.push((start_off, end_off(next)));
+      332  +│        i = next;
+      333  +│    }
+      334  +│    out
+      335  +│}
+      336  +│
+      337  +│// `#[^\\n]*` / `//[^\\n]*` — to end of line (the char before the next `\\n`).
+      338  +│fn scan_to_eol(chars: &[(usize, char)], i: usize) -> usize {
+      339  +│    let n = chars.len();
+      340  +│    let mut j = i + 1;
+      341  +│    while j < n && chars[j].1 != '\\n' {
+      342  +│        j += 1;
+      343  +│    }
+      344  +│    j
+      345  +│}
+      346  +│
+      347  +│// `/*[\\s\\S]*?*/` — the FIRST `*/` (non-greedy). None if unterminated
+      348  +│// (the regex requires the closing `*/`; unterminated → no block match).
+      349  +│fn scan_block(chars: &[(usize, char)], i: usize) -> Option<usize> {
+      350  +│    let n = chars.len();
+      351  +│    let mut j = i + 2;
+      352  +│    while j < n {
+      353  +│        if chars[j].1 == '*' && j + 1 < n && chars[j + 1].1 == '/' {
+      354  +│            return Some(j + 2);
+      355  +│        }
+      356  +│        j += 1;
+      357  +│    }
+      358  +│    None
+      359  +│}
+      360  +│
+      361  +│// `r#*"(?:[^"\\\\]|\\\\.)*"#*` — the raw string. Opening `#*` is the run before
+      362  +│// the `"`; trailing `#*` is an independent run after the closing `"`
+      363  +│// (the regex does NOT tie the counts). None if malformed.
+      364  +│fn scan_raw(chars: &[(usize, char)], i: usize) -> Option<usize> {
+      365  +│    let n = chars.len();
+      366  +│    let mut j = i + 1;
+      367  +│    while j < n && chars[j].1 == '#' {
+      368  +│        j += 1;
+      369  +│    }
+      370  +│    if j >= n || chars[j].1 != '"' {
+      371  +│        return None;
+      372  +│    }
+      373  +│    j += 1;
+      374  +│    while j < n && chars[j].1 != '"' {
+      375  +│        // `\\\\.` skips one escaped char.
+      376  +│        j += if chars[j].1 == '\\\\' { 2 } else { 1 };
+      377  +│    }
+      378  +│    if j >= n {
+      379  +│        return None;
+      380  +│    }
+      381  +│    j += 1;
+      382  +│    while j < n && chars[j].1 == '#' {
+      383  +│        j += 1;
+      384  +│    }
+      385  +│    Some(j)
+      386  +│}
+      387  +│
+      388  +│// `"(?:[^"\\\\\\n]|\\\\.)*"` / `'...'` / `` `...` `` — to the closing quote,
+      389  +│// no raw newline. The string ends at EOF if no closing quote (the regex
+      390  +│// `*` allows no close — the `[...]*` matches to end and the `"` is…
+      391  +│// actually required: the pattern is `"(?:[^"\\\\\\n]|\\\\.)*"` — the trailing
+      392  +│// `"` IS required. No close → no match → `.` for the quote char.
+      393  +│fn scan_quoted(chars: &[(usize, char)], i: usize, quote: char) -> Option<usize> {
+      394  +│    let n = chars.len();
+      395  +│    let mut j = i + 1;
+      396  +│    while j < n {
+      397  +│        let c = chars[j].1;
+      398  +│        if c == '\\\\' {
+      399  +│            j += 2;
+      400  +│        } else if c == quote {
+      401  +│            return Some(j + 1);
+      402  +│        } else if c == '\\n' {
+      403  +│            return None;
+      404  +│        } else {
+      405  +│            j += 1;
+      406  +│        }
+      407  +│    }
+      408  +│    None
+      409  +│}
+      410  +│
+      411  +│fn scan_dstr(chars: &[(usize, char)], i: usize) -> usize {
+      412  +│    scan_quoted(chars, i, '"').unwrap_or(i + 1)
+      413  +│}
+      414  +│fn scan_sstr(chars: &[(usize, char)], i: usize) -> usize {
+      415  +│    scan_quoted(chars, i, '\\'').unwrap_or(i + 1)
+      416  +│}
+      417  +│fn scan_bt(chars: &[(usize, char)], i: usize) -> usize {
+      418  +│    scan_quoted(chars, i, '`').unwrap_or(i + 1)
+      419  +│}
+      420  +│
+      421  +│// `[0-9a-fA-F_]+` then `\\b`: trailing word boundary. None if no hex digit
+      422  +│// or the trailing char is a word char (the `+` needs ≥1 hex digit, and the
+      423  +│// `\\b` needs a non-word after — a trailing word char fails the whole hex).
+      424  +│fn scan_hex(chars: &[(usize, char)], i: usize) -> Option<usize> {
+      425  +│    let n = chars.len();
+      426  +│    let mut j = i;
+      427  +│    while j < n {
+      428  +│        let c = chars[j].1;
+      429  +│        if c.is_ascii_hexdigit() || c == '_' {
+      430  +│            j += 1;
+      431  +│        } else {
+      432  +│            break;
+      433  +│        }
+      434  +│    }
+      435  +│    if j == i {
+      436  +│        return None; // `+` needs ≥1 hex digit
+      437  +│    }
+      438  +│    // trailing \\b: next char non-word (or EOF).
+      439  +│    if j < n && is_word_char(chars[j].1) {
+      440  +│        return None;
+      441  +│    }
+      442  +│    Some(j)
+      443  +│}
+      444  +│
+      445  +│// `\\b\\d[\\d_]*(?:\\.[\\d_]+)?(?:[eE][+-]?\\d+)?\\b`. Scan the full greedy num
+      446  +│// (digits, optional decimal, optional exponent), then verify the trailing
+      447  +│// `\\b`. If it fails, the regex backtracks: drop the exponent, then the
+      448  +│// decimal, down to the bare digit run — the first drop whose end sits
+      449  +│// before a non-word char wins. If even the bare digit run fails the
+      450  +│// trailing `\\b` (a word char immediately follows, e.g. `5x`), the whole
+      451  +│// num fails → the single digit is `.` (RE_OTHER).
+      452  +│fn scan_num_or_other(chars: &[(usize, char)], i: usize) -> usize {
+      453  +│    let n = chars.len();
+      454  +│    // bare digit run `\\d[\\d_]*`
+      455  +│    let mut digits_end = i;
+      456  +│    while digits_end < n {
+      457  +│        let c = chars[digits_end].1;
+      458  +│        if c.is_ascii_digit() || c == '_' {
+      459  +│            digits_end += 1;
+      460  +│        } else {
+      461  +│            break;
+      462  +│        }
+      463  +│    }
+      464  +│    // optional decimal `\\.[\\d_]+`
+      465  +│    let mut after_dec = digits_end;
+      466  +│    if digits_end < n && chars[digits_end].1 == '.' {
+      467  +│        let mut j = digits_end + 1;
+      468  +│        while j < n && (chars[j].1.is_ascii_digit() || chars[j].1 == '_') {
+      469  +│            j += 1;
+      470  +│        }
+      471  +│        if j > digits_end + 1 {
+      472  +│            after_dec = j;
+      473  +│        }
+      474  +│    }
+      475  +│    // optional exponent `[eE][+-]?\\d+`
+      476  +│    let mut after_exp = after_dec;
+      477  +│    if after_dec < n && (chars[after_dec].1 == 'e' || chars[after_dec].1 == 'E') {
+      478  +│        let mut j = after_dec + 1;
+      479  +│        if j < n && (chars[j].1 == '+' || chars[j].1 == '-') {
+      480  +│            j += 1;
+      481  +│        }
+      482  +│        let start_digits = j;
+      483  +│        while j < n && (chars[j].1.is_ascii_digit() || chars[j].1 == '_') {
+      484  +│            j += 1;
+      485  +│        }
+      486  +│        if j > start_digits {
+      487  +│            after_exp = j;
+      488  +│        }
+      489  +│    }
+      490  +│    // Backtrack ladder (longest first): full, without exp, without decimal.
+      491  +│    for &end in &[after_exp, after_dec, digits_end] {
+      492  +│        let tail_ok = end >= n || !is_word_char(chars[end].1);
+      493  +│        if tail_ok {
+      494  +│            return end;
+      495  +│        }
+      496  +│    }
+      497  +│    i + 1 // bare digit run followed by a word char → num fails → RE_OTHER `.`
+      498  +│}
+      499  +│
+      500  +│// `[A-Za-z_][A-Za-z0-9_]*`
+      501  +│fn scan_ident(chars: &[(usize, char)], i: usize) -> usize {
+      502  +│    let n = chars.len();
+      503  +│    let mut j = i + 1;
+      504  +│    while j < n {
+      505  +│        let c = chars[j].1;
+      506  +│        if c.is_ascii_alphanumeric() || c == '_' {
+      507  +│            j += 1;
+      508  +│        } else {
+      509  +│            break;
+      510  +│        }
+      511  +│    }
+      512  +│    j
+      513  +│}
+      514  +│
+      515  +│// `\\s+` (Unicode whitespace, like the regex crate's `\\s`).
+      516  +│fn scan_ws(chars: &[(usize, char)], i: usize) -> usize {
+      517  +│    let n = chars.len();
+      518  +│    let mut j = i + 1;
+      519  +│    while j < n && chars[j].1.is_whitespace() {
+      520  +│        j += 1;
+      521  +│    }
+      522  +│    j
+      523  +│}
+      524  +│
+      525  +│fn is_word_char(c: char) -> bool {
+      526  +│    c.is_ascii_alphanumeric() || c == '_'
+      527  +│}
+      528  +│
+ 284  529   │pub fn classify_tokens(text: &str, profile: Option<&LangProfile>) -> Vec<ClassifiedToken> {
+ 285  530   │    let Some(profile) = profile else {
+ 286  531   │        return vec![ClassifiedToken {
+ 287  532   │            color: "text".into(),
+@@ -295,21 +540,24 @@
+ 295  540   │            sgr: None,
+ 296  541   │            text: text.into(),
+ 297  542   │        }];
+ 298  543   │    }
+      544  +│    // The hand-rolled scanner produces the same spans as the regex's
+      545  +│    // find_iter (see `syntax_token_spans`) — the regex crate's NFA path
+      546  +│    // on this alternation was the whole classify cost (~50× slower).
+ 299  547  ~│    let [-re][+spans] = [-token_re_for][+syntax_token_spans]([+text, ]profile);
+ 300  548  ~│    let mut out: Vec<ClassifiedToken> = Vec::[-new()][+with_capacity(spans.len())];
+ 301  549   │    let mut last = 0usize;
+ 302       -│    for m in re.find_iter(text) {
+      550  +│    for (start, end) in spans {
+ 303  551  ~│        if [-m.]start[-()] > last {
+ 304  552   │            out.push(ClassifiedToken {
+ 305  553   │                color: "text".into(),
+ 306  554   │                sgr: None,
+ 307  555  ~│                text: text[last..[-m.]start[-()]].into(),
+ 308  556   │            });
+ 309  557   │        }
+ 310  558  ~│        let tok = [-m.as_str()][+&text[start..end]];
+ 311  559  ~│        let next = text[[-m.]end[-()]..].chars().next();
+ 312  560   │        let color = if (profile.hash_comment && tok.starts_with('#'))
+ 313  561   │            || tok.starts_with("//")
+ 314  562   │            || tok.starts_with("/*")
+ 315  563   │        {
+@@ -350,9 +598,9 @@
+ 350  598   │            color: color.into(),
+ 351  599   │            sgr: None,
+ 352  600   │            text: tok.into(),
+ 353  601   │        });
+ 354  602  ~│        last = [-m.]end[-()];
+ 355  603   │    }
+ 356  604   │    if last < text.len() {
+ 357  605   │        out.push(ClassifiedToken {
+ 358  606   │            color: "text".into(),
+

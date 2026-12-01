@@ -1,0 +1,46 @@
+=== src/collapse/mod.rs ===
+@@ -367,10 +367,9 @@
+ 367  367   │                    // The old per-window LineTokens set `trimmed: ""`
+ 368  368   │                    // otherwise; replicate that (and skip the per-window
+ 369  369   │                    // String allocation in the common case).
+ 370  370   │                    let nt_trimmed = if nt_ids.is_empty() {
+ 371       -│                        win
+ 372  371  ~│[-    ]                        [+win].iter()
+ 373  372   │                            .map(|&ai| h.rows[ai].text.trim())
+ 374  373   │                            .collect::<Vec<_>>()
+ 375  374   │                            .join("\\n")
+ 376  375   │                            .trim()
+
+=== src/syntax/mod.rs ===
+@@ -423,9 +423,15 @@
+ 423  423   │/// `markdownTokens` ported): `#`-headings (the marker muted, the title
+ 424  424   │/// accent + bold), inline code (syntax-string), `**bold**`, `*italic*`,
+ 425  425   │/// `~~strike~~`, `[text](url)` — the SGR rides the token.
+ 426  426   │pub fn markdown_tokens(text: &str) -> Vec<ClassifiedToken> {
+      427  +│    // The md regexes are FIXED — compile ONCE (the classify runs per row /
+      428  +│    // per merged fragment; a recompile per call was the classify's cost for
+      429  +│    // the markdown corpus).
+      430  +│    static HEADING: OnceLock<Regex> = OnceLock::new();
+      431 ╭+│    static MD_INLINE: OnceLock<Regex> = OnceLock::new();
+ 427  432 │~│    let heading =[- ][<Regex::new(r"^(#{1,6})(\\s+)(.*)$").expect("the md heading");]
+      433 │+│[+        HEADING.get_or_init(|| ][>Regex::new(r"^(#{1,6})(\\s+)(.*)$").expect("the md heading"][+)][>);]
+ 428  434   │    if let Some(h) = heading.captures(text) {
+ 429  435   │        return vec![
+ 430  436   │            ClassifiedToken {
+ 431  437   │                color: "muted".into(),
+@@ -438,12 +444,14 @@
+ 438  444   │                text: h[3].to_string(),
+ 439  445   │            },
+ 440  446   │        ];
+ 441  447   │    }
+      448  +│    let re = MD_INLINE.get_or_init(|| {
+ 442  449  ~│[+    ]    [-let re = ]Regex::new(
+ 443  450   │[+    ]        r"(`[^`\\n]+`|~~[^~\\n]+~~|\\*\\*[^*\\n]+\\*\\*|\\*[^*\\s\\n][^*\\n]*\\*|\\[[^\\]\\n]+\\]\\([^)\\n]+\\))",
+ 444  451   │[+    ]    )
+ 445  452  ~│[+    ]    .expect("the md inline")[-;]
+      453  +│    });
+ 446  454   │    let mut out: Vec<ClassifiedToken> = Vec::new();
+ 447  455   │    let mut last = 0usize;
+ 448  456   │    for m in re.find_iter(text) {
+ 449  457   │        if m.start() > last {
+

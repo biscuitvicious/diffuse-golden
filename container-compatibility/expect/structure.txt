@@ -1,0 +1,594 @@
+=== crates/diffuse-algo/src/dyck.rs ===
+@@ -295,50 +295,102 @@
+ 295  295   │
+ 296  296   │    (start, best_end)
+ 297  297   │}
+ 298  298   │
+      299  +│/// Computes enclosing container IDs for each item in `items`, continuing
+      300  +│/// from the delimiter state established by `prev_items`. Writes into `out`.
+      301  +│///
+      302  +│/// Returns 0 for items outside any container, or the delimiter ID of the active
+      303  +│/// enclosing container (e.g. 1 for `()`, 2 for `[]`, 3 for `{}`).
+      304  +│pub fn track_enclosing_containers_into<T, C>(
+      305  +│    prev_items: &[T],
+      306  +│    items: &[T],
+      307  +│    classifier: &C,
+      308  +│    out: &mut [u8],
+      309  +│) where
+      310  +│    C: DelimiterClassifier<T>,
+      311  +│{
+      312  +│    debug_assert_eq!(items.len(), out.len());
+      313  +│    let mut stack: SmallStack<(u8, bool), 32> = SmallStack::new();
+      314  +│
+      315  +│    for item in prev_items {
+      316  +│        let cat = classifier.classify(item);
+      317  +│        if let Some(&(top_id, true)) = stack.last() {
+      318  +│            if let Some(DelimiterCategory::Symmetric(id)) = cat
+      319  +│                && id == top_id
+      320  +│            {
+      321  +│                stack.pop();
+      322  +│            }
+      323  +│            continue;
+      324  +│        }
+      325  +│
+      326  +│        match cat {
+      327  +│            Some(DelimiterCategory::Open(id)) => {
+      328  +│                stack.push((id, false));
+      329  +│            }
+      330  +│            Some(DelimiterCategory::Close(id)) => {
+      331  +│                if stack.last() == Some(&(id, false)) {
+      332  +│                    stack.pop();
+      333  +│                }
+      334  +│            }
+      335  +│            Some(DelimiterCategory::Symmetric(id)) => {
+      336  +│                stack.push((id, true));
+      337  +│            }
+      338  +│            _ => {}
+      339  +│        }
+      340  +│    }
+      341  +│
+      342  +│    for (item, slot) in items.iter().zip(out.iter_mut()) {
+      343  +│        let cat = classifier.classify(item);
+      344  +│        if let Some(&(top_id, true)) = stack.last() {
+      345  +│            if let Some(DelimiterCategory::Symmetric(id)) = cat
+      346  +│                && id == top_id
+      347  +│            {
+      348  +│                stack.pop();
+      349  +│                *slot = id;
+      350  +│            } else {
+      351  +│                *slot = top_id;
+      352  +│            }
+      353  +│            continue;
+      354  +│        }
+      355  +│
+      356  +│        match cat {
+      357  +│            Some(DelimiterCategory::Open(id)) => {
+      358  +│                stack.push((id, false));
+      359  +│                *slot = id;
+      360  +│            }
+      361  +│            Some(DelimiterCategory::Close(id)) => {
+      362  +│                if stack.last() == Some(&(id, false)) {
+      363  +│                    stack.pop();
+      364  +│                    *slot = id;
+      365  +│                } else {
+      366  +│                    *slot = stack.last().map(|&(id, _)| id).unwrap_or(0);
+      367  +│                }
+      368  +│            }
+      369  +│            Some(DelimiterCategory::Symmetric(id)) => {
+      370  +│                stack.push((id, true));
+      371  +│                *slot = id;
+      372  +│            }
+      373  +│            _ => {
+      374  +│                *slot = stack.last().map(|&(id, _)| id).unwrap_or(0);
+      375  +│            }
+      376  +│        }
+      377  +│    }
+      378  +│}
+      379  +│
+ 299  380   │/// Computes the active enclosing container ID for each item in a sequence.
+ 300  381   │///
+ 301  382   │/// Returns `None` for items at depth 0, or `Some(id)` representing the top
+ 302  383   │/// of the delimiter stack.
+ 303  384   │pub fn track_enclosing_containers<T, C>(items: &[T], classifier: &C) -> Vec<Option<u8>>
+ 304  385   │where
+ 305  386   │    C: DelimiterClassifier<T>,
+ 306  387   │{
+ 307       -│    let mut result = Vec::with_capacity(items.len());
+ 308       -│    let mut stack: SmallStack<u8, 32> = SmallStack::new();
+ 309       -│
+ 310       -│    for item in items {
+ 311       -│        let cat = classifier.classify(item);
+ 312       -│        match cat {
+ 313       -│            Some(DelimiterCategory::Open(id)) => {
+ 314       -│                stack.push(id);
+ 315       -│                result.push(stack.last().copied());
+ 316       -│            }
+ 317       -│            Some(DelimiterCategory::Close(id)) => {
+ 318       -│                if stack.last() == Some(&id) {
+ 319       -│                    let top = stack.pop();
+ 320       -│                    result.push(top);
+ 321       -│                } else {
+ 322       -│                    result.push(stack.last().copied());
+ 323       -│                }
+ 324       -│            }
+ 325       -│            Some(DelimiterCategory::Symmetric(id)) => {
+      388  +│    let mut out = vec![0u8; items.len()];
+      389  +│    track_enclosing_containers_into(&[], items, classifier, &mut out);
+      390  +│    out.into_iter()
+ 326  391 ╭~│[-        ]        [+.map(|id| ]if [-stack.last()][+id] == [+0 { None } else { ]Some([-&]id) [-{][>}][+)]
+ 327      │-│                    let top = stack.pop();
+ 328      │-│                    result.push(top);
+ 329      │-│[-                ][<}][- else {]
+ 330      │-│                    stack.push(id);
+ 331      │-│                    result.push(stack.last().copied());
+ 332      │-│                }
+ 333       -│            }
+ 334       -│            _ => {
+ 335       -│                result.push(stack.last().copied());
+ 336       -│            }
+ 337       -│        }
+ 338       -│    }
+ 339       -│
+ 340       -│    result
+      392  +│        .collect()
+ 341  393   │}
+ 342  394   │
+ 343  395   │/// Computes delimiter nesting depths for each item in `items`, continuing
+ 344  396   │/// from the delimiter state established by `prev_items`. Writes into `out`.
+@@ -358,55 +410,67 @@
+ 358  410   │) where
+ 359  411   │    C: DelimiterClassifier<T>,
+ 360  412   │{
+ 361  413   │    debug_assert_eq!(items.len(), out.len());
+ 362  414  ~│    let mut stack: SmallStack<[+(]u8[+, bool)], 32> = SmallStack::new();
+ 363  415   │
+ 364  416   │    for item in prev_items {
+ 365  417   │        let cat = classifier.classify(item);
+      418  +│        if let Some(&(top_id, true)) = stack.last() {
+      419  +│            if let Some(DelimiterCategory::Symmetric(id)) = cat
+      420  +│                && id == top_id
+      421  +│            {
+      422  +│                stack.pop();
+      423  +│            }
+      424  +│            continue;
+      425  +│        }
+      426  +│
+ 366  427   │        match cat {
+ 367  428   │            Some(DelimiterCategory::Open(id)) => {
+ 368  429  ~│                stack.push([+(]id[+, false)]);
+ 369  430   │            }
+ 370  431   │            Some(DelimiterCategory::Close(id)) => {
+ 371  432  ~│                if stack.last() == Some(&[+(]id[+, false)]) {
+ 372  433   │                    stack.pop();
+ 373  434   │                }
+ 374  435   │            }
+ 375  436   │            Some(DelimiterCategory::Symmetric(id)) => {
+ 376       -│                if stack.last() == Some(&id) {
+ 377       -│                    stack.pop();
+ 378       -│                } else {
+ 379  437  ~│[-    ]                stack.push[+(](id[+, true)]);
+ 380       -│                }
+ 381  438   │            }
+ 382  439   │            _ => {}
+ 383  440   │        }
+ 384  441   │    }
+ 385  442   │
+ 386  443   │    for (item, slot) in items.iter().zip(out.iter_mut()) {
+ 387  444   │        let cat = classifier.classify(item);
+      445  +│        if let Some(&(top_id, true)) = stack.last() {
+      446  +│            if let Some(DelimiterCategory::Symmetric(id)) = cat
+      447  +│                && id == top_id
+      448  +│            {
+      449  +│                stack.pop();
+      450  +│                *slot = stack.len() as u16;
+      451  +│            } else {
+      452  +│                *slot = stack.len() as u16;
+      453  +│            }
+      454  +│            continue;
+      455  +│        }
+      456  +│
+ 388  457   │        match cat {
+ 389  458   │            Some(DelimiterCategory::Open(id)) => {
+ 390  459   │                *slot = stack.len() as u16;
+ 391  460  ~│                stack.push([+(]id[+, false)]);
+ 392  461   │            }
+ 393  462   │            Some(DelimiterCategory::Close(id)) => {
+ 394  463  ~│                if stack.last() == Some(&[+(]id[+, false)]) {
+ 395  464   │                    stack.pop();
+ 396  465   │                    *slot = stack.len() as u16;
+ 397  466   │                } else {
+ 398  467   │                    *slot = stack.len() as u16;
+ 399  468   │                }
+ 400  469   │            }
+ 401  470   │            Some(DelimiterCategory::Symmetric(id)) => {
+ 402       -│                if stack.last() == Some(&id) {
+ 403       -│                    stack.pop();
+ 404       -│                    *slot = stack.len() as u16;
+ 405       -│                } else {
+ 406  471   │[-    ]                *slot = stack.len() as u16;
+ 407  472  ~│[-    ]                stack.push([+(]id[+, true)]);
+ 408       -│                }
+ 409  473   │            }
+ 410  474   │            _ => {
+ 411  475   │                *slot = stack.len() as u16;
+ 412  476   │            }
+
+=== crates/diffuse-algo/src/lib.rs ===
+@@ -47,10 +47,10 @@
+  47   47   │};
+  48   48   │pub use bounded_dp::BoundedDpLcs;
+  49   49   │pub use dyck::{
+  50   50   │    AsciiDelimiterClassifier, DelimiterCategory, DelimiterClassifier, DiffuseDyckExt, DyckBalanced,
+  51   51  ~│    SmallStack, track_enclosing_containers, track_[-nesting_depths][+enclosing_containers]_into,
+  52   52  ~│    [+track_nesting_depths_into, ]track_nesting_depths_with_prev, trim_balanced_boundaries,
+  53   53   │};
+  54   54   │pub use entropy::{DiffuseEntropyExt, EntropyFiltered, FrequencyRanker};
+  55   55   │pub use hirschberg::HirschbergLcs;
+  56   56   │pub use hunt_szymanski::HuntSzymanskiLcs;
+
+=== crates/diffuse-core/src/collapse.rs ===
+@@ -2451,12 +2451,13 @@
+2451 2451   │                    ctx_intervened = true;
+2452 2452   │                    break;
+2453 2453   │                }
+2454 2454   │                if let Some(ol) = prev.old_line()
+2455 2455 ╭~│                    && ol <= prev_old[- ][<{]
+     2456 │+│[+                ][>{]
+2456 2457   │[-    ]                    // Found a non-context row at or before prev_old in the same change cluster.
+2457 2458   │[-    ]                    break;
+2458 2459   │[-    ]                }
+2459 2460   │            }
+2460 2461   │            if ctx_intervened {
+2461 2462   │                let prev_was_del_in_hunk = h
+2462 2463   │                    .rows
+@@ -2584,16 +2585,18 @@
+2584 2585   │
+2585 2586   │                    for (vj, prev) in res[..vi].iter().enumerate() {
+2586 2587   │                        if let Some(nl) = prev.new_line()
+2587 2588   │                            && cluster_adds.contains(&nl)
+2588 2589 ╭~│                            && matches!(prev, Row::Add(_))[- ][<&& nl > d_anchor_new][- ][<{]
+     2590 │+│[+                            ][>&& nl > d_anchor_new]
+     2591 │+│[+                        ][>{]
+2589 2592   │[-    ]                            return Err(format!(
+2590 2593   │[-    ]                                "Topological del/add inversion: unpaired deletion at visual row {vi} (old line {}, anchor new {d_anchor_new}) appears after pure addition at visual row {vj} (new line {nl}): deletion {:?} after addition {:?}",
+2591 2594   │[-    ]                                d.num,
+2592 2595   │[-    ]                                d.text.trim(),
+2593 2596   │[-    ]                                prev.text().trim()
+2594 2597   │[-    ]                            ));
+2595 2598   │[-    ]                        }
+2596 2599   │                    }
+2597 2600   │                }
+2598 2601   │            }
+2599 2602   │        }
+
+=== crates/diffuse-core/src/lcs.rs ===
+@@ -857,8 +857,10 @@
+ 857  857   │    tb_x: Vec<u8>,
+ 858  858   │    tb_y: Vec<u8>,
+ 859  859   │    depth_a: Vec<u16>,
+ 860  860   │    depth_b: Vec<u16>,
+      861  +│    container_a: Vec<u8>,
+      862  +│    container_b: Vec<u8>,
+ 861  863   │}
+ 862  864   │
+ 863  865   │impl LcsScratchArena {
+ 864  866   │    /// Create a new scratch arena.
+@@ -884,8 +886,14 @@
+ 884  886   │        }
+ 885  887   │        if self.depth_b.len() < m {
+ 886  888   │            self.depth_b.resize(m, 0);
+ 887  889   │        }
+      890  +│        if self.container_a.len() < n {
+      891  +│            self.container_a.resize(n, 0);
+      892  +│        }
+      893  +│        if self.container_b.len() < m {
+      894  +│            self.container_b.resize(m, 0);
+      895  +│        }
+ 888  896   │        self.m_matrix[..total_cells].fill(NEG_INF);
+ 889  897   │        self.x_matrix[..total_cells].fill(NEG_INF);
+ 890  898   │        self.y_matrix[..total_cells].fill(NEG_INF);
+ 891  899   │        self.run_len[..total_cells].fill(0);
+@@ -960,8 +968,23 @@
+ 960  968   │    );
+ 961  969   │    let depth_a = &arena.depth_a[..n];
+ 962  970   │    let depth_b = &arena.depth_b[..m];
+ 963  971   │
+      972  +│    diffuse_algo::track_enclosing_containers_into(
+      973  +│        prev_a,
+      974  +│        a,
+      975  +│        &diffuse_algo::AsciiDelimiterClassifier,
+      976  +│        &mut arena.container_a[..n],
+      977  +│    );
+      978  +│    diffuse_algo::track_enclosing_containers_into(
+      979  +│        prev_b,
+      980  +│        b,
+      981  +│        &diffuse_algo::AsciiDelimiterClassifier,
+      982  +│        &mut arena.container_b[..m],
+      983  +│    );
+      984  +│    let container_a = &arena.container_a[..n];
+      985  +│    let container_b = &arena.container_b[..m];
+      986  +│
+ 964  987   │    let m_matrix = &mut arena.m_matrix[..total_cells];
+ 965  988   │    let x_matrix = &mut arena.x_matrix[..total_cells];
+ 966  989   │    let y_matrix = &mut arena.y_matrix[..total_cells];
+ 967  990   │    let run_len = &mut arena.run_len[..total_cells];
+@@ -1013,8 +1036,13 @@
+1013 1036   │            tb_y[idx(i, j)] = to_y;
+1014 1037   │
+1015 1038   │            // State M: match a[i] with b[j]
+1016 1039   │            if tokens_can_match(a, b, prev_a, prev_b, next_a, next_b, i, j) {
+     1040  +│                let ca = crate::token::ContainerKind::from_id(container_a[i]);
+     1041  +│                let cb = crate::token::ContainerKind::from_id(container_b[j]);
+     1042  +│                if !crate::token::ContainerKind::is_compatible_with(ca, cb) {
+     1043  +│                    continue;
+     1044  +│                }
+1017 1045   │                let is_ws = token_is_ws(a[i]);
+1018 1046   │                let depth_matched = depth_a[i] == depth_b[j];
+1019 1047   │                let next_rl = if is_ws { 0 } else { run_len[idx(i + 1, j + 1)] };
+1020 1048   │                let is_subword_pair = i + 1 < n
+
+=== crates/diffuse-core/src/tape.rs ===
+@@ -654,9 +654,9 @@
+ 654  654   │        // common path.
+ 655  655   │        let mut anchors: Option<Vec<(usize, usize)>> = None;
+ 656  656   │
+ 657  657   │        let span = tracing::Span::current();
+ 658  658  ~│        let [+mut ]sorted_pairs = if is_unambiguous_prefix {
+ 659  659   │            span.record("strategy", "pure_prefix");
+ 660  660   │            let mut pairs = Vec::with_capacity(prefix);
+ 661  661   │            for i in 0..prefix {
+ 662  662   │                pairs.push((i, i));
+@@ -733,8 +733,23 @@
+ 733  733   │                return tape;
+ 734  734   │            }
+ 735  735   │        }
+ 736  736   │
+      737  +│        // Level B defense-in-depth: Delimiter Container Invariance.
+      738  +│        // Purge any matched pair where both tokens sit inside active but
+      739  +│        // mismatched delimiter containers (e.g. `()` vs `{}` or `[]` vs `()`).
+      740  +│        // Matching them across mismatched containers would slice the containers
+      741  +│        // open and interleave their delimiters in the emitted tape.
+      742  +│        let c_old =
+      743  +│            diffuse_algo::track_enclosing_containers(&ot, &diffuse_algo::AsciiDelimiterClassifier);
+      744  +│        let c_new =
+      745  +│            diffuse_algo::track_enclosing_containers(&nt, &diffuse_algo::AsciiDelimiterClassifier);
+      746  +│        sorted_pairs.retain(|&(oi, ni)| {
+      747  +│            let ca = c_old[oi].and_then(crate::token::ContainerKind::from_id);
+      748  +│            let cb = c_new[ni].and_then(crate::token::ContainerKind::from_id);
+      749  +│            crate::token::ContainerKind::is_compatible_with(ca, cb)
+      750  +│        });
+      751  +│
+ 737  752   │        let mut old_tok_idx = 0usize;
+ 738  753   │        let mut new_tok_idx = 0usize;
+ 739  754   │
+ 740  755   │        let emit_gap = |tape: &mut AlignmentTape<'a>,
+
+=== crates/diffuse-core/src/token.rs ===
+@@ -395,9 +395,9 @@
+ 395  395   │) -> Vec<usize> {
+ 396  396   │    let mut result = Vec::with_capacity(tokens.len());
+ 397  397   │    let mut depth = 0usize;
+ 398  398   │    for (idx, &t) in tokens.iter().enumerate() {
+ 399  399  ~│        if [+!]containers[idx].is_[-none()][+some_and(|c| c.is_quoted())] {
+ 400  400   │            if t == ")" {
+ 401  401   │                depth = depth.saturating_sub(1);
+ 402  402   │                result.push(depth);
+ 403  403   │            } else if t == "(" {
+@@ -666,48 +666,62 @@
+ 666  666   │
+ 667  667   │    result
+ 668  668   │}
+ 669  669   │
+ 670  670 ╭~│/// Syntactic container enclosing a token ([+paired bracket, ]string literal[+,] or[- ][<code span).]
+      671 │+│[+/// ][>code span).]
+ 671  672   │#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+ 672  673   │pub enum ContainerKind {
+      674  +│    Paren,
+      675  +│    Bracket,
+      676  +│    Brace,
+      677  +│    DoubleQuote,
+      678  +│    SingleQuote,
+ 673  679   │    #[default]
+ 674  680   │    Backtick,
+      681  +│}
+      682  +│
+      683  +│impl ContainerKind {
+      684  +│    #[inline]
+      685  +│    pub fn is_quoted(&self) -> bool {
+      686  +│        matches!(self, Self::DoubleQuote | Self::SingleQuote | Self::Backtick)
+      687  +│    }
+      688  +│
+      689  +│    /// Whether two container contexts are structurally compatible for token
+      690  +│    /// matching. Containers of different bracket types (e.g. `()` vs `{}`)
+      691  +│    /// or between quoted strings and unquoted code are incompatible. Code
+      692  +│    /// tokens at top-level (`None`) may match code tokens wrapped in an
+      693  +│    /// unquoted code container (e.g. `Paren`, `Bracket`, `Brace`).
+      694  +│    #[inline]
+      695  +│    pub fn is_compatible_with(a: Option<Self>, b: Option<Self>) -> bool {
+      696  +│        match (a, b) {
+      697  +│            (Some(ca), Some(cb)) => ca == cb,
+      698  +│            (Some(c), None) | (None, Some(c)) => !c.is_quoted(),
+      699  +│            (None, None) => true,
+      700  +│        }
+      701  +│    }
+      702  +│
+      703  +│    #[inline]
+      704  +│    pub fn from_id(id: u8) -> Option<Self> {
+      705  +│        match id {
+      706  +│            1 => Some(Self::Paren),
+      707  +│            2 => Some(Self::Bracket),
+      708  +│            3 => Some(Self::Brace),
+ 675  709  ~│[+        ]    [+10 => Some(Self::]DoubleQuote[-,][+),]
+      710  +│            11 => Some(Self::SingleQuote),
+      711  +│            12 => Some(Self::Backtick),
+      712  +│            _ => None,
+      713  +│        }
+      714  +│    }
+ 676  715   │}
+ 677  716   │
+ 678  717   │/// Computes the active enclosing container (if any) for each token in a
+ 679  718   │/// sequence.
+ 680  719   │pub fn compute_token_containers(tokens: &[&str]) -> Vec<Option<ContainerKind>> {
+ 681       -│    let mut result = Vec::with_capacity(tokens.len());
+ 682  720  ~│    [-let mut stack: ]diffuse_algo::[-SmallStack<ContainerKind][+track_enclosing_containers(tokens], [-8> = ][+&]diffuse_algo::[-SmallStack::new();][+AsciiDelimiterClassifier)]
+ 683       -│
+ 684       -│    for &t in tokens {
+ 685       -│        match t {
+ 686       -│            "`" => {
+ 687       -│                if stack.last() == Some(&ContainerKind::Backtick) {
+ 688       -│                    let top = stack.pop();
+ 689       -│                    result.push(top);
+ 690       -│                } else {
+ 691       -│                    stack.push(ContainerKind::Backtick);
+ 692       -│                    result.push(stack.last().copied());
+ 693       -│                }
+ 694       -│            }
+ 695       -│            "\\"" => {
+ 696       -│                if stack.last() == Some(&ContainerKind::DoubleQuote) {
+ 697       -│                    let top = stack.pop();
+ 698       -│                    result.push(top);
+ 699       -│                } else {
+ 700       -│                    stack.push(ContainerKind::DoubleQuote);
+ 701       -│                    result.push(stack.last().copied());
+ 702       -│                }
+ 703       -│            }
+ 704       -│            _ => {
+ 705       -│                result.push(stack.last().copied());
+ 706       -│            }
+ 707       -│        }
+ 708       -│    }
+ 709       -│    result
+      721  +│        .into_iter()
+      722  +│        .map(|opt| opt.and_then(ContainerKind::from_id))
+      723  +│        .collect()
+ 710  724   │}
+ 711  725   │
+ 712  726   │/// Computes entropy-weighted anchors combining multi-token phrase landmarks
+ 713  727   │/// and high-information single tokens.
+@@ -760,9 +774,9 @@
+ 760  774   │            let is_alnum = crate::lcs::token_is_alnum(t);
+ 761  775   │            if (is_alnum || is_op)
+ 762  776   │                && !is_function_word(t)
+ 763  777   │                && is_compatible_with_phrases(idx_a, idx_b)
+ 764  778  ~│                && [+ContainerKind::is_compatible_with(]a_containers[idx_a][- ==][+,] b_containers[idx_b][+)]
+ 765  779   │            {
+ 766  780   │                if is_alnum {
+ 767  781   │                    let left_sub_a = idx_a > 0 && crate::lcs::is_subword_token(a[idx_a - 1]);
+ 768  782   │                    let left_sub_b = idx_b > 0 && crate::lcs::is_subword_token(b[idx_b - 1]);
+
+=== crates/diffuse-core/src/collapse/tests.rs ===
+@@ -2667,27 +2667,15 @@
+2667 2667   │            crate::merge::Run {
+2668 2668   │                kind: RunKind::MovedTgt,
+2669 2669   │                text: "| Row::MovTgt",
+2670 2670   │            },
+2671       -│            crate::merge::Run {
+2672       -│                kind: RunKind::Add,
+2673       -│                text: " { line: ",
+2674       -│            },
+2675 2671   │            crate::merge::Run {
+2676 2672   │                kind: RunKind::Del,
+2677       -│                text: "(",
+2678       -│            },
+2679       -│            crate::merge::Run {
+2680       -│                kind: RunKind::MovedTgt,
+2681 2673  ~│                text: "[+(]add_line[+)]",
+2682       -│            },
+2683       -│            crate::merge::Run {
+2684       -│                kind: RunKind::Del,
+2685       -│                text: ")",
+2686 2674   │            },
+2687 2675   │            crate::merge::Run {
+2688 2676   │                kind: RunKind::Add,
+2689 2677  ~│                text: "[+ { line: add_line], .. }",
+2690 2678   │            },
+2691 2679   │        ]
+2692 2680   │    );
+2693 2681   │
+
+=== crates/diffuse-core/src/tape/tests.rs ===
+@@ -611,4 +611,83 @@
+ 611  611   │        runs[4].text,
+ 612  612   │        " crate::lcs::lcs_pairs_ids(&ot.ids, nt_ids, ws, alnum);"
+ 613  613   │    );
+ 614  614   │}
+      615  +│
+      616  +│#[test]
+      617  +│fn test_tuple_call_to_struct_literal_not_interleaved() {
+      618  +│    let profile = diffuse_syntax::registry::lang_profile("rs");
+      619  +│
+      620  +│    // Case 1: tuple variant constructor call with literal 3
+      621  +│    let old = "            state.execute(TuiCommand::MouseScrollDown(3));";
+      622  +│    let new = "            state.execute(TuiCommand::MouseScrollDown { n: 3, row, col });";
+      623  +│
+      624  +│    let tape = AlignmentTape::from_texts(old, new, profile);
+      625  +│    assert_eq!(tape.project_old(), old);
+      626  +│    assert_eq!(tape.project_new(), new);
+      627  +│    let runs = tape.to_merged_runs();
+      628  +│
+      629  +│    let del_runs: Vec<&str> = runs
+      630  +│        .iter()
+      631  +│        .filter(|r| r.kind == RunKind::Del)
+      632  +│        .map(|r| r.text)
+      633  +│        .collect();
+      634  +│    let add_runs: Vec<&str> = runs
+      635  +│        .iter()
+      636  +│        .filter(|r| r.kind == RunKind::Add)
+      637  +│        .map(|r| r.text)
+      638  +│        .collect();
+      639  +│
+      640  +│    assert_eq!(del_runs, vec!["(3)"]);
+      641  +│    assert_eq!(add_runs, vec![" { n: 3, row, col }"]);
+      642  +│
+      643  +│    // Case 2: tuple pattern match with identifier `n`
+      644  +│    let old2 = "            TuiCommand::MouseScrollDown(n) => {";
+      645  +│    let new2 = "            TuiCommand::MouseScrollDown { n, row, col } => {";
+      646  +│
+      647  +│    let tape2 = AlignmentTape::from_texts(old2, new2, profile);
+      648  +│    assert_eq!(tape2.project_old(), old2);
+      649  +│    assert_eq!(tape2.project_new(), new2);
+      650  +│    let runs2 = tape2.to_merged_runs();
+      651  +│
+      652  +│    let del_runs2: Vec<&str> = runs2
+      653  +│        .iter()
+      654  +│        .filter(|r| r.kind == RunKind::Del)
+      655  +│        .map(|r| r.text)
+      656  +│        .collect();
+      657  +│    let add_runs2: Vec<&str> = runs2
+      658  +│        .iter()
+      659  +│        .filter(|r| r.kind == RunKind::Add)
+      660  +│        .map(|r| r.text)
+      661  +│        .collect();
+      662  +│
+      663  +│    assert_eq!(del_runs2, vec!["(n)"]);
+      664  +│    assert_eq!(add_runs2, vec![" { n, row, col }"]);
+      665  +│}
+      666  +│
+      667  +│#[test]
+      668  +│fn test_tape_uncrosses_interleaved_delimiter_chunks() {
+      669  +│    let profile = diffuse_syntax::registry::lang_profile("rs");
+      670  +│    let old = "    let val = compute(foo[idx]);";
+      671  +│    let new = "    let val = compute(foo(idx));";
+      672  +│
+      673  +│    let tape = AlignmentTape::from_texts(old, new, profile);
+      674  +│    assert_eq!(tape.project_old(), old);
+      675  +│    assert_eq!(tape.project_new(), new);
+      676  +│    let runs = tape.to_merged_runs();
+      677  +│
+      678  +│    // `[idx]` to `(idx)` must be replaced atomically as `-[idx]+(idx)`
+      679  +│    // without interleaving `[` and `(`.
+      680  +│    let del_runs: Vec<&str> = runs
+      681  +│        .iter()
+      682  +│        .filter(|r| r.kind == RunKind::Del)
+      683  +│        .map(|r| r.text)
+      684  +│        .collect();
+      685  +│    let add_runs: Vec<&str> = runs
+      686  +│        .iter()
+      687  +│        .filter(|r| r.kind == RunKind::Add)
+      688  +│        .map(|r| r.text)
+      689  +│        .collect();
+      690  +│
+      691  +│    assert_eq!(del_runs, vec!["[idx]"]);
+      692  +│    assert_eq!(add_runs, vec!["(idx)"]);
+      693  +│}
+

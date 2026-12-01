@@ -1,0 +1,3211 @@
+=== AGENTS.md ===
+@@ -14,14 +14,16 @@
+  14   14   │over a frozen JSON contract (PLAN.md §2). The crate ships as a library
+  15   15   │(embed the pipeline) and a binary (a CLI that reads a diff and emits the
+  16   16   │token-stream JSON).
+  17   17   │
+       18  +│The primary review flow is the `diffuse` CLI binary itself (interactive TUI
+       19  +│reviewer, `--print` pager, `--json` token-stream output).
+       20  +│
+  18   21 ╭~│The workspace also holds [-the engine's first consumer: ]**`extension/pi/`** —[+ ][>the pi review extension]
+  19      │-│[<the pi review extension][-. The extension is a **thin client**: `/review`]
+  20       -│resolves the git repository, stops the pi TUI, and spawns the bundled
+  21       -│`diffuse` binary (`bin/diffuse`) in interactive TUI mode with `stdio: "inherit"`.
+  22       -│All diff parsing, rendering, TUI interaction, note persistence, and git actions
+  23       -│are owned entirely by the native Rust implementation in `crates/`.
+       22  +│(a thin client over the bundled binary). It remains a supported customer
+       23  +│of the engine and a project deliverable; its dev install is handled
+       24  +│automatically by `./scripts/check.sh`, so install it explicitly only if
+       25  +│requested.
+  24   26   │
+  25   27   │## Engine Development & Specification
+  26   28   │
+  27   29   │The engine, terminal renderer, and interactive reviewer TUI are all natively implemented in Rust. **The Rust implementation is the primary engine and canonical specification.**
+@@ -83,8 +85,10 @@
+  83   85   │3. **Implement the change**: Write the minimal code needed to fulfill the requirement.
+  84   86   │4. **Verify passing run**: Ensure `cargo test` passes cleanly, permanently expanding the test suite to guard against regressions.
+  85   87   │5. **Verify 100% branch coverage**: All new code and code paths must achieve 100% **branch coverage** with comprehensive unit tests exercising every conditional, match arm, and edge case (see [`GUIDELINES.md § Test-First Methodology & 100% Branch Coverage`](file:///home/daniel/lab/diffuse/GUIDELINES.md#test-first-methodology--100-branch-coverage)).
+  86   88   │
+       89  +│For bugfixes and new code, failing-test-first is critical — for changes to existing code where the test failures are expected, this can be relaxed to just updating the test with the changes and checking the tests after.
+       90  +│
+  87   91   │## Test Performance Invariants
+  88   92   │
+  89   93   │To keep development iterations instantaneous and prevent CI / pre-commit stalls, the test suite enforces strict latency budgets:
+  90   94   │
+@@ -109,31 +113,34 @@
+ 109  113   │4. **Agent review of golden changes** — walk any wire/golden diffs per
+ 110  114   │   [`tests/AGENTS.md`](file:///home/daniel/lab/diffuse/tests/AGENTS.md):
+ 111  115   │   assert strictly-better-or-equivalent, flag and pause on anything
+ 112  116   │   suspicious.
+ 113  117  ~│5. **Install [-the extension][+(dev by default)]** — `[-extension/pi/][+./]scripts/[-install][+check].sh`[+ already installs]
+ 114       -│   (bundles the release binary + review.ts into
+ 115       -│   `~/.pi/agent/extensions/`; `/reload` in pi, then `/review`).
+      118  +│   the dev CLI binary (`~/.cargo/bin/diffuse`) and syncs the dev pi
+      119  +│   extension automatically; use `./scripts/install.sh` (release build)
+      120  +│   only if the profile demands it.
+ 116  121   │6. **HUMAN REVIEW** — pause for the human's visual & code review of the
+ 117  122   │   rendered result. The human may instruct auto-commit — in that case
+ 118  123  ~│   just install the [-extension][+CLI] (step 5, if not already done) and commit.
+ 119  124   │
+ 120  125   │## Conventions
+ 121  126   │
+ 122  127   │- Rust edition 2024; the toolchain is pinned in `rust-toolchain.toml`
+ 123  128   │  (same pin as the broader workspace it was born from).
+ 124  129  ~│- `cargo [++nightly ]clippy -- -D warnings` and `cargo +nightly fmt --all -- --check`
+ 125  130   │  must be clean after every change. Code style, import conventions, and
+ 126  131   │  top-down file component layout (public/high-level abstraction at the top
+ 127  132   │  down to internal detail and tests at the bottom) are specified in
+ 128  133   │  [`CODE_STYLE.md`](file:///home/daniel/lab/diffuse/CODE_STYLE.md). Architecture,
+ 129  134   │  language profile decoupling, and algorithm separation rules are specified in
+ 130  135   │  [`GUIDELINES.md`](file:///home/daniel/lab/diffuse/GUIDELINES.md).
+ 131  136   │- `target/`, `extension/*/node_modules/`, and `extension/pi/bin/` are
+ 132  137   │  gitignored (build artifacts).
+ 133  138  ~│- [+Install: ]`[-extension/pi/][+./]scripts/[-build-bin][+check].sh` [-builds][+installs] the [-diffuse][+dev CLI] binary[-;][+ and syncs the]
+      139  +│  dev pi extension automatically (explicit
+ 134  140  ~│  `extension/pi/scripts/install.sh` [-syncs review.ts + the binary into][+only if requested); `./scripts/install.sh`]
+ 135       -│  `~/.pi/agent/extensions/` for pi (`/reload` to pick it up).
+      141  +│  builds the release CLI (pinned toolchain, `--locked`) for release-profile
+      142  +│  demand.
+ 136  143   │- Commit policy: do not commit without explicit instruction — present a
+ 137  144   │  summary and ask.
+ 138  145   │- Engineering Plans: Follow [`plan/Plan Guidelines.md`](file:///home/daniel/lab/diffuse/plan/Plan%20Guidelines.md)
+ 139  146   │  when authoring or updating architectural plans in `plan/`. When a major plan completes,
+
+=== GUIDELINES.md ===
+@@ -8,8 +8,10 @@
+   8    8   │## Algorithm & Core Separation
+   9    9   │
+  10   10   │- **Domain Decoupling**: Algorithms in `crates/diffuse-core/src/algo/` operate on generic types and interfaces (`LcsEngine`, `DiffEngine`, `PrefixMatcher`), decoupled from diffuse domain objects.
+  11   11   │- **Latency Budgets**: All algorithms and pipeline operations must remain within sub-second budgets on large diffs, utilizing bit-parallel operations, diagonal corridor bounding, and zero-allocation scratch buffers where appropriate.
+       12  +│- **No Hardcoded Diff Behaviour**: Changes in diffing behaviour must only be made through algorithmic engine changes and tunable pipeline options, and must never use hardcoded conditionals or wired-in flows. Every flow in the pipeline must be based on algorithmic/mathematical logic, or on logic directly supporting it — no hardcoded diff-behaviour flows may exist.
+       13  +│- **No Design Regression**: After any code change, the design of the affected area must be equivalently good (but potentially different) or strictly better than it was before. Refactoring to maintain good design of the affected area of a code change is mandatory.
+  12   14   │
+  13   15   │## Fail-Fast Error Handling & Invariant Enforcement
+  14   16   │
+  15   17   │- **Enforce Structural Invariants**: At any point where the normal, correct functioning of the codebase guarantees that an indexing, map lookup, or state query cannot fail (e.g., resolving a `FlatRow` into `output.files`, accessing a hunk by a valid `HunkStart` or selection coordinate), never silently swallow lookups with `.unwrap_or(...)`, empty fallbacks, or silent `None` returns that allow corrupt or desynchronized state to propagate.
+
+=== README.md ===
+@@ -75,9 +75,8 @@
+  75   75   │diffuse src/lib.rs tests/
+  76   76   │
+  77   77   │# Pretty-print formatted ANSI diff directly to terminal/stdout (-p / --print)
+  78   78   │diffuse --print
+  79       -│diffuse -p --theme magic
+  80   79   │
+  81   80   │# Emit structured token-stream JSON to stdout (-j / --json)
+  82   81   │diffuse --json
+  83   82   │diffuse -j > diff_stream.json
+@@ -90,9 +89,9 @@
+  90   89   │| `-C <PATH>` | Run as if diffuse was started in `<PATH>` instead of the current working directory |
+  91   90   │| `-p`, `--print` | Print rendered ANSI diff directly to terminal and exit |
+  92   91   │| `-j`, `--json` | Output structured token-stream JSON to stdout and exit |
+  93   92   │| `-s`, `--staged`, `--cached` | View staged changes (`git diff --cached`) |
+  94   93  ~│| `--theme <NAME>` | Color theme ([-`magic` default, ]`default`, [-etc.][+`dark`, `black`]) |
+  95   94   │| `--expand <LINES>` | Number of hidden context lines revealed per expand step (default: `10`) |
+  96   95   │| `--context <LINES>` | Surrounding context lines preserved on hunk reset (default: `3`) |
+  97   96   │| `-h`, `--help` | Print command-line help |
+  98   97   │| `-V`, `--version` | Print version information |
+@@ -206,9 +205,9 @@
+ 206  205   │use diffuse::prelude::*;
+ 207  206   │
+ 208  207   │fn render_my_diff(diff_str: &str) -> String {
+ 209  208   │    let output = run_pipeline(diff_str, None);
+ 210  209  ~│    let theme = [-DiffuseTheme::MAGIC][+default_theme()];
+ 211  210   │    
+ 212  211   │    // Render full diff with styled prefix gutters and word-level highlights
+ 213  212   │    render_pipeline_output(&output, &theme, true)
+ 214  213   │}
+
+=== scripts/check.sh ===
+@@ -63,13 +63,13 @@
+  63   63   │if [ "$clippy_mode" != "no" ]; then
+  64   64   │    echo
+  65   65   │    echo "-----{ CLIPPY: CHECK & FIX }-----"
+  66   66   │    t_start=$(date +%s%N)
+  67   67  ~│    if ! cargo [++nightly ]clippy --no-deps --workspace --all-targets -- -D warnings 2>&1; then
+  68   68   │        echo "-----{ CLIPPY: WARNINGS DETECTED, APPLYING FIXES }-----"
+  69   69  ~│        cargo [++nightly ]clippy --fix --allow-dirty --no-deps --all-targets --workspace -- -D warnings
+  70   70   │        echo "-----{ CLIPPY: RE-CHECKING AFTER FIX }-----"
+  71   71  ~│        cargo [++nightly ]clippy --no-deps --workspace --all-targets -- -D warnings 2>&1
+  72   72   │    fi
+  73   73   │    t_end=$(date +%s%N)
+  74   74   │    echo "-----{ CLIPPY: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
+  75   75   │fi
+@@ -97,19 +97,15 @@
+  97   97   │    t_end=$(date +%s%N)
+  98   98   │    echo "-----{ TEST: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
+  99   99   │fi
+ 100  100   │
+ 101  101  ~│# 5. Automatic Dev Install & Extension Sync[+ (binary install lives in]
+      102  +│#    scripts/install.sh so there is exactly one install path)
+ 102  103   │if [ "$no_install" != true ]; then
+ 103  104   │    echo
+ 104  105   │    echo "-----{ INSTALL: DEV BINARY & PI EXTENSION }-----"
+ 105  106   │    t_start=$(date +%s%N)
+ 106       -│    mkdir -p "$HOME/.cargo/bin"
+ 107       -│    cp --remove-destination target/debug/diffuse "$HOME/.cargo/bin/diffuse"
+ 108       -│    if [ -f target/debug/diffuse-harvest ]; then
+ 109       -│        cp --remove-destination target/debug/diffuse-harvest "$HOME/.cargo/bin/diffuse-harvest"
+ 110       -│    fi
+ 111       -│    echo "diffuse binary installed to $HOME/.cargo/bin/diffuse (dev)"
+      107  +│    PROFILE=dev ./scripts/install.sh
+ 112  108   │    if [ -f "extension/pi/scripts/install.sh" ]; then
+ 113  109   │        PROFILE=dev ./extension/pi/scripts/install.sh
+ 114  110   │    fi
+ 115  111   │    t_end=$(date +%s%N)
+
+=== scripts/install.sh ===
+@@ -3,16 +3,32 @@
+   3    3   │
+   4    4   │# scripts/install.sh: build and install the canonical diffuse binary
+   5    5   │# into the local user environment (~/.cargo/bin/diffuse) using the
+   6    6   │# toolchain pinned in rust-toolchain.toml (single source of truth).
+        7  +│#
+        8  +│#   ./scripts/install.sh            # release binary (default)
+        9  +│#   PROFILE=dev ./scripts/install.sh  # debug binary (used by check.sh)
+       10  +│#   INSTALL_HARVEST=1 ./scripts/install.sh  # also install diffuse-harvest
+       11  +│#
+       12  +│# check.sh shells out to this script for the dev install so install logic
+       13  +│# lives in exactly one place.
+   7   14   │
+   8   15   │TOOLCHAIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\\([^"]*\\)".*/\\1/p' rust-toolchain.toml)"
+       16  +│CARGO=(cargo)
+   9   17   │if [ -n "$TOOLCHAIN" ]; then
+       18  +│  CARGO=(cargo "+$TOOLCHAIN")
+       19  +│fi
+       20  +│
+       21  +│# diffuse-harvest is opt-in: the default install ships only the diffuse CLI.
+       22  +│BINS=(--bin diffuse)
+       23  +│if [ "${INSTALL_HARVEST:-}" = "1" ]; then
+       24  +│  BINS+=(--bin diffuse-harvest)
+       25  +│fi
+       26  +│
+       27  +│PROFILE="${PROFILE:-release}"
+       28  +│if [ "$PROFILE" = "dev" ]; then
+  10   29  ~│  [-cargo ]"[-+$TOOLCHAIN][+${CARGO[@]}]" install --locked [+--debug ]--path crates/diffuse [+"${BINS[@]}" ]--force "$@"
+       30  +│  echo "diffuse binary installed to $(which diffuse) (dev)"
+  11   31   │else
+  12   32  ~│  [-cargo][+"${CARGO[@]}"] install --locked --path crates/diffuse [+"${BINS[@]}" ]--force "$@"
+  13       -│fi
+  14   33   │[+  ]echo "diffuse binary installed to $(which diffuse)"
+  15       -│
+  16       -│if [ -f "extension/pi/scripts/install.sh" ]; then
+  17       -│  PROFILE=release ./extension/pi/scripts/install.sh
+  18   34   │fi
+
+=== extension/pi/AGENTS.md ===
+@@ -23,8 +23,9 @@
+  23   23   │src/persistence.ts     # notes database reader for summary notification
+  24   24   │test/smoke.test.ts     # smoke test verifying binary execution & args
+  25   25   │scripts/build-bin.sh   # builds & bundles bin/diffuse
+  26   26   │scripts/install.sh     # installs the extension into ~/.pi/agent/extensions/
+       27  +│scripts/uninstall.sh   # removes the extension from ~/.pi/agent/extensions/
+  27   28   │```
+  28   29   │
+  29   30   │## Architecture
+  30   31   │
+
+=== crates/diffuse-render/src/markdown.rs ===
+@@ -28,8 +28,10 @@
+  28   28   │    /// [!NOTE]`).
+  29   29   │    pub include_notes: bool,
+  30   30   │    /// Whether to colorize the Markdown output with ANSI escape sequences.
+  31   31   │    pub colorize: bool,
+       32  +│    /// Theme used for token colors when `colorize` is enabled.
+       33  +│    pub theme: DiffuseTheme,
+  32   34   │}
+  33   35   │
+  34   36   │impl Default for MarkdownOptions {
+  35   37   │    fn default() -> Self {
+@@ -38,8 +40,9 @@
+  38   40   │            collapsible: true,
+  39   41   │            default_open: true,
+  40   42   │            include_notes: true,
+  41   43   │            colorize: false,
+       44  +│            theme: DiffuseTheme::DEFAULT,
+  42   45   │        }
+  43   46   │    }
+  44   47   │}
+  45   48   │
+@@ -79,9 +82,9 @@
+  79   82   │
+  80   83   │/// Render an entire [`PipelineOutput`] as GitHub-Flavored Markdown.
+  81   84   │pub fn render_markdown_output(output: &PipelineOutput, options: &MarkdownOptions) -> String {
+  82   85   │    let mut out = String::new();
+  83   86  ~│    let theme = [-DiffuseTheme::MAGIC][+options.theme];
+  84   87   │
+  85   88   │    if output.files.is_empty() {
+  86   89   │        push_md_line(&mut out, "*No changes detected.*", options.colorize, &theme);
+  87   90   │        return out;
+@@ -160,9 +163,9 @@
+ 160  163   │
+ 161  164   │/// Render a single [`OutputFile`] as GitHub-Flavored Markdown.
+ 162  165   │pub fn render_file_markdown(file: &OutputFile, options: &MarkdownOptions) -> String {
+ 163  166   │    let mut out = String::new();
+ 164  167  ~│    let theme = [-DiffuseTheme::MAGIC][+options.theme];
+ 165  168   │    let (dels, adds) = file_raw_counts(file);
+ 166  169   │    let stats = format!("{}: -{} +{}", file.display_status(), dels, adds);
+ 167  170   │    let md_path = if let Some(ref old_path) = file.old_path {
+ 168  171   │        if old_path != &file.path {
+
+=== crates/diffuse-render/src/theme.rs ===
+@@ -1,9 +1,8 @@
+   1    1   │//! Terminal Theme & ANSI Stylizer for the diffuse renderer.
+   2    2   │//!
+   3    3  ~│//! Provides the [-exact ]256-color [+/ RGB ]palette[- (`THEME_MAGIC`)], row styles, background
+   4    4  ~│//! tints, cursor backgrounds, and SGR modifiers[- matching the canonical][+.]
+   5       -│//! reviewer.
+   6    5   │
+   7    6   │pub mod palette;
+   8    7   │pub use palette::*;
+   9    8   │
+@@ -84,63 +83,19 @@
+  84   83   │            .map_or_else(String::new, |s| format!("{}", s.prefix()))
+  85   84   │    }
+  86   85   │}
+  87   86   │
+  88       -│pub const S_ADD: RowStyle = RowStyle {
+  89       -│    icon: "+",
+  90       -│    tint_bg: Color::Fixed(22),
+  91       -│    cursor_bg: Color::Fixed(28),
+  92       -│    fill_bg: Some(Color::Fixed(28)),
+  93       -│    fill_cursor_bg: Some(Color::Fixed(34)),
+  94       -│    fg: Color::Fixed(150),
+  95       -│};
+  96       -│
+  97       -│pub const S_DEL: RowStyle = RowStyle {
+  98       -│    icon: "-",
+  99       -│    tint_bg: Color::Fixed(52),
+ 100       -│    cursor_bg: Color::Fixed(88),
+ 101       -│    fill_bg: None,
+ 102       -│    fill_cursor_bg: None,
+ 103       -│    fg: Color::Fixed(167),
+ 104       -│};
+ 105       -│
+ 106       -│pub const S_MOD: RowStyle = RowStyle {
+ 107       -│    icon: "~",
+ 108       -│    tint_bg: Color::Fixed(236),
+ 109       -│    cursor_bg: Color::Fixed(237),
+ 110       -│    fill_bg: Some(Color::Fixed(28)),
+ 111       -│    fill_cursor_bg: Some(Color::Fixed(34)),
+ 112       -│    fg: Color::Fixed(244),
+ 113       -│};
+ 114       -│
+ 115       -│pub const S_MOV: RowStyle = RowStyle {
+ 116       -│    icon: "≈",
+ 117       -│    tint_bg: Color::Fixed(236),
+ 118       -│    cursor_bg: Color::Fixed(237),
+ 119       -│    fill_bg: None,
+ 120       -│    fill_cursor_bg: None,
+ 121       -│    fg: Color::Fixed(244),
+ 122       -│};
+ 123       -│
+ 124   87   │/// A token color classifier and ANSI stylizer backed by a [`ThemePalette`].
+ 125   88   │#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ 126   89   │pub struct DiffuseTheme {
+ 127   90   │    pub name: &'static str,
+ 128   91   │    pub palette: ThemePalette,
+ 129   92   │}
+ 130   93   │
+ 131   94   │impl DiffuseTheme {
+ 132   95  ~│    pub const [-MAGIC][+DEFAULT]: Self = Self {
+ 133   96  ~│        name: "[-magic][+default]",
+ 134   97  ~│        palette: ThemePalette::default_[-magic][+palette](),
+ 135       -│    };
+ 136       -│    pub const DEEP_BLACK: Self = Self {
+ 137       -│        name: "deep_black",
+ 138       -│        palette: ThemePalette::deep_black(),
+ 139       -│    };
+ 140       -│    pub const LEGACY: Self = Self {
+ 141       -│        name: "legacy",
+ 142       -│        palette: ThemePalette::legacy(),
+ 143   98   │    };
+ 144   99   │
+ 145  100   │    /// Get the row background and icon style for the specified diff row kind
+ 146  101   │    /// under this theme.
+@@ -203,11 +158,9 @@
+ 203  158   │        } else {
+ 204  159   │            RowKind::Ctx
+ 205  160   │        };
+ 206  161   │
+ 207  162 ╭~│        let ansi_color = self[>.palette.syntax_token_color(color, rk);]
+ 208      │-│[-            ][<.palette]
+ 209      │-│[-            ][<.syntax_token_color(color, rk][-, self.name == "legacy"][<);]
+ 210  163   │
+ 211  164   │        if let Some(s) = sgr {
+ 212  165   │            let _ = write!(out, "\\x1b[{s}m");
+ 213  166   │        }
+@@ -246,44 +199,42 @@
+ 246  199   │    }
+ 247  200   │
+ 248  201   │    pub fn fallback_named_color(name: &str) -> Option<&'static str> {
+ 249  202   │        match name {
+ 250  203  ~│            "toolDiffAdded" => Some("\\x1b[38;5;[-150][+120]m"),
+ 251  204  ~│            "toolDiffRemoved" => Some("\\x1b[38;5;[-167][+203]m"),
+ 252  205  ~│            "toolDiffContext" | "muted" => Some("\\x1b[38;5;[-244][+241]m"),
+ 253  206   │            "warning" => Some("\\x1b[38;5;220m"),
+ 254  207  ~│            "border" => Some("\\x1b[38;5;[-240][+238]m"),
+ 255  208   │            _ => None,
+ 256  209   │        }
+ 257  210   │    }
+ 258  211   │
+ 259  212  ~│    /// Resolve a theme by name (`"[-magic][+default]"`, `"[-deep_black][+dark]"`, `"[-legacy][+black]"`).
+ 260  213   │    #[must_use]
+ 261  214   │    pub fn from_name(name: &str) -> Option<Self> {
+ 262  215   │        match name.trim().to_lowercase().as_str() {
+ 263       -│            "magic" => Some(Self::MAGIC),
+ 264  216  ~│            "[-deep_black" | "deep-black][+default]" | "dark" | "black" => Some(Self::[-DEEP_BLACK][+DEFAULT]),
+ 265       -│            "legacy" => Some(Self::LEGACY),
+ 266  217   │            _ => None,
+ 267  218   │        }
+ 268  219   │    }
+ 269  220   │
+ 270  221   │    /// Resolve the active theme from the `DIFFUSE_THEME` environment variable,
+ 271  222  ~│    /// falling back to [-the default ]`[-magic][+default]` [-theme ]if unset or invalid.
+ 272  223   │    #[must_use]
+ 273  224   │    pub fn from_env() -> Self {
+ 274  225   │        if let Ok(val) = std::env::var("DIFFUSE_THEME")
+ 275  226   │            && let Some(theme) = Self::from_name(&val)
+ 276  227   │        {
+ 277  228   │            theme
+ 278  229   │        } else {
+ 279  230  ~│            Self::[-MAGIC][+DEFAULT]
+ 280  231   │        }
+ 281  232   │    }
+ 282  233   │}
+ 283  234   │
+ 284  235   │pub fn default_theme() -> DiffuseTheme {
+ 285  236  ~│    DiffuseTheme::[-MAGIC][+DEFAULT]
+ 286  237   │}
+ 287  238   │
+ 288  239   │#[cfg(test)]
+ 289  240   │mod tests;
+
+=== crates/diffuse-tui/src/app.rs ===
+@@ -46,8 +46,9 @@
+  46   46   │    pub repo: String,
+  47   47   │    pub should_quit: bool,
+  48   48   │    pub status_message: Option<(String, bool)>, // (message, is_error)
+  49   49   │    pub viewport_height: usize,
+       50  +│    pub screen_height: usize,
+  50   51   │    pub notes: NotesDB,
+  51   52   │    pub notes_path: PathBuf,
+  52   53   │    pub hunk_starts: Vec<HunkStart>,
+  53   54   │    hunk_meta: Vec<Vec<HunkMeta>>,
+@@ -114,8 +115,9 @@
+ 114  115   │            repo,
+ 115  116   │            should_quit: false,
+ 116  117   │            status_message: None,
+ 117  118   │            viewport_height: 20,
+      119  +│            screen_height: 24,
+ 118  120   │            notes: load_notes(&notes_path),
+ 119  121   │            notes_path,
+ 120  122   │            hunk_starts,
+ 121  123   │            hunk_meta,
+@@ -139,8 +141,13 @@
+ 139  141   │        self.expand_lines = expand_lines;
+ 140  142   │        self
+ 141  143   │    }
+ 142  144   │
+      145  +│    pub fn with_theme(mut self, theme: DiffuseTheme) -> Self {
+      146  +│        self.theme = theme;
+      147  +│        self
+      148  +│    }
+      149  +│
+ 143  150   │    pub fn with_repo_context(mut self, repo_root: PathBuf, git_args: Vec<String>) -> Self {
+ 144  151   │        self.repo_root = repo_root;
+ 145  152   │        self.git_args = git_args;
+ 146  153   │        self
+
+=== crates/diffuse-tui/src/lib.rs ===
+@@ -43,13 +43,15 @@
+  43   43   │    notes_path: PathBuf,
+  44   44   │    repo_root: PathBuf,
+  45   45   │    git_args: Vec<String>,
+  46   46   │    expand_lines: usize,
+       47  +│    theme: crate::render::DiffuseTheme,
+  47   48   │) -> io::Result<()> {
+  48   49   │    let mut guard = TerminalGuard::enter()?;
+  49   50   │    let mut state = AppState::new(initial_output, repo, notes_path)
+  50   51   │        .with_repo_context(repo_root, git_args)
+  51   52  ~│        .with_expand_lines(expand_lines)[-;]
+       53  +│        .with_theme(theme);
+  52   54   │    if streaming_rx.is_some() {
+  53   55   │        state.is_streaming = true;
+  54   56   │    }
+  55   57   │    let mut streaming_active = streaming_rx.is_some();
+@@ -137,8 +139,9 @@
+ 137  139   │    repo: String,
+ 138  140   │    notes_path: PathBuf,
+ 139  141   │    repo_root: PathBuf,
+ 140  142   │    git_args: Vec<String>,
+      143  +│    theme: crate::render::DiffuseTheme,
+ 141  144   │) -> io::Result<()> {
+ 142  145   │    run_streaming_interactive_tui(
+ 143  146   │        output,
+ 144  147   │        None,
+@@ -147,6 +150,7 @@
+ 147  150   │        notes_path,
+ 148  151   │        repo_root,
+ 149  152   │        git_args,
+ 150  153   │        DEFAULT_EXPAND_LINES,
+      154  +│        theme,
+ 151  155   │    )
+ 152  156   │}
+
+=== crates/diffuse-tui/src/view.rs ===
+@@ -8,9 +8,9 @@
+   8    8   │pub use diff_grid::{
+   9    9   │    bottom_gap_divider_line, bottom_gap_divider_text, file_header_line, file_header_text,
+  10   10   │    hunk_divider_line, hunk_divider_text, render_bottom_gap_divider,
+  11   11   │    render_bottom_gap_divider_segment, render_file_header, render_file_header_segment,
+  12   12  ~│    render_hunk_divider, render_hunk_divider_segment,[+ wrapped_glyph_hit,]
+  13   13   │};
+  14   14   │pub use header::{
+  15   15   │    StatusBarContext, bottom_ribbon_lines, header_bar_line, header_bar_line_themed,
+  16   16   │    render_bottom_ribbon, render_header_bar, render_status_bar, status_bar_line, truncate_pad,
+
+=== crates/diffuse-tui/tests/app_integration.rs ===
+@@ -242,9 +242,9 @@
+ 242  242   │    assert!(sel.start < sel.end);
+ 243  243   │
+ 244  244   │    let frame = state.render_frame(100, 30);
+ 245  245   │    assert!(
+ 246  246  ~│        frame.contains("\\x1b[48;5;[-240][+235]m"),
+ 247  247   │        "active anchor must band rows"
+ 248  248   │    );
+ 249  249   │
+ 250  250   │    state.start_or_confirm_selection();
+@@ -252,9 +252,9 @@
+ 252  252   │    assert!(state.confirmed_sel.is_some());
+ 253  253   │
+ 254  254   │    let frame2 = state.render_frame(100, 30);
+ 255  255   │    assert!(
+ 256  256  ~│        frame2.contains("\\x1b[48;5;[-240][+235]m"),
+ 257  257   │        "confirmed selection bands"
+ 258  258   │    );
+ 259  259   │
+ 260  260   │    state.execute(TuiCommand::ClearSelection);
+
+=== crates/diffuse/src/main.rs ===
+@@ -28,9 +28,9 @@
+  28   28   │        streaming::{spawn_git_stream_pipeline, stream_diff_pipeline},
+  29   29   │        wire::PipelineOutput,
+  30   30   │    },
+  31   31   │    render::{
+  32   32  ~│        [+DiffuseTheme, ]MarkdownOptions, [-default_theme, ]render_file_diff, render_markdown_output,
+  33   33   │        render_raw_file_diff, render_raw_pipeline_output,
+  34   34   │    },
+  35   35   │    tui::run_streaming_interactive_tui,
+  36   36   │};
+@@ -81,8 +81,11 @@
+  81   81   │    color: String,
+  82   82   │    /// Disable ANSI colorization (equivalent to --color=never).
+  83   83   │    #[arg(long, global = true)]
+  84   84   │    no_color: bool,
+       85  +│    /// Color theme (`default`, `dark`, `black`). Overrides `DIFFUSE_THEME`.
+       86  +│    #[arg(long, value_name = "NAME", global = true)]
+       87  +│    theme: Option<String>,
+  85   88   │    /// Run in non-interactive pager mode (print colored diff to terminal).
+  86   89   │    #[arg(short = 'p', long, global = true)]
+  87   90   │    pager: bool,
+  88   91   │    /// Disable interactive TUI mode (alias for --pager).
+@@ -273,8 +276,21 @@
+ 273  276   │        || diff.is_some()
+ 274  277   │        || (git_args.is_empty() && !stdin_tty && !piped_stdin.trim().is_empty())
+ 275  278   │}
+ 276  279   │
+      280  +│/// Resolve the active [`DiffuseTheme`] from the `--theme` CLI flag,
+      281  +│/// falling back to the `DIFFUSE_THEME` environment variable and then the
+      282  +│/// default theme. An unknown `--theme` name warns on stderr and falls back.
+      283  +│pub fn resolve_theme(cli_theme: Option<&str>) -> DiffuseTheme {
+      284  +│    if let Some(name) = cli_theme {
+      285  +│        if let Some(theme) = DiffuseTheme::from_name(name) {
+      286  +│            return theme;
+      287  +│        }
+      288  +│        eprintln!("diffuse: unknown theme '{name}', falling back to default theme");
+      289  +│    }
+      290  +│    DiffuseTheme::from_env()
+      291  +│}
+      292  +│
+ 277  293   │/// Configure global ANSI styling condition via `yansi` from CLI flags and
+ 278  294   │/// environment.
+ 279  295   │pub fn init_color_mode(color: &str, no_color: bool) -> bool {
+ 280  296   │    let no_color_env = std::env::var_os("NO_COLOR").is_some_and(|v| !v.is_empty());
+@@ -303,8 +319,9 @@
+ 303  319   │
+ 304  320   │    let stdin_tty = io::stdin().is_terminal();
+ 305  321   │    let stdout_tty = io::stdout().is_terminal();
+ 306  322   │    let colorize = init_color_mode(&args.color, args.no_color);
+      323  +│    let theme = resolve_theme(args.theme.as_deref());
+ 307  324   │
+ 308  325   │    let (explicit_cmd, git_args, is_json, is_jsonl, is_markdown, is_raw, diff_opt) =
+ 309  326   │        match &args.command {
+ 310  327   │            Some(SubCommand::Review {
+@@ -440,8 +457,9 @@
+ 440  457   │                notes_path,
+ 441  458   │                repo_root.clone(),
+ 442  459   │                git_args.clone(),
+ 443  460   │                args.expand_lines,
+      461  +│                theme,
+ 444  462   │            )?;
+ 445  463   │        } else if is_markdown {
+ 446  464   │            let (consumer, meta_rx) = spawn_git_stream_pipeline(
+ 447  465   │                repo_root.clone(),
+@@ -472,8 +490,9 @@
+ 472  490   │                false
+ 473  491   │            };
+ 474  492   │            let md_opts = MarkdownOptions {
+ 475  493   │                colorize: md_colorize,
+      494  +│                theme,
+ 476  495   │                ..MarkdownOptions::default()
+ 477  496   │            };
+ 478  497   │            let md = render_markdown_output(&out, &md_opts);
+ 479  498   │            let mut stdout = io::stdout().lock();
+@@ -512,9 +531,8 @@
+ 512  531   │                        return Err(e);
+ 513  532   │                    }
+ 514  533   │                }
+ 515  534   │            } else {
+ 516       -│                let theme = default_theme();
+ 517  535   │                for file in consumer {
+ 518  536   │                    let mut rendered = render_file_diff(&file, &theme, true);
+ 519  537   │                    if !colorize {
+ 520  538   │                        rendered = diffuse::render::ansi::strip_ansi(&rendered).to_string();
+@@ -645,8 +663,9 @@
+ 645  663   │        false
+ 646  664   │    };
+ 647  665   │    let md_opts = MarkdownOptions {
+ 648  666   │        colorize: md_colorize,
+      667  +│        theme,
+ 649  668   │        ..MarkdownOptions::default()
+ 650  669   │    };
+ 651  670   │
+ 652  671   │    match payload {
+
+=== crates/diffuse/src/main_tests.rs ===
+@@ -1,5 +1,11 @@
+        1  +│use std::env;
+        2  +│
+        3  >│[-    ]use clap::Parser;
+        4  +│
+        5  +│use diffuse::DiffuseTheme;
+        6  +│
+   1    7  ~│use super::[+{Args, ]route_mode[+}];
+   2    8   │
+   3    9   │#[test]
+   4   10   │fn extension_json_payload_is_json_mode() {
+   5   11   │    // The pi extension pipes a JSON payload with no git args.
+@@ -88,26 +94,47 @@
+  88   94   │}
+  89   95   │
+  90   96   │#[test]
+  91   97   │fn test_init_color_mode_auto_default() {
+  92   98  ~│    unsafe { [-std::]env::remove_var("NO_COLOR") };
+  93   99   │    let enabled = super::init_color_mode("auto", false);
+  94  100   │    assert!(enabled);
+  95  101   │    assert!(yansi::is_enabled());
+  96  102   │}
+  97  103   │
+  98  104   │#[test]
+  99  105   │fn test_init_color_mode_auto_with_no_color_env() {
+ 100  106  ~│    unsafe { [-std::]env::set_var("NO_COLOR", "1") };
+ 101  107   │    let enabled = super::init_color_mode("auto", false);
+ 102  108   │    assert!(!enabled);
+ 103  109   │    assert!(!yansi::is_enabled());
+ 104  110  ~│    unsafe { [-std::]env::remove_var("NO_COLOR") };
+ 105  111   │}
+ 106  112   │
+ 107  113   │#[test]
+ 108  114   │fn test_cli_args_no_color() {
+ 109       <│[-    ]use clap::Parser;
+ 110  115  ~│    let args = [-super::]Args::try_parse_from(["diffuse", "--no-color", "--pager"]).unwrap();
+ 111  116   │    assert!(args.no_color);
+ 112  117   │    assert!(args.pager);
+      118  +│}
+      119  +│
+      120  +│#[test]
+      121  +│fn test_cli_args_theme_flag() {
+      122  +│    let args = Args::try_parse_from(["diffuse", "--theme", "dark"]).unwrap();
+      123  +│    assert_eq!(args.theme.as_deref(), Some("dark"));
+      124  +│}
+      125  +│
+      126  +│#[test]
+      127  +│fn test_resolve_theme_prefers_cli_flag() {
+      128  +│    unsafe { env::remove_var("DIFFUSE_THEME") };
+      129  +│    assert_eq!(super::resolve_theme(Some("dark")), DiffuseTheme::DEFAULT);
+      130  +│    assert_eq!(super::resolve_theme(None), DiffuseTheme::from_env());
+      131  +│}
+      132  +│
+      133  +│#[test]
+      134  +│fn test_resolve_theme_falls_back_on_unknown_name() {
+      135  +│    unsafe { env::remove_var("DIFFUSE_THEME") };
+      136  +│    assert_eq!(
+      137  +│        super::resolve_theme(Some("bogus-theme")),
+      138  +│        DiffuseTheme::DEFAULT
+      139  +│    );
+ 113  140   │}
+
+=== crates/diffuse/tests/golden.rs ===
+@@ -1079,18 +1079,18 @@
+1079 1079   │
+1080 1080   │        if exp_len == 0 {
+1081 1081   │            if recording {
+1082 1082   │                failures.push(format!(
+1083 1083  ~│                    "Line {line_idx}: unexpected extra output from binary: {[-:?]}",
+1084 1084   │                    actual_line.trim()
+1085 1085   │                ));
+1086 1086   │            }
+1087 1087   │            continue;
+1088 1088   │        }
+1089 1089   │        if act_len == 0 {
+1090 1090   │            if recording {
+1091 1091   │                failures.push(format!(
+1092 1092  ~│                    "Line {line_idx}: unexpected EOF from binary, expected: {[-:?]}",
+1093 1093   │                    expected_line.trim()
+1094 1094   │                ));
+1095 1095   │            }
+1096 1096   │            continue;
+
+=== crates/diffuse-core/src/cluster/dp.rs ===
+@@ -49,9 +49,12 @@
+  49   49   │use crate::{
+  50   50   │    lcs::{lcs_matched_chars_ids, lcs_pairs_ids},
+  51   51   │    parse::Row,
+  52   52   │    similarity::TokenInterner,
+       53 ╭+│[+    ][>syntax::][+{]
+  53   54 │~│[+    ]    [<syntax::]prelude::{CloseDelimiter, first_ascii_word},
+       55 │+│        profile::LangProfile,
+       56 │+│    },
+  54   57   │};
+  55   58   │
+  56   59   │/// Maximum block size K for 1-to-K expansions and K-to-1 collapses.
+  57   60   │pub const MAX_BLOCK_K: usize = 10;
+@@ -508,12 +511,9 @@
+ 508  511   │fn is_reflow_candidate(text: &str) -> bool {
+ 509  512   │    !text.trim().is_empty()
+ 510  513   │}
+ 511  514   │
+ 512  515 ╭~│pub(crate) fn is_statement_start([>text: &str,][+ ][>profile: Option<&LangProfile>) -> bool {]
+ 513      │-│[-    ][<text: &str,]
+ 514      │-│[-    ][<profile: Option<&][-crate::syntax::profile::][<LangProfile>][-,]
+ 515      │-│[<) -> bool {]
+ 516  516   │    let t = text.trim();
+ 517  517   │    if t.is_empty() {
+ 518  518   │        return false;
+ 519  519   │    }
+@@ -532,12 +532,9 @@
+ 532  532   │        return false;
+ 533  533   │    }
+ 534  534   │    // Fallback check for section headers when no profile is available:
+ 535  535   │    // `[section]`
+ 536  536  ~│    [-if ]t.starts_with('[') && t.ends_with(']')[- {]
+ 537       -│        return true;
+ 538       -│    }
+ 539       -│    false
+ 540  537   │}
+ 541  538   │
+ 542  539   │/// The block line carrying the transition's anchor `Mod`: the line that
+ 543  540   │/// continues the SOURCE line's head (its first matched token), falling
+@@ -586,12 +583,9 @@
+ 586  583   │    spans
+ 587  584   │}
+ 588  585   │
+ 589  586   │/// Solve one cluster with the default weights.
+ 590  587 ╭~│pub fn solve_cluster([>cluster: &ChangeCluster,][+ ][>profile: Option<&LangProfile>) -> DpSolution {]
+ 591      │-│[-    ][<cluster: &ChangeCluster,]
+ 592      │-│[-    ][<profile: Option<&][-crate::syntax::profile::][<LangProfile>][-,]
+ 593      │-│[<) -> DpSolution {]
+ 594  588   │    solve_cluster_with(cluster, profile, &Weights::default())
+ 595  589   │}
+ 596  590   │
+ 597  591   │#[derive(Clone, Copy, Default)]
+@@ -692,9 +686,9 @@
+ 692  686   │/// Solves a cluster using thread-local scratch arena to eliminate allocations
+ 693  687   │/// in multithreaded runs.
+ 694  688   │pub fn solve_cluster_with_tls(
+ 695  689   │    cluster: &ChangeCluster,
+ 696  690  ~│    profile: Option<&[-crate::syntax::profile::]LangProfile>,
+ 697  691   │    w: &Weights,
+ 698  692   │) -> DpSolution {
+ 699  693   │    ARENA.with(|arena_cell| {
+ 700  694   │        let mut arena = arena_cell.borrow_mut();
+@@ -705,9 +699,9 @@
+ 705  699   │/// Solve with explicit weights (the tuning surface for tests and Phase 5
+ 706  700   │/// preference experiments).
+ 707  701   │pub fn solve_cluster_with(
+ 708  702   │    cluster: &ChangeCluster,
+ 709  703  ~│    profile: Option<&[-crate::syntax::profile::]LangProfile>,
+ 710  704   │    w: &Weights,
+ 711  705   │) -> DpSolution {
+ 712  706   │    solve_cluster_with_tls(cluster, profile, w)
+ 713  707   │}
+@@ -715,9 +709,9 @@
+ 715  709   │/// Solves a cluster using a reusable scratch arena for zero-allocation
+ 716  710   │/// buffers.
+ 717  711   │pub(crate) fn solve_cluster_with_arena(
+ 718  712   │    cluster: &ChangeCluster,
+ 719  713  ~│    profile: Option<&[-crate::syntax::profile::]LangProfile>,
+ 720  714   │    w: &Weights,
+ 721  715   │    arena: &mut DpScratchArena,
+ 722  716   │) -> DpSolution {
+ 723  717   │    arena.clear();
+@@ -752,12 +746,9 @@
+ 752  746   │        } else {
+ 753  747   │            CloseDelimiter::default_classify_exact(t)
+ 754  748   │        }
+ 755  749   │    };
+ 756  750 ╭~│    fn trim_trailing_delims<'a>([>t: &'a str,][+ ][>profile: Option<&LangProfile>) -> &'a str {]
+ 757      │-│[-        ][<t: &'a str,]
+ 758      │-│[-        ][<profile: Option<&][-crate::syntax::profile::][<LangProfile>][-,]
+ 759      │-│[-    ][<) -> &'a str {]
+ 760  751   │        if let Some(p) = profile {
+ 761  752   │            p.trim_trailing_delimiters(t)
+ 762  753   │        } else {
+ 763  754   │            t.trim_end_matches(|c: char| {
+
+=== crates/diffuse-render/src/diff/tests.rs ===
+@@ -16,9 +16,9 @@
+  16   16   │        Some(new_content),
+  17   17   │        Some(old_content),
+  18   18   │        PipelineOptions::default(),
+  19   19   │    );
+  20   20  ~│    let rendered = render_pipeline_output(&out, &DiffuseTheme::[-MAGIC][+DEFAULT], true);
+  21   21   │    assert!(
+  22   22   │        rendered.ends_with("\\x1b[0m"),
+  23   23   │        "terminal must be left in a clean SGR state"
+  24   24   │    );
+@@ -44,9 +44,9 @@
+  44   44   │    assert!(rendered.contains("a.txt"));
+  45   45   │    // Must contain @@ hunk header
+  46   46   │    assert!(rendered.contains("@@ -1,2 +1,2 @@"));
+  47   47   │    // Must contain colorized number gutter
+  48   48  ~│    assert!(rendered.contains("\\x1b[38;5;[-151][+120]m") || rendered.contains("\\x1b[[-3;]38;5;[-174][+203]m"));
+  49   49   │    // Must contain colorized change symbols + / -
+  50   50   │    assert!(rendered.contains("\\x1b[38;5;120m+") || rendered.contains("\\x1b[38;5;203m-"));
+  51   51   │    // No mod ~ symbols in diff rows
+  52   52   │    let diff_body: Vec<_> = rendered.lines().skip(1).collect();
+@@ -87,9 +87,9 @@
+  87   87   │        is_binary: false,
+  88   88   │        old_bytes: Some(0),
+  89   89   │        new_bytes: Some(0),
+  90   90   │    };
+  91   91  ~│    let visual = render_file_diff(&file, &DiffuseTheme::[-MAGIC][+DEFAULT], true);
+  92   92   │    assert!(visual.contains("src/old.rs -> new.rs (0B)"));
+  93   93   │
+  94   94   │    let raw = render_raw_file_diff(&file);
+  95   95   │    assert!(raw.contains("src/old.rs -> new.rs (0B)"));
+@@ -110,9 +110,9 @@
+ 110  110   │        Some(old_content),
+ 111  111   │        PipelineOptions::default(),
+ 112  112   │    );
+ 113  113   │    // Styled render: zero notes must be invisible.
+ 114  114  ~│    let rendered = render_file_diff(&out.files[0], &DiffuseTheme::[-MAGIC][+DEFAULT], true);
+ 115  115   │    assert!(
+ 116  116   │        !rendered.contains("0 note"),
+ 117  117   │        "styled render must not show '0 notes' when there are no notes"
+ 118  118   │    );
+@@ -155,9 +155,9 @@
+ 155  155   │        is_binary: false,
+ 156  156   │        old_bytes: None,
+ 157  157   │        new_bytes: None,
+ 158  158   │    };
+ 159  159  ~│    let rendered = render_file_diff(&file, &DiffuseTheme::[-MAGIC][+DEFAULT], true);
+ 160  160   │    assert!(
+ 161  161   │        rendered.contains("1 note"),
+ 162  162   │        "styled render must show '1 note' when there is 1 note"
+ 163  163   │    );
+@@ -196,10 +196,10 @@
+ 196  196   │        old_bytes: None,
+ 197  197   │        new_bytes: None,
+ 198  198   │    };
+ 199  199   │    let mut buf = String::new();
+ 200  200  ~│    write_file_header_bar(&mut buf, &file, &DiffuseTheme::[-MAGIC][+DEFAULT]).unwrap();
+ 201  201  ~│    assert!(buf.starts_with("\\x1b[48;5;[-237][+234]m\\x1b[1m\\x1b[38;5;231m"));
+ 202  202   │    assert!(buf.contains("+5"));
+ 203  203   │    assert!(buf.contains("-2"));
+ 204  204   │    assert!(buf.contains("~3"));
+ 205  205   │    assert!(buf.contains("≈1"));
+@@ -220,9 +220,9 @@
+ 220  220   │        Some(new_content),
+ 221  221   │        Some(old_content),
+ 222  222   │        PipelineOptions::default(),
+ 223  223   │    );
+ 224  224  ~│    let rendered = render_file_diff(&out.files[0], &DiffuseTheme::[-MAGIC][+DEFAULT], true);
+ 225  225   │    let rows: Vec<_> = rendered.lines().skip(1).collect();
+ 226  226   │    assert!(!rows.is_empty(), "must have rendered diff rows");
+ 227  227   │    for line in rows {
+ 228  228   │        assert!(
+
+=== crates/diffuse-render/src/markdown/tests.rs ===
+@@ -6,8 +6,13 @@
+   6    6   │    parse::Spans,
+   7    7   │    wire::{OutputHunk, OutputNote, OutputRow, OutputRun},
+   8    8   │};
+   9    9   │
+       10  +│#[test]
+       11  +│fn test_markdown_options_default_theme() {
+       12  +│    assert_eq!(MarkdownOptions::default().theme, DiffuseTheme::DEFAULT);
+       13  +│}
+       14  +│
+  10   15   │fn sample_output() -> PipelineOutput {
+  11   16   │    PipelineOutput {
+  12   17   │        files: vec![
+  13   18   │            OutputFile {
+@@ -254,8 +259,9 @@
+ 254  259   │        collapsible: false,
+ 255  260   │        default_open: false,
+ 256  261   │        include_notes: false,
+ 257  262   │        colorize: false,
+      263  +│        theme: DiffuseTheme::DEFAULT,
+ 258  264   │    };
+ 259  265   │    let md1 = render_markdown_output(&output, &opts_no_summary_no_collapse);
+ 260  266   │    assert!(!md1.contains("### Diff Summary"));
+ 261  267   │    assert!(!md1.contains("<details"));
+@@ -268,8 +274,9 @@
+ 268  274   │        collapsible: true,
+ 269  275   │        default_open: false,
+ 270  276   │        include_notes: true,
+ 271  277   │        colorize: false,
+      278  +│        theme: DiffuseTheme::DEFAULT,
+ 272  279   │    };
+ 273  280   │    let md2 = render_markdown_output(&output, &opts_closed);
+ 274  281   │    assert!(md2.contains("<details>"));
+ 275  282   │    assert!(!md2.contains("<details open>"));
+@@ -697,13 +704,15 @@
+ 697  704   │            colorize: true,
+ 698  705   │            ..MarkdownOptions::default()
+ 699  706   │        },
+ 700  707   │    );
+ 701  708  ~│    // "pub" and "struct" must be highlighted as keywords (\\x1b[38;5;[-141m)][+147m in]
+      709  +│    // default theme)
+ 702  710  ~│    assert!(md.contains("\\x1b[38;5;[-141][+147]mpub\\x1b[39m"));
+ 703  711  ~│    assert!(md.contains("\\x1b[38;5;[-141][+147]mstruct\\x1b[39m"));
+ 704  712  ~│    // "Config" must be highlighted as type (\\x1b[38;5;[-173m)][+214m in default theme]
+      713  +│    // ctx/mod)
+ 705  714  ~│    assert!(md.contains("[-\\x1b[38;5;173m]Config[-\\x1b[39m]"));
+ 706  715   │}
+ 707  716   │
+ 708  717   │#[test]
+ 709  718   │fn test_render_markdown_diff_prefix_resets_fg_color() {
+
+=== crates/diffuse-render/src/row/tests.rs ===
+@@ -14,9 +14,9 @@
+  14   14   │}
+  15   15   │
+  16   16   │#[test]
+  17   17   │fn test_render_addition_row_with_subword_styling() {
+  18   18  ~│    let theme = DiffuseTheme::[-MAGIC][+DEFAULT];
+  19   19   │    let runs = vec![
+  20   20   │        OutputRun {
+  21   21   │            kind: RunKind::Common,
+  22   22   │            color: Some("syntaxKeyword".into()),
+@@ -48,14 +48,14 @@
+  48   48   │        &theme,
+  49   49   │    );
+  50   50   │    assert!(rendered.contains("pub fn "));
+  51   51   │    assert!(rendered.contains("render"));
+  52   52  ~│    assert!(rendered.[-starts_with][+contains](prefix));
+  53   53   │}
+  54   54   │
+  55   55   │#[test]
+  56   56   │fn test_grapheme_clusters_never_split() {
+  57   57  ~│    let theme = DiffuseTheme::[-MAGIC][+DEFAULT];
+  58   58   │    // "e" + combining acute accent = ONE grapheme cluster; "x" the second.
+  59   59   │    let text = "e\\u{301}x";
+  60   60   │    let runs = vec![OutputRun {
+  61   61   │        kind: RunKind::Common,
+@@ -112,9 +112,9 @@
+ 112  112   │}
+ 113  113   │
+ 114  114   │#[test]
+ 115  115   │fn test_syntax_on_toggle_disables_token_colors() {
+ 116  116  ~│    let theme = DiffuseTheme::[-MAGIC][+DEFAULT];
+ 117  117   │    let runs = vec![OutputRun {
+ 118  118   │        kind: RunKind::Common,
+ 119  119   │        color: Some("syntaxKeyword".into()),
+ 120  120   │        sgr: Some(1),
+@@ -164,9 +164,9 @@
+ 164  164   │}
+ 165  165   │
+ 166  166   │#[test]
+ 167  167   │fn test_col_offset_applies_to_token_runs() {
+ 168  168  ~│    let theme = DiffuseTheme::[-MAGIC][+DEFAULT];
+ 169  169   │    let runs = vec![
+ 170  170   │        OutputRun {
+ 171  171   │            kind: RunKind::Common,
+ 172  172   │            color: Some("syntaxKeyword".into()),
+@@ -236,11 +236,12 @@
+ 236  236   │fn test_render_raw_row_trailing_whitespace() {
+ 237  237   │    let add_trailing = render_raw_row(RowKind::Add, "  42 + ", "let x = 1;   ", false, false, true);
+ 238  238   │    assert!(add_trailing.contains("  42 + "));
+ 239  239   │    assert!(add_trailing.contains("\\x1b[38;5;120mlet x = 1;"));
+      240  +│    // add_fill_bg is Rgb(28,99,52) and add_gutter_num is Fixed(120)
+ 240  241   │    assert!(
+ 241  242  ~│        add_trailing.contains("\\x1b[48;[-5][+2];28[+;99;52]m\\x1b[38;5;[-151][+120]m   [-\\x1b[49m]"),
+ 242  243  ~│        "added trailing spaces must [-reset background to default immediately after spaces][+have fill bg + gutter-num fg: {add_trailing:?}]"
+ 243  244   │    );
+ 244  245   │    assert!(
+ 245  246   │        !add_trailing.contains("\\x1b[9m"),
+ 246  247   │        "added trailing spaces must not be crossed out"
+@@ -256,24 +257,25 @@
+ 256  257   │        false,
+ 257  258   │        false,
+ 258  259   │    );
+ 259  260   │    assert!(
+ 260  261  ~│        !add_wrapped_intermediate.contains("\\x1b[48;[-5][+2];28[+;99;52]m"),
+ 261  262   │        "intermediate wrapped segments must not highlight spaces at wrap boundary"
+ 262  263   │    );
+ 263  264   │
+ 264  265   │    let del_trailing = render_raw_row(RowKind::Del, "  41 - ", "foo();  ", false, false, true);
+ 265  266   │    assert!(del_trailing.contains("  41 - "));
+ 266  267   │    assert!(del_trailing.contains("\\x1b[38;5;203mfoo();"));
+      268  +│    // del_cursor_bg is Rgb(68,24,26), del_gutter_num is Fixed(203)
+ 267  269   │    assert!(
+ 268  270  ~│        del_trailing.contains("\\x1b[48;[-5;88][+2;68;24;26]m\\x1b[9m\\x1b[38;5;[-174][+203]m  \\x1b[29m[-\\x1b[49m]"),
+ 269  271  ~│        "deleted trailing spaces must have subline highlight[- and reset background to default][+: {del_trailing:?}]"
+ 270  272   │    );
+ 271  273   │}
+ 272  274   │
+ 273  275   │#[test]
+ 274  276   │fn test_render_moved_row_with_indentation_subwords() {
+ 275  277  ~│    let theme = DiffuseTheme::[-MAGIC][+DEFAULT];
+ 276  278   │    let runs = vec![
+ 277  279   │        OutputRun {
+ 278  280   │            kind: RunKind::Common,
+ 279  281   │            color: Some("text".into()),
+@@ -317,16 +319,16 @@
+ 317  319   │    // Gutter prefix
+ 318  320   │    assert!(rendered.contains("  10≈+ "));
+ 319  321   │    // Subline addition fill on the 4 added indentation spaces
+ 320  322   │    assert!(
+ 321  323  ~│        rendered.contains("\\x1b[48;[-5][+2];28[+;99;52]m"),
+ 322  324   │        "added indentation spaces on moved row must receive green subline fill"
+ 323  325   │    );
+ 324  326   │}
+ 325  327   │
+ 326  328   │#[test]
+ 327  329   │fn test_render_mod_row_with_indentation_subwords() {
+ 328  330  ~│    let theme = DiffuseTheme::[-MAGIC][+DEFAULT];
+ 329  331   │    let runs = vec![
+ 330  332   │        OutputRun {
+ 331  333   │            kind: RunKind::Common,
+ 332  334   │            color: Some("text".into()),
+@@ -368,16 +370,16 @@
+ 368  370   │        &theme,
+ 369  371   │    );
+ 370  372   │    assert!(rendered.contains("  20 ~ "));
+ 371  373   │    assert!(
+ 372  374  ~│        rendered.contains("\\x1b[48;[-5][+2];28[+;99;52]m"),
+ 373  375   │        "added indentation spaces on mod row must receive green subline fill"
+ 374  376   │    );
+ 375  377   │}
+ 376  378   │
+ 377  379   │#[test]
+ 378  380   │fn test_render_moved_source_del_row() {
+ 379  381  ~│    let theme = DiffuseTheme::[-MAGIC][+DEFAULT];
+ 380  382   │    let s_del = theme.row_style(RowKind::Del);
+ 381  383   │    let runs = vec![OutputRun {
+ 382  384   │        kind: RunKind::Del,
+ 383  385   │        color: None,
+@@ -409,9 +411,9 @@
+ 409  411   │}
+ 410  412   │
+ 411  413   │#[test]
+ 412  414   │fn test_write_row_segment_direct_buffer() {
+ 413  415  ~│    let theme = DiffuseTheme::[-MAGIC][+DEFAULT];
+ 414  416   │    let runs = vec![OutputRun {
+ 415  417   │        kind: RunKind::Common,
+ 416  418   │        color: Some("syntaxKeyword".into()),
+ 417  419   │        sgr: None,
+
+=== crates/diffuse-render/src/theme/palette.rs ===
+@@ -94,184 +94,12 @@
+  94   94   │    pub md_rule: Color,
+  95   95   │}
+  96   96   │
+  97   97   │impl ThemePalette {
+  98       -│    /// Canonical Magic Theme Palette matching reviewer styling.
+  99       -│    #[must_use]
+ 100       -│    pub const fn default_magic() -> Self {
+ 101       -│        Self {
+ 102       -│            bg_base: Color::Fixed(236),
+ 103       -│            bg_modal: Color::Fixed(236),
+ 104       -│            border: Color::Fixed(240),
+ 105       -│            warning: Color::Fixed(220),
+ 106       -│            accent: Color::Fixed(51),
+ 107       -│            muted: Color::Fixed(243),
+ 108       -│
+ 109       -│            ctx_tint_bg: Color::Primary,
+ 110       -│            ctx_cursor_bg: Color::Fixed(237),
+ 111       -│            ctx_fg: Color::Fixed(244),
+ 112       -│            band_bg: Color::Fixed(240),
+ 113       -│
+ 114       -│            add_tint_bg: Color::Fixed(22),
+ 115       -│            add_cursor_bg: Color::Fixed(28),
+ 116       -│            add_fill_bg: Color::Fixed(28),
+ 117       -│            add_fill_cursor_bg: Color::Fixed(34),
+ 118       -│            add_fg: Color::Fixed(150),
+ 119       -│
+ 120       -│            del_tint_bg: Color::Fixed(52),
+ 121       -│            del_cursor_bg: Color::Fixed(88),
+ 122       -│            del_fill_bg: Color::Fixed(52),
+ 123       -│            del_fill_cursor_bg: Color::Fixed(88),
+ 124       -│            del_fg: Color::Fixed(167),
+ 125       -│
+ 126       -│            mod_tint_bg: Color::Fixed(236),
+ 127       -│            mod_cursor_bg: Color::Fixed(237),
+ 128       -│            mod_fill_bg: Color::Fixed(28),
+ 129       -│            mod_fill_cursor_bg: Color::Fixed(34),
+ 130       -│            mod_fg: Color::Fixed(244),
+ 131       -│
+ 132       -│            mov_tint_bg: Color::Fixed(236),
+ 133       -│            mov_cursor_bg: Color::Fixed(237),
+ 134       -│            mov_fg: Color::Fixed(244),
+ 135       -│
+ 136       -│            ctx_gutter_in_hunk: Color::Fixed(252),
+ 137       -│            ctx_gutter_out_hunk: Color::Fixed(242),
+ 138       -│            del_gutter_num: Color::Fixed(174),
+ 139       -│            del_gutter_icon: Color::Fixed(203),
+ 140       -│            add_gutter_num: Color::Fixed(151),
+ 141       -│            add_gutter_icon: Color::Fixed(120),
+ 142       -│            mod_gutter_num: Color::Fixed(253),
+ 143       -│            mod_gutter_icon: Color::Fixed(214),
+ 144       -│            mov_gutter_num: Color::Fixed(147),
+ 145       -│            mov_gutter_icon: Color::Fixed(117),
+ 146       -│
+ 147       -│            file_header_bg_selected: Color::Fixed(241),
+ 148       -│            file_header_bg_current: Color::Fixed(239),
+ 149       -│            file_header_bg_rest: Color::Fixed(237),
+ 150       -│            file_header_fg_selected: Color::Fixed(219),
+ 151       -│            file_header_fg_current: Color::Fixed(219),
+ 152       -│            file_header_fg_rest: Color::Fixed(183),
+ 153       -│
+ 154       -│            hunk_divider_bg_current: Color::Fixed(237),
+ 155       -│            hunk_divider_bg_rest: Color::Primary,
+ 156       -│            hunk_divider_fg: Color::Fixed(220),
+ 157       -│
+ 158       -│            header_bar_bg: Color::Fixed(237),
+ 159       -│            header_bar_fg: Color::Fixed(231),
+ 160       -│
+ 161       -│            scrollbar_thumb: Color::Fixed(248),
+ 162       -│            scrollbar_track: Color::Fixed(236),
+ 163       -│
+ 164       -│            syntax_keyword: Color::Fixed(141),
+ 165       -│            syntax_type: Color::Fixed(173),
+ 166       -│            syntax_function: Color::Fixed(117),
+ 167       -│            syntax_number: Color::Fixed(179),
+ 168       -│            syntax_string: Color::Fixed(114),
+ 169       -│            add_syntax_string: Color::Fixed(121),
+ 170       -│            del_syntax_string: Color::Fixed(122),
+ 171       -│            syntax_comment: Color::Fixed(243),
+ 172       -│            syntax_operator: Color::Fixed(110),
+ 173       -│
+ 174       -│            md_bold: Color::Fixed(172),
+ 175       -│            md_italic: Color::Fixed(187),
+ 176       -│            md_strike: Color::Fixed(243),
+ 177       -│            md_link: Color::Fixed(75),
+ 178       -│            md_url: Color::Fixed(243),
+ 179       -│            md_delim: Color::Fixed(51),
+ 180       -│            md_rule: Color::Fixed(220),
+ 181       -│        }
+ 182       -│    }
+ 183       -│
+ 184       -│    /// Legacy Theme Palette.
+ 185       -│    #[must_use]
+ 186       -│    pub const fn legacy() -> Self {
+ 187       -│        Self {
+ 188       -│            bg_base: Color::Fixed(236),
+ 189       -│            bg_modal: Color::Fixed(236),
+ 190       -│            border: Color::Fixed(240),
+ 191       -│            warning: Color::Fixed(220),
+ 192       -│            accent: Color::Fixed(214),
+ 193       -│            muted: Color::Fixed(244),
+ 194       -│
+ 195       -│            ctx_tint_bg: Color::Primary,
+ 196       -│            ctx_cursor_bg: Color::Fixed(237),
+ 197       -│            ctx_fg: Color::Fixed(244),
+ 198       -│            band_bg: Color::Fixed(240),
+ 199       -│
+ 200       -│            add_tint_bg: Color::Fixed(22),
+ 201       -│            add_cursor_bg: Color::Fixed(28),
+ 202       -│            add_fill_bg: Color::Fixed(28),
+ 203       -│            add_fill_cursor_bg: Color::Fixed(34),
+ 204       -│            add_fg: Color::Fixed(150),
+ 205       -│
+ 206       -│            del_tint_bg: Color::Fixed(52),
+ 207       -│            del_cursor_bg: Color::Fixed(88),
+ 208       -│            del_fill_bg: Color::Fixed(52),
+ 209       -│            del_fill_cursor_bg: Color::Fixed(88),
+ 210       -│            del_fg: Color::Fixed(167),
+ 211       -│
+ 212       -│            mod_tint_bg: Color::Fixed(236),
+ 213       -│            mod_cursor_bg: Color::Fixed(237),
+ 214       -│            mod_fill_bg: Color::Fixed(28),
+ 215       -│            mod_fill_cursor_bg: Color::Fixed(34),
+ 216       -│            mod_fg: Color::Fixed(244),
+ 217       -│
+ 218       -│            mov_tint_bg: Color::Fixed(236),
+ 219       -│            mov_cursor_bg: Color::Fixed(237),
+ 220       -│            mov_fg: Color::Fixed(244),
+ 221       -│
+ 222       -│            ctx_gutter_in_hunk: Color::Fixed(252),
+ 223       -│            ctx_gutter_out_hunk: Color::Fixed(242),
+ 224       -│            del_gutter_num: Color::Fixed(174),
+ 225       -│            del_gutter_icon: Color::Fixed(203),
+ 226       -│            add_gutter_num: Color::Fixed(151),
+ 227       -│            add_gutter_icon: Color::Fixed(120),
+ 228       -│            mod_gutter_num: Color::Fixed(253),
+ 229       -│            mod_gutter_icon: Color::Fixed(214),
+ 230       -│            mov_gutter_num: Color::Fixed(147),
+ 231       -│            mov_gutter_icon: Color::Fixed(117),
+ 232       -│
+ 233       -│            file_header_bg_selected: Color::Fixed(241),
+ 234       -│            file_header_bg_current: Color::Fixed(239),
+ 235       -│            file_header_bg_rest: Color::Fixed(237),
+ 236       -│            file_header_fg_selected: Color::Fixed(219),
+ 237       -│            file_header_fg_current: Color::Fixed(219),
+ 238       -│            file_header_fg_rest: Color::Fixed(183),
+ 239       -│
+ 240       -│            hunk_divider_bg_current: Color::Fixed(237),
+ 241       -│            hunk_divider_bg_rest: Color::Primary,
+ 242       -│            hunk_divider_fg: Color::Fixed(220),
+ 243       -│
+ 244       -│            header_bar_bg: Color::Fixed(237),
+ 245       -│            header_bar_fg: Color::Fixed(231),
+ 246       -│
+ 247       -│            scrollbar_thumb: Color::Fixed(248),
+ 248       -│            scrollbar_track: Color::Fixed(236),
+ 249       -│
+ 250       -│            syntax_keyword: Color::Fixed(141),
+ 251       -│            syntax_type: Color::Fixed(173),
+ 252       -│            syntax_function: Color::Fixed(117),
+ 253       -│            syntax_number: Color::Fixed(179),
+ 254       -│            syntax_string: Color::Fixed(114),
+ 255       -│            add_syntax_string: Color::Fixed(114),
+ 256       -│            del_syntax_string: Color::Fixed(114),
+ 257       -│            syntax_comment: Color::Fixed(244),
+ 258       -│            syntax_operator: Color::Fixed(110),
+ 259       -│
+ 260       -│            md_bold: Color::Fixed(173),
+ 261       -│            md_italic: Color::Fixed(244),
+ 262       -│            md_strike: Color::Fixed(244),
+ 263       -│            md_link: Color::Fixed(252),
+ 264       -│            md_url: Color::Fixed(244),
+ 265       -│            md_delim: Color::Fixed(214),
+ 266       -│            md_rule: Color::Fixed(220),
+ 267       -│        }
+ 268       -│    }
+ 269       -│
+ 270   98  ~│    /// [-Deep Black][+Default] Theme Palette with deeper background and muted red/green
+ 271   99   │    /// shades.
+ 272  100   │    #[must_use]
+ 273  101  ~│    pub const fn [-deep_black][+default_palette]() -> Self {
+ 274  102   │        Self {
+ 275  103   │            bg_base: Color::Fixed(233),
+ 276  104   │            bg_modal: Color::Fixed(234),
+ 277  105   │            border: Color::Fixed(238),
+@@ -283,24 +111,24 @@
+ 283  111   │            ctx_cursor_bg: Color::Fixed(235),
+ 284  112   │            ctx_fg: Color::Fixed(245),
+ 285  113   │            band_bg: Color::Fixed(235),
+ 286  114   │
+ 287  115  ~│            add_tint_bg: Color::Rgb([-29][+22], [-35][+38], [-31][+23]),
+ 288  116  ~│            add_cursor_bg: Color::Rgb([-40][+36], [-47][+56], [-42][+37]),
+ 289  117  ~│            add_fill_bg: Color::Rgb([-40][+28], [-75][+99], [-48][+52]),
+ 290  118  ~│            add_fill_cursor_bg: Color::Rgb([-52][+36], [-98][+126], [-64][+68]),
+ 291  119   │            add_fg: Color::Fixed(120),
+ 292  120   │
+ 293  121  ~│            del_tint_bg: Color::Rgb([-48][+38], [-18][+12], [-20][+14]),
+ 294  122   │            del_cursor_bg: Color::Rgb(68, 24, 26),
+ 295  123   │            del_fill_bg: Color::Rgb(82, 28, 32),
+ 296  124   │            del_fill_cursor_bg: Color::Rgb(100, 34, 38),
+ 297  125   │            del_fg: Color::Fixed(203),
+ 298  126   │
+ 299  127  ~│            mod_tint_bg: Color::[-Fixed][+Rgb]([-233][+30, 30, 30]),
+ 300  128  ~│            mod_cursor_bg: Color::[-Fixed][+Rgb]([-235][+54, 54, 54]),
+ 301  129  ~│            mod_fill_bg: Color::Rgb([-40][+28], [-75][+99], [-48][+52]),
+ 302  130  ~│            mod_fill_cursor_bg: Color::Rgb([-52][+36], [-98][+126], [-64][+68]),
+ 303  131   │            mod_fg: Color::Fixed(245),
+ 304  132   │
+ 305  133   │            mov_tint_bg: Color::Fixed(233),
+ 306  134   │            mov_cursor_bg: Color::Fixed(235),
+@@ -319,33 +147,33 @@
+ 319  147   │
+ 320  148   │            file_header_bg_selected: Color::Fixed(237),
+ 321  149   │            file_header_bg_current: Color::Fixed(235),
+ 322  150   │            file_header_bg_rest: Color::Fixed(233),
+ 323  151  ~│            file_header_fg_selected: Color::Fixed([-177][+221]),
+ 324  152  ~│            file_header_fg_current: Color::Fixed([-176][+220]),
+ 325  153  ~│            file_header_fg_rest: Color::Fixed([-140][+214]),
+ 326  154   │
+ 327  155   │            hunk_divider_bg_current: Color::Fixed(235),
+ 328  156   │            hunk_divider_bg_rest: Color::Primary,
+ 329  157  ~│            hunk_divider_fg: Color::Fixed([-220][+213]),
+ 330  158   │
+ 331  159   │            header_bar_bg: Color::Fixed(234),
+ 332  160   │            header_bar_fg: Color::Fixed(231),
+ 333  161   │
+ 334  162   │            scrollbar_thumb: Color::Fixed(244),
+ 335  163   │            scrollbar_track: Color::Fixed(233),
+ 336  164   │
+ 337  165   │            syntax_keyword: Color::Fixed(147),
+ 338  166  ~│            syntax_type: Color::Fixed([-221][+220]),
+ 339  167   │            syntax_function: Color::Fixed(123),
+ 340  168   │            syntax_number: Color::Fixed(221),
+ 341  169   │            syntax_string: Color::Fixed(120),
+ 342  170   │            add_syntax_string: Color::Fixed(120),
+ 343  171   │            del_syntax_string: Color::Fixed(203),
+ 344  172   │            syntax_comment: Color::Fixed(150),
+ 345  173   │            syntax_operator: Color::Fixed(117),
+ 346  174   │
+ 347  175  ~│            md_bold: Color::Fixed([-172][+214]),
+ 348  176   │            md_italic: Color::Fixed(229),
+ 349  177   │            md_strike: Color::Fixed(250),
+ 350  178   │            md_link: Color::Fixed(117),
+ 351  179   │            md_url: Color::Fixed(250),
+@@ -397,74 +225,50 @@
+ 397  225   │
+ 398  226   │    /// Resolve syntax / markdown token color in the context of a specific row
+ 399  227   │    /// kind.
+ 400  228   │    #[must_use]
+ 401  229 ╭~│    pub fn syntax_token_color([>&self,][+ ][>color: &str,][+ ][>row_kind: RowKind) -> Option<Color> {]
+ 402      │-│[-        ][<&self,]
+ 403      │-│[-        ][<color: &str,]
+ 404      │-│[-        ][<row_kind: RowKind][-,]
+ 405      │-│        is_legacy: bool,
+ 406      │-│[-    ][<) -> Option<Color> {]
+ 407       -│        if is_legacy {
+ 408       -│            let mut c = color;
+ 409       -│            if c == "mdBold" {
+ 410       -│                c = "syntaxType";
+ 411       -│            } else if c == "mdItalic" || c == "mdUrl" || c == "mdStrike" {
+ 412       -│                c = "muted";
+ 413       -│            } else if c == "mdLink" {
+ 414       -│                c = "text";
+ 415       -│            } else if c == "mdDelim" {
+ 416       -│                c = "accent";
+ 417       -│            }
+ 418       -│
+ 419       -│            if row_kind == RowKind::Add && (c == "syntaxComment" || c == "muted") {
+ 420       -│                Some(Color::Fixed(250))
+ 421       -│            } else if c == "syntaxType" {
+ 422       -│                Some(Color::Fixed(173))
+ 423       -│            } else {
+ 424       -│                self.named_color(c)
+ 425       -│            }
+ 426       -│        } else {
+ 427  230   │[-    ]        match row_kind {
+ 428  231   │[-    ]            RowKind::Add => match color {
+ 429  232  ~│[-    ]                "mdBold" => Some([-Color::Fixed(172)][+self.md_bold]),
+      233 ╭+│[+                ][>"syntaxType" ][+=> Some(self.syntax_type),]
+ 430  234 │~│[-    ]                [<"syntaxType" ][-| ]"syntaxNumber" => Some(Color::Fixed(221)),
+ 431  235   │[-    ]                "syntaxKeyword" => Some(Color::Fixed(147)),
+ 432  236   │[-    ]                "syntaxFunction" => Some(Color::Fixed(123)),
+ 433  237   │[-    ]                "syntaxOperator" | "mdLink" => Some(Color::Fixed(117)),
+ 434  238   │[-    ]                "syntaxComment" => Some(Color::Fixed(150)),
+ 435  239   │[-    ]                "mdItalic" | "muted" => Some(Color::Fixed(229)),
+ 436  240   │[-    ]                "syntaxString" => Some(self.add_syntax_string),
+ 437  241   │[-    ]                "mdUrl" | "mdStrike" => Some(Color::Fixed(250)),
+ 438  242   │[-    ]                "accent" | "mdDelim" => Some(Color::Fixed(51)),
+ 439  243   │[-    ]                _ => self.named_color(color),
+ 440  244   │[-    ]            },
+ 441  245   │[-    ]            RowKind::Del => match color {
+ 442  246  ~│[-    ]                "mdBold" | [-"syntaxType" | ]"syntaxNumber" => Some(Color::Fixed(222)),
+      247  +│                "syntaxType" => Some(Color::Fixed(215)),
+ 443  248   │[-    ]                "syntaxKeyword" => Some(Color::Fixed(183)),
+ 444  249   │[-    ]                "syntaxFunction" => Some(Color::Fixed(159)),
+ 445  250   │[-    ]                "syntaxOperator" | "mdLink" => Some(Color::Fixed(153)),
+ 446  251   │[-    ]                "mdItalic" | "syntaxComment" | "muted" => Some(Color::Fixed(224)),
+ 447  252   │[-    ]                "syntaxString" => Some(self.del_syntax_string),
+ 448  253   │[-    ]                "mdUrl" | "mdStrike" => Some(Color::Fixed(248)),
+ 449  254   │[-    ]                "accent" | "mdDelim" => Some(Color::Fixed(51)),
+ 450  255   │[-    ]                _ => self.named_color(color),
+ 451  256   │[-    ]            },
+ 452  257   │[-    ]            _ => match color {
+ 453  258   │[-    ]                "mdBold" => Some(self.md_bold),
+ 454  259   │[-    ]                "syntaxType" => Some(self.syntax_type),
+ 455  260   │[-    ]                "syntaxKeyword" => Some(self.syntax_keyword),
+ 456  261   │[-    ]                "syntaxFunction" => Some(self.syntax_function),
+ 457  262   │[-    ]                "syntaxNumber" => Some(self.syntax_number),
+ 458  263   │[-    ]                "syntaxOperator" => Some(self.syntax_operator),
+ 459  264   │[-    ]                "mdItalic" => Some(self.md_italic),
+ 460  265   │[-    ]                "syntaxString" => Some(self.syntax_string),
+ 461  266   │[-    ]                "mdLink" => Some(self.md_link),
+ 462  267   │[-    ]                "mdUrl" | "mdStrike" | "syntaxComment" | "muted" => Some(self.syntax_comment),
+ 463  268   │[-    ]                "mdRule" => Some(self.md_rule),
+ 464  269   │[-    ]                "accent" | "mdDelim" => Some(self.accent),
+ 465  270   │[-    ]                _ => self.named_color(color),
+ 466  271   │[-    ]            },
+ 467       -│            }
+ 468  272   │        }
+ 469  273   │    }
+ 470  274   │}
+
+=== crates/diffuse-render/src/theme/tests.rs ===
+@@ -1,22 +1,37 @@
+   1    1   │use super::*;
+   2    2   │
+   3    3   │#[test]
+   4    4  ~│fn test_[-magic][+default]_theme_token_colors() {
+   5    5  ~│    let theme = DiffuseTheme::[-MAGIC][+DEFAULT];
+   6    6   │    let kw_add = theme.render_token("syntaxKeyword", "fn", "add", None, None);
+   7    7   │    assert_eq!(kw_add, "\\x1b[38;5;147mfn\\x1b[39m");
+   8    8   │
+   9    9   │    let kw_del = theme.render_token("syntaxKeyword", "fn", "del", None, None);
+  10   10   │    assert_eq!(kw_del, "\\x1b[38;5;183mfn\\x1b[39m");
+  11   11   │
+  12   12   │    let kw_ctx = theme.render_token("syntaxKeyword", "fn", "ctx", None, None);
+  13   13  ~│    assert_eq!(kw_ctx, "\\x1b[38;5;[-141][+147]mfn\\x1b[39m");
+       14  +│
+       15  +│    let ty_add = theme.render_token("syntaxType", "Color", "add", None, None);
+       16  +│    assert_eq!(ty_add, "\\x1b[38;5;220mColor\\x1b[39m");
+       17  +│
+       18  +│    let ty_del = theme.render_token("syntaxType", "Color", "del", None, None);
+       19  +│    assert_eq!(ty_del, "\\x1b[38;5;215mColor\\x1b[39m");
+       20  +│
+       21  +│    let ty_ctx = theme.render_token("syntaxType", "Color", "ctx", None, None);
+       22  +│    assert_eq!(ty_ctx, "\\x1b[38;5;220mColor\\x1b[39m");
+       23  +│
+       24  +│    let num_add = theme.render_token("syntaxNumber", "42", "add", None, None);
+       25  +│    assert_eq!(num_add, "\\x1b[38;5;221m42\\x1b[39m");
+       26  +│
+       27  +│    let num_del = theme.render_token("syntaxNumber", "42", "del", None, None);
+       28  +│    assert_eq!(num_del, "\\x1b[38;5;222m42\\x1b[39m");
+  14   29   │}
+  15   30   │
+  16   31   │#[test]
+  17   32   │fn test_sgr_modifiers_application_and_reset() {
+  18   33  ~│    let theme = DiffuseTheme::[-MAGIC][+DEFAULT];
+  19   34   │    let bold_tok = theme.render_token("mdBold", "heading", "ctx", None, Some(1));
+  20   35   │    assert!(bold_tok.starts_with("\\x1b[1m"));
+  21   36   │    assert!(bold_tok.ends_with("\\x1b[22m"));
+  22   37   │
+@@ -34,73 +49,75 @@
+  34   49   │    assert_eq!(decoded, raw);
+  35   50   │}
+  36   51   │
+  37   52   │#[test]
+  38   53  ~│fn test_[-deep_black][+default]_theme_palette() {
+  39   54  ~│    let palette = ThemePalette::[-deep_black][+default_palette]();
+  40   55   │    assert_eq!(palette.bg_base, Color::Fixed(233));
+  41   56   │    assert_eq!(palette.add_fg, Color::Fixed(120));
+  42   57   │    assert_eq!(palette.del_fg, Color::Fixed(203));
+  43   58  ~│    assert_eq!(palette.add_tint_bg, Color::Rgb([-29][+22], [-35][+38], [-31][+23]));
+       59  +│    assert_eq!(palette.add_cursor_bg, Color::Rgb(36, 56, 37));
+  44   60  ~│    assert_eq!(palette.del_tint_bg, Color::Rgb([-48][+38], [-18][+12], [-20][+14]));
+       61  +│    assert_eq!(palette.add_fill_bg, Color::Rgb(28, 99, 52));
+       62  +│    assert_eq!(palette.add_fill_cursor_bg, Color::Rgb(36, 126, 68));
+       63  +│    assert_eq!(palette.mod_fill_bg, Color::Rgb(28, 99, 52));
+       64  +│    assert_eq!(palette.mod_fill_cursor_bg, Color::Rgb(36, 126, 68));
+       65  +│    assert_eq!(palette.mod_tint_bg, Color::Rgb(30, 30, 30));
+       66  +│    assert_eq!(palette.mod_cursor_bg, Color::Rgb(54, 54, 54));
+  45   67   │
+  46   68  ~│    let theme = DiffuseTheme::[-DEEP_BLACK][+DEFAULT];
+  47   69  ~│    assert_eq!(theme.name, "[-deep_black][+default]");
+  48   70   │}
+  49   71   │
+  50   72   │#[test]
+  51   73  ~│fn test_row_style_[-yansi_styles][+methods]() {
+  52       -│    let s_add = S_ADD;
+       74  +│    let theme = DiffuseTheme::DEFAULT;
+       75  +│
+       76  +│    let add_style = theme.row_style(diffuse_core::parse::RowKind::Add);
+  53   77  ~│    assert_eq!([-s_add][+add_style].tint_bg, [-Color::Fixed(22)][+theme.palette.add_tint_bg]);
+  54   78  ~│    assert_eq!([-s_add][+add_style].cursor_bg, [-Color::Fixed(28)][+theme.palette.add_cursor_bg]);
+  55       -│    assert_eq!(s_add.fill_bg, Some(Color::Fixed(28)));
+  56   79  ~│    assert_eq!([-s_add][+add_style].fill[-_cursor]_bg, Some([-Color::Fixed(34)][+theme.palette.add_fill_bg]));
+  57       -│    assert_eq!(s_add.fg, Color::Fixed(150));
+  58       -│
+  59       -│    assert_eq!(s_add.tint_style(), Style::new().bg(Color::Fixed(22)));
+  60       -│    assert_eq!(s_add.cursor_style(), Style::new().bg(Color::Fixed(28)));
+  61       -│    assert_eq!(s_add.fill_style(), Some(Style::new().bg(Color::Fixed(28))));
+  62   80   │    assert_eq!(
+  63   81  ~│        [-s_add][+add_style].fill_cursor_[-style()][+bg],
+  64       -│        Some(Style::new().bg(Color::Fixed(34)))
+       82  +│        Some(theme.palette.add_fill_cursor_bg)
+  65   83   │    );
+  66   84  ~│    assert_eq!([-s_add.fg][+add]_style[-(), Style::new()].fg[-(Color::Fixed(150))][+, theme.palette.add_fg]);
+  67   85   │
+  68       -│    let s_del = S_DEL;
+       86  +│    let del_style = theme.row_style(diffuse_core::parse::RowKind::Del);
+  69   87  ~│    assert_eq!([-s_del][+del_style].fill_style(), None);
+  70   88  ~│    assert_eq!([-s_del][+del_style].fill_cursor_style(), None);
+  71   89   │}
+  72   90   │
+  73   91   │#[test]
+  74   92   │fn test_theme_from_name_and_env() {
+  75       -│    assert_eq!(DiffuseTheme::from_name("magic"), Some(DiffuseTheme::MAGIC));
+  76   93   │    assert_eq!(
+  77   94  ~│        DiffuseTheme::from_name("[-deep_black][+default]"),
+  78   95  ~│        Some(DiffuseTheme::[-DEEP_BLACK][+DEFAULT])
+  79   96   │    );
+       97  +│    assert_eq!(DiffuseTheme::from_name("DARK"), Some(DiffuseTheme::DEFAULT));
+  80   98   │    assert_eq!(
+  81   99  ~│        DiffuseTheme::from_name("[-DARK][+black]"),
+  82       -│        Some(DiffuseTheme::DEEP_BLACK)
+  83       -│    );
+  84       -│    assert_eq!(
+  85       -│        DiffuseTheme::from_name("legacy"),
+  86  100  ~│        Some(DiffuseTheme::[-LEGACY][+DEFAULT])
+  87  101   │    );
+  88  102   │    assert_eq!(DiffuseTheme::from_name("nonexistent"), None);
+      103  +│    assert_eq!(DiffuseTheme::from_name(""), None);
+      104  +│    assert_eq!(DiffuseTheme::from_name("unknown-theme"), None);
+  89  105   │
+  90  106   │    unsafe {
+  91  107  ~│        std::env::set_var("DIFFUSE_THEME", "[-deep_black][+default]");
+      108  +│        assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::DEFAULT);
+      109  +│        std::env::remove_var("DIFFUSE_THEME");
+  92  110  ~│        assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::[-DEEP_BLACK][+DEFAULT]);
+  93  111  ~│        std::env::set_var("DIFFUSE_THEME", "[-magic][+invalid]");
+  94  112  ~│        assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::[-MAGIC][+DEFAULT]);
+  95  113   │        std::env::remove_var("DIFFUSE_THEME");
+  96       -│        assert_eq!(DiffuseTheme::from_env(), DiffuseTheme::MAGIC);
+  97  114   │    }
+  98  115   │}
+  99  116   │
+ 100  117   │#[test]
+ 101  118   │fn test_theme_palette_helpers() {
+ 102  119  ~│    let p = ThemePalette::default_[-magic][+palette]();
+ 103  120   │    assert_eq!(
+ 104  121   │        p.file_header_colors(true, false, false),
+ 105  122   │        (p.file_header_bg_selected, p.file_header_fg_selected)
+ 106  123   │    );
+
+=== crates/diffuse-tui/src/app/dispatch.rs ===
+@@ -1,7 +1,10 @@
+   1    1   │use std::collections::HashMap;
+   2    2   │
+   3    3 ╭~│use crate::{[<command::TuiCommand,][- ][<view::hunk_divider_text};]
+        4 │+│[+    ][>command::TuiCommand,]
+        5 │+│[+    ][>view::][+{][>hunk_divider_text][+, wrapped_glyph_hit},]
+        6 │+│[>};]
+   4    7   │
+   5    8   │use super::AppState;
+   6    9   │
+   7   10   │impl AppState {
+@@ -169,42 +172,35 @@
+ 169  172   │            TuiCommand::MouseClick { row, col, shift } => {
+ 170  173   │                let header_offset = self.last_viewport_start;
+ 171  174   │                let vh = self.viewport_height;
+ 172  175   │                let cw = self.last_content_width;
+      176  +│                // The scrollbar owns a full-height column: any click at or
+      177  +│                // past the content width seeks (or grabs the thumb),
+      178  +│                // including alongside the header and ribbon rows.
+      179  +│                let track_h = self.screen_height;
+ 173  180  ~│                let is_on_scrollbar = col >= cw[+ && row < track_h];
+ 174  181   │                let in_viewport = row >= header_offset && row < header_offset + vh;
+ 175       -│                // A click in the scrollbar column seeks — unless it lands on a
+ 176       -│                // hunk divider block whose expansion arrows take priority (on
+ 177       -│                // narrow screens the wrapped arrows sit flush against the
+ 178       -│                // border column).
+ 179       -│                let mut on_divider_block = false;
+ 180       -│                if in_viewport && is_on_scrollbar {
+ 181       -│                    let target_vis = self.scroll + (row - header_offset);
+ 182       -│                    let (starts, counts, _seg, _total) =
+ 183       -│                        self.visual_geometry(self.last_content_width);
+ 184       -│                    on_divider_block =
+ 185       -│                        starts
+ 186       -│                            .iter()
+ 187       -│                            .zip(counts.iter())
+ 188       -│                            .enumerate()
+ 189       -│                            .any(|(i, (&s, &c))| {
+ 190       -│                                target_vis >= s
+ 191       -│                                    && target_vis < s + c
+ 192       -│                                    && self.hunk_starts.iter().any(|hs| hs.flat == i)
+ 193       -│                            });
+ 194       -│                }
+      182  +│                // Divider arrows stay clickable across the row's content
+      183  +│                // columns via the divider hit-test below.
+ 195  184  ~│                let scrollbar_seek = is_on_scrollbar[- && !on_divider_block];
+ 196  185  ~│                if scrollbar_seek [-&& in_viewport ]{
+      186  +│                    // Click and drag share one exact mapping from pointer
+      187  +│                    // row to scroll position.
+      188  +│                    //
+      189  +│                    // The scrollbar widget spans the full terminal height
+      190  +│                    // (screen_height), but the viewport it represents is
+      191  +│                    // only `vh` rows tall. The mapping must therefore use
+      192  +│                    // the viewport-relative row and the viewport height so
+      193  +│                    // the pointer position on the track corresponds to the
+      194  +│                    // visible content area, not the full screen.
+ 197  195   │                    self.is_dragging_scrollbar = true;
+ 198       -│                    let row_in_vh = row - header_offset;
+ 199  196   │                    let (_starts, _counts, _seg, total_vis) =
+ 200  197   │                        self.visual_geometry(self.last_content_width);
+ 201  198   │                    let max_scroll = total_vis.saturating_sub(vh);
+ 202       -│                    if max_scroll > 0 && vh > 1 {
+      199  +│                    let row_relative = row.saturating_sub(header_offset);
+ 203  200  ~│[-    ]                    let target_vis = [-((row_in_vh as f64 / ][+Self::scrollbar_scroll_for_row](vh[- - 1) as f64) *][+,] max_scroll[- as f64][+, row_relative])[+;]
+ 204       -│                            .round() as usize;
+      201  +│                    tracing::debug!(row, col, target_vis, max_scroll, "scrollbar mousedown");
+ 205  202   │[-    ]                    self.scroll_to_visual(target_vis);
+ 206       -│                    }
+ 207  203   │                } else if in_viewport {
+ 208  204   │                    self.is_dragging_scrollbar = false;
+ 209  205   │                    let target_vis = self.scroll + (row - header_offset);
+ 210  206   │                    let (starts, counts, seg_counts, _total_vis) =
+@@ -233,21 +229,17 @@
+ 233  229   │                                {
+ 234  230   │                                    let hidden_gap = self.hunk_leading_gap(div_fi, div_hi);
+ 235  231   │                                    if hidden_gap > 0 {
+ 236  232   │                                        // The divider may wrap across several
+ 237  233 ╭~│                                        // visual[+ ][>segments on narrow screens;]
+ 238      │-│[-                                        // ][<segments on narrow screens;][- translate]
+ 239  234   │                                        // the
+ 240       -│                                        // click into unwrapped text columns.
+      235  +│                                        // hit area is the glyph's screen cells
+      236  +│                                        // after wrapping.
+ 241  237   │                                        let seg_off = target_vis - s;
+ 242       -│                                        let eff_col = seg_off * cw + col;
+ 243  238   │                                        let txt = hunk_divider_text(div_hi, hunk, hidden_gap);
+ 244  239   │
+ 245  240   │                                        let hit = |pat: &str| {
+ 246       -│                                            txt.find(pat).is_some_and(|idx| {
+ 247       -│                                                let c = txt[..idx].chars().count();
+ 248       -│                                                eff_col >= c.saturating_sub(1) && eff_col <= c + 1
+ 249       -│                                            })
+      241  +│                                            wrapped_glyph_hit(&txt, pat, seg_off, col, cw)
+ 250  242   │                                        };
+ 251  243   │
+ 252  244   │                                        let mut handled = true;
+ 253  245   │                                        if div_hi == 0 && hit("▼") {
+@@ -303,18 +295,11 @@
+ 303  295   │                                let note_lines = self.note_callouts().get(&i).map_or(0, Vec::len);
+ 304  296   │                                let bottom_start = s + div_lines + row_segs + note_lines;
+ 305  297   │                                if target_vis >= bottom_start {
+ 306  298   │                                    let seg_off = target_vis - bottom_start;
+ 307       -│                                    let eff_col = seg_off * cw + col;
+ 308  299   │                                    let gap = self.hunk_trailing_gap(item.file_idx);
+ 309  300   │                                    let txt = crate::view::diff_grid::bottom_gap_divider_text(gap);
+ 310       -│                                    let hit = |pat: &str| {
+ 311       -│                                        txt.find(pat).is_some_and(|idx| {
+ 312       -│                                            let c = txt[..idx].chars().count();
+ 313       -│                                            eff_col >= c.saturating_sub(1) && eff_col <= c + 1
+ 314       -│                                        })
+ 315       -│                                    };
+ 316  301  ~│                                    if [+wrapped_glyph_]hit([+&txt, ]"▲"[+, seg_off, col, cw]) {
+ 317  302   │                                        let last_hi = self.output.files[item.file_idx]
+ 318  303   │                                            .hunks
+ 319  304   │                                            .len()
+ 320  305   │                                            .saturating_sub(1);
+@@ -348,19 +333,29 @@
+ 348  333   │            TuiCommand::MouseDrag { row, col: _, shift } => {
+ 349  334   │                let header_offset = self.last_viewport_start;
+ 350  335   │                let vh = self.viewport_height;
+ 351  336   │                if self.is_dragging_scrollbar {
+ 352       -│                    let clamped_row =
+ 353       -│                        row.clamp(header_offset, header_offset + vh.saturating_sub(1));
+ 354       -│                    let row_in_vh = clamped_row - header_offset;
+      337  +│                    // Same exact mapping as click-seek: pointer row to
+      338  +│                    // scroll, no special cases.
+      339  +│                    //
+      340  +│                    // The scrollbar widget spans the full terminal height
+      341  +│                    // (screen_height), but the viewport it represents is
+      342  +│                    // only `vh` rows tall. The mapping must therefore use
+      343  +│                    // the viewport-relative row and the viewport height so
+      344  +│                    // the pointer position on the track corresponds to the
+      345  +│                    // visible content area, not the full screen.
+ 355      ╭-│[-                    ][<let (_][-starts, _counts, _seg][<, total_vis) =]
+ 356  346 │~│[-    ]                    [>let (_][+, _, _][>, total_vis) =][+ ]self.visual_geometry(self.last_content_width);
+ 357  347   │                    let max_scroll = total_vis.saturating_sub(vh);
+ 358       -│                    if max_scroll > 0 && vh > 1 {
+      348  +│                    let row_relative = row.saturating_sub(header_offset);
+ 359  349  ~│[-    ]                    let target_vis = [-((row_in_vh as f64 / ][+Self::scrollbar_scroll_for_row](vh[- - 1) as f64) *][+,] max_scroll[- as f64][+, row_relative])[+;]
+ 360       -│                            .round() as usize;
+      350  +│                    tracing::debug!(
+      351  +│                        row,
+      352  +│                        target_vis,
+      353  +│                        max_scroll,
+      354  +│                        prev_scroll = self.scroll,
+      355  +│                        "scrollbar drag"
+      356  +│                    );
+ 361  357   │[-    ]                    self.scroll_to_visual(target_vis);
+ 362       -│                    }
+ 363  358   │                } else if row >= header_offset && row < header_offset + vh {
+ 364  359   │                    let prev_row = self.row_idx;
+ 365  360   │                    if self.anchor.is_none() {
+ 366  361   │                        let pivot = if shift {
+
+=== crates/diffuse-tui/src/app/geometry.rs ===
+@@ -93,8 +93,88 @@
+  93   93   │        let text_cols = content_width.max(1);
+  94   94   │        if len == 0 { 1 } else { len.div_ceil(text_cols) }
+  95   95   │    }
+  96   96   │
+       97  +│    /// Scrollbar thumb height for a track of height `track_h` over
+       98  +│    /// `total_vis_lines` visual lines with a `vh`-high viewport, or `None`
+       99  +│    /// when no scrollbar applies. Minimum 2 rows.
+      100  +│    pub(crate) fn scrollbar_thumb_size(
+      101  +│        track_h: usize,
+      102  +│        vh: usize,
+      103  +│        total_vis_lines: usize,
+      104  +│    ) -> Option<usize> {
+      105  +│        if track_h <= 2 || total_vis_lines <= vh {
+      106  +│            return None;
+      107  +│        }
+      108  +│        let max_thumb = track_h.saturating_sub(1).max(2);
+      109  +│        Some(
+      110  +│            ((vh as f64 / total_vis_lines as f64) * track_h as f64)
+      111  +│                .round()
+      112  +│                .clamp(2.0, max_thumb as f64) as usize,
+      113  +│        )
+      114  +│    }
+      115  +│
+      116  +│    /// Thumb `(offset, size)` for a scrollbar track of height `track_h`
+      117  +│    /// over `total_vis_lines` visual lines with a `vh`-high viewport at
+      118  +│    /// the given scroll position, or `None` when no scrollbar applies.
+      119  +│    /// `header_vis` is the first file header's visual height: the thumb
+      120  +│    /// leaves the top row once the header scrolls out. Single source of
+      121  +│    /// truth shared by the renderer and mouse hit-testing so the drawn
+      122  +│    /// thumb and the grab area can never disagree.
+      123  +│    pub(crate) fn scrollbar_thumb_for(
+      124  +│        track_h: usize,
+      125  +│        vh: usize,
+      126  +│        total_vis_lines: usize,
+      127  +│        scroll: usize,
+      128  +│        header_vis: usize,
+      129  +│    ) -> Option<(usize, usize)> {
+      130  +│        let thumb_size = Self::scrollbar_thumb_size(track_h, vh, total_vis_lines)?;
+      131  +│        let max_scroll = total_vis_lines.saturating_sub(vh);
+      132  +│        // The thumb touches the first track row only while the first
+      133  +│        // file's header is in view, and the last track row only while the
+      134  +│        // final line is in view; interior scroll positions stay strictly
+      135  +│        // inside the span.
+      136  +│        let span = track_h.saturating_sub(thumb_size);
+      137  +│        let header_vis = header_vis.max(1);
+      138  +│        let thumb_offset = if max_scroll == 0 || scroll >= max_scroll {
+      139  +│            span
+      140  +│        } else if scroll < header_vis {
+      141  +│            0
+      142  +│        } else if span >= 2 {
+      143  +│            (1.0 + ((scroll - 1) as f64 / (max_scroll - 1) as f64) * (span - 2) as f64).floor()
+      144  +│                as usize
+      145  +│        } else {
+      146  +│            ((scroll as f64 / max_scroll as f64) * span as f64).floor() as usize
+      147  +│        }
+      148  +│        .min(span);
+      149  +│        Some((thumb_offset, thumb_size))
+      150  +│    }
+      151  +│
+      152  +│    /// Scroll position for a scrollbar pointer at track row `row`: one
+      153  +│    /// exact mapping used identically by click-seek and drag —
+      154  +│    /// proportional throughout:
+      155  +│    ///
+      156  +│    /// ```text
+      157  +│    /// scroll = round(clamp(row, 0, H−1) · max_scroll / (H−1))
+      158  +│    /// ```
+      159  +│    ///
+      160  +│    /// Pointer row 0 always yields scroll 0 and the last track row always
+      161  +│    /// yields `max_scroll`; everything between is proportional with no
+      162  +│    /// flats, so the thumb moves on every pointer row and never sticks or
+      163  +│    /// snaps. The thumb follows through [`Self::scrollbar_thumb_for`],
+      164  +│    /// whose endpoint pins make pointer extremes, scroll extremes, and
+      165  +│    /// thumb extremes coincide exactly.
+      166  +│    pub(crate) fn scrollbar_scroll_for_row(track_h: usize, max_scroll: usize, row: usize) -> usize {
+      167  +│        if max_scroll == 0 || track_h <= 1 {
+      168  +│            return 0;
+      169  +│        }
+      170  +│        if max_scroll == 1 {
+      171  +│            return 0;
+      172  +│        }
+      173  +│        let r = row.min(track_h - 1);
+      174  +│        ((r as f64 / (track_h - 1) as f64) * max_scroll as f64).round() as usize
+      175  +│    }
+      176  +│
+  97  177   │    /// Computes full visual layout mapping: starts, counts, `seg_counts`, and
+  98  178   │    /// total visual lines.
+  99  179   │    pub fn visual_geometry(
+ 100  180   │        &self,
+
+=== crates/diffuse-tui/src/app/render.rs ===
+@@ -1,9 +1,9 @@
+   1    1   │use std::collections::HashMap;
+   2    2   │
+   3    3   │use ratatui::{
+   4    4   │    Frame,
+   5    5  ~│    layout::{Constraint, Direction, Layout[-, Rect]},
+   6    6   │    style::{Color, Style},
+   7    7   │    widgets::Paragraph,
+   8    8   │};
+   9    9   │
+@@ -95,11 +95,12 @@
+  95   95   │        let viewport_start_line = lines.len();
+  96   96   │        let vh = height.saturating_sub(viewport_start_line + 2);
+  97   97   │        self.last_viewport_start = viewport_start_line;
+  98   98   │        self.viewport_height = vh;
+       99  +│        self.screen_height = height;
+  99  100   │
+ 100  101   │        let (mut grid_lines, has_scrollbar, thumb_offset, thumb_size, content_width) =
+ 101  102  ~│            self.render_diff_viewport_lines(width, vh[+, height]);
+ 102  103   │
+ 103  104   │        if !self.raw_diff {
+ 104  105   │            for (row_i, gline) in grid_lines.iter_mut().enumerate() {
+ 105  106   │                let vis_w = visible_width(gline);
+@@ -107,17 +108,22 @@
+ 107  108   │                    gline.push_str(&" ".repeat(content_width - vis_w));
+ 108  109   │                }
+ 109  110   │                gline.push_str("\\x1b[0m");
+ 110  111   │                if has_scrollbar {
+      112  +│                    // Thumb geometry is full-track based: grid row i sits at
+      113  +│                    // track row viewport_start_line + i.
+      114  +│                    let track_row = viewport_start_line + row_i;
+ 111  115 ╭~│                    let sb_char =[- if row_i ][<>= thumb_offset && ][-row_i ][<< thumb_offset + thumb_size {]
+      116 │+│[+                        if track_row ][>>= thumb_offset && ][+track_row ][>< thumb_offset + thumb_size {]
+ 112  117   │[+    ]                        "\\x1b[38;5;248m█\\x1b[0m"
+ 113  118   │[+    ]                    } else {
+ 114  119   │[+    ]                        "\\x1b[38;5;236m│\\x1b[0m"
+ 115  120   │[+    ]                    };
+ 116  121   │                    gline.push_str(sb_char);
+ 117  122   │                }
+ 118  123   │            }
+ 119  124   │        }
+      125  +│
+ 120  126   │        lines.extend(grid_lines);
+ 121  127   │
+ 122  128   │        let (divider, ribbon) = render_bottom_ribbon(width);
+ 123  129   │        lines.push(divider);
+@@ -369,10 +375,44 @@
+ 369  375   │        constraints.push(Constraint::Length(2)); // Bottom ribbon
+ 370  376   │
+ 371  377   │        let chunks = Layout::default()
+ 372  378   │            .direction(Direction::Vertical)
+ 373  379  ~│            .constraints(constraints[+.clone()])
+ 374  380   │            .split(area);
+      381  +│
+      382  +│        // Scrollbar pre-pass: the horizontal split needs to know up front
+      383  +│        // whether the bar column exists. Heights come from the vertical
+      384  +│        // chunks above, so this estimates with the scrollbar-width content.
+      385  +│        let diff_chunk_idx = if has_status_msg { 3 } else { 2 };
+      386  +│        let diff_vh = chunks[diff_chunk_idx].height as usize;
+      387  +│        let est_cw = if self.raw_diff {
+      388  +│            width
+      389  +│        } else {
+      390  +│            width.saturating_sub(1)
+      391  +│        };
+      392  +│        let est_total = self.visual_geometry(est_cw).3;
+      393  +│        let show_bar =
+      394  +│            !self.raw_diff && width > 1 && est_total > diff_vh && diff_vh > 2 && area.height > 0;
+      395  +│
+      396  +│        // Root column layout: the app column (all rows) plus, when needed,
+      397  +│        // a 1-wide full-height scrollbar column.
+      398  +│        let (main_area, bar_area) = if show_bar {
+      399  +│            let cols = Layout::default()
+      400  +│                .direction(Direction::Horizontal)
+      401  +│                .constraints([Constraint::Min(1), Constraint::Length(1)])
+      402  +│                .split(area);
+      403  +│            (cols[0], Some(cols[1]))
+      404  +│        } else {
+      405  +│            (area, None)
+      406  +│        };
+      407  +│        let main_width = main_area.width as usize;
+      408  +│        let track_h = area.height as usize;
+      409  +│
+      410  +│        // Re-split the app column vertically: same row heights as `chunks`.
+      411  +│        let main_chunks = Layout::default()
+      412  +│            .direction(Direction::Vertical)
+      413  +│            .constraints(constraints)
+      414  +│            .split(main_area);
+ 375  415   │
+ 376  416   │        let mut chunk_idx = 0;
+ 377  417   │
+ 378  418   │        let file_path = file.path.clone();
+@@ -387,9 +427,9 @@
+ 387  427   │        );
+ 388  428   │        let header_bg = crate::view::to_color(self.theme.palette.header_bar_bg);
+ 389  429   │        f.render_widget(
+ 390  430   │            Paragraph::new(header_line).style(Style::default().bg(header_bg)),
+ 391  431  ~│            [+main_]chunks[chunk_idx],
+ 392  432   │        );
+ 393  433   │        chunk_idx += 1;
+ 394  434   │
+ 395  435   │        // 2. Status Bar
+@@ -402,13 +442,13 @@
+ 402  442   │            col_offset: self.col_offset,
+ 403  443   │            num_buffer: &self.num_buffer,
+ 404  444   │            branch: &self.output.branch,
+ 405  445   │            common_prefix: common_prefix.as_deref(),
+ 406  446  ~│            [+width: main_]width,
+ 407  447   │            is_streaming: self.is_streaming,
+ 408  448   │        };
+ 409  449   │        let status_line = status_bar_line(status_ctx);
+ 410  450  ~│        f.render_widget(Paragraph::new(status_line), [+main_]chunks[chunk_idx]);
+ 411  451   │        chunk_idx += 1;
+ 412  452   │
+ 413  453   │        // 3. Status Message
+ 414  454   │        if let Some((ref msg, is_ok)) = self.status_message {
+@@ -417,65 +457,70 @@
+ 417  457   │            } else {
+ 418  458   │                Color::Indexed(203)
+ 419  459   │            };
+ 420  460   │            let p = Paragraph::new(format!(" {msg}")).style(Style::default().fg(color));
+ 421  461  ~│            f.render_widget(p, [+main_]chunks[chunk_idx]);
+ 422  462   │            chunk_idx += 1;
+ 423  463   │        }
+ 424  464   │
+ 425  465  ~│        let diff_area = [+main_]chunks[chunk_idx];
+ 426  466   │        chunk_idx += 1;
+ 427  467  ~│        let ribbon_area = [+main_]chunks[chunk_idx];
+ 428  468   │
+ 429  469  ~│        // 4. Diff Grid Viewport[+ (no scrollbar chars here anymore; the bar]
+      470  +│        // owns its own full-height column). Pass the full width: the
+      471  +│        // viewport fn deducts the bar column itself, so passing main_width
+      472  +│        // would subtract it twice and desync hit column from drawn column.
+ 430  473   │        let (mut grid_lines, has_scrollbar, thumb_offset, thumb_size, content_width) =
+ 431  474  ~│            self.render_diff_viewport_lines(width, diff_area.height as usize[+, track_h]);
+ 432       -│
+ 433       -│        if !self.raw_diff {
+ 434       -│            let thumb_fg = self.theme.palette.scrollbar_thumb.fg_code();
+ 435       -│            let track_fg = self.theme.palette.scrollbar_track.fg_code();
+ 436       -│            let thumb_str = format!("{thumb_fg}█\\x1b[0m");
+ 437       -│            let track_str = format!("{track_fg}│\\x1b[0m");
+ 438  475   │
+ 439       -│            for (row_i, gline) in grid_lines.iter_mut().enumerate() {
+ 440       -│                let vis_w = visible_width(gline);
+ 441       -│                if vis_w < content_width {
+ 442       -│                    gline.push_str(&" ".repeat(content_width - vis_w));
+ 443       -│                }
+ 444       -│                gline.push_str("\\x1b[0m");
+ 445       -│                if has_scrollbar {
+ 446       -│                    let sb_char = if row_i >= thumb_offset && row_i < thumb_offset + thumb_size {
+ 447       -│                        &thumb_str
+ 448       -│                    } else {
+ 449       -│                        &track_str
+ 450       -│                    };
+ 451       -│                    gline.push_str(sb_char);
+ 452       -│                }
+ 453       -│            }
+ 454       -│        } else {
+ 455  476   │[-    ]        for gline in grid_lines.iter_mut() {
+ 456  477   │[-    ]            let vis_w = visible_width(gline);
+ 457  478   │[-    ]            if vis_w < content_width {
+ 458  479   │[-    ]                gline.push_str(&" ".repeat(content_width - vis_w));
+ 459  480   │[-    ]            }
+ 460  481   │[-    ]            gline.push_str("\\x1b[0m");
+ 461       -│            }
+ 462  482   │        }
+ 463  483   │
+ 464  484   │        let paragraph_lines: Vec<ratatui::text::Line> = grid_lines
+ 465  485   │            .into_iter()
+ 466  486   │            .map(|l| crate::view::ansi_to_ratatui_line(&l))
+ 467  487   │            .collect();
+ 468  488   │        f.render_widget(Paragraph::new(paragraph_lines), diff_area);
+      489  +│
+      490  +│        // 5. Full-height scrollbar column.
+      491  +│        if let Some(bar) = bar_area
+      492  +│            && has_scrollbar
+      493  +│        {
+      494  +│            let thumb_fg = self.theme.palette.scrollbar_thumb.fg_code();
+      495  +│            let track_fg = self.theme.palette.scrollbar_track.fg_code();
+      496  +│            let thumb_str = format!("{thumb_fg}█\\x1b[0m");
+      497  +│            let track_str = format!("{track_fg}│\\x1b[0m");
+      498  +│            let bar_strings: Vec<String> = (0..track_h)
+      499  +│                .map(|r| {
+      500  +│                    if r >= thumb_offset && r < thumb_offset + thumb_size {
+      501  +│                        thumb_str.clone()
+      502  +│                    } else {
+      503  +│                        track_str.clone()
+      504  +│                    }
+      505  +│                })
+      506  +│                .collect();
+      507  +│            let bar_lines: Vec<ratatui::text::Line> = bar_strings
+      508  +│                .iter()
+      509  +│                .map(|l| crate::view::ansi_to_ratatui_line(l))
+      510  +│                .collect();
+      511  +│            f.render_widget(Paragraph::new(bar_lines), bar);
+      512  +│        }
+ 469  513   │
+ 470  514  ~│        // [-5][+6]. Bottom Ribbon
+ 471  515  ~│        let (div_line, rib_line) = bottom_ribbon_lines([+main_]width);
+ 472  516   │        f.render_widget(Paragraph::new(vec![div_line, rib_line]), ribbon_area);
+ 473  517   │
+ 474  518   │        // Update viewport metrics for diff area
+ 475  519   │        self.last_viewport_start = diff_area.y as usize;
+ 476  520   │        self.viewport_height = diff_area.height as usize;
+ 477  521   │        self.last_content_width = content_width;
+      522  +│        self.screen_height = track_h;
+ 478  523   │
+ 479  524   │        // 6. Help Modal Overlay
+ 480  525   │        if self.show_help {
+ 481  526   │            crate::view::render_help_modal_widget(f, area);
+@@ -501,14 +546,9 @@
+ 501  546   │                    .unwrap_or(0);
+ 502  547   │                format!("{file_path}:{line}")
+ 503  548   │            };
+ 504  549   │            let note_area = if !self.raw_diff && has_scrollbar {
+ 505       -│                Rect {
+ 506       -│                    x: area.x,
+ 507  550  ~│[-    ]                [-y: ][+main_]area[-.y,]
+ 508       -│                    width: area.width.saturating_sub(1),
+ 509       -│                    height: area.height,
+ 510       -│                }
+ 511  551   │            } else {
+ 512  552   │                area
+ 513  553   │            };
+ 514  554   │            crate::view::render_note_modal_widget(f, &loc, draft, note_area);
+@@ -520,8 +560,9 @@
+ 520  560   │    pub fn render_diff_viewport_lines(
+ 521  561   │        &mut self,
+ 522  562   │        width: usize,
+ 523  563   │        vh: usize,
+      564  +│        track_h: usize,
+ 524  565   │    ) -> (Vec<String>, bool, usize, usize, usize) {
+ 525  566   │        let max_rows = vh.max(4);
+ 526  567   │        let mut lines = Vec::new();
+ 527  568   │
+@@ -786,20 +827,12 @@
+ 786  827   │        while lines.len() < vh {
+ 787  828   │            lines.push(String::new());
+ 788  829   │        }
+ 789  830   │
+ 790  831  ~│        let ([-thumb_size, ]thumb_offset[+, thumb_size]) = if has_scrollbar {
+ 791       -│            let thumb_size = ((vh as f64 / total_vis_lines as f64) * vh as f64)
+ 792       -│                .round()
+ 793       -│                .clamp(1.0, (vh.saturating_sub(1)) as f64) as usize;
+ 794       -│            let max_scroll = total_vis_lines.saturating_sub(vh);
+ 795       -│            let thumb_offset = if max_scroll == 0 {
+ 796       -│                0
+ 797       -│            } else {
+ 798       -│                ((self.scroll as f64 / max_scroll as f64) * (vh.saturating_sub(thumb_size)) as f64)
+ 799       -│                    .round() as usize
+ 800       -│            };
+ 801       -│            (thumb_size, thumb_offset)
+      832  +│            let header_vis = counts.first().copied().unwrap_or(1);
+      833  +│            Self::scrollbar_thumb_for(track_h, vh, total_vis_lines, self.scroll, header_vis)
+      834  +│                .unwrap_or((0, 0))
+ 802  835   │        } else {
+ 803  836   │            (0, 0)
+ 804  837   │        };
+ 805  838   │
+
+=== crates/diffuse-tui/src/app/tests.rs ===
+@@ -47,8 +47,15 @@
+  47   47   │        PipelineOptions::default(),
+  48   48   │    )
+  49   49   │}
+  50   50   │
+       51  +│#[test]
+       52  +│fn test_with_theme_builder_sets_theme() {
+       53  +│    let state = AppState::new(sample_output(), "test_repo".into(), temp_notes_path())
+       54  +│        .with_theme(crate::render::DiffuseTheme::DEFAULT);
+       55  +│    assert_eq!(state.theme, crate::render::DiffuseTheme::DEFAULT);
+       56  +│}
+       57  +│
+  51   58   │#[test]
+  52   59   │fn test_clicking_file_header_triangle_toggles_collapse() {
+  53   60   │    let diff = r#"diff --git a/filesystem.rs b/filesystem.rs
+  54   61   │index 1111111..2222222 100644
+@@ -240,9 +247,9 @@
+ 240  247   │    state.move_down();
+ 241  248   │
+ 242  249   │    let frame = state.render_frame(100, 30);
+ 243  250   │    assert!(
+ 244  251  ~│        frame.contains("\\x1b[48;5;[-240][+235]m"),
+ 245  252   │        "an active anchor must band the rows between anchor and cursor"
+ 246  253   │    );
+ 247  254   │
+ 248  255   │    state.start_or_confirm_selection();
+@@ -254,9 +261,9 @@
+ 254  261   │    assert_eq!(sel.end, 1027);
+ 255  262   │
+ 256  263   │    let frame2 = state.render_frame(100, 30);
+ 257  264   │    assert!(
+ 258  265  ~│        frame2.contains("\\x1b[48;5;[-240][+235]m"),
+ 259  266   │        "a confirmed selection must keep banding its coordinate range"
+ 260  267   │    );
+ 261  268   │}
+ 262  269   │
+@@ -514,12 +521,12 @@
+ 514  521   │    let frame = state.render_frame(40, 20);
+ 515  522   │    let lines: Vec<&str> = frame.lines().collect();
+ 516  523   │
+ 517  524   │    // The first segment of the wrapped line must not contain green background
+ 518  525  ~│    // highlight \\x1b[48;[-5][+2];28[-m][+;99;52m (default add_fill_bg)]
+ 519  526   │    for line in &lines[2..4] {
+ 520  527   │        assert!(
+ 521  528  ~│            !line.contains("\\x1b[48;[-5][+2];28[+;99;52]m"),
+ 522  529   │            "wrapped line segments without trailing spaces must not highlight intermediate spaces: {line}"
+ 523  530   │        );
+ 524  531   │    }
+ 525  532   │}
+@@ -848,13 +855,19 @@
+ 848  855   │    state.row_idx = raw_idx_115;
+ 849  856   │    state.scroll = 30;
+ 850  857   │
+ 851  858   │    let frame_raw_115 = state.render_frame(120, 30);
+      859  +│    let is_cursor_line = |l: &&str| {
+      860  +│        l.contains("\\x1b[48;5;235m")
+      861  +│            || l.contains("\\x1b[48;2;54;54;54m")
+      862  +│            || l.contains("\\x1b[48;2;36;56;37m")
+      863  +│            || l.contains("\\x1b[48;2;68;24;26m")
+      864  +│    };
+ 852  865   │    let raw_115_cursor_line = frame_raw_115
+ 853  866   │        .lines()
+ 854  867   │        .enumerate()
+ 855  868   │        .skip(2)
+ 856       -│        .find(|(_, l)| l.contains("\\x1b[48;5;237m"))
+      869  +│        .find(|(_, l)| is_cursor_line(l))
+ 857  870   │        .map(|(i, _)| i)
+ 858  871   │        .unwrap_or_else(|| panic!("raw 115 cursor line not found"));
+ 859  872   │
+ 860  873   │    state.toggle_raw_diff();
+@@ -864,9 +877,9 @@
+ 864  877   │    let vis_115_cursor_line = frame_vis_115
+ 865  878   │        .lines()
+ 866  879   │        .enumerate()
+ 867  880   │        .skip(2)
+ 868       -│        .find(|(_, l)| l.contains("\\x1b[48;5;237m"))
+      881  +│        .find(|(_, l)| is_cursor_line(l))
+ 869  882   │        .map(|(i, _)| i)
+ 870  883   │        .unwrap_or_else(|| panic!("visual 115 cursor line not found"));
+ 871  884   │
+ 872  885   │    assert_eq!(
+@@ -1533,8 +1546,607 @@
+1533 1546   │        "clicking a divider button must never trigger a scrollbar seek"
+1534 1547   │    );
+1535 1548   │}
+1536 1549   │
+     1550  +│#[test]
+     1551  +│fn test_seek_then_render_never_yanks_scroll() {
+     1552  +│    // Seek stability across a render pass at a narrow width where the
+     1553  +│    // divider wraps: scroll_to_visual must place the cursor exactly where
+     1554  +│    // the render's cursor-follow expects it, or the render yanks scroll
+     1555  +│    // on the next frame. Targets landing inside a divider's own segments
+     1556  +│    // are excluded: showing a whole divider (scroll snapped to its start)
+     1557  +│    // is the render's standing behavior for divider rows.
+     1558  +│    let diff = r#"diff --git a/sample.rs b/sample.rs
+     1559  +│index 1111111..2222222 100644
+     1560  +│--- a/sample.rs
+     1561  +│+++ b/sample.rs
+     1562  +│@@ -1,8 +1,9 @@
+     1563  +│ // line 1
+     1564  +│ // line 2
+     1565  +│ // line 3
+     1566  +│ // line 4
+     1567  +│+// inserted one
+     1568  +│ // line 5
+     1569  +│ // line 6
+     1570  +│ // line 7
+     1571  +│ // line 8
+     1572  +│@@ -17,9 +18,9 @@
+     1573  +│ // line 17
+     1574  +│ // line 18
+     1575  +│ // line 19
+     1576  +│ // line 20
+     1577  +│-// line 21 old
+     1578  +│+// line 21 new
+     1579  +│ // line 22
+     1580  +│ // line 23
+     1581  +│ // line 24
+     1582  +│ // line 25
+     1583  +│"#;
+     1584  +│    let mut old_lines = Vec::new();
+     1585  +│    for i in 1..=40 {
+     1586  +│        if i == 21 {
+     1587  +│            old_lines.push("// line 21 old".to_string());
+     1588  +│        } else {
+     1589  +│            old_lines.push(format!("// line {i}"));
+     1590  +│        }
+     1591  +│    }
+     1592  +│    let mut new_lines = Vec::new();
+     1593  +│    for i in 1..=40 {
+     1594  +│        if i == 5 {
+     1595  +│            new_lines.push("// inserted one".to_string());
+     1596  +│        }
+     1597  +│        if i == 22 {
+     1598  +│            new_lines.push("// line 21 new".to_string());
+     1599  +│        } else {
+     1600  +│            new_lines.push(format!("// line {i}"));
+     1601  +│        }
+     1602  +│    }
+     1603  +│    let contents = [("sample.rs".to_string(), new_lines.join("\\n") + "\\n")]
+     1604  +│        .into_iter()
+     1605  +│        .collect();
+     1606  +│    let old_contents = [("sample.rs".to_string(), old_lines.join("\\n") + "\\n")]
+     1607  +│        .into_iter()
+     1608  +│        .collect();
+     1609  +│    let output = PipelineInput::new(diff)
+     1610  +│        .with_new_content(contents)
+     1611  +│        .with_old_content(old_contents)
+     1612  +│        .run();
+     1613  +│    // Narrow: the divider (~60 chars with the gap tail) wraps to 2 segs.
+     1614  +│    let (w, h) = (48, 16);
+     1615  +│    let mut state = AppState::new(output.clone(), "test_repo".into(), temp_notes_path());
+     1616  +│    state.render_frame(w, h);
+     1617  +│    let vh = state.viewport_height;
+     1618  +│    let (_, _, _, total) = state.visual_geometry(state.last_content_width);
+     1619  +│    let max_scroll = total.saturating_sub(vh);
+     1620  +│    assert!(max_scroll > 5, "need scroll room, got {max_scroll}");
+     1621  +│    let div_segs = state.hunk_div_seg_count(0, 1, state.last_content_width);
+     1622  +│    assert!(
+     1623  +│        div_segs >= 2,
+     1624  +│        "divider must wrap for this scenario, got {div_segs}"
+     1625  +│    );
+     1626  +│
+     1627  +│    for t in [0, 5, max_scroll / 2, max_scroll] {
+     1628  +│        // Fresh state per target: cursor placement must not leak across
+     1629  +│        // probes. Skip targets inside a divider's own segments (whole-
+     1630  +│        // divider display is standing behavior there).
+     1631  +│        let mut probe = AppState::new(state.output.clone(), "test_repo".into(), temp_notes_path());
+     1632  +│        probe.render_frame(w, h);
+     1633  +│        let (starts, _, _, _) = probe.visual_geometry(probe.last_content_width);
+     1634  +│        let on_div_seg = probe.hunk_starts.iter().any(|hs| {
+     1635  +│            let s = starts[hs.flat];
+     1636  +│            let n = probe.hunk_div_seg_count(hs.file, hs.hunk, probe.last_content_width);
+     1637  +│            t > s && t < s + n
+     1638  +│        });
+     1639  +│        if on_div_seg {
+     1640  +│            continue;
+     1641  +│        }
+     1642  +│        probe.scroll_to_visual(t);
+     1643  +│        probe.render_frame(w, h);
+     1644  +│        assert_eq!(
+     1645  +│            probe.scroll,
+     1646  +│            t.min(max_scroll),
+     1647  +│            "render must not yank scroll after seeking to {t}"
+     1648  +│        );
+     1649  +│    }
+     1650  +│    // At least the undisputed targets must have been exercised.
+     1651  +│    assert!(max_scroll >= 2);
+     1652  +│}
+     1653  +│
+     1654  +│#[test]
+     1655  +│fn test_scrollbar_column_click_on_divider_row_seeks() {
+     1656  +│    // The scrollbar owns its column: a click there seeks even when it
+     1657  +│    // lands on a divider row, and must not expand the gap.
+     1658  +│    let diff = r#"diff --git a/sample.rs b/sample.rs
+     1659  +│index 1111111..2222222 100644
+     1660  +│--- a/sample.rs
+     1661  +│+++ b/a.rs
+     1662  +│@@ -1,8 +1,9 @@
+     1663  +│ // line 1
+     1664  +│ // line 2
+     1665  +│ // line 3
+     1666  +│ // line 4
+     1667  +│+// inserted one
+     1668  +│ // line 5
+     1669  +│ // line 6
+     1670  +│ // line 7
+     1671  +│ // line 8
+     1672  +│@@ -17,9 +18,9 @@
+     1673  +│ // line 17
+     1674  +│ // line 18
+     1675  +│ // line 19
+     1676  +│ // line 20
+     1677  +│-// line 21 old
+     1678  +│+// line 21 new
+     1679  +│ // line 22
+     1680  +│ // line 23
+     1681  +│ // line 24
+     1682  +│ // line 25
+     1683  +│"#;
+     1684  +│    let mut old_lines = Vec::new();
+     1685  +│    for i in 1..=40 {
+     1686  +│        if i == 21 {
+     1687  +│            old_lines.push("// line 21 old".to_string());
+     1688  +│        } else {
+     1689  +│            old_lines.push(format!("// line {i}"));
+     1690  +│        }
+     1691  +│    }
+     1692  +│    let mut new_lines = Vec::new();
+     1693  +│    for i in 1..=40 {
+     1694  +│        if i == 5 {
+     1695  +│            new_lines.push("// inserted one".to_string());
+     1696  +│        }
+     1697  +│        if i == 22 {
+     1698  +│            new_lines.push("// line 21 new".to_string());
+     1699  +│        } else {
+     1700  +│            new_lines.push(format!("// line {i}"));
+     1701  +│        }
+     1702  +│    }
+     1703  +│    let contents = [("sample.rs".to_string(), new_lines.join("\\n") + "\\n")]
+     1704  +│        .into_iter()
+     1705  +│        .collect();
+     1706  +│    let old_contents = [("sample.rs".to_string(), old_lines.join("\\n") + "\\n")]
+     1707  +│        .into_iter()
+     1708  +│        .collect();
+     1709  +│    let output = PipelineInput::new(diff)
+     1710  +│        .with_new_content(contents)
+     1711  +│        .with_old_content(old_contents)
+     1712  +│        .run();
+     1713  +│    let mut state = AppState::new(output, "test_repo".into(), temp_notes_path());
+     1714  +│
+     1715  +│    state.render_frame(80, 16);
+     1716  +│    let cw = state.last_content_width;
+     1717  +│    let ho = state.last_viewport_start;
+     1718  +│    let vh = state.viewport_height;
+     1719  +│    let (starts, _, _, total) = state.visual_geometry(cw);
+     1720  +│    let max_scroll = total.saturating_sub(vh);
+     1721  +│    assert!(
+     1722  +│        max_scroll >= 2,
+     1723  +│        "need scroll room for a seek, got {max_scroll}"
+     1724  +│    );
+     1725  +│    let div_flat = state
+     1726  +│        .hunk_starts
+     1727  +│        .iter()
+     1728  +│        .find(|hs| hs.file == 0 && hs.hunk == 1)
+     1729  +│        .unwrap()
+     1730  +│        .flat;
+     1731  +│    let div_screen = starts[div_flat].saturating_sub(state.scroll);
+     1732  +│    let track_h = 16;
+     1733  +│    let (_, _, thumb_off, thumb_size, _) = state.render_diff_viewport_lines(80, vh, track_h);
+     1734  +│    assert!(
+     1735  +│        div_screen < vh,
+     1736  +│        "divider must be in the viewport for this scenario"
+     1737  +│    );
+     1738  +│    assert!(
+     1739  +│        ho + div_screen >= thumb_off + thumb_size,
+     1740  +│        "divider must sit on a track row (below the top thumb), got screen {div_screen}"
+     1741  +│    );
+     1742  +│    let gap_before = state.hunk_leading_gap(0, 1);
+     1743  +│    assert!(gap_before > 0, "need a hidden gap to prove no-expand");
+     1744  +│
+     1745  +│    state.execute(TuiCommand::MouseClick {
+     1746  +│        row: ho + div_screen,
+     1747  +│        col: cw,
+     1748  +│        shift: false,
+     1749  +│    });
+     1750  +│
+     1751  +│    assert!(
+     1752  +│        state.is_dragging_scrollbar,
+     1753  +│        "scrollbar column must start a drag even on divider rows"
+     1754  +│    );
+     1755  +│    assert_ne!(
+     1756  +│        state.scroll, 0,
+     1757  +│        "scrollbar column click on a divider row must seek"
+     1758  +│    );
+     1759  +│    assert_eq!(
+     1760  +│        state.hunk_leading_gap(0, 1),
+     1761  +│        gap_before,
+     1762  +│        "scrollbar column click must not expand the gap"
+     1763  +│    );
+     1764  +│}
+     1765  +│
+     1766  +│#[test]
+     1767  +│fn test_divider_arrow_hit_area_wraps_with_segments() {
+     1768  +│    // Arrow hit areas live in the unwrapped divider text, so the ±1
+     1769  +│    // tolerance wraps across visual segments without ever touching the
+     1770  +│    // scrollbar column:
+     1771  +│    // 1) glyph at a segment end is hit from the next segment's first cell;
+     1772  +│    // 2&3) glyph at a segment start is hit from the previous segment's
+     1773  +│    //    last cell.
+     1774  +│    let diff = r#"diff --git a/sample.rs b/sample.rs
+     1775  +│index 1111111..2222222 100644
+     1776  +│--- a/sample.rs
+     1777  +│+++ b/a.rs
+     1778  +│@@ -1,8 +1,9 @@
+     1779  +│ // line 1
+     1780  +│ // line 2
+     1781  +│ // line 3
+     1782  +│ // line 4
+     1783  +│+// inserted one
+     1784  +│ // line 5
+     1785  +│ // line 6
+     1786  +│ // line 7
+     1787  +│ // line 8
+     1788  +│@@ -17,9 +18,9 @@
+     1789  +│ // line 17
+     1790  +│ // line 18
+     1791  +│ // line 19
+     1792  +│ // line 20
+     1793  +│-// line 21 old
+     1794  +│+// line 21 new
+     1795  +│ // line 22
+     1796  +│ // line 23
+     1797  +│ // line 24
+     1798  +│ // line 25
+     1799  +│"#;
+     1800  +│    let mut old_lines = Vec::new();
+     1801  +│    for i in 1..=40 {
+     1802  +│        if i == 21 {
+     1803  +│            old_lines.push("// line 21 old".to_string());
+     1804  +│        } else {
+     1805  +│            old_lines.push(format!("// line {i}"));
+     1806  +│        }
+     1807  +│    }
+     1808  +│    let mut new_lines = Vec::new();
+     1809  +│    for i in 1..=40 {
+     1810  +│        if i == 5 {
+     1811  +│            new_lines.push("// inserted one".to_string());
+     1812  +│        }
+     1813  +│        if i == 22 {
+     1814  +│            new_lines.push("// line 21 new".to_string());
+     1815  +│        } else {
+     1816  +│            new_lines.push(format!("// line {i}"));
+     1817  +│        }
+     1818  +│    }
+     1819  +│    let contents = [("sample.rs".to_string(), new_lines.join("\\n") + "\\n")]
+     1820  +│        .into_iter()
+     1821  +│        .collect();
+     1822  +│    let old_contents = [("sample.rs".to_string(), old_lines.join("\\n") + "\\n")]
+     1823  +│        .into_iter()
+     1824  +│        .collect();
+     1825  +│    let output = PipelineInput::new(diff)
+     1826  +│        .with_new_content(contents)
+     1827  +│        .with_old_content(old_contents)
+     1828  +│        .run();
+     1829  +│
+     1830  +│    // Character index of the ▲ glyph in hunk 2's divider text.
+     1831  +│    let hk = output.files[0].hunks[1].clone();
+     1832  +│    let gap_probe = {
+     1833  +│        let tmp = AppState::new(output.clone(), "test_repo".into(), temp_notes_path());
+     1834  +│        tmp.hunk_leading_gap(0, 1)
+     1835  +│    };
+     1836  +│    assert!(gap_probe > 0, "need a hidden gap for arrow hits");
+     1837  +│    let txt = hunk_divider_text(1, &hk, gap_probe);
+     1838  +│    let up_idx = txt.find('▲').expect("divider must carry ▲");
+     1839  +│    let c = txt[..up_idx].chars().count();
+     1840  +│
+     1841  +│    // Case 1: glyph at a segment end (width c+1) is hit from the next
+     1842  +│    // segment's first cell.
+     1843  +│    let mut state = AppState::new(output.clone(), "test_repo".into(), temp_notes_path());
+     1844  +│    let width_end = c + 1;
+     1845  +│    state.render_frame(width_end, 40);
+     1846  +│    assert!(
+     1847  +│        state.last_content_width == width_end,
+     1848  +│        "no scrollbar may appear or the column math shifts"
+     1849  +│    );
+     1850  +│    let cw = state.last_content_width;
+     1851  +│    let ho = state.last_viewport_start;
+     1852  +│    let (starts, _, _, _) = state.visual_geometry(cw);
+     1853  +│    let div_flat = state
+     1854  +│        .hunk_starts
+     1855  +│        .iter()
+     1856  +│        .find(|hs| hs.hunk == 1)
+     1857  +│        .unwrap()
+     1858  +│        .flat;
+     1859  +│    let div_screen = starts[div_flat].saturating_sub(state.scroll);
+     1860  +│    assert!(
+     1861  +│        state.hunk_div_seg_count(0, 1, cw) >= 2,
+     1862  +│        "divider must wrap for this scenario"
+     1863  +│    );
+     1864  +│    state.execute(TuiCommand::MouseClick {
+     1865  +│        row: ho + div_screen + 1,
+     1866  +│        col: 0,
+     1867  +│        shift: false,
+     1868  +│    });
+     1869  +│    assert_eq!(
+     1870  +│        state.hunk_leading_gap(0, 1),
+     1871  +│        gap_probe.saturating_sub(state.expand_lines.max(1)),
+     1872  +│        "next-segment first cell must hit a line-end ▲"
+     1873  +│    );
+     1874  +│
+     1875  +│    // Cases 2&3: glyph at a segment start (width c) is hit from the
+     1876  +│    // previous segment's last cell.
+     1877  +│    let mut state = AppState::new(output, "test_repo".into(), temp_notes_path());
+     1878  +│    state.render_frame(c, 40);
+     1879  +│    assert!(
+     1880  +│        state.last_content_width == c,
+     1881  +│        "no scrollbar may appear or the column math shifts"
+     1882  +│    );
+     1883  +│    let cw = state.last_content_width;
+     1884  +│    let ho = state.last_viewport_start;
+     1885  +│    let (starts, _, _, _) = state.visual_geometry(cw);
+     1886  +│    let div_flat = state
+     1887  +│        .hunk_starts
+     1888  +│        .iter()
+     1889  +│        .find(|hs| hs.hunk == 1)
+     1890  +│        .unwrap()
+     1891  +│        .flat;
+     1892  +│    let div_screen = starts[div_flat].saturating_sub(state.scroll);
+     1893  +│    assert!(
+     1894  +│        state.hunk_div_seg_count(0, 1, cw) >= 2,
+     1895  +│        "divider must wrap for this scenario"
+     1896  +│    );
+     1897  +│    state.execute(TuiCommand::MouseClick {
+     1898  +│        row: ho + div_screen,
+     1899  +│        col: cw - 1,
+     1900  +│        shift: false,
+     1901  +│    });
+     1902  +│    assert_eq!(
+     1903  +│        state.hunk_leading_gap(0, 1),
+     1904  +│        gap_probe.saturating_sub(state.expand_lines.max(1)),
+     1905  +│        "previous-segment last cell must hit a wrapped ▲"
+     1906  +│    );
+     1907  +│}
+     1908  +│
+     1909  +│#[test]
+     1910  +│fn test_scrollbar_drawn_column_matches_hit_column() {
+     1911  +│    // The bar glyph must sit exactly in the column the click hit-test
+     1912  +│    // uses (`last_content_width`), across the whole viewport.
+     1913  +│    let mut diff =
+     1914  +│        String::from("diff --git a/a.rs b/a.rs\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -1,1 +1,60 @@\\n-old\\n");
+     1915  +│    for i in 1..=60 {
+     1916  +│        diff.push_str(&format!("+line {i}\\n"));
+     1917  +│    }
+     1918  +│    let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
+     1919  +│    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
+     1920  +│    let frame = state.render_frame(80, 30);
+     1921  +│    let cw = state.last_content_width;
+     1922  +│    let ho = state.last_viewport_start;
+     1923  +│    let vh = state.viewport_height;
+     1924  +│    let mut checked = 0;
+     1925  +│    for line in frame.lines().skip(ho).take(vh) {
+     1926  +│        let plain = crate::render::strip_ansi(line);
+     1927  +│        let chars: Vec<char> = plain.chars().collect();
+     1928  +│        assert!(
+     1929  +│            chars.len() > cw,
+     1930  +│            "viewport line must reach the scrollbar column"
+     1931  +│        );
+     1932  +│        assert!(
+     1933  +│            chars[cw] == '█' || chars[cw] == '│',
+     1934  +│            "scrollbar cell must hold the bar glyph, got {:?}",
+     1935  +│            chars[cw]
+     1936  +│        );
+     1937  +│        checked += 1;
+     1938  +│    }
+     1939  +│    assert_eq!(checked, vh, "must check every viewport row");
+     1940  +│}
+     1941  +│
+     1942  +│#[test]
+     1943  +│fn test_scrollbar_click_seeks_from_pointer_row() {
+     1944  +│    // Click and drag share one exact mapping: every bar-column click
+     1945  +│    // seeks to the pointer row's scroll, thumb or track alike.
+     1946  +│    let mut diff =
+     1947  +│        String::from("diff --git a/a.rs b/a.rs\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -1,1 +1,60 @@\\n-old\\n");
+     1948  +│    for i in 1..=60 {
+     1949  +│        diff.push_str(&format!("+line {i}\\n"));
+     1950  +│    }
+     1951  +│    let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
+     1952  +│    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
+     1953  +│    state.render_frame(80, 30);
+     1954  +│    let vh = state.viewport_height;
+     1955  +│    let track_h = state.screen_height;
+     1956  +│    state.scroll_to_visual(20);
+     1957  +│    state.render_frame(80, 30);
+     1958  +│    let scrolled = state.scroll;
+     1959  +│    assert!(
+     1960  +│        scrolled > 0,
+     1961  +│        "must be scrolled into the interior, got {scrolled}"
+     1962  +│    );
+     1963  +│    let cw = state.last_content_width;
+     1964  +│    let (_, _, _, total) = state.visual_geometry(cw);
+     1965  +│    let max_scroll = total.saturating_sub(vh);
+     1966  +│
+     1967  +│    // Clicking the thumb row seeks exactly like a track click.
+     1968  +│    let thumb_row = track_h / 2;
+     1969  +│    let want = AppState::scrollbar_scroll_for_row(track_h, max_scroll, thumb_row);
+     1970  +│    state.execute(TuiCommand::MouseClick {
+     1971  +│        row: thumb_row,
+     1972  +│        col: cw,
+     1973  +│        shift: false,
+     1974  +│    });
+     1975  +│    assert!(
+     1976  +│        state.is_dragging_scrollbar,
+     1977  +│        "bar-column click must start a drag"
+     1978  +│    );
+     1979  +│    assert_eq!(
+     1980  +│        state.scroll, want,
+     1981  +│        "bar-column click must seek to the pointer row"
+     1982  +│    );
+     1983  +│
+     1984  +│    state.execute(TuiCommand::MouseClick {
+     1985  +│        row: 0,
+     1986  +│        col: cw,
+     1987  +│        shift: false,
+     1988  +│    });
+     1989  +│    assert_eq!(state.scroll, 0, "top row click must seek to the top");
+     1990  +│
+     1991  +│    state.execute(TuiCommand::MouseClick {
+     1992  +│        row: track_h - 1,
+     1993  +│        col: cw,
+     1994  +│        shift: false,
+     1995  +│    });
+     1996  +│    assert_eq!(
+     1997  +│        state.scroll, max_scroll,
+     1998  +│        "last row click must seek to max scroll"
+     1999  +│    );
+     2000  +│}
+     2001  +│
+     2002  +│#[test]
+     2003  +│fn test_scrollbar_drag_follows_formula_monotonically() {
+     2004  +│    // Dragging maps pointer rows to scrolls exactly, monotonically, with
+     2005  +│    // exact extremes — no flats, no jumps.
+     2006  +│    let mut diff =
+     2007  +│        String::from("diff --git a/a.rs b/a.rs\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -1,1 +1,60 @@\\n-old\\n");
+     2008  +│    for i in 1..=60 {
+     2009  +│        diff.push_str(&format!("+line {i}\\n"));
+     2010  +│    }
+     2011  +│    let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
+     2012  +│    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
+     2013  +│    state.render_frame(80, 24);
+     2014  +│    let vh = state.viewport_height;
+     2015  +│    let track_h = state.screen_height;
+     2016  +│    let header_offset = state.last_viewport_start;
+     2017  +│    state.scroll_to_visual(20);
+     2018  +│    state.render_frame(80, 24);
+     2019  +│    assert!(state.scroll > 0, "must be scrolled into the interior");
+     2020  +│    let cw = state.last_content_width;
+     2021  +│    let (_, _, _, total) = state.visual_geometry(cw);
+     2022  +│    let max_scroll = total.saturating_sub(vh);
+     2023  +│    assert!(max_scroll >= track_h, "need room for a strict sweep");
+     2024  +│
+     2025  +│    state.execute(TuiCommand::MouseClick {
+     2026  +│        row: track_h / 2,
+     2027  +│        col: cw,
+     2028  +│        shift: false,
+     2029  +│    });
+     2030  +│    assert!(state.is_dragging_scrollbar);
+     2031  +│
+     2032  +│    let mut prev = usize::MAX;
+     2033  +│    let mut first = true;
+     2034  +│    for r in 0..track_h {
+     2035  +│        state.execute(TuiCommand::MouseDrag {
+     2036  +│            row: r,
+     2037  +│            col: cw,
+     2038  +│            shift: false,
+     2039  +│        });
+     2040  +│        let row_relative = r.saturating_sub(header_offset);
+     2041  +│        let want = AppState::scrollbar_scroll_for_row(vh, max_scroll, row_relative);
+     2042  +│        assert_eq!(
+     2043  +│            state.scroll, want,
+     2044  +│            "drag to row {r} must follow the formula"
+     2045  +│        );
+     2046  +│        if first {
+     2047  +│            assert_eq!(want, 0, "row 0 must yield scroll 0");
+     2048  +│            first = false;
+     2049  +│        } else {
+     2050  +│            assert!(
+     2051  +│                state.scroll >= prev,
+     2052  +│                "dragging down must never move up, row {r}"
+     2053  +│            );
+     2054  +│        }
+     2055  +│        prev = state.scroll;
+     2056  +│    }
+     2057  +│    assert_eq!(prev, max_scroll, "last row must yield max scroll");
+     2058  +│}
+     2059  +│
+     2060  +│#[test]
+     2061  +│fn test_scrollbar_drag_extremes_from_any_grab() {
+     2062  +│    // Pointer rows 0 and H-1 always mean scroll 0 and max scroll,
+     2063  +│    // regardless of where the thumb was grabbed.
+     2064  +│    let mut diff =
+     2065  +│        String::from("diff --git a/a.rs b/a.rs\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -1,1 +1,60 @@\\n-old\\n");
+     2066  +│    for i in 1..=60 {
+     2067  +│        diff.push_str(&format!("+line {i}\\n"));
+     2068  +│    }
+     2069  +│    let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
+     2070  +│    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
+     2071  +│    state.render_frame(80, 24);
+     2072  +│    let vh = state.viewport_height;
+     2073  +│    let track_h = state.screen_height;
+     2074  +│    state.scroll_to_visual(20);
+     2075  +│    state.render_frame(80, 24);
+     2076  +│    let scrolled = state.scroll;
+     2077  +│    assert!(scrolled > 1, "must start mid-content, got {scrolled}");
+     2078  +│    let cw = state.last_content_width;
+     2079  +│    let (counts, _, _, total) = state.visual_geometry(cw);
+     2080  +│    let header_vis = counts.first().copied().unwrap_or(1);
+     2081  +│    let max_scroll = total.saturating_sub(vh);
+     2082  +│    let (off, size) = AppState::scrollbar_thumb_for(track_h, vh, total, scrolled, header_vis)
+     2083  +│        .expect("scrollbar must apply");
+     2084  +│    assert!(size >= 2, "need a small thumb for this scenario");
+     2085  +│
+     2086  +│    // Grab the thumb's top edge, then drag to both extremes: the
+     2087  +│    // formula answers from the pointer row alone.
+     2088  +│    state.execute(TuiCommand::MouseClick {
+     2089  +│        row: off,
+     2090  +│        col: cw,
+     2091  +│        shift: false,
+     2092  +│    });
+     2093  +│    state.execute(TuiCommand::MouseDrag {
+     2094  +│        row: 0,
+     2095  +│        col: cw,
+     2096  +│        shift: false,
+     2097  +│    });
+     2098  +│    assert_eq!(state.scroll, 0, "row 0 must yield scroll 0 from any grab");
+     2099  +│
+     2100  +│    state.execute(TuiCommand::MouseDrag {
+     2101  +│        row: track_h - 1,
+     2102  +│        col: cw,
+     2103  +│        shift: false,
+     2104  +│    });
+     2105  +│    assert_eq!(
+     2106  +│        state.scroll, max_scroll,
+     2107  +│        "last row must yield max scroll from any grab"
+     2108  +│    );
+     2109  +│}
+     2110  +│
+     2111  +│#[test]
+     2112  +│fn test_scrollbar_column_spans_full_height() {
+     2113  +│    // The bar column must run the whole terminal height, including the
+     2114  +│    // header and ribbon rows — not just the viewport.
+     2115  +│    let mut diff =
+     2116  +│        String::from("diff --git a/a.rs b/a.rs\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -1,1 +1,60 @@\\n-old\\n");
+     2117  +│    for i in 1..=60 {
+     2118  +│        diff.push_str(&format!("+line {i}\\n"));
+     2119  +│    }
+     2120  +│    let out = run_pipeline_full(&diff, None, None, PipelineOptions::default());
+     2121  +│    let mut state = AppState::new(out, "test_repo".into(), temp_notes_path());
+     2122  +│
+     2123  +│    let backend = TestBackend::new(80, 20);
+     2124  +│    let mut terminal = Terminal::new(backend).unwrap();
+     2125  +│    terminal
+     2126  +│        .draw(|f| {
+     2127  +│            state.render_ratatui_frame(f);
+     2128  +│        })
+     2129  +│        .unwrap();
+     2130  +│
+     2131  +│    let buffer = terminal.backend().buffer();
+     2132  +│    let mut thumb_rows = 0;
+     2133  +│    for y in 0..20 {
+     2134  +│        let sym = buffer[(79, y)].symbol();
+     2135  +│        assert!(
+     2136  +│            sym == "█" || sym == "│",
+     2137  +│            "every screen row must carry the bar column, row {y} has {sym:?}"
+     2138  +│        );
+     2139  +│        if sym == "█" {
+     2140  +│            thumb_rows += 1;
+     2141  +│        }
+     2142  +│    }
+     2143  +│    assert!(
+     2144  +│        thumb_rows >= 2,
+     2145  +│        "thumb must be at least 2 rows high, got {thumb_rows}"
+     2146  +│    );
+     2147  +│}
+     2148  +│
+1537 2149   │#[test]
+1538 2150   │fn test_hunk_divider_up_arrow_pinned_even_with_cursor_above() {
+1539 2151   │    // Regression: cursor sits on a row ABOVE the divider (typical after
+1540 2152   │    // scrolling/navigating); the render-time cursor clamp must not drag
+@@ -2162,12 +2774,11 @@
+2162 2774   │        buffer[(48, y)].symbol(),
+2163 2775   │        " ",
+2164 2776   │        "Col 48 must be right margin space before scrollbar"
+2165 2777   │    );
+2166 2778  ~│    assert[-_eq]!(
+2167 2779  ~│        buffer[(49, y)].symbol()[+ == "█" || buffer[(49, y)].symbol() == "│"],
+2168       -│        "█",
+2169 2780  ~│        "Col 49 must [-be][+carry the] scrollbar [-thumb][+column behind the modal margin]"
+2170 2781   │    );
+2171 2782   │}
+2172 2783   │
+2173 2784   │#[test]
+
+=== crates/diffuse-tui/src/view/diff_grid.rs ===
+@@ -5,9 +5,9 @@
+   5    5   │    core::{
+   6    6   │        parse::RowKind,
+   7    7   │        wire::{OutputFile, OutputHunk},
+   8    8   │    },
+   9    9  ~│    render::{ColorExt, [+DiffuseTheme, ]slice_by_visual_width},
+  10   10   │};
+  11   11   │
+  12   12   │/// Shorten a path string to fit within `target_width` columns, preserving the
+  13   13   │/// filename or rename target `old -> new` by abbreviating leading directory
+@@ -117,13 +117,13 @@
+ 117  117   │    common_prefix: Option<&str>,
+ 118  118   │) -> String {
+ 119  119   │    let f_counts = &file.counts;
+ 120  120   │    let (indicator_prefix, collapse_tag) = if file.is_binary {
+ 121  121  ~│        ("[-────][+════] ".to_string(), "")
+ 122  122   │    } else {
+ 123  123   │        let indicator = if is_collapsed { "▶" } else { "▼" };
+ 124  124   │        let tag = if is_collapsed { " [collapsed]" } else { "" };
+ 125  125  ~│        (format!("[-────][+════] {indicator} "), tag)
+ 126  126   │    };
+ 127  127   │    let path_display = file.display_path_with_prefix(common_prefix);
+ 128  128   │    let status_str = file.display_status();
+ 129  129   │    format!(
+@@ -147,18 +147,18 @@
+ 147  147   │    is_current: bool,
+ 148  148   │    in_band: bool,
+ 149  149   │    seg_start: usize,
+ 150  150   │    content_width: usize,
+ 151  151  ~│    theme: &[-crate::render::]DiffuseTheme,
+ 152  152   │    common_prefix: Option<&str>,
+ 153  153   │) -> String {
+ 154  154   │    let f_counts = &file.counts;
+ 155  155   │    let (fixed_prefix, collapse_tag) = if file.is_binary {
+ 156  156  ~│        ("[-────][+════] ".to_string(), "")
+ 157  157   │    } else {
+ 158  158   │        let indicator = if is_collapsed { "▶" } else { "▼" };
+ 159  159   │        let tag = if is_collapsed { " [collapsed]" } else { "" };
+ 160  160  ~│        (format!("[-────][+════] {indicator} "), tag)
+ 161  161   │    };
+ 162  162   │    let path_display = file.display_path_with_prefix(common_prefix);
+ 163  163   │    let status_str = file.display_status();
+ 164  164   │
+@@ -175,9 +175,9 @@
+ 175  175   │    let fg_code = fg.fg_code();
+ 176  176   │
+ 177  177   │    let total_prefix_w = unicode_width::UnicodeWidthStr::width(prefix_text.as_str());
+ 178  178   │    if seg_start >= total_prefix_w {
+ 179  179  ~│        let bar_str = "[-─][+═]".repeat(content_width);
+ 180  180   │        return format!("{bg_code}\\x1b[1m{fg_code}{bar_str}\\x1b[0m");
+ 181  181   │    }
+ 182  182   │
+ 183  183   │    let piece = slice_by_visual_width(&prefix_text, seg_start, content_width);
+@@ -203,9 +203,9 @@
+ 203  203   │        };
+ 204  204   │
+ 205  205   │    let bar_str = if piece_w < content_width {
+ 206  206   │        let ruler_len = content_width - piece_w;
+ 207  207  ~│        format!("{styled_piece}{}", "[-─][+═]".repeat(ruler_len))
+ 208  208   │    } else {
+ 209  209   │        styled_piece
+ 210  210   │    };
+ 211  211   │
+@@ -229,9 +229,9 @@
+ 229  229   │        is_current,
+ 230  230   │        in_band,
+ 231  231   │        seg_start,
+ 232  232   │        content_width,
+ 233  233  ~│        &[-crate::render::]DiffuseTheme::from_env(),
+ 234  234   │        None,
+ 235  235   │    )
+ 236  236   │}
+ 237  237   │
+@@ -292,9 +292,9 @@
+ 292  292   │    hidden_gap: usize,
+ 293  293   │    is_current: bool,
+ 294  294   │    seg_start: usize,
+ 295  295   │    content_width: usize,
+ 296  296  ~│    theme: &[-crate::render::]DiffuseTheme,
+ 297  297   │) -> String {
+ 298  298   │    let txt = hunk_divider_text(hi, hunk, hidden_gap);
+ 299  299   │    let piece = slice_by_visual_width(&txt, seg_start, content_width);
+ 300  300   │    let bar_str = truncate_pad(&piece, content_width);
+@@ -322,9 +322,9 @@
+ 322  322   │        hidden_gap,
+ 323  323   │        is_current,
+ 324  324   │        seg_start,
+ 325  325   │        content_width,
+ 326  326  ~│        &[-crate::render::]DiffuseTheme::from_env(),
+ 327  327   │    )
+ 328  328   │}
+ 329  329   │
+ 330  330   │/// Render a hunk header divider with format `x-y → a-b`, hidden lines gap,
+@@ -339,8 +339,22 @@
+ 339  339   │) -> String {
+ 340  340   │    render_hunk_divider_segment(hi, hunk, hidden_gap, is_current, 0, content_width)
+ 341  341   │}
+ 342  342   │
+      343  +│/// Screen-space hit area for a divider arrow glyph: exactly the three
+      344  +│/// cells holding `[' ', glyph, ' ']` after wrapping — the glyph's unwrapped
+      345  +│/// strip neighbors mapped through the segment wrap. Content columns only;
+      346  +│/// the scrollbar column can never match, so the bar keeps its column.
+      347  +│#[must_use]
+      348  +│pub fn wrapped_glyph_hit(txt: &str, pat: &str, seg_off: usize, col: usize, cw: usize) -> bool {
+      349  +│    let Some(idx) = txt.find(pat) else {
+      350  +│        return false;
+      351  +│    };
+      352  +│    let c = txt[..idx].chars().count();
+      353  +│    let cw = cw.max(1);
+      354  +│    (c.saturating_sub(1)..=c + 1).any(|e| e / cw == seg_off && e % cw == col)
+      355  +│}
+      356  +│
+ 343  357   │/// Build the raw text of a bottom gap divider with format
+ 344  358   │/// `──── {hidden_gap} more {unit}: ▲ ────`.
+ 345  359   │pub fn bottom_gap_divider_text(hidden_gap: usize) -> String {
+ 346  360   │    let unit = if hidden_gap == 1 { "line" } else { "lines" };
+@@ -356,12 +370,14 @@
+ 356  370   │) -> String {
+ 357  371   │    let txt = bottom_gap_divider_text(hidden_gap);
+ 358  372   │    let piece = slice_by_visual_width(&txt, seg_start, content_width);
+ 359  373   │    let bar_str = truncate_pad(&piece, content_width);
+      374  +│    let theme = DiffuseTheme::from_env();
+      375  +│    let fg_code = theme.palette.hunk_divider_fg.fg_code();
+ 360  376   │    if is_current {
+ 361  377  ~│        format!("\\x1b[48;5;237m\\x1b[1m[-\\x1b[38;5;220m][+{fg_code}]{bar_str}\\x1b[0m")
+ 362  378   │    } else {
+ 363  379  ~│        format!("\\x1b[1m[-\\x1b[38;5;220m][+{fg_code}]{bar_str}\\x1b[0m")
+ 364  380   │    }
+ 365  381   │}
+ 366  382   │
+ 367  383   │/// Render a clean bottom divider for trailing hidden lines after the last hunk.
+@@ -386,9 +402,9 @@
+ 386  402   │    is_selected: bool,
+ 387  403   │    is_current: bool,
+ 388  404   │    in_band: bool,
+ 389  405   │    content_width: usize,
+ 390  406  ~│    theme: &[-crate::render::]DiffuseTheme,
+ 391  407   │) -> Line<'static> {
+ 392  408   │    let bar = file_header_text(file, is_collapsed);
+ 393  409   │    let bar_str = truncate_pad(&bar, content_width);
+ 394  410   │    let (bg, fg) = theme
+@@ -416,9 +432,9 @@
+ 416  432   │        is_selected,
+ 417  433   │        is_current,
+ 418  434   │        in_band,
+ 419  435   │        content_width,
+ 420  436  ~│        &[-crate::render::]DiffuseTheme::from_env(),
+ 421  437   │    )
+ 422  438   │}
+ 423  439   │
+ 424  440   │/// Render a hunk header divider as a styled Ratatui [`Line`] with theme
+@@ -428,9 +444,9 @@
+ 428  444   │    hunk: &OutputHunk,
+ 429  445   │    hidden_gap: usize,
+ 430  446   │    is_current: bool,
+ 431  447   │    content_width: usize,
+ 432  448  ~│    theme: &[-crate::render::]DiffuseTheme,
+ 433  449   │) -> Line<'static> {
+ 434  450   │    let txt = hunk_divider_text(hi, hunk, hidden_gap);
+ 435  451   │    let bar_str = truncate_pad(&txt, content_width);
+ 436  452   │    let (bg, fg) = theme.palette.hunk_divider_colors(is_current);
+@@ -456,18 +472,18 @@
+ 456  472   │        hunk,
+ 457  473   │        hidden_gap,
+ 458  474   │        is_current,
+ 459  475   │        content_width,
+ 460  476  ~│        &[-crate::render::]DiffuseTheme::from_env(),
+ 461  477   │    )
+ 462  478   │}
+ 463  479   │
+ 464  480   │/// Render a bottom gap divider as a styled Ratatui [`Line`] with theme support.
+ 465  481   │pub fn bottom_gap_divider_line_themed(
+ 466  482   │    hidden_gap: usize,
+ 467  483   │    is_current: bool,
+ 468  484   │    content_width: usize,
+ 469  485  ~│    theme: &[-crate::render::]DiffuseTheme,
+ 470  486   │) -> Line<'static> {
+ 471  487   │    let txt = bottom_gap_divider_text(hidden_gap);
+ 472  488   │    let bar_str = truncate_pad(&txt, content_width);
+ 473  489   │    let (bg, fg) = theme.palette.hunk_divider_colors(is_current);
+@@ -489,9 +505,9 @@
+ 489  505   │    bottom_gap_divider_line_themed(
+ 490  506   │        hidden_gap,
+ 491  507   │        is_current,
+ 492  508   │        content_width,
+ 493  509  ~│        &[-crate::render::]DiffuseTheme::from_env(),
+ 494  510   │    )
+ 495  511   │}
+ 496  512   │
+ 497  513   │#[cfg(test)]
+
+=== crates/diffuse-tui/src/view/header.rs ===
+@@ -178,9 +178,9 @@
+ 178  178   │        ctx.cur_fi + 1,
+ 179  179   │        ctx.total_files
+ 180  180   │    );
+ 181  181   │    let hunk_badge = format!(
+ 182  182  ~│        "\\x1b[1m\\x1b[38;5;[-220][+208]mhunk {}/{}\\x1b[0m",
+ 183  183   │        ctx.cur_hunk + 1,
+ 184  184   │        ctx.total_hunks
+ 185  185   │    );
+ 186  186   │    let stream_txt = if ctx.is_streaming {
+
+=== crates/diffuse-tui/src/view/modals.rs ===
+@@ -364,9 +364,9 @@
+ 364  364   │                    false,
+ 365  365   │                    0,
+ 366  366   │                    true,
+ 367  367   │                    true,
+ 368  368  ~│                    &DiffuseTheme::[-MAGIC][+DEFAULT],
+ 369  369   │                );
+ 370  370   │                let vis_w = visible_width(&rendered_row);
+ 371  371   │                let pad_str = if vis_w < width {
+ 372  372   │                    " ".repeat(width - vis_w)
+@@ -567,9 +567,9 @@
+ 567  567   │                    false,
+ 568  568   │                    0,
+ 569  569   │                    true,
+ 570  570   │                    true,
+ 571  571  ~│                    &DiffuseTheme::[-MAGIC][+DEFAULT],
+ 572  572   │                );
+ 573  573   │                preview_lines.push(ansi_to_ratatui_line(&rendered_row));
+ 574  574   │            }
+ 575  575   │        }
+
+=== crates/diffuse-tui/src/app/flat/tests.rs ===
+@@ -283,9 +283,9 @@
+ 283  283   │    assert_eq!(state.flat.len(), 2, "binary files only have header rows");
+ 284  284   │
+ 285  285   │    let frame = state.render_frame(100, 30);
+ 286  286   │    assert!(
+ 287  287  ~│        frame.contains("[-────][+════] logo.png (binary)"),
+ 288  288   │        "frame shows flat header rule without expand caret"
+ 289  289   │    );
+ 290  290   │    assert!(
+ 291  291   │        !frame.contains('▶') && !frame.contains('▼'),
+
+=== crates/diffuse-tui/src/app/geometry/tests.rs ===
+@@ -189,13 +189,13 @@
+ 189  189   │        "the divider carries the hunk span: {:.300}",
+ 190  190   │        frame
+ 191  191   │    );
+ 192  192   │    assert!(
+ 193  193  ~│        frame.contains("\\x1b[48;5;[-237][+235]m") || frame.contains("\\x1b[48;5;236m"),
+ 194  194   │        "the current hunk's divider is the bright bar"
+ 195  195   │    );
+ 196  196   │    assert!(
+ 197  197  ~│        frame.contains("\\x1b[38;5;[-252][+245]m"),
+ 198  198   │        "number gutter in the current hunk's envelope gets the highlighted color"
+ 199  199   │    );
+ 200  200   │    assert!(
+ 201  201   │        !frame.contains("\\x1b[48;5;238m"),
+@@ -233,16 +233,16 @@
+ 233  233   │    // Context row selected
+ 234  234   │    state.row_idx = 1;
+ 235  235   │    let frame_ctx = state.render_frame(80, 24);
+ 236  236   │    assert!(
+ 237  237  ~│        frame_ctx.contains("\\x1b[48;5;[-237][+235]m\\x1b[38;5;"),
+ 238  238   │        "selected context row must start with cursor background before the gutter numbers"
+ 239  239   │    );
+ 240  240   │
+ 241  241   │    // Unselected addition row starts with addition background before the gutter
+ 242  242   │    // numbers
+ 243  243   │    assert!(
+ 244  244  ~│        frame_ctx.contains("\\x1b[48;[-5][+2];22[+;38;23]m\\x1b[38;5;[-151][+120]m"),
+ 245  245   │        "addition row must start with green tint before gutter numbers"
+ 246  246   │    );
+ 247  247   │}
+ 248  248   │
+@@ -269,4 +269,71 @@
+ 269  269   │    assert_eq!(seg_counts[0], seg30);
+ 270  270   │    assert_eq!(counts[0], seg30);
+ 271  271   │    assert!(total_vis >= seg30);
+ 272  272   │}
+      273  +│
+      274  +│#[test]
+      275  +│fn test_scrollbar_thumb_snaps_only_at_edges() {
+      276  +│    // Pure thumb geometry over a full-height track (taller than the
+      277  +│    // viewport: chrome rows included).
+      278  +│    let (track_h, vh, total) = (14, 10, 60);
+      279  +│    let max_scroll = total - vh;
+      280  +│    let header_vis = 1;
+      281  +│    let geom = |scroll: usize| {
+      282  +│        AppState::scrollbar_thumb_for(track_h, vh, total, scroll, header_vis)
+      283  +│            .expect("scrollbar must apply")
+      284  +│    };
+      285  +│
+      286  +│    let (_, size) = geom(0);
+      287  +│    assert!(size >= 2, "thumb must be at least 2 lines high, got {size}");
+      288  +│
+      289  +│    let (off_top, _) = geom(0);
+      290  +│    assert_eq!(off_top, 0, "header in view must put thumb at top");
+      291  +│
+      292  +│    let (off_high, size_high) = geom(1);
+      293  +│    assert!(
+      294  +│        off_high >= 1,
+      295  +│        "header out of view must keep thumb strictly below the top, got {off_high}"
+      296  +│    );
+      297  +│    assert!(
+      298  +│        off_high + size_high < track_h,
+      299  +│        "thumb near top must not touch the last row"
+      300  +│    );
+      301  +│
+      302  +│    let (off_low, size_low) = geom(max_scroll - 1);
+      303  +│    assert!(
+      304  +│        off_low + size_low < track_h,
+      305  +│        "one row still hidden must keep thumb off the last row, got {}",
+      306  +│        off_low + size_low
+      307  +│    );
+      308  +│
+      309  +│    let (off_bottom, size_bottom) = geom(max_scroll);
+      310  +│    assert_eq!(
+      311  +│        off_bottom + size_bottom,
+      312  +│        track_h,
+      313  +│        "final line in view must put thumb at the bottom"
+      314  +│    );
+      315  +│}
+      316  +│
+      317  +│#[test]
+      318  +│fn test_scrollbar_scroll_for_row_formula() {
+      319  +│    // Proportional core: row 0 yields 0, the last row yields max_scroll,
+      320  +│    // everything between is exact. Live-log scale: 2672-line content on
+      321  +│    // a 74-row track.
+      322  +│    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 0), 0);
+      323  +│    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 73), 2672);
+      324  +│    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 1), 37);
+      325  +│    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 72), 2672 - 37);
+      326  +│    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 2), 73);
+      327  +│    // Pointer past the end clamps to the last row.
+      328  +│    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 1000), 2672);
+      329  +│    // Degenerate inputs yield 0, never divide by zero.
+      330  +│    assert_eq!(AppState::scrollbar_scroll_for_row(74, 0, 5), 0);
+      331  +│    assert_eq!(AppState::scrollbar_scroll_for_row(1, 100, 0), 0);
+      332  +│    // Monotone across the track.
+      333  +│    let mut prev = 0;
+      334  +│    for r in 1..74 {
+      335  +│        let s = AppState::scrollbar_scroll_for_row(74, 2672, r);
+      336  +│        assert!(s >= prev, "mapping must not go backwards at row {r}");
+      337  +│        prev = s;
+      338  +│    }
+      339  +│}
+
+=== crates/diffuse-tui/src/app/selection/tests.rs ===
+@@ -75,9 +75,9 @@
+  75   75   │    state.move_down();
+  76   76   │
+  77   77   │    let frame = state.render_frame(100, 30);
+  78   78   │    assert!(
+  79   79  ~│        frame.contains("\\x1b[48;5;[-240][+235]m"),
+  80   80   │        "an active anchor must band the rows between anchor and cursor"
+  81   81   │    );
+  82   82   │
+  83   83   │    state.start_or_confirm_selection();
+@@ -89,9 +89,9 @@
+  89   89   │    assert_eq!(sel.end, 1027);
+  90   90   │
+  91   91   │    let frame2 = state.render_frame(100, 30);
+  92   92   │    assert!(
+  93   93  ~│        frame2.contains("\\x1b[48;5;[-240][+235]m"),
+  94   94   │        "a confirmed selection must keep banding its coordinate range"
+  95   95   │    );
+  96   96   │}
+  97   97   │
+
+=== crates/diffuse-tui/src/view/diff_grid/tests.rs ===
+@@ -47,38 +47,38 @@
+  47   47   │fn test_file_header_has_background_stripe() {
+  48   48   │    let f = dummy_file();
+  49   49   │    let unselected = render_file_header(&f, false, false, false, false, 80);
+  50   50   │    assert!(
+  51   51  ~│        unselected.contains("\\x1b[48;5;[-237][+233]m"),
+  52   52  ~│        "unselected file header must have [-shade 237][+default file_header_bg_rest (233)] background stripe"
+  53   53   │    );
+  54   54   │    assert!(
+  55   55  ~│        unselected.contains("\\x1b[38;5;[-183][+214]m"),
+  56   56  ~│        "unselected file header must have [-subtle purple tint 183][+default file_header_fg_rest (214)]"
+  57   57   │    );
+  58   58   │    assert!(
+  59   59   │        unselected.ends_with("\\x1b[0m"),
+  60   60   │        "unselected file header must reset style at the end"
+  61   61   │    );
+  62   62   │
+  63   63   │    let current_file = render_file_header(&f, false, false, true, false, 80);
+  64   64   │    assert!(
+  65   65  ~│        current_file.contains("\\x1b[48;5;[-239][+235]m"),
+  66   66  ~│        "current file header must have [-slightly brighter background stripe 239][+default file_header_bg_current (235)]"
+  67   67   │    );
+  68   68   │    assert!(
+  69   69  ~│        current_file.contains("\\x1b[38;5;[-219][+220]m"),
+  70   70  ~│        "current file header must have [-bright purple tint 219][+default file_header_fg_current (220)]"
+  71   71   │    );
+  72   72   │
+  73   73   │    let selected = render_file_header(&f, false, true, true, false, 80);
+  74   74   │    assert!(
+  75   75  ~│        selected.contains("\\x1b[48;5;[-241][+237]m"),
+  76   76  ~│        "selected file header must have [-the brightest background stripe 241][+default file_header_bg_selected (237)]"
+  77   77   │    );
+  78   78   │    assert!(
+  79   79  ~│        selected.contains("\\x1b[38;5;[-219][+221]m"),
+  80   80  ~│        "selected file header must have [-vivid purplish tint 219][+default file_header_fg_selected (221)]"
+  81   81   │    );
+  82   82   │}
+  83   83   │
+  84   84   │#[test]
+@@ -95,9 +95,9 @@
+  95   95   │        !rendered.contains('▶'),
+  96   96   │        "binary file must not show collapsed caret ▶"
+  97   97   │    );
+  98   98   │    assert!(
+  99   99  ~│        rendered.contains("[-────][+════] test.png"),
+ 100  100   │        "binary file header must start with flat rule without caret"
+ 101  101   │    );
+ 102  102   │}
+ 103  103   │
+@@ -105,20 +105,20 @@
+ 105  105   │fn test_hunk_divider_is_orange() {
+ 106  106   │    let h = dummy_hunk();
+ 107  107   │    let regular = render_hunk_divider(0, &h, 8, false, 80);
+ 108  108   │    assert!(
+ 109  109  ~│        regular.contains("38;5;[-220][+213]m"),
+ 110  110  ~│        "regular hunk divider must use [-golden-amber 220][+yellow-orange 213] foreground"
+ 111  111   │    );
+ 112  112   │
+ 113  113   │    let current = render_hunk_divider(0, &h, 8, true, 80);
+ 114  114   │    assert!(
+ 115  115  ~│        current.contains("38;5;[-220][+213]m"),
+ 116  116  ~│        "current hunk divider must have brighter [-amber/][+yellow-]orange foreground [-220][+213]"
+ 117  117   │    );
+ 118  118   │    assert!(
+ 119  119  ~│        current.contains("48;5;[-237][+235]m"),
+ 120  120  ~│        "current hunk divider must have [-subtle background stripe][+default hunk_divider_bg_current (235)]"
+ 121  121   │    );
+ 122  122   │}
+ 123  123   │
+ 124  124   │#[test]
+@@ -463,4 +463,55 @@
+ 463  463   │        !banner.contains('➞') && !banner.contains("->"),
+ 464  464   │        "banner must NOT contain an arrow when formatted sizes match, got: {banner}"
+ 465  465   │    );
+ 466  466   │}
+      467  +│
+      468  +│#[test]
+      469  +│fn test_wrapped_glyph_hit_covers_exactly_three_screen_cells() {
+      470  +│    // Glyph at char index 4 with spaces on both sides.
+      471  +│    let txt = "abc ▲ de";
+      472  +│    let cw = 20;
+      473  +│    assert!(wrapped_glyph_hit(txt, "▲", 0, 3, cw));
+      474  +│    assert!(wrapped_glyph_hit(txt, "▲", 0, 4, cw));
+      475  +│    assert!(wrapped_glyph_hit(txt, "▲", 0, 5, cw));
+      476  +│    assert!(!wrapped_glyph_hit(txt, "▲", 0, 2, cw));
+      477  +│    assert!(!wrapped_glyph_hit(txt, "▲", 0, 6, cw));
+      478  +│    assert!(!wrapped_glyph_hit(txt, "▼", 0, 4, cw));
+      479  +│}
+      480  +│
+      481  +│#[test]
+      482  +│fn test_wrapped_glyph_hit_wraps_across_segments() {
+      483  +│    // Glyph at unwrapped index 10 with cw=10 renders at segment 1, col 0:
+      484  +│    // the preceding space is the last cell of segment 0.
+      485  +│    let txt = "012345678 ▲ x";
+      486  +│    let cw = 10;
+      487  +│    assert!(wrapped_glyph_hit(txt, "▲", 1, 0, cw));
+      488  +│    assert!(wrapped_glyph_hit(txt, "▲", 1, 1, cw));
+      489  +│    assert!(wrapped_glyph_hit(txt, "▲", 0, 9, cw));
+      490  +│    assert!(!wrapped_glyph_hit(txt, "▲", 0, 8, cw));
+      491  +│    assert!(!wrapped_glyph_hit(txt, "▲", 1, 2, cw));
+      492  +│
+      493  +│    // Glyph at unwrapped index 9 with cw=10 renders at segment 0, col 9:
+      494  +│    // the following space is the first cell of segment 1.
+      495  +│    let txt = "01234567 ▲ y";
+      496  +│    assert!(wrapped_glyph_hit(txt, "▲", 0, 8, cw));
+      497  +│    assert!(wrapped_glyph_hit(txt, "▲", 0, 9, cw));
+      498  +│    assert!(wrapped_glyph_hit(txt, "▲", 1, 0, cw));
+      499  +│    assert!(!wrapped_glyph_hit(txt, "▲", 0, 7, cw));
+      500  +│    assert!(!wrapped_glyph_hit(txt, "▲", 1, 1, cw));
+      501  +│}
+      502  +│
+      503  +│#[test]
+      504  +│fn test_wrapped_glyph_hit_never_touches_scrollbar_column() {
+      505  +│    // Glyph at unwrapped index 5 with cw=6 renders at (0, 5); its +1
+      506  +│    // neighbor wraps to (1, 0).
+      507  +│    let txt = "abcd ▲e";
+      508  +│    let cw = 6;
+      509  +│    assert!(wrapped_glyph_hit(txt, "▲", 0, 4, cw));
+      510  +│    assert!(wrapped_glyph_hit(txt, "▲", 0, 5, cw));
+      511  +│    assert!(wrapped_glyph_hit(txt, "▲", 1, 0, cw));
+      512  +│    assert!(!wrapped_glyph_hit(txt, "▲", 0, 3, cw));
+      513  +│    assert!(!wrapped_glyph_hit(txt, "▲", 1, 1, cw));
+      514  +│    // The scrollbar column itself never hits, on any segment.
+      515  +│    assert!(!wrapped_glyph_hit(txt, "▲", 0, cw, cw));
+      516  +│    assert!(!wrapped_glyph_hit(txt, "▲", 1, cw, cw));
+      517  +│}
+
+=== crates/diffuse-tui/src/view/header/tests.rs ===
+@@ -25,10 +25,10 @@
+  25   25   │        rendered.contains("38;5;183m") || rendered.contains("38;5;225m"),
+  26   26   │        "file stats in status bar must have purple tint"
+  27   27   │    );
+  28   28   │    assert!(
+  29   29  ~│        rendered.contains("38;5;[-220][+208]m"),
+  30   30  ~│        "hunk count in status bar must have [-golden-amber][+orange] tint [-220][+208]"
+  31   31   │    );
+  32   32   │    assert!(
+  33   33   │        !rendered.contains("prefix:"),
+  34   34   │        "status bar must not contain prefix:"
+
+=== extension/pi/scripts/uninstall.sh ===
+@@ -1,0 +1,18 @@
+        1  +│#!/bin/sh
+        2  +│# Uninstall the pi review extension from Pi's auto-discovered extensions
+        3  +│# dir, mirroring install.sh destinations (plus the legacy flat layout that
+        4  +│# install.sh cleans up).
+        5  +│#
+        6  +│#   ./scripts/uninstall.sh          # remove ~/.pi/agent/extensions/diffuse-review
+        7  +│#   INSTALL_DIR=/custom ./scripts/uninstall.sh
+        8  +│set -e
+        9  +│DEST="${INSTALL_DIR:-$HOME/.pi/agent/extensions/diffuse-review}"
+       10  +│rm -rf "$DEST"
+       11  +│
+       12  +│if [ -z "${INSTALL_DIR-}" ]; then
+       13  +│\trm -rf "$HOME/.pi/agent/extensions/review.ts" \\
+       14  +│\t       "$HOME/.pi/agent/extensions/src" \\
+       15  +│\t       "$HOME/.pi/agent/extensions/bin"
+       16  +│fi
+       17  +│
+       18  +│echo "diffuse-review extension uninstalled from $DEST"
+

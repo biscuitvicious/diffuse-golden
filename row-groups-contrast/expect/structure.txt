@@ -1,0 +1,1672 @@
+=== crates/diffuse-core/src/collapse.rs ===
+@@ -14,9 +14,9 @@
+  14   14   │
+  15   15   │use crate::{
+  16   16   │    lcs::{tokenize_line, word_spans_and_runs_with_profile, word_spans_with_profile},
+  17   17   │    merge::RunKind,
+  18   18  ~│    parse::{AddLine, DelLine, Hunk, Row, [+RowGroup, ]Spans},
+  19   19   │    shift::pass_shift_hunk,
+  20   20   │    syntax::profile::LangProfile,
+  21   21   │};
+  22   22   │
+@@ -35,8 +35,9 @@
+  35   35   │    pub out: Vec<Row>,
+  36   36   │    pub kept_dels: Vec<usize>,
+  37   37   │    pub pure_adds: Vec<usize>,
+  38   38   │    pub add_spans: FxHashMap<usize, (Spans, String)>,
+       39  +│    pub add_groups: FxHashMap<usize, RowGroup>,
+  39   40   │}
+  40   41   │
+  41   42   │/// Per paired del row: donor text, first del number, word spans, and the
+  42   43   │/// profiled-tape merged runs handed from assemble to render.
+@@ -129,8 +130,9 @@
+ 129  130   │        p2.out,
+ 130  131   │        &p3.meaningful_dels,
+ 131  132   │        &p3.kept_adds,
+ 132  133   │        &p2.add_spans,
+      134  +│        &p2.add_groups,
+ 133  135   │        p3.reflow_ctx,
+ 134  136   │    );
+ 135  137   │    let t5 = std::time::Instant::now();
+ 136  138   │    T_COLLAPSE[4].fetch_add(
+@@ -233,8 +235,9 @@
+ 233  235   │    let mut out: Vec<Row> = Vec::new();
+ 234  236   │    let mut kept_dels: Vec<usize> = Vec::new();
+ 235  237   │    let mut pure_adds: Vec<usize> = Vec::new();
+ 236  238   │    let mut add_spans: FxHashMap<usize, (Spans, String)> = FxHashMap::default();
+      239  +│    let mut add_groups: FxHashMap<usize, RowGroup> = FxHashMap::default();
+ 237  240   │
+ 238  241   │    let mut collapse_absorbed_dels: FxHashSet<usize> = FxHashSet::default();
+ 239  242   │    for dels in ctx.collapse_blocks.values() {
+ 240  243   │        for &d in dels {
+@@ -398,10 +401,14 @@
+ 398  401   │            // struck content reflows into the continuation adds below
+ 399  402   │            // (where the donor distribution shows where it went).  The
+ 400  403   │            // source strike is what connects the two; suppressing it made
+ 401  404   │            // wrapped tails silently vanish from the diff.
+      405  +│            let mut anchor_group = None;
+ 402  406   │            if !next_adds.is_empty() {
+      407  +│                let anchor_num = add.new_line_num().unwrap().get();
+      408  +│                anchor_group = Some(RowGroup::Anchor);
+ 403  409   │                for &nxt_i in &next_adds {
+      410  +│                    add_groups.insert(nxt_i, RowGroup::Aux { anchor: anchor_num });
+ 404  411   │                    let add_nxt = &h.rows[nxt_i];
+ 405  412   │                    let mut donor_spans =
+ 406  413   │                        word_spans_with_profile(&del_text, add_nxt.text(), profile);
+ 407  414   │                    let tok_count = tokenize_line(add_nxt.text())
+@@ -482,13 +489,14 @@
+ 482  489   │                    }
+ 483  490   │                }
+ 484  491   │            }
+ 485  492   │
+ 486       -│            let mod_row = Row::Mod {
+ 487  493  ~│[-    ]            [+let mut ]old_line[-:][+ =] DelLine::new(first_old_num, del_text)[-,][+;]
+      494  +│            old_line.group = anchor_group;
+ 488  495  ~│[-    ]            [+let mut ]new_line[-:][+ =] AddLine::with_spans(add.new_line_num().unwrap(), add.text(), spans)
+ 489  496  ~│[-    ]                .with_cached_runs(runs)[-,][+;]
+ 490       -│            };
+      497  +│            new_line.group = anchor_group;
+      498  +│            let mod_row = Row::Mod { old_line, new_line };
+ 491  499   │            out.push(mod_row);
+ 492  500   │        } else if collapse_absorbed_dels.contains(&ri) {
+ 493  501   │            continue;
+ 494  502   │        } else {
+@@ -500,8 +508,9 @@
+ 500  508   │        out,
+ 501  509   │        kept_dels,
+ 502  510   │        pure_adds,
+ 503  511   │        add_spans,
+      512  +│        add_groups,
+ 504  513   │    }
+ 505  514   │}
+ 506  515   │
+ 507  516   │/// Reflow filter product.
+@@ -652,8 +661,9 @@
+ 652  661   │    out: Vec<Row>,
+ 653  662   │    meaningful_dels: &[usize],
+ 654  663   │    kept_adds: &[usize],
+ 655  664   │    add_spans: &FxHashMap<usize, (Spans, String)>,
+      665  +│    add_groups: &FxHashMap<usize, RowGroup>,
+ 656  666   │    reflow_ctx: Vec<Row>,
+ 657  667   │) -> Vec<Row> {
+ 658  668   │    let mut anchor_of: FxHashMap<usize, usize> = FxHashMap::default();
+ 659  669   │    for &di in meaningful_dels {
+@@ -700,29 +710,33 @@
+ 700  710   │    }
+ 701  711   │    for &ai in kept_adds {
+ 702  712   │        let a = match &h.rows[ai] {
+ 703  713   │            Row::Add(add_line) => {
+ 704  714  ~│                [+let mut line = ]if let Some((spans, del_text)) = add_spans.get(&ai) {
+ 705  715  ~│                    [-Row::Add(]AddLine::with_donor(
+ 706  716   │                        add_line.num,
+ 707  717   │                        add_line.text.clone(),
+ 708  718   │                        del_text.clone(),
+ 709  719   │                        spans.clone(),
+ 710  720  ~│                    )[-)]
+ 711  721   │                } else {
+ 712  722  ~│                    [-Row::Add(]add_line.clone()[-)]
+      723  +│                };
+      724  +│                if let Some(&grp) = add_groups.get(&ai) {
+      725  +│                    line.group = Some(grp);
+ 713  726   │                }
+      727  +│                Row::Add(line)
+ 714  728   │            }
+ 715  729   │            Row::MovTgt(new_line) => {
+ 716  730  ~│                [+let mut line = ]if let Some((spans, _)) = add_spans.get(&ai) {
+ 717      ╭-│[-                    Row::MovTgt(][<AddLine::with_spans(]
+ 718      │-│[-                        ][<new_line.num,]
+ 719  731 │~│[-    ]                    [>AddLine::with_spans(new_line.num,][+ ]new_line.text.clone(),[+ ][>spans.clone())]
+ 720      │-│[-                        ][<spans.clone(][-),]
+ 721      │-│[-                    ][<))]
+ 722  732   │                } else {
+ 723  733  ~│                    [-Row::MovTgt(]new_line.clone()[-)]
+      734  +│                };
+      735  +│                if let Some(&grp) = add_groups.get(&ai) {
+      736  +│                    line.group = Some(grp);
+ 724  737   │                }
+      738  +│                Row::MovTgt(line)
+ 725  739   │            }
+ 726  740   │            _ => h.rows[ai].clone(),
+ 727  741   │        };
+ 728  742   │        let key = (h.rows[ai].new_line().unwrap_or(0), 1.0);
+
+=== crates/diffuse-core/src/lib.rs ===
+@@ -8,8 +8,9 @@
+   8    8   │pub use diffuse_syntax as syntax;
+   9    9   │pub use git::{DEFAULT_CONTEXT_LINES, DEFAULT_EXPAND_LINES, ENGINE_CONTEXT};
+  10   10   │pub use lcs::DEFAULT_TOKEN_PRODUCT_CAP;
+  11   11   │pub use notes::LineHash;
+       12  +│pub use parse::RowGroup;
+  12   13   │pub use pipeline::{PipelineInput, PipelineOptions};
+  13   14   │pub use repo::{Repo, ReviewTarget, RevisionRange};
+  14   15   │pub use token::{TokenClass, WhitespaceKind};
+  15   16   │pub mod apply;
+
+=== crates/diffuse-core/src/parse.rs ===
+@@ -37,23 +37,40 @@
+  37   37   │        }
+  38   38   │    }
+  39   39   │}
+  40   40   │
+       41  +│/// Identifies the expansion/collapse group role of a diff row.
+       42  +│#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+       43  +│#[serde(tag = "role", rename_all = "lowercase")]
+       44  +│pub enum RowGroup {
+       45  +│    Anchor,
+       46  +│    Aux { anchor: u32 },
+       47  +│}
+       48  +│
+  41   49   │/// A line deletion: (`line_num`, text, moved).
+  42   50   │#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+  43   51   │pub struct DelLine {
+  44   52   │    pub num: LineNum,
+  45   53   │    pub text: String,
+       54  +│    #[serde(default, skip_serializing_if = "Option::is_none")]
+       55  +│    pub group: Option<RowGroup>,
+  46   56   │}
+  47   57   │
+  48   58   │impl DelLine {
+  49   59   │    #[inline]
+  50   60   │    pub fn new(num: LineNum, text: impl Into<String>) -> Self {
+  51   61   │        Self {
+  52   62   │            num,
+  53   63   │            text: text.into(),
+       64  +│            group: None,
+  54   65   │        }
+  55   66   │    }
+       67  +│
+       68  +│    #[inline]
+       69  +│    pub fn with_group(mut self, group: Option<RowGroup>) -> Self {
+       70  +│        self.group = group;
+       71  +│        self
+       72  +│    }
+  56   73   │}
+  57   74   │
+  58   75   │/// A line addition: (`line_num`, text, spans, optional donor `del_text`).
+  59   76   │#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+@@ -63,8 +80,10 @@
+  63   80   │    #[serde(default, skip_serializing_if = "Option::is_none")]
+  64   81   │    pub del_text: Option<String>,
+  65   82   │    #[serde(default, skip_serializing_if = "Spans::is_empty")]
+  66   83   │    pub spans: Spans,
+       84  +│    #[serde(default, skip_serializing_if = "Option::is_none")]
+       85  +│    pub group: Option<RowGroup>,
+  67   86   │    /// Merged runs from the same profiled tape as `spans` (render
+  68   87   │    /// unification: render consumes these instead of rebuilding its own
+  69   88   │    /// unprofiled tape, so runs can never contradict the spans' tape).
+  70   89   │    /// Never serialized: the wire contract carries spans only, and empty
+@@ -80,8 +99,9 @@
+  80   99   │            num,
+  81  100   │            text: text.into(),
+  82  101   │            del_text: None,
+  83  102   │            spans: Spans::default(),
+      103  +│            group: None,
+  84  104   │            cached_runs: Vec::new(),
+  85  105   │        }
+  86  106   │    }
+  87  107   │
+@@ -91,8 +111,9 @@
+  91  111   │            num,
+  92  112   │            text: text.into(),
+  93  113   │            del_text: None,
+  94  114   │            spans,
+      115  +│            group: None,
+  95  116   │            cached_runs: Vec::new(),
+  96  117   │        }
+  97  118   │    }
+  98  119   │
+@@ -107,12 +128,19 @@
+ 107  128   │            num,
+ 108  129   │            text: text.into(),
+ 109  130   │            del_text: Some(del_text.into()),
+ 110  131   │            spans,
+      132  +│            group: None,
+ 111  133   │            cached_runs: Vec::new(),
+ 112  134   │        }
+ 113  135   │    }
+ 114  136   │
+      137  +│    #[inline]
+      138  +│    pub fn with_group(mut self, group: Option<RowGroup>) -> Self {
+      139  +│        self.group = group;
+      140  +│        self
+      141  +│    }
+      142  +│
+ 115  143   │    /// Attach the profiled-tape merged runs (see `cached_runs`).
+ 116  144   │    #[inline]
+ 117  145   │    pub fn with_cached_runs(mut self, runs: Vec<(RunKind, String)>) -> Self {
+ 118  146   │        self.cached_runs = runs;
+@@ -281,41 +309,75 @@
+ 281  309   │            _ => &[],
+ 282  310   │        }
+ 283  311   │    }
+ 284  312   │
+      313  +│    /// Group role (anchor or auxiliary) if this row belongs to an
+      314  +│    /// expansion/collapse group.
+      315  +│    #[inline]
+      316  +│    pub fn group(&self) -> Option<RowGroup> {
+      317  +│        match self {
+      318  +│            Row::Add(add_line) | Row::MovTgt(add_line) => add_line.group,
+      319  +│            Row::Mod { new_line, .. } => new_line.group,
+      320  +│            Row::Del(del_line) | Row::MovSrc(del_line) => del_line.group,
+      321  +│            Row::Ctx(_) | Row::Sep(_) => None,
+      322  +│        }
+      323  +│    }
+      324  +│
+ 285  325   │    pub fn reverse(&self) -> Self {
+ 286  326   │        match self {
+ 287  327   │            Row::Ctx(ctx_line) => Row::Ctx(CtxLine {
+ 288  328   │                old_pos: ctx_line.new_pos,
+ 289  329   │                new_pos: ctx_line.old_pos,
+ 290  330   │                text: ctx_line.text.clone(),
+ 291  331   │            }),
+ 292  332 ╭~│            Row::Del(del_line) => [-Row::Add(][<AddLine::new(del_line.num, del_line.text.clone())][-),][+{]
+      333 │+│[+                let mut add = ][>AddLine::new(del_line.num, del_line.text.clone())][+;]
+      334 │+│                add.group = del_line.group;
+      335 │+│                Row::Add(add)
+      336 │+│            }
+ 293  337 ╭~│            Row::Add(add_line) => [-Row::Del(DelLine::new(][+{]
+      338 │+│                let mut del = DelLine::new(
+ 294  339 │ │[+    ]                add_line.num,
+ 295  340 │ │[+    ]                add_line
+ 296  341 │ │[+    ]                    .del_text
+ 297  342 │ │[+    ]                    .as_deref()
+ 298  343 │ │[+    ]                    .unwrap_or(&add_line.text)
+ 299  344 │ │[+    ]                    .to_string(),
+ 300      │-│[-            ][<))][-,]
+      345 │+│[+                ][>)][+;]
+      346 │+│                del.group = add_line.group;
+      347 │+│[+                Row::Del(del][>)]
+      348 │+│            }
+ 301  349  ~│            Row::Mod { old_line, new_line } => [-Row::Mod ]{
+ 302  350  ~│                [+let mut ]old[-_line:][+ =] DelLine::new(new_line.num, new_line.text.clone())[-,][+;]
+      351  +│                old.group = new_line.group;
+ 303  352  ~│                [+let mut ]new[-_line:][+ =] AddLine::with_spans(
+ 304  353   │                    old_line.num,
+ 305  354   │                    old_line.text.clone(),
+ 306  355   │                    new_line.spans.reverse(),
+ 307  356  ~│                )[-,][+;]
+      357  +│                new.group = old_line.group;
+      358  +│                Row::Mod {
+      359  +│                    old_line: old,
+      360  +│                    new_line: new,
+      361  +│                }
+ 308  362  ~│            }[-,]
+ 309  363 ╭~│            Row::MovSrc(del_line) => [<Row::MovTgt(AddLine::new(del_line.num, del_line.text.clone()))][-,][+{]
+      364 │+│[+                let mut add = ][>AddLine::new(del_line.num, del_line.text.clone())][+;]
+      365 │+│                add.group = del_line.group;
+      366 │+│[+                ][>Row::MovTgt(][+add][>)]
+      367 │+│            }
+ 310  368 ╭~│            Row::MovTgt(add_line) => [-Row::MovSrc(DelLine::new(][+{]
+      369 │+│                let mut del = DelLine::new(
+ 311  370 │ │[+    ]                add_line.num,
+ 312  371 │ │[+    ]                add_line
+ 313  372 │ │[+    ]                    .del_text
+ 314  373 │ │[+    ]                    .as_deref()
+ 315  374 │ │[+    ]                    .unwrap_or(&add_line.text)
+ 316  375 │ │[+    ]                    .to_string(),
+ 317      │-│[-            ][<))][-,]
+      376 │+│[+                ][>)][+;]
+      377 │+│                del.group = add_line.group;
+      378 │+│[+                Row::MovSrc(del][>)]
+      379 │+│            }
+ 318  380   │            Row::Sep(s) => Row::Sep(s.clone()),
+ 319  381   │        }
+ 320  382   │    }
+ 321  383   │}
+
+=== crates/diffuse-core/src/pipeline.rs ===
+@@ -656,8 +656,9 @@
+ 656  656   │                del_text: r.del_text().map(String::from),
+ 657  657   │                spans: r.spans().cloned().unwrap_or_default(),
+ 658  658   │                runs: Vec::new(),
+ 659  659   │                wholesale: false,
+      660  +│                group: r.group(),
+ 660  661   │            });
+ 661  662   │        }
+ 662  663   │        raw_hunks_out.push(OutputHunk {
+ 663  664   │            old_start: h.old_start,
+@@ -1239,8 +1240,9 @@
+1239 1240   │        del_text,
+1240 1241   │        spans,
+1241 1242   │        runs: colored_runs_with_next(r, next_line, profile, regions),
+1242 1243   │        wholesale: matches!(r, Row::Mod { .. }) && is_wholesale_mod(r),
+     1244  +│        group: r.group(),
+1243 1245   │    }
+1244 1246   │}
+1245 1247   │
+1246 1248   │/// Synthesizes a plain common context hunk from line strings.
+
+=== crates/diffuse-core/src/token.rs ===
+@@ -378,8 +378,11 @@
+ 378  378   │    if a.len() < 2 || b.len() < 2 {
+ 379  379   │        return Vec::new();
+ 380  380   │    }
+ 381  381   │
+      382  +│    let a_containers = compute_token_containers(a);
+      383  +│    let b_containers = compute_token_containers(b);
+      384  +│
+ 382  385   │    #[derive(Clone, Copy, Debug)]
+ 383  386   │    struct PhraseCandidate {
+ 384  387   │        a_start: usize,
+ 385  388   │        b_start: usize,
+@@ -437,8 +440,65 @@
+ 437  440   │            let b_start = j + start;
+ 438  441   │            let a_end = a_start + trimmed_len;
+ 439  442   │            let b_end = b_start + trimmed_len;
+ 440  443   │
+      444  +│            // Invariant 1: A phrase cannot start or end on a dangling operator
+      445  +│            // or separator.
+      446  +│            if matches!(
+      447  +│                a[a_start],
+      448  +│                "+" | "-"
+      449  +│                    | "*"
+      450  +│                    | "/"
+      451  +│                    | "%"
+      452  +│                    | "^"
+      453  +│                    | "&"
+      454  +│                    | "|"
+      455  +│                    | "="
+      456  +│                    | "≈"
+      457  +│                    | "~"
+      458  +│                    | ","
+      459  +│                    | ";"
+      460  +│                    | ":"
+      461  +│                    | "."
+      462  +│                    | ")"
+      463  +│                    | "]"
+      464  +│                    | "}"
+      465  +│            ) || matches!(
+      466  +│                a[a_end - 1],
+      467  +│                "+" | "-"
+      468  +│                    | "*"
+      469  +│                    | "/"
+      470  +│                    | "%"
+      471  +│                    | "^"
+      472  +│                    | "&"
+      473  +│                    | "|"
+      474  +│                    | "="
+      475  +│                    | "≈"
+      476  +│                    | "~"
+      477  +│                    | ","
+      478  +│                    | ";"
+      479  +│                    | ":"
+      480  +│                    | "("
+      481  +│                    | "["
+      482  +│                    | "{"
+      483  +│            ) {
+      484  +│                continue;
+      485  +│            }
+      486  +│
+      487  +│            // Invariant 2: A phrase that starts inside a syntactic container
+      488  +│            // (e.g. string literal or backtick code span) must not cross out
+      489  +│            // of that container into the outer scope or adjacent containers.
+      490  +│            if let Some(c_a) = a_containers[a_start]
+      491  +│                && a_containers[a_start..a_end].iter().any(|&c| c != Some(c_a))
+      492  +│            {
+      493  +│                continue;
+      494  +│            }
+      495  +│            if let Some(c_b) = b_containers[b_start]
+      496  +│                && b_containers[b_start..b_end].iter().any(|&c| c != Some(c_b))
+      497  +│            {
+      498  +│                continue;
+      499  +│            }
+      500  +│
+ 441  501   │            let starts_inside_word = (a_start > 0
+ 442  502   │                && crate::lcs::is_subword_token(a[a_start - 1])
+ 443  503   │                && crate::lcs::is_subword_token(a[a_start]))
+ 444  504   │                || (b_start > 0
+
+=== crates/diffuse-core/src/wire.rs ===
+@@ -14,8 +14,10 @@
+  14   14   │    notes::{LineHash, Side as NoteSide},
+  15   15   │    parse::{AddLine, CtxLine, DelLine, DiffFile, FileStatus, Hunk, LineNum, Row, RowKind, Spans},
+  16   16   │};
+  17   17   │
+       18  +│pub use crate::parse::RowGroup;
+       19  +│
+  18   20   │pub mod jsonl;
+  19   21   │
+  20   22   │/// Identifies which side of a moved line an `OutputRow` represents.
+  21   23   │#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+@@ -728,8 +730,10 @@
+ 728  730   │    /// separate blocks, never merged) — the renderer's old isWholesaleMod
+ 729  731   │    /// decision, baked by the engine so the TS merge machinery can go.
+ 730  732   │    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+ 731  733   │    pub wholesale: bool,
+      734  +│    #[serde(default, skip_serializing_if = "Option::is_none")]
+      735  +│    pub group: Option<RowGroup>,
+ 732  736   │}
+ 733  737   │
+ 734  738   │impl From<&OutputRow> for Row {
+ 735  739   │    fn from(r: &OutputRow) -> Self {
+@@ -740,41 +744,45 @@
+ 740  744   │                Row::Ctx(CtxLine::new(old_pos, new_pos, &r.text))
+ 741  745   │            }
+ 742  746   │            RowKind::Del => {
+ 743  747   │                let num = r.old_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
+      748  +│                let mut del = DelLine::new(num, &r.text);
+      749  +│                del.group = r.group;
+ 744  750  ~│                Row::Del([-DelLine::new(num, &r.text)][+del])
+ 745  751   │            }
+ 746  752   │            RowKind::Add => {
+ 747  753   │                let num = r.new_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
+ 748  754  ~│                [+let mut add = ]if let Some(ref dt) = r.del_text {
+ 749  755  ~│                    [-Row::Add(]AddLine::with_donor(num, &r.text, dt, r.spans.clone())[-)]
+ 750  756   │                } else {
+ 751  757  ~│                    [-Row::Add(]AddLine::with_spans(num, &r.text, r.spans.clone())[-)]
+ 752  758  ~│                }[+;]
+      759  +│                add.group = r.group;
+      760  +│                Row::Add(add)
+ 753  761   │            }
+ 754  762   │            RowKind::Mod => {
+ 755  763   │                let old_num = r.old_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
+ 756  764   │                let new_num = r.new_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
+ 757  765   │                let del_text = r.del_text.as_deref().unwrap_or(&r.text);
+ 758       -│                Row::Mod {
+ 759  766  ~│[-    ]                [+let mut ]old_line[-:][+ =] DelLine::new(old_num, del_text)[-,][+;]
+      767  +│                old_line.group = r.group;
+ 760  768  ~│[-    ]                [+let mut ]new_line[-:][+ =] AddLine::with_spans(new_num, &r.text, r.spans.clone())[-,][+;]
+ 761       -│                }
+      769  +│                new_line.group = r.group;
+      770  +│                Row::Mod { old_line, new_line }
+ 762  771   │            }
+ 763  772   │            RowKind::Mov => match r.mov_side {
+ 764  773   │                Some(MovSide::Src) => {
+ 765  774   │                    let old_num = r.old_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
+ 766  775  ~│                    [-Row::MovSrc(][+let mut del = ]DelLine::new(old_num, &r.text)[-)][+;]
+      776  +│                    del.group = r.group;
+      777  +│                    Row::MovSrc(del)
+ 767  778   │                }
+ 768  779   │                Some(MovSide::Tgt) | None => {
+ 769  780   │                    let new_num = r.new_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
+ 770  781   │                    let del_text = r.del_text.as_deref().unwrap_or(&r.text);
+      782  +│                    let mut add = AddLine::with_donor(new_num, &r.text, del_text, r.spans.clone());
+      783  +│                    add.group = r.group;
+ 771  784 ╭~│                    Row::MovTgt([-AddLine::with_donor(][+add][>)]
+ 772      │-│                        new_num,
+ 773      │-│                        &r.text,
+ 774      │-│                        del_text,
+ 775      │-│                        r.spans.clone(),
+ 776      │-│[-                    )][<)]
+ 777  785   │                }
+ 778  786   │            },
+ 779  787   │            RowKind::File | RowKind::Sep => {
+ 780  788   │                Row::Ctx(CtxLine::new(LineNum::MIN, LineNum::MIN, r.text.clone()))
+@@ -801,8 +809,9 @@
+ 801  809   │            },
+ 802  810   │            spans: self.spans.reverse(),
+ 803  811   │            runs: self.runs.iter().map(OutputRun::reverse).collect(),
+ 804  812   │            wholesale: self.wholesale,
+      813  +│            group: self.group,
+ 805  814   │        }
+ 806  815   │    }
+ 807  816   │
+ 808  817   │    #[inline]
+
+=== crates/diffuse-render/src/diff.rs ===
+@@ -137,12 +137,12 @@
+ 137  137   │
+ 138  138   │    let render_row = |r: &OutputRow, out: &mut String| {
+ 139  139   │        let pfx = if styled_prefixes {
+ 140  140   │            styled_prefix(
+ 141  141  ~│                r.kind, r.mov_side, [+r.group, ]r.new_line, r.old_line, &r.runs, false, theme,
+ 142  142   │            )
+ 143  143   │        } else {
+ 144  144  ~│            let plain = prefix_of(r.kind, r.mov_side, [+r.group, ]r.new_line, r.old_line, &r.runs);
+ 145  145   │            format!("{plain} ")
+ 146  146   │        };
+ 147  147   │
+ 148  148   │        let _ = write_row_segment(
+@@ -234,9 +234,9 @@
+ 234  234   │        out.push('\\n');
+ 235  235   │
+ 236  236   │        for r in &h.rows {
+ 237  237   │            let pfx = styled_prefix(
+ 238  238  ~│                r.kind, r.mov_side, [+r.group, ]r.new_line, r.old_line, &r.runs, true, theme,
+ 239  239   │            );
+ 240  240   │            let _ = write_raw_row(&mut out, r.kind, &pfx, &r.text, false, false, true, theme);
+ 241  241   │            out.push('\\n');
+ 242  242   │        }
+
+=== crates/diffuse-render/src/row.rs ===
+@@ -11,9 +11,9 @@
+  11   11   │    ansi::{Color, ColorExt},
+  12   12   │    core::{
+  13   13   │        lcs::char_slice,
+  14   14   │        merge::RunKind,
+  15   15  ~│        parse::{[+RowGroup, ]RowKind, Spans},
+  16   16   │        wire::OutputRun,
+  17   17   │    },
+  18   18   │};
+  19   19   │
+@@ -67,40 +67,54 @@
+  67   67   │    let mut buf = [b' '; 4];
+  68   68   │    pad4_bytes(num, &mut buf).to_string()
+  69   69   │}
+  70   70   │
+  71   71  ~│/// Generate plain 6-character prefix gutter (` 123 +[- ]`, ` 123[-≈+][+ -]`, ` 123[-≈-][+ ~`, ]`[-).]
+       72  +│/// 123~ `, ` 123~+`, ` 123~-`, ` 123≈+`, ` 123≈-`).
+  72   73   │pub fn prefix_of(
+  73   74   │    kind: RowKind,
+  74   75   │    mov_side: Option<crate::core::wire::MovSide>,
+       76  +│    group: Option<RowGroup>,
+  75   77   │    new_line: Option<u32>,
+  76   78   │    old_line: Option<u32>,
+  77   79   │    runs: &[OutputRun],
+  78   80   │) -> String {
+  79   81   │    let mut buf = [b' '; 4];
+  80   82   │    if is_common_only_row(kind, runs) {
+  81   83   │        return format!("{}  ", pad4_bytes(new_line, &mut buf));
+  82   84   │    }
+       85  +│    match group {
+       86  +│        Some(RowGroup::Anchor) if kind == RowKind::Mod => {
+       87  +│            format!("{}~ ", pad4_bytes(new_line, &mut buf))
+       88  +│        }
+       89  +│        Some(RowGroup::Aux { .. }) => match kind {
+       90  +│            RowKind::Add => format!("{}~+", pad4_bytes(new_line, &mut buf)),
+       91  +│            RowKind::Del => format!("{}~-", pad4_bytes(old_line, &mut buf)),
+       92  +│            _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
+       93  +│        },
+  83   94  ~│[+    ]    [+_ => ]match kind {
+  84   95   │[+    ]        RowKind::Add => format!("{} +", pad4_bytes(new_line, &mut buf)),
+  85   96   │[+    ]        RowKind::Del => format!("{} -", pad4_bytes(old_line, &mut buf)),
+  86   97   │[+    ]        RowKind::Mod => format!("{} ~", pad4_bytes(new_line, &mut buf)),
+  87   98   │[+    ]        RowKind::Mov => {
+  88   99   │[+    ]            if mov_side == Some(crate::core::wire::MovSide::Src) {
+  89  100   │[+    ]                format!("{}≈-", pad4_bytes(old_line, &mut buf))
+  90  101   │[+    ]            } else {
+  91  102   │[+    ]                format!("{}≈+", pad4_bytes(new_line, &mut buf))
+  92  103   │[+    ]            }
+  93  104   │[+    ]        }
+  94  105   │[+    ]        _ => format!("{}  ", pad4_bytes(new_line.or(old_line), &mut buf)),
+      106  +│        },
+  95  107   │    }
+  96  108   │}
+  97  109   │
+  98  110   │/// Generate styled ANSI 6-character prefix gutter with color highlights and
+  99  111   │/// theme support.
+      112  +│#[allow(clippy::too_many_arguments)]
+ 100  113   │pub fn styled_prefix(
+ 101  114   │    kind: RowKind,
+ 102  115   │    mov_side: Option<crate::core::wire::MovSide>,
+      116  +│    group: Option<RowGroup>,
+ 103  117   │    new_line: Option<u32>,
+ 104  118   │    old_line: Option<u32>,
+ 105  119   │    runs: &[OutputRun],
+ 106  120   │    in_hunk: bool,
+@@ -116,50 +130,84 @@
+ 116  130   │        };
+ 117  131   │        let color_fg = color.fg_code();
+ 118  132   │        return format!("{color_fg}{pad}  {FG_RESET}\\x1b[23m");
+ 119  133   │    }
+ 120  134  ~│    match [-kind][+group] {
+ 121       <│[+    ]        RowKind::Del => {
+ 122       <│[+    ]            let pad = pad4_bytes(old_line, &mut buf);
+ 123       <│[+    ]            let num_fg = theme.palette.del_gutter_num.italic_fg_code();
+ 124       <│[+    ]            let icon_fg = theme.palette.del_gutter_icon.fg_code();
+ 125       <│[+    ]            format!("{num_fg}{pad}\\x1b[23m {icon_fg}-{FG_RESET}\\x1b[23m")
+ 126       <│[+    ]        }
+ 127       <│[+    ]        RowKind::Add => {
+ 128       <│[+    ]            let pad = pad4_bytes(new_line, &mut buf);
+ 129       <│[+    ]            let num_fg = theme.palette.add_gutter_num.fg_code();
+ 130       <│[+    ]            let icon_fg = theme.palette.add_gutter_icon.fg_code();
+ 131       <│[+    ]            format!("{num_fg}{pad} {icon_fg}+{FG_RESET}\\x1b[23m")
+ 132       <│[+    ]        }
+ 133  135  ~│        [+Some(RowGroup::Anchor) if kind == ]RowKind::Mod => {
+ 134  136   │            let pad = pad4_bytes(new_line, &mut buf);
+ 135  137   │            let num_fg = theme.palette.mod_gutter_num.fg_code();
+ 136  138  ~│            let [-icon][+mod]_fg = theme.palette.mod_gutter_icon.fg_code();
+ 137  139  ~│            format!("{num_fg}{pad}[- ]{[-icon][+mod]_fg}~[+ ]{FG_RESET}\\x1b[23m")
+ 138  140   │        }
+ 139       <│[+    ]        RowKind::Mov => {
+ 140       <│[+    ]            let num_fg = theme.palette.mov_gutter_num.fg_code();
+ 141       <│[+    ]            let mov_fg = theme.palette.mov_gutter_icon.fg_code();
+ 142       <│[+    ]            if mov_side == Some(crate::core::wire::MovSide::Src) {
+ 143       <│[+    ]                let pad = pad4_bytes(old_line, &mut buf);
+ 144       <│[+    ]                let del_fg = theme.palette.del_gutter_icon.fg_code();
+ 145       <│[+    ]                format!("{num_fg}{pad}{mov_fg}≈{del_fg}-{FG_RESET}\\x1b[23m")
+ 146       <│[+    ]            } else {
+      141  +│        Some(RowGroup::Aux { .. }) => match kind {
+      142  >│[+    ]        RowKind::Add => {
+ 147       <│[+    ]                let pad = pad4_bytes(new_line, &mut buf);
+      143  +│                let pad = pad4_bytes(new_line, &mut buf);
+      144  >│[+    ]            let num_fg = theme.palette.add_gutter_num.fg_code();
+ 148       <│[+    ]                let add_fg = theme.palette.add_gutter_icon.fg_code();
+      145  +│                let mod_fg = theme.palette.mod_gutter_icon.fg_code();
+      146  +│                let add_fg = theme.palette.add_gutter_icon.fg_code();
+      147  +│                format!("{num_fg}{pad}{mod_fg}~{add_fg}+{FG_RESET}\\x1b[23m")
+      148  +│            }
+      149  >│[+    ]        RowKind::Del => {
+      150  >│[+    ]            let pad = pad4_bytes(old_line, &mut buf);
+      151  >│[+    ]            let num_fg = theme.palette.del_gutter_num.italic_fg_code();
+      152  +│                let mod_fg = theme.palette.mod_gutter_icon.fg_code();
+      153  +│                let del_fg = theme.palette.del_gutter_icon.fg_code();
+      154  +│                format!("{num_fg}{pad}\\x1b[23m{mod_fg}~{del_fg}-{FG_RESET}\\x1b[23m")
+      155  +│            }
+      156  +│            _ => {
+      157  +│                let pad = pad4_bytes(new_line.or(old_line), &mut buf);
+      158  +│                let color = if in_hunk {
+      159  +│                    theme.palette.ctx_gutter_in_hunk
+      160  +│                } else {
+      161  +│                    theme.palette.ctx_gutter_out_hunk
+      162  +│                };
+      163  +│                let color_fg = color.fg_code();
+      164  +│                format!("{color_fg}{pad}  {FG_RESET}\\x1b[23m")
+      165  +│            }
+      166  +│        },
+      167  +│        _ => match kind {
+      168  +│            RowKind::Del => {
+      169  +│                let pad = pad4_bytes(old_line, &mut buf);
+      170  +│                let num_fg = theme.palette.del_gutter_num.italic_fg_code();
+      171  >│[+    ]            let icon_fg = theme.palette.del_gutter_icon.fg_code();
+      172  >│[+    ]            format!("{num_fg}{pad}\\x1b[23m {icon_fg}-{FG_RESET}\\x1b[23m")
+      173  >│[+    ]        }
+      174  +│            RowKind::Add => {
+      175  >│[+    ]            let pad = pad4_bytes(new_line, &mut buf);
+      176  +│                let num_fg = theme.palette.add_gutter_num.fg_code();
+      177  >│[+    ]            let icon_fg = theme.palette.add_gutter_icon.fg_code();
+      178  >│[+    ]            format!("{num_fg}{pad} {icon_fg}+{FG_RESET}\\x1b[23m")
+      179  >│[+    ]        }
+      180  +│            RowKind::Mod => {
+      181  +│                let pad = pad4_bytes(new_line, &mut buf);
+      182  +│                let num_fg = theme.palette.mod_gutter_num.fg_code();
+      183  +│                let mod_fg = theme.palette.mod_gutter_icon.fg_code();
+      184  +│                format!("{num_fg}{pad} {mod_fg}~{FG_RESET}\\x1b[23m")
+      185  +│            }
+      186  >│[+    ]        RowKind::Mov => {
+      187  >│[+    ]            let num_fg = theme.palette.mov_gutter_num.fg_code();
+      188  >│[+    ]            let mov_fg = theme.palette.mov_gutter_icon.fg_code();
+      189  >│[+    ]            if mov_side == Some(crate::core::wire::MovSide::Src) {
+      190  >│[+    ]                let pad = pad4_bytes(old_line, &mut buf);
+      191  >│[+    ]                let del_fg = theme.palette.del_gutter_icon.fg_code();
+      192  >│[+    ]                format!("{num_fg}{pad}{mov_fg}≈{del_fg}-{FG_RESET}\\x1b[23m")
+      193  >│[+    ]            } else {
+      194  >│[+    ]                let pad = pad4_bytes(new_line, &mut buf);
+      195  >│[+    ]                let add_fg = theme.palette.add_gutter_icon.fg_code();
+ 149  196   │[+    ]                format!("{num_fg}{pad}{mov_fg}≈{add_fg}+{FG_RESET}\\x1b[23m")
+ 150  197   │[+    ]            }
+ 151  198   │[+    ]        }
+ 152  199   │[+    ]        _ => {
+ 153  200   │[+    ]            let pad = pad4_bytes(new_line.or(old_line), &mut buf);
+ 154  201   │[+    ]            let color = if in_hunk {
+ 155  202   │[+    ]                theme.palette.ctx_gutter_in_hunk
+ 156  203   │[+    ]            } else {
+ 157  204   │[+    ]                theme.palette.ctx_gutter_out_hunk
+ 158  205   │[+    ]            };
+ 159  206   │[+    ]            let color_fg = color.fg_code();
+ 160  207   │[+    ]            format!("{color_fg}{pad}  {FG_RESET}\\x1b[23m")
+ 161  208   │[+    ]        }
+      209  +│        },
+ 162  210   │    }
+ 163  211   │}
+ 164  212   │
+ 165  213   │/// Extract display text of a row considering word diff and column offset.
+
+=== crates/diffuse-tui/src/event.rs ===
+@@ -162,10 +162,24 @@
+ 162  162   │        | (KeyModifiers::CONTROL, KeyCode::Char('b')) => {
+ 163  163   │            state.execute(TuiCommand::PageUp);
+ 164  164   │        }
+ 165  165   │        (KeyModifiers::NONE, KeyCode::Char(c @ '0'..='9')) => {
+      166  +│            if c == '0' && state.num_buffer.is_empty() {
+      167  +│                state.col_offset = 0;
+      168  +│            } else {
+ 166  169   │[+    ]            state.num_buffer.push(c);
+      170  +│            }
+ 167  171   │        }
+      172  +│        (KeyModifiers::NONE, KeyCode::Backspace) => {
+      173  +│            if !state.num_buffer.is_empty() {
+      174  +│                state.num_buffer.pop();
+      175  +│                if state.num_buffer.is_empty() {
+      176  +│                    state.execute(TuiCommand::Dismiss);
+      177  +│                }
+      178  +│            } else {
+      179  +│                state.execute(TuiCommand::Dismiss);
+      180  +│            }
+      181  +│        }
+ 168  182   │        (KeyModifiers::NONE, KeyCode::Home) | (KeyModifiers::NONE, KeyCode::Char('g')) => {
+ 169  183   │            if !state.num_buffer.is_empty() {
+ 170  184   │                let line = state.num_buffer.parse::<u32>().ok();
+ 171  185   │                state.num_buffer.clear();
+
+=== crates/diffuse/src/main_tests.rs ===
+@@ -92,18 +92,22 @@
+  92   92   │    assert!(!enabled);
+  93   93   │    assert!(!yansi::is_enabled());
+  94   94   │}
+  95   95   │
+       96  +│static ENV_MUTEX: std::sync::Mutex<()> = std::sync::Mutex::new(());
+       97  +│
+  96   98   │#[test]
+  97   99   │fn test_init_color_mode_auto_default() {
+      100  +│    let _guard = ENV_MUTEX.lock().unwrap();
+  98  101   │    unsafe { env::remove_var("NO_COLOR") };
+  99  102   │    let enabled = super::init_color_mode("auto", false);
+ 100  103   │    assert!(enabled);
+ 101  104   │    assert!(yansi::is_enabled());
+ 102  105   │}
+ 103  106   │
+ 104  107   │#[test]
+ 105  108   │fn test_init_color_mode_auto_with_no_color_env() {
+      109  +│    let _guard = ENV_MUTEX.lock().unwrap();
+ 106  110   │    unsafe { env::set_var("NO_COLOR", "1") };
+ 107  111   │    let enabled = super::init_color_mode("auto", false);
+ 108  112   │    assert!(!enabled);
+ 109  113   │    assert!(!yansi::is_enabled());
+@@ -124,8 +128,9 @@
+ 124  128   │}
+ 125  129   │
+ 126  130   │#[test]
+ 127  131   │fn test_resolve_theme_prefers_cli_flag() {
+      132  +│    let _guard = ENV_MUTEX.lock().unwrap();
+ 128  133   │    unsafe { env::remove_var("DIFFUSE_THEME") };
+ 129  134   │    assert_eq!(super::resolve_theme(Some("dark")), DiffuseTheme::DEFAULT);
+ 130  135   │    assert_eq!(super::resolve_theme(Some("light")), DiffuseTheme::LIGHT);
+ 131  136   │    let auto_theme = super::resolve_theme(Some("auto"));
+@@ -134,8 +139,9 @@
+ 134  139   │}
+ 135  140   │
+ 136  141   │#[test]
+ 137  142   │fn test_resolve_theme_falls_back_on_unknown_name() {
+      143  +│    let _guard = ENV_MUTEX.lock().unwrap();
+ 138  144   │    unsafe { env::remove_var("DIFFUSE_THEME") };
+ 139  145   │    assert_eq!(
+ 140  146   │        super::resolve_theme(Some("bogus-theme")),
+ 141  147   │        DiffuseTheme::DEFAULT
+
+=== crates/diffuse/tests/golden.rs ===
+@@ -1037,8 +1037,11 @@
+1037 1037   │    (fixture, output)
+1038 1038   │}
+1039 1039   │
+1040 1040   │fn run_bin_leg(name: &str, min: usize) {
+     1041  +│    if std::env::var("GEN_GOLDEN").is_ok() || std::env::var("UPDATE_WIRE").is_ok() {
+     1042  +│        return;
+     1043  +│    }
+1041 1044   │    let fixture = load_fixture(name);
+1042 1045   │    let input = serde_json::to_vec(fixture.as_ref()).expect("serialize fixture");
+1043 1046   │    let mut child = Command::new(env!("CARGO_BIN_EXE_diffuse"))
+1044 1047   │        .arg("--jsonl")
+
+=== crates/diffuse-core/src/cluster/render.rs ===
+@@ -355,8 +355,9 @@
+ 355  355   │        num,
+ 356  356   │        text: add_text.to_string(),
+ 357  357   │        del_text: Some(old_text.to_string()),
+ 358  358   │        spans: spans_out.clone(),
+      359  +│        group: None,
+ 359  360   │        cached_runs: Vec::new(),
+ 360  361   │    };
+ 361  362   │    RenderedRow {
+ 362  363   │        row: Row::Add(add_line),
+
+=== crates/diffuse-core/src/collapse/tests.rs ===
+@@ -1795,4 +1795,50 @@
+1795 1795   │            _ => panic!("Expected Row::Mod at index {idx}, got {r:?}"),
+1796 1796   │        }
+1797 1797   │    }
+1798 1798   │}
+     1799  +│
+     1800  +│#[test]
+     1801  +│fn test_expansion_group_anchor_and_aux_tagging() {
+     1802  +│    use crate::parse::RowGroup;
+     1803  +│    let h = hunk(vec![
+     1804  +│        row(
+     1805  +│            RowKind::Del,
+     1806  +│            "use std::{cell::RefCell, num::NonZeroUsize, os::unix::fs::MetadataExt, path::PathBuf};",
+     1807  +│            None,
+     1808  +│            Some(1),
+     1809  +│        ),
+     1810  +│        row(RowKind::Add, "use std::{", Some(1), None),
+     1811  +│        row(RowKind::Add, "    cell::RefCell,", Some(2), None),
+     1812  +│        row(RowKind::Add, "    num::NonZeroUsize,", Some(3), None),
+     1813  +│        row(
+     1814  +│            RowKind::Add,
+     1815  +│            "    os::unix::fs::MetadataExt,",
+     1816  +│            Some(4),
+     1817  +│            None,
+     1818  +│        ),
+     1819  +│        row(RowKind::Add, "    path::PathBuf,", Some(5), None),
+     1820  +│        row(
+     1821  +│            RowKind::Add,
+     1822  +│            "    sync::atomic::{AtomicU64, Ordering},",
+     1823  +│            Some(6),
+     1824  +│            None,
+     1825  +│        ),
+     1826  +│        row(RowKind::Add, "};", Some(7), None),
+     1827  +│    ]);
+     1828  +│    let rs = lang_profile("rs");
+     1829  +│    let c = collapse_hunk_rows(&h, None, None, rs);
+     1830  +│    assert_eq!(c[0].kind(), RowKind::Mod);
+     1831  +│    assert_eq!(
+     1832  +│        c[0].group(),
+     1833  +│        Some(RowGroup::Anchor),
+     1834  +│        "Expansion anchor row must have RowGroup::Anchor"
+     1835  +│    );
+     1836  +│    for (idx, r) in c[1..].iter().enumerate() {
+     1837  +│        assert_eq!(r.kind(), RowKind::Add);
+     1838  +│        assert_eq!(
+     1839  +│            r.group(),
+     1840  +│            Some(RowGroup::Aux { anchor: 1 }),
+     1841  +│            "Expansion auxiliary add row at index {idx} must have RowGroup::Aux with anchor 1"
+     1842  +│        );
+     1843  +│    }
+     1844  +│}
+
+=== crates/diffuse-core/src/lcs/tests.rs ===
+@@ -516,8 +516,9 @@
+ 516  516   │    let r = crate::parse::Row::Mod {
+ 517  517   │        old_line: crate::parse::DelLine {
+ 518  518   │            num: crate::parse::LineNum::new(90).unwrap(),
+ 519  519   │            text: old_line.to_string(),
+      520  +│            group: None,
+ 520  521   │        },
+ 521  522   │        new_line: crate::parse::AddLine::with_spans(
+ 522  523   │            crate::parse::LineNum::new(90).unwrap(),
+ 523  524   │            new_line.to_string(),
+@@ -751,4 +752,24 @@
+ 751  752   │        formatted,
+ 752  753   │        "        && [-token_is_alnum-]{+is_subword_token+}(t1)"
+ 753  754   │    );
+ 754  755   │}
+      756  +│
+      757  +│#[test]
+      758  +│fn test_prefix_gutter_comment_alignment() {
+      759  +│    let old = "/// Generate plain 6-character prefix gutter (` 123 + `, ` 123≈+`, ` 123≈-`).";
+      760  +│    let new = "/// Generate plain 6-character prefix gutter (` 123 +`, ` 123 -`, ` 123 ~`, `";
+      761  +│    let (_, runs) = word_spans_and_runs_with_profile(old, new, None);
+      762  +│    let formatted: String = runs
+      763  +│        .iter()
+      764  +│        .map(|(kind, text)| match kind {
+      765  +│            RunKind::Common | RunKind::Ctx => text.clone(),
+      766  +│            RunKind::Del => format!("[-{text}-]"),
+      767  +│            RunKind::Add => format!("{{+{text}+}}"),
+      768  +│            RunKind::Mov => format!("[~{text}~]"),
+      769  +│        })
+      770  +│        .collect();
+      771  +│    assert_eq!(
+      772  +│        formatted,
+      773  +│        "/// Generate plain 6-character prefix gutter (` 123 +[- -]`, ` 123[-≈+-]{+ -+}`, ` 123[-≈--]{+ ~`, +}`[-).-]"
+      774  +│    );
+      775  +│}
+
+=== crates/diffuse-render/src/markdown/tests.rs ===
+@@ -45,8 +45,9 @@
+  45   45   │                                text: "fn main() {".into(),
+  46   46   │                            }],
+  47   47   │                            del_text: None,
+  48   48   │                            wholesale: false,
+       49  +│                            group: None,
+  49   50   │                        },
+  50   51   │                        OutputRow {
+  51   52   │                            kind: RowKind::Mod,
+  52   53   │                            mov_side: None,
+@@ -61,8 +62,9 @@
+  61   62   │                                text: "    println!(\\"Hello diffuse!\\");".into(),
+  62   63   │                            }],
+  63   64   │                            del_text: Some("    println!(\\"Hello World!\\");".to_string()),
+  64   65   │                            wholesale: false,
+       66  +│                            group: None,
+  65   67   │                        },
+  66   68   │                        OutputRow {
+  67   69   │                            kind: RowKind::Ctx,
+  68   70   │                            mov_side: None,
+@@ -77,8 +79,9 @@
+  77   79   │                                text: "}".into(),
+  78   80   │                            }],
+  79   81   │                            del_text: None,
+  80   82   │                            wholesale: false,
+       83  +│                            group: None,
+  81   84   │                        },
+  82   85   │                    ],
+  83   86   │                }],
+  84   87   │                raw_hunks: vec![],
+@@ -138,8 +141,9 @@
+ 138  141   │                                text: "# Diffuse".into(),
+ 139  142   │                            }],
+ 140  143   │                            del_text: None,
+ 141  144   │                            wholesale: false,
+      145  +│                            group: None,
+ 142  146   │                        },
+ 143  147   │                        OutputRow {
+ 144  148   │                            kind: RowKind::Add,
+ 145  149   │                            mov_side: None,
+@@ -154,8 +158,9 @@
+ 154  158   │                                text: "Next gen diffs.".into(),
+ 155  159   │                            }],
+ 156  160   │                            del_text: None,
+ 157  161   │                            wholesale: false,
+      162  +│                            group: None,
+ 158  163   │                        },
+ 159  164   │                    ],
+ 160  165   │                }],
+ 161  166   │                raw_hunks: vec![],
+@@ -316,8 +321,9 @@
+ 316  321   │                            spans: Spans::default(),
+ 317  322   │                            runs: vec![],
+ 318  323   │                            del_text: None,
+ 319  324   │                            wholesale: false,
+      325  +│                            group: None,
+ 320  326   │                        },
+ 321  327   │                        OutputRow {
+ 322  328   │                            kind: RowKind::Del,
+ 323  329   │                            mov_side: None,
+@@ -327,8 +333,9 @@
+ 327  333   │                            spans: Spans::default(),
+ 328  334   │                            runs: vec![],
+ 329  335   │                            del_text: None,
+ 330  336   │                            wholesale: false,
+      337  +│                            group: None,
+ 331  338   │                        },
+ 332  339   │                        OutputRow {
+ 333  340   │                            kind: RowKind::Sep,
+ 334  341   │                            mov_side: None,
+@@ -338,8 +345,9 @@
+ 338  345   │                            spans: Spans::default(),
+ 339  346   │                            runs: vec![],
+ 340  347   │                            del_text: None,
+ 341  348   │                            wholesale: false,
+      349  +│                            group: None,
+ 342  350   │                        },
+ 343  351   │                    ],
+ 344  352   │                }],
+ 345  353   │                raw_hunks: vec![],
+@@ -448,8 +456,9 @@
+ 448  456   │                    spans: Spans::default(),
+ 449  457   │                    runs: vec![], // Empty runs triggers syntax profile classify_tokens fallback
+ 450  458   │                    del_text: Some("pub fn old_algo() -> bool { false }".to_string()),
+ 451  459   │                    wholesale: false,
+      460  +│                    group: None,
+ 452  461   │                }],
+ 453  462   │            }],
+ 454  463   │            raw_hunks: vec![],
+ 455  464   │            counts: FileCounts {
+@@ -610,8 +619,9 @@
+ 610  619   │                    del_text: None,
+ 611  620   │                    spans: Spans::default(),
+ 612  621   │                    runs: vec![],
+ 613  622   │                    wholesale: false,
+      623  +│                    group: None,
+ 614  624   │                }],
+ 615  625   │            }],
+ 616  626   │            raw_hunks: vec![],
+ 617  627   │            counts: FileCounts {
+@@ -662,8 +672,9 @@
+ 662  672   │                        spans: Spans::default(),
+ 663  673   │                        runs: vec![],
+ 664  674   │                        del_text: None,
+ 665  675   │                        wholesale: false,
+      676  +│                        group: None,
+ 666  677   │                    },
+ 667  678   │                    OutputRow {
+ 668  679   │                        kind: RowKind::Del,
+ 669  680   │                        mov_side: None,
+@@ -673,8 +684,9 @@
+ 673  684   │                        spans: Spans::default(),
+ 674  685   │                        runs: vec![],
+ 675  686   │                        del_text: None,
+ 676  687   │                        wholesale: false,
+      688  +│                        group: None,
+ 677  689   │                    },
+ 678  690   │                    OutputRow {
+ 679  691   │                        kind: RowKind::Del,
+ 680  692   │                        mov_side: None,
+@@ -684,8 +696,9 @@
+ 684  696   │                        spans: Spans::default(),
+ 685  697   │                        runs: vec![],
+ 686  698   │                        del_text: None,
+ 687  699   │                        wholesale: false,
+      700  +│                        group: None,
+ 688  701   │                    },
+ 689  702   │                    OutputRow {
+ 690  703   │                        kind: RowKind::Del,
+ 691  704   │                        mov_side: None,
+@@ -695,8 +708,9 @@
+ 695  708   │                        spans: Spans::default(),
+ 696  709   │                        runs: vec![],
+ 697  710   │                        del_text: None,
+ 698  711   │                        wholesale: false,
+      712  +│                        group: None,
+ 699  713   │                    },
+ 700  714   │                ],
+ 701  715   │            }],
+ 702  716   │            raw_hunks: vec![],
+@@ -757,8 +771,9 @@
+ 757  771   │                    spans: Spans::default(),
+ 758  772   │                    runs: vec![],
+ 759  773   │                    del_text: None,
+ 760  774   │                    wholesale: false,
+      775  +│                    group: None,
+ 761  776   │                }],
+ 762  777   │            }],
+ 763  778   │            raw_hunks: vec![],
+ 764  779   │            counts: FileCounts::default(),
+@@ -816,8 +831,9 @@
+ 816  831   │                        spans: Spans::default(),
+ 817  832   │                        runs: vec![],
+ 818  833   │                        del_text: None,
+ 819  834   │                        wholesale: false,
+      835  +│                        group: None,
+ 820  836   │                    },
+ 821  837   │                    OutputRow {
+ 822  838   │                        kind: RowKind::Del,
+ 823  839   │                        mov_side: None,
+@@ -827,8 +843,9 @@
+ 827  843   │                        spans: Spans::default(),
+ 828  844   │                        runs: vec![],
+ 829  845   │                        del_text: None,
+ 830  846   │                        wholesale: false,
+      847  +│                        group: None,
+ 831  848   │                    },
+ 832  849   │                    OutputRow {
+ 833  850   │                        kind: RowKind::Add,
+ 834  851   │                        mov_side: None,
+@@ -838,8 +855,9 @@
+ 838  855   │                        spans: Spans::default(),
+ 839  856   │                        runs: vec![],
+ 840  857   │                        del_text: None,
+ 841  858   │                        wholesale: false,
+      859  +│                        group: None,
+ 842  860   │                    },
+ 843  861   │                    OutputRow {
+ 844  862   │                        kind: RowKind::Add,
+ 845  863   │                        mov_side: None,
+@@ -849,8 +867,9 @@
+ 849  867   │                        spans: Spans::default(),
+ 850  868   │                        runs: vec![],
+ 851  869   │                        del_text: None,
+ 852  870   │                        wholesale: false,
+      871  +│                        group: None,
+ 853  872   │                    },
+ 854  873   │                    OutputRow {
+ 855  874   │                        kind: RowKind::Add,
+ 856  875   │                        mov_side: None,
+@@ -860,8 +879,9 @@
+ 860  879   │                        spans: Spans::default(),
+ 861  880   │                        runs: vec![],
+ 862  881   │                        del_text: None,
+ 863  882   │                        wholesale: false,
+      883  +│                        group: None,
+ 864  884   │                    },
+ 865  885   │                ],
+ 866  886   │            }],
+ 867  887   │            counts: FileCounts::default(),
+
+=== crates/diffuse-render/src/row/tests.rs ===
+@@ -2,27 +2,127 @@
+   2    2   │use crate::core::{merge::RunKind, wire::OutputRun};
+   3    3   │
+   4    4   │#[test]
+   5    5   │fn test_prefix_gutters() {
+   6    6  ~│    let r_add = prefix_of(RowKind::Add, None, [+None, ]Some(42), None, &[]);
+   7    7   │    assert_eq!(r_add, "  42 +");
+   8    8   │
+   9    9  ~│    let r_del = prefix_of(RowKind::Del, None, None, [+None, ]Some(10), &[]);
+  10   10   │    assert_eq!(r_del, "  10 -");
+  11   11   │
+       12  +│    // Non-group 1-to-1 mod row styles with right-aligned ~ ("  55 ~")
+  12   13  ~│    let r_mod = prefix_of(RowKind::Mod, None, [+None, ]Some(55), Some(54), &[]);
+  13   14   │    assert_eq!(r_mod, "  55 ~");
+       15  +│}
+       16  +│
+       17  +│#[test]
+       18  +│fn test_prefix_group_gutters() {
+       19  +│    // Group anchor row has single left-aligned ~ (" 141~ ")
+       20  +│    let r_anchor = prefix_of(
+       21  +│        RowKind::Mod,
+       22  +│        None,
+       23  +│        Some(RowGroup::Anchor),
+       24  +│        Some(141),
+       25  +│        Some(140),
+       26  +│        &[],
+       27  +│    );
+       28  +│    assert_eq!(r_anchor, " 141~ ");
+       29  +│
+       30  +│    // Group aux add row has ~+
+       31  +│    let r_aux_add = prefix_of(
+       32  +│        RowKind::Add,
+       33  +│        None,
+       34  +│        Some(RowGroup::Aux { anchor: 141 }),
+       35  +│        Some(140),
+       36  +│        None,
+       37  +│        &[],
+       38  +│    );
+       39  +│    assert_eq!(r_aux_add, " 140~+");
+       40  +│
+       41  +│    // Group aux del row has ~-
+       42  +│    let r_aux_del = prefix_of(
+       43  +│        RowKind::Del,
+       44  +│        None,
+       45  +│        Some(RowGroup::Aux { anchor: 141 }),
+       46  +│        None,
+       47  +│        Some(140),
+       48  +│        &[],
+       49  +│    );
+       50  +│    assert_eq!(r_aux_del, " 140~-");
+       51  +│}
+       52  +│
+       53  +│#[test]
+       54  +│fn test_styled_prefix_group_and_non_group() {
+       55  +│    let theme = DiffuseTheme::DEFAULT;
+       56  +│
+       57  +│    // Non-group mod row has right-aligned ~ ("  55 ~")
+       58  +│    let s_mod = styled_prefix(
+       59  +│        RowKind::Mod,
+       60  +│        None,
+       61  +│        None,
+       62  +│        Some(55),
+       63  +│        Some(54),
+       64  +│        &[],
+       65  +│        true,
+       66  +│        &theme,
+       67  +│    );
+       68  +│    assert_eq!(crate::ansi::strip_ansi(&s_mod), "  55 ~");
+       69  +│    assert!(s_mod.contains(&theme.palette.mod_gutter_icon.fg_code()));
+       70  +│
+       71  +│    // Group anchor row has left-aligned ~ (" 141~ ")
+       72  +│    let s_anchor = styled_prefix(
+       73  +│        RowKind::Mod,
+       74  +│        None,
+       75  +│        Some(RowGroup::Anchor),
+       76  +│        Some(141),
+       77  +│        Some(140),
+       78  +│        &[],
+       79  +│        true,
+       80  +│        &theme,
+       81  +│    );
+       82  +│    assert_eq!(crate::ansi::strip_ansi(&s_anchor), " 141~ ");
+       83  +│    assert!(s_anchor.contains(&theme.palette.mod_gutter_icon.fg_code()));
+       84  +│
+       85  +│    // Group aux add row has ~+ (" 140~+")
+       86  +│    let s_aux_add = styled_prefix(
+       87  +│        RowKind::Add,
+       88  +│        None,
+       89  +│        Some(RowGroup::Aux { anchor: 141 }),
+       90  +│        Some(140),
+       91  +│        None,
+       92  +│        &[],
+       93  +│        true,
+       94  +│        &theme,
+       95  +│    );
+       96  +│    assert_eq!(crate::ansi::strip_ansi(&s_aux_add), " 140~+");
+       97  +│    assert!(s_aux_add.contains(&theme.palette.mod_gutter_icon.fg_code()));
+       98  +│    assert!(s_aux_add.contains(&theme.palette.add_gutter_icon.fg_code()));
+       99  +│
+      100  +│    // Group aux del row has ~- (" 140~-")
+      101  +│    let s_aux_del = styled_prefix(
+      102  +│        RowKind::Del,
+      103  +│        None,
+      104  +│        Some(RowGroup::Aux { anchor: 141 }),
+      105  +│        None,
+      106  +│        Some(140),
+      107  +│        &[],
+      108  +│        true,
+      109  +│        &theme,
+      110  +│    );
+      111  +│    assert_eq!(crate::ansi::strip_ansi(&s_aux_del), " 140~-");
+      112  +│    assert!(s_aux_del.contains(&theme.palette.mod_gutter_icon.fg_code()));
+      113  +│    assert!(s_aux_del.contains(&theme.palette.del_gutter_icon.fg_code()));
+  14  114   │}
+  15  115   │
+  16  116   │#[test]
+  17  117   │fn test_addition_row_with_all_common_runs_preserves_plus_gutter() {
+  18  118   │    let runs = vec![OutputRun {
+  19  119   │        kind: RunKind::Common,
+  20  120   │        color: None,
+  21  121   │        sgr: None,
+  22  122   │        text: "    syntax::{".into(),
+  23  123   │    }];
+  24  124  ~│    let r_add = prefix_of(RowKind::Add, [+None, ]None, Some(53), None, &runs);
+  25  125   │    assert_eq!(
+  26  126   │        r_add, "  53 +",
+  27  127   │        "Leading add row must keep '+' in gutter even if runs are common"
+  28  128   │    );
+
+=== crates/diffuse-render/src/theme/palette.rs ===
+@@ -176,9 +176,9 @@
+ 176  176   │            muted: Color::Fixed(243),
+ 177  177   │
+ 178  178   │            ctx_tint_bg: Color::Fixed(233),
+ 179  179   │            ctx_cursor_bg: Color::Fixed(237),
+ 180  180  ~│            ctx_fg: Color::[-Fixed(245)][+Primary],
+ 181  181   │            band_bg: Color::Fixed(235),
+ 182  182   │
+ 183  183   │            add_tint_bg: Color::Rgb(28, 50, 30),
+ 184  184   │            add_cursor_bg: Color::Rgb(46, 74, 48),
+
+=== crates/diffuse-render/src/theme/tests.rs ===
+@@ -93,8 +93,10 @@
+  93   93   │    assert_eq!(palette.mod_tint_bg, Color::Rgb(38, 38, 38));
+  94   94   │    assert_eq!(palette.mod_cursor_bg, Color::Rgb(66, 66, 66));
+  95   95   │    assert_eq!(palette.note_tint_bg, Color::Rgb(76, 64, 20));
+  96   96   │    assert_eq!(palette.ctx_cursor_bg, Color::Fixed(237));
+       97  +│    assert_eq!(palette.ctx_fg, Color::Primary);
+       98  +│    assert_eq!(palette.syntax_text, Color::Primary);
+  97   99   │
+  98  100   │    let theme = DiffuseTheme::DEFAULT;
+  99  101   │    assert_eq!(theme.name, "default");
+ 100  102   │}
+
+=== crates/diffuse-tui/src/app/context.rs ===
+@@ -305,8 +305,9 @@
+ 305  305   │                    del_text: None,
+ 306  306   │                    spans: Spans::default(),
+ 307  307   │                    runs,
+ 308  308   │                    wholesale: false,
+      309  +│                    group: None,
+ 309  310   │                });
+ 310  311   │            }
+ 311  312   │
+ 312  313   │            let mut new_h0_rows = down_rows.clone();
+@@ -377,8 +378,9 @@
+ 377  378   │                    del_text: None,
+ 378  379   │                    spans: Spans::default(),
+ 379  380   │                    runs,
+ 380  381   │                    wholesale: false,
+      382  +│                    group: None,
+ 381  383   │                });
+ 382  384   │            }
+ 383  385   │
+ 384  386   │            if remaining_gap == 0 {
+@@ -505,8 +507,9 @@
+ 505  507   │                    del_text: None,
+ 506  508   │                    spans: Spans::default(),
+ 507  509   │                    runs,
+ 508  510   │                    wholesale: false,
+      511  +│                    group: None,
+ 509  512   │                });
+ 510  513   │            }
+ 511  514   │
+ 512  515   │            f.hunks[hi].rows.extend(up_rows.clone());
+@@ -572,8 +575,9 @@
+ 572  575   │                    del_text: None,
+ 573  576   │                    spans: Spans::default(),
+ 574  577   │                    runs,
+ 575  578   │                    wholesale: false,
+      579  +│                    group: None,
+ 576  580   │                });
+ 577  581   │            }
+ 578  582   │
+ 579  583   │            if remaining_gap == 0 {
+@@ -673,8 +677,9 @@
+ 673  677   │                del_text: None,
+ 674  678   │                spans: Spans::default(),
+ 675  679   │                runs,
+ 676  680   │                wholesale: false,
+      681  +│                group: None,
+ 677  682   │            }
+ 678  683   │        };
+ 679  684   │
+ 680  685   │        // Upward side: rows appended to the END of hunk `hi`.
+
+=== crates/diffuse-tui/src/app/dispatch.rs ===
+@@ -20,9 +20,11 @@
+  20   20   │        }
+  21   21   │        match cmd {
+  22   22   │            TuiCommand::Quit => self.should_quit = true,
+  23   23   │            TuiCommand::Dismiss => {
+       24  +│                if !self.num_buffer.is_empty() {
+       25  +│                    self.num_buffer.clear();
+  24   26  ~│                [+} else ]if self.file_finder.is_some() {
+  25   27   │                    self.cancel_file_finder();
+  26   28   │                } else if self.note_draft.is_some() || self.note_editor.is_some() {
+  27   29   │                    self.note_draft = None;
+  28   30   │                    self.note_editor = None;
+
+=== crates/diffuse-tui/src/app/render.rs ===
+@@ -557,9 +557,9 @@
+ 557  557   │            .into_iter()
+ 558  558   │            .map(|l| crate::view::ansi_to_ratatui_line(&l))
+ 559  559   │            .collect();
+ 560  560   │        let diff_bg = crate::view::to_color(self.theme.palette.bg_base);
+ 561  561  ~│        let diff_fg = crate::view::to_color(self.theme.palette.[-ctx_fg][+syntax_text]);
+ 562  562   │        f.render_widget(
+ 563  563   │            Paragraph::new(paragraph_lines).style(Style::default().fg(diff_fg).bg(diff_bg)),
+ 564  564   │            diff_area,
+ 565  565   │        );
+@@ -881,8 +881,9 @@
+ 881  881   │                        let pfx = if s_idx == 0 {
+ 882  882   │                            crate::render::styled_prefix(
+ 883  883   │                                r.kind,
+ 884  884   │                                r.mov_side,
+      885  +│                                r.group,
+ 885  886   │                                r.new_line,
+ 886  887   │                                r.old_line,
+ 887  888   │                                &r.runs,
+ 888  889   │                                in_hunk_extent,
+
+=== crates/diffuse-tui/src/event/tests.rs ===
+@@ -460,8 +460,65 @@
+ 460  460   │    );
+ 461  461   │    assert_eq!(s.num_buffer, "");
+ 462  462   │    let cur_row = s.current_flat_row().expect("cur row");
+ 463  463   │    assert_eq!(s.flat_row_coord(cur_row), Some(1026));
+      464  +│
+      465  +│    // '0' with empty buffer resets col_offset to 0 without buffering
+      466  +│    s.col_offset = 12;
+      467  +│    handle_event(
+      468  +│        &mut s,
+      469  +│        Event::Key(KeyEvent::new(KeyCode::Char('0'), KeyModifiers::NONE)),
+      470  +│    );
+      471  +│    assert_eq!(s.col_offset, 0);
+      472  +│    assert_eq!(s.num_buffer, "");
+      473  +│
+      474  +│    // Backspace removes trailing digits from num_buffer
+      475  +│    handle_event(
+      476  +│        &mut s,
+      477  +│        Event::Key(KeyEvent::new(KeyCode::Char('4'), KeyModifiers::NONE)),
+      478  +│    );
+      479  +│    handle_event(
+      480  +│        &mut s,
+      481  +│        Event::Key(KeyEvent::new(KeyCode::Char('2'), KeyModifiers::NONE)),
+      482  +│    );
+      483  +│    assert_eq!(s.num_buffer, "42");
+      484  +│    handle_event(
+      485  +│        &mut s,
+      486  +│        Event::Key(KeyEvent::new(KeyCode::Backspace, KeyModifiers::NONE)),
+      487  +│    );
+      488  +│    assert_eq!(s.num_buffer, "4");
+      489  +│
+      490  +│    // Backspace on last digit empties buffer and triggers Dismiss
+      491  +│    handle_event(
+      492  +│        &mut s,
+      493  +│        Event::Key(KeyEvent::new(KeyCode::Backspace, KeyModifiers::NONE)),
+      494  +│    );
+      495  +│    assert_eq!(s.num_buffer, "");
+      496  +│
+      497  +│    // Esc clears the buffer
+      498  +│    handle_event(
+      499  +│        &mut s,
+      500  +│        Event::Key(KeyEvent::new(KeyCode::Char('9'), KeyModifiers::NONE)),
+      501  +│    );
+      502  +│    assert_eq!(s.num_buffer, "9");
+      503  +│    handle_event(
+      504  +│        &mut s,
+      505  +│        Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)),
+      506  +│    );
+      507  +│    assert_eq!(s.num_buffer, "");
+      508  +│
+      509  +│    // Backspace with empty buffer acts as Dismiss (e.g. cancels active
+      510  +│    // selection)
+      511  +│    s.start_or_confirm_selection();
+      512  +│    assert!(s.anchor.is_some());
+      513  +│    handle_event(
+      514  +│        &mut s,
+      515  +│        Event::Key(KeyEvent::new(KeyCode::Backspace, KeyModifiers::NONE)),
+      516  +│    );
+      517  +│    assert!(
+      518  +│        s.anchor.is_none(),
+      519  +│        "Backspace on empty buffer must dismiss selection"
+      520  +│    );
+ 464  521   │}
+ 465  522   │
+ 466  523   │#[test]
+ 467  524   │fn test_tab_and_backtab_file_navigation() {
+
+=== crates/diffuse-tui/src/view/modals.rs ===
+@@ -375,9 +375,9 @@
+ 375  375   │        } else {
+ 376  376   │            let text_cols = width.saturating_sub(6).max(1);
+ 377  377   │            for r in f.rows.iter().take(remaining) {
+ 378  378   │                let pfx = styled_prefix(
+ 379  379  ~│                    r.kind, r.mov_side, [+r.group, ]r.new_line, r.old_line, &r.runs, true, theme,
+ 380  380   │                );
+ 381  381   │                let rendered_row = render_row_segment(
+ 382  382   │                    &r.text,
+ 383  383   │                    r.del_text.as_deref(),
+@@ -591,9 +591,9 @@
+ 591  591   │            )));
+ 592  592   │        } else {
+ 593  593   │            for r in file.rows.iter().take(max_preview_rows) {
+ 594  594   │                let pfx = styled_prefix(
+ 595  595  ~│                    r.kind, r.mov_side, [+r.group, ]r.new_line, r.old_line, &r.runs, true, theme,
+ 596  596   │                );
+ 597  597   │                let rendered_row = render_row_segment(
+ 598  598   │                    &r.text,
+ 599  599   │                    r.del_text.as_deref(),
+
+=== crates/diffuse-core/src/wire/jsonl/tests.rs ===
+@@ -1,9 +1,9 @@
+   1    1   │use super::*;
+   2    2   │use crate::{
+   3    3   │    counts::FileCounts,
+   4    4   │    merge::RunKind,
+   5    5  ~│    parse::{[+RowGroup, ]RowKind, Spans},
+   6    6   │    wire::{OutputFile, OutputHunk, OutputRow, OutputRun, PipelineOutput},
+   7    7   │};
+   8    8   │
+   9    9   │fn sample_output_file() -> OutputFile {
+@@ -37,8 +37,9 @@
+  37   37   │                        sgr: None,
+  38   38   │                        text: "fn main() {".into(),
+  39   39   │                    }],
+  40   40   │                    wholesale: false,
+       41  +│                    group: None,
+  41   42   │                },
+  42   43   │                OutputRow {
+  43   44   │                    kind: RowKind::Mod,
+  44   45   │                    mov_side: None,
+@@ -53,8 +54,9 @@
+  53   54   │                        sgr: None,
+  54   55   │                        text: "    println!(\\"hello\\");".into(),
+  55   56   │                    }],
+  56   57   │                    wholesale: false,
+       58  +│                    group: None,
+  57   59   │                },
+  58   60   │                OutputRow {
+  59   61   │                    kind: RowKind::Ctx,
+  60   62   │                    mov_side: None,
+@@ -69,8 +71,9 @@
+  69   71   │                        sgr: None,
+  70   72   │                        text: "}".into(),
+  71   73   │                    }],
+  72   74   │                    wholesale: false,
+       75  +│                    group: None,
+  73   76   │                },
+  74   77   │            ],
+  75   78   │        }],
+  76   79   │        raw_hunks: vec![],
+@@ -446,8 +449,9 @@
+ 446  449   │        del_text: None,
+ 447  450   │        spans: Default::default(),
+ 448  451   │        runs: Vec::new(),
+ 449  452   │        wholesale: false,
+      453  +│        group: None,
+ 450  454   │    });
+ 451  455   │    file.new_content = vec!["line".to_string()];
+ 452  456   │    file.hunks = vec![crate::wire::OutputHunk {
+ 453  457   │        old_start: 1,
+@@ -525,8 +529,9 @@
+ 525  529   │        del_text: None,
+ 526  530   │        spans: Spans::default(),
+ 527  531   │        runs: vec![],
+ 528  532   │        wholesale: false,
+      533  +│        group: None,
+ 529  534   │    };
+ 530  535   │    let hunk = OutputHunk {
+ 531  536   │        old_start: 1,
+ 532  537   │        old_count: 4,
+@@ -548,4 +553,82 @@
+ 548  553   │    assert_eq!(counts.mods, 1);
+ 549  554   │    assert_eq!(counts.movs, 2);
+ 550  555   │    assert_eq!(counts.notes, 0);
+ 551  556   │}
+      557  +│
+      558  +│#[test]
+      559  +│fn test_row_group_wire_serialization() {
+      560  +│    let anchor = RowGroup::Anchor;
+      561  +│    let anchor_json = serde_json::to_string(&anchor).unwrap();
+      562  +│    assert_eq!(anchor_json, r#"{"role":"anchor"}"#);
+      563  +│    let de_anchor: RowGroup = serde_json::from_str(&anchor_json).unwrap();
+      564  +│    assert_eq!(de_anchor, RowGroup::Anchor);
+      565  +│
+      566  +│    let aux = RowGroup::Aux { anchor: 141 };
+      567  +│    let aux_json = serde_json::to_string(&aux).unwrap();
+      568  +│    assert_eq!(aux_json, r#"{"role":"aux","anchor":141}"#);
+      569  +│    let de_aux: RowGroup = serde_json::from_str(&aux_json).unwrap();
+      570  +│    assert_eq!(de_aux, RowGroup::Aux { anchor: 141 });
+      571  +│
+      572  +│    // OutputRow with anchor group
+      573  +│    let row_anchor = OutputRow {
+      574  +│        kind: RowKind::Mod,
+      575  +│        mov_side: None,
+      576  +│        new_line: Some(141),
+      577  +│        old_line: Some(140),
+      578  +│        text: "mod text".into(),
+      579  +│        del_text: Some("old text".into()),
+      580  +│        spans: Spans::default(),
+      581  +│        runs: vec![],
+      582  +│        wholesale: false,
+      583  +│        group: Some(RowGroup::Anchor),
+      584  +│    };
+      585  +│    let json_anchor = serde_json::to_string(&row_anchor).unwrap();
+      586  +│    assert!(
+      587  +│        json_anchor.contains(r#""group":{"role":"anchor"}"#),
+      588  +│        "serialized OutputRow must contain group with anchor role: {json_anchor}"
+      589  +│    );
+      590  +│    let de_row_anchor: OutputRow = serde_json::from_str(&json_anchor).unwrap();
+      591  +│    assert_eq!(de_row_anchor.group, Some(RowGroup::Anchor));
+      592  +│
+      593  +│    // OutputRow with aux group
+      594  +│    let row_aux = OutputRow {
+      595  +│        kind: RowKind::Add,
+      596  +│        mov_side: None,
+      597  +│        new_line: Some(142),
+      598  +│        old_line: None,
+      599  +│        text: "add text".into(),
+      600  +│        del_text: None,
+      601  +│        spans: Spans::default(),
+      602  +│        runs: vec![],
+      603  +│        wholesale: false,
+      604  +│        group: Some(RowGroup::Aux { anchor: 141 }),
+      605  +│    };
+      606  +│    let json_aux = serde_json::to_string(&row_aux).unwrap();
+      607  +│    assert!(
+      608  +│        json_aux.contains(r#""group":{"role":"aux","anchor":141}"#),
+      609  +│        "serialized OutputRow must contain group with aux role and anchor num: {json_aux}"
+      610  +│    );
+      611  +│    let de_row_aux: OutputRow = serde_json::from_str(&json_aux).unwrap();
+      612  +│    assert_eq!(de_row_aux.group, Some(RowGroup::Aux { anchor: 141 }));
+      613  +│
+      614  +│    // OutputRow without group: group field is omitted from JSON
+      615  +│    let row_none = OutputRow {
+      616  +│        kind: RowKind::Add,
+      617  +│        mov_side: None,
+      618  +│        new_line: Some(1),
+      619  +│        old_line: None,
+      620  +│        text: "add text".into(),
+      621  +│        del_text: None,
+      622  +│        spans: Spans::default(),
+      623  +│        runs: vec![],
+      624  +│        wholesale: false,
+      625  +│        group: None,
+      626  +│    };
+      627  +│    let json_none = serde_json::to_string(&row_none).unwrap();
+      628  +│    assert!(
+      629  +│        !json_none.contains("group"),
+      630  +│        "OutputRow with None group must omit group key entirely: {json_none}"
+      631  +│    );
+      632  +│    let de_row_none: OutputRow = serde_json::from_str(&json_none).unwrap();
+      633  +│    assert_eq!(de_row_none.group, None);
+      634  +│}
+
+=== crates/diffuse-tui/src/app/flat/tests.rs ===
+@@ -129,8 +129,9 @@
+ 129  129   │                del_text: None,
+ 130  130   │                spans: Default::default(),
+ 131  131   │                runs: Vec::new(),
+ 132  132   │                wholesale: false,
+      133  +│                group: None,
+ 133  134   │            }],
+ 134  135   │        }],
+ 135  136   │        raw_hunks: Vec::new(),
+ 136  137   │        counts: FileCounts {
+@@ -481,8 +482,9 @@
+ 481  482   │            del_text: None,
+ 482  483   │            spans: Default::default(),
+ 483  484   │            runs: vec![],
+ 484  485   │            wholesale: false,
+      486  +│            group: None,
+ 485  487   │        });
+ 486  488   │    }
+ 487  489   │    for old in 107..=111 {
+ 488  490   │        h0_rows.push(OutputRow {
+@@ -494,8 +496,9 @@
+ 494  496   │            del_text: None,
+ 495  497   │            spans: Default::default(),
+ 496  498   │            runs: vec![],
+ 497  499   │            wholesale: false,
+      500  +│            group: None,
+ 498  501   │        });
+ 499  502   │    }
+ 500  503   │    let h0 = OutputHunk {
+ 501  504   │        old_start: 1,
+@@ -517,8 +520,9 @@
+ 517  520   │            del_text: None,
+ 518  521   │            spans: Default::default(),
+ 519  522   │            runs: vec![],
+ 520  523   │            wholesale: false,
+      524  +│            group: None,
+ 521  525   │        });
+ 522  526   │    }
+ 523  527   │    let h1 = OutputHunk {
+ 524  528   │        old_start: 283,
+
+=== crates/diffuse-tui/src/app/navigation/tests.rs ===
+@@ -951,8 +951,9 @@
+ 951  951   │                    del_text: None,
+ 952  952   │                    spans: Default::default(),
+ 953  953   │                    runs: Vec::new(),
+ 954  954   │                    wholesale: false,
+      955  +│                    group: None,
+ 955  956   │                }],
+ 956  957   │            }],
+ 957  958   │            raw_hunks: Vec::new(),
+ 958  959   │            counts: FileCounts {
+
+=== crates/diffuse-tui/src/view/diff_grid/tests.rs ===
+@@ -319,8 +319,9 @@
+ 319  319   │        del_text: None,
+ 320  320   │        spans: Default::default(),
+ 321  321   │        runs: Vec::new(),
+ 322  322   │        wholesale: false,
+      323  +│        group: None,
+ 323  324   │    };
+ 324  325   │    let mut h = OutputHunk {
+ 325  326   │        old_start: 85,
+ 326  327   │        old_count: 3,
+@@ -454,8 +455,9 @@
+ 454  455   │        del_text: None,
+ 455  456   │        spans: Default::default(),
+ 456  457   │        runs: Vec::new(),
+ 457  458   │        wholesale: false,
+      459  +│        group: None,
+ 458  460   │    };
+ 459  461   │    let h = OutputHunk {
+ 460  462   │        old_start: 1,
+ 461  463   │        old_count: 5,
+
+=== crates/diffuse-tui/src/view/header/tests.rs ===
+@@ -1387,8 +1387,9 @@
+1387 1387   │        del_text: None,
+1388 1388   │        spans: Default::default(),
+1389 1389   │        runs: vec![],
+1390 1390   │        wholesale: false,
+     1391  +│        group: None,
+1391 1392   │    };
+1392 1393   │    let _ = MovSide::Tgt;
+1393 1394   │    let file = OutputFile {
+1394 1395   │        path: "AGENTS.md".to_string(),
+
+=== crates/diffuse-tui/src/view/modals/tests.rs ===
+@@ -121,8 +121,9 @@
+ 121  121   │        del_text: None,
+ 122  122   │        spans: crate::core::parse::Spans::default(),
+ 123  123   │        runs: vec![],
+ 124  124   │        wholesale: false,
+      125  +│        group: None,
+ 125  126   │    }
+ 126  127   │}
+ 127  128   │
+ 128  129   │fn sample_finder_output() -> PipelineOutput {
+

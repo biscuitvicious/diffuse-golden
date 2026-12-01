@@ -1,0 +1,227 @@
+=== crates/diffuse-tui/src/app/dispatch.rs ===
+@@ -42,21 +42,17 @@
+  42   42   │                    self.move_up_wrap();
+  43   43   │                }
+  44   44   │            }
+  45   45   │            TuiCommand::MouseScrollUp(n) => {
+  46       -│                for _ in 0..n {
+  47       -│                    self.move_up();
+  48       -│                }
+       46  +│                self.scroll_to_visual(self.scroll.saturating_sub(n));
+  49   47   │            }
+  50   48   │            TuiCommand::MoveDown(n) => {
+  51   49   │                for _ in 0..n {
+  52   50   │                    self.move_down_wrap();
+  53   51   │                }
+  54   52   │            }
+  55   53   │            TuiCommand::MouseScrollDown(n) => {
+  56       -│                for _ in 0..n {
+  57       -│                    self.move_down();
+  58       -│                }
+       54  +│                self.scroll_to_visual(self.scroll + n);
+  59   55   │            }
+  60   56   │            TuiCommand::PageUp => self.page_up(),
+  61   57   │            TuiCommand::PageDown => self.page_down(),
+  62   58   │            TuiCommand::HalfPageUp => {
+
+=== crates/diffuse-tui/src/app/geometry.rs ===
+@@ -261,12 +261,19 @@
+ 261  261   │            span
+ 262  262   │        } else if scroll < header_vis {
+ 263  263   │            0
+ 264  264   │        } else if span >= 2 {
+      265  +│            let interior_min = header_vis;
+      266  +│            let interior_max = max_scroll.saturating_sub(1);
+      267 ╭+│            if interior_max > interior_min {
+      268 │+│[+                let t = ][>(scroll][+.saturating_sub(interior_min][>) as f64][+)]
+      269 │+│                    / ((interior_max - interior_min) as f64);
+ 265  270 │~│[+    ]            [-(1.0 + (][<(scroll][- - 1][<) as f64][- / (max_scroll - 1) as f64)][+1 + (t] * (span - 2) as f64).[-floor][+round]()[+ as usize]
+      271 │+│            } else {
+      272 │+│                1
+      273 │+│            }
+ 266       -│                as usize
+ 267  274   │        } else {
+ 268       -│            ((scroll as f64 / max_scroll as f64) * span as f64).floor() as usize
+      275  +│            0
+ 269  276   │        }
+ 270  277   │        .min(span);
+ 271  278   │        Some((thumb_offset, thumb_size))
+ 272  279   │    }
+
+=== crates/diffuse-tui/src/app/navigation.rs ===
+@@ -387,9 +387,12 @@
+ 387  387   │        let geo = self.cached_geometry(self.last_content_width);
+ 388  388   │        let starts = geo.starts;
+ 389  389   │        let counts = geo.counts;
+ 390  390   │        let nav_counts = geo.nav_counts;
+      391  +│        let sticky =
+      392  +│            self.sticky_header_info_from_layout(&starts, &geo.seg_counts, geo.content_width);
+      393  +│        let sticky_count = sticky.map_or(0, |s| s.total_sticky_lines());
+ 391  394  ~│        let top_vis = self.scroll[+ + sticky_count];
+ 392  395   │
+ 393  396   │        let mut target_row = self.row_idx;
+ 394  397   │        let mut target_vis_line = 0;
+ 395  398   │        for (i, &s) in starts.iter().enumerate() {
+@@ -406,9 +409,12 @@
+ 406  409   │            // new top
+ 407  410   │            let max_rows = self.viewport_height.max(4);
+ 408  411   │            let step = ((max_rows * 2 + 3) / 6).max(1);
+ 409  412   │            self.scroll_to_visual(self.scroll.saturating_sub(step));
+      413  +│            let new_sticky =
+      414  +│                self.sticky_header_info_from_layout(&starts, &geo.seg_counts, geo.content_width);
+      415  +│            let new_sticky_count = new_sticky.map_or(0, |s| s.total_sticky_lines());
+ 410  416  ~│            let new_top_vis = self.scroll[+ + new_sticky_count];
+ 411  417   │            let mut new_target_row = self.row_idx;
+ 412  418   │            let mut new_target_vis_line = 0;
+ 413  419   │            for (i, &s) in starts.iter().enumerate() {
+ 414  420   │                if s + counts[i] > new_top_vis {
+
+=== crates/diffuse-tui/src/event/tests.rs ===
+@@ -987,4 +987,54 @@
+ 987  987   │        Event::Key(KeyEvent::new(KeyCode::Char('T'), KeyModifiers::SHIFT)),
+ 988  988   │    );
+ 989  989   │    assert_eq!(s.theme, crate::render::DiffuseTheme::DEFAULT);
+ 990  990   │}
+      991  +│
+      992  +│#[test]
+      993  +│fn test_mouse_wheel_scroll_moves_viewport() {
+      994  +│    let mut lines = String::new();
+      995  +│    let mut diff_lines = String::new();
+      996  +│    for i in 1..=50 {
+      997  +│        lines.push_str(&format!("line {i}\\n"));
+      998  +│        diff_lines.push_str(&format!("+line {i}\\n"));
+      999  +│    }
+     1000  +│    let diff = format!(
+     1001  +│        "diff --git a/a.rs b/a.rs\\nindex 000..111 100644\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -0,0 +1,50 @@\\n{diff_lines}"
+     1002  +│    );
+     1003  +│    let new_content = [("a.rs".to_string(), lines)].into_iter().collect();
+     1004  +│    let mut s = AppState::new(
+     1005  +│        run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
+     1006  +│        "test".into(),
+     1007  +│        unique_notes_path(),
+     1008  +│        crate::render::DiffuseTheme::DEFAULT,
+     1009  +│    );
+     1010  +│    s.viewport_height = 10;
+     1011  +│    s.last_content_width = 80;
+     1012  +│    s.render_diff_viewport_lines(80, 10, 10);
+     1013  +│    assert_eq!(s.scroll, 0);
+     1014  +│
+     1015  +│    // ScrollDown should scroll viewport down by 3 lines
+     1016  +│    handle_event(
+     1017  +│        &mut s,
+     1018  +│        Event::Mouse(MouseEvent {
+     1019  +│            kind: MouseEventKind::ScrollDown,
+     1020  +│            column: 10,
+     1021  +│            row: 5,
+     1022  +│            modifiers: KeyModifiers::NONE,
+     1023  +│        }),
+     1024  +│    );
+     1025  +│    s.render_diff_viewport_lines(80, 10, 10);
+     1026  +│    assert_eq!(s.scroll, 3);
+     1027  +│
+     1028  +│    // ScrollUp should scroll viewport back up by 3 lines
+     1029  +│    handle_event(
+     1030  +│        &mut s,
+     1031  +│        Event::Mouse(MouseEvent {
+     1032  +│            kind: MouseEventKind::ScrollUp,
+     1033  +│            column: 10,
+     1034  +│            row: 5,
+     1035  +│            modifiers: KeyModifiers::NONE,
+     1036  +│        }),
+     1037  +│    );
+     1038  +│    s.render_diff_viewport_lines(80, 10, 10);
+     1039  +│    assert_eq!(s.scroll, 0);
+     1040  +│}
+
+=== crates/diffuse-tui/src/app/geometry/tests.rs ===
+@@ -350,10 +350,36 @@
+ 350  350   │        off_bottom + size_bottom,
+ 351  351   │        track_h,
+ 352  352   │        "final line in view must put thumb at the bottom"
+ 353  353   │    );
+      354  +│    assert_eq!(
+      355  +│        off_bottom - off_low,
+      356  +│        1,
+      357  +│        "scrolling 1 line up from bottom must move thumb by exactly 1 row, got jump from {off_bottom} to {off_low}"
+      358  +│    );
+ 354  359   │}
+ 355  360   │
+      361  +│#[test]
+      362  +│fn test_scrollbar_thumb_large_content_smooth_at_bottom() {
+      363  +│    let (track_h, vh, total) = (25, 20, 4000);
+      364  +│    let max_scroll = total - vh;
+      365  +│    let header_vis = 1;
+      366  +│    let geom = |scroll: usize| {
+      367  +│        AppState::scrollbar_thumb_for(track_h, vh, total, scroll, header_vis)
+      368  +│            .expect("scrollbar must apply")
+      369  +│    };
+      370  +│
+      371  +│    let (off_bottom, size) = geom(max_scroll);
+      372  +│    assert_eq!(off_bottom + size, track_h);
+      373  +│
+      374  +│    let (off_prev, _) = geom(max_scroll - 1);
+      375  +│    assert_eq!(
+      376  +│        off_bottom - off_prev,
+      377  +│        1,
+      378  +│        "scrolling 1 line up in large file must move thumb by exactly 1 row, got jump from {off_bottom} to {off_prev}"
+      379  +│    );
+      380  +│}
+      381  +│
+ 356  382   │#[test]
+ 357  383   │fn test_scrollbar_scroll_for_row_formula() {
+ 358  384   │    // Proportional core: row 0 yields 0, the last row yields max_scroll,
+ 359  385   │    // everything between is exact. Live-log scale: 2672-line content on
+
+=== crates/diffuse-tui/src/app/navigation/tests.rs ===
+@@ -198,8 +198,50 @@
+ 198  198   │    state.page_up(); // scroll 1/3
+ 199  199   │    assert_eq!(state.scroll, raw_scroll);
+ 200  200   │}
+ 201  201   │
+      202  +│#[test]
+      203  +│fn test_page_up_with_sticky_header_scrolls_one_third() {
+      204  +│    let mut lines = String::new();
+      205  +│    let mut diff_lines = String::new();
+      206  +│    for i in 1..=100 {
+      207  +│        lines.push_str(&format!("line {i}\\n"));
+      208  +│        diff_lines.push_str(&format!("+line {i}\\n"));
+      209  +│    }
+      210  +│    let diff = format!(
+      211  +│        "diff --git a/a.rs b/a.rs\\nindex 000..111 100644\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -0,0 +1,100 @@\\n{diff_lines}"
+      212  +│    );
+      213  +│    let new_content = [("a.rs".to_string(), lines)].into_iter().collect();
+      214  +│    let mut state = AppState::new(
+      215  +│        run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
+      216  +│        "test_repo".into(),
+      217  +│        temp_notes_path(),
+      218  +│        crate::render::DiffuseTheme::DEFAULT,
+      219  +│    );
+      220  +│    state.viewport_height = 20;
+      221  +│    state.last_content_width = 80;
+      222  +│
+      223  +│    // Scroll down into content so sticky header is active (scroll = 30)
+      224  +│    state.scroll_to_visual(30);
+      225  +│    state.render_diff_viewport_lines(80, 20, 20);
+      226  +│    assert_eq!(state.scroll, 30);
+      227  +│
+      228  +│    // Place cursor at the bottom of the viewport
+      229  +│    state.page_down();
+      230  +│    state.render_diff_viewport_lines(80, 20, 20);
+      231  +│    assert_eq!(state.scroll, 30);
+      232  +│
+      233  +│    // 1st page_up moves cursor to first visible content line (under sticky headers)
+      234  +│    state.page_up();
+      235  +│    state.render_diff_viewport_lines(80, 20, 20);
+      236  +│    assert_eq!(state.scroll, 30, "first page_up must not shift scroll");
+      237  +│
+      238  +│    // 2nd page_up must scroll 1/3 viewport (~7 lines), NOT just 1-2 lines
+      239  +│    state.page_up();
+      240  +│    state.render_diff_viewport_lines(80, 20, 20);
+      241  +│    assert_eq!(state.scroll, 23, "second page_up must scroll 1/3 viewport");
+      242  +│}
+      243  +│
+ 202  244   │#[test]
+ 203  245   │fn test_goto_file_lands_on_banner_with_viewport_margin() {
+ 204  246   │    let mut lines1 = String::new();
+ 205  247   │    let mut lines2 = String::new();
+
