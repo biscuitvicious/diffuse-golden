@@ -4371,8 +4371,8 @@
   57   66   │            let reflow = !t.is_empty()
   58       -│                && f.hunks.iter().any(|h2| {
        67  +│                && add_texts
-  59   68 ╭~│                    [-h2.rows].iter()[<.any(][-|a| {]
-  60   69 │~│[-    ]                    [-matches!(a, Row::Add(][>.any(][+|&]add_[-line) if][+text|] key([-&]add_[-line.text][+text]) != t && add_[-line.text][+text].contains([-&]t))[+;]
+  59   68 ╭~│                    [-h2.rows].iter()[<.any][-(|a| {]
+  60   69 │~│[-    ]                    [-matches!][>.any]([-a, Row::Add(][+|&]add_[-line) if][+text|] key([-&]add_[-line.]text) != t && add_[-line.]text.contains([-&]t))[+;]
   61      │-│                    })
   62       -│                });
   63   70   │            if reflow {
@@ -4680,8 +4680,8 @@
   26   28   │            RowKind::Add => RowKind::Del,
   27   29   │            RowKind::Del => RowKind::Add,
   28   30   │            RowKind::Mod => RowKind::Mod,
-  29   31 ╭~│            RowKind::Ctx [-=>][+|] RowKind::[-Ctx,][>Sep => RowKind::][+Ctx][>,]
-  30      │-│[-            RowKind::][<Sep => RowKind::][-Sep][<,]
+  29   31 ╭~│            RowKind::Ctx [+| ][>RowKind::Sep ]=> RowKind::Ctx,
+  30      │-│[-            ][<RowKind::Sep ][-=> RowKind::Sep,]
   31   32   │            RowKind::File => RowKind::File,
   32   33   │        }
   33   34   │    }
@@ -5274,7 +5274,7 @@
       205 │+│[+        ][>{]
  193  206   │            return false;
  194  207   │        }
- 195  208  ~│        [-let t = ][+first_ascii_word(]del_span_text[-.trim_start();][+).is_some()]
+ 195  208  ~│        [-let t = ][+first_ascii_word(]del_span_text[-.trim_start][+).is_some]()[-;]
  196       -│        t.chars().next().is_some_and(is_word)
  197  209   │    })
  198  210   │}
@@ -7586,7 +7586,7 @@
  130       -│            .collect::<Vec<_>>();
  131  132  ~│        let [+mut ]ids = [-tokens.iter().map(|t| self.intern(t)).collect::<]Vec[-<_>>][+::new]();
  132  133  ~│        let [+mut ]token_chars = [-tokens.iter().map(|t| char_len(t)).collect::<]Vec[-<_>>][+::new]();
- 133  134  ~│        let [+mut ]chars = [-token_chars.iter().sum();][+0;]
+ 133  134  ~│        let [+mut ]chars = [-token_chars.iter().sum()][+0];
       135  +│        crate::lcs::for_each_token(text, |t| {
       136  +│            if !t.trim().is_empty() {
       137  +│                tokens.push(t);

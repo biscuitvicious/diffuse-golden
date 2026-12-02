@@ -2147,7 +2147,7 @@
  735  735  ~│        long_about = "Create a new review note anchored to [+diff coordinates on ]a [-specific ]file[- and line range]. \\
  736       -│Original source code under the selection is automatically captured from disk \\
       736  +│Coordinates may be given as a target (`file.rs:17` on the new side), via `--new` \\
- 737  737  ~│([-for ]post-image [-changes][+line or range; alias `--line`])[+,] or [-git HEAD][+via `--old`] ([-for ]pre-image [-changes),][+line] or [-can be supplied \\][+\\]
+ 737  737  ~│([-for ]post-image [-changes][+line or range; alias `--line`])[+,] or [-git HEAD][+via `--old`] ([-for ]pre-image [-changes), or can be supplied][+line or] \\
  738       -│explicitly via --source.\\n\\n\\
  739       -│Coordinates can be specified in standard syntax:
  740       -│  - 'path/file.rs:42' (single line 42)
@@ -2242,7 +2242,7 @@
  824       -│            default_value = "new",
  825  768   │            help_heading = "Target & Coordinates",
  826  769  ~│            help = "[-Side of the diff: 'new' (post][+Pre]-image[+ (old-side]) [+line or range: 'N' ]or [-'old' (pre-image)][+'N-M']",
- 827  770  ~│            long_help = "[-Side of the diff to attach][+Pre-image (old-side) coordinates] the note [+anchors ]to[-: 'new' (default, post-image) or 'old' (pre-image deletion)."][+. Either a single line \\]
+ 827  770  ~│            long_help = "[-Side of the diff to attach][+Pre-image (old-side) coordinates] the note [-to: 'new' (default, post-image) or 'old' (pre-image deletion)."][+anchors to. Either a single line \\]
       771  +│number or an inclusive range 'N-M'. May be combined with --new only when both locate the same diff rows."
  828  772   │        )]
  829  773  ~│        [-side][+old]: [+Option<]String[+>],
@@ -5412,7 +5412,7 @@
       156  +│                        let e = sel.end.new_line_num.or(sel.end.old_line_num)?;
       157  +│                        // Only pass a range if the selection is on the new side.
       158  +│                        sel.start.new_line_num?;
- 155  159  ~│[-    ]                        Some(([-sel.start][+s.get()], [-sel.end][+e.get(]))[+)]
+ 155  159  ~│[-    ]                        Some(([-sel.start][+s.get()], [-sel.end][+e.get()]))
  156       -│                        } else {
  157       -│                            None
  158       -│                        }
@@ -5871,12 +5871,12 @@
  718  711   │                if let crate::types::FlatRowKind::FileHeader = fr.kind {
  719  712   │                    file_path.clone()
  720  713   │                } else {
+ 721       -│                    let line = self.flat_row_coord(fr).unwrap_or(0);
       714  +│                    let coord = self
       715  +│                        .row_of(fr)
       716  +│                        .and_then(crate::core::notes::DiffCoord::from_row)
       717  +│                        .map_or_else(String::new, crate::core::notes::DiffCoord::label);
- 721      ╭-│[-                    let line = self.flat_row_][<coord][-(fr).unwrap_or(0);]
- 722  718 │~│                    format!("{file_path}:{[-line][>coord]}")
+ 722  718  ~│                    format!("{file_path}:{[-line][+coord]}")
  723  719   │                }
  724  720   │            } else {
  725  721   │                file_path.clone()

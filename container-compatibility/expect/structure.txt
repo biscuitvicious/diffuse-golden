@@ -166,7 +166,7 @@
  376       -│                if stack.last() == Some(&id) {
  377       -│                    stack.pop();
  378       -│                } else {
- 379  437  ~│[-    ]                stack.push[+(](id[+, true)]);
+ 379  437  ~│[-    ]                stack.push([+(]id[+, true)]);
  380       -│                }
  381  438   │            }
  382  439   │            _ => {}
@@ -418,7 +418,7 @@
       706  +│            1 => Some(Self::Paren),
       707  +│            2 => Some(Self::Bracket),
       708  +│            3 => Some(Self::Brace),
- 675  709  ~│[+        ]    [+10 => Some(Self::]DoubleQuote[-,][+),]
+ 675  709  ~│[+        ]    [+10 => Some(Self::]DoubleQuote[+)],
       710  +│            11 => Some(Self::SingleQuote),
       711  +│            12 => Some(Self::Backtick),
       712  +│            _ => None,
@@ -430,7 +430,7 @@
  679  718   │/// sequence.
  680  719   │pub fn compute_token_containers(tokens: &[&str]) -> Vec<Option<ContainerKind>> {
  681       -│    let mut result = Vec::with_capacity(tokens.len());
- 682  720  ~│    [-let mut stack: ]diffuse_algo::[-SmallStack<ContainerKind][+track_enclosing_containers(tokens], [-8> = ][+&]diffuse_algo::[-SmallStack::new();][+AsciiDelimiterClassifier)]
+ 682  720  ~│    [-let mut stack: ]diffuse_algo::[-SmallStack<ContainerKind, 8> = ][+track_enclosing_containers(tokens, &]diffuse_algo::[-SmallStack::new(][+AsciiDelimiterClassifier])[-;]
  683       -│
  684       -│    for &t in tokens {
  685       -│        match t {

@@ -1777,8 +1777,8 @@
  778  869   │                }
  779  870   │                Some(MovSide::Tgt) | None => {
  780  871   │                    let new_num = r.new_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
-      872 ╭+│[+                    ][>let del_text = r.][+del_text();]
- 781  873 │~│                    [<let del_text = r.][+let del_str = ]del_text.as_deref().unwrap_or([-&r.text][+""]);
+      872  +│                    let del_text = r.del_text();
+ 781  873  ~│                    let del_[-text][+str] = [-r.]del_text.as_deref().unwrap_or([-&r.text][+""]);
  782  874  ~│                    let mut add = AddLine::with_donor(new_num, [-&]r.[+new_]text[+()], del_[-text][+str], r.spans[-.clone]());
  783  875   │                    add.group = r.group;
  784  876   │                    Row::MovTgt(add)
@@ -3887,7 +3887,7 @@
  616       -│        lines[0]
  617       -│            .iter()
       636  +│    assert!(lines[0].iter().any(|t| t.color == TokenColor::Delimiter
- 618  637  ~│[-    ]        [-.any(|t| t.color == "accent" ]&& t.sgr == Some([-MD_SGR][+SGR]_BOLD)[- && t.text == "Header")]
+ 618  637  ~│[-    ]        [-.any(|t| t.color == "accent" ]&& t.sgr == Some([-MD_SGR][+SGR]_BOLD[-) && t.text == "Header"])
  619       -│    );
       638  +│        && t.text == "Header"));
  620  639   │    // Line 1: Empty
@@ -7606,7 +7606,7 @@
       447  +│                            kind: RunKind::Del,
       448  +│                            color: TokenColor::Default,
       449  +│                            sgr: None,
- 458  450  ~│[+        ]                    [-del_text][+text]: [-Some(]"pub fn old_algo() -> bool { false }"[-.to_string][+.into]()[-),][+,]
+ 458  450  ~│[+        ]                    [-del_]text: [-Some(]"pub fn old_algo() -> bool { false }".[-to_string][+into]([-)]),
       451  +│                        },
       452  +│                        OutputRun {
       453  +│                            kind: RunKind::Add,

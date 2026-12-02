@@ -599,7 +599,7 @@
  141  148  ~│            if let Row::MovTgt[-(a)][+ { line, .. }] = r {
  142       -│                // Verify any MovTgt with del_text has matching trimmed text.
  143       -│                if let Some(dt) = a.del_text.as_deref() {
- 144  149  ~│[-    ]                [-key][+r.text]([-dt]) == [-key(&a][+line].text[-)]
+ 144  149  ~│[-    ]                [-key(dt)][+r.text()] == [-key(&a][+line].text[-)]
  145       -│                } else {
  146       -│                    true
  147       -│                }
@@ -1149,9 +1149,9 @@
  356       -│                let mut old = DelLine::new(new_line.num, new_line.text.clone());
  357       -│                old.group = new_line.group;
  358       -│                let mut new = AddLine::with_spans(
- 359  438  ~│[-    ]                old_line[-.num,][+,]
+ 359  438  ~│[-    ]                old_line[-.num],
  360       -│                    old_line.text.clone(),
- 361  439  ~│[-    ]                new_line[-.spans.reverse(),][+,]
+ 361  439  ~│[-    ]                new_line[-.spans.reverse()],
  362       -│                );
  363       -│                new.group = old_line.group;
       440  +│                spans,
@@ -1187,8 +1187,8 @@
       467  +│                spans,
       468  +│                cached_runs,
       469  +│            } => Row::MovSrc {
- 375  470 ╭~│                [-let mut del =][+line:] DelLine::new([>line.num,][+ line.text.clone()),]
- 376      │-│[-                    add_][<line.num,]
+ 375  470  ~│                [-let mut del =][+line:] DelLine::new([+line.num, line.text.clone()),]
+ 376       -│                    add_line.num,
       471  +│                spans: spans.reverse(),
       472  +│                cached_runs: cached_runs
       473  +│                    .iter()
@@ -1692,14 +1692,14 @@
   73   73   │fn apply_stream_with_mod() {
   74   74   │    let old = s(&["hello", "world"]);
   75   75   │    let rows = vec![
-  76      ╭-│[-        ][<Row::][-Mod {]
-  77      │-│[-            old_line: ][<DelLine][-::new][<(][-LineNum][<::new(1)][-.unwrap()][<, "hello"),]
-  78   76 │~│[-    ]        [-new_line: AddLine::new(LineNum][>Row::][+mod_row][>(DelLine::new(1, "hello"),][+ AddLine]::new(1[-).unwrap()], "hello,")[-,][>),]
-  79      │-│[-        }][<,]
-  80      ╭-│[-        ][<Row::][-Mod {]
-  81      │-│[-            old_line: ][<DelLine][-::new][<(][-LineNum][<::new(2)][-.unwrap()][<, "world"),]
-  82   77 │~│[-    ]        [-new_line: AddLine::new(LineNum][>Row::][+mod_row][>(DelLine::new(2, "world"),][+ AddLine]::new(2[-).unwrap()], "world!")[-,][>),]
-  83      │-│[-        }][<,]
+  76      ╭-│        Row::Mod {
+  77      │-│[-            old_line: ][<DelLine::new(][-LineNum::new][<(][-1][<)][-.unwrap()][<, "hello"),]
+  78   76 │~│[-    ]        [-new_line:][+Row::mod_row][>(DelLine::new(][+1][>, "hello"),] AddLine::new[-(LineNum::new](1[-).unwrap()], "hello,"[>)]),
+  79      │-│        },
+  80      ╭-│        Row::Mod {
+  81      │-│[-            old_line: ][<DelLine::new(][-LineNum::new][<(][-2][<)][-.unwrap()][<, "world"),]
+  82   77 │~│[-    ]        [-new_line:][+Row::mod_row][>(DelLine::new(][+2][>, "world"),] AddLine::new[-(LineNum::new](2[-).unwrap()], "world!"[>)]),
+  83      │-│        },
   84   78   │    ];
   85   79   │    assert_eq!(apply_stream(&rows, &old), s(&["hello,", "world!"]));
   86   80   │}
@@ -3263,9 +3263,9 @@
   25   25   │        RowKind::Mod => {
   26   26  ~│            let old_num = old_line.[-and_then(LineNum::new).unwrap_or][+expect]([-LineNum::MIN][+"Mod row requires old_line in test helper"]);
   27   27  ~│            let new_num = new_line.[-and_then(LineNum::new).unwrap_or][+expect]([-LineNum::MIN][+"Mod row requires new_line in test helper"]);
-  28      ╭-│[-            ][<Row::][-Mod {]
+  28      ╭-│            Row::Mod {
   29      │-│[-                old_line: ][<DelLine::new(old_num, text),]
-  30   28 │~│[-    ]            [-new_line: AddLine::new][>Row::][+mod_row(][>DelLine::new(old_num, text),][+ AddLine::new](new_num, text)[-,][+)]
+  30   28 │~│[-    ]            [-new_line:][+Row::mod_row(][>DelLine::new(old_num, text),] AddLine::new(new_num, text)[-,][+)]
   31      │-│            }
   32   29   │        }
   33   30   │        RowKind::Ctx => {
@@ -3564,8 +3564,8 @@
   10   10   │
   11   11   │fn mk(del: &str, add: &str) -> Row {
   12   12 ╭~│    Row::[-Mod {][+mod_with_spans(]
-  13   13 │~│        [-old_line: DelLine::new(LineNum][+DelLine]::new(1[-).unwrap()], del)[-,][+,]
-  14   14 │~│        [-new_line: AddLine::with_spans(LineNum][+AddLine]::new(1[-).unwrap()], add[-, ][<word_spans(del, add))][-,][+),]
+  13   13 │~│        [-old_line: ]DelLine::new([-LineNum::new(]1[<)][-.unwrap()], del),
+  14   14 │~│        [-new_line: ]AddLine::[-with_spans(LineNum::]new(1[-).unwrap()], add[-, ][<word_spans(del, add)]),
   15      │-│    }
        15 │+│[+        ][>word_spans(del, add)][+,]
        16 │+│[+    ][>)]
@@ -3578,7 +3578,7 @@
  204  205   │        ("\\u{3000}self.x", "   self.x"),
  205  206   │    ];
  206  207   │    for (del, add) in cases {
- 207  208  ~│        let r = Row::[-MovTgt][+mod_with_spans]([-AddLine::with_donor(]
+ 207  208  ~│        let r = Row::[-MovTgt(AddLine::with_donor][+mod_with_spans](
  208       -│            LineNum::new(1).unwrap(),
  209       -│            add,
  210       -│            del,
@@ -3688,8 +3688,8 @@
  134  134   │
  135  135   │    // Mod row reverse
  136  136 ╭~│    let mod_row = Row::[-Mod {][+mod_with_spans(]
- 137  137 │~│        [-old_line: DelLine::new(LineNum][+DelLine]::new(38[-).unwrap()], "old line text")[-,][+,]
- 138  138 │~│        [-new_line: AddLine::with_spans(LineNum][+AddLine]::new(42[-).unwrap()], "new line text"[-, ][<spans.clone())][-,][+),]
+ 137  137 │~│        [-old_line: ]DelLine::new([-LineNum::new(]38[<)][-.unwrap()], "old line text"),
+ 138  138 │~│        [-new_line: ]AddLine::[-with_spans(LineNum::]new(42[-).unwrap()], "new line text"[-, ][<spans.clone()]),
       139 │+│[+        ][>spans.clone()][+,]
  139  140 │~│    [-}][>)];
  140  141   │    let rev_mod = mod_row.reverse();
@@ -4090,10 +4090,10 @@
   24      │-│                LineNum::new(1).unwrap(),
   25      │-│[-                ][<"fn foo() {"][-,]
   26      │-│[-            ][<)),]
-  27      ╭-│[-            ][<Row::][-Mod {]
-  28      │-│[-                old_line: ][<DelLine][-::new][<(][-LineNum][<::new(2)][-.unwrap()][<, "let x = 1;"),]
-  29   23 │~│[-    ]            [-new_line: AddLine::new(LineNum][>Row::][+mod_row][>(DelLine::new(2, "let x = 1;"),][+ AddLine]::new(2[-).unwrap()], "let x = 2;")[-,][>),]
-  30      │-│[-            }][<,]
+  27      ╭-│            Row::Mod {
+  28      │-│[-                old_line: ][<DelLine::new(][-LineNum::new][<(][-2][<)][-.unwrap()][<, "let x = 1;"),]
+  29   23 │~│[-    ]            [-new_line:][+Row::mod_row][>(DelLine::new(][+2][>, "let x = 1;"),] AddLine::new[-(LineNum::new](2[-).unwrap()], "let x = 2;"[>)]),
+  30      │-│            },
   31   24 ╭~│            Row::Ctx(CtxLine::new([+3, 3, ][>"}")),]
   32      │-│                LineNum::new(3).unwrap(),
   33      │-│                LineNum::new(3).unwrap(),
