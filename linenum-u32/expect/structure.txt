@@ -1187,8 +1187,15 @@
       467  +│                spans,
       468  +│                cached_runs,
       469  +│            } => Row::MovSrc {
- 375  470  ~│                [-let mut del =][+line:] DelLine::new([+line.num, line.text.clone()),]
- 376       -│                    add_line.num,
+ 375  470 ╭~│                [-let mut del =][+line:] DelLine::new([>line.num,][+ ][>line.text][+.clone()][>)][+,]
+ 376      │-│[-                    add_][<line.num,]
+ 377      │-│                    add_line
+ 378      │-│                        .del_text
+ 379      │-│                        .as_deref()
+ 380      │-│[-                        .unwrap_or(&add_][<line.text][-)]
+ 381      │-│                        .to_string(),
+ 382      │-│[-                ][<)][-;]
+ 383       -│                del.group = add_line.group;
       471  +│                spans: spans.reverse(),
       472  +│                cached_runs: cached_runs
       473  +│                    .iter()
@@ -1197,13 +1204,7 @@
       476  +│            },
       477  +│            Row::AuxDel {
       478  +│                anchor,
- 377  479  ~│[-    ]                [-add_]line[+,]
- 378       -│                        .del_text
- 379       -│                        .as_deref()
- 380       -│                        .unwrap_or(&add_line.text)
- 381       -│                        .to_string(),
- 382       -│                );
- 383       -│                del.group = add_line.group;
+      479  +│                line,
       480  +│                spans,
       481  +│                cached_runs,
       482  +│            } => Row::AuxAdd {

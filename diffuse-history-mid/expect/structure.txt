@@ -5313,13 +5313,15 @@
  216  238   │            // moves the line into a block): show it struck at the line
  217  239   │            // start. Drop it only when the add's leading run is identical.
  218  240   │            if t.is_empty() {
- 219  241  ~│                let leading[+_len] = [-r][+add_text.len()]
- 220  242  ~│                    [-.][+- add_]text[-()]
- 221       -│                    .chars()
- 222  243  ~│[+    ]                    [-.take_while][+.trim_start_matches]([+|c: ]char[-::][+| c.]is_ascii_whitespace[+()])
- 223       -│                    .collect::<String>();
+      241  +│                let leading_len = add_text.len()
+      242  +│                    - add_text
+      243  +│                        .trim_start_matches(|c: char| c.is_ascii_whitespace())
       244  +│                        .len();
-      245  +│                let leading = &add_text[..leading_len];
+ 219  245 ╭~│                let leading = [-r][+&add_][>text][+[..leading_len]][>;]
+ 220      │-│[-                    .][<text][-()]
+ 221      │-│                    .chars()
+ 222      │-│                    .take_while(char::is_ascii_whitespace)
+ 223      │-│[-                    .collect::<String>()][<;]
  224  246  ~│                return raw != leading[-.as_str()];
  225  247   │            }
  226  248   │            // A single-span del stays even when its text is inside the add

@@ -766,6 +766,7 @@
       719  +│                    .filter(|r| DiffCoord::row_in_span(r, *start, *end))
  579  720  ~│[+        ]            .collect[-::<Vec<_>>]()
  580       -│            .join("\\n");
+ 581       -│        if joined != *source {
       721  +│            }),
       722  +│    };
       723  +│    let Some(window) = located.as_deref() else {
@@ -821,7 +822,7 @@
       773  +│    // The captured rows must cover the recorded span boundaries on the
       774  +│    // primary side.
       775  +│    let covers_span = note
- 581  776  ~│        [-if joined != *][+.original_]source[- {][+_rows]
+      776  +│        .original_source_rows
       777  +│        .first()
       778  +│        .is_some_and(|r| row_num(r) == Some(start))
       779  +│        && note
