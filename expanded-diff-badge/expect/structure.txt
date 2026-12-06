@@ -1,0 +1,372 @@
+=== crates/diffuse-tui/src/app/collapse.rs ===
+@@ -162,8 +162,9 @@
+ 162  162   │            return;
+ 163  163   │        }
+ 164  164   │        let total_mods = self.total_mod_rows();
+ 165  165   │        if total_mods == 0 {
+      166  +│            self.expand_mods = Some(self.expand_mods != Some(true));
+ 166  167   │            return;
+ 167  168   │        }
+ 168  169   │
+ 169  170   │        let cur_item = self.flat.get(self.row_idx).copied();
+
+=== crates/diffuse-tui/src/view/status_layout.rs ===
+@@ -57,17 +57,10 @@
+  57   57   │    let mut trailing: Vec<(Cow<'_, str>, Color, bool)> = Vec::new();
+  58   58   │
+  59   59   │    if ctx.raw_diff {
+  60   60   │        trailing.push((Cow::Borrowed("raw diff"), p.status_bar_accent, true));
+  61   61  ~│    } else if !ctx.side_by_side && ctx.expanded_[-mods_count > 0][+diff] {
+  62       -│        let label = if ctx.total_mods > 0 && ctx.expanded_mods_count == ctx.total_mods {
+  63       -│            Cow::Borrowed("expanded mods")
+  64       -│        } else if ctx.expanded_mods_count == 1 {
+  65       -│            Cow::Borrowed("1 expanded mod")
+  66       -│        } else {
+  67       -│            Cow::Owned(format!("{} expanded mods", ctx.expanded_mods_count))
+  68       -│        };
+  69   62  ~│        trailing.push(([-label][+Cow::Borrowed("expanded diff")], p.status_bar_accent, true));
+  70   63   │    }
+  71   64   │    if ctx.col_offset > 0 {
+  72   65   │        trailing.push((
+  73   66   │            Cow::Owned(format!("col {}+", ctx.col_offset)),
+@@ -214,10 +207,9 @@
+ 214  207   │                cur_hunk: 0,
+ 215  208   │                total_hunks: 1,
+ 216  209   │                raw_diff: false,
+ 217  210   │                side_by_side: false,
+ 218  211  ~│                expanded_[-mods_count][+diff]: [-0][+false],
+ 219       -│                total_mods: 0,
+ 220  212   │                col_offset: 0,
+ 221  213   │                num_buffer: "",
+ 222  214   │                common_prefix: None,
+ 223  215   │                width,
+@@ -398,34 +390,25 @@
+ 398  390   │        );
+ 399  391   │    }
+ 400  392   │
+ 401  393   │    #[test]
+ 402  394  ~│    fn test_status_bar_expanded_[-mods_badges][+diff_badge]() {
+ 403  395   │        let (mut c, _file) = ctx(120, "short.rs");
+ 404       -│        c.total_mods = 3;
+ 405  396  ~│        c.expanded_[-mods_count][+diff] = [-0][+false];
+ 406  397   │        let layout = status_layout(&c);
+ 407  398  ~│        assert!(!plain(&layout).contains("expanded [-mod][+diff]"));
+ 408  399   │
+ 409  400  ~│        c.expanded_[-mods_count][+diff] = [-1][+true];
+ 410  401   │        let layout = status_layout(&c);
+ 411       -│        assert_eq!(plain(&layout), "1 expanded mod");
+ 412       -│
+ 413       -│        c.expanded_mods_count = 2;
+ 414       -│        let layout = status_layout(&c);
+ 415       -│        assert_eq!(plain(&layout), "2 expanded mods");
+ 416       -│
+ 417       -│        c.expanded_mods_count = 3;
+ 418       -│        let layout = status_layout(&c);
+ 419  402  ~│        assert_eq!(plain(&layout), "expanded [-mods][+diff]");
+ 420  403   │
+ 421  404  ~│        // When in raw mode, expanded [-mods][+diff] badge is suppressed in favor of raw
+ 422  405   │        // diff
+ 423  406   │        c.raw_diff = true;
+ 424  407   │        let layout = status_layout(&c);
+ 425  408   │        assert_eq!(plain(&layout), "raw diff");
+ 426  409   │
+ 427  410  ~│        // When in split mode, expanded [-mods][+diff] badge is suppressed and split badge
+ 428  411   │        // is omitted
+ 429  412   │        c.raw_diff = false;
+ 430  413   │        c.side_by_side = true;
+ 431  414   │        let layout = status_layout(&c);
+@@ -454,10 +437,9 @@
+ 454  437   │            cur_hunk: 0,
+ 455  438   │            total_hunks: 0,
+ 456  439   │            raw_diff: false,
+ 457  440   │            side_by_side: false,
+ 458  441  ~│            expanded_[-mods_count][+diff]: [-0][+false],
+ 459       -│            total_mods: 0,
+ 460  442   │            col_offset: 0,
+ 461  443   │            num_buffer: "",
+ 462  444   │            common_prefix: None,
+ 463  445   │            width,
+
+=== crates/diffuse-tui/src/app/collapse/tests.rs ===
+@@ -907,8 +907,54 @@
+ 907  907   │    assert_eq!(state.expanded_mods.len(), 0);
+ 908  908   │    assert_eq!(state.expand_mods, Some(false));
+ 909  909   │}
+ 910  910   │
+      911  +│#[test]
+      912  +│fn test_toggle_expand_all_mods_with_zero_mods_updates_flag_and_status_bar() {
+      913  +│    // Add-only diff: zero modification rows (`total_mod_rows() == 0`).
+      914  +│    let diff = "\\
+      915  +│diff --git a/added.rs b/added.rs
+      916  +│new file mode 100644
+      917  +│--- /dev/null
+      918  +│+++ b/added.rs
+      919  +│@@ -0,0 +1,2 @@
+      920  +│+fn one() {}
+      921  +│+fn two() {}
+      922  +│";
+      923  +│    let mut state = AppState::new(
+      924  +│        run_pipeline_full(diff, None, None, PipelineOptions::default()),
+      925  +│        "test_repo".into(),
+      926  +│        temp_notes_path(),
+      927  +│        crate::render::DiffuseTheme::dark(),
+      928  +│    )
+      929  +│    .with_side_by_side(false);
+      930  +│
+      931  +│    assert_eq!(state.total_mod_rows(), 0);
+      932  +│    assert_eq!(state.expand_mods, Some(false));
+      933  +│
+      934  +│    let status_row = |s: &mut AppState| -> String {
+      935  +│        let buf = s.render_to_buffer(100, 12);
+      936  +│        (0..100).map(|x| buf[(x, 1)].symbol()).collect()
+      937  +│    };
+      938  +│
+      939  +│    assert!(!status_row(&mut state).contains("expanded diff"));
+      940  +│
+      941  +│    // Pressing 'e' with zero mods must still enable global expand_mods and
+      942  +│    // light up the status bar badge.
+      943  +│    state.execute(TuiCommand::ToggleExpandAllMods);
+      944  +│    assert_eq!(state.expand_mods, Some(true));
+      945  +│    assert!(
+      946  +│        status_row(&mut state).contains("expanded diff"),
+      947  +│        "status bar must display 'expanded diff' when toggled on with zero mods: {}",
+      948  +│        status_row(&mut state)
+      949  +│    );
+      950  +│
+      951  +│    // Pressing 'e' again toggles it back off and clears the badge.
+      952  +│    state.execute(TuiCommand::ToggleExpandAllMods);
+      953  +│    assert_eq!(state.expand_mods, Some(false));
+      954  +│    assert!(!status_row(&mut state).contains("expanded diff"));
+      955  +│}
+      956  +│
+ 911  957   │#[test]
+ 912  958   │fn test_with_expand_mods_and_raw_diff_toggle_preserves_option_bool() {
+ 913  959   │    let diff = r#"diff --git a/test.rs b/test.rs
+ 914  960   │--- a/test.rs
+
+=== crates/diffuse-tui/src/app/render/ratatui.rs ===
+@@ -49,11 +49,13 @@
+  49   49   │        // never shifts diff rows. Emptiness is width-independent (see
+  50   50   │        // `status_layout::segments_for`), so flags suffice for layout.
+  51   51   │        // The empty state ("No diff to display.") lives in the bar itself
+  52   52   │        // with no timeout, so zero files always shows the bar.
+       53  +│        let expanded_diff = !self.is_side_by_side() && self.expand_mods == Some(true);
+  53   54   │        let show_status = status_msg_owned.is_some()
+  54   55   │            || self.is_streaming
+  55   56   │            || self.raw_diff
+       57  +│            || expanded_diff
+  56   58   │            || self.col_offset > 0
+  57   59   │            || !self.num_buffer.is_empty()
+  58   60   │            || self.output.files.is_empty()
+  59   61   │            || common_prefix.is_some_and(|p| !p.is_empty());
+@@ -171,14 +173,9 @@
+ 171  173   │                    cur_hunk,
+ 172  174   │                    total_hunks: 0,
+ 173  175   │                    raw_diff: self.raw_diff,
+ 174  176   │                    side_by_side: self.is_side_by_side(),
+ 175      ╭-│                    expanded_mods_count: if self.is_side_by_side() {
+ 176      │-│                        0
+ 177      │-│                    } else {
+ 178  177 │~│[-    ]                    [-self.]expanded_[-mods.len()][+diff][>,]
+ 179      │-│[-                    }][<,]
+ 180       -│                    total_mods: total_counts.mods,
+ 181  178   │                    col_offset: self.col_offset,
+ 182  179   │                    num_buffer: &self.num_buffer,
+ 183  180   │                    common_prefix,
+ 184  181   │                    width: main_width,
+@@ -310,14 +307,9 @@
+ 310  307   │                cur_hunk,
+ 311  308   │                total_hunks: file_ref.map_or(0, |fl| fl.hunks.len().max(1)),
+ 312  309   │                raw_diff: self.raw_diff,
+ 313  310   │                side_by_side: self.is_side_by_side(),
+ 314      ╭-│                expanded_mods_count: if self.is_side_by_side() {
+ 315      │-│                    0
+ 316      │-│                } else {
+ 317  311 │~│[-    ]                [-self.]expanded_[-mods.len()][+diff][>,]
+ 318      │-│[-                }][<,]
+ 319       -│                total_mods: total_counts.mods,
+ 320  312   │                col_offset: self.col_offset,
+ 321  313   │                num_buffer: &self.num_buffer,
+ 322  314   │                common_prefix,
+ 323  315   │                width: main_width,
+
+=== crates/diffuse-tui/src/view/header/status.rs ===
+@@ -15,10 +15,9 @@
+  15   15   │    pub cur_hunk: usize,
+  16   16   │    pub total_hunks: usize,
+  17   17   │    pub raw_diff: bool,
+  18   18   │    pub side_by_side: bool,
+  19   19  ~│    pub expanded_[-mods_count][+diff]: [-usize][+bool],
+  20       -│    pub total_mods: usize,
+  21   20   │    pub col_offset: usize,
+  22   21   │    pub num_buffer: &'a str,
+  23   22   │    pub common_prefix: Option<&'a str>,
+  24   23   │    pub width: usize,
+
+=== crates/diffuse-tui/src/view/header/tests.rs ===
+@@ -20,10 +20,9 @@
+  20   20   │        cur_hunk: 0,
+  21   21   │        total_hunks: 3,
+  22   22   │        raw_diff: false,
+  23   23   │        side_by_side: false,
+  24   24  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+  25       -│        total_mods: 0,
+  26   25   │        col_offset: 0,
+  27   26   │        num_buffer: "",
+  28   27   │        common_prefix: Some("crates/diffuse-core/src/"),
+  29   28   │        width: 100,
+@@ -61,10 +60,9 @@
+  61   60   │        cur_hunk: 0,
+  62   61   │        total_hunks: 1,
+  63   62   │        raw_diff: false,
+  64   63   │        side_by_side: false,
+  65   64  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+  66       -│        total_mods: 0,
+  67   65   │        col_offset: 0,
+  68   66   │        num_buffer: "",
+  69   67   │        common_prefix: None,
+  70   68   │        width: 80,
+@@ -188,10 +186,9 @@
+ 188  186   │        cur_hunk: 0,
+ 189  187   │        total_hunks: 1,
+ 190  188   │        raw_diff: false,
+ 191  189   │        side_by_side: false,
+ 192  190  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+ 193       -│        total_mods: 0,
+ 194  191   │        col_offset: 4,
+ 195  192   │        num_buffer: "12",
+ 196  193   │        common_prefix: Some("src/"),
+ 197  194   │        width: 80,
+@@ -296,10 +293,9 @@
+ 296  293   │        cur_hunk: 0,
+ 297  294   │        total_hunks: 1,
+ 298  295   │        raw_diff: false,
+ 299  296   │        side_by_side: false,
+ 300  297  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+ 301       -│        total_mods: 0,
+ 302  298   │        col_offset: 0,
+ 303  299   │        num_buffer: "",
+ 304  300   │        common_prefix: None,
+ 305  301   │        width: 80,
+@@ -396,10 +392,9 @@
+ 396  392   │        cur_hunk: 0,
+ 397  393   │        total_hunks: 1,
+ 398  394   │        raw_diff: false,
+ 399  395   │        side_by_side: false,
+ 400  396  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+ 401       -│        total_mods: 0,
+ 402  397   │        col_offset: 0,
+ 403  398   │        num_buffer: "",
+ 404  399   │        common_prefix: None,
+ 405  400   │        width: 80,
+@@ -480,10 +475,9 @@
+ 480  475   │        cur_hunk: 0,
+ 481  476   │        total_hunks: 1,
+ 482  477   │        raw_diff: false,
+ 483  478   │        side_by_side: false,
+ 484  479  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+ 485       -│        total_mods: 0,
+ 486  480   │        col_offset: 0,
+ 487  481   │        num_buffer: "",
+ 488  482   │        common_prefix: None,
+ 489  483   │        width: 80,
+@@ -515,10 +509,9 @@
+ 515  509   │        cur_hunk: 0,
+ 516  510   │        total_hunks: 1,
+ 517  511   │        raw_diff: false,
+ 518  512   │        side_by_side: false,
+ 519  513  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+ 520       -│        total_mods: 0,
+ 521  514   │        col_offset: 0,
+ 522  515   │        num_buffer: "",
+ 523  516   │        common_prefix: None,
+ 524  517   │        width: 80,
+@@ -538,10 +531,9 @@
+ 538  531   │        cur_hunk: 0,
+ 539  532   │        total_hunks: 1,
+ 540  533   │        raw_diff: false,
+ 541  534   │        side_by_side: false,
+ 542  535  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+ 543       -│        total_mods: 0,
+ 544  536   │        col_offset: 0,
+ 545  537   │        num_buffer: "",
+ 546  538   │        common_prefix: None,
+ 547  539   │        width: 80,
+@@ -595,10 +587,9 @@
+ 595  587   │        cur_hunk: 0,
+ 596  588   │        total_hunks: 1,
+ 597  589   │        raw_diff: false,
+ 598  590   │        side_by_side: false,
+ 599  591  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+ 600       -│        total_mods: 0,
+ 601  592   │        col_offset: 0,
+ 602  593   │        num_buffer: "",
+ 603  594   │        common_prefix: None,
+ 604  595   │        width: 80,
+@@ -623,10 +614,9 @@
+ 623  614   │        cur_hunk: 0,
+ 624  615   │        total_hunks: 1,
+ 625  616   │        raw_diff: false,
+ 626  617   │        side_by_side: false,
+ 627  618  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+ 628       -│        total_mods: 0,
+ 629  619   │        col_offset: 0,
+ 630  620   │        num_buffer: "",
+ 631  621   │        common_prefix: None,
+ 632  622   │        width: 80,
+@@ -651,10 +641,9 @@
+ 651  641   │        cur_hunk: 0,
+ 652  642   │        total_hunks: 1,
+ 653  643   │        raw_diff: false,
+ 654  644   │        side_by_side: false,
+ 655  645  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+ 656       -│        total_mods: 0,
+ 657  646   │        col_offset: 0,
+ 658  647   │        num_buffer: "",
+ 659  648   │        common_prefix: None,
+ 660  649   │        width: 80,
+@@ -812,10 +801,9 @@
+ 812  801   │        cur_hunk: 0,
+ 813  802   │        total_hunks: 1,
+ 814  803   │        raw_diff: false,
+ 815  804   │        side_by_side: false,
+ 816  805  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+ 817       -│        total_mods: 0,
+ 818  806   │        col_offset: 0,
+ 819  807   │        num_buffer: "",
+ 820  808   │        common_prefix: None,
+ 821  809   │        width: 120,
+@@ -912,10 +900,9 @@
+ 912  900   │        cur_hunk: 0,
+ 913  901   │        total_hunks: 1,
+ 914  902   │        raw_diff: false,
+ 915  903   │        side_by_side: false,
+ 916  904  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+ 917       -│        total_mods: 0,
+ 918  905   │        col_offset: 0,
+ 919  906   │        num_buffer: "",
+ 920  907   │        common_prefix: Some("crates/diffuse-tui/src/"),
+ 921  908   │        width: 120,
+@@ -1203,10 +1190,9 @@
+1203 1190   │        cur_hunk: 0,
+1204 1191   │        total_hunks: 3,
+1205 1192   │        raw_diff: false,
+1206 1193   │        side_by_side: false,
+1207 1194  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+1208       -│        total_mods: 0,
+1209 1195   │        col_offset: 0,
+1210 1196   │        num_buffer: "",
+1211 1197   │        common_prefix: None,
+1212 1198   │        width: 120,
+@@ -1266,10 +1252,9 @@
+1266 1252   │        cur_hunk: 0,
+1267 1253   │        total_hunks: 1,
+1268 1254   │        raw_diff: false,
+1269 1255   │        side_by_side: false,
+1270 1256  ~│        expanded_[-mods_count][+diff]: [-0][+false],
+1271       -│        total_mods: 0,
+1272 1257   │        col_offset: 0,
+1273 1258   │        num_buffer: "",
+1274 1259   │        common_prefix: None,
+1275 1260   │        width,
+
