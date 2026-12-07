@@ -283,7 +283,7 @@
  533  617   │[+    ]        for (k, repo_map) in db {
  534  618 ╭~│[+    ]            if [+let Some(hash) = ]k.[-starts_with][+strip_prefix](&prefix)[- ][<{]
       619 │+│                    && (commit.starts_with(hash) || hash.starts_with(commit))
-      620 │+│[+                ][>{]
+      620 ╰+│[+                ][>{]
  535  621   │[+    ]                for (f, notes) in repo_map {
  536  622   │[+    ]                    if !notes.is_empty() {
  537  623   │[+    ]                        files.insert(f.clone());
@@ -376,7 +376,7 @@
   35   36   │        "filesystem.rs".to_string(),
        37 ╭+│        format!(
   36   38 │~│[+    ]        "[-fn test(][<)][- {\\n][+{prefix}]    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}[+}]\\n"
-       39 │+│[+        ][>)][+,]
+       39 ╰+│[+        ][>)][+,]
   37       -│            .to_string(),
   38   40   │    )]
   39   41   │    .into_iter()
@@ -808,7 +808,7 @@
  205      │-│                    content.clone()
  206      │-│                } else {
  207      │-│[-                    Some][<(selected_lines.join("\\n"))]
- 208      │-│[-                }][<;]
+ 208      ╰-│[-                }][<;]
  209  190   │                (
  210  191   │                    file.path.clone(),
  211  192   │                    sel.start,
@@ -838,7 +838,7 @@
       227 │+│[+            )][>)]
       228 │+│        } else {
       229 │+│            None
-      230 │+│[+        }][>;]
+      230 ╰+│[+        }][>;]
  244  231   │        let note_file = file.clone();
  245  232   │        let note = ReviewNote {
  246  233   │            id: format!(
@@ -888,7 +888,7 @@
  496  519   │    /// <markdown>`). Notes that have a line hash and anchor cleanly to
  497  520   │    /// their target line display inline on the last row in their coordinate
  498  521 ╭~│    /// range. Notes that do not anchor cleanly[-, or do not have a line hash,][+ ][>display attached to the file]
- 499  522 │~│    /// [<display attached to the file][- ]banner.
+ 499  522 ╰~│    /// [<display attached to the file][- ]banner.
  500  523   │    pub(crate) fn note_callouts(&self, content_width: usize) -> HashMap<usize, Vec<String>> {
  501  524   │        let mut out: HashMap<usize, Vec<String>> = HashMap::new();
  502  525   │        let gutter_fg = crate::render::Color::Rgb(220, 220, 20).fg_code();
@@ -1025,7 +1025,7 @@
   37   38   │        "filesystem.rs".to_string(),
        39 ╭+│        format!(
   38   40 │~│[+    ]        "[-fn test(][<)][- {\\n][+{prefix}]    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}[+}]\\n"
-       41 │+│[+        ][>)][+,]
+       41 ╰+│[+        ][>)][+,]
   39       -│            .to_string(),
   40   42   │    )]
   41   43   │    .into_iter()
@@ -1093,7 +1093,7 @@
   24   25   │        "filesystem.rs".to_string(),
        26 ╭+│        format!(
   25   27 │~│[+    ]        "[-fn test(][<)][- {\\n][+{prefix}]    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}[+}]\\n"
-       28 │+│[+        ][>)][+,]
+       28 ╰+│[+        ][>)][+,]
   26       -│            .to_string(),
   27   29   │    )]
   28   30   │    .into_iter()
@@ -1124,7 +1124,7 @@
   28   31   │        "filesystem.rs".to_string(),
        32 ╭+│        format!(
   29   33 │~│[+    ]        "[-fn test(][<)][- {\\n][+{prefix}]    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}[+}]\\n"
-       34 │+│[+        ][>)][+,]
+       34 ╰+│[+        ][>)][+,]
   30       -│            .to_string(),
   31   35   │    )]
   32   36   │    .into_iter()
@@ -1167,7 +1167,7 @@
  330  338   │    );
  331  339   │
  332  340 ╭~│    // If line_hash was for first line [+only ]("    let x = 1;"), it should NOT match[- ][<when]
- 333  341 │~│    // [>when][+ compound-]anchoring [-against last ][+across the 3-]line[+ range]
+ 333  341 ╰~│    // [>when][+ compound-]anchoring [-against last ][+across the 3-]line[+ range]
  334  342   │    state.notes.clear();
  335  343   │    let first_line_hash = hash_line_content("    let x = 1;");
  336  344   │    let mismatch_multiline = ReviewNote {

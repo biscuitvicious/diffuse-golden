@@ -23,11 +23,11 @@
   25   34   │1. **The reference implementation** — the original engine, written in
   26   35 ╭~│   TypeScript. It lives at `[-~/lab][+extension]/pi[--review]/review.ts` [+in this workspace ](the[- ][<functions]
   27   36 │~│   [>functions][+ ]`parseDiff`, `markMoves`, `collapseHunkRows`, the merge[- ][<machinery, the]
-       37 │+│[+   ][>machinery, the][+ LCS, the similarity scoring). The pristine upstream]
+       37 ╰+│[+   ][>machinery, the][+ LCS, the similarity scoring). The pristine upstream]
        38  +│   copy still exists at `~/lab/pi-review` — do not edit it; the workspace
   28   39 ╭~│   [-LCS,][+copy is] the [-similarity scoring)][+spec]. You do not need to know TypeScript or[+ ][>the host tool]
   29   40 │~│   [<the host tool][- ]to work here — you need to be able to *read* that file[+ ][>as the spec,]
-  30   41 │~│   [<as the spec,][- ]line by line.
+  30   41 ╰~│   [<as the spec,][- ]line by line.
   31   42   │2. **The golden corpus** — `tests/golden/mirage-2025-08.{json,golden.txt}`:
   32   43   │   a real captured diff and the locked *ideal* output of the engine over
   33   44   │   it, exercising dozens of the edge cases. The golden is the ground
@@ -36,7 +36,7 @@
        46  +│   reads it from here too; never fork a second fixture/golden pair.
   35   47   │
   36   48 ╭~│**Phase 1 ([-the current phase][+done]) [-is][+was] a behavior-identical port.** While [-it][+a port] is[+ ][>open,]
-  37   49 │~│[<open,][- ]the TypeScript file is the spec, and the port discipline is:
+  37   49 ╰~│[<open,][- ]the TypeScript file is the spec, and the port discipline is:
   38   50   │
   39   51   │- Same function names (snake_case), same control flow, same thresholds,
   40   52   │  same fallbacks, same comments. The comments carry the *why* of every
@@ -48,7 +48,7 @@
   53   65   │
   54      ╭-│[-A later phase][< (PLAN.md Phase ][-4) will redesign the engine in idiomatic]
   55   66 │~│[+The ]Rust[-. That phase][+-y redesign][> (PLAN.md Phase ][+5)] is explicitly deferred: first the[- ][<port must prove itself]
-       67 │+│[>port must prove itself][+ identical to the reference (Phase 3's acceptance +]
+       67 ╰+│[>port must prove itself][+ identical to the reference (Phase 3's acceptance +]
   56   68  ~│[+Phase 4's byte-]identical [-to the reference][+golden)], then the redesign may change internals —[- but]
   57   69  ~│[+but ]never the golden without explicit human sign-off.
   58   70   │
@@ -70,7 +70,7 @@
        86  +│classification separately).
   65   87   │
   66   88 ╭~│The [+Rust ]acceptance [-test ](`tests/golden.rs`) [-walks it ][<twice:][+proves the engine + the wire]
-       89 │+│[+contract over the same corpus, ][>twice:]
+       89 ╰+│[+contract over the same corpus, ][>twice:]
   67   90   │
   68   91  ~│1. **lib leg** — embed the engine, run the full pipeline, [-compare][+walk the output].
   69   92   │2. **bin leg** — spawn the built binary, feed it the same input, decode
@@ -86,14 +86,14 @@
       107  +│  upstream: `~/lab/pi-review/review.ts` — read-only).
   84  108  ~│- The reference's own tests: `[-~/lab][+extension]/pi[--review]/test/review.test.ts` (unit
   85  109 ╭~│  blocks — Phase [-2][+3] ports each [+ENGINE-side ]block to a `#[test]` with the[- ][<same inputs]
-  86  110 │~│  [>same inputs][+ ]and expectations[-).][+; the renderer-side blocks stay in TS and]
+  86  110 ╰~│  [>same inputs][+ ]and expectations[-).][+; the renderer-side blocks stay in TS and]
       111  +│  run with the extension).
   87  112  ~│- The reference's golden walk: `[-~/lab][+extension]/pi[--review]/test/golden.test.ts` —[+ the]
   88  113  ~│  [-the][+rendered] acceptance walk[- is][+;] its [-port][+rust leg is Phase 4's equivalence gate].
   89       -│- The corpus here is a frozen copy of the reference's fixture + golden.
       114 ╭+│- The corpus: `tests/golden/` — the single canonical copy, shared by the
   90  115 │~│  [+Rust acceptance and the extension's walk. ]Regenerate [-from the reference ]only when the[- ][<corpus is deliberately]
-  91  116 │~│  [>corpus is deliberately][+ ]changed (rare, and only with human sign-off).
+  91  116 ╰~│  [>corpus is deliberately][+ ]changed (rare, and only with human sign-off).
   92  117   │
   93  118   │## Conventions
   94  119   │
@@ -118,7 +118,7 @@
    2    2   │
    3    3  ~│The diff-engine, in Rust. The pi review extension's `review.ts` [-currently][+used to do]
    4    4 ╭~│[-does ]everything: parse the git diff, mark moved lines, collapse pairs into[+ ][>mods,]
-   5    5 │~│[<mods,][- ]merge the word-diff, *and* render the TUI. This project splits that:
+   5    5 ╰~│[<mods,][- ]merge the word-diff, *and* render the TUI. This project splits that:
    6    6   │**diffuse is the engine** (parse → moves → collapse → merged token runs),
    7    7   │renderer-agnostic — consumed today by a thin TypeScript renderer in the pi
    8    8   │extension, tomorrow by a Rust TUI.
@@ -131,7 +131,7 @@
   30   30  ~││  renderer ([+the ]pi [-extension][+extension's] TS [-today, Rust ]TUI [-  ][+today, a]    │
   31   31  ~││  [+Rust TUI ]later) — row assembly, theme [-application,][+   ]       │
   32   32 ╭~││  [+application, ]syntax → theme mapping, the[- ][<component][-           │][+        │]
-       33 │+│[+│  ][>component][+                                       │]
+       33 ╰+│[+│  ][>component][+                                       │]
   33   34   │└─────────────────────────────────────────────────┘
   34   35   │```
   35   36   │
@@ -162,7 +162,7 @@
   65   66   │
   66   67   │The bin's JSON output is the integration contract — the TS renderer and the
   67   68 ╭~│future Rust TUI both consume it. Freeze the schema[- at Phase 0]; the engine[+ ][>internals may]
-  68   69 │~│[<internals may][- ]change in Phase [-4][+5], the contract does not.
+  68   69 ╰~│[<internals may][- ]change in Phase [-4][+5], the contract does not.
   69   70   │
   70   71   │**Input** (stdin, or `--diff <file>`; contents keyed by path — the exact
   71   72  ~│shape of `[-test/fixtures][+tests/golden]/mirage-2025-08.json`):
@@ -205,7 +205,7 @@
  152  158  ~│### Phase 0 — the frame[+ ✅]
  153  159   │- [x] Project skeleton (bin + lib, Clap, serde, this file).
  154  160 ╭~│- [[- ][+x]] Freeze the wire contract (§2) [-— write it ]as the serde types [-in][+— ][>the schema IS the]
- 155      │-│[-      `parse.rs`/`lib.rs` so ][<the schema IS the][- code.]
+ 155      ╰-│[-      `parse.rs`/`lib.rs` so ][<the schema IS the][- code.]
       161  +│      code (the `tail` field lands at Phase 4 when the renderer consumes it).
  156  162  ~│- [[- ][+x]] [-Port the fixture: copy `mirage-2025-08.json` into][+The frozen corpus in] `tests/golden/`.
  157  163   │
@@ -278,7 +278,7 @@
       225  +│- [x] The golden acceptance (`tests/golden.rs`) — TWO legs over the frozen
       226  +│      corpus, both must match byte-for-byte:
  178  227 ╭~│  1. **lib leg** — embed the [-lib][+engine], run the full pipeline[- on the frozen][>, walk the output][+.]
- 179      │-│[-     fixture][<, walk the output][- and compare against]
+ 179      ╰-│[-     fixture][<, walk the output][- and compare against]
  180       -│     `mirage-2025-08.golden.txt`.
  181  228   │  2. **bin leg** — spawn the built `diffuse` binary, feed it the same
  182  229  ~│     input, decode the token-stream JSON, run the SAME walk[- over it, and][+.]
@@ -380,7 +380,7 @@
  281  335   │
  282  336   │Phase 6 is deliberately last: it presupposes the port is faithful (Phase
  283  337 ╭~│[-2][+3]'s [-golden][+acceptance]), integrated (Phase [-3][+4]), [+and ]co-located (Phase [-4][+2])[-, and idiomatic][+ ][>— then the]
- 284      │-│[-(Phase 4's redesign) ][<— then the][- refactoring structure is a rewrite of the]
+ 284      ╰-│[-(Phase 4's redesign) ][<— then the][- refactoring structure is a rewrite of the]
  285  338  ~│[+refactoring structure is a rewrite of the ]*architecture*, not the behavior.
  286  339   │
  287  340   │---
@@ -393,7 +393,7 @@
       347  +│| Phase 2 | the extension lives in the workspace, its suite passes in place, and it reads the shared corpus |
  294  348  ~│| Phase [-2][+3] | all unit tests pass; the golden [-walk][+acceptance] — **lib leg and bin leg** — [-matches `mirage-2025-08.golden.txt` on][+walks] the frozen [-fixture][+corpus byte-identically with the wire-contract invariants] (§2 contract pinned to the [-golden][+engine]) |
  295  349 ╭~│| Phase [-3][+4] | `REVIEW_BACKEND=rust` renders the identical golden[+ (][>the extension][+'s golden walk's rust leg — ✅ passed)]; A/B on the real repo[- |][+; ][>the ][+TS ][>backend ][+is dropped only after][> the ][+user's manual sign-off |]
- 296      │-│[-| Phase 4 | ][<the extension][- lives in][< the ][-workspace; its unit + golden tests run against ][<the ][-diffuse ][<backend ][-|]
+ 296      ╰-│[-| Phase 4 | ][<the extension][- lives in][< the ][-workspace; its unit + golden tests run against ][<the ][-diffuse ][<backend ][-|]
  297  350   │| Phase 5 | the redesign passes the golden unchanged; the extension builds from the workspace and passes its tests against the diffuse backend; clippy `-D warnings`; the docs updated |
  298  351   │| Phase 6 | the pass pipeline passes the golden AND the apply-oracle: `apply(original) == apply(each transformed step) == the checked-in new file`, for every corpus fixture |
  299  352   │
@@ -447,11 +447,11 @@
  372  438   │- `diffuse` (lib) is the complete engine, `diffuse` (bin) speaks the
  373  439   │  frozen contract.
  374  440 ╭~│- Every [+engine-side ]test from `test/review.test.ts` [-+ ][<the golden ][-walk ]passes in Rust[-.][+, and]
-      441 │+│[+  ][>the golden ][+acceptance (lib leg + bin leg) walks the frozen corpus]
+      441 ╰+│[+  ][>the golden ][+acceptance (lib leg + bin leg) walks the frozen corpus]
       442  +│  byte-identically.
  375  443  ~│- The pi extension [+(in-workspace) ]renders from the Rust backend with a[- byte-identical]
  376  444 ╭~│  [+byte-identical ]golden, and `REVIEW_BACKEND` is a relic (defaulted to[- ][<rust)][-.]
-      445 │+│[+  ][>rust)][+ after the user's manual sign-off.]
+      445 ╰+│[+  ][>rust)][+ after the user's manual sign-off.]
  377  446   │- Phase 5's redesign is done, the golden still passes, and the docs
  378  447   │  (this file, README, AGENTS) describe the Rust-y shape.
  379       -│- The extension lives in the workspace and passes its suite against the
@@ -508,7 +508,7 @@
       107  +│   same way.
   96  108   │
   97  109 ╭~│Both must match [-the golden ]byte-for-byte. The golden changes only when a[+ ][>rendering]
-  98  110 │~│[<rendering][- ]preference is deliberately changed — never to make a test pass.
+  98  110 ╰~│[<rendering][- ]preference is deliberately changed — never to make a test pass.
   99  111   │
  100  112   │## The story so far
  101  113   │
@@ -516,13 +516,13 @@
  103  115   │that grew organically inside a terminal review tool. That engine has
  104  116   │hundreds of edge-case rules, each tuned against the golden corpus. This
  105  117 ╭~│crate is being rebuilt from it in [-four ]phases (PLAN.md): a one-for-one[+ ][>port]
- 106  118 │~│[<port][- ](behavior-identical, so the golden proves correctness), the [-tests][+extension]
+ 106  118 ╰~│[<port][- ](behavior-identical, so the golden proves correctness), the [-tests][+extension]
  107  119 ╭~│[+moved into the workspace, the tests ]ported to Rust, the original tool[- ][<switched over to this backend][-, and]
-      120 │+│[>switched over to this backend][+ (`REVIEW_BACKEND=rust`, with the TS engine]
+      120 ╰+│[>switched over to this backend][+ (`REVIEW_BACKEND=rust`, with the TS engine]
       121  +│as the fallback until the byte-identical golden plus a manual review
  108  122 ╭~│[+retire it), and ]finally a Rust-native redesign. The one-for-one phase is[- ][<deliberate: it]
  109  123 │~│[>deliberate: it][+ ]separates "did the port break anything" from "would a[- ][<redesign be]
- 110  124 │~│[>redesign be][+ ]better".
+ 110  124 ╰~│[>redesign be][+ ]better".
 
 === extension/pi/.gitignore ===
 @@ -1,0 +1,3 @@

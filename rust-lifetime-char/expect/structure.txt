@@ -398,7 +398,7 @@
   58   58   │///
   59   59   │/// Composed of 4 pure passes over the diff AST.
   60   60 ╭~│pub static T_COLLAPSE: [[-std::sync::atomic::]AtomicU64; 6] =[+ ][>[const { AtomicU64::new(0) }; 6];]
-  61      │-│[-    ][<[const { ][-std::sync::atomic::][<AtomicU64::new(0) }; 6];]
+  61      ╰-│[-    ][<[const { ][-std::sync::atomic::][<AtomicU64::new(0) }; 6];]
   62   61   │
   63   62   │#[tracing::instrument(
   64   63   │    level = "debug",
@@ -463,7 +463,7 @@
    4    4   │
         5 ╭+│[>use std::{]
    5    6 │~│[<use std::{][+    ]collections::HashMap, fs, path::Path, process::Command, [+string::String, ]sync::Arc[<};][+, thread,]
-        7 │+│[>};]
+        7 ╰+│[>};]
    6    8   │
    7    9   │/// Fixed unified-diff context width used when generating diffs from git (`-U`).
    8   10   │///
@@ -504,7 +504,7 @@
  401  403   │
  402  404   │    let repo_gix = gix::open(repo_root).ok();
  403  405 ╭~│    let mut tree_cache: [-std::collections::]HashMap<String, Option<gix::Tree<'_>>> =[+ ][>HashMap::new();]
- 404      │-│[-        std::collections::][<HashMap::new();]
+ 404      ╰-│[-        std::collections::][<HashMap::new();]
  405  406   │
  406  407   │    let mut get_blob_data = |ref_str: &str, path: &str| -> (Option<String>, Option<usize>) {
  407  408   │        if let Some(ref repo) = repo_gix {
@@ -697,7 +697,7 @@
   91  112   │        let runs = merged_runs_from_texts(del_text, add_text, spans);
   92       -│        !runs
   93      ╭-│[-            ][<.iter()]
-  94  113 │~│[-    ]        [+!runs][>.iter()].any(|run| [-matches!(]run.kind[-, RunKind::Common |][+ ==] RunKind::[-Mov)][+Ctx])
+  94  113 ╰~│[-    ]        [+!runs][>.iter()].any(|run| [-matches!(]run.kind[-, RunKind::Common |][+ ==] RunKind::[-Mov)][+Ctx])
   95  114   │    } else {
   96  115   │        false
   97  116   │    }
@@ -865,7 +865,7 @@
        31 │+│        atomic::{self, AtomicU64},
        32 │+│    },
        33 │+│    time::Instant,
-       34 │+│[>};]
+       34 ╰+│[>};]
   24   35   │
   25   36   │use crate::{
   26   37   │    collapse::collapse_hunk_rows,
@@ -1258,7 +1258,7 @@
 1213      │-│[-            ][<Some(del.num.get())][-,]
 1214      │-│            None,
 1215      │-│            Spans::default(),
-1216      │-│[-        ][<),]
+1216      ╰-│[-        ][<),]
 1217 1233 ╭~│        Row::MovTgt(add) => ([>RowKind::Mov,][+ ][>Some(MovSide::Tgt),][+ ][>Some(add.num.get()),][+ ][>None),]
 1218      │-│[-            ][<RowKind::Mov,]
 1219      │-│[-            ][<Some(MovSide::Tgt),]
@@ -1266,7 +1266,7 @@
 1221      │-│[-            ][<None][-,]
 1222      │-│            add.del_text.clone(),
 1223      │-│            add.spans.clone(),
-1224      │-│[-        ][<),]
+1224      ╰-│[-        ][<),]
 1225      ╭-│[-        ][<_ => (]
 1226      │-│[-            ][<r.kind(),]
 1227      │-│[-            ][<None,]
@@ -1274,7 +1274,7 @@
 1229 1234 │~│[-    ]        [>_ => (r.kind(),][+ ][>None,][+ ][>r.new_line(),][+ ]r.old_line()[-,][>),]
 1230      │-│            r.del_text().map(String::from),
 1231      │-│            r.spans().cloned().unwrap_or_default(),
-1232      │-│[-        ][<),]
+1232      ╰-│[-        ][<),]
 1233 1235   │    };
 1234 1236   │    OutputRow {
 1235 1237   │        kind,
@@ -1573,7 +1573,7 @@
         8 │+│    fmt::{self, Debug, Display},
         9 │+│    ops::Not,
        10 │+│[+    ][>sync::Arc][+,]
-       11 │+│[+}][>;]
+       11 ╰+│[+}][>;]
    8   12   │
    9   13   │use serde::{Deserialize, Serialize};
   10   14   │
@@ -1918,7 +1918,7 @@
      1008  +│/// Encodes syntax highlighting and intra-line diff highlights as a
      1009  +│/// sequence of uniform character slices carrying run kind (add/del/ctx),
      1010 ╭+│[+/// color classification (syntax/theme token), optional markdown ][>SGR attribute]
- 826 1011 │~│/// [<SGR attribute][- ]modifier, and text.
+ 826 1011 ╰~│/// [<SGR attribute][- ]modifier, and text.
      1012  +│///
      1013  +│/// Serialized compactly on the wire:
      1014  +│/// - 1 element: `"+text"` for unstyled runs (`TokenColor::Default`, no SGR).
@@ -2092,7 +2092,7 @@
         6 │+│[+    ][>collections::HashMap,]
         7 │+│    fs,
         8 │+│[+    ][>time::][+{][>Duration][+, Instant},]
-        9 │+│[>};]
+        9 ╰+│[>};]
    6   10   │
    7   11   │use diffuse_core::{PipelineOptions, pipeline::run_pipeline_full};
    8   12   │
@@ -2302,7 +2302,7 @@
  374  379   │            }
  375  380   │        } else {
       381 ╭+│[+            ][>ctx.theme]
- 376  382 │~│[+    ]            [<ctx.theme].write_token([-"text"][+TokenColor::Default], text, "ctx", None, None, out);
+ 376  382 ╰~│[+    ]            [<ctx.theme].write_token([-"text"][+TokenColor::Default], text, "ctx", None, None, out);
  377  383   │        }
  378  384   │        out.push_str("\\x1b[0m\\n");
  379  385   │    } else {
@@ -2531,7 +2531,7 @@
   14      ╭-│[-    ][<profile::{]
   15   15 │~│[-    ]    [>profile::{]LangProfile, [-MD_]SGR_BOLD, [-MD_]SGR_BOLD_UNDERLINE, [-MD_]SGR_ITALIC, [-MD_]SGR_STRIKE,[+ ][>SGR_UNDERLINE},]
   16      │-│[-        MD_][<SGR_UNDERLINE][-,]
-  17      │-│[-    ][<},]
+  17      ╰-│[-    ][<},]
   18   16   │    registry::for_each_syntax_token_span,
   19   17   │};
   20   18   │
@@ -2771,7 +2771,7 @@
  398  396 ╭~│        self.layers[<.last().map(|l| l.color).unwrap_or(][-"text"][<)]
       397 │+│[+            ][>.last()]
       398 │+│[+            ][>.map(|l| l.color)]
-      399 │+│[+            ][>.unwrap_or(][+TokenColor::Default][>)]
+      399 ╰+│[+            ][>.unwrap_or(][+TokenColor::Default][>)]
  399  400   │    }
  400  401   │
  401  402   │    fn current_sgr(&self) -> Option<u32> {
@@ -2928,7 +2928,7 @@
       590 │+│[+                ][>None,]
       591 │+│[+                ][>in_table_head,]
       592 │+│                f,
-      593 │+│[+            ][>);]
+      593 ╰+│[+            ][>);]
  587  594   │        }
  588  595   │        let trimmed = trimmed_start.trim_end();
  589  596   │        let trailing_len = trimmed_start.len() - trimmed.len();
@@ -3039,7 +3039,7 @@
       782 │+│                        TokenColor::Strike,
       783 │+│[+                        ][>Some(SGR_STRIKE),]
  774  784 │~│[+    ]                    [<stack.push(][-"mdStrike", ][<Some(][-MD_][<SGR_STRIKE),][- ]LayerTag::Strikethrough[<);][+,]
-      785 │+│[+                    ][>);]
+      785 ╰+│[+                    ][>);]
  775  786   │                }
  776  787   │                Tag::Link { .. } => {
  777  788   │                    if cursor < r_start {
@@ -3063,7 +3063,7 @@
       816 │+│                        TokenColor::TableHeader,
  804  817 │~│[+    ]                    [<stack.push(][-"mdItalic", ]Some([-MD_]SGR_BOLD_UNDERLINE),[- ][<LayerTag::TableHead);]
       818 │+│[+                        ][>LayerTag::TableHead][+,]
-      819 │+│[+                    ][>);]
+      819 ╰+│[+                    ][>);]
  805  820   │                }
  806  821   │                Tag::BlockQuote(alert) => {
  807  822   │                    if cursor < r_start {
@@ -3442,7 +3442,7 @@
    3    3 ╭~│use std::[<ptr::addr_eq;][+{]
         4 │+│[+    ][>ptr::][+{self, ][>addr_eq][+},]
         5 │+│    string::ToString,
-        6 │+│[+}][>;]
+        6 ╰+│[+}][>;]
    4    7   │
    5    8  ~│use crate::[+{color::TokenColor, ]prelude::*[+}];
    6    9   │
@@ -3559,13 +3559,13 @@
  213  220  ~│    // backtick delimiters are [-accent][+dlm]
  214  221   │    assert!(
  215  222 ╭~│        toks.iter()[<.any(|&(c, t)| c == ][-"accent" ][<&& t == "`"),]
-      223 │+│[+            ][>.any(|&(c, t)| c == ][+TokenColor::Delimiter ][>&& t == "`"),]
+      223 ╰+│[+            ][>.any(|&(c, t)| c == ][+TokenColor::Delimiter ][>&& t == "`"),]
  216  224  ~│        "backticks [-accent][+delimiter]"
  217  225   │    );
  218  226  ~│    // inner `if` / `k` classify as Rust keyword ([-syntaxKeyword][+kwd]), not comment
  219  227   │    assert!(
  220  228 ╭~│        toks.iter()[<.any(|&(c, t)| c == ][-"syntaxKeyword" ][<&& t == "if"),]
-      229 │+│[+            ][>.any(|&(c, t)| c == ][+TokenColor::Keyword ][>&& t == "if"),]
+      229 ╰+│[+            ][>.any(|&(c, t)| c == ][+TokenColor::Keyword ][>&& t == "if"),]
  221  230   │        "`if` inside backticks renders as a Rust keyword"
  222  231   │    );
  223  232  ~│    // the `**not bold**` text outside backticks stays [-syntaxComment][+com] — no [-mdBold][+bld]
@@ -3603,12 +3603,12 @@
  248  263   │    let toks = colors_of("/// **bold** and `code`", Some(rs));
  249  264   │    assert!(
  250  265 ╭~│        toks.iter()[<.any(|&(c, t)| c == ][-"mdBold" ][<&& t == "bold"),]
-      266 │+│[+            ][>.any(|&(c, t)| c == ][+TokenColor::Bold ][>&& t == "bold"),]
+      266 ╰+│[+            ][>.any(|&(c, t)| c == ][+TokenColor::Bold ][>&& t == "bold"),]
  251  267   │        "doc bold renders"
  252  268   │    );
  253  269   │    assert!(
  254  270 ╭~│        toks.iter()[<.any(|&(c, t)| c == ][-"accent" ][<&& t == "`"),]
-      271 │+│[+            ][>.any(|&(c, t)| c == ][+TokenColor::Delimiter ][>&& t == "`"),]
+      271 ╰+│[+            ][>.any(|&(c, t)| c == ][+TokenColor::Delimiter ][>&& t == "`"),]
  255  272  ~│        "doc backticks [-accent][+delimiter]"
  256  273   │    );
  257  274   │    assert!(
@@ -3723,7 +3723,7 @@
  420  437 ╭~│    let pipes_and_delims: Vec<_> = toks[<.iter().filter(|t| t.color == ][-"muted"][<).collect();]
       438 │+│[+        ][>.iter()]
       439 │+│[+        ][>.filter(|t| t.color == ][+TokenColor::TableBorder][>)]
-      440 │+│[+        ][>.collect();]
+      440 ╰+│[+        ][>.collect();]
  421  441   │    assert!(
  422  442   │        !pipes_and_delims.is_empty(),
  423  443  ~│        "must have [-muted ]table[+_border] borders and alignment row"
@@ -3761,7 +3761,7 @@
  458  476   │    let toks = markdown_tokens(row);
  459  477   │    assert!(
  460  478 ╭~│        toks.iter()[<.any(|t| t.color == ][-"muted" ][<&& t.text == "|"),]
-      479 │+│[+            ][>.any(|t| t.color == ][+TokenColor::TableBorder ][>&& t.text == "|"),]
+      479 ╰+│[+            ][>.any(|t| t.color == ][+TokenColor::TableBorder ][>&& t.text == "|"),]
  461  480  ~│        "single-line table row must classify pipes as [-muted][+table borders]"
  462  481   │    );
  463  482   │    let reconstructed: String = toks.iter().map(|t| t.text).collect();
@@ -3772,7 +3772,7 @@
  468  487   │    assert!(
  469  488 ╭~│        align_toks[<.iter().all(|t| t.color == ][-"muted"][<),]
       489 │+│[+            ][>.iter()]
-      490 │+│[+            ][>.all(|t| t.color == ][+TokenColor::TableBorder][>),]
+      490 ╰+│[+            ][>.all(|t| t.color == ][+TokenColor::TableBorder][>),]
  470  491  ~│        "single-line table alignment row must be entirely [-muted][+table borders]"
  471  492   │    );
  472  493   │    let reconstructed_align: String = align_toks.iter().map(|t| t.text).collect();
@@ -4094,7 +4094,7 @@
         6 │+│    sync::mpsc,
         7 │+│    thread,
         8 │+│    time::{Duration, Instant},
-        9 │+│[>};]
+        9 ╰+│[>};]
    4   10   │
    5   11   │use crate::{
    6   12   │    core::{
@@ -4196,7 +4196,7 @@
   10   10 ╭~│use std::[<sync::Arc;][+{]
        11 │+│    fmt::{self, Debug},
        12 │+│[+    ][>sync::Arc][+,]
-       13 │+│[+}][>;]
+       13 ╰+│[+}][>;]
   11   14   │
   12   15   │pub mod external;
   13   16   │pub use external::*;
@@ -4224,7 +4224,7 @@
        31 │+│[+    ][>path::PathBuf,]
        32 │+│[+    ][>sync::mpsc::][+{][>Receiver, ][+TryRecvError},]
        33 │+│[+    ][>time::Duration][+,]
-       34 │+│[>};]
+       34 ╰+│[>};]
   30   35   │
   31   36   │use crate::core::{
   32   37   │    DEFAULT_EXPAND_LINES,
@@ -4261,7 +4261,7 @@
   28   30   │}
   29   31   │
   30   32 ╭~│static PANIC_HOOK_INSTALLED: [-std::sync::atomic::]AtomicBool =[+ ][>AtomicBool::new(false);]
-  31      │-│[-    std::sync::atomic::][<AtomicBool::new(false);]
+  31      ╰-│[-    std::sync::atomic::][<AtomicBool::new(false);]
   32   33   │
   33   34   │/// Install a process-wide panic hook that restores the terminal (leaving
   34   35   │/// alternate screen, disabling raw mode, and showing cursor) before printing
@@ -4640,7 +4640,7 @@
       333 │+│[+                            ][>r.del_text][+()][>.is_some(),]
  328  334 │~│[+    ]                        [<check!(r.del_text.is_some(),][- ]"{}: mod row carries delText",[- ][<f.path);]
       335 │+│[+                            ][>f.path]
-      336 │+│[+                        ][>);]
+      336 ╰+│[+                        ][>);]
  329  337   │                    }
  330  338   │                    RowKind::Ctx => {
  331  339   │                        check!(
@@ -4784,14 +4784,14 @@
  658  661   │                        msg.push_str(&format!(
  659  662   │                            "\\n    actual:   kind={:?}, nl={:?}, ol={:?}, text={:?}",
  660  663 ╭~│                            ar.kind,[- ][<ar.new_line,][- ar.old_line, ar.text]
-      664 │+│[+                            ][>ar.new_line,]
+      664 ╰+│[+                            ][>ar.new_line,]
       665  +│                            ar.old_line,
       666  +│                            ar.text()
  661  667   │                        ));
  662  668   │                        msg.push_str(&format!(
  663  669   │                            "\\n    expected: kind={:?}, nl={:?}, ol={:?}, text={:?}",
  664  670 ╭~│                            er.kind,[- ][<er.new_line,][- er.old_line, er.text]
-      671 │+│[+                            ][>er.new_line,]
+      671 ╰+│[+                            ][>er.new_line,]
       672  +│                            er.old_line,
       673  +│                            er.text()
  665  674   │                        ));
@@ -4800,14 +4800,14 @@
  668  677   │                        msg.push_str(&format!(
  669  678   │                            "\\n    del_text actual:   {:?}\\n    del_text expected: {:?}",
  670  679 ╭~│                            ar.del_text[+()],[- ][<er.del_text]
-      680 │+│[+                            ][>er.del_text][+()]
+      680 ╰+│[+                            ][>er.del_text][+()]
  671  681   │                        ));
  672  682   │                    }
  673  683  ~│                    if ar.spans[+()] != er.spans[+()] {
  674  684   │                        msg.push_str(&format!(
  675  685   │                            "\\n    spans actual:   {:?}\\n    spans expected: {:?}",
  676  686 ╭~│                            ar.spans[+()],[- ][<er.spans]
-      687 │+│[+                            ][>er.spans][+()]
+      687 ╰+│[+                            ][>er.spans][+()]
  677  688   │                        ));
  678  689   │                    }
  679  690   │                    if ar.runs != er.runs {
@@ -5192,7 +5192,7 @@
  263  268   │/// transitions pair directly; block transitions contribute their anchor
  264  269   │/// pair; guarded dels never pair.
  265  270 ╭~│pub static T_DP: [[-std::sync::atomic::]AtomicU64; 6] =[+ ][>[const { AtomicU64::new(0) }; 6];]
- 266      │-│[-    ][<[const { ][-std::sync::atomic::][<AtomicU64::new(0) }; 6];]
+ 266      ╰-│[-    ][<[const { ][-std::sync::atomic::][<AtomicU64::new(0) }; 6];]
  267  271   │
  268  272   │pub fn dp_pairing(
  269  273   │    h: &Hunk,
@@ -5415,7 +5415,7 @@
  439  443 ╭~│    let num_threads = [-std::thread::]available_parallelism()[>.map(|n| n.get()).unwrap_or(4).min(8);]
  440      │-│[-        ][<.map(|n| n.get())]
  441      │-│[-        ][<.unwrap_or(4)]
- 442      │-│[-        ][<.min(8);]
+ 442      ╰-│[-        ][<.min(8);]
  443  444   │    let counter = Arc::new(AtomicUsize::new(0));
  444  445   │
  445  446   │    let mut handles = Vec::new();
@@ -5796,7 +5796,7 @@
         2 │+│    fs,
         3 │+│    io::{self, Write},
         4 │+│[+    ][>sync::{Arc, Mutex][+, MutexGuard},]
-        5 │+│[>};]
+        5 ╰+│[>};]
    2    6   │
    3    7   │use tracing::{info, info_span};
    4    8   │use tracing_subscriber::fmt::MakeWriter;
@@ -6468,7 +6468,7 @@
 1365      │-│[-        ][<("Add", "5"),]
 1366      │-│        ("Common", "..="),
 1367      │-│[-        ][<("Del", "17")][-,]
-1368      │-│[-    ][<] {]
+1368      ╰-│[-    ][<] {]
 1369 1367   │        assert!(
 1370 1368   │            rendered.contains(&(want.0.to_string(), want.1.to_string())),
 1371 1369   │            "cached row must render the profiled split form, missing {want:?}"
@@ -6519,7 +6519,7 @@
 1449 1447   │    assert_eq!(rs_rows.len(), 3);
 1450 1448   │
 1451 1449 ╭~│    // Doc comment Header row: /// is [-syntaxComment][+com], pipes [-muted][+table borders],[- ][<headers]
-1452 1450 │~│    // [-mdItalic][>headers][+ table_header] with SGR 14
+1452 1450 ╰~│    // [-mdItalic][>headers][+ table_header] with SGR 14
 1453 1451   │    let rs_header_runs = &rs_rows[0].runs;
 1454 1452  ~│    assert_eq!(rs_header_runs[0].color[-.as_deref()], [-Some("syntaxComment")][+TokenColor::Comment]);
 1455 1453   │    assert_eq!(rs_header_runs[0].text.as_ref(), "///");
@@ -6714,7 +6714,7 @@
  214  216   │fn test_default_worker_count() {
  215  217 ╭~│    let cpus = [-std::thread::]available_parallelism()[>.map(|p| p.get()).unwrap_or(4);]
  216      │-│[-        ][<.map(|p| p.get())]
- 217      │-│[-        ][<.unwrap_or(4);]
+ 217      ╰-│[-        ][<.unwrap_or(4);]
  218  218   │    let expected = (cpus * 3 / 4).max(1);
  219  219   │    assert_eq!(default_worker_count(), expected);
  220  220   │}
@@ -6919,7 +6919,7 @@
  506      ╭-│[-    ][<assert_eq!(]
  507      │-│[-        ][<tuples6,]
  508  506 │~│[-    ]    [>assert_eq!(tuples6,][+ ]vec![(RunKind::Add, "old_"), (RunKind::[-Common][+Ctx], "row")][>);]
- 509      │-│[-    ][<);]
+ 509      ╰-│[-    ][<);]
  510  507   │}
  511  508   │
  512  509   │#[test]
@@ -6949,7 +6949,7 @@
    7    7 ╭~│use std::[<io::{BufRead, Write};][+{]
         8 │+│[+    ][>io::{][+self, ][>BufRead, Write][+},]
         9 │+│    ops,
-       10 │+│[>};]
+       10 ╰+│[>};]
    8   11   │
    9   12   │use serde::{Deserialize, Serialize};
   10   13   │
@@ -7090,7 +7090,7 @@
        11 │+│[+    ][>borrow::Cow,]
        12 │+│    cmp,
        13 │+│[+    ][>fmt::][+{self, ][>Write][+},]
-       14 │+│[>};]
+       14 ╰+│[>};]
   11   15   │
        16  +│use diffuse_syntax::color::TokenColor;
   12   17   │use unicode_segmentation::UnicodeSegmentation;
@@ -7477,7 +7477,7 @@
   56   53   │                            new_line: Some(2),
   57       -│                            spans: Spans::default(),
   58   54 ╭~│                            runs: vec![[<OutputRun {]
-       55 │+│[+                                ][>OutputRun {]
+       55 ╰+│[+                                ][>OutputRun {]
        56  +│                                    kind: RunKind::Del,
        57  +│                                    color: TokenColor::String,
        58  +│                                    sgr: None,
@@ -7489,7 +7489,7 @@
   61   64   │[+    ]                                sgr: None,
   62   65   │[+    ]                                text: "    println!(\\"Hello diffuse!\\");".into(),
        66 ╭+│[+                                ][>}][+,]
-  63   67 │~│                            [<}]],
+  63   67 ╰~│                            [<}]],
   64       -│                            del_text: Some("    println!(\\"Hello World!\\");".to_string()),
   65   68   │                            wholesale: false,
   66   69   │                            group: None,
@@ -8560,7 +8560,7 @@
        58 │+│[+            ][>row_kind,]
        59 │+│[+            ][>Some(tok_kind),]
        60 │+│[+            ][>Some(9)][+,]
-       61 │+│[+        ][>);]
+       61 ╰+│[+        ][>);]
   52   62   │        assert!(
   53   63   │            tok.starts_with("\\x1b[2;9m"),
   54   64   │            "must emit dim + strike stacked SGR for {row_kind}: {tok:?}"
@@ -9273,7 +9273,7 @@
  201      │-│[-                ][<r.text][-.clone][<()]
  202      │-│[-            ][<} else {]
  203      │-│[-                ][<r.][-del][<_text][-.as_deref().unwrap_or(&r.text).to_string][<()]
- 204      │-│[-            ][<};]
+ 204      ╰-│[-            ][<};]
  205  201   │            (file.path.clone(), c, c, is_new, Some(text))
  206  202   │        };
  207  203   │        self.note_id_counter += 1;
@@ -9424,7 +9424,7 @@
         3 │+│[+    ][>fs,]
         4 │+│[+    ][>path::Path][+,]
         5 │+│    time::{Duration, Instant},
-        6 │+│[>};]
+        6 ╰+│[>};]
    2    7   │
    3    8   │use ratatui::{Terminal, backend::TestBackend};
    4    9   │
@@ -9465,7 +9465,7 @@
 1234 1235   │        }
 1235 1236   │    }
 1236      ╭-│[-    ][<let new_content: ][-std::collections::][<HashMap<String, String> =]
-1237 1237 │~│[-    ]    [>let new_content: HashMap<String, String> =][+ ][("cache.rs".to_string(), new_lines.join("\\n"))]
+1237 1237 ╰~│[-    ]    [>let new_content: HashMap<String, String> =][+ ][("cache.rs".to_string(), new_lines.join("\\n"))]
 1238 1238   │[-    ]        .into_iter()
 1239 1239   │[-    ]        .collect();
 1240 1240   │    let output = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
@@ -9639,7 +9639,7 @@
   26      ╭-│[<#[command(]
   27      │-│[-    ][<name = "][-diffuse-][<harvest",]
   28   27 │~│[-    ][>#[command(name = "harvest",][+ ]about = "Harvest git diffs into golden fixtures"[>)]]
-  29      │-│[<)]]
+  29      ╰-│[<)]]
   30   28   │struct Args {
   31   29   │    /// Git revision or range (e.g. HEAD~1..HEAD, main..feature, HEAD).
   32   30   │    /// Use the literal `WORKTREE` to diff the working tree against HEAD
@@ -9764,7 +9764,7 @@
   54   57   │[+    ]                        sgr: None,
   55   58   │[+    ]                        text: "    println!(\\"hello\\");".into(),
        59 ╭+│[+                        ][>}][+,]
-  56   60 │~│                    [<}]],
+  56   60 ╰~│                    [<}]],
   57   61   │                    wholesale: false,
   58   62   │                    group: None,
   59   63   │                },
@@ -9874,7 +9874,7 @@
       588 │+│                sgr: None,
       589 │+│                text: "mod text".into(),
       590 │+│            },
-      591 │+│[+        ][>],]
+      591 ╰+│[+        ][>],]
  582  592   │        wholesale: false,
  583  593   │        group: Some(RowGroup::Anchor),
  584  594   │    };
@@ -10358,7 +10358,7 @@
         8 │+│[+        ][>parse::RowKind,]
         9 │+│[+        ][>pipeline::run_pipeline_full,]
        10 │+│[+        ][>wire::][+{OutputRun, ][>PipelineOutput][+},]
-       11 │+│[+    ][>},]
+       11 ╰+│[+    ][>},]
    6   12   │    view::{truncate_pad, visible_width},
    7   13   │};
    8   14   │
@@ -10383,7 +10383,7 @@
         5 │+│        merge::RunKind,
         6 │+│[+        ][>pipeline::run_pipeline_full,]
         7 │+│[+        ][>wire::][+{OutputRun, ][>PipelineOutput][+},]
-        8 │+│[+    ][>},]
+        8 ╰+│[+    ][>},]
    4    9   │};
    5   10   │
    6   11   │fn sample_output() -> PipelineOutput {
@@ -10483,7 +10483,7 @@
         3 │+│    merge::RunKind,
         4 │+│[+    ][>parse::RowKind][+,]
         5 │+│    wire::{OutputRow, OutputRun},
-        6 │+│[+}][>;]
+        6 ╰+│[+}][>;]
    3    7   │use ratatui::{Terminal, backend::TestBackend};
    4    8   │
    5    9   │#[test]

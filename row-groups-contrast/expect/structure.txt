@@ -117,7 +117,7 @@
  718      │-│[-                        ][<new_line.num,]
  719  731 │~│[-    ]                    [>AddLine::with_spans(new_line.num,][+ ]new_line.text.clone(),[+ ][>spans.clone())]
  720      │-│[-                        ][<spans.clone(][-),]
- 721      │-│[-                    ][<))]
+ 721      ╰-│[-                    ][<))]
  722  732   │                } else {
  723  733  ~│                    [-Row::MovTgt(]new_line.clone()[-)]
       734  +│                };
@@ -263,7 +263,7 @@
       333 │+│[+                let mut add = ][>AddLine::new(del_line.num, del_line.text.clone())][+;]
       334 │+│                add.group = del_line.group;
       335 │+│                Row::Add(add)
-      336 │+│            }
+      336 ╰+│            }
  293  337 ╭~│            Row::Add(add_line) => [-Row::Del(DelLine::new(][+{]
       338 │+│                let mut del = DelLine::new(
  294  339 │ │[+    ]                add_line.num,
@@ -276,7 +276,7 @@
       345 │+│[+                ][>)][+;]
       346 │+│                del.group = add_line.group;
       347 │+│[+                Row::Del(del][>)]
-      348 │+│            }
+      348 ╰+│            }
  301  349  ~│            Row::Mod { old_line, new_line } => [-Row::Mod ]{
  302  350  ~│                [+let mut ]old[-_line:][+ =] DelLine::new(new_line.num, new_line.text.clone())[-,][+;]
       351  +│                old.group = new_line.group;
@@ -295,7 +295,7 @@
       364 │+│[+                let mut add = ][>AddLine::new(del_line.num, del_line.text.clone())][+;]
       365 │+│                add.group = del_line.group;
       366 │+│[+                ][>Row::MovTgt(][+add][>)]
-      367 │+│            }
+      367 ╰+│            }
  310  368 ╭~│            Row::MovTgt(add_line) => [-Row::MovSrc(DelLine::new(][+{]
       369 │+│                let mut del = DelLine::new(
  311  370 │ │[+    ]                add_line.num,
@@ -308,7 +308,7 @@
       376 │+│[+                ][>)][+;]
       377 │+│                del.group = add_line.group;
       378 │+│[+                Row::MovSrc(del][>)]
-      379 │+│            }
+      379 ╰+│            }
  318  380   │            Row::Sep(s) => Row::Sep(s.clone()),
  319  381   │        }
  320  382   │    }
@@ -487,7 +487,7 @@
  773      │-│                        &r.text,
  774      │-│                        del_text,
  775      │-│                        r.spans.clone(),
- 776      │-│[-                    )][<)]
+ 776      ╰-│[-                    )][<)]
  777  785   │                }
  778  786   │            },
  779  787   │            RowKind::File | RowKind::Sep => {

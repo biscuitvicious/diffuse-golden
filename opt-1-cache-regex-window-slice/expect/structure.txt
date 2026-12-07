@@ -36,7 +36,7 @@
   14   14 ╭~│use crate::similarity::{[<content_char_len, is_comment_line, line_similarity_parts};]
        15 │+│[+    LineTokens, TokenInterner, ][>content_char_len, is_comment_line, line_similarity_parts][+_tokens,]
        16 │+│    sim_window,
-       17 │+│[>};]
+       17 ╰+│[>};]
   15   18   │use crate::tail::{fn_of, is_tail_before_closing};
   16   19   │use std::collections::{HashMap, HashSet};
   17   20   │
@@ -99,7 +99,7 @@
       142  +│        tok_prefix.push(0);
  101  143   │        for &ai in &run {
  102  144 ╭~│            let [-last][+at] = [-*][<content_prefix][-.last][+add_tokens.get]([+&ai]).unwrap();
-      145 │+│[+            ][>content_prefix]
+      145 ╰+│[+            ][>content_prefix]
  103  146  ~│[+    ]            [+.push(*]content_prefix.[-push(]last[+().unwrap()] + content_char_len(&h.rows[ai].text));
       147  +│            chars_prefix.push(*chars_prefix.last().unwrap() + at.chars);
       148  +│            ids.extend_from_slice(&at.ids);
@@ -305,7 +305,7 @@
       386 │+│                        &nt_trimmed,
       387 │+│                        &interner.ws,
       388 │+│                        &interner.alnum,
-      389 │+│[+                    )][>;]
+      389 ╰+│[+                    )][>;]
  283  390   │                    if sim >= 0.25 {
  284  391   │                        best_run = Some(win.to_vec());
  285  392   │                        best_run_len = w;
@@ -558,7 +558,7 @@
  202  202   │        OnceLock::new();
       203 ╭+│    // The key: the profile's feature flags (the regex depends on them —
  203  204 │~│    // [-(][+comment kinds). ]The TS caches per profile; [-the profile set is small and fixed — ]a[+ ][>per-][+flags ][>code works the]
- 204      │-│[-    // ][<per-][-lang ][<code ][-key ][<works the][- same.)]
+ 204      ╰-│[-    // ][<per-][-lang ][<code ][-key ][<works the][- same.)]
       205  +│    // same. THE CACHE MUST BE USED — the regex compile is expensive and the
       206  +│    // classify runs per row (and per merged fragment).
       207  +│    let key = (u8::from(profile.hash_comment))

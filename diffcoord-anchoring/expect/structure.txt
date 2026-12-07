@@ -131,13 +131,13 @@
   37   92   │///
   38   93   │/// File notes attach to the file as a whole and render on the file header
   39   94 ╭~│/// banner; line notes attach to a [-1-indexed line range on one side of the][>diff][+ row coordinate][> and re-anchor by content]
-  40   95 │~│/// [<diff and re-anchor by content][- ]hash across reloads.
+  40   95 ╰~│/// [<diff and re-anchor by content][- ]hash across reloads.
   41   96   │#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
   42      ╭-│[<#[serde(]
   43      │-│[-    ][<tag = "kind",]
   44   97 │~│[-    ][>#[serde(tag = "kind",][+ ]rename_all = "camelCase"[-,][>)]]
   45      │-│    rename_all_fields = "camelCase"
-  46      │-│[<)]]
+  46      ╰-│[<)]]
        98  +│#[derive(Default)]
   47   99   │pub enum NoteLocation {
   48  100   │    /// The file as a whole; rendered on the file header banner.
@@ -152,7 +152,7 @@
   55      │-│        start: u32,
   56      │-│        /// Last line of the range (1-indexed, inclusive).
   57      │-│        end: u32,
-  58      │-│[-    ][<},]
+  58      ╰-│[-    ][<},]
   59       -│}
   60       -│
   61       -│impl Default for NoteLocation {
@@ -215,7 +215,7 @@
  106      │-│                side: Side::New,
  107      │-│[-                ][<start][-,]
  108      │-│                end,
- 109      │-│[-            ][<} => Some(][-(start.min(end), start.max(end))][<),]
+ 109      ╰-│[-            ][<} => Some(][-(start.min(end), start.max(end))][<),]
  110       -│            _ => None,
  111  138   │        }
  112  139   │    }
@@ -881,7 +881,7 @@
      1007  +│            }
      1008  +│        };
      1009 ╭+│[+        let ][>(n_start, n_end)][+ = note_range;]
- 776 1010 │~│[-    ]        [-.is_none_or][<(][-|(_, ][<n_start, n_end)][-| ]n_end < start || n_start > end[-)]
+ 776 1010 ╰~│[-    ]        [-.is_none_or][<(][-|(_, ][<n_start, n_end)][-| ]n_end < start || n_start > end[-)]
  777 1011   │    });
  778 1012   │    let removed = before - list.len();
  779 1013   │    if list.is_empty() {
@@ -1576,7 +1576,7 @@
    6    6 ╭~│use diffuse_core::{[<notes::NoteStatus,][- ][<wire::OutputNote};]
         7 │+│[+    ][>notes::NoteStatus,]
         8 │+│[+    ][>wire::][+{][>OutputNote][+, OutputRow},]
-        9 │+│[>};]
+        9 ╰+│[>};]
    7   10   │
    8   11   │use crate::{
    9   12   │    ansi::{Color, ColorExt, FG_RESET, strip_ansi},
@@ -1722,7 +1722,7 @@
  165  164   │        let theme = DiffuseTheme::DEFAULT;
  166  165   │        let note = "- line one\\n- line two\\n- line three";
  167      ╭-│[-        ][<let lines =]
- 168  166 │~│[-    ]        [>let lines =][+ ]render_note_callout_lines(NoteStatus::Open, note, [-None][+&[]], false, true, &theme, 80);
+ 168  166 ╰~│[-    ]        [>let lines =][+ ]render_note_callout_lines(NoteStatus::Open, note, [-None][+&[]], false, true, &theme, 80);
  169  167   │        assert_eq!(lines.len(), 3);
  170  168   │        let plain: Vec<_> = lines.iter().map(|l| strip_ansi(l).to_string()).collect();
  171  169   │        assert!(plain[0].starts_with("▌███ 💬 • line one"));
@@ -1805,7 +1805,7 @@
  249  189   │            file: "foo.rs".to_string(),
  250  190 ╭~│            location: diffuse_core::notes::NoteLocation::line([<diffuse_core::notes::][-Side::New, 1, 1][<),]
       191 │+│[+                ][>diffuse_core::notes::][+DiffCoord::new_side(1),]
-      192 │+│[+            ][>),]
+      192 ╰+│[+            ][>),]
  251  193   │            text: "test note content".to_string(),
  252  194   │            created_at: 100,
  253  195   │            runs: vec![],
@@ -2008,7 +2008,7 @@
       271 │+│        sel.start.new_line_num.map(|n| n.get()) < sel.end.new_line_num.map(|n| n.get())
       272 │+│[+            || ][>sel.start][+.old_line_num.map(|n| n.get()) ][>< sel.end][+.old_line_num.map(|n| n.get()),]
       273 │+│        "range must span two rows"
-      274 │+│[+    ][>);]
+      274 ╰+│[+    ][>);]
  271  275   │
  272  276   │    let frame = state.render_frame(100, 30);
  273  277   │    assert!(
@@ -2173,7 +2173,7 @@
  755  752   │    )]
  756  753   │    Add {
  757  754 ╭~│        /// Target file path, optionally with [-line range][+new-side coordinates] (e.g.[- ][<`src/lib.rs`,]
- 758  755 │~│        /// [>`src/lib.rs`,][+ ]`src/lib.rs:42`, `src/lib.rs:[-42-45][+10-25]`)
+ 758  755 ╰~│        /// [>`src/lib.rs`,][+ ]`src/lib.rs:42`, `src/lib.rs:[-42-45][+10-25]`)
  759  756   │        #[arg(
  760  757   │            value_name = "TARGET",
  761  758   │            value_hint = clap::ValueHint::AnyPath,
@@ -2710,13 +2710,13 @@
  145      │-│                        Some((_, start, end)) if start == end => format!("{}", start),
  146      │-│                        Some((_, start, end)) => format!("{}-{}", start, end),
  147      │-│                        None => "file".to_string(),
- 148      │-│[-                    }][<;]
+ 148      ╰-│[-                    }][<;]
  149  320   │                    println!("### {glyph} `{file}:{lines}` (`{}`)\\n", note.id);
  150  321  ~│                    if show_source && [-let Some(ref src) = ][+!]note.[-source_lines][+original_source_rows.is_empty()] {
  151  322 ╭~│                        println!([<"```\\n{][-src][<}\\n```\\n");]
       323 │+│[+                            ][>"```\\n{}\\n```\\n"][+,]
       324 │+│                            plain_row_texts(&note.original_source_rows)
-      325 │+│[+                        ][>);]
+      325 ╰+│[+                        ][>);]
  152  326   │                    }
  153  327   │                    println!("{}\\n", note.text);
  154  328   │                }
@@ -2730,7 +2730,7 @@
  174      │-│                    Some((_, start, end)) if start == end => format!("{}", start),
  175      │-│                    Some((_, start, end)) => format!("{}-{}", start, end),
  176      │-│                    None => "file".to_string(),
- 177      │-│[-                }][<;]
+ 177      ╰-│[-                }][<;]
  178  348   │                if use_color {
  179  349   │                    let glyph_color = match note.status {
  180  350   │                        NoteStatus::Open => "\\x1b[38;5;214m",
@@ -3154,7 +3154,7 @@
       660  +│            } else {
       661  +│                println!(
  430  662 ╭~│                    "Created note {[<note_id]} on {[-file_path]}:{[-range_str]} [-({side_str}) ][{:?}] {}",
-      663 │+│[+                    ][>note_id][+,]
+      663 ╰+│[+                    ][>note_id][+,]
       664  +│                    final_note.file,
       665  +│                    final_note.location.label(),
  431  666   │                    status_val,
@@ -3170,7 +3170,7 @@
  459      │-│                    Some((_, start, end)) if start == end => format!("{}", start),
  460      │-│                    Some((_, start, end)) => format!("{}-{}", start, end),
  461      │-│                    None => "file".to_string(),
- 462      │-│[-                }][<;]
+ 462      ╰-│[-                }][<;]
  463  694   │                println!("### {glyph} `{file}:{lines}` (`{}`)\\n", note.id);
  464  695   │                println!("- **Status**: {glyph} {:?}", note.status);
  465  696  ~│                println!("- **Location**: {[-:?]}", note.location[+.label()]);
@@ -3179,7 +3179,7 @@
  468  699 ╭~│                    println!([<"\\n```\\n{][-src][<}\\n```\\n");]
       700 │+│[+                        ][>"\\n```\\n{}\\n```\\n"][+,]
       701 │+│                        plain_row_texts(&note.original_source_rows)
-      702 │+│[+                    ][>);]
+      702 ╰+│[+                    ][>);]
  469  703   │                }
  470  704   │                println!("\\n{}", note.text);
  471  705   │                return Ok(());
@@ -3189,7 +3189,7 @@
  475      │-│                Some((_, start, end)) if start == end => format!("{}", start),
  476      │-│                Some((_, start, end)) => format!("{}-{}", start, end),
  477      │-│                None => "file".to_string(),
- 478      │-│[-            }][<;]
+ 478      ╰-│[-            }][<;]
  479  709   │            println!("Note:     {}", note.id);
  480  710   │            println!("Status:   {} {:?}", note.status.glyph(), note.status);
  481  711  ~│            println!("File:     {file}:{lines}[- ({:?})]"[-, note.location]);
@@ -3290,7 +3290,7 @@
  966  968 │~│[+    ]    [<use diffuse::core::]notes::{NoteStatus, NotesDB, ReviewNote, add_note, load_notes, save_notes}[<;][+,]
       969 │+│        parse::RowKind,
       970 │+│        wire::{OutputRow, OutputRun},
-      971 │+│[+    }][>;]
+      971 ╰+│[+    }][>;]
  967  972   │
  968  973   │    let dir = tempfile::tempdir().unwrap();
  969  974   │    let notes_path = dir.path().join("notes.json");
@@ -3310,7 +3310,7 @@
  974  988   │        file: "src/lib.rs".into(),
  975  989 ╭~│        location: diffuse::core::notes::NoteLocation::line([<diffuse::core::notes::][-Side::New, 10, 10][<),]
       990 │+│[+            ][>diffuse::core::notes::][+DiffCoord::new_side(10),]
-      991 │+│[+        ][>),]
+      991 ╰+│[+        ][>),]
  976  992   │        text: "Fix this issue".into(),
  977  993   │        created_at: 1000,
  978  994  ~│        [-line][+content]_hash: None,
@@ -3323,7 +3323,7 @@
  984 1000   │        file: "src/lib.rs".into(),
  985 1001 ╭~│        location: diffuse::core::notes::NoteLocation::line([<diffuse::core::notes::][-Side::New, 20, 20][<),]
      1002 │+│[+            ][>diffuse::core::notes::][+DiffCoord::new_side(20),]
-     1003 │+│[+        ][>),]
+     1003 ╰+│[+        ][>),]
  986 1004   │        text: "Working on refactor".into(),
  987 1005   │        created_at: 1001,
  988 1006  ~│        [-line][+content]_hash: None,
@@ -3336,7 +3336,7 @@
  994 1012   │        file: "src/main.rs".into(),
  995 1013 ╭~│        location: diffuse::core::notes::NoteLocation::line([<diffuse::core::notes::][-Side::New, 30, 30][<),]
      1014 │+│[+            ][>diffuse::core::notes::][+DiffCoord::new_side(30),]
-     1015 │+│[+        ][>),]
+     1015 ╰+│[+        ][>),]
  996 1016   │        text: "Already resolved".into(),
  997 1017   │        created_at: 1002,
  998 1018  ~│        [-line][+content]_hash: None,
@@ -3480,7 +3480,7 @@
      1362 │+│[+        ][>Some(0)][+,]
      1363 │+│        "stderr: {}",
      1364 │+│        String::from_utf8_lossy(&out3.stderr)
-     1365 │+│[+    ][>);]
+     1365 ╰+│[+    ][>);]
 1313 1366   │    let db = load_notes(&notes_path);
      1367  +│    let key = db.keys().find(|k| k.starts_with("test-repo")).unwrap();
 1314 1368  ~│    let notes = db.get([-"test-repo"][+key]).unwrap().get("foo.rs").unwrap();
@@ -3558,7 +3558,7 @@
 1396 1470   │        file: "src/a.txt".into(),
 1397 1471 ╭~│        location: diffuse::core::notes::NoteLocation::line([<diffuse::core::notes::][-Side::New, 1, 1][<),]
      1472 │+│[+            ][>diffuse::core::notes::][+DiffCoord::new_side(1),]
-     1473 │+│[+        ][>),]
+     1473 ╰+│[+        ][>),]
 1398 1474   │        text: "Note on c1 file a".into(),
 1399 1475   │        created_at: 100,
 1400 1476   │        status: NoteStatus::Open,
@@ -3569,7 +3569,7 @@
 1405 1481   │        file: "src/b.txt".into(),
 1406 1482 ╭~│        location: diffuse::core::notes::NoteLocation::line([<diffuse::core::notes::][-Side::New, 1, 1][<),]
      1483 │+│[+            ][>diffuse::core::notes::][+DiffCoord::new_side(1),]
-     1484 │+│[+        ][>),]
+     1484 ╰+│[+        ][>),]
 1407 1485   │        text: "Note on c1 file b".into(),
 1408 1486   │        created_at: 101,
 1409 1487   │        status: NoteStatus::Open,
@@ -3581,7 +3581,7 @@
 1418 1496   │        file: "src/a.txt".into(),
 1419 1497 ╭~│        location: diffuse::core::notes::NoteLocation::line([<diffuse::core::notes::][-Side::New, 1, 1][<),]
      1498 │+│[+            ][>diffuse::core::notes::][+DiffCoord::new_side(1),]
-     1499 │+│[+        ][>),]
+     1499 ╰+│[+        ][>),]
 1420 1500   │        text: "Note on c2 file a".into(),
 1421 1501   │        created_at: 200,
 1422 1502   │        status: NoteStatus::Open,
@@ -3592,7 +3592,7 @@
 1427 1507   │        file: "doc/readme.txt".into(),
 1428 1508 ╭~│        location: diffuse::core::notes::NoteLocation::line([<diffuse::core::notes::][-Side::New, 1, 1][<),]
      1509 │+│[+            ][>diffuse::core::notes::][+DiffCoord::new_side(1),]
-     1510 │+│[+        ][>),]
+     1510 ╰+│[+        ][>),]
 1429 1511   │        text: "Note on c2 doc".into(),
 1430 1512   │        created_at: 201,
 1431 1513   │        status: NoteStatus::Open,
@@ -3904,7 +3904,7 @@
  591  566 ╭~│        location: crate::notes::NoteLocation::[-line(crate::notes::Side::New, 2, 4)][<,][+Range {]
       567 │+│            start: DiffCoord::from_row(&ctx2).unwrap(),
       568 │+│            end: DiffCoord::from_row(&ctx4).unwrap(),
-      569 │+│[+        }][>,]
+      569 ╰+│[+        }][>,]
  592  570   │        text: "check function".into(),
  593       -│        line_hash: Some(multi1),
       571  +│        original_source_rows: vec![ctx2.clone(), ctx3.clone(), ctx4.clone()],
@@ -3925,7 +3925,7 @@
  607  586 ╭~│    assert!(!note_anchors_in_[-file][+context_lines]([<&note_multi,][- ][<&file_lines_modified));]
       587 │+│[+        ][>&note_multi,]
       588 │+│[+        ][>&file_lines_modified]
-      589 │+│[+    ][>));]
+      589 ╰+│[+    ][>));]
  608  590   │
  609  591  ~│    // Out of bounds -> [-must fail to anchor][+gate fails]
  610  592   │    let short_file = vec!["// header".to_string(), "fn foo() {".to_string()];
@@ -4449,7 +4449,7 @@
 1009 1272 ╭~│    assert_eq!([+new_only.label(), "42"][>);]
 1010      │-│        extract_source_lines(content, 2, 4),
 1011      │-│        Some("line 2\\nline 3\\nline 4".into())
-1012      │-│[-    ][<);]
+1012      ╰-│[-    ][<);]
 1013       -│    // Full content
 1014       -│    assert_eq!(extract_source_lines(content, 1, 5), Some(content.into()));
 1015       -│    // End clamped to EOF
@@ -4461,7 +4461,7 @@
 1016 1278 ╭~│    assert_eq!([+both_same.label(), "15"][>);]
 1017      │-│        extract_source_lines(content, 4, 10),
 1018      │-│        Some("line 4\\nline 5".into())
-1019      │-│[-    ][<);]
+1019      ╰-│[-    ][<);]
 1020       -│    // Out of bounds
      1279  +│    assert_eq!(NoteLocation::line(both_same).label(), "15");
      1280  +│
@@ -4516,7 +4516,7 @@
 1040 1318 ╭~│    assert_eq!([+NoteLocation::File.label(), "file"][>);]
 1041      │-│        rel_lines,
 1042      │-│        Some("fn main() {\\n    println!(\\"hello\\");".into())
-1043      │-│[-    ][<);]
+1043      ╰-│[-    ][<);]
 1044 1319   │
 1045       -│    // Non-existent file
 1046       -│    let missing = synthesize_source_lines(Some(tmp.path()), "nonexistent.rs", Side::New, 1, 1);
@@ -4664,7 +4664,7 @@
 1256 1251   │    );
 1257 1252   │
 1258 1253 ╭~│    // 4. [-Legacy note][+Note] without [-line][+a content]_hash on an existing line -> kept (displayed on[+ ][>file]
-1259 1254 │~│    //    [<file][- ]banner)
+1259 1254 ╰~│    //    [<file][- ]banner)
 1260 1255   │    add_note(
 1261 1256   │        &mut db,
 1262 1257   │        "myrepo",
@@ -4775,7 +4775,7 @@
      1757 │+│        gap_note("note-isolated", "isolated review note", 80, 80, true, |n| {
      1758 │+│            format!("line {n}")
      1759 │+│        }),
-     1760 │+│[+    ][>);]
+     1760 ╰+│[+    ][>);]
 1719 1761   │
 1720 1762   │    let opts = PipelineOptions::default()
 1721 1763   │        .with_notes(Some(db), Some("repo".to_string()))
@@ -4815,7 +4815,7 @@
      1820 │+│            true,
      1821 │+│            |n| format!("line {n}"),
      1822 │+│        ),
-     1823 │+│[+    ][>);]
+     1823 ╰+│[+    ][>);]
 1780 1824   │
 1781 1825   │    let opts = PipelineOptions::default()
 1782 1826   │        .with_notes(Some(db), Some("repo".to_string()))
@@ -4859,14 +4859,14 @@
      1881 │+│        gap_note("note-cluster-1", "cluster 1", 60, 60, true, |n| {
      1882 │+│            format!("line {n}")
      1883 │+│        }),
-     1884 │+│[+    ][>);]
+     1884 ╰+│[+    ][>);]
 1853 1885 ╭~│    add_note([<&mut db,][- ][<"repo",][- note2][<);]
      1886 │+│[+        ][>&mut db,]
      1887 │+│[+        ][>"repo",]
      1888 │+│        gap_note("note-cluster-2", "cluster 2", 65, 65, true, |n| {
      1889 │+│            format!("line {n}")
      1890 │+│        }),
-     1891 │+│[+    ][>);]
+     1891 ╰+│[+    ][>);]
 1854 1892   │
 1855 1893   │    let opts = PipelineOptions::default()
 1856 1894   │        .with_notes(Some(db), Some("repo".to_string()))
@@ -4927,7 +4927,7 @@
      2007 │+│        gap_note("note-old-side", "old side note", 50, 50, false, |n| {
      2008 │+│            format!("old line {n}")
      2009 │+│        }),
-     2010 │+│[+    ][>);]
+     2010 ╰+│[+    ][>);]
 1974 2011   │
 1975 2012   │    let opts = PipelineOptions::default()
 1976 2013   │        .with_notes(Some(db), Some("repo".to_string()))
@@ -4954,7 +4954,7 @@
      2063 │+│        gap_note("note-unique", "clean match", 50, 52, true, |n| {
      2064 │+│            format!("line {n}")
      2065 │+│        }),
-     2066 │+│[+    ][>);]
+     2066 ╰+│[+    ][>);]
 2034 2067   │
 2035 2068   │    let opts = PipelineOptions::default()
 2036 2069   │        .with_notes(Some(db), Some("repo".to_string()))
@@ -4965,7 +4965,7 @@
 2051 2084   │    );
 2052 2085   │
      2086 ╭+│[+    // ][>Note 2: ][+stored rows do][> NOT match ][+the file content -> gate rejects the]
-2053 2087 │~│    // [<Note 2: ][-line_hash does][< NOT match ][-->][+note and] no hunk [+is ]synthesized!
+2053 2087 ╰~│    // [<Note 2: ][-line_hash does][< NOT match ][-->][+note and] no hunk [+is ]synthesized!
 2054       -│    let wrong_hash = crate::notes::LineHash::from_lines(["changed 50", "changed 51", "changed 52"]);
 2055       -│    let note_mismatched = ReviewNote {
 2056       -│        id: "note-mismatched".into(),
@@ -4982,7 +4982,7 @@
      2092 │+│        gap_note("note-mismatched", "mismatch", 50, 52, true, |n| {
      2093 │+│            format!("changed {n}")
      2094 │+│        }),
-     2095 │+│[+    ][>);]
+     2095 ╰+│[+    ][>);]
 2065 2096   │    let opts2 = PipelineOptions::default()
 2066 2097   │        .with_notes(Some(db2), Some("repo".to_string()))
 2067 2098   │        .with_visual_context(4);
@@ -5008,7 +5008,7 @@
  166  166   │            file: "src/lib.rs".to_string(),
  167  167 ╭~│            location: diffuse_core::notes::NoteLocation::line([<diffuse_core::notes::][-Side::New, 1, 1][<),]
       168 │+│[+                ][>diffuse_core::notes::][+DiffCoord::new_side(1),]
-      169 │+│[+            ][>),]
+      169 ╰+│[+            ][>),]
  168  170   │            text: "a note".to_string(),
  169  171   │            created_at: 0,
  170  172   │            runs: vec![],
@@ -5086,7 +5086,7 @@
  448  459   │            file: "src/lib.rs".to_string(),
  449  460 ╭~│            location: diffuse_core::notes::NoteLocation::line([<diffuse_core::notes::][-Side::New, 1, 1][<),]
       461 │+│[+                ][>diffuse_core::notes::][+DiffCoord::new_side(1),]
-      462 │+│[+            ][>),]
+      462 ╰+│[+            ][>),]
  450  463   │            text: "This is a long review note with enough content that it will definitely wrap differently at narrow versus wide widths.".to_string(),
  451  464   │            created_at: 0,
  452  465   │            runs: vec![],
@@ -5218,7 +5218,7 @@
 1010 1007   │            file: "src/main.rs".to_string(),
 1011 1008 ╭~│            location: diffuse_core::notes::NoteLocation::line([<diffuse_core::notes::][-Side::New, 2, 2][<),]
      1009 │+│[+                ][>diffuse_core::notes::][+DiffCoord::new_side(2),]
-     1010 │+│[+            ][>),]
+     1010 ╰+│[+            ][>),]
 1012 1011   │            text: "Open comment".to_string(),
 1013 1012   │            created_at: 100,
 1014 1013   │            runs: vec![],
@@ -5232,7 +5232,7 @@
 1021 1020   │            file: "src/main.rs".to_string(),
 1022 1021 ╭~│            location: diffuse_core::notes::NoteLocation::line([<diffuse_core::notes::][-Side::New, 5, 5][<),]
      1022 │+│[+                ][>diffuse_core::notes::][+DiffCoord::new_side(5),]
-     1023 │+│[+            ][>),]
+     1023 ╰+│[+            ][>),]
 1023 1024   │            text: "In progress comment".to_string(),
 1024 1025   │            created_at: 200,
 1025 1026   │            runs: vec![],
@@ -5246,7 +5246,7 @@
 1032 1033   │            file: "src/main.rs".to_string(),
 1033 1034 ╭~│            location: diffuse_core::notes::NoteLocation::line([<diffuse_core::notes::][-Side::New, 8, 8][<),]
      1035 │+│[+                ][>diffuse_core::notes::][+DiffCoord::new_side(8),]
-     1036 │+│[+            ][>),]
+     1036 ╰+│[+            ][>),]
 1034 1037   │            text: "Resolved comment".to_string(),
 1035 1038   │            created_at: 300,
 1036 1039   │            runs: vec![],
@@ -5265,7 +5265,7 @@
 1067 1070   │        file: "src/main.rs".to_string(),
 1068 1071 ╭~│        location: diffuse_core::notes::NoteLocation::line([<diffuse_core::notes::][-Side::New, 2, 2][<),]
      1072 │+│[+            ][>diffuse_core::notes::][+DiffCoord::new_side(2),]
-     1073 │+│[+        ][>),]
+     1073 ╰+│[+        ][>),]
 1069 1074   │        text: "Open comment".to_string(),
 1070 1075   │        created_at: 100,
 1071 1076   │        runs: vec![],
@@ -5290,7 +5290,7 @@
 1096 1101 ╭~│        location: diffuse_core::notes::NoteLocation::[-line][+range]([<diffuse_core::notes::][-Side::New, 2, 3][<),]
      1102 │+│            diffuse_core::notes::DiffCoord::new_side(2),
      1103 │+│[+            ][>diffuse_core::notes::][+DiffCoord::new_side(3),]
-     1104 │+│[+        ][>),]
+     1104 ╰+│[+        ][>),]
 1097 1105   │        text: "Quoted review note".to_string(),
 1098 1106   │        created_at: 100,
 1099 1107   │        runs: vec![],
@@ -5440,7 +5440,7 @@
    7    7   │use crate::core::notes::{
    8    8  ~│    [+DiffCoord, ]LineHash, [+NoteLocation, ]NotesDB, ReviewNote, [-Side, ]add_note, note_anchors_in_[-file, note_runs, notes_for_file][+rows],
    9    9 ╭~│    [+note_runs, notes_for_file, ]now_millis, remove_note_by_id, remove_notes_in_range, save_notes,[- ][<update_note_text,]
-       10 │+│[+    ][>update_note_text,]
+       10 ╰+│[+    ][>update_note_text,]
   10   11   │};
   11   12   │
   12   13   │use super::AppState;
@@ -5452,7 +5452,7 @@
  109  110   │/// Apply cursor focus highlight to a rendered note callout line: switches the
  110  111 ╭~│/// left-edge stripe from [-amber][+the status color] to active cyan, and if[- ][<`is_current_line` is]
  111  112 │~│/// [>`is_current_line` is][+ ]true, highlights the line background with cursor[- ][<background (`Fixed(237)`).]
-      113 │+│[+/// ][>background (`Fixed(237)`).]
+      113 ╰+│[+/// ][>background (`Fixed(237)`).]
  112  114   │pub(crate) fn style_focused_note_line(nline: &str, is_current_line: bool) -> String {
  113  115   │    let gutter_fg = crate::render::Color::Rgb(220, 220, 20).fg_code();
  114  116   │    let glyph_fg = crate::render::Color::Fixed(255).fg_code();
@@ -5516,7 +5516,7 @@
  237  247   │            return Err("note to edit not found");
  238  248   │        }
  239      ╭-│[-        ][<let (file,][- start, end, is_new,][< selected_][-lines, source_lines][<) =]
- 240  249 │~│[-    ]        [>let (file, selected_][+rows][>) =][+ ]if let Some(sel) = self.compute_selection() {
+ 240  249 ╰~│[-    ]        [>let (file, selected_][+rows][>) =][+ ]if let Some(sel) = self.compute_selection() {
  241  250   │[-    ]            let file = self
  242  251   │[-    ]                .output
  243  252   │[-    ]                .files
@@ -5559,7 +5559,7 @@
  275      │-│                    sel.side_is_new,
  276      │-│                    selected_lines,
  277      │-│                    source,
- 278      │-│[-                ][<)]
+ 278      ╰-│[-                ][<)]
  279  264   │[-    ]        } else {
  280  265   │[-    ]            let Some(file) = self.current_file() else {
  281  266   │[-    ]                return Err("no current file");
@@ -5588,7 +5588,7 @@
  302      │-│                        is_new,
  303      │-│[-                        ][<vec![][-text][<.clone()]][-,]
  304      │-│                        Some(text),
- 305      │-│[-                    ][<)]
+ 305      ╰-│[-                    ][<)]
  306  282   │[-    ]            }
  307  283   │[-    ]        };
  308  284   │        self.note_id_counter += 1;
@@ -5601,7 +5601,7 @@
  313      │-│            ))
  314      │-│        } else {
  315      │-│            None
- 316      │-│[-        }][<;]
+ 316      ╰-│[-        }][<;]
  317  289   │        let note_file = file.clone();
       290  +│        // Build location from the row coords: both old and new are captured
       291  +│        // where the row carries them. Single row → Line; multi-row → Range;
@@ -5719,7 +5719,7 @@
  618  618   │                    }
  619  619   │                }
  620  620 ╭~│                if old_note.text != new_note.text [-|| old_note.source_lines != new_note.source_lines][>{]
- 621      │-│[-                ][<{]
+ 621      ╰-│[-                ][<{]
  622  621   │                    summary.edited += 1;
  623  622   │                }
  624  623   │            } else {
@@ -5733,7 +5733,7 @@
       689  +│    /// output rows (exact both-side coordinate match plus complete hash), and
       690  +│    /// the flat row whose coordinates exactly match the note's end coordinate
  690  691 ╭~│    /// [+receives ]the [-row index corresponding to `note.end`][+callout]. Otherwise, [+the note ]falls back to[+ ][>the file]
- 691  692 │~│    /// [<the file][- ]header banner row.
+ 691  692 ╰~│    /// [<the file][- ]header banner row.
  692  693   │    pub fn note_target_row(&self, file_idx: usize, note: &ReviewNote) -> usize {
  693  694   │        let banner_idx = self.first_row_of_file(file_idx);
  694  695   │        let Some(f) = self.output.files.get(file_idx) else {
@@ -5786,7 +5786,7 @@
  727  733 ╭~│    /// <markdown>`). Notes that [-have a line hash and ]anchor cleanly to[+ ][>their target line display]
  728  734 │~│    /// [<their target line display][- ]inline on the last row in their coordinate[+ ][>range. Notes that do not]
  729  735 │~│    /// [<range. Notes that do not][- ]anchor cleanly display attached to the file[+ ][>banner.]
- 730      │-│[-    /// ][<banner.]
+ 730      ╰-│[-    /// ][<banner.]
  731  736   │    pub(crate) fn note_callouts(&self, content_width: usize) -> HashMap<usize, Vec<String>> {
  732  737   │        let mut out: HashMap<usize, Vec<String>> = HashMap::new();
  733  738   │        for (file_idx, f) in self.output.files.iter().enumerate() {
@@ -6007,7 +6007,7 @@
       350 │+│[+        coord_num(][>sel.][+start),]
       351 │+│[+        ][>1022][+,]
       352 │+│        "snap to the first padded ctx row"
-      353 │+│[+    ][>);]
+      353 ╰+│[+    ][>);]
       354  +│    assert_eq!(coord_num(sel.end), 1022);
  340  355   │}
  341  356   │
@@ -6142,7 +6142,7 @@
    7      ╭-│[-        ][<notes::{]
    8    7 │~│[-    ]        [>notes::{]LineHash, NoteStatus, ReviewNote, add_note, [-hash_line_content, ]load_notes,[+ ][>notes_for_file},]
    9      │-│[-            ][<notes_for_file][-,]
-  10      │-│[-        ][<},]
+  10      ╰-│[-        ][<},]
   11    8   │        pipeline::run_pipeline_full,
   12    9   │        wire::PipelineOutput,
   13   10   │    },
@@ -6193,7 +6193,7 @@
  175  182   │    assert_eq!(notes.len(), 1);
  176  183 ╭~│    let hash = notes[0][-.line_hash][<.expect("][-line][<_hash must be recorded");]
       184 │+│        .content_hash
-      185 │+│[+        ][>.expect("][+content][>_hash must be recorded");]
+      185 ╰+│[+        ][>.expect("][+content][>_hash must be recorded");]
  177  186   │    // Short hash: exactly 8 hex chars (max 4-8 chars)
  178  187   │    let hex = hash.to_hex();
  179  188   │    assert_eq!(hex.len(), 8);
@@ -6233,7 +6233,7 @@
  224  236   │        file: file.clone(),
  225  237 ╭~│        location: crate::core::notes::NoteLocation::line(crate::core::notes::[-Side::New, ][<1025,][- 1025][<),][+DiffCoord::new_side(]
       238 │+│[+            ][>1025,]
-      239 │+│[+        )][>),]
+      239 ╰+│[+        )][>),]
  226  240   │        text: "mismatch note".into(),
  227  241   │        created_at: 101,
  228  242  ~│        [-line][+content]_hash: Some(LineHash::from_hex("deadbeef").unwrap()),
@@ -6260,7 +6260,7 @@
  249      │-│[-            ][<crate::core::notes::][-Side::New,]
  250      │-│            99999,
  251  263 │ │            99999,
- 252  264 │~│        [+)]),
+ 252  264 ╰~│        [+)]),
  253  265   │        text: "orphan note".into(),
  254  266   │        created_at: 102,
  255  267  ~│        [-line][+content]_hash: Some(LineHash::from_hex("87654321").unwrap()),
@@ -6280,7 +6280,7 @@
  274  286   │        file: file.clone(),
  275  287 ╭~│        location: crate::core::notes::NoteLocation::line(crate::core::notes::[-Side::New, ][<1025,][- 1025][<),][+DiffCoord::new_side(]
       288 │+│[+            ][>1025,]
-      289 │+│[+        )][>),]
+      289 ╰+│[+        )][>),]
  276  290  ~│        text: "[-legacy][+unhashed] note".into(),
  277  291   │        created_at: 103,
  278  292  ~│        [-line][+content]_hash: None,
@@ -6321,7 +6321,7 @@
  316  330 ╭~│        location: crate::core::notes::NoteLocation::[-line(crate::core::notes::Side::New, 1025, 1027)][<,][+Range {]
       331 │+│            start: crate::core::notes::DiffCoord::from_row(&rows[0]).unwrap(),
       332 │+│            end: crate::core::notes::DiffCoord::from_row(rows.last().unwrap()).unwrap(),
-      333 │+│[+        }][>,]
+      333 ╰+│[+        }][>,]
  317  334   │        text: "multiline note".into(),
  318  335   │        created_at: 100,
  319       -│        line_hash: Some(compound_hash),
@@ -6348,7 +6348,7 @@
  341  358 ╭~│        location: crate::core::notes::NoteLocation::[-line][<(][-crate::core::notes::Side::New, 1025][<, 1027),][+Range {]
       359 │+│            start: crate::core::notes::DiffCoord::from_row(&first_row).unwrap(),
       360 │+│[+            end: crate::core::notes::DiffCoord::from_row][>(][+row_at_new(&state, 0][>, 1027)][+).unwrap(),]
-      361 │+│[+        }][>,]
+      361 ╰+│[+        }][>,]
  342  362   │        text: "first line hash note".into(),
  343  363   │        created_at: 101,
  344  364  ~│        [-line][+content]_hash: [-Some][+LineHash::of_rows]([+std::slice::from_ref(&]first_[-line_hash][+row)]),
@@ -6869,7 +6869,7 @@
 1227 1442 ╭~│    assert!([-state.show_source_lines][<);]
      1443 │+│        src_idx < note_idx,
      1444 │+│        "original source line (idx {src_idx}) must appear above the note callout (idx {note_idx})"
-     1445 │+│[+    ][>);]
+     1445 ╰+│[+    ][>);]
      1446  +│
      1447  +│    // Layout helper for row must also reflect this distinction
 1228 1448  ~│    let [-callouts_src][+anchored_layout] = state.note_[-callouts][+callout_layout_for_row]([+content_row, ]80);
@@ -6890,7 +6890,7 @@
      1458 │+│            .iter()
      1459 │+│            .any(|(n, lines)| n.id == "unanchored-note-1" && *lines > 1),
      1460 │+│        "unanchored note callout line count must include source rows when show_note_source is true"
-     1461 │+│[+    ][>);]
+     1461 ╰+│[+    ][>);]
 1236       -│    let callouts_off = state.note_callouts(80);
 1237       -│    let lines_off = &callouts_off.values().next().unwrap();
 1238       -│    assert!(!lines_off.iter().any(|l| l.contains(src.trim())));
@@ -6931,7 +6931,7 @@
 1300 1522   │        file: file.clone(),
 1301 1523 ╭~│        location: crate::core::notes::NoteLocation::line([<crate::core::notes::][-Side::New, 9999, ][<9999),]
      1524 │+│[+            ][>crate::core::notes::][+DiffCoord::new_side(][>9999][+),]
-     1525 │+│[+        ][>),]
+     1525 ╰+│[+        ][>),]
 1302 1526   │        text: "Ambiguity guard test: line content matches but chunk is not unique across the file. The uniqueness check prevents false re-anchoring and safely places the note onto the file header banner.".into(),
 1303 1527   │        created_at: 100,
 1304 1528   │        ..Default::default()
@@ -6942,7 +6942,7 @@
 1403 1627   │    );
 1404 1628   │
 1405 1629 ╭~│    // Add note spanning lines 11 to 31 (spans both hunks and the gap between[- ][<them!)]
-     1630 │+│[+    // ][>them!)][+. Provisional capture: plain context rows over the span, exactly]
+     1630 ╰+│[+    // ][>them!)][+. Provisional capture: plain context rows over the span, exactly]
 1406       -│    let sel_lines: Vec<&str> = file_lines[10..=30].iter().map(|s| s.as_str()).collect();
 1407       -│    let hash = LineHash::from_lines(sel_lines);
      1631  +│    // as a fresh note records its selection before relocation.
@@ -6966,7 +6966,7 @@
 1411 1649 ╭~│        location: crate::core::notes::NoteLocation::[-line(crate::core::notes::Side::New, 11, 31)][<,][+Range {]
      1650 │+│            start: crate::core::notes::DiffCoord::from_row(&provisional_rows[0]).unwrap(),
      1651 │+│            end: crate::core::notes::DiffCoord::from_row(provisional_rows.last().unwrap()).unwrap(),
-     1652 │+│[+        }][>,]
+     1652 ╰+│[+        }][>,]
 1412 1653   │        text: "Spans across hunk 1 and hunk 2".into(),
 1413       -│        line_hash: Some(hash),
      1654  +│        original_source_rows: provisional_rows,
@@ -7013,7 +7013,7 @@
 1465 1729   │        file: "src/lib.rs".into(),
 1466 1730 ╭~│        location: crate::core::notes::NoteLocation::line(crate::core::notes::[-Side::New, ][<10,][- 10][<),][+DiffCoord::new_side(]
      1731 │+│[+            ][>10,]
-     1732 │+│[+        )][>),]
+     1732 ╰+│[+        )][>),]
 1467 1733   │        text: "Please fix this".into(),
 1468 1734   │        status: NoteStatus::Open,
 1469 1735   │        ..Default::default()
@@ -7025,7 +7025,7 @@
 1506 1772   │        file: "src/lib.rs".into(),
 1507 1773 ╭~│        location: crate::core::notes::NoteLocation::line(crate::core::notes::[-Side::New, ][<10,][- 10][<),][+DiffCoord::new_side(]
      1774 │+│[+            ][>10,]
-     1775 │+│[+        )][>),]
+     1775 ╰+│[+        )][>),]
 1508 1776   │        text: "Original text".into(),
 1509 1777   │        status: NoteStatus::Open,
 1510 1778   │        ..Default::default()
@@ -7037,7 +7037,7 @@
 1518 1786   │        file: "src/lib.rs".into(),
 1519 1787 ╭~│        location: crate::core::notes::NoteLocation::line(crate::core::notes::[-Side::New, ][<20,][- 20][<),][+DiffCoord::new_side(]
      1788 │+│[+            ][>20,]
-     1789 │+│[+        )][>),]
+     1789 ╰+│[+        )][>),]
 1520 1790   │        text: "New note".into(),
 1521 1791   │        status: NoteStatus::Open,
 1522 1792   │        ..Default::default()
@@ -7049,7 +7049,7 @@
 1562 1832   │        file: "filesystem.rs".into(),
 1563 1833 ╭~│        location: crate::core::notes::NoteLocation::line(crate::core::notes::[-Side::New, ][<1025,][- 1025][<),][+DiffCoord::new_side(]
      1834 │+│[+            ][>1025,]
-     1835 │+│[+        )][>),]
+     1835 ╰+│[+        )][>),]
 1564 1836   │        text: "Review feedback".into(),
 1565 1837   │        status: NoteStatus::Open,
 1566 1838   │        ..Default::default()
@@ -7061,7 +7061,7 @@
 1641 1913   │        file: "filesystem.rs".into(),
 1642 1914 ╭~│        location: crate::core::notes::NoteLocation::line(crate::core::notes::[-Side::New, ][<1025,][- 1025][<),][+DiffCoord::new_side(]
      1915 │+│[+            ][>1025,]
-     1916 │+│[+        )][>),]
+     1916 ╰+│[+        )][>),]
 1643 1917   │        text: "Line 1\\nLine 2".into(),
 1644 1918   │        status: NoteStatus::Open,
 1645 1919   │        ..Default::default()
@@ -7073,7 +7073,7 @@
 1687 1961   │        file: "src/lib.rs".into(),
 1688 1962 ╭~│        location: crate::core::notes::NoteLocation::line(crate::core::notes::[-Side::New, ][<10,][- 10][<),][+DiffCoord::new_side(]
      1963 │+│[+            ][>10,]
-     1964 │+│[+        )][>),]
+     1964 ╰+│[+        )][>),]
 1689 1965   │        text: "Note 1".into(),
 1690 1966   │        status: NoteStatus::Open,
 1691 1967   │        ..Default::default()
@@ -7083,7 +7083,7 @@
 1695 1971   │        file: "src/lib.rs".into(),
 1696 1972 ╭~│        location: crate::core::notes::NoteLocation::line(crate::core::notes::[-Side::New, ][<20,][- 20][<),][+DiffCoord::new_side(]
      1973 │+│[+            ][>20,]
-     1974 │+│[+        )][>),]
+     1974 ╰+│[+        )][>),]
 1697 1975   │        text: "Note 2".into(),
 1698 1976   │        status: NoteStatus::Open,
 1699 1977   │        ..Default::default()
@@ -7149,7 +7149,7 @@
       153 │+│[+        coord_num(][>sel.start][+),]
       154 │+│[+        ][>1022,]
  141  155 │~│[+    ]    [<assert_eq!(sel.start][-, ][<1022,][- ]"snap to the first padded ctx row"[<);]
-      156 │+│[+    ][>);]
+      156 ╰+│[+    ][>);]
       157  +│    assert_eq!(coord_num(sel.end), 1022);
       158  +│}
       159  +│
@@ -7215,7 +7215,7 @@
  142  219 ╭~│    assert_eq!([-sel.end, 1022][<);]
       220 │+│        sel_old_only.loc_label("src/lib.rs"),
       221 │+│        "src/lib.rs:old 5-old 10"
-      222 │+│[+    ][>);]
+      222 ╰+│[+    ][>);]
  143  223   │}
 
 === crates/diffuse-tui/src/view/header/tests.rs ===
@@ -7262,7 +7262,7 @@
 1430 1426   │            file: "AGENTS.md".to_string(),
 1431 1427 ╭~│            location: crate::core::notes::NoteLocation::line([<crate::core::notes::][-Side::New, 1, 1][<),]
      1428 │+│[+                ][>crate::core::notes::][+DiffCoord::new_side(1),]
-     1429 │+│[+            ][>),]
+     1429 ╰+│[+            ][>),]
 1432 1430   │            text: "hunk note".to_string(),
 1433 1431   │            created_at: 0,
 1434 1432   │            runs: vec![],

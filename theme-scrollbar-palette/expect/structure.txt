@@ -8,7 +8,7 @@
        19  +│reviewer, `--print` pager, `--json` token-stream output).
        20  +│
   18   21 ╭~│The workspace also holds [-the engine's first consumer: ]**`extension/pi/`** —[+ ][>the pi review extension]
-  19      │-│[<the pi review extension][-. The extension is a **thin client**: `/review`]
+  19      ╰-│[<the pi review extension][-. The extension is a **thin client**: `/review`]
   20       -│resolves the git repository, stops the pi TUI, and spawns the bundled
   21       -│`diffuse` binary (`bin/diffuse`) in interactive TUI mode with `stdio: "inherit"`.
   22       -│All diff parsing, rendering, TUI interaction, note persistence, and git actions
@@ -330,7 +330,7 @@
  206  161   │
  207  162 ╭~│        let ansi_color = self[>.palette.syntax_token_color(color, rk);]
  208      │-│[-            ][<.palette]
- 209      │-│[-            ][<.syntax_token_color(color, rk][-, self.name == "legacy"][<);]
+ 209      ╰-│[-            ][<.syntax_token_color(color, rk][-, self.name == "legacy"][<);]
  210  163   │
  211  164   │        if let Some(s) = sgr {
  212  165   │            let _ = write!(out, "\\x1b[{s}m");
@@ -676,7 +676,7 @@
        53 ╭+│[+    ][>syntax::][+{]
   53   54 │~│[+    ]    [<syntax::]prelude::{CloseDelimiter, first_ascii_word},
        55 │+│        profile::LangProfile,
-       56 │+│    },
+       56 ╰+│    },
   54   57   │};
   55   58   │
   56   59   │/// Maximum block size K for 1-to-K expansions and K-to-1 collapses.
@@ -689,7 +689,7 @@
  512  515 ╭~│pub(crate) fn is_statement_start([>text: &str,][+ ][>profile: Option<&LangProfile>) -> bool {]
  513      │-│[-    ][<text: &str,]
  514      │-│[-    ][<profile: Option<&][-crate::syntax::profile::][<LangProfile>][-,]
- 515      │-│[<) -> bool {]
+ 515      ╰-│[<) -> bool {]
  516  516   │    let t = text.trim();
  517  517   │    if t.is_empty() {
  518  518   │        return false;
@@ -715,7 +715,7 @@
  590  587 ╭~│pub fn solve_cluster([>cluster: &ChangeCluster,][+ ][>profile: Option<&LangProfile>) -> DpSolution {]
  591      │-│[-    ][<cluster: &ChangeCluster,]
  592      │-│[-    ][<profile: Option<&][-crate::syntax::profile::][<LangProfile>][-,]
- 593      │-│[<) -> DpSolution {]
+ 593      ╰-│[<) -> DpSolution {]
  594  588   │    solve_cluster_with(cluster, profile, &Weights::default())
  595  589   │}
  596  590   │
@@ -758,7 +758,7 @@
  756  750 ╭~│    fn trim_trailing_delims<'a>([>t: &'a str,][+ ][>profile: Option<&LangProfile>) -> &'a str {]
  757      │-│[-        ][<t: &'a str,]
  758      │-│[-        ][<profile: Option<&][-crate::syntax::profile::][<LangProfile>][-,]
- 759      │-│[-    ][<) -> &'a str {]
+ 759      ╰-│[-    ][<) -> &'a str {]
  760  751   │        if let Some(p) = profile {
  761  752   │            p.trim_trailing_delimiters(t)
  762  753   │        } else {
@@ -1274,7 +1274,7 @@
  403      │-│[-        ][<color: &str,]
  404      │-│[-        ][<row_kind: RowKind][-,]
  405      │-│        is_legacy: bool,
- 406      │-│[-    ][<) -> Option<Color> {]
+ 406      ╰-│[-    ][<) -> Option<Color> {]
  407       -│        if is_legacy {
  408       -│            let mut c = color;
  409       -│            if c == "mdBold" {
@@ -1299,7 +1299,7 @@
  428  231   │[-    ]            RowKind::Add => match color {
  429  232  ~│[-    ]                "mdBold" => Some([-Color::Fixed(172)][+self.md_bold]),
       233 ╭+│[+                ][>"syntaxType" ][+=> Some(self.syntax_type),]
- 430  234 │~│[-    ]                [<"syntaxType" ][-| ]"syntaxNumber" => Some(Color::Fixed(221)),
+ 430  234 ╰~│[-    ]                [<"syntaxType" ][-| ]"syntaxNumber" => Some(Color::Fixed(221)),
  431  235   │[-    ]                "syntaxKeyword" => Some(Color::Fixed(147)),
  432  236   │[-    ]                "syntaxFunction" => Some(Color::Fixed(123)),
  433  237   │[-    ]                "syntaxOperator" | "mdLink" => Some(Color::Fixed(117)),
@@ -1480,7 +1480,7 @@
    3    3 ╭~│use crate::{[<command::TuiCommand,][- ][<view::hunk_divider_text};]
         4 │+│[+    ][>command::TuiCommand,]
         5 │+│[+    ][>view::][+{][>hunk_divider_text][+, wrapped_glyph_hit},]
-        6 │+│[>};]
+        6 ╰+│[>};]
    4    7   │
    5    8   │use super::AppState;
    6    9   │
@@ -1551,7 +1551,7 @@
  235  231   │                                    if hidden_gap > 0 {
  236  232   │                                        // The divider may wrap across several
  237  233 ╭~│                                        // visual[+ ][>segments on narrow screens;]
- 238      │-│[-                                        // ][<segments on narrow screens;][- translate]
+ 238      ╰-│[-                                        // ][<segments on narrow screens;][- translate]
  239  234   │                                        // the
  240       -│                                        // click into unwrapped text columns.
       235  +│                                        // hit area is the glyph's screen cells
@@ -1607,7 +1607,7 @@
       344  +│                    // the pointer position on the track corresponds to the
       345  +│                    // visible content area, not the full screen.
  355      ╭-│[-                    ][<let (_][-starts, _counts, _seg][<, total_vis) =]
- 356  346 │~│[-    ]                    [>let (_][+, _, _][>, total_vis) =][+ ]self.visual_geometry(self.last_content_width);
+ 356  346 ╰~│[-    ]                    [>let (_][+, _, _][>, total_vis) =][+ ]self.visual_geometry(self.last_content_width);
  357  347   │                    let max_scroll = total_vis.saturating_sub(vh);
  358       -│                    if max_scroll > 0 && vh > 1 {
       348  +│                    let row_relative = row.saturating_sub(header_offset);
@@ -1751,7 +1751,7 @@
       113  +│                    // track row viewport_start_line + i.
       114  +│                    let track_row = viewport_start_line + row_i;
  111  115 ╭~│                    let sb_char =[- if row_i ][<>= thumb_offset && ][-row_i ][<< thumb_offset + thumb_size {]
-      116 │+│[+                        if track_row ][>>= thumb_offset && ][+track_row ][>< thumb_offset + thumb_size {]
+      116 ╰+│[+                        if track_row ][>>= thumb_offset && ][+track_row ][>< thumb_offset + thumb_size {]
  112  117   │[+    ]                        "\\x1b[38;5;248m█\\x1b[0m"
  113  118   │[+    ]                    } else {
  114  119   │[+    ]                        "\\x1b[38;5;236m│\\x1b[0m"

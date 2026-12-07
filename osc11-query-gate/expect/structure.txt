@@ -6,7 +6,7 @@
  262  262   │    /// Automatically detect the theme based on the terminal's background mode.
       263  +│    /// Environment indicators only — never queries the terminal, so this is
       264 ╭+│[+    /// safe in one-shot (pager/pipe) modes. ][>Falls back to]
- 263  265 │~│    /// [<Falls back to][- ]`DiffuseTheme::DEFAULT` when detection is unavailable.
+ 263  265 ╰~│    /// [<Falls back to][- ]`DiffuseTheme::DEFAULT` when detection is unavailable.
  264  266   │    #[must_use]
  265  267   │    pub fn auto_detect() -> Self {
  266  268   │        match detect_terminal_mode() {
@@ -195,11 +195,11 @@
       134 ╭+│[+    ][>assert_eq!(]
  134  135 │~│[+    ]    [<assert_eq!(]super::resolve_theme(Some("dark")[+, false]),[- ][<DiffuseTheme::DEFAULT);]
       136 │+│[+        ][>DiffuseTheme::DEFAULT]
-      137 │+│[+    ][>);]
+      137 ╰+│[+    ][>);]
       138 ╭+│[+    ][>assert_eq!(]
  135  139 │~│[+    ]    [<assert_eq!(]super::resolve_theme(Some("light")[+, false]),[- ][<DiffuseTheme::LIGHT);]
       140 │+│[+        ][>DiffuseTheme::LIGHT]
-      141 │+│[+    ][>);]
+      141 ╰+│[+    ][>);]
  136  142  ~│    let auto_theme = super::resolve_theme(Some("auto")[+, false]);
  137  143   │    assert!(auto_theme == DiffuseTheme::DEFAULT || auto_theme == DiffuseTheme::LIGHT);
  138  144  ~│    assert_eq!(super::resolve_theme(None[+, false]), DiffuseTheme::from_env());

@@ -30,12 +30,12 @@
        75 │+│        n: usize,
        76 │+│        row: usize,
        77 │+│        col: usize,
-       78 │+│[+    }][>,]
+       78 ╰+│[+    }][>,]
   75   79 ╭~│    MouseScrollDown[-(usize)][<,][+ {]
        80 │+│        n: usize,
        81 │+│        row: usize,
        82 │+│        col: usize,
-       83 │+│[+    }][>,]
+       83 ╰+│[+    }][>,]
   76   84   │    MouseDrag {
   77   85   │        row: usize,
   78   86   │        col: usize,
@@ -100,7 +100,7 @@
  225  235   │                // Divider arrows stay clickable across the row's content
  226  236   │                // columns via the divider hit-test below.
  227      ╭-│[-                let scrollbar_seek = ][<is_on_scrollbar][-;]
- 228  237 │~│                if [-scrollbar_seek][>is_on_scrollbar] {
+ 228  237 ╰~│                if [-scrollbar_seek][>is_on_scrollbar] {
  229       -│                    // Click and drag share one exact mapping from pointer
  230       -│                    // row to scroll position.
  231       -│                    //
@@ -170,7 +170,7 @@
  292  287   │
  293  288 ╭~│[+    ]                                    let hit =[+ ][>|pat: &str| ][+{]
  294  289 │~│[+    ]                                        [<|pat: &str| ]wrapped_glyph_hit(&txt, pat, seg_off, col, cw)[<;]
-      290 │+│[+                                        }][>;]
+      290 ╰+│[+                                        }][>;]
  295  291   │
  296  292   │[+    ]                                    let mut handled = true;
  297  293   │[+    ]                                    if div_hi == 0 && hit("▼") {
@@ -232,7 +232,7 @@
  353  349   │[+    ]                            let prev_row = self.row_idx;
  354  350   │[+    ]                            self.row_idx = i;
       351 ╭+│[+                                ][>self.vis_line =]
- 355  352 │~│[+        ]                            [<self.vis_line =][- ](target_vis - s).min(nav_counts[i].saturating_sub(1));
+ 355  352 ╰~│[+        ]                            [<self.vis_line =][- ](target_vis - s).min(nav_counts[i].saturating_sub(1));
  356  353   │
  357  354   │[+    ]                            if shift {
  358  355   │[+    ]                                let pivot = self.sel_pivot.unwrap_or(prev_row);
@@ -443,7 +443,7 @@
  232  243 │~│[-    ]        [+let prop_thumb = ]((vh as f64 / total_vis_lines as f64) * track_h as f64)[>.round() as usize][+;]
  233      │-│[-                ][<.round()]
  234  244 │~│[-        ]        [>Some(][+prop_thumb].clamp([-2.0][+min_thumb], max_thumb[- as f64])[< as usize][-,][>)]
- 235      │-│[-        ][<)]
+ 235      ╰-│[-        ][<)]
  236  245   │    }
  237  246   │
       247  +│    /// Scroll delta per touch / wheel step on the scrollbar track.
@@ -529,7 +529,7 @@
       350  +│    }
       351  +│
  281  352 ╭~│    /// Scroll position for a scrollbar pointer at track row `row`: [-one][>exact]
- 282  353 │~│    /// [<exact][+invertible] mapping used identically by click-seek and drag[- —][+.]
+ 282  353 ╰~│    /// [<exact][+invertible] mapping used identically by click-seek and drag[- —][+.]
  283       -│    /// proportional throughout:
  284       -│    ///
  285       -│    /// ```text
@@ -542,7 +542,7 @@
       358  +│    /// `span - 1` (bottom of thumb at `track_h - 2`), and the last row
  290  359 ╭~│    /// yields `max_scroll`[-; everything between is proportional with no][+ (bottom of thumb at `track_h - 1`)][>. The thumb]
  291      │-│    /// flats, so the thumb moves on every pointer row and never sticks or
- 292  360 │~│    /// [-snaps][<. The thumb][- ]follows [+smoothly ]through [`Self::scrollbar_thumb_for`][-,][+ with zero]
+ 292  360 ╰~│    /// [-snaps][<. The thumb][- ]follows [+smoothly ]through [`Self::scrollbar_thumb_for`][-,][+ with zero]
  293       -│    /// whose endpoint pins make pointer extremes, scroll extremes, and
  294       -│    /// thumb extremes coincide exactly.
       361  +│    /// edge snapping.
@@ -552,7 +552,7 @@
       365 │+│        total_vis_lines: usize,
       366 │+│        header_vis: usize,
       367 │+│[+        ][>row: usize][+,]
-      368 │+│[+    ][>) -> usize {]
+      368 ╰+│[+    ][>) -> usize {]
       369  +│        let max_scroll = total_vis_lines.saturating_sub(vh);
  296  370   │        if max_scroll == 0 || track_h <= 1 {
  297  371   │            return 0;
@@ -882,11 +882,11 @@
       423 ╭+│[+    ][>assert_eq!(]
  387  424 │~│[+    ]    [<assert_eq!(]AppState::scrollbar_scroll_for_row([-74][+track_h, vh, total], [-2672][+header_vis], 0),[- 0][<);]
       425 │+│        0
-      426 │+│[+    ][>);]
+      426 ╰+│[+    ][>);]
       427 ╭+│[+    ][>assert_eq!(]
  388  428 │~│[+    ]    [<assert_eq!(]AppState::scrollbar_scroll_for_row([-74][+track_h, vh, total], [-2672][+header_vis], 73),[- 2672][<);]
       429 │+│        max_scroll
-      430 │+│[+    ][>);]
+      430 ╰+│[+    ][>);]
  389       -│    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 1), 37);
  390       -│    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 72), 2672 - 37);
  391       -│    assert_eq!(AppState::scrollbar_scroll_for_row(74, 2672, 2), 73);
@@ -894,7 +894,7 @@
       432 ╭+│[+    ][>assert_eq!(]
  393  433 │~│[+    ]    [<assert_eq!(]AppState::scrollbar_scroll_for_row([-74][+track_h, vh, total], [-2672][+header_vis], 1000),[- 2672][<);]
       434 │+│        max_scroll
-      435 │+│[+    ][>);]
+      435 ╰+│[+    ][>);]
  394  436   │    // Degenerate inputs yield 0, never divide by zero.
  395  437  ~│    assert_eq!(AppState::scrollbar_scroll_for_row(74, [-0][+50, 50, 1], 5), 0);
  396  438  ~│    assert_eq!(AppState::scrollbar_scroll_for_row([+1, ]1, 100, [+1, ]0), 0);

@@ -19,12 +19,12 @@
  135  135   │                }
  136  136 ╭~│                Row::Add(add_line)[- ][<| Row::MovTgt][-(add_line) ][<=> {]
       137 │+│[+                ][>| Row::MovTgt][+ { line: add_line, .. }]
-      138 │+│[+                | Row::AuxAdd { line: add_line, .. } ][>=> {]
+      138 ╰+│[+                | Row::AuxAdd { line: add_line, .. } ][>=> {]
  137  139   │                    new_lines.push(add_line.text.clone());
  138  140   │                }
  139  141 ╭~│                Row::Del(del_line)[- ][<| Row::MovSrc][-(del_line) ][<=> {]
       142 │+│[+                ][>| Row::MovSrc][+ { line: del_line, .. }]
-      143 │+│[+                | Row::AuxDel { line: del_line, .. } ][>=> {]
+      143 ╰+│[+                | Row::AuxDel { line: del_line, .. } ][>=> {]
  140  144   │                    if cursor < out.len() {
  141  145   │                        assert_eq!(
  142  146   │                            &out[cursor],
@@ -48,12 +48,12 @@
  204  210   │            }
  205  211 ╭~│            Row::Add(add_line)[- ][<| Row::MovTgt][-(add_line) ][<=> {]
       212 │+│[+            ][>| Row::MovTgt][+ { line: add_line, .. }]
-      213 │+│[+            | Row::AuxAdd { line: add_line, .. } ][>=> {]
+      213 ╰+│[+            | Row::AuxAdd { line: add_line, .. } ][>=> {]
  206  214   │                out.push(add_line.text.clone());
  207  215   │            }
  208  216 ╭~│            Row::Del(del_line)[- ][<| Row::MovSrc][-(del_line) ][<=> {]
       217 │+│[+            ][>| Row::MovSrc][+ { line: del_line, .. }]
-      218 │+│[+            | Row::AuxDel { line: del_line, .. } ][>=> {]
+      218 ╰+│[+            | Row::AuxDel { line: del_line, .. } ][>=> {]
  209  219   │                if cursor < old.len() {
  210  220   │                    assert_eq!(
  211  221   │                        &old[cursor],
@@ -224,7 +224,7 @@
      1536 │+│                spans,
      1537 │+│                cached_runs: relabel_moved_runs(runs, &actually_moved),
      1538 │+│                is_anchor: anchor_group == Some(RowGroup::Anchor),
-     1539 │+│[+            ][>};]
+     1539 ╰+│[+            ][>};]
 1535 1540   │            out.push(mod_row);
 1536 1541   │        } else if collapse_absorbed_dels.contains(&ri) {
 1537 1542   │            continue;
@@ -258,7 +258,7 @@
      1626 │+│[+                    ][>h.rows[di].text(),]
      1627 │+│[+                    ][>a.text(),]
      1628 │+│[+                    ][>profile][+,]
-     1629 │+│[+                ][>);]
+     1629 ╰+│[+                ][>);]
 1622 1630   │                reflow_ctx.push(Row::Mod {
 1623 1631   │                    old_line: crate::parse::DelLine::new(
 1624 1632  ~│                        h.rows[di].old_line[-_num]().[-unwrap_or][+expect]([-LineNum::MIN][+"old line must be present"]),
@@ -313,7 +313,7 @@
 1752       -│                let mut line = del_line.clone();
 1753       -│                if line.group.is_none()
 1754 1753 ╭~│[-    ]                [-&&][+if] let Some([-grp][+RowGroup::Aux { anchor }]) = anchor_group[+ ][>{]
-1755      │-│[-                ][<{]
+1755      ╰-│[-                ][<{]
 1756       -│                    line.group = Some(grp);
      1754  +│                    Row::AuxDel {
      1755  +│                        anchor,
@@ -354,7 +354,7 @@
      1779 │+│                            Spans::default()
 1782 1780 │ │[+    ]                    }
 1783      │-│                    a
-1784 1781 │~│[+    ]                }[>)];
+1784 1781 ╰~│[+    ]                }[>)];
 1785       -│                if let Some(&grp) = add_groups.get(&ai) {
 1786       -│                    line.group = Some(grp);
 1787       -│                }
@@ -437,7 +437,7 @@
 2004 1990 ╭~│            for aux in group_rows[<.iter().filter(|r| matches!(r, Row::Add][-(_)][<))][- ][<{]
      1991 │+│[+                ][>.iter()]
      1992 │+│[+                ][>.filter(|r| matches!(r, Row::][+Aux][>Add][+ { .. }][>))]
-     1993 │+│[+            ][>{]
+     1993 ╰+│[+            ][>{]
 2005 1994   │                if let Some(nl) = aux.new_line() {
 2006 1995   │                    if let Some(prev) = last_aux_line
 2007 1996   │                        && nl <= prev
@@ -566,7 +566,7 @@
   10   10 ╭~│use crate::[<parse::{][-AddLine, ][<DiffFile, Row};][+{]
        11 │+│    lcs::word_spans_and_runs_with_profile,
        12 │+│[+    ][>parse::{DiffFile, Row][+, Spans},]
-       13 │+│[>};]
+       13 ╰+│[>};]
   11   14   │
   12   15   │/// Mark exact-content del/add pairs as *moved*: the same line at a new
   13   16   │/// position (e.g. renumbered sections) — rendered muted and excluded from
@@ -659,7 +659,7 @@
  158  158   │                }
  159  159 ╭~│                crate::parse::Row::Mod { new_line, .. }[- ][<| crate::parse::Row::MovTgt][-(new_line) ][<=> {]
       160 │+│[+                ][>| crate::parse::Row::MovTgt][+ { line: new_line, .. }]
-      161 │+│[+                | crate::parse::Row::AuxAdd { line: new_line, .. } ][>=> {]
+      161 ╰+│[+                | crate::parse::Row::AuxAdd { line: new_line, .. } ][>=> {]
  160  162  ~│                    let num = new_line.num[-.get()] as usize;
  161  163   │                    if num > 0 {
  162  164   │                        while out.len() < num {
@@ -832,14 +832,14 @@
       127 │+│        spans: Spans,
       128 │+│        #[serde(skip)]
       129 │+│        cached_runs: Vec<(RunKind, String)>,
-      130 │+│[+    }][>,]
+      130 ╰+│[+    }][>,]
  182  131 ╭~│    MovTgt[-(AddLine)][<,][+ {]
       132 │+│        line: AddLine,
       133 │+│        #[serde(default, skip_serializing_if = "Spans::is_empty")]
       134 │+│        spans: Spans,
       135 │+│        #[serde(skip)]
       136 │+│        cached_runs: Vec<(RunKind, String)>,
-      137 │+│[+    }][>,]
+      137 ╰+│[+    }][>,]
       138  +│    AuxDel {
       139  +│        anchor: u32,
       140  +│        line: DelLine,
@@ -1073,7 +1073,7 @@
  288      │-│                } else {
  289      │-│                    None
  290      │-│[-                ][<}]
- 291      │-│            }
+ 291      ╰-│            }
       384  +│            Row::AuxAdd { spans, .. } if !spans.is_empty() => Some(spans),
  292  385  ~│            Row::[-Mod][+AuxDel] { [-new_line][+spans], .. } [+if !spans.is_empty() ]=> Some([-&new_line.]spans),
  293  386   │            _ => None,
@@ -1110,7 +1110,7 @@
       415  +│            } => Some(RowGroup::Anchor),
  320  416  ~│            Row::[-Del(del_line) | Row::MovSrc(del_line)][+AuxAdd { anchor, .. }] => [-del_line.group][+Some(RowGroup::Aux { anchor: *anchor })],
  321  417 ╭~│            Row::[-Ctx][+AuxDel { anchor, .. } => Some]([-_) | Row::Sep(_][+RowGroup::Aux { anchor: *anchor }])[- ][<=> None,][+,]
-      418 │+│[+            _ ][>=> None,]
+      418 ╰+│[+            _ ][>=> None,]
  322  419   │        }
  323  420   │    }
  324  421   │
@@ -1132,7 +1132,7 @@
  339      │-│[-                let mut add = ][<AddLine::new(del_line.num, del_line.text.clone())][-;]
  340      │-│                add.group = del_line.group;
  341      │-│[-                ][<Row::Add(][-add][<)]
- 342      │-│            }
+ 342      ╰-│            }
  343  436 ╭~│            Row::Add(add_line) => [-{][+Row::Del(][>DelLine::new(add_line.num,][+ ][>add_line.text][+.clone()][>)][+),]
  344      │-│[-                let mut del = ][<DelLine::new(]
  345      │-│[-                    ][<add_line.num,]
@@ -1144,7 +1144,7 @@
  351      │-│[-                ][<)][-;]
  352      │-│                del.group = add_line.group;
  353      │-│                Row::Del(del)
- 354      │-│            }
+ 354      ╰-│            }
  355  437  ~│            Row::Mod {[- old_line, new_line } => {]
  356       -│                let mut old = DelLine::new(new_line.num, new_line.text.clone());
  357       -│                old.group = new_line.group;
@@ -1194,7 +1194,7 @@
  379      │-│                        .as_deref()
  380      │-│[-                        .unwrap_or(&add_][<line.text][-)]
  381      │-│                        .to_string(),
- 382      │-│[-                ][<)][-;]
+ 382      ╰-│[-                ][<)][-;]
  383       -│                del.group = add_line.group;
       471  +│                spans: spans.reverse(),
       472  +│                cached_runs: cached_runs
@@ -1241,7 +1241,7 @@
  426  545   │        match r {
  427  546 ╭~│            Row::Add(add_line)[- ][<| Row::MovTgt][-(add_line) ][<=> {]
       547 │+│[+            ][>| Row::MovTgt][+ { line: add_line, .. }]
-      548 │+│[+            | Row::AuxAdd { line: add_line, .. } ][>=> {]
+      548 ╰+│[+            | Row::AuxAdd { line: add_line, .. } ][>=> {]
  428  549   │                let lines = add_line.text.matches('\\n').count() as u32;
  429  550  ~│                max_new = max_new.max(add_line.num[-.get()] + lines);
  430  551   │                has_new = true;
@@ -1326,7 +1326,7 @@
  505      │-│                && let Some(ref dt) = a.del_text
  506      │-│                && dt.as_str() != a.text
  507      │-│                && a.spans.is_empty()
- 508      │-│[-            ][<{]
+ 508      ╰-│[-            ][<{]
  509       -│                let (spans, runs) = word_spans_and_runs_with_profile(dt, &a.text, profile);
       504  +│                old_line,
       505  +│                new_line,
@@ -1396,7 +1396,7 @@
 1014 1008 ╭~│        if matches!([<r,][- ][<Row::Add(_) | Row::MovTgt][-(_) ][<| Row::Ctx(_)) {]
      1009 │+│[+            ][>r,]
      1010 │+│[+            ][>Row::Add(_) | Row::MovTgt][+ { .. } | Row::AuxAdd { .. } ][>| Row::Ctx(_)]
-     1011 │+│[+        ][>) {]
+     1011 ╰+│[+        ][>) {]
 1015 1012  ~│            let kind = if matches!(r, Row::Add(_) | Row::MovTgt[-(_)][+ { .. } | Row::AuxAdd { .. }]) {
 1016 1013   │                RunKind::Add
 1017 1014   │            } else {
@@ -1489,7 +1489,7 @@
       207 │+│[+                ][>r,]
  208  208 │~│[+    ]            [-.any(|r| ][<matches!(r,][- ]Row::Add(_) | Row::MovTgt[-(_)][+ { .. } | Row::AuxAdd { .. }] | Row::Mod { .. }[<));]
       209 │+│[+            ][>)]
-      210 │+│[+        }][>);]
+      210 ╰+│[+        }][>);]
  209  211   │
  210  212   │        // Expand leading context if needed
  211  213   │        if (h.above_ctx as usize) < budget && h.old_start > 1 && h.new_start > 1 {
@@ -1503,7 +1503,7 @@
  232      │-│[-                        LineNum::new(][<old_ln][-).unwrap_or(LineNum::MIN),]
  233      │-│[-                        LineNum::new(][<new_ln][-).unwrap_or(LineNum::MIN),]
  234      │-│[-                        ][<text][-,]
- 235      │-│[-                    ][<)));]
+ 235      ╰-│[-                    ][<)));]
  236  234   │                }
  237  235   │                leading.extend(mem::take(&mut h.rows));
  238  236   │                h.rows = leading;
@@ -1517,7 +1517,7 @@
  274      │-│[-                        LineNum::new(][<old_ln][-).unwrap_or(LineNum::MIN),]
  275      │-│[-                        LineNum::new(][<new_ln][-).unwrap_or(LineNum::MIN),]
  276      │-│[-                        ][<text][-,]
- 277      │-│[-                    ][<)));]
+ 277      ╰-│[-                    ][<)));]
  278  272   │                }
  279  273   │                h.old_count += needed as u32;
  280  274   │                h.new_count += needed as u32;
@@ -1529,13 +1529,13 @@
  391  385   │        let absorbed = &hunk.rows[end_idx + offset];
  392  386 ╭~│        let add_nl = released[<.new_line_num()][-.unwrap_or(LineNum::MIN][<);]
       387 │+│[+            ][>.new_line_num()]
-      388 │+│[+            .expect("new line number must be present"][>);]
+      388 ╰+│[+            .expect("new line number must be present"][>);]
  393  389 ╭~│        let ctx_old = absorbed[<.old_line_num()][-.unwrap_or(LineNum::MIN][<);]
       390 │+│[+            ][>.old_line_num()]
-      391 │+│[+            .expect("old line number must be present"][>);]
+      391 ╰+│[+            .expect("old line number must be present"][>);]
  394  392 ╭~│        let ctx_new = absorbed[<.new_line_num()][-.unwrap_or(LineNum::MIN][<);]
       393 │+│[+            ][>.new_line_num()]
-      394 │+│[+            .expect("new line number must be present"][>);]
+      394 ╰+│[+            .expect("new line number must be present"][>);]
  395  395   │        swaps.push((
  396  396   │            split_idx + offset,
  397  397   │            Row::Ctx(CtxLine::new(ctx_old, add_nl, released.text().to_string())),
@@ -1553,7 +1553,7 @@
        48 │+│[+            ][>r,]
   48   49 │~│[+    ]        [<.any(|r| matches!(r,][- ]Row::Add(_) | Row::Mod { .. } | Row::MovTgt[-(_][<)][-)][<)][+ { .. } | Row::AuxAdd { .. }]
        50 │+│[+        ][>)]
-       51 │+│[+    }][>)]
+       51 ╰+│[+    }][>)]
   49   52   │}
   50   53   │
   51   54   │#[cfg(test)]
@@ -1631,7 +1631,7 @@
      1311 │+│                    spans,
      1312 │+│                    cached_runs,
      1313 │+│                    is_anchor,
-     1314 │+│[+                ][>}]
+     1314 ╰+│[+                ][>}]
 1299 1315   │            }
 1300 1316   │            RowKind::Mov => match r.mov_side {
 1301 1317   │                Some(MovSide::Src) => {
@@ -1659,7 +1659,7 @@
 1315 1335   │            },
 1316 1336 ╭~│            RowKind::File | RowKind::Sep => [-{][>Row::][+Sep][>(r.new_text())][+,]
 1317      │-│[-                ][<Row::][-Ctx][<(][-CtxLine::new(LineNum::MIN, LineNum::MIN, ][<r.new_text())][-)]
-1318      │-│            }
+1318      ╰-│            }
 1319 1337   │        }
 1320 1338   │    }
 1321 1339   │}
@@ -1696,11 +1696,11 @@
   76      ╭-│        Row::Mod {
   77      │-│[-            old_line: ][<DelLine::new(][-LineNum::new][<(][-1][<)][-.unwrap()][<, "hello"),]
   78   76 │~│[-    ]        [-new_line:][+Row::mod_row][>(DelLine::new(][+1][>, "hello"),] AddLine::new[-(LineNum::new](1[-).unwrap()], "hello,"[>)]),
-  79      │-│        },
+  79      ╰-│        },
   80      ╭-│        Row::Mod {
   81      │-│[-            old_line: ][<DelLine::new(][-LineNum::new][<(][-2][<)][-.unwrap()][<, "world"),]
   82   77 │~│[-    ]        [-new_line:][+Row::mod_row][>(DelLine::new(][+2][>, "world"),] AddLine::new[-(LineNum::new](2[-).unwrap()], "world!"[>)]),
-  83      │-│        },
+  83      ╰-│        },
   84   78   │    ];
   85   79   │    assert_eq!(apply_stream(&rows, &old), s(&["hello,", "world!"]));
   86   80   │}
@@ -1790,7 +1790,7 @@
 3183 3183 ╭~│                    rows.push(Row::[-Mod {][+mod_row(][>old_line_of(pi),][+ ][>new_line_of(pj)][+)][>);]
 3184      │-│[-                        old_line: ][<old_line_of(pi),]
 3185      │-│[-                        new_line: ][<new_line_of(pj)][-,]
-3186      │-│[-                    }][<);]
+3186      ╰-│[-                    }][<);]
 3187 3184   │                    transitions.push(DpOp::Mod { matched: 0 });
 3188 3185   │                }
 3189 3186   │                OpKind::Expand => {
@@ -1803,7 +1803,7 @@
 3196 3193 ╭~│                            rows.push(Row::[-Mod {][+mod_row(][>old_line_of(pi),][+ nl)][>);]
 3197      │-│[-                                old_line: ][<old_line_of(pi),]
 3198      │-│                                new_line: nl,
-3199      │-│[-                            }][<);]
+3199      ╰-│[-                            }][<);]
 3200 3194   │                        } else {
 3201 3195   │                            rows.push(Row::Add(nl));
 3202 3196   │                        }
@@ -1816,7 +1816,7 @@
 3217 3211 ╭~│                            rows.push(Row::[-Mod {][+mod_row(][>ol,][+ ][>new_line_of(pj)][+)][>);]
 3218      │-│[-                                old_line: ][<ol,]
 3219      │-│[-                                new_line: ][<new_line_of(pj)][-,]
-3220      │-│[-                            }][<);]
+3220      ╰-│[-                            }][<);]
 3221 3212   │                        } else {
 3222 3213   │                            rows.push(Row::Del(ol));
 3223 3214   │                        }
@@ -1827,12 +1827,12 @@
 3273 3264   │            .iter()
 3274 3265   │            .filter_map(|r| match r {
 3275 3266 ╭~│                Row::Del(d) | Row::MovSrc[-(d) ][<if old_side =>][- Some(d.text.clone()),][+ { line: d, .. } | Row::AuxDel { line: d, .. }]
-     3267 │+│[+                    ][>if old_side =>]
+     3267 ╰+│[+                    ][>if old_side =>]
      3268  +│                {
      3269  +│                    Some(d.text.clone())
      3270  +│                }
 3276 3271 ╭~│                Row::Add(a) | Row::MovTgt[-(a) ][<if !old_side =>][- Some(a.text.clone()),][+ { line: a, .. } | Row::AuxAdd { line: a, .. }]
-     3272 │+│[+                    ][>if !old_side =>]
+     3272 ╰+│[+                    ][>if !old_side =>]
      3273  +│                {
      3274  +│                    Some(a.text.clone())
      3275  +│                }
@@ -1959,7 +1959,7 @@
   72      │-│                LineNum::new(2).unwrap(),
   73      │-│                LineNum::new(2).unwrap(),
   74      │-│[-                ][<"pub fn existing() {"][-,]
-  75      │-│[-            ][<)),]
+  75      ╰-│[-            ][<)),]
   76   72  ~│            Row::Add(AddLine::new([-LineNum::new(]3[-).unwrap()], "    let x = 10;")),
   77   73   │        ],
   78   74   │        above_ctx: 0,
@@ -2115,12 +2115,12 @@
  729  722 ╭~│        Row::Add(AddLine::new([>153][+, ][>"            return None;")),]
  730      │-│[-            LineNum::new(][<153][-).unwrap(),]
  731      │-│[-            ][<"            return None;"][-,]
- 732      │-│[-        ][<)),]
+ 732      ╰-│[-        ][<)),]
  733  723  ~│        Row::Add(AddLine::new([-LineNum::new(]154[-).unwrap()], "        }")),
  734  724 ╭~│        Row::Add(AddLine::new([>155][+, ][>"        Some(result)")),]
  735      │-│[-            LineNum::new(][<155][-).unwrap(),]
  736      │-│[-            ][<"        Some(result)"][-,]
- 737      │-│[-        ][<)),]
+ 737      ╰-│[-        ][<)),]
  738  725   │    ];
  739  726   │
  740  727   │    let cluster = ChangeCluster {
@@ -2142,12 +2142,12 @@
  776  763 ╭~│        Row::Del(DelLine::new([+6, ][>"//! the greedy heuristics.")),]
  777      │-│            LineNum::new(6).unwrap(),
  778      │-│[-            ][<"//! the greedy heuristics."][-,]
- 779      │-│[-        ][<)),]
+ 779      ╰-│[-        ][<)),]
  780  764   │    ];
  781  765 ╭~│    let new_rows = vec![Row::Add(AddLine::new([+4, ][>"//! run UNCHANGED on top."))];]
  782      │-│        LineNum::new(4).unwrap(),
  783      │-│[-        ][<"//! run UNCHANGED on top."][-,]
- 784      │-│[-    ][<))];]
+ 784      ╰-│[-    ][<))];]
  785  766   │    let cluster = ChangeCluster {
  786  767   │        preceding_ctx: vec!["//! Header"],
  787  768   │        old_rows,
@@ -2161,7 +2161,7 @@
  816      │-│                LineNum::new(3).unwrap(),
  817      │-│                LineNum::new(3).unwrap(),
  818      │-│[-                ][<"//! Context above"][-,]
- 819      │-│[-            ][<)),]
+ 819      ╰-│[-            ][<)),]
  820  797   │            Row::Del(DelLine::new(
  821       -│                LineNum::new(4).unwrap(),
       798  +│                4,
@@ -2175,16 +2175,16 @@
  828  805 ╭~│            Row::Del(DelLine::new([+6, ][>"//! the greedy heuristics.")),]
  829      │-│                LineNum::new(6).unwrap(),
  830      │-│[-                ][<"//! the greedy heuristics."][-,]
- 831      │-│[-            ][<)),]
+ 831      ╰-│[-            ][<)),]
  832  806 ╭~│            Row::Add(AddLine::new([+4, ][>"//! run UNCHANGED on top.")),]
  833      │-│                LineNum::new(4).unwrap(),
  834      │-│[-                ][<"//! run UNCHANGED on top."][-,]
- 835      │-│[-            ][<)),]
+ 835      ╰-│[-            ][<)),]
  836  807 ╭~│            Row::Ctx(CtxLine::new([+7, 5, ][>"//! Context below")),]
  837      │-│                LineNum::new(7).unwrap(),
  838      │-│                LineNum::new(5).unwrap(),
  839      │-│[-                ][<"//! Context below"][-,]
- 840      │-│[-            ][<)),]
+ 840      ╰-│[-            ][<)),]
  841  808   │        ],
  842  809   │    };
  843  810   │    let collapsed = crate::collapse::collapse_hunk_rows(&h, None, None, rs);
@@ -2197,7 +2197,7 @@
  858  825 ╭~│    let old_rows = vec![Row::Del(DelLine::new([+1, ][>"let result = foo();"))];]
  859      │-│        LineNum::new(1).unwrap(),
  860      │-│[-        ][<"let result = foo();"][-,]
- 861      │-│[-    ][<))];]
+ 861      ╰-│[-    ][<))];]
  862  826   │    let new_rows = vec![Row::Add(AddLine::new(
  863       -│        LineNum::new(1).unwrap(),
       827  +│        1,
@@ -2308,11 +2308,11 @@
  992  950 ╭~│        Row::Add(AddLine::new([+20, ][>"    let result = compute_transform(")),]
  993      │-│            LineNum::new(20).unwrap(),
  994      │-│[-            ][<"    let result = compute_transform("][-,]
- 995      │-│[-        ][<)),]
+ 995      ╰-│[-        ][<)),]
  996  951 ╭~│        Row::Add(AddLine::new([+21, ][>"        alpha, beta);")),]
  997      │-│            LineNum::new(21).unwrap(),
  998      │-│[-            ][<"        alpha, beta);"][-,]
- 999      │-│[-        ][<)),]
+ 999      ╰-│[-        ][<)),]
 1000  952   │    ];
 1001  953   │    let cluster_expand = ChangeCluster {
 1002  954   │        preceding_ctx: vec!["fn transform() {"],
@@ -2325,11 +2325,11 @@
 1020  972 ╭~│        Row::Del(DelLine::new([+20, ][>"    let result = compute_transform(")),]
 1021      │-│            LineNum::new(20).unwrap(),
 1022      │-│[-            ][<"    let result = compute_transform("][-,]
-1023      │-│[-        ][<)),]
+1023      ╰-│[-        ][<)),]
 1024  973 ╭~│        Row::Del(DelLine::new([+21, ][>"        alpha, beta);")),]
 1025      │-│            LineNum::new(21).unwrap(),
 1026      │-│[-            ][<"        alpha, beta);"][-,]
-1027      │-│[-        ][<)),]
+1027      ╰-│[-        ][<)),]
 1028  974   │    ];
 1029  975   │    let new_rows_collapse = vec![Row::Add(AddLine::new(
 1030       -│        LineNum::new(10).unwrap(),
@@ -2351,11 +2351,11 @@
 1060 1006 ╭~│        Row::Add(AddLine::new([+20, ][>"    let result = compute_transform(")),]
 1061      │-│            LineNum::new(20).unwrap(),
 1062      │-│[-            ][<"    let result = compute_transform("][-,]
-1063      │-│[-        ][<)),]
+1063      ╰-│[-        ][<)),]
 1064 1007 ╭~│        Row::Add(AddLine::new([+21, ][>"        alpha, beta);")),]
 1065      │-│            LineNum::new(21).unwrap(),
 1066      │-│[-            ][<"        alpha, beta);"][-,]
-1067      │-│[-        ][<)),]
+1067      ╰-│[-        ][<)),]
 1068 1008   │    ];
 1069 1009   │    let cluster = ChangeCluster {
 1070 1010   │        preceding_ctx: vec!["fn transform() {"],
@@ -2373,15 +2373,15 @@
 1096 1036 ╭~│        Row::Add(AddLine::new([+20, ][>"let config = ClientConfigBuilder::new()")),]
 1097      │-│            LineNum::new(20).unwrap(),
 1098      │-│[-            ][<"let config = ClientConfigBuilder::new()"][-,]
-1099      │-│[-        ][<)),]
+1099      ╰-│[-        ][<)),]
 1100 1037 ╭~│        Row::Add(AddLine::new([+21, ][>"    .with_debug_payload()")),]
 1101      │-│            LineNum::new(21).unwrap(),
 1102      │-│[-            ][<"    .with_debug_payload()"][-,]
-1103      │-│[-        ][<)),]
+1103      ╰-│[-        ][<)),]
 1104 1038 ╭~│        Row::Add(AddLine::new([+22, ][>"    .with_timeout(30).build();")),]
 1105      │-│            LineNum::new(22).unwrap(),
 1106      │-│[-            ][<"    .with_timeout(30).build();"][-,]
-1107      │-│[-        ][<)),]
+1107      ╰-│[-        ][<)),]
 1108 1039   │    ];
 1109 1040   │    let cluster = ChangeCluster {
 1110 1041   │        preceding_ctx: vec!["fn setup() {"],
@@ -2409,7 +2409,7 @@
 1147 1075 ╭~│        Row::Add(AddLine::new([+22, ][>"    another_statement();")),]
 1148      │-│            LineNum::new(22).unwrap(),
 1149      │-│[-            ][<"    another_statement();"][-,]
-1150      │-│[-        ][<)),]
+1150      ╰-│[-        ][<)),]
 1151 1076   │    ];
 1152 1077   │    let cluster = ChangeCluster {
 1153 1078   │        preceding_ctx: vec!["fn setup() {"],
@@ -2422,7 +2422,7 @@
 1175 1100 ╭~│    let old_rows = vec![Row::Del(DelLine::new([+10, ][>"    unmark_positions"))];]
 1176      │-│        LineNum::new(10).unwrap(),
 1177      │-│[-        ][<"    unmark_positions"][-,]
-1178      │-│[-    ][<))];]
+1178      ╰-│[-    ][<))];]
 1179 1101   │    let new_rows = vec![Row::Add(AddLine::new(
 1180       -│        LineNum::new(20).unwrap(),
      1102  +│        20,
@@ -2438,7 +2438,7 @@
 1206 1128 ╭~│    let old_rows = vec![Row::Del(DelLine::new([+10, ][>"unmark_positions"))];]
 1207      │-│        LineNum::new(10).unwrap(),
 1208      │-│[-        ][<"unmark_positions"][-,]
-1209      │-│[-    ][<))];]
+1209      ╰-│[-    ][<))];]
 1210 1129   │    let new_rows = vec![Row::Add(AddLine::new(
 1211       -│        LineNum::new(20).unwrap(),
      1130  +│        20,
@@ -2458,7 +2458,7 @@
 1240 1159 ╭~│    let new_rows = vec![Row::Add(AddLine::new([+20, ][>"    unmark_positions"))];]
 1241      │-│        LineNum::new(20).unwrap(),
 1242      │-│[-        ][<"    unmark_positions"][-,]
-1243      │-│[-    ][<))];]
+1243      ╰-│[-    ][<))];]
 1244 1160   │    let cluster = ChangeCluster {
 1245 1161   │        preceding_ctx: vec!["fn process() {"],
 1246 1162   │        old_rows,
@@ -2471,7 +2471,7 @@
 1266 1182 ╭~│    let old_rows = vec![Row::Del(DelLine::new([+10, ][>"    unmark_positions"))];]
 1267      │-│        LineNum::new(10).unwrap(),
 1268      │-│[-        ][<"    unmark_positions"][-,]
-1269      │-│[-    ][<))];]
+1269      ╰-│[-    ][<))];]
 1270 1183   │    let new_rows = vec![Row::Add(AddLine::new(
 1271       -│        LineNum::new(20).unwrap(),
      1184  +│        20,
@@ -2487,7 +2487,7 @@
 1295 1208 ╭~│    let old_rows = vec![Row::Del(DelLine::new([+10, ][>"    // unmark_positions"))];]
 1296      │-│        LineNum::new(10).unwrap(),
 1297      │-│[-        ][<"    // unmark_positions"][-,]
-1298      │-│[-    ][<))];]
+1298      ╰-│[-    ][<))];]
 1299 1209   │    let new_rows = vec![Row::Add(AddLine::new(
 1300       -│        LineNum::new(20).unwrap(),
      1210  +│        20,
@@ -2503,11 +2503,11 @@
 1328 1238 ╭~│    let old_rows = vec![Row::Del(DelLine::new([+10, ][>"    alpha();"))];]
 1329      │-│        LineNum::new(10).unwrap(),
 1330      │-│[-        ][<"    alpha();"][-,]
-1331      │-│[-    ][<))];]
+1331      ╰-│[-    ][<))];]
 1332 1239 ╭~│    let new_rows = vec![Row::Add(AddLine::new([+20, ][>"    zzzzz = 42;"))];]
 1333      │-│        LineNum::new(20).unwrap(),
 1334      │-│[-        ][<"    zzzzz = 42;"][-,]
-1335      │-│[-    ][<))];]
+1335      ╰-│[-    ][<))];]
 1336 1240   │    let cluster = ChangeCluster {
 1337 1241   │        preceding_ctx: vec!["fn process() {"],
 1338 1242   │        old_rows,
@@ -2531,19 +2531,19 @@
 1408      │-│                LineNum::new(1).unwrap(),
 1409      │-│                LineNum::new(1).unwrap(),
 1410      │-│[-                ][<"fn alpha() {"][-,]
-1411      │-│[-            ][<)),]
+1411      ╰-│[-            ][<)),]
 1412 1312  ~│            Row::Del(DelLine::new([-LineNum::new(]2[-).unwrap()], "    let count = 0;")),
 1413 1313  ~│            Row::Add(AddLine::new([-LineNum::new(]2[-).unwrap()], "    let total = 0;")),
 1414 1314 ╭~│            Row::Ctx(CtxLine::new([+3, 3, ][>"    process();")),]
 1415      │-│                LineNum::new(3).unwrap(),
 1416      │-│                LineNum::new(3).unwrap(),
 1417      │-│[-                ][<"    process();"][-,]
-1418      │-│[-            ][<)),]
+1418      ╰-│[-            ][<)),]
 1419 1315 ╭~│            Row::Ctx(CtxLine::new([+4, 4, ][>"}")),]
 1420      │-│                LineNum::new(4).unwrap(),
 1421      │-│                LineNum::new(4).unwrap(),
 1422      │-│[-                ][<"}"][-,]
-1423      │-│[-            ][<)),]
+1423      ╰-│[-            ][<)),]
 1424 1316   │        ],
 1425 1317   │        above_ctx: 0,
 1426 1318   │        below_ctx: 0,
@@ -2602,7 +2602,7 @@
 1625 1514 ╭~│            Row::Add(AddLine::new([+10, ][>"    theme::ThemePalette,")),]
 1626      │-│                LineNum::new(10).unwrap(),
 1627      │-│[-                ][<"    theme::ThemePalette,"][-,]
-1628      │-│[-            ][<)),]
+1628      ╰-│[-            ][<)),]
 1629 1515  ~│            Row::Add(AddLine::new([-LineNum::new(]11[-).unwrap()], "};")),
 1630 1516   │        ],
 1631 1517   │        above_ctx: 0,
@@ -2626,7 +2626,7 @@
 1663 1549 ╭~│            Row::Add(AddLine::new([+55, ][>"        profile::LangProfile,")),]
 1664      │-│                LineNum::new(55).unwrap(),
 1665      │-│[-                ][<"        profile::LangProfile,"][-,]
-1666      │-│[-            ][<)),]
+1666      ╰-│[-            ][<)),]
 1667 1550  ~│            Row::Add(AddLine::new([-LineNum::new(]56[-).unwrap()], "    },")),
 1668 1551   │        ],
 1669 1552   │        above_ctx: 0,
@@ -2676,7 +2676,7 @@
 1741 1624 ╭~│            Row::Add(AddLine::new([+55, ][>"        profile::LangProfile,")),]
 1742      │-│                LineNum::new(55).unwrap(),
 1743      │-│[-                ][<"        profile::LangProfile,"][-,]
-1744      │-│[-            ][<)),]
+1744      ╰-│[-            ][<)),]
 1745 1625  ~│            Row::Add(AddLine::new([-LineNum::new(]56[-).unwrap()], "    },")),
 1746 1626   │        ],
 1747 1627   │        above_ctx: 0,
@@ -2692,7 +2692,7 @@
 1757      │-│[-                add_][<line.][-del_][<text][-.as_deref(),]
 1758      │-│[-                Some(][<"    syntax::][-prelude::][<{][-CloseDelimiter, first_ascii_word},"),]
 1759      │-│                "Companion prefix addition must link to the donor line"
-1760      │-│[-            ][<);]
+1760      ╰-│[-            ][<);]
 1761 1636   │            assert!(
 1762 1637  ~│                ![-add_line.]spans.add.contains(&(0, [-add_]line.text.len())),
 1763 1638   │                "Companion prefix addition must not be marked as a wholesale addition"
@@ -2710,7 +2710,7 @@
 1775      │-│                LineNum::new(i).unwrap(),
 1776      │-│[-                ][<format!("let a{i} = {i};")][-,]
 1777      │-│[-            ][<))]
-1778      │-│[-        }][<)]
+1778      ╰-│[-        }][<)]
 1779 1649   │        .collect();
 1780 1650   │    let new_rows: Vec<Row> = (1..=20)
 1781 1651 ╭~│        .map(|i| [-{][>Row::Add(AddLine::new(][+i, ][>format!("let a{i} = {i} + 1;"))))]
@@ -2718,7 +2718,7 @@
 1783      │-│                LineNum::new(i).unwrap(),
 1784      │-│[-                ][<format!("let a{i} = {i} + 1;")][-,]
 1785      │-│[-            ][<))]
-1786      │-│[-        }][<)]
+1786      ╰-│[-        }][<)]
 1787 1652   │        .collect();
 1788 1653   │    let cluster = ChangeCluster {
 1789 1654   │        old_rows,
@@ -2743,7 +2743,7 @@
 1850      │-│[-                LineNum::new(][<i as u32 + 1][-).unwrap(),]
 1851      │-│[-                ][<s.as_str()][-,]
 1852      │-│[-            ][<))]
-1853      │-│[-        }][<)]
+1853      ╰-│[-        }][<)]
 1854 1714   │        .collect();
 1855 1715   │    let new_rows: Vec<Row> = new_strings
 1856 1716   │        .iter()
@@ -2753,7 +2753,7 @@
 1860      │-│[-                LineNum::new(][<i as u32 + 1][-).unwrap(),]
 1861      │-│[-                ][<s.as_str()][-,]
 1862      │-│[-            ][<))]
-1863      │-│[-        }][<)]
+1863      ╰-│[-        }][<)]
 1864 1719   │        .collect();
 1865 1720   │
 1866 1721   │    let cluster = ChangeCluster {
@@ -2778,7 +2778,7 @@
 1913      │-│[-                LineNum::new(][<i as u32 + 1][-).unwrap(),]
 1914      │-│[-                ][<s.as_str()][-,]
 1915      │-│[-            ][<))]
-1916      │-│[-        }][<)]
+1916      ╰-│[-        }][<)]
 1917 1767   │        .collect();
 1918 1768   │    let new_rows: Vec<Row> = new_strings
 1919 1769   │        .iter()
@@ -2788,7 +2788,7 @@
 1923      │-│[-                LineNum::new(][<i as u32 + 1][-).unwrap(),]
 1924      │-│[-                ][<s.as_str()][-,]
 1925      │-│[-            ][<))]
-1926      │-│[-        }][<)]
+1926      ╰-│[-        }][<)]
 1927 1772   │        .collect();
 1928 1773   │
 1929 1774   │    let cluster = ChangeCluster {
@@ -2813,7 +2813,7 @@
 1987      │-│[-                LineNum::new(][<i as u32 + 1][-).unwrap(),]
 1988      │-│[-                ][<s.as_str()][-,]
 1989      │-│[-            ][<))]
-1990      │-│[-        }][<)]
+1990      ╰-│[-        }][<)]
 1991 1831   │        .collect();
 1992 1832   │    let new_rows: Vec<Row> = new_strings
 1993 1833   │        .iter()
@@ -2823,7 +2823,7 @@
 1997      │-│[-                LineNum::new(][<i as u32 + 1][-).unwrap(),]
 1998      │-│[-                ][<s.as_str()][-,]
 1999      │-│[-            ][<))]
-2000      │-│[-        }][<)]
+2000      ╰-│[-        }][<)]
 2001 1836   │        .collect();
 2002 1837   │
 2003 1838   │    let cluster = ChangeCluster {
@@ -2838,7 +2838,7 @@
 2098      │-│[-                    LineNum::new(][<i as u32 + 1][-).unwrap(),]
 2099      │-│[-                    ][<(*t).to_string()][-,]
 2100      │-│[-                ][<))]
-2101      │-│[-            }][<)]
+2101      ╰-│[-            }][<)]
 2102 1932   │            .collect(),
 2103 1933   │        new_rows: new_texts
 2104 1934   │            .iter()
@@ -2848,7 +2848,7 @@
 2108      │-│[-                    LineNum::new(][<i as u32 + 1][-).unwrap(),]
 2109      │-│[-                    ][<(*t).to_string()][-,]
 2110      │-│[-                ][<))]
-2111      │-│[-            }][<)]
+2111      ╰-│[-            }][<)]
 2112 1937   │            .collect(),
 2113 1938   │        following_ctx: Vec::new(),
 2114 1939   │        del_survival: rustc_hash::FxHashSet::default(),
@@ -2861,11 +2861,11 @@
 2188 2013 ╭~│        old_rows: vec![Row::Del(DelLine::new([+1, ][>old_text.to_string()))],]
 2189      │-│            LineNum::new(1).unwrap(),
 2190      │-│[-            ][<old_text.to_string()][-,]
-2191      │-│[-        ][<))],]
+2191      ╰-│[-        ][<))],]
 2192 2014 ╭~│        new_rows: vec![Row::Add(AddLine::new([+1, ][>new_text.to_string()))],]
 2193      │-│            LineNum::new(1).unwrap(),
 2194      │-│[-            ][<new_text.to_string()][-,]
-2195      │-│[-        ][<))],]
+2195      ╰-│[-        ][<))],]
 2196 2015   │        following_ctx: Vec::new(),
 2197 2016   │        del_survival: rustc_hash::FxHashSet::default(),
 2198 2017   │        section: SyntaxSectionKind::Code,
@@ -2959,12 +2959,12 @@
 2555 2374 ╭~│        old_rows: vec![Row::Del(DelLine::new([+1, ][>old_text.to_string()))],]
 2556      │-│            LineNum::new(1).unwrap(),
 2557      │-│[-            ][<old_text.to_string()][-,]
-2558      │-│[-        ][<))],]
+2558      ╰-│[-        ][<))],]
 2559 2375   │        new_rows: vec![
 2560 2376 ╭~│            Row::Add(AddLine::new([+1, ][>"dummy row for offset".to_string())),]
 2561      │-│                LineNum::new(1).unwrap(),
 2562      │-│[-                ][<"dummy row for offset".to_string()][-,]
-2563      │-│[-            ][<)),]
+2563      ╰-│[-            ][<)),]
 2564 2377  ~│            Row::Add(AddLine::new([-LineNum::new(]2[-).unwrap()], new_text.to_string())),
 2565 2378   │        ],
 2566 2379   │        following_ctx: Vec::new(),
@@ -3048,7 +3048,7 @@
 2745 2557 ╭~│        Row::Add(AddLine::new([+4, ][>"        if alpha_condition_there {")),]
 2746      │-│            LineNum::new(4).unwrap(),
 2747      │-│[-            ][<"        if alpha_condition_there {"][-,]
-2748      │-│[-        ][<)),]
+2748      ╰-│[-        ][<)),]
 2749 2558   │    ];
 2750 2559   │    let cluster = ChangeCluster {
 2751 2560   │        preceding_ctx: vec!["    fn f() {"],
@@ -3061,11 +3061,11 @@
 2778 2587 ╭~│        Row::Del(DelLine::new([+10, ][>"        let x = 1;")),]
 2779      │-│            LineNum::new(10).unwrap(),
 2780      │-│[-            ][<"        let x = 1;"][-,]
-2781      │-│[-        ][<)),]
+2781      ╰-│[-        ][<)),]
 2782 2588 ╭~│        Row::Add(AddLine::new([+10, ][>"        let x = 2;")),]
 2783      │-│            LineNum::new(10).unwrap(),
 2784      │-│[-            ][<"        let x = 2;"][-,]
-2785      │-│[-        ][<)),]
+2785      ╰-│[-        ][<)),]
 2786 2589   │    ];
 2787 2590   │    let h = Hunk {
 2788 2591   │        old_start: 10,
@@ -3141,11 +3141,11 @@
 3051 2854 ╭~│            Row::Del(DelLine::new([+1, ][>"        let prefix = format!(\\"{r}@\\");")),]
 3052      │-│                LineNum::new(1).unwrap(),
 3053      │-│[-                ][<"        let prefix = format!(\\"{r}@\\");"][-,]
-3054      │-│[-            ][<)),]
+3054      ╰-│[-            ][<)),]
 3055 2855 ╭~│            Row::Del(DelLine::new([+2, ][>"        let other = 1;")),]
 3056      │-│                LineNum::new(2).unwrap(),
 3057      │-│[-                ][<"        let other = 1;"][-,]
-3058      │-│[-            ][<)),]
+3058      ╰-│[-            ][<)),]
 3059 2856   │            Row::Add(AddLine::new(
 3060       -│                LineNum::new(1).unwrap(),
      2857  +│                1,
@@ -3159,7 +3159,7 @@
 3067 2864 ╭~│            Row::Add(AddLine::new([+3, ][>"            let other = 1;")),]
 3068      │-│                LineNum::new(3).unwrap(),
 3069      │-│[-                ][<"            let other = 1;"][-,]
-3070      │-│[-            ][<)),]
+3070      ╰-│[-            ][<)),]
 3071 2865   │        ],
 3072 2866   │        above_ctx: 0,
 3073 2867   │        below_ctx: 0,
@@ -3209,7 +3209,7 @@
 3254 3048 ╭~│            Row::Add(AddLine::new([+5, ][>"            let x = 1;")),]
 3255      │-│                LineNum::new(5).unwrap(),
 3256      │-│[-                ][<"            let x = 1;"][-,]
-3257      │-│[-            ][<)),]
+3257      ╰-│[-            ][<)),]
 3258 3049   │        ],
 3259 3050   │        above_ctx: 0,
 3260 3051   │        below_ctx: 0,
@@ -3224,7 +3224,7 @@
 3324 3115 ╭~│            Row::Add(AddLine::new([+5, ][>"            let x = 1;")),]
 3325      │-│                LineNum::new(5).unwrap(),
 3326      │-│[-                ][<"            let x = 1;"][-,]
-3327      │-│[-            ][<)),]
+3327      ╰-│[-            ][<)),]
 3328 3116   │        ],
 3329 3117   │        above_ctx: 0,
 3330 3118   │        below_ctx: 0,
@@ -3267,7 +3267,7 @@
   28      ╭-│            Row::Mod {
   29      │-│[-                old_line: ][<DelLine::new(old_num, text),]
   30   28 │~│[-    ]            [-new_line:][+Row::mod_row(][>DelLine::new(old_num, text),] AddLine::new(new_num, text)[-,][+)]
-  31      │-│            }
+  31      ╰-│            }
   32   29   │        }
   33   30   │        RowKind::Ctx => {
   34   31  ~│            let old_num = old_line.[-and_then(LineNum::new).unwrap_or][+expect]([-LineNum::MIN][+"Ctx row requires old_line in test helper"]);
@@ -3279,7 +3279,7 @@
   40   37  ~│                Row::[-MovSrc][+mov_src](DelLine::new(old, text))
   41   38   │            } else {
   42   39 ╭~│                let new_num =[- new_line.and_then(LineNum::new).unwrap_or(LineNum::MIN][<);]
-       40 │+│[+                    new_line.expect("Mov row requires new_line when not old_line in test helper"][>);]
+       40 ╰+│[+                    new_line.expect("Mov row requires new_line when not old_line in test helper"][>);]
   43   41  ~│                Row::[-MovTgt][+mov_tgt](AddLine::new(new_num, text))
   44   42   │            }
   45   43   │        }
@@ -3294,11 +3294,11 @@
   54   50 ╭~│        RowKind::Del => Row::[-MovSrc][+mov_src](DelLine::new([-old_num, ][<text)),]
        51 │+│            old_line.expect("old_line required in test helper"),
        52 │+│[+            ][>text][+,]
-       53 │+│[+        ][>)),]
+       53 ╰+│[+        ][>)),]
   55   54 ╭~│        _ => Row::[-MovTgt][+mov_tgt](AddLine::new([-new_num, ][<text)),]
        55 │+│            new_line.expect("new_line required in test helper"),
        56 │+│[+            ][>text][+,]
-       57 │+│[+        ][>)),]
+       57 ╰+│[+        ][>)),]
   56   58   │    }
   57   59   │}
   58   60   │
@@ -3423,12 +3423,12 @@
 1638 1640 ╭~│        Row::Add(AddLine::new([>2029][+, ][>"                  \\"text\\": \\"    \\"")),]
 1639      │-│[-            LineNum::new(][<2029][-).unwrap(),]
 1640      │-│[-            ][<"                  \\"text\\": \\"    \\""][-,]
-1641      │-│[-        ][<)),]
+1641      ╰-│[-        ][<)),]
 1642 1641 ╭~│        Row::Ctx(CtxLine::new([>2029][+, ][>2030][+, ][>"                },")),]
 1643      │-│[-            LineNum::new(][<2029][-).unwrap(),]
 1644      │-│[-            LineNum::new(][<2030][-).unwrap(),]
 1645      │-│[-            ][<"                },"][-,]
-1646      │-│[-        ][<)),]
+1646      ╰-│[-        ][<)),]
 1647 1642   │    ]);
 1648 1643   │
 1649 1644   │    let profile = lang_profile("json");
@@ -3467,7 +3467,7 @@
 1791      ╭-│[-                ][<assert!(]
 1792      │-│[-                    !new_line.][<spans.is_empty(),]
 1793 1791 │~│[-    ]                [>assert!(][+!][>spans.is_empty(),][+ ]"Mod row must have subword spans"[>);]
-1794      │-│[-                ][<);]
+1794      ╰-│[-                ][<);]
 1795 1792   │            }
 1796 1793   │            _ => panic!("Expected Row::Mod at index {idx}, got {r:?}"),
 1797 1794   │        }
@@ -3490,7 +3490,7 @@
 2579 2576 ╭~│    let anchor = c[>.iter().find(|r| r.old_line_num()][+ ][>== Some(134)).unwrap();]
 2580      │-│[-        ][<.iter()]
 2581      │-│[-        ][<.find(|r| r.old_line_num()][-.map(|n| n.get()) ][<== Some(134))]
-2582      │-│[-        ][<.unwrap();]
+2582      ╰-│[-        ][<.unwrap();]
 2583 2577   │    let anchor_runs = merged_runs(anchor);
 2584 2578   │    // Anchor row assert_eq!( must not contain any deleted paren
 2585 2579   │    let has_paren_del = anchor_runs
@@ -3503,7 +3503,7 @@
 2596 2590 ╭~│    let aux1 = c[>.iter().find(|r| r.new_line_num()][+ ][>== Some(135)).unwrap();]
 2597      │-│[-        ][<.iter()]
 2598      │-│[-        ][<.find(|r| r.new_line_num()][-.map(|n| n.get()) ][<== Some(135))]
-2599      │-│[-        ][<.unwrap();]
+2599      ╰-│[-        ][<.unwrap();]
 2600 2591   │    let aux1_runs = merged_runs(aux1);
 2601 2592   │    assert_eq!(
 2602 2593   │        aux1_runs,
@@ -3546,7 +3546,7 @@
  525      │-│            new_line.to_string(),
  526  520 │ │[-    ]        ws,
  527      │-│[-        ][<)][-,]
- 528  521 │~│    [-}][>)];
+ 528  521 ╰~│    [-}][>)];
  529  522   │    let runs = merged_runs(&r);
  530  523   │    // Find the run that adds the new object: it must start cleanly with
  531  524   │    // {"kind":"common" rather than splitting "kind" from its value.
@@ -3569,7 +3569,7 @@
   14   14 │~│        [-new_line: ]AddLine::[-with_spans(LineNum::]new(1[-).unwrap()], add[-, ][<word_spans(del, add)]),
   15      │-│    }
        15 │+│[+        ][>word_spans(del, add)][+,]
-       16 │+│[+    ][>)]
+       16 ╰+│[+    ][>)]
   16   17   │}
   17   18   │
   18   19   │// Subword inline mod: an identifier modification (prefix_middle_suffix ->
@@ -3599,7 +3599,7 @@
  546  546 ╭~│    let r = Row::[-Mod {][+mod_with_spans][>(DelLine::new(1, old),][+ ][>AddLine::new(1, new), ws);]
  547      │-│[-        old_line: ][<DelLine][-::new][<(][-LineNum][<::new(1)][-.unwrap()][<, old),]
  548      │-│[-        new_line: ][<AddLine][-::with_spans(LineNum][<::new(1][-).unwrap()][<, new, ws)][-,]
- 549      │-│[-    }][<;]
+ 549      ╰-│[-    }][<;]
  550  547   │    let runs = merged_runs(&r);
  551  548   │    assert_eq!(project_reverse(&runs), old);
  552  549   │    assert_eq!(project_forward(&runs), new);
@@ -3613,7 +3613,7 @@
  574      │-│        LineNum::new(1).unwrap(),
  575      │-│        LineNum::new(1).unwrap(),
  576      │-│[-        ][<"hello"][-,]
- 577      │-│[-    ][<));]
+ 577      ╰-│[-    ][<));]
  578  571   │    assert!(!is_wholesale_replacement(&ctx));
  579  572   │
  580  573   │    // Both empty returns false
@@ -3630,7 +3630,7 @@
  591  582 │ │[-    ]            add: vec![(6, 10)],
  592  583 │ │[-    ]        },
  593      │-│[-        ][<)][-,]
- 594  584 │~│    [-}][>)];
+ 594  584 ╰~│    [-}][>)];
  595  585   │    assert!(!is_wholesale_replacement(&r_partial));
  596  586   │
  597  587   │    // Common indent returns false
@@ -3644,7 +3644,7 @@
  605  593 │ │[-    ]            add: vec![(0, 5)],
  606  594 │ │[-    ]        },
  607      │-│[-        ][<)][-,]
- 608  595 │~│    [-}][>)];
+ 608  595 ╰~│    [-}][>)];
  609  596   │    assert!(!is_wholesale_replacement(&r_indent));
  610  597   │
  611  598   │    // Completely struck out and added returns true
@@ -3658,7 +3658,7 @@
  619  604 │ │[-    ]            add: vec![(0, 4)],
  620  605 │ │[-    ]        },
  621      │-│[-        ][<)][-,]
- 622  606 │~│    [-}][>)];
+ 622  606 ╰~│    [-}][>)];
  623  607   │    assert!(is_wholesale_replacement(&r_wholesale));
  624  608   │}
  625  609   │
@@ -3692,7 +3692,7 @@
  137  137 │~│        [-old_line: ]DelLine::new([-LineNum::new(]38[<)][-.unwrap()], "old line text"),
  138  138 │~│        [-new_line: ]AddLine::[-with_spans(LineNum::]new(42[-).unwrap()], "new line text"[-, ][<spans.clone()]),
       139 │+│[+        ][>spans.clone()][+,]
- 139  140 │~│    [-}][>)];
+ 139  140 ╰~│    [-}][>)];
  140  141   │    let rev_mod = mod_row.reverse();
  141  142   │    assert_eq!(rev_mod.kind(), RowKind::Mod);
  142  143   │    assert_eq!(rev_mod.text(), "old line text");
@@ -3795,7 +3795,7 @@
   65      │-│            new_1078,
   66   64 │ │[-    ]        word_spans(old_1078, new_1078),
   67      │-│        ),
-  68   65 │~│    [-}][>)];
+  68   65 ╰~│    [-}][>)];
   69   66   │    let runs_1078 = crate::merge::merged_runs(&r_1078);
   70   67   │    let non_common_1078: Vec<(RunKind, &str)> = runs_1078
   71   68   │        .iter()
@@ -3812,7 +3812,7 @@
   93      │-│            new_1079,
   94   89 │ │[-    ]        word_spans(old_1079, new_1079),
   95      │-│        ),
-  96   90 │~│    [-}][>)];
+  96   90 ╰~│    [-}][>)];
   97   91   │    let runs_1079 = crate::merge::merged_runs(&r_1079);
   98   92   │    let non_common_1079: Vec<(RunKind, &str)> = runs_1079
   99   93   │        .iter()
@@ -3825,7 +3825,7 @@
 1436 1430 ╭~│    let plain = Row::[-Mod {][+mod_with_spans][>(DelLine::new(1, del),][+ ][>AddLine::new(1, add), spans.clone());]
 1437      │-│[-        old_line: ][<DelLine][-::new][<(][-LineNum][<::new(1)][-.unwrap()][<, del),]
 1438      │-│[-        new_line: ][<AddLine][-::with_spans(LineNum][<::new(1][-).unwrap()][<, add, spans.clone())][-,]
-1439      │-│[-    }][<;]
+1439      ╰-│[-    }][<;]
 1440 1431   │    let kinds = |runs: &[OutputRun]| {
 1441 1432   │        runs.iter()
 1442 1433   │            .map(|r| (format!("{:?}", r.kind), r.text.to_string()))
@@ -3838,7 +3838,7 @@
 1452 1443 ╭~│    let stored = Row::[-Mod {][+mod_with_alignment][>(DelLine::new(1, del),][+ ][>AddLine::new(1, add), spans][+, ][>runs);]
 1453      │-│[-        old_line: ][<DelLine][-::new][<(][-LineNum][<::new(1)][-.unwrap()][<, del),]
 1454      │-│[-        new_line: ][<AddLine][-::with_spans(LineNum][<::new(1][-).unwrap()][<, add, spans][-).with_cached_runs(][<runs)][-,]
-1455      │-│[-    }][<;]
+1455      ╰-│[-    }][<;]
 1456 1444   │    let rendered = kinds(&colored_runs(&stored, None, &[]));
 1457 1445   │    for want in [("Del", "10"), ("Add", "5"), ("Ctx", "..="), ("Del", "17")] {
 1458 1446   │        assert!(
@@ -3866,18 +3866,18 @@
   27   26 ╭~│        Row::Add(AddLine::new([+22, "")),]
   28      │-│[-            LineNum][<::new(23][-).unwrap(),]
   29   27 │~│[-    ]        [+Row::Add(AddLine][>::new(23][+, ]"    pub fn next() {}"[-,][>)),]
-  30      │-│[-        ][<)),]
+  30      ╰-│[-        ][<)),]
   31   28  ~│        Row::Add(AddLine::new([-LineNum::new(]24[-).unwrap()], "    }")),
   32   29 ╭~│        Row::Ctx(CtxLine::new([+15, 25, ][>"    }")),]
   33      │-│            LineNum::new(15).unwrap(),
   34      │-│            LineNum::new(25).unwrap(),
   35      │-│[-            ][<"    }"][-,]
-  36      │-│[-        ][<)),]
+  36      ╰-│[-        ][<)),]
   37   30 ╭~│        Row::Ctx(CtxLine::new([+16, 26, ][>"")),]
   38      │-│            LineNum::new(16).unwrap(),
   39      │-│            LineNum::new(26).unwrap(),
   40      │-│[-            ][<""][-,]
-  41      │-│[-        ][<)),]
+  41      ╰-│[-        ][<)),]
   42   31   │    ]);
   43   32   │
   44   33   │    let max_rows = max_shift_down_rows(&h, 2, 6);
@@ -3894,17 +3894,17 @@
   58   46 ╭~│        Row::Add(AddLine::new([+22, "")),]
   59      │-│[-            LineNum][<::new(23][-).unwrap(),]
   60   47 │~│[-    ]        [+Row::Add(AddLine][>::new(23][+, ]"    pub fn next() {}"[-,][>)),]
-  61      │-│[-        ][<)),]
+  61      ╰-│[-        ][<)),]
   62   48 ╭~│        Row::Ctx(CtxLine::new([+12, 24, ][>"    }")),]
   63      │-│            LineNum::new(12).unwrap(),
   64      │-│            LineNum::new(24).unwrap(),
   65      │-│[-            ][<"    }"][-,]
-  66      │-│[-        ][<)),]
+  66      ╰-│[-        ][<)),]
   67   49 ╭~│        Row::Ctx(CtxLine::new([+13, 25, ][>"")),]
   68      │-│            LineNum::new(13).unwrap(),
   69      │-│            LineNum::new(25).unwrap(),
   70      │-│[-            ][<""][-,]
-  71      │-│[-        ][<)),]
+  71      ╰-│[-        ][<)),]
   72   50   │    ]);
   73   51   │
   74   52   │    apply_shift_down_identity(&mut h, 2, 5, 2);
@@ -3918,7 +3918,7 @@
  140      │-│                        LineNum::new(10).unwrap(),
  141      │-│                        LineNum::new(10).unwrap(),
  142      │-│[-                        ][<"line 10"][-,]
- 143      │-│[-                    ][<)),]
+ 143      ╰-│[-                    ][<)),]
  144  118  ~│                    Row::[-Mod {][+mod_row(]
  145  119  ~│                        [-old_line: ]DelLine::new([-LineNum::new(11).unwrap()][+11], "line 11"),
  146  120  ~│                        [-new_line: ]AddLine::new([-LineNum::new(11).unwrap()][+11], "line 11 modified"),
@@ -3927,7 +3927,7 @@
  149      │-│                        LineNum::new(12).unwrap(),
  150      │-│                        LineNum::new(12).unwrap(),
  151      │-│[-                        ][<"line 12"][-,]
- 152      │-│[-                    ][<)),]
+ 152      ╰-│[-                    ][<)),]
  153  123   │                ],
  154  124   │                above_ctx: 1,
  155  125   │                below_ctx: 1,
@@ -3941,7 +3941,7 @@
  165      │-│                        LineNum::new(15).unwrap(),
  166      │-│                        LineNum::new(15).unwrap(),
  167      │-│[-                        ][<"line 15"][-,]
- 168      │-│[-                    ][<)),]
+ 168      ╰-│[-                    ][<)),]
  169  135  ~│                    Row::[-Mod {][+mod_row(]
  170  136  ~│                        [-old_line: ]DelLine::new([-LineNum::new(16).unwrap()][+16], "line 16"),
  171  137  ~│                        [-new_line: ]AddLine::new([-LineNum::new(16).unwrap()][+16], "line 16 modified"),
@@ -3950,7 +3950,7 @@
  174      │-│                        LineNum::new(17).unwrap(),
  175      │-│                        LineNum::new(17).unwrap(),
  176      │-│[-                        ][<"line 17"][-,]
- 177      │-│[-                    ][<)),]
+ 177      ╰-│[-                    ][<)),]
  178  140   │                ],
  179  141   │                above_ctx: 1,
  180  142   │                below_ctx: 1,
@@ -3978,18 +3978,18 @@
  242  203 ╭~│        Row::Add(AddLine::new([+22, "")),]
  243      │-│[-            LineNum][<::new(23][-).unwrap(),]
  244  204 │~│[-    ]        [+Row::Add(AddLine][>::new(23][+, ]"    pub fn new_func() {"[-,][>)),]
- 245      │-│[-        ][<)),]
+ 245      ╰-│[-        ][<)),]
  246  205  ~│        Row::Add(AddLine::new([-LineNum::new(]24[-).unwrap()], "        step();")),
  247  206 ╭~│        Row::Ctx(CtxLine::new([+18, 25, ][>"    }")),]
  248      │-│            LineNum::new(18).unwrap(),
  249      │-│            LineNum::new(25).unwrap(),
  250      │-│[-            ][<"    }"][-,]
- 251      │-│[-        ][<)),]
+ 251      ╰-│[-        ][<)),]
  252  207 ╭~│        Row::Ctx(CtxLine::new([+19, 26, ][>"")),]
  253      │-│            LineNum::new(19).unwrap(),
  254      │-│            LineNum::new(26).unwrap(),
  255      │-│[-            ][<""][-,]
- 256      │-│[-        ][<)),]
+ 256      ╰-│[-        ][<)),]
  257  208   │    ]);
  258  209   │
  259  210   │    let profile = lang_profile("rs");
@@ -4032,28 +4032,28 @@
  356  307 ╭~│        Row::Add(AddLine::new([>2029][+, ][>"                  \\"text\\": \\"    \\"")),]
  357      │-│[-            LineNum::new(][<2029][-).unwrap(),]
  358      │-│[-            ][<"                  \\"text\\": \\"    \\""][-,]
- 359      │-│[-        ][<)),]
+ 359      ╰-│[-        ][<)),]
  360  308 ╭~│        Row::Add(AddLine::new([>2030][+, ][>"                },")),]
  361      │-│[-            LineNum::new(][<2030][-).unwrap(),]
  362      │-│[-            ][<"                },"][-,]
- 363      │-│[-        ][<)),]
+ 363      ╰-│[-        ][<)),]
  364  309 ╭~│        Row::Add(AddLine::new([>2031][+, ][>"                {")),]
  365      │-│[-            LineNum::new(][<2031][-).unwrap(),]
  366      │-│[-            ][<"                {"][-,]
- 367      │-│[-        ][<)),]
+ 367      ╰-│[-        ][<)),]
  368  310 ╭~│        Row::Add(AddLine::new([>2032][+, ][>"                  \\"kind\\": \\"del\\",")),]
  369      │-│[-            LineNum::new(][<2032][-).unwrap(),]
  370      │-│[-            ][<"                  \\"kind\\": \\"del\\","][-,]
- 371      │-│[-        ][<)),]
+ 371      ╰-│[-        ][<)),]
  372  311 ╭~│        Row::Add(AddLine::new([>2033][+, ][>"                  \\"text\\": \\")\\"")),]
  373      │-│[-            LineNum::new(][<2033][-).unwrap(),]
  374      │-│[-            ][<"                  \\"text\\": \\")\\""][-,]
- 375      │-│[-        ][<)),]
+ 375      ╰-│[-        ][<)),]
  376  312 ╭~│        Row::Ctx(CtxLine::new([>2029][+, ][>2034][+, ][>"                },")),]
  377      │-│[-            LineNum::new(][<2029][-).unwrap(),]
  378      │-│[-            LineNum::new(][<2034][-).unwrap(),]
  379      │-│[-            ][<"                },"][-,]
- 380      │-│[-        ][<)),]
+ 380      ╰-│[-        ][<)),]
  381  313   │    ]);
  382  314   │
  383  315   │    let profile = lang_profile("json");
@@ -4090,16 +4090,16 @@
   23      │-│                LineNum::new(1).unwrap(),
   24      │-│                LineNum::new(1).unwrap(),
   25      │-│[-                ][<"fn foo() {"][-,]
-  26      │-│[-            ][<)),]
+  26      ╰-│[-            ][<)),]
   27      ╭-│            Row::Mod {
   28      │-│[-                old_line: ][<DelLine::new(][-LineNum::new][<(][-2][<)][-.unwrap()][<, "let x = 1;"),]
   29   23 │~│[-    ]            [-new_line:][+Row::mod_row][>(DelLine::new(][+2][>, "let x = 1;"),] AddLine::new[-(LineNum::new](2[-).unwrap()], "let x = 2;"[>)]),
-  30      │-│            },
+  30      ╰-│            },
   31   24 ╭~│            Row::Ctx(CtxLine::new([+3, 3, ][>"}")),]
   32      │-│                LineNum::new(3).unwrap(),
   33      │-│                LineNum::new(3).unwrap(),
   34      │-│[-                ][<"}"][-,]
-  35      │-│[-            ][<)),]
+  35      ╰-│[-            ][<)),]
   36   25   │        ],
   37   26   │        1,
   38   27   │        3,
