@@ -1,607 +1,607 @@
 {38;5;214}--- a/Cargo.toml{39}
 {38;5;214}+++ b/Cargo.toml{39}
 {48;5;233}{38;5;213}@@ -19,4 +19,26 @@{49}{39}
-{48;5;233}{38;5;245}   19  {39}{38;5;245}serde_json = "1"{49}{39}
-{48;5;233}{38;5;245}   20  {39}{38;5;245}regex = "1"{49}{39}
-{48;5;233}{38;5;245}   21  {39}{38;5;245}{49}{39}
-{48;5;233}{38;5;245}   22  {39}{38;5;245}[dev-dependencies]{49}{39}
-{48;5;233}{38;5;120}   23 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;120}   24 +{39}{38;5;120}# The regex crate is ~20-50x slower in an unoptimized dev build (the automata{49}{39}
-{48;5;233}{38;5;120}   25 +{39}{38;5;120}# matching), and the engine's hot loops (the parse, the tokenizer, the syntax){49}{39}
-{48;5;233}{38;5;120}   26 +{39}{38;5;120}# are regex-bound. Optimize it (and its dep) even in dev, so `cargo test`'s{49}{39}
-{48;5;233}{38;5;120}   27 +{39}{38;5;120}# golden acceptance — the validation farm — runs fast without a release build.{49}{39}
-{48;5;233}{38;5;120}   28 +{39}{38;5;120}[profile.dev.package.regex]{49}{39}
-{48;5;233}{38;5;120}   29 +{39}{38;5;120}opt-level = 3{49}{39}
-{48;5;233}{38;5;120}   30 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;120}   31 +{39}{38;5;120}[profile.dev.package.regex-automata]{49}{39}
-{48;5;233}{38;5;120}   32 +{39}{38;5;120}opt-level = 3{49}{39}
-{48;5;233}{38;5;120}   33 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;120}   34 +{39}{38;5;120}[profile.dev.package.regex-syntax]{49}{39}
-{48;5;233}{38;5;120}   35 +{39}{38;5;120}opt-level = 3{49}{39}
-{48;5;233}{38;5;120}   36 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;120}   37 +{39}{38;5;120}# The validation farm runs the engine in the DEV profile (cargo test). The{49}{39}
-{48;5;233}{38;5;120}   38 +{39}{38;5;120}# dev builds are unoptimized (~8x slower than release) — the golden{49}{39}
-{48;5;233}{38;5;120}   39 +{39}{38;5;120}# acceptance and the growing corpus farm would crawl. Optimize the dev{49}{39}
-{48;5;233}{38;5;120}   40 +{39}{38;5;120}# profile itself (the compile time grows a bit; the tests run fast).{49}{39}
-{48;5;233}{38;5;120}   41 +{39}{38;5;120}[profile.dev]{49}{39}
-{48;5;233}{38;5;120}   42 +{39}{38;5;120}opt-level = 1{49}{39}
-{48;5;233}{38;5;120}   43 +{39}{38;5;120}# compile was ~2.5x slower than opt-level 1 for little gain — 1 is the{49}{39}
-{48;5;233}{38;5;120}   44 +{39}{38;5;120}# sweet spot (fast enough tests, fast builds).{49}{39}
+{48;5;233}{38;5;245}    19  {39}{38;5;245}serde_json = "1"{49}{39}
+{48;5;233}{38;5;245}    20  {39}{38;5;245}regex = "1"{49}{39}
+{48;5;233}{38;5;245}    21  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}    22  {39}{38;5;245}[dev-dependencies]{49}{39}
+{48;5;233}{38;5;120}    23 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}    24 +{39}{38;5;120}# The regex crate is ~20-50x slower in an unoptimized dev build (the automata{49}{39}
+{48;5;233}{38;5;120}    25 +{39}{38;5;120}# matching), and the engine's hot loops (the parse, the tokenizer, the syntax){49}{39}
+{48;5;233}{38;5;120}    26 +{39}{38;5;120}# are regex-bound. Optimize it (and its dep) even in dev, so `cargo test`'s{49}{39}
+{48;5;233}{38;5;120}    27 +{39}{38;5;120}# golden acceptance — the validation farm — runs fast without a release build.{49}{39}
+{48;5;233}{38;5;120}    28 +{39}{38;5;120}[profile.dev.package.regex]{49}{39}
+{48;5;233}{38;5;120}    29 +{39}{38;5;120}opt-level = 3{49}{39}
+{48;5;233}{38;5;120}    30 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}    31 +{39}{38;5;120}[profile.dev.package.regex-automata]{49}{39}
+{48;5;233}{38;5;120}    32 +{39}{38;5;120}opt-level = 3{49}{39}
+{48;5;233}{38;5;120}    33 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}    34 +{39}{38;5;120}[profile.dev.package.regex-syntax]{49}{39}
+{48;5;233}{38;5;120}    35 +{39}{38;5;120}opt-level = 3{49}{39}
+{48;5;233}{38;5;120}    36 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}    37 +{39}{38;5;120}# The validation farm runs the engine in the DEV profile (cargo test). The{49}{39}
+{48;5;233}{38;5;120}    38 +{39}{38;5;120}# dev builds are unoptimized (~8x slower than release) — the golden{49}{39}
+{48;5;233}{38;5;120}    39 +{39}{38;5;120}# acceptance and the growing corpus farm would crawl. Optimize the dev{49}{39}
+{48;5;233}{38;5;120}    40 +{39}{38;5;120}# profile itself (the compile time grows a bit; the tests run fast).{49}{39}
+{48;5;233}{38;5;120}    41 +{39}{38;5;120}[profile.dev]{49}{39}
+{48;5;233}{38;5;120}    42 +{39}{38;5;120}opt-level = 1{49}{39}
+{48;5;233}{38;5;120}    43 +{39}{38;5;120}# compile was ~2.5x slower than opt-level 1 for little gain — 1 is the{49}{39}
+{48;5;233}{38;5;120}    44 +{39}{38;5;120}# sweet spot (fast enough tests, fast builds).{49}{39}
 {38;5;214}--- a/src/collapse/mod.rs{39}
 {38;5;214}+++ b/src/collapse/mod.rs{39}
 {48;5;233}{38;5;213}@@ -10,9 +10,12 @@{49}{39}
-{48;5;233}{38;5;245}   10  {39}{38;5;245}{49}{39}
-{48;5;233}{38;5;245}   11  {39}{38;5;245}use crate::lcs::{char_slice, word_spans};{49}{39}
-{48;5;233}{38;5;245}   12  {39}{38;5;245}use crate::merge::wholesale_pair;{49}{39}
-{48;5;233}{38;5;245}   13  {39}{38;5;245}use crate::parse::{Hunk, Row, RowKind};{49}{39}
-{48;5;233}{3;38;5;203}   14{23} -{39}{38;5;203}use crate::similarity::{content_char_len, is_comment_line, line_similarity_parts};{49}{39}
-{48;5;233}{38;5;120}   14 +{39}{38;5;120}use crate::similarity::{{49}{39}
-{48;5;233}{38;5;120}   15 +{39}{38;5;120}    LineTokens, TokenInterner, content_char_len, is_comment_line, line_similarity_parts_tokens,{49}{39}
-{48;5;233}{38;5;120}   16 +{39}{38;5;120}    sim_window,{49}{39}
-{48;5;233}{38;5;120}   17 +{39}{38;5;120}};{49}{39}
-{48;5;233}{38;5;245}   18  {39}{38;5;245}use crate::tail::{fn_of, is_tail_before_closing};{49}{39}
-{48;5;233}{38;5;245}   19  {39}{38;5;245}use std::collections::{HashMap, HashSet};{49}{39}
-{48;5;233}{38;5;245}   20  {39}{38;5;245}{49}{39}
-{48;5;233}{38;5;245}   21  {39}{38;5;245}/// Collapse each FIFO del→add pair into a single "mod" row: the new line{49}{39}
+{48;5;233}{38;5;245}    10  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}    11  {39}{38;5;245}use crate::lcs::{char_slice, word_spans};{49}{39}
+{48;5;233}{38;5;245}    12  {39}{38;5;245}use crate::merge::wholesale_pair;{49}{39}
+{48;5;233}{38;5;245}    13  {39}{38;5;245}use crate::parse::{Hunk, Row, RowKind};{49}{39}
+{48;5;233}{3;38;5;203}    14{23} -{39}{38;5;203}use crate::similarity::{content_char_len, is_comment_line, line_similarity_parts};{49}{39}
+{48;5;233}{38;5;120}    14 +{39}{38;5;120}use crate::similarity::{{49}{39}
+{48;5;233}{38;5;120}    15 +{39}{38;5;120}    LineTokens, TokenInterner, content_char_len, is_comment_line, line_similarity_parts_tokens,{49}{39}
+{48;5;233}{38;5;120}    16 +{39}{38;5;120}    sim_window,{49}{39}
+{48;5;233}{38;5;120}    17 +{39}{38;5;120}};{49}{39}
+{48;5;233}{38;5;245}    18  {39}{38;5;245}use crate::tail::{fn_of, is_tail_before_closing};{49}{39}
+{48;5;233}{38;5;245}    19  {39}{38;5;245}use std::collections::{HashMap, HashSet};{49}{39}
+{48;5;233}{38;5;245}    20  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}    21  {39}{38;5;245}/// Collapse each FIFO del→add pair into a single "mod" row: the new line{49}{39}
 {48;5;233}{38;5;213}@@ -79,10 +82,43 @@{49}{39}
-{48;5;233}{38;5;245}   82  {39}{38;5;245}    // content-char prefix makes a window's length O(1) (the eager scan{49}{39}
-{48;5;233}{38;5;245}   83  {39}{38;5;245}    // re-tokenized every window's join) and gives the 4× bound below.{49}{39}
-{48;5;233}{38;5;245}   84  {39}{38;5;245}    struct AddRun {{49}{39}
-{48;5;233}{38;5;245}   85  {39}{38;5;245}        adds: Vec<usize>,           // pending_adds' row ids{49}{39}
-{48;5;233}{3;38;5;203}   83{23} -{39}{38;5;203}        content_prefix: Vec<usize>, // prefix sums of the lines' content chars{49}{39}
-{48;5;233}{38;5;120}   86 +{39}{38;5;120}        content_prefix: Vec<usize>, // prefix sums of the lines' content chars (the 4× bound){49}{39}
-{48;5;233}{38;5;120}   87 +{39}{38;5;120}        // The run's content tokens CONCATENATED once — each window is a{49}{39}
-{48;5;233}{38;5;120}   88 +{39}{38;5;120}        // slice into these (no per-window clone). `tok_prefix[i]` is the{49}{39}
-{48;5;233}{38;5;120}   89 +{39}{38;5;120}        // token offset where add `i` begins; window `[k, k+w)` →{49}{39}
-{48;5;233}{38;5;120}   90 +{39}{38;5;120}        // ids/tok_chars over `[tok_prefix[k], tok_prefix[k+w])`.{49}{39}
-{48;5;233}{38;5;120}   91 +{39}{38;5;120}        ids: Vec<u32>,{49}{39}
-{48;5;233}{38;5;120}   92 +{39}{38;5;120}        tok_chars: Vec<usize>,{49}{39}
-{48;5;233}{38;5;120}   93 +{39}{38;5;120}        tok_prefix: Vec<usize>,{49}{39}
-{48;5;233}{38;5;120}   94 +{39}{38;5;120}        chars_prefix: Vec<usize>, // prefix sums of the lines' (all-token) chars{49}{39}
-{48;5;233}{38;5;245}   95  {39}{38;5;245}    }{49}{39}
-{48;5;233}{38;5;120}   96 +{39}{38;5;120}    // The dels' row ids, in order — the TS iterates `h.rows`.{49}{39}
-{48;5;233}{38;5;120}   97 +{39}{38;5;120}    let del_ids: Vec<usize> = h{49}{39}
-{48;5;233}{38;5;120}   98 +{39}{38;5;120}        .rows{49}{39}
-{48;5;233}{38;5;120}   99 +{39}{38;5;120}        .iter(){49}{39}
-{48;5;233}{38;5;120}  100 +{39}{38;5;120}        .enumerate(){49}{39}
-{48;5;233}{38;5;120}  101 +{39}{38;5;120}        .filter(|(_, r)| r.kind == RowKind::Del){49}{39}
-{48;5;233}{38;5;120}  102 +{39}{38;5;120}        .map(|(i, _)| i){49}{39}
-{48;5;233}{38;5;120}  103 +{39}{38;5;120}        .collect();{49}{39}
-{48;5;233}{38;5;120}  104 +{39}{38;5;120}    // The pairing compares every del against every candidate add — the same{49}{39}
-{48;5;233}{38;5;120}  105 +{39}{38;5;120}    // lines re-tokenized for each pair. Tokenize each row ONCE: the dels{49}{39}
-{48;5;233}{38;5;120}  106 +{39}{38;5;120}    // (by row id) and the adds (by row id — the rows' texts are fixed even{49}{39}
-{48;5;233}{38;5;120}  107 +{39}{38;5;120}    // as pending_adds is consumed). The window scan's joined text is the{49}{39}
-{48;5;233}{38;5;120}  108 +{39}{38;5;120}    // concatenation of its lines' content tokens, so the cached add tokens{49}{39}
-{48;5;233}{38;5;120}  109 +{39}{38;5;120}    // also serve the stretch windows — the run's concatenated ids/tok_chars{49}{39}
-{48;5;233}{38;5;120}  110 +{39}{38;5;120}    // live in the AddRun (no per-window clone).{49}{39}
-{48;5;233}{38;5;120}  111 +{39}{38;5;120}    let mut interner = TokenInterner::new();{49}{39}
-{48;5;233}{38;5;120}  112 +{39}{38;5;120}    let mut del_tokens: HashMap<usize, LineTokens> = HashMap::new();{49}{39}
-{48;5;233}{38;5;120}  113 +{39}{38;5;120}    let mut add_tokens: HashMap<usize, LineTokens> = HashMap::new();{49}{39}
-{48;5;233}{38;5;120}  114 +{39}{38;5;120}    for &ri in &del_ids {{49}{39}
-{48;5;233}{38;5;120}  115 +{39}{38;5;120}        del_tokens.insert(ri, interner.line_tokens(&h.rows[ri].text));{49}{39}
-{48;5;233}{38;5;120}  116 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  117 +{39}{38;5;120}    for &ai in &pending_adds {{49}{39}
-{48;5;233}{38;5;120}  118 +{39}{38;5;120}        add_tokens.insert(ai, interner.line_tokens(&h.rows[ai].text));{49}{39}
-{48;5;233}{38;5;120}  119 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  120 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;245}  121  {39}{38;5;245}    let mut add_runs: Vec<AddRun> = Vec::new();{49}{39}
-{48;5;233}{38;5;245}  122  {39}{38;5;245}    let mut i = 0;{49}{39}
-{48;5;233}{38;5;245}  123  {39}{38;5;245}    while i < pending_adds.len() {{49}{39}
-{48;5;233}{38;5;245}  124  {39}{38;5;245}        let mut run = vec![pending_adds[i]];{49}{39}
+{48;5;233}{38;5;245}    82  {39}{38;5;245}    // content-char prefix makes a window's length O(1) (the eager scan{49}{39}
+{48;5;233}{38;5;245}    83  {39}{38;5;245}    // re-tokenized every window's join) and gives the 4× bound below.{49}{39}
+{48;5;233}{38;5;245}    84  {39}{38;5;245}    struct AddRun {{49}{39}
+{48;5;233}{38;5;245}    85  {39}{38;5;245}        adds: Vec<usize>,           // pending_adds' row ids{49}{39}
+{48;5;233}{3;38;5;203}    83{23} -{39}{38;5;203}        content_prefix: Vec<usize>, // prefix sums of the lines' content chars{49}{39}
+{48;5;233}{38;5;120}    86 +{39}{38;5;120}        content_prefix: Vec<usize>, // prefix sums of the lines' content chars (the 4× bound){49}{39}
+{48;5;233}{38;5;120}    87 +{39}{38;5;120}        // The run's content tokens CONCATENATED once — each window is a{49}{39}
+{48;5;233}{38;5;120}    88 +{39}{38;5;120}        // slice into these (no per-window clone). `tok_prefix[i]` is the{49}{39}
+{48;5;233}{38;5;120}    89 +{39}{38;5;120}        // token offset where add `i` begins; window `[k, k+w)` →{49}{39}
+{48;5;233}{38;5;120}    90 +{39}{38;5;120}        // ids/tok_chars over `[tok_prefix[k], tok_prefix[k+w])`.{49}{39}
+{48;5;233}{38;5;120}    91 +{39}{38;5;120}        ids: Vec<u32>,{49}{39}
+{48;5;233}{38;5;120}    92 +{39}{38;5;120}        tok_chars: Vec<usize>,{49}{39}
+{48;5;233}{38;5;120}    93 +{39}{38;5;120}        tok_prefix: Vec<usize>,{49}{39}
+{48;5;233}{38;5;120}    94 +{39}{38;5;120}        chars_prefix: Vec<usize>, // prefix sums of the lines' (all-token) chars{49}{39}
+{48;5;233}{38;5;245}    95  {39}{38;5;245}    }{49}{39}
+{48;5;233}{38;5;120}    96 +{39}{38;5;120}    // The dels' row ids, in order — the TS iterates `h.rows`.{49}{39}
+{48;5;233}{38;5;120}    97 +{39}{38;5;120}    let del_ids: Vec<usize> = h{49}{39}
+{48;5;233}{38;5;120}    98 +{39}{38;5;120}        .rows{49}{39}
+{48;5;233}{38;5;120}    99 +{39}{38;5;120}        .iter(){49}{39}
+{48;5;233}{38;5;120}   100 +{39}{38;5;120}        .enumerate(){49}{39}
+{48;5;233}{38;5;120}   101 +{39}{38;5;120}        .filter(|(_, r)| r.kind == RowKind::Del){49}{39}
+{48;5;233}{38;5;120}   102 +{39}{38;5;120}        .map(|(i, _)| i){49}{39}
+{48;5;233}{38;5;120}   103 +{39}{38;5;120}        .collect();{49}{39}
+{48;5;233}{38;5;120}   104 +{39}{38;5;120}    // The pairing compares every del against every candidate add — the same{49}{39}
+{48;5;233}{38;5;120}   105 +{39}{38;5;120}    // lines re-tokenized for each pair. Tokenize each row ONCE: the dels{49}{39}
+{48;5;233}{38;5;120}   106 +{39}{38;5;120}    // (by row id) and the adds (by row id — the rows' texts are fixed even{49}{39}
+{48;5;233}{38;5;120}   107 +{39}{38;5;120}    // as pending_adds is consumed). The window scan's joined text is the{49}{39}
+{48;5;233}{38;5;120}   108 +{39}{38;5;120}    // concatenation of its lines' content tokens, so the cached add tokens{49}{39}
+{48;5;233}{38;5;120}   109 +{39}{38;5;120}    // also serve the stretch windows — the run's concatenated ids/tok_chars{49}{39}
+{48;5;233}{38;5;120}   110 +{39}{38;5;120}    // live in the AddRun (no per-window clone).{49}{39}
+{48;5;233}{38;5;120}   111 +{39}{38;5;120}    let mut interner = TokenInterner::new();{49}{39}
+{48;5;233}{38;5;120}   112 +{39}{38;5;120}    let mut del_tokens: HashMap<usize, LineTokens> = HashMap::new();{49}{39}
+{48;5;233}{38;5;120}   113 +{39}{38;5;120}    let mut add_tokens: HashMap<usize, LineTokens> = HashMap::new();{49}{39}
+{48;5;233}{38;5;120}   114 +{39}{38;5;120}    for &ri in &del_ids {{49}{39}
+{48;5;233}{38;5;120}   115 +{39}{38;5;120}        del_tokens.insert(ri, interner.line_tokens(&h.rows[ri].text));{49}{39}
+{48;5;233}{38;5;120}   116 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}   117 +{39}{38;5;120}    for &ai in &pending_adds {{49}{39}
+{48;5;233}{38;5;120}   118 +{39}{38;5;120}        add_tokens.insert(ai, interner.line_tokens(&h.rows[ai].text));{49}{39}
+{48;5;233}{38;5;120}   119 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}   120 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;245}   121  {39}{38;5;245}    let mut add_runs: Vec<AddRun> = Vec::new();{49}{39}
+{48;5;233}{38;5;245}   122  {39}{38;5;245}    let mut i = 0;{49}{39}
+{48;5;233}{38;5;245}   123  {39}{38;5;245}    while i < pending_adds.len() {{49}{39}
+{48;5;233}{38;5;245}   124  {39}{38;5;245}        let mut run = vec![pending_adds[i]];{49}{39}
 {48;5;233}{38;5;213}@@ -96,16 +132,31 @@{49}{39}
-{48;5;233}{38;5;245}  132  {39}{38;5;245}            i += 1;{49}{39}
-{48;5;233}{38;5;245}  133  {39}{38;5;245}            run.push(pending_adds[i]);{49}{39}
-{48;5;233}{38;5;245}  134  {39}{38;5;245}        }{49}{39}
-{48;5;233}{38;5;245}  135  {39}{38;5;245}        let mut content_prefix = Vec::with_capacity(run.len() + 1);{49}{39}
-{48;5;233}{38;5;120}  136 +{39}{38;5;120}        let mut chars_prefix = Vec::with_capacity(run.len() + 1);{49}{39}
-{48;5;233}{38;5;120}  137 +{39}{38;5;120}        let mut tok_prefix = Vec::with_capacity(run.len() + 1);{49}{39}
-{48;5;233}{38;5;120}  138 +{39}{38;5;120}        let mut ids = Vec::new();{49}{39}
-{48;5;233}{38;5;120}  139 +{39}{38;5;120}        let mut tok_chars = Vec::new();{49}{39}
-{48;5;233}{38;5;245}  140  {39}{38;5;245}        content_prefix.push(0);{49}{39}
-{48;5;233}{38;5;120}  141 +{39}{38;5;120}        chars_prefix.push(0);{49}{39}
-{48;5;233}{38;5;120}  142 +{39}{38;5;120}        tok_prefix.push(0);{49}{39}
-{48;5;233}{38;5;245}  143  {39}{38;5;245}        for &ai in &run {{49}{39}
-{48;5;233}{3;38;5;203}  102{23} -{39}{38;5;203}            let last = *content_prefix.last().unwrap();{49}{39}
-{48;5;233}{3;38;5;203}  103{23} -{39}{38;5;203}            content_prefix.push(last + content_char_len(&h.rows[ai].text));{49}{39}
-{48;5;233}{38;5;120}  144 +{39}{38;5;120}            let at = add_tokens.get(&ai).unwrap();{49}{39}
-{48;5;233}{38;5;120}  145 +{39}{38;5;120}            content_prefix{49}{39}
-{48;5;233}{38;5;120}  146 +{39}{38;5;120}                .push(*content_prefix.last().unwrap() + content_char_len(&h.rows[ai].text));{49}{39}
-{48;5;233}{38;5;120}  147 +{39}{38;5;120}            chars_prefix.push(*chars_prefix.last().unwrap() + at.chars);{49}{39}
-{48;5;233}{38;5;120}  148 +{39}{38;5;120}            ids.extend_from_slice(&at.ids);{49}{39}
-{48;5;233}{38;5;120}  149 +{39}{38;5;120}            tok_chars.extend_from_slice(&at.token_chars);{49}{39}
-{48;5;233}{38;5;120}  150 +{39}{38;5;120}            tok_prefix.push(ids.len());{49}{39}
-{48;5;233}{38;5;245}  151  {39}{38;5;245}        }{49}{39}
-{48;5;233}{38;5;245}  152  {39}{38;5;245}        add_runs.push(AddRun {{49}{39}
-{48;5;233}{38;5;245}  153  {39}{38;5;245}            adds: run,{49}{39}
-{48;5;233}{38;5;245}  154  {39}{38;5;245}            content_prefix,{49}{39}
-{48;5;233}{38;5;120}  155 +{39}{38;5;120}            ids,{49}{39}
-{48;5;233}{38;5;120}  156 +{39}{38;5;120}            tok_chars,{49}{39}
-{48;5;233}{38;5;120}  157 +{39}{38;5;120}            tok_prefix,{49}{39}
-{48;5;233}{38;5;120}  158 +{39}{38;5;120}            chars_prefix,{49}{39}
-{48;5;233}{38;5;245}  159  {39}{38;5;245}        });{49}{39}
-{48;5;233}{38;5;245}  160  {39}{38;5;245}        i += 1;{49}{39}
-{48;5;233}{38;5;245}  161  {39}{38;5;245}    }{49}{39}
-{48;5;233}{38;5;245}  162  {39}{38;5;245}    let mut pair_of: HashMap<usize, usize> = HashMap::new(); // add row id -> del row id{49}{39}
+{48;5;233}{38;5;245}   132  {39}{38;5;245}            i += 1;{49}{39}
+{48;5;233}{38;5;245}   133  {39}{38;5;245}            run.push(pending_adds[i]);{49}{39}
+{48;5;233}{38;5;245}   134  {39}{38;5;245}        }{49}{39}
+{48;5;233}{38;5;245}   135  {39}{38;5;245}        let mut content_prefix = Vec::with_capacity(run.len() + 1);{49}{39}
+{48;5;233}{38;5;120}   136 +{39}{38;5;120}        let mut chars_prefix = Vec::with_capacity(run.len() + 1);{49}{39}
+{48;5;233}{38;5;120}   137 +{39}{38;5;120}        let mut tok_prefix = Vec::with_capacity(run.len() + 1);{49}{39}
+{48;5;233}{38;5;120}   138 +{39}{38;5;120}        let mut ids = Vec::new();{49}{39}
+{48;5;233}{38;5;120}   139 +{39}{38;5;120}        let mut tok_chars = Vec::new();{49}{39}
+{48;5;233}{38;5;245}   140  {39}{38;5;245}        content_prefix.push(0);{49}{39}
+{48;5;233}{38;5;120}   141 +{39}{38;5;120}        chars_prefix.push(0);{49}{39}
+{48;5;233}{38;5;120}   142 +{39}{38;5;120}        tok_prefix.push(0);{49}{39}
+{48;5;233}{38;5;245}   143  {39}{38;5;245}        for &ai in &run {{49}{39}
+{48;5;233}{3;38;5;203}   102{23} -{39}{38;5;203}            let last = *content_prefix.last().unwrap();{49}{39}
+{48;5;233}{3;38;5;203}   103{23} -{39}{38;5;203}            content_prefix.push(last + content_char_len(&h.rows[ai].text));{49}{39}
+{48;5;233}{38;5;120}   144 +{39}{38;5;120}            let at = add_tokens.get(&ai).unwrap();{49}{39}
+{48;5;233}{38;5;120}   145 +{39}{38;5;120}            content_prefix{49}{39}
+{48;5;233}{38;5;120}   146 +{39}{38;5;120}                .push(*content_prefix.last().unwrap() + content_char_len(&h.rows[ai].text));{49}{39}
+{48;5;233}{38;5;120}   147 +{39}{38;5;120}            chars_prefix.push(*chars_prefix.last().unwrap() + at.chars);{49}{39}
+{48;5;233}{38;5;120}   148 +{39}{38;5;120}            ids.extend_from_slice(&at.ids);{49}{39}
+{48;5;233}{38;5;120}   149 +{39}{38;5;120}            tok_chars.extend_from_slice(&at.token_chars);{49}{39}
+{48;5;233}{38;5;120}   150 +{39}{38;5;120}            tok_prefix.push(ids.len());{49}{39}
+{48;5;233}{38;5;245}   151  {39}{38;5;245}        }{49}{39}
+{48;5;233}{38;5;245}   152  {39}{38;5;245}        add_runs.push(AddRun {{49}{39}
+{48;5;233}{38;5;245}   153  {39}{38;5;245}            adds: run,{49}{39}
+{48;5;233}{38;5;245}   154  {39}{38;5;245}            content_prefix,{49}{39}
+{48;5;233}{38;5;120}   155 +{39}{38;5;120}            ids,{49}{39}
+{48;5;233}{38;5;120}   156 +{39}{38;5;120}            tok_chars,{49}{39}
+{48;5;233}{38;5;120}   157 +{39}{38;5;120}            tok_prefix,{49}{39}
+{48;5;233}{38;5;120}   158 +{39}{38;5;120}            chars_prefix,{49}{39}
+{48;5;233}{38;5;245}   159  {39}{38;5;245}        });{49}{39}
+{48;5;233}{38;5;245}   160  {39}{38;5;245}        i += 1;{49}{39}
+{48;5;233}{38;5;245}   161  {39}{38;5;245}    }{49}{39}
+{48;5;233}{38;5;245}   162  {39}{38;5;245}    let mut pair_of: HashMap<usize, usize> = HashMap::new(); // add row id -> del row id{49}{39}
 {48;5;233}{38;5;213}@@ -123,17 +174,8 @@{49}{39}
-{48;5;233}{38;5;245}  174  {39}{38;5;245}    // the add fills — instead of the first del pairing while the rest{49}{39}
-{48;5;233}{38;5;245}  175  {39}{38;5;245}    // floats as `-` rows after the closed method.{49}{39}
-{48;5;233}{38;5;245}  176  {39}{38;5;245}    let mut reverse_stretch_of: HashMap<usize, Vec<usize>> = HashMap::new(); // del row id -> the run{49}{39}
-{48;5;233}{38;5;245}  177  {39}{38;5;245}{49}{39}
-{48;5;233}{3;38;5;203}  127{23} -{39}{38;5;203}    // The dels' row ids, in order — the TS iterates `h.rows`.{49}{39}
-{48;5;233}{3;38;5;203}  128{23} -{39}{38;5;203}    let del_ids: Vec<usize> = h{49}{39}
-{48;5;233}{3;38;5;203}  129{23} -{39}{38;5;203}        .rows{49}{39}
-{48;5;233}{3;38;5;203}  130{23} -{39}{38;5;203}        .iter(){49}{39}
-{48;5;233}{3;38;5;203}  131{23} -{39}{38;5;203}        .enumerate(){49}{39}
-{48;5;233}{3;38;5;203}  132{23} -{39}{38;5;203}        .filter(|(_, r)| r.kind == RowKind::Del){49}{39}
-{48;5;233}{3;38;5;203}  133{23} -{39}{38;5;203}        .map(|(i, _)| i){49}{39}
-{48;5;233}{3;38;5;203}  134{23} -{39}{38;5;203}        .collect();{49}{39}
-{48;5;233}{3;38;5;203}  135{23} -{39}{38;5;203}{49}{39}
-{48;5;233}{38;5;245}  178  {39}{38;5;245}    for &ri in &del_ids {{49}{39}
-{48;5;233}{38;5;245}  179  {39}{38;5;245}        let r = &h.rows[ri];{49}{39}
-{48;5;233}{38;5;245}  180  {39}{38;5;245}        if r.moved {{49}{39}
-{48;5;233}{38;5;245}  181  {39}{38;5;245}            continue;{49}{39}
+{48;5;233}{38;5;245}   174  {39}{38;5;245}    // the add fills — instead of the first del pairing while the rest{49}{39}
+{48;5;233}{38;5;245}   175  {39}{38;5;245}    // floats as `-` rows after the closed method.{49}{39}
+{48;5;233}{38;5;245}   176  {39}{38;5;245}    let mut reverse_stretch_of: HashMap<usize, Vec<usize>> = HashMap::new(); // del row id -> the run{49}{39}
+{48;5;233}{38;5;245}   177  {39}{38;5;245}{49}{39}
+{48;5;233}{3;38;5;203}   127{23} -{39}{38;5;203}    // The dels' row ids, in order — the TS iterates `h.rows`.{49}{39}
+{48;5;233}{3;38;5;203}   128{23} -{39}{38;5;203}    let del_ids: Vec<usize> = h{49}{39}
+{48;5;233}{3;38;5;203}   129{23} -{39}{38;5;203}        .rows{49}{39}
+{48;5;233}{3;38;5;203}   130{23} -{39}{38;5;203}        .iter(){49}{39}
+{48;5;233}{3;38;5;203}   131{23} -{39}{38;5;203}        .enumerate(){49}{39}
+{48;5;233}{3;38;5;203}   132{23} -{39}{38;5;203}        .filter(|(_, r)| r.kind == RowKind::Del){49}{39}
+{48;5;233}{3;38;5;203}   133{23} -{39}{38;5;203}        .map(|(i, _)| i){49}{39}
+{48;5;233}{3;38;5;203}   134{23} -{39}{38;5;203}        .collect();{49}{39}
+{48;5;233}{3;38;5;203}   135{23} -{39}{38;5;203}{49}{39}
+{48;5;233}{38;5;245}   178  {39}{38;5;245}    for &ri in &del_ids {{49}{39}
+{48;5;233}{38;5;245}   179  {39}{38;5;245}        let r = &h.rows[ri];{49}{39}
+{48;5;233}{38;5;245}   180  {39}{38;5;245}        if r.moved {{49}{39}
+{48;5;233}{38;5;245}   181  {39}{38;5;245}            continue;{49}{39}
 {48;5;233}{38;5;213}@@ -165,10 +207,16 @@{49}{39}
-{48;5;233}{38;5;245}  207  {39}{38;5;245}            && new_content.is_some_and(|c| c.iter().any(|l| l.trim() == r_trim)){49}{39}
-{48;5;233}{38;5;245}  208  {39}{38;5;245}        {{49}{39}
-{48;5;233}{38;5;245}  209  {39}{38;5;245}            continue;{49}{39}
-{48;5;233}{38;5;245}  210  {39}{38;5;245}        }{49}{39}
-{48;5;233}{38;5;120}  211 +{39}{38;5;120}        // The del's tail-ness and fn are FIXED per del — hoisted out of the{49}{39}
-{48;5;233}{38;5;120}  212 +{39}{38;5;120}        // candidate loop (the brace bonus needs them; recomputing the{49}{39}
-{48;5;233}{38;5;120}  213 +{39}{38;5;120}        // backward fn scan per candidate cost as much as the LCS it bounds).{49}{39}
-{48;5;233}{38;5;120}  214 +{39}{38;5;120}        let del_is_tail = is_tail_before_closing(r.old_line, true, old_content, new_content);{49}{39}
-{48;5;233}{38;5;120}  215 +{39}{38;5;120}        let del_fn = fn_of(old_content, r.old_line);{49}{39}
-{48;5;233}{38;5;245}  216  {39}{38;5;245}        let mut best: Option<usize> = None; // add row id{49}{39}
-{48;5;233}{38;5;245}  217  {39}{38;5;245}        let mut best_score = 0.15; // threshold: meaningful replacements only{49}{39}
-{48;5;233}{38;5;120}  218 +{39}{38;5;120}        let del_set: std::collections::HashSet<u32> = del_tokens[&ri].ids.iter().copied().collect();{49}{39}
-{48;5;233}{38;5;245}  219  {39}{38;5;245}        let mut best_run: Option<Vec<usize>> = None;{49}{39}
-{48;5;233}{38;5;245}  220  {39}{38;5;245}        let mut best_run_score = 0.25; // the stretch threshold: the run must read{49}{39}
-{48;5;233}{38;5;245}  221  {39}{38;5;245}        // as "the same line" restructured across the added rows.{49}{39}
-{48;5;233}{38;5;245}  222  {39}{38;5;245}        for &ai in &pending_adds {{49}{39}
+{48;5;233}{38;5;245}   207  {39}{38;5;245}            && new_content.is_some_and(|c| c.iter().any(|l| l.trim() == r_trim)){49}{39}
+{48;5;233}{38;5;245}   208  {39}{38;5;245}        {{49}{39}
+{48;5;233}{38;5;245}   209  {39}{38;5;245}            continue;{49}{39}
+{48;5;233}{38;5;245}   210  {39}{38;5;245}        }{49}{39}
+{48;5;233}{38;5;120}   211 +{39}{38;5;120}        // The del's tail-ness and fn are FIXED per del — hoisted out of the{49}{39}
+{48;5;233}{38;5;120}   212 +{39}{38;5;120}        // candidate loop (the brace bonus needs them; recomputing the{49}{39}
+{48;5;233}{38;5;120}   213 +{39}{38;5;120}        // backward fn scan per candidate cost as much as the LCS it bounds).{49}{39}
+{48;5;233}{38;5;120}   214 +{39}{38;5;120}        let del_is_tail = is_tail_before_closing(r.old_line, true, old_content, new_content);{49}{39}
+{48;5;233}{38;5;120}   215 +{39}{38;5;120}        let del_fn = fn_of(old_content, r.old_line);{49}{39}
+{48;5;233}{38;5;245}   216  {39}{38;5;245}        let mut best: Option<usize> = None; // add row id{49}{39}
+{48;5;233}{38;5;245}   217  {39}{38;5;245}        let mut best_score = 0.15; // threshold: meaningful replacements only{49}{39}
+{48;5;233}{38;5;120}   218 +{39}{38;5;120}        let del_set: std::collections::HashSet<u32> = del_tokens[&ri].ids.iter().copied().collect();{49}{39}
+{48;5;233}{38;5;245}   219  {39}{38;5;245}        let mut best_run: Option<Vec<usize>> = None;{49}{39}
+{48;5;233}{38;5;245}   220  {39}{38;5;245}        let mut best_run_score = 0.25; // the stretch threshold: the run must read{49}{39}
+{48;5;233}{38;5;245}   221  {39}{38;5;245}        // as "the same line" restructured across the added rows.{49}{39}
+{48;5;233}{38;5;245}   222  {39}{38;5;245}        for &ai in &pending_adds {{49}{39}
 {48;5;233}{38;5;213}@@ -182,29 +230,8 @@{49}{39}
-{48;5;233}{38;5;245}  230  {39}{38;5;245}                {{49}{39}
-{48;5;233}{38;5;245}  231  {39}{38;5;245}                    continue; // a reflow del — its text is verbatim inside the add{49}{39}
-{48;5;233}{38;5;245}  232  {39}{38;5;245}                }{49}{39}
-{48;5;233}{38;5;245}  233  {39}{38;5;245}            }{49}{39}
-{48;5;233}{3;38;5;203}  186{23} -{39}{38;5;203}            // A fragment pair: the add's content is (almost) entirely matched{49}{39}
-{48;5;233}{3;38;5;203}  187{23} -{39}{38;5;203}            // inside the del with weak overall similarity — the one-line `use`{49}{39}
-{48;5;233}{3;38;5;203}  188{23} -{39}{38;5;203}            // statement split into a 7-line block, and this add is one{49}{39}
-{48;5;233}{3;38;5;203}  189{23} -{39}{38;5;203}            // arbitrary fragment of it. Pairing it as "the" replacement{49}{39}
-{48;5;233}{3;38;5;203}  190{23} -{39}{38;5;203}            // renders the mod as the whole old line struck against one new{49}{39}
-{48;5;233}{3;38;5;203}  191{23} -{39}{38;5;203}            // fragment — misleading. Large-overlap pairs (`resolved_layers` →{49}{39}
-{48;5;233}{3;38;5;203}  192{23} -{39}{38;5;203}            // `layers`, a shortened line) keep the add-fraction high but score{49}{39}
-{48;5;233}{3;38;5;203}  193{23} -{39}{38;5;203}            // well above this band; a growth pair (`None` → `return None;`){49}{39}
-{48;5;233}{3;38;5;203}  194{23} -{39}{38;5;203}            // matches only part of the add and is unaffected. A ONE-TO-ONE{49}{39}
-{48;5;233}{3;38;5;203}  195{23} -{39}{38;5;203}            // rename (`.resolved_layers` → `.layers` — the del has a single{49}{39}
-{48;5;233}{3;38;5;203}  196{23} -{39}{38;5;203}            // candidate add) is never a split: the rejection applies only{49}{39}
-{48;5;233}{3;38;5;203}  197{23} -{39}{38;5;203}            // when the old line's content could be spread across several{49}{39}
-{48;5;233}{3;38;5;203}  198{23} -{39}{38;5;203}            // additions.{49}{39}
-{48;5;233}{3;38;5;203}  199{23} -{39}{38;5;203}            let parts = line_similarity_parts(&r.text, &a.text);{49}{39}
-{48;5;233}{3;38;5;203}  200{23} -{39}{38;5;203}            if parts.add_total > 0{49}{39}
-{48;5;233}{3;38;5;203}  201{23} -{39}{38;5;203}                && parts.add_matched as f64 >= parts.add_total as f64 * 0.8{49}{39}
-{48;5;233}{3;38;5;203}  202{23} -{39}{38;5;203}                && parts.sim < 0.5{49}{39}
-{48;5;233}{3;38;5;203}  203{23} -{39}{38;5;203}                && pending_adds.len() > 1{49}{39}
-{48;5;233}{3;38;5;203}  204{23} -{39}{38;5;203}            {{49}{39}
-{48;5;233}{3;38;5;203}  205{23} -{39}{38;5;203}                continue;{49}{39}
-{48;5;233}{3;38;5;203}  206{23} -{39}{38;5;203}            }{49}{39}
-{48;5;233}{38;5;245}  234  {39}{38;5;245}            // A `return` pairs with a `return` — the old `return{49}{39}
-{48;5;233}{38;5;245}  235  {39}{38;5;245}            // self.results…` must match the new `return None;` (`return ` +{49}{39}
-{48;5;233}{38;5;245}  236  {39}{38;5;245}            // struck expr + fill + `;`), not a nearby pop line that merely{49}{39}
-{48;5;233}{38;5;245}  237  {39}{38;5;245}            // shares `self.`/`borrow_mut()`/`key` fragments. Definitive:{49}{39}
+{48;5;233}{38;5;245}   230  {39}{38;5;245}                {{49}{39}
+{48;5;233}{38;5;245}   231  {39}{38;5;245}                    continue; // a reflow del — its text is verbatim inside the add{49}{39}
+{48;5;233}{38;5;245}   232  {39}{38;5;245}                }{49}{39}
+{48;5;233}{38;5;245}   233  {39}{38;5;245}            }{49}{39}
+{48;5;233}{3;38;5;203}   186{23} -{39}{38;5;203}            // A fragment pair: the add's content is (almost) entirely matched{49}{39}
+{48;5;233}{3;38;5;203}   187{23} -{39}{38;5;203}            // inside the del with weak overall similarity — the one-line `use`{49}{39}
+{48;5;233}{3;38;5;203}   188{23} -{39}{38;5;203}            // statement split into a 7-line block, and this add is one{49}{39}
+{48;5;233}{3;38;5;203}   189{23} -{39}{38;5;203}            // arbitrary fragment of it. Pairing it as "the" replacement{49}{39}
+{48;5;233}{3;38;5;203}   190{23} -{39}{38;5;203}            // renders the mod as the whole old line struck against one new{49}{39}
+{48;5;233}{3;38;5;203}   191{23} -{39}{38;5;203}            // fragment — misleading. Large-overlap pairs (`resolved_layers` →{49}{39}
+{48;5;233}{3;38;5;203}   192{23} -{39}{38;5;203}            // `layers`, a shortened line) keep the add-fraction high but score{49}{39}
+{48;5;233}{3;38;5;203}   193{23} -{39}{38;5;203}            // well above this band; a growth pair (`None` → `return None;`){49}{39}
+{48;5;233}{3;38;5;203}   194{23} -{39}{38;5;203}            // matches only part of the add and is unaffected. A ONE-TO-ONE{49}{39}
+{48;5;233}{3;38;5;203}   195{23} -{39}{38;5;203}            // rename (`.resolved_layers` → `.layers` — the del has a single{49}{39}
+{48;5;233}{3;38;5;203}   196{23} -{39}{38;5;203}            // candidate add) is never a split: the rejection applies only{49}{39}
+{48;5;233}{3;38;5;203}   197{23} -{39}{38;5;203}            // when the old line's content could be spread across several{49}{39}
+{48;5;233}{3;38;5;203}   198{23} -{39}{38;5;203}            // additions.{49}{39}
+{48;5;233}{3;38;5;203}   199{23} -{39}{38;5;203}            let parts = line_similarity_parts(&r.text, &a.text);{49}{39}
+{48;5;233}{3;38;5;203}   200{23} -{39}{38;5;203}            if parts.add_total > 0{49}{39}
+{48;5;233}{3;38;5;203}   201{23} -{39}{38;5;203}                && parts.add_matched as f64 >= parts.add_total as f64 * 0.8{49}{39}
+{48;5;233}{3;38;5;203}   202{23} -{39}{38;5;203}                && parts.sim < 0.5{49}{39}
+{48;5;233}{3;38;5;203}   203{23} -{39}{38;5;203}                && pending_adds.len() > 1{49}{39}
+{48;5;233}{3;38;5;203}   204{23} -{39}{38;5;203}            {{49}{39}
+{48;5;233}{3;38;5;203}   205{23} -{39}{38;5;203}                continue;{49}{39}
+{48;5;233}{3;38;5;203}   206{23} -{39}{38;5;203}            }{49}{39}
+{48;5;233}{38;5;245}   234  {39}{38;5;245}            // A `return` pairs with a `return` — the old `return{49}{39}
+{48;5;233}{38;5;245}   235  {39}{38;5;245}            // self.results…` must match the new `return None;` (`return ` +{49}{39}
+{48;5;233}{38;5;245}   236  {39}{38;5;245}            // struck expr + fill + `;`), not a nearby pop line that merely{49}{39}
+{48;5;233}{38;5;245}   237  {39}{38;5;245}            // shares `self.`/`borrow_mut()`/`key` fragments. Definitive:{49}{39}
 {48;5;233}{38;5;213}@@ -214,23 +241,70 @@{49}{39}
-{48;5;233}{38;5;245}  241  {39}{38;5;245}            // before the `}` (`~~None~~Some(result)`), not a mid-block{49}{39}
-{48;5;233}{38;5;245}  242  {39}{38;5;245}            // `return None;` that merely shares the word. When several tails{49}{39}
-{48;5;233}{38;5;245}  243  {39}{38;5;245}            // tie, the one anchored in the same surrounding context wins{49}{39}
-{48;5;233}{38;5;245}  244  {39}{38;5;245}            // (the pops before both `None` and `Some(result)`).{49}{39}
-{48;5;233}{3;38;5;203}  218{23} -{39}{38;5;203}            let brace_tail = is_tail_before_closing(r.old_line, true, old_content, new_content){49}{39}
-{48;5;233}{3;38;5;203}  219{23} -{39}{38;5;203}                && is_tail_before_closing(a.new_line, false, old_content, new_content);{49}{39}
-{48;5;233}{3;38;5;203}  220{23} -{39}{38;5;203}            // The tail's fn must match the del's fn — the blank line between{49}{39}
-{48;5;233}{3;38;5;203}  221{23} -{39}{38;5;203}            // fn bodies is the section boundary (`Some(result)` is in{49}{39}
-{48;5;233}{3;38;5;203}  222{23} -{39}{38;5;203}            // `lookup`, the same fn as the old `None`; the `epoch` fn's{49}{39}
-{48;5;233}{3;38;5;203}  223{23} -{39}{38;5;203}            // tail is a different fn).{49}{39}
-{48;5;233}{3;38;5;203}  224{23} -{39}{38;5;203}            let same_fn = fn_of(old_content, r.old_line) == fn_of(new_content, a.new_line);{49}{39}
-{48;5;233}{3;38;5;203}  225{23} -{39}{38;5;203}            let score = if r.text.trim_start().starts_with("return "){49}{39}
-{48;5;233}{38;5;120}  245 +{39}{38;5;120}            // The bonuses are computed BEFORE the LCS: the sim's upper bound{49}{39}
-{48;5;233}{38;5;120}  246 +{39}{38;5;120}            // (matched ≤ min(ot, nt) chars → sim ≤ min/max) plus the bonuses{49}{39}
-{48;5;233}{38;5;120}  247 +{39}{38;5;120}            // decides whether the LCS can beat the current best at all — the{49}{39}
-{48;5;233}{38;5;120}  248 +{39}{38;5;120}            // pairing's D×A LCS runs collapse to the candidates that could{49}{39}
-{48;5;233}{38;5;120}  249 +{39}{38;5;120}            // actually win.{49}{39}
-{48;5;233}{38;5;120}  250 +{39}{38;5;120}            let return_bonus = if r.text.trim_start().starts_with("return "){49}{39}
-{48;5;233}{38;5;245}  251  {39}{38;5;245}                && a.text.trim_start().starts_with("return "){49}{39}
-{48;5;233}{38;5;245}  252  {39}{38;5;245}            {{49}{39}
-{48;5;233}{38;5;245}  253  {39}{38;5;245}                1.0{49}{39}
-{48;5;233}{38;5;245}  254  {39}{38;5;245}            } else {{49}{39}
-{48;5;233}{38;5;245}  255  {39}{38;5;245}                0.0{49}{39}
-{48;5;233}{3;38;5;203}  231{23} -{39}{38;5;203}            } + if brace_tail && same_fn { 1.0 } else { 0.0 }{49}{39}
-{48;5;233}{3;38;5;203}  232{23} -{39}{38;5;203}                + parts.sim;{49}{39}
-{48;5;233}{38;5;120}  256 +{39}{38;5;120}            };{49}{39}
-{48;5;233}{38;5;120}  257 +{39}{38;5;120}            let dt = &del_tokens[&ri];{49}{39}
-{48;5;233}{38;5;120}  258 +{39}{38;5;120}            let at = &add_tokens[&ai];{49}{39}
-{48;5;233}{38;5;120}  259 +{39}{38;5;120}            let brace_bonus = if del_is_tail{49}{39}
-{48;5;233}{38;5;120}  260 +{39}{38;5;120}                && is_tail_before_closing(a.new_line, false, old_content, new_content){49}{39}
-{48;5;233}{38;5;120}  261 +{39}{38;5;120}                && del_fn == fn_of(new_content, a.new_line){49}{39}
-{48;5;233}{38;5;120}  262 +{39}{38;5;120}            {{49}{39}
-{48;5;233}{38;5;120}  263 +{39}{38;5;120}                1.0{49}{39}
-{48;5;233}{38;5;120}  264 +{39}{38;5;120}            } else {{49}{39}
-{48;5;233}{38;5;120}  265 +{39}{38;5;120}                0.0{49}{39}
-{48;5;233}{38;5;120}  266 +{39}{38;5;120}            };{49}{39}
-{48;5;233}{38;5;120}  267 +{39}{38;5;120}            let bonus = return_bonus + brace_bonus;{49}{39}
-{48;5;233}{38;5;120}  268 +{39}{38;5;120}            let sim_max = if dt.tokens.is_empty() && at.tokens.is_empty() {{49}{39}
-{48;5;233}{38;5;120}  269 +{39}{38;5;120}                1.0 // two blank-ish lines: sim is 1.0 when the trims match{49}{39}
-{48;5;233}{38;5;120}  270 +{39}{38;5;120}            } else if dt.chars == 0 || at.chars == 0 {{49}{39}
-{48;5;233}{38;5;120}  271 +{39}{38;5;120}                0.0{49}{39}
-{48;5;233}{38;5;120}  272 +{39}{38;5;120}            } else {{49}{39}
-{48;5;233}{38;5;120}  273 +{39}{38;5;120}                // The TOKEN-PRESENCE upper bound: the LCS pairs EQUAL tokens,{49}{39}
-{48;5;233}{38;5;120}  274 +{39}{38;5;120}                // so the matched chars ≤ the add's tokens whose ids appear in{49}{39}
-{48;5;233}{38;5;120}  275 +{39}{38;5;120}                // the del (and vice versa). Tighter than min/max — the{49}{39}
-{48;5;233}{38;5;120}  276 +{39}{38;5;120}                // pairing's LCS runs collapse to the candidates that share{49}{39}
-{48;5;233}{38;5;120}  277 +{39}{38;5;120}                // actual tokens.{49}{39}
-{48;5;233}{38;5;120}  278 +{39}{38;5;120}                let add_common: usize = at{49}{39}
-{48;5;233}{38;5;120}  279 +{39}{38;5;120}                    .ids{49}{39}
-{48;5;233}{38;5;120}  280 +{39}{38;5;120}                    .iter(){49}{39}
-{48;5;233}{38;5;120}  281 +{39}{38;5;120}                    .enumerate(){49}{39}
-{48;5;233}{38;5;120}  282 +{39}{38;5;120}                    .filter(|(_, id)| del_set.contains(id)){49}{39}
-{48;5;233}{38;5;120}  283 +{39}{38;5;120}                    .map(|(i, _)| at.token_chars[i]){49}{39}
-{48;5;233}{38;5;120}  284 +{39}{38;5;120}                    .sum();{49}{39}
-{48;5;233}{38;5;120}  285 +{39}{38;5;120}                let add_set: std::collections::HashSet<u32> = at.ids.iter().copied().collect();{49}{39}
-{48;5;233}{38;5;120}  286 +{39}{38;5;120}                let del_common: usize = dt{49}{39}
-{48;5;233}{38;5;120}  287 +{39}{38;5;120}                    .ids{49}{39}
-{48;5;233}{38;5;120}  288 +{39}{38;5;120}                    .iter(){49}{39}
-{48;5;233}{38;5;120}  289 +{39}{38;5;120}                    .enumerate(){49}{39}
-{48;5;233}{38;5;120}  290 +{39}{38;5;120}                    .filter(|(_, id)| add_set.contains(id)){49}{39}
-{48;5;233}{38;5;120}  291 +{39}{38;5;120}                    .map(|(i, _)| dt.token_chars[i]){49}{39}
-{48;5;233}{38;5;120}  292 +{39}{38;5;120}                    .sum();{49}{39}
-{48;5;233}{38;5;120}  293 +{39}{38;5;120}                add_common.min(del_common) as f64 / dt.chars.max(at.chars) as f64{49}{39}
-{48;5;233}{38;5;120}  294 +{39}{38;5;120}            };{49}{39}
-{48;5;233}{38;5;120}  295 +{39}{38;5;120}            if bonus + sim_max <= best_score {{49}{39}
-{48;5;233}{38;5;120}  296 +{39}{38;5;120}                continue; // can never beat the current best{49}{39}
-{48;5;233}{38;5;120}  297 +{39}{38;5;120}            }{49}{39}
-{48;5;233}{38;5;120}  298 +{39}{38;5;120}            let parts = line_similarity_parts_tokens(dt, at, &interner.ws, &interner.alnum);{49}{39}
-{48;5;233}{38;5;120}  299 +{39}{38;5;120}            if parts.add_total > 0{49}{39}
-{48;5;233}{38;5;120}  300 +{39}{38;5;120}                && parts.add_matched as f64 >= parts.add_total as f64 * 0.8{49}{39}
-{48;5;233}{38;5;120}  301 +{39}{38;5;120}                && parts.sim < 0.5{49}{39}
-{48;5;233}{38;5;120}  302 +{39}{38;5;120}                && pending_adds.len() > 1{49}{39}
-{48;5;233}{38;5;120}  303 +{39}{38;5;120}            {{49}{39}
-{48;5;233}{38;5;120}  304 +{39}{38;5;120}                continue;{49}{39}
-{48;5;233}{38;5;120}  305 +{39}{38;5;120}            }{49}{39}
-{48;5;233}{38;5;120}  306 +{39}{38;5;120}            let score = return_bonus + brace_bonus + parts.sim;{49}{39}
-{48;5;233}{38;5;245}  307  {39}{38;5;245}            if score > best_score {{49}{39}
-{48;5;233}{38;5;245}  308  {39}{38;5;245}                best_score = score;{49}{39}
-{48;5;233}{38;5;245}  309  {39}{38;5;245}                best = Some(ai);{49}{39}
-{48;5;233}{38;5;245}  310  {39}{38;5;245}            }{49}{39}
+{48;5;233}{38;5;245}   241  {39}{38;5;245}            // before the `}` (`~~None~~Some(result)`), not a mid-block{49}{39}
+{48;5;233}{38;5;245}   242  {39}{38;5;245}            // `return None;` that merely shares the word. When several tails{49}{39}
+{48;5;233}{38;5;245}   243  {39}{38;5;245}            // tie, the one anchored in the same surrounding context wins{49}{39}
+{48;5;233}{38;5;245}   244  {39}{38;5;245}            // (the pops before both `None` and `Some(result)`).{49}{39}
+{48;5;233}{3;38;5;203}   218{23} -{39}{38;5;203}            let brace_tail = is_tail_before_closing(r.old_line, true, old_content, new_content){49}{39}
+{48;5;233}{3;38;5;203}   219{23} -{39}{38;5;203}                && is_tail_before_closing(a.new_line, false, old_content, new_content);{49}{39}
+{48;5;233}{3;38;5;203}   220{23} -{39}{38;5;203}            // The tail's fn must match the del's fn — the blank line between{49}{39}
+{48;5;233}{3;38;5;203}   221{23} -{39}{38;5;203}            // fn bodies is the section boundary (`Some(result)` is in{49}{39}
+{48;5;233}{3;38;5;203}   222{23} -{39}{38;5;203}            // `lookup`, the same fn as the old `None`; the `epoch` fn's{49}{39}
+{48;5;233}{3;38;5;203}   223{23} -{39}{38;5;203}            // tail is a different fn).{49}{39}
+{48;5;233}{3;38;5;203}   224{23} -{39}{38;5;203}            let same_fn = fn_of(old_content, r.old_line) == fn_of(new_content, a.new_line);{49}{39}
+{48;5;233}{3;38;5;203}   225{23} -{39}{38;5;203}            let score = if r.text.trim_start().starts_with("return "){49}{39}
+{48;5;233}{38;5;120}   245 +{39}{38;5;120}            // The bonuses are computed BEFORE the LCS: the sim's upper bound{49}{39}
+{48;5;233}{38;5;120}   246 +{39}{38;5;120}            // (matched ≤ min(ot, nt) chars → sim ≤ min/max) plus the bonuses{49}{39}
+{48;5;233}{38;5;120}   247 +{39}{38;5;120}            // decides whether the LCS can beat the current best at all — the{49}{39}
+{48;5;233}{38;5;120}   248 +{39}{38;5;120}            // pairing's D×A LCS runs collapse to the candidates that could{49}{39}
+{48;5;233}{38;5;120}   249 +{39}{38;5;120}            // actually win.{49}{39}
+{48;5;233}{38;5;120}   250 +{39}{38;5;120}            let return_bonus = if r.text.trim_start().starts_with("return "){49}{39}
+{48;5;233}{38;5;245}   251  {39}{38;5;245}                && a.text.trim_start().starts_with("return "){49}{39}
+{48;5;233}{38;5;245}   252  {39}{38;5;245}            {{49}{39}
+{48;5;233}{38;5;245}   253  {39}{38;5;245}                1.0{49}{39}
+{48;5;233}{38;5;245}   254  {39}{38;5;245}            } else {{49}{39}
+{48;5;233}{38;5;245}   255  {39}{38;5;245}                0.0{49}{39}
+{48;5;233}{3;38;5;203}   231{23} -{39}{38;5;203}            } + if brace_tail && same_fn { 1.0 } else { 0.0 }{49}{39}
+{48;5;233}{3;38;5;203}   232{23} -{39}{38;5;203}                + parts.sim;{49}{39}
+{48;5;233}{38;5;120}   256 +{39}{38;5;120}            };{49}{39}
+{48;5;233}{38;5;120}   257 +{39}{38;5;120}            let dt = &del_tokens[&ri];{49}{39}
+{48;5;233}{38;5;120}   258 +{39}{38;5;120}            let at = &add_tokens[&ai];{49}{39}
+{48;5;233}{38;5;120}   259 +{39}{38;5;120}            let brace_bonus = if del_is_tail{49}{39}
+{48;5;233}{38;5;120}   260 +{39}{38;5;120}                && is_tail_before_closing(a.new_line, false, old_content, new_content){49}{39}
+{48;5;233}{38;5;120}   261 +{39}{38;5;120}                && del_fn == fn_of(new_content, a.new_line){49}{39}
+{48;5;233}{38;5;120}   262 +{39}{38;5;120}            {{49}{39}
+{48;5;233}{38;5;120}   263 +{39}{38;5;120}                1.0{49}{39}
+{48;5;233}{38;5;120}   264 +{39}{38;5;120}            } else {{49}{39}
+{48;5;233}{38;5;120}   265 +{39}{38;5;120}                0.0{49}{39}
+{48;5;233}{38;5;120}   266 +{39}{38;5;120}            };{49}{39}
+{48;5;233}{38;5;120}   267 +{39}{38;5;120}            let bonus = return_bonus + brace_bonus;{49}{39}
+{48;5;233}{38;5;120}   268 +{39}{38;5;120}            let sim_max = if dt.tokens.is_empty() && at.tokens.is_empty() {{49}{39}
+{48;5;233}{38;5;120}   269 +{39}{38;5;120}                1.0 // two blank-ish lines: sim is 1.0 when the trims match{49}{39}
+{48;5;233}{38;5;120}   270 +{39}{38;5;120}            } else if dt.chars == 0 || at.chars == 0 {{49}{39}
+{48;5;233}{38;5;120}   271 +{39}{38;5;120}                0.0{49}{39}
+{48;5;233}{38;5;120}   272 +{39}{38;5;120}            } else {{49}{39}
+{48;5;233}{38;5;120}   273 +{39}{38;5;120}                // The TOKEN-PRESENCE upper bound: the LCS pairs EQUAL tokens,{49}{39}
+{48;5;233}{38;5;120}   274 +{39}{38;5;120}                // so the matched chars ≤ the add's tokens whose ids appear in{49}{39}
+{48;5;233}{38;5;120}   275 +{39}{38;5;120}                // the del (and vice versa). Tighter than min/max — the{49}{39}
+{48;5;233}{38;5;120}   276 +{39}{38;5;120}                // pairing's LCS runs collapse to the candidates that share{49}{39}
+{48;5;233}{38;5;120}   277 +{39}{38;5;120}                // actual tokens.{49}{39}
+{48;5;233}{38;5;120}   278 +{39}{38;5;120}                let add_common: usize = at{49}{39}
+{48;5;233}{38;5;120}   279 +{39}{38;5;120}                    .ids{49}{39}
+{48;5;233}{38;5;120}   280 +{39}{38;5;120}                    .iter(){49}{39}
+{48;5;233}{38;5;120}   281 +{39}{38;5;120}                    .enumerate(){49}{39}
+{48;5;233}{38;5;120}   282 +{39}{38;5;120}                    .filter(|(_, id)| del_set.contains(id)){49}{39}
+{48;5;233}{38;5;120}   283 +{39}{38;5;120}                    .map(|(i, _)| at.token_chars[i]){49}{39}
+{48;5;233}{38;5;120}   284 +{39}{38;5;120}                    .sum();{49}{39}
+{48;5;233}{38;5;120}   285 +{39}{38;5;120}                let add_set: std::collections::HashSet<u32> = at.ids.iter().copied().collect();{49}{39}
+{48;5;233}{38;5;120}   286 +{39}{38;5;120}                let del_common: usize = dt{49}{39}
+{48;5;233}{38;5;120}   287 +{39}{38;5;120}                    .ids{49}{39}
+{48;5;233}{38;5;120}   288 +{39}{38;5;120}                    .iter(){49}{39}
+{48;5;233}{38;5;120}   289 +{39}{38;5;120}                    .enumerate(){49}{39}
+{48;5;233}{38;5;120}   290 +{39}{38;5;120}                    .filter(|(_, id)| add_set.contains(id)){49}{39}
+{48;5;233}{38;5;120}   291 +{39}{38;5;120}                    .map(|(i, _)| dt.token_chars[i]){49}{39}
+{48;5;233}{38;5;120}   292 +{39}{38;5;120}                    .sum();{49}{39}
+{48;5;233}{38;5;120}   293 +{39}{38;5;120}                add_common.min(del_common) as f64 / dt.chars.max(at.chars) as f64{49}{39}
+{48;5;233}{38;5;120}   294 +{39}{38;5;120}            };{49}{39}
+{48;5;233}{38;5;120}   295 +{39}{38;5;120}            if bonus + sim_max <= best_score {{49}{39}
+{48;5;233}{38;5;120}   296 +{39}{38;5;120}                continue; // can never beat the current best{49}{39}
+{48;5;233}{38;5;120}   297 +{39}{38;5;120}            }{49}{39}
+{48;5;233}{38;5;120}   298 +{39}{38;5;120}            let parts = line_similarity_parts_tokens(dt, at, &interner.ws, &interner.alnum);{49}{39}
+{48;5;233}{38;5;120}   299 +{39}{38;5;120}            if parts.add_total > 0{49}{39}
+{48;5;233}{38;5;120}   300 +{39}{38;5;120}                && parts.add_matched as f64 >= parts.add_total as f64 * 0.8{49}{39}
+{48;5;233}{38;5;120}   301 +{39}{38;5;120}                && parts.sim < 0.5{49}{39}
+{48;5;233}{38;5;120}   302 +{39}{38;5;120}                && pending_adds.len() > 1{49}{39}
+{48;5;233}{38;5;120}   303 +{39}{38;5;120}            {{49}{39}
+{48;5;233}{38;5;120}   304 +{39}{38;5;120}                continue;{49}{39}
+{48;5;233}{38;5;120}   305 +{39}{38;5;120}            }{49}{39}
+{48;5;233}{38;5;120}   306 +{39}{38;5;120}            let score = return_bonus + brace_bonus + parts.sim;{49}{39}
+{48;5;233}{38;5;245}   307  {39}{38;5;245}            if score > best_score {{49}{39}
+{48;5;233}{38;5;245}   308  {39}{38;5;245}                best_score = score;{49}{39}
+{48;5;233}{38;5;245}   309  {39}{38;5;245}                best = Some(ai);{49}{39}
+{48;5;233}{38;5;245}   310  {39}{38;5;245}            }{49}{39}
 {48;5;233}{38;5;213}@@ -273,14 +347,47 @@{49}{39}
-{48;5;233}{38;5;245}  347  {39}{38;5;245}                        || win.iter().all(|a| !consumed_adds.contains(a));{49}{39}
-{48;5;233}{38;5;245}  348  {39}{38;5;245}                    if !live {{49}{39}
-{48;5;233}{38;5;245}  349  {39}{38;5;245}                        continue;{49}{39}
-{48;5;233}{38;5;245}  350  {39}{38;5;245}                    }{49}{39}
-{48;5;233}{3;38;5;203}  277{23} -{39}{38;5;203}                    let text = win{49}{39}
-{48;5;233}{3;38;5;203}  278{23} -{39}{38;5;203}                        .iter(){49}{39}
-{48;5;233}{3;38;5;203}  279{23} -{39}{38;5;203}                        .map(|&ai| h.rows[ai].text.as_str()){49}{39}
-{48;5;233}{3;38;5;203}  280{23} -{39}{38;5;203}                        .collect::<Vec<_>>(){49}{39}
-{48;5;233}{3;38;5;203}  281{23} -{39}{38;5;203}                        .join("\n");{49}{39}
-{48;5;233}{3;38;5;203}  282{23} -{39}{38;5;203}                    let sim = line_similarity_parts(&r.text, &text).sim;{49}{39}
-{48;5;233}{38;5;120}  351 +{39}{38;5;120}                    // The window's joined text tokenizes to the concatenation{49}{39}
-{48;5;233}{38;5;120}  352 +{39}{38;5;120}                    // of its lines' cached content tokens (the join is "\n" —{49}{39}
-{48;5;233}{38;5;120}  353 +{39}{38;5;120}                    // a whitespace token, filtered by the content pass). The{49}{39}
-{48;5;233}{38;5;120}  354 +{39}{38;5;120}                    // run's concatenated ids/tok_chars live ONCE in the{49}{39}
-{48;5;233}{38;5;120}  355 +{39}{38;5;120}                    // AddRun; this window is a SLICE into them — no per-window{49}{39}
-{48;5;233}{38;5;120}  356 +{39}{38;5;120}                    // LineTokens clone (move the data, don't reclone it per{49}{39}
-{48;5;233}{38;5;120}  357 +{39}{38;5;120}                    // window: the O(dels × windows) clones were the scan's{49}{39}
-{48;5;233}{38;5;120}  358 +{39}{38;5;120}                    // whole cost).{49}{39}
-{48;5;233}{38;5;120}  359 +{39}{38;5;120}                    let tok_lo = sr.tok_prefix[k];{49}{39}
-{48;5;233}{38;5;120}  360 +{39}{38;5;120}                    let tok_hi = sr.tok_prefix[k + w];{49}{39}
-{48;5;233}{38;5;120}  361 +{39}{38;5;120}                    let nt_ids = &sr.ids[tok_lo..tok_hi];{49}{39}
-{48;5;233}{38;5;120}  362 +{39}{38;5;120}                    let nt_tok_chars = &sr.tok_chars[tok_lo..tok_hi];{49}{39}
-{48;5;233}{38;5;120}  363 +{39}{38;5;120}                    let nt_chars = sr.chars_prefix[k + w] - sr.chars_prefix[k];{49}{39}
-{48;5;233}{38;5;120}  364 +{39}{38;5;120}                    // The trimmed join is only needed when the window is{49}{39}
-{48;5;233}{38;5;120}  365 +{39}{38;5;120}                    // all-blank (nt_ids empty ⟺ every add's content-token{49}{39}
-{48;5;233}{38;5;120}  366 +{39}{38;5;120}                    // list is empty) — the empty-token tie-break branch.{49}{39}
-{48;5;233}{38;5;120}  367 +{39}{38;5;120}                    // The old per-window LineTokens set `trimmed: ""`{49}{39}
-{48;5;233}{38;5;120}  368 +{39}{38;5;120}                    // otherwise; replicate that (and skip the per-window{49}{39}
-{48;5;233}{38;5;120}  369 +{39}{38;5;120}                    // String allocation in the common case).{49}{39}
-{48;5;233}{38;5;120}  370 +{39}{38;5;120}                    let nt_trimmed = if nt_ids.is_empty() {{49}{39}
-{48;5;233}{38;5;120}  371 +{39}{38;5;120}                        win{49}{39}
-{48;5;233}{38;5;120}  372 +{39}{38;5;120}                            .iter(){49}{39}
-{48;5;233}{38;5;120}  373 +{39}{38;5;120}                            .map(|&ai| h.rows[ai].text.trim()){49}{39}
-{48;5;233}{38;5;120}  374 +{39}{38;5;120}                            .collect::<Vec<_>>(){49}{39}
-{48;5;233}{38;5;120}  375 +{39}{38;5;120}                            .join("\n"){49}{39}
-{48;5;233}{38;5;120}  376 +{39}{38;5;120}                            .trim(){49}{39}
-{48;5;233}{38;5;120}  377 +{39}{38;5;120}                            .to_string(){49}{39}
-{48;5;233}{38;5;120}  378 +{39}{38;5;120}                    } else {{49}{39}
-{48;5;233}{38;5;120}  379 +{39}{38;5;120}                        String::new(){49}{39}
-{48;5;233}{38;5;120}  380 +{39}{38;5;120}                    };{49}{39}
-{48;5;233}{38;5;120}  381 +{39}{38;5;120}                    let sim = sim_window({49}{39}
-{48;5;233}{38;5;120}  382 +{39}{38;5;120}                        &del_tokens[&ri],{49}{39}
-{48;5;233}{38;5;120}  383 +{39}{38;5;120}                        nt_ids,{49}{39}
-{48;5;233}{38;5;120}  384 +{39}{38;5;120}                        nt_tok_chars,{49}{39}
-{48;5;233}{38;5;120}  385 +{39}{38;5;120}                        nt_chars,{49}{39}
-{48;5;233}{38;5;120}  386 +{39}{38;5;120}                        &nt_trimmed,{49}{39}
-{48;5;233}{38;5;120}  387 +{39}{38;5;120}                        &interner.ws,{49}{39}
-{48;5;233}{38;5;120}  388 +{39}{38;5;120}                        &interner.alnum,{49}{39}
-{48;5;233}{38;5;120}  389 +{39}{38;5;120}                    );{49}{39}
-{48;5;233}{38;5;245}  390  {39}{38;5;245}                    if sim >= 0.25 {{49}{39}
-{48;5;233}{38;5;245}  391  {39}{38;5;245}                        best_run = Some(win.to_vec());{49}{39}
-{48;5;233}{38;5;245}  392  {39}{38;5;245}                        best_run_len = w;{49}{39}
-{48;5;233}{38;5;245}  393  {39}{38;5;245}                        best_run_score = sim;{49}{39}
+{48;5;233}{38;5;245}   347  {39}{38;5;245}                        || win.iter().all(|a| !consumed_adds.contains(a));{49}{39}
+{48;5;233}{38;5;245}   348  {39}{38;5;245}                    if !live {{49}{39}
+{48;5;233}{38;5;245}   349  {39}{38;5;245}                        continue;{49}{39}
+{48;5;233}{38;5;245}   350  {39}{38;5;245}                    }{49}{39}
+{48;5;233}{3;38;5;203}   277{23} -{39}{38;5;203}                    let text = win{49}{39}
+{48;5;233}{3;38;5;203}   278{23} -{39}{38;5;203}                        .iter(){49}{39}
+{48;5;233}{3;38;5;203}   279{23} -{39}{38;5;203}                        .map(|&ai| h.rows[ai].text.as_str()){49}{39}
+{48;5;233}{3;38;5;203}   280{23} -{39}{38;5;203}                        .collect::<Vec<_>>(){49}{39}
+{48;5;233}{3;38;5;203}   281{23} -{39}{38;5;203}                        .join("\n");{49}{39}
+{48;5;233}{3;38;5;203}   282{23} -{39}{38;5;203}                    let sim = line_similarity_parts(&r.text, &text).sim;{49}{39}
+{48;5;233}{38;5;120}   351 +{39}{38;5;120}                    // The window's joined text tokenizes to the concatenation{49}{39}
+{48;5;233}{38;5;120}   352 +{39}{38;5;120}                    // of its lines' cached content tokens (the join is "\n" —{49}{39}
+{48;5;233}{38;5;120}   353 +{39}{38;5;120}                    // a whitespace token, filtered by the content pass). The{49}{39}
+{48;5;233}{38;5;120}   354 +{39}{38;5;120}                    // run's concatenated ids/tok_chars live ONCE in the{49}{39}
+{48;5;233}{38;5;120}   355 +{39}{38;5;120}                    // AddRun; this window is a SLICE into them — no per-window{49}{39}
+{48;5;233}{38;5;120}   356 +{39}{38;5;120}                    // LineTokens clone (move the data, don't reclone it per{49}{39}
+{48;5;233}{38;5;120}   357 +{39}{38;5;120}                    // window: the O(dels × windows) clones were the scan's{49}{39}
+{48;5;233}{38;5;120}   358 +{39}{38;5;120}                    // whole cost).{49}{39}
+{48;5;233}{38;5;120}   359 +{39}{38;5;120}                    let tok_lo = sr.tok_prefix[k];{49}{39}
+{48;5;233}{38;5;120}   360 +{39}{38;5;120}                    let tok_hi = sr.tok_prefix[k + w];{49}{39}
+{48;5;233}{38;5;120}   361 +{39}{38;5;120}                    let nt_ids = &sr.ids[tok_lo..tok_hi];{49}{39}
+{48;5;233}{38;5;120}   362 +{39}{38;5;120}                    let nt_tok_chars = &sr.tok_chars[tok_lo..tok_hi];{49}{39}
+{48;5;233}{38;5;120}   363 +{39}{38;5;120}                    let nt_chars = sr.chars_prefix[k + w] - sr.chars_prefix[k];{49}{39}
+{48;5;233}{38;5;120}   364 +{39}{38;5;120}                    // The trimmed join is only needed when the window is{49}{39}
+{48;5;233}{38;5;120}   365 +{39}{38;5;120}                    // all-blank (nt_ids empty ⟺ every add's content-token{49}{39}
+{48;5;233}{38;5;120}   366 +{39}{38;5;120}                    // list is empty) — the empty-token tie-break branch.{49}{39}
+{48;5;233}{38;5;120}   367 +{39}{38;5;120}                    // The old per-window LineTokens set `trimmed: ""`{49}{39}
+{48;5;233}{38;5;120}   368 +{39}{38;5;120}                    // otherwise; replicate that (and skip the per-window{49}{39}
+{48;5;233}{38;5;120}   369 +{39}{38;5;120}                    // String allocation in the common case).{49}{39}
+{48;5;233}{38;5;120}   370 +{39}{38;5;120}                    let nt_trimmed = if nt_ids.is_empty() {{49}{39}
+{48;5;233}{38;5;120}   371 +{39}{38;5;120}                        win{49}{39}
+{48;5;233}{38;5;120}   372 +{39}{38;5;120}                            .iter(){49}{39}
+{48;5;233}{38;5;120}   373 +{39}{38;5;120}                            .map(|&ai| h.rows[ai].text.trim()){49}{39}
+{48;5;233}{38;5;120}   374 +{39}{38;5;120}                            .collect::<Vec<_>>(){49}{39}
+{48;5;233}{38;5;120}   375 +{39}{38;5;120}                            .join("\n"){49}{39}
+{48;5;233}{38;5;120}   376 +{39}{38;5;120}                            .trim(){49}{39}
+{48;5;233}{38;5;120}   377 +{39}{38;5;120}                            .to_string(){49}{39}
+{48;5;233}{38;5;120}   378 +{39}{38;5;120}                    } else {{49}{39}
+{48;5;233}{38;5;120}   379 +{39}{38;5;120}                        String::new(){49}{39}
+{48;5;233}{38;5;120}   380 +{39}{38;5;120}                    };{49}{39}
+{48;5;233}{38;5;120}   381 +{39}{38;5;120}                    let sim = sim_window({49}{39}
+{48;5;233}{38;5;120}   382 +{39}{38;5;120}                        &del_tokens[&ri],{49}{39}
+{48;5;233}{38;5;120}   383 +{39}{38;5;120}                        nt_ids,{49}{39}
+{48;5;233}{38;5;120}   384 +{39}{38;5;120}                        nt_tok_chars,{49}{39}
+{48;5;233}{38;5;120}   385 +{39}{38;5;120}                        nt_chars,{49}{39}
+{48;5;233}{38;5;120}   386 +{39}{38;5;120}                        &nt_trimmed,{49}{39}
+{48;5;233}{38;5;120}   387 +{39}{38;5;120}                        &interner.ws,{49}{39}
+{48;5;233}{38;5;120}   388 +{39}{38;5;120}                        &interner.alnum,{49}{39}
+{48;5;233}{38;5;120}   389 +{39}{38;5;120}                    );{49}{39}
+{48;5;233}{38;5;245}   390  {39}{38;5;245}                    if sim >= 0.25 {{49}{39}
+{48;5;233}{38;5;245}   391  {39}{38;5;245}                        best_run = Some(win.to_vec());{49}{39}
+{48;5;233}{38;5;245}   392  {39}{38;5;245}                        best_run_len = w;{49}{39}
+{48;5;233}{38;5;245}   393  {39}{38;5;245}                        best_run_score = sim;{49}{39}
 {38;5;214}--- a/src/lcs/mod.rs{39}
 {38;5;214}+++ b/src/lcs/mod.rs{39}
 {48;5;233}{38;5;213}@@ -84,14 +84,14 @@{49}{39}
-{48;5;233}{38;5;245}   84  {39}{38;5;245}{49}{39}
-{48;5;233}{38;5;245}   85  {39}{38;5;245}/// The TS `/\s/` test — ASCII whitespace (JS `\s` without the `u` flag),{49}{39}
-{48;5;233}{38;5;245}   86  {39}{38;5;245}/// NOT Unicode whitespace. Tokens from `tokenize_line` are single-class, so{49}{39}
-{48;5;233}{38;5;245}   87  {39}{38;5;245}/// `any` over the token is equivalent to the JS regex test.{49}{39}
-{48;5;233}{3;38;5;203}   88{23} -{39}{38;5;203}fn token_is_ws(t: &str) -> bool {{49}{39}
-{48;5;233}{38;5;120}   88 +{39}{38;5;120}pub fn token_is_ws(t: &str) -> bool {{49}{39}
-{48;5;233}{38;5;245}   89  {39}{38;5;245}    t.chars().any(|c| c.is_ascii_whitespace()){49}{39}
-{48;5;233}{38;5;245}   90  {39}{38;5;245}}{49}{39}
-{48;5;233}{38;5;245}   91  {39}{38;5;245}{49}{39}
-{48;5;233}{38;5;245}   92  {39}{38;5;245}/// The TS `/[A-Za-z0-9]/` test — any ASCII alphanumeric char.{49}{39}
-{48;5;233}{3;38;5;203}   93{23} -{39}{38;5;203}fn token_is_alnum(t: &str) -> bool {{49}{39}
-{48;5;233}{38;5;120}   93 +{39}{38;5;120}pub fn token_is_alnum(t: &str) -> bool {{49}{39}
-{48;5;233}{38;5;245}   94  {39}{38;5;245}    t.chars().any(|c| c.is_ascii_alphanumeric()){49}{39}
-{48;5;233}{38;5;245}   95  {39}{38;5;245}}{49}{39}
-{48;5;233}{38;5;245}   96  {39}{38;5;245}{49}{39}
-{48;5;233}{38;5;245}   97  {39}{38;5;245}/// LCS backtrace: map of old-token index → matched new-token index.{49}{39}
+{48;5;233}{38;5;245}    84  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}    85  {39}{38;5;245}/// The TS `/\s/` test — ASCII whitespace (JS `\s` without the `u` flag),{49}{39}
+{48;5;233}{38;5;245}    86  {39}{38;5;245}/// NOT Unicode whitespace. Tokens from `tokenize_line` are single-class, so{49}{39}
+{48;5;233}{38;5;245}    87  {39}{38;5;245}/// `any` over the token is equivalent to the JS regex test.{49}{39}
+{48;5;233}{3;38;5;203}    88{23} -{39}{38;5;203}fn token_is_ws(t: &str) -> bool {{49}{39}
+{48;5;233}{38;5;120}    88 +{39}{38;5;120}pub fn token_is_ws(t: &str) -> bool {{49}{39}
+{48;5;233}{38;5;245}    89  {39}{38;5;245}    t.chars().any(|c| c.is_ascii_whitespace()){49}{39}
+{48;5;233}{38;5;245}    90  {39}{38;5;245}}{49}{39}
+{48;5;233}{38;5;245}    91  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}    92  {39}{38;5;245}/// The TS `/[A-Za-z0-9]/` test — any ASCII alphanumeric char.{49}{39}
+{48;5;233}{3;38;5;203}    93{23} -{39}{38;5;203}fn token_is_alnum(t: &str) -> bool {{49}{39}
+{48;5;233}{38;5;120}    93 +{39}{38;5;120}pub fn token_is_alnum(t: &str) -> bool {{49}{39}
+{48;5;233}{38;5;245}    94  {39}{38;5;245}    t.chars().any(|c| c.is_ascii_alphanumeric()){49}{39}
+{48;5;233}{38;5;245}    95  {39}{38;5;245}}{49}{39}
+{48;5;233}{38;5;245}    96  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}    97  {39}{38;5;245}/// LCS backtrace: map of old-token index → matched new-token index.{49}{39}
 {48;5;233}{38;5;213}@@ -157,8 +157,82 @@{49}{39}
-{48;5;233}{38;5;245}  157  {39}{38;5;245}    }{49}{39}
-{48;5;233}{38;5;245}  158  {39}{38;5;245}    pairs{49}{39}
-{48;5;233}{38;5;245}  159  {39}{38;5;245}}{49}{39}
-{48;5;233}{38;5;245}  160  {39}{38;5;245}{49}{39}
-{48;5;233}{38;5;120}  161 +{39}{38;5;120}/// The LCS over INTERNED token ids — the pairing's hot inner loop (D×A{49}{39}
-{48;5;233}{38;5;120}  162 +{39}{38;5;120}/// runs per hunk). The String equality becomes a u32 compare; the tie-break{49}{39}
-{48;5;233}{38;5;120}  163 +{39}{38;5;120}/// ladder's `token_is_ws`/`token_is_alnum` become array lookups (the{49}{39}
-{48;5;233}{38;5;120}  164 +{39}{38;5;120}/// interner assigns one flag per id). Behavior-identical to `lcs_pairs`.{49}{39}
-{48;5;233}{38;5;120}  165 +{39}{38;5;120}pub fn lcs_pairs_ids({49}{39}
-{48;5;233}{38;5;120}  166 +{39}{38;5;120}    a: &[u32],{49}{39}
-{48;5;233}{38;5;120}  167 +{39}{38;5;120}    b: &[u32],{49}{39}
-{48;5;233}{38;5;120}  168 +{39}{38;5;120}    id_ws: &[bool],{49}{39}
-{48;5;233}{38;5;120}  169 +{39}{38;5;120}    id_alnum: &[bool],{49}{39}
-{48;5;233}{38;5;120}  170 +{39}{38;5;120}) -> std::collections::HashMap<usize, usize> {{49}{39}
-{48;5;233}{38;5;120}  171 +{39}{38;5;120}    let n = a.len();{49}{39}
-{48;5;233}{38;5;120}  172 +{39}{38;5;120}    let m = b.len();{49}{39}
-{48;5;233}{38;5;120}  173 +{39}{38;5;120}    if n == 0 || m == 0 {{49}{39}
-{48;5;233}{38;5;120}  174 +{39}{38;5;120}        return std::collections::HashMap::new();{49}{39}
-{48;5;233}{38;5;120}  175 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  176 +{39}{38;5;120}    let mut dp = vec![0u32; (n + 1) * (m + 1)];{49}{39}
-{48;5;233}{38;5;120}  177 +{39}{38;5;120}    for i in (0..n).rev() {{49}{39}
-{48;5;233}{38;5;120}  178 +{39}{38;5;120}        let row = i * (m + 1);{49}{39}
-{48;5;233}{38;5;120}  179 +{39}{38;5;120}        let next = row + m + 1;{49}{39}
-{48;5;233}{38;5;120}  180 +{39}{38;5;120}        let ai = a[i];{49}{39}
-{48;5;233}{38;5;120}  181 +{39}{38;5;120}        for j in (0..m).rev() {{49}{39}
-{48;5;233}{38;5;120}  182 +{39}{38;5;120}            dp[row + j] = if ai == b[j] {{49}{39}
-{48;5;233}{38;5;120}  183 +{39}{38;5;120}                dp[next + j + 1] + 1{49}{39}
-{48;5;233}{38;5;120}  184 +{39}{38;5;120}            } else {{49}{39}
-{48;5;233}{38;5;120}  185 +{39}{38;5;120}                dp[next + j].max(dp[row + j + 1]){49}{39}
-{48;5;233}{38;5;120}  186 +{39}{38;5;120}            };{49}{39}
-{48;5;233}{38;5;120}  187 +{39}{38;5;120}        }{49}{39}
-{48;5;233}{38;5;120}  188 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  189 +{39}{38;5;120}    let mut pairs = std::collections::HashMap::new();{49}{39}
-{48;5;233}{38;5;120}  190 +{39}{38;5;120}    let mut i = 0;{49}{39}
-{48;5;233}{38;5;120}  191 +{39}{38;5;120}    let mut j = 0;{49}{39}
-{48;5;233}{38;5;120}  192 +{39}{38;5;120}    while i < n && j < m {{49}{39}
-{48;5;233}{38;5;120}  193 +{39}{38;5;120}        if a[i] == b[j] {{49}{39}
-{48;5;233}{38;5;120}  194 +{39}{38;5;120}            pairs.insert(i, j);{49}{39}
-{48;5;233}{38;5;120}  195 +{39}{38;5;120}            i += 1;{49}{39}
-{48;5;233}{38;5;120}  196 +{39}{38;5;120}            j += 1;{49}{39}
-{48;5;233}{38;5;120}  197 +{39}{38;5;120}        } else if dp[(i + 1) * (m + 1) + j] > dp[i * (m + 1) + j + 1] {{49}{39}
-{48;5;233}{38;5;120}  198 +{39}{38;5;120}            i += 1;{49}{39}
-{48;5;233}{38;5;120}  199 +{39}{38;5;120}        } else if dp[(i + 1) * (m + 1) + j] < dp[i * (m + 1) + j + 1] {{49}{39}
-{48;5;233}{38;5;120}  200 +{39}{38;5;120}            j += 1;{49}{39}
-{48;5;233}{38;5;120}  201 +{39}{38;5;120}        } else if id_ws[a[i] as usize] && !id_ws[b[j] as usize] {{49}{39}
-{48;5;233}{38;5;120}  202 +{39}{38;5;120}            // A space on the del side: when the del's NEXT token pairs with{49}{39}
-{48;5;233}{38;5;120}  203 +{39}{38;5;120}            // the add's word, the space yields — the word pair survives{49}{39}
-{48;5;233}{38;5;120}  204 +{39}{38;5;120}            // (`"Found in lower layer"` → `"Found in layer below …"` keeps{49}{39}
-{48;5;233}{38;5;120}  205 +{39}{38;5;120}            // the old `layer` matched to the new `layer` instead of the old{49}{39}
-{48;5;233}{38;5;120}  206 +{39}{38;5;120}            // ` ` pairing ahead of it and the `layer` striking alone).{49}{39}
-{48;5;233}{38;5;120}  207 +{39}{38;5;120}            if i + 1 < n && a[i + 1] == b[j] {{49}{39}
-{48;5;233}{38;5;120}  208 +{39}{38;5;120}                i += 1;{49}{39}
-{48;5;233}{38;5;120}  209 +{39}{38;5;120}            } else {{49}{39}
-{48;5;233}{38;5;120}  210 +{39}{38;5;120}                j += 1; // otherwise the add may pair later{49}{39}
-{48;5;233}{38;5;120}  211 +{39}{38;5;120}            }{49}{39}
-{48;5;233}{38;5;120}  212 +{39}{38;5;120}        } else if id_ws[b[j] as usize] && !id_ws[a[i] as usize] {{49}{39}
-{48;5;233}{38;5;120}  213 +{39}{38;5;120}            j += 1; // a space on the add side yields: keep the del — a WORD del{49}{39}
-{48;5;233}{38;5;120}  214 +{39}{38;5;120}        // must survive to pair with its counterpart further along{49}{39}
-{48;5;233}{38;5;120}  215 +{39}{38;5;120}        // (`k` survives the intervening `let Some(floor) = floor`{49}{39}
-{48;5;233}{38;5;120}  216 +{39}{38;5;120}        // span to pair with the later `k`), never be skipped for a space{49}{39}
-{48;5;233}{38;5;120}  217 +{39}{38;5;120}        } else if !b[j + 1..].iter().any(|t| *t == a[i]) {{49}{39}
-{48;5;233}{38;5;120}  218 +{39}{38;5;120}            i += 1; // the del token has no counterpart anywhere later in the{49}{39}
-{48;5;233}{38;5;120}  219 +{39}{38;5;120}        // add (`resolved` in `resolved_layers` → `layers`) — dropping it{49}{39}
-{48;5;233}{38;5;120}  220 +{39}{38;5;120}        // lets the following `layers` pair with the add's `layers`{49}{39}
-{48;5;233}{38;5;120}  221 +{39}{38;5;120}        // (the meaningful `self.` + `layers` run survives, the{49}{39}
-{48;5;233}{38;5;120}  222 +{39}{38;5;120}        // coincidental `_`-of-`sub_path` tie-break does not steal it){49}{39}
-{48;5;233}{38;5;120}  223 +{39}{38;5;120}        } else if !id_alnum[a[i] as usize] && id_alnum[b[j] as usize] {{49}{39}
-{48;5;233}{38;5;120}  224 +{39}{38;5;120}            i += 1; // the del's punctuation (`_` after `resolved`) has no word{49}{39}
-{48;5;233}{38;5;120}  225 +{39}{38;5;120}        // counterpart at this spot — a later word (`layers`) pairs{49}{39}
-{48;5;233}{38;5;120}  226 +{39}{38;5;120}        // with the add's `layers`, not with a stray underscore{49}{39}
-{48;5;233}{38;5;120}  227 +{39}{38;5;120}        } else {{49}{39}
-{48;5;233}{38;5;120}  228 +{39}{38;5;120}            j += 1; // both meaningful: keep the del — it pairs with its own{49}{39}
-{48;5;233}{38;5;120}  229 +{39}{38;5;120}            // counterpart later, or becomes a standalone del span{49}{39}
-{48;5;233}{38;5;120}  230 +{39}{38;5;120}        }{49}{39}
-{48;5;233}{38;5;120}  231 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  232 +{39}{38;5;120}    pairs{49}{39}
-{48;5;233}{38;5;120}  233 +{39}{38;5;120}}{49}{39}
-{48;5;233}{38;5;120}  234 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;245}  235  {39}{38;5;245}/// Char-offset spans of the UNMATCHED (changed) tokens in `toks`.{49}{39}
-{48;5;233}{38;5;245}  236  {39}{38;5;245}pub fn spans_from({49}{39}
-{48;5;233}{38;5;245}  237  {39}{38;5;245}    text: &str,{49}{39}
-{48;5;233}{38;5;245}  238  {39}{38;5;245}    toks: &[String],{49}{39}
+{48;5;233}{38;5;245}   157  {39}{38;5;245}    }{49}{39}
+{48;5;233}{38;5;245}   158  {39}{38;5;245}    pairs{49}{39}
+{48;5;233}{38;5;245}   159  {39}{38;5;245}}{49}{39}
+{48;5;233}{38;5;245}   160  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;120}   161 +{39}{38;5;120}/// The LCS over INTERNED token ids — the pairing's hot inner loop (D×A{49}{39}
+{48;5;233}{38;5;120}   162 +{39}{38;5;120}/// runs per hunk). The String equality becomes a u32 compare; the tie-break{49}{39}
+{48;5;233}{38;5;120}   163 +{39}{38;5;120}/// ladder's `token_is_ws`/`token_is_alnum` become array lookups (the{49}{39}
+{48;5;233}{38;5;120}   164 +{39}{38;5;120}/// interner assigns one flag per id). Behavior-identical to `lcs_pairs`.{49}{39}
+{48;5;233}{38;5;120}   165 +{39}{38;5;120}pub fn lcs_pairs_ids({49}{39}
+{48;5;233}{38;5;120}   166 +{39}{38;5;120}    a: &[u32],{49}{39}
+{48;5;233}{38;5;120}   167 +{39}{38;5;120}    b: &[u32],{49}{39}
+{48;5;233}{38;5;120}   168 +{39}{38;5;120}    id_ws: &[bool],{49}{39}
+{48;5;233}{38;5;120}   169 +{39}{38;5;120}    id_alnum: &[bool],{49}{39}
+{48;5;233}{38;5;120}   170 +{39}{38;5;120}) -> std::collections::HashMap<usize, usize> {{49}{39}
+{48;5;233}{38;5;120}   171 +{39}{38;5;120}    let n = a.len();{49}{39}
+{48;5;233}{38;5;120}   172 +{39}{38;5;120}    let m = b.len();{49}{39}
+{48;5;233}{38;5;120}   173 +{39}{38;5;120}    if n == 0 || m == 0 {{49}{39}
+{48;5;233}{38;5;120}   174 +{39}{38;5;120}        return std::collections::HashMap::new();{49}{39}
+{48;5;233}{38;5;120}   175 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}   176 +{39}{38;5;120}    let mut dp = vec![0u32; (n + 1) * (m + 1)];{49}{39}
+{48;5;233}{38;5;120}   177 +{39}{38;5;120}    for i in (0..n).rev() {{49}{39}
+{48;5;233}{38;5;120}   178 +{39}{38;5;120}        let row = i * (m + 1);{49}{39}
+{48;5;233}{38;5;120}   179 +{39}{38;5;120}        let next = row + m + 1;{49}{39}
+{48;5;233}{38;5;120}   180 +{39}{38;5;120}        let ai = a[i];{49}{39}
+{48;5;233}{38;5;120}   181 +{39}{38;5;120}        for j in (0..m).rev() {{49}{39}
+{48;5;233}{38;5;120}   182 +{39}{38;5;120}            dp[row + j] = if ai == b[j] {{49}{39}
+{48;5;233}{38;5;120}   183 +{39}{38;5;120}                dp[next + j + 1] + 1{49}{39}
+{48;5;233}{38;5;120}   184 +{39}{38;5;120}            } else {{49}{39}
+{48;5;233}{38;5;120}   185 +{39}{38;5;120}                dp[next + j].max(dp[row + j + 1]){49}{39}
+{48;5;233}{38;5;120}   186 +{39}{38;5;120}            };{49}{39}
+{48;5;233}{38;5;120}   187 +{39}{38;5;120}        }{49}{39}
+{48;5;233}{38;5;120}   188 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}   189 +{39}{38;5;120}    let mut pairs = std::collections::HashMap::new();{49}{39}
+{48;5;233}{38;5;120}   190 +{39}{38;5;120}    let mut i = 0;{49}{39}
+{48;5;233}{38;5;120}   191 +{39}{38;5;120}    let mut j = 0;{49}{39}
+{48;5;233}{38;5;120}   192 +{39}{38;5;120}    while i < n && j < m {{49}{39}
+{48;5;233}{38;5;120}   193 +{39}{38;5;120}        if a[i] == b[j] {{49}{39}
+{48;5;233}{38;5;120}   194 +{39}{38;5;120}            pairs.insert(i, j);{49}{39}
+{48;5;233}{38;5;120}   195 +{39}{38;5;120}            i += 1;{49}{39}
+{48;5;233}{38;5;120}   196 +{39}{38;5;120}            j += 1;{49}{39}
+{48;5;233}{38;5;120}   197 +{39}{38;5;120}        } else if dp[(i + 1) * (m + 1) + j] > dp[i * (m + 1) + j + 1] {{49}{39}
+{48;5;233}{38;5;120}   198 +{39}{38;5;120}            i += 1;{49}{39}
+{48;5;233}{38;5;120}   199 +{39}{38;5;120}        } else if dp[(i + 1) * (m + 1) + j] < dp[i * (m + 1) + j + 1] {{49}{39}
+{48;5;233}{38;5;120}   200 +{39}{38;5;120}            j += 1;{49}{39}
+{48;5;233}{38;5;120}   201 +{39}{38;5;120}        } else if id_ws[a[i] as usize] && !id_ws[b[j] as usize] {{49}{39}
+{48;5;233}{38;5;120}   202 +{39}{38;5;120}            // A space on the del side: when the del's NEXT token pairs with{49}{39}
+{48;5;233}{38;5;120}   203 +{39}{38;5;120}            // the add's word, the space yields — the word pair survives{49}{39}
+{48;5;233}{38;5;120}   204 +{39}{38;5;120}            // (`"Found in lower layer"` → `"Found in layer below …"` keeps{49}{39}
+{48;5;233}{38;5;120}   205 +{39}{38;5;120}            // the old `layer` matched to the new `layer` instead of the old{49}{39}
+{48;5;233}{38;5;120}   206 +{39}{38;5;120}            // ` ` pairing ahead of it and the `layer` striking alone).{49}{39}
+{48;5;233}{38;5;120}   207 +{39}{38;5;120}            if i + 1 < n && a[i + 1] == b[j] {{49}{39}
+{48;5;233}{38;5;120}   208 +{39}{38;5;120}                i += 1;{49}{39}
+{48;5;233}{38;5;120}   209 +{39}{38;5;120}            } else {{49}{39}
+{48;5;233}{38;5;120}   210 +{39}{38;5;120}                j += 1; // otherwise the add may pair later{49}{39}
+{48;5;233}{38;5;120}   211 +{39}{38;5;120}            }{49}{39}
+{48;5;233}{38;5;120}   212 +{39}{38;5;120}        } else if id_ws[b[j] as usize] && !id_ws[a[i] as usize] {{49}{39}
+{48;5;233}{38;5;120}   213 +{39}{38;5;120}            j += 1; // a space on the add side yields: keep the del — a WORD del{49}{39}
+{48;5;233}{38;5;120}   214 +{39}{38;5;120}        // must survive to pair with its counterpart further along{49}{39}
+{48;5;233}{38;5;120}   215 +{39}{38;5;120}        // (`k` survives the intervening `let Some(floor) = floor`{49}{39}
+{48;5;233}{38;5;120}   216 +{39}{38;5;120}        // span to pair with the later `k`), never be skipped for a space{49}{39}
+{48;5;233}{38;5;120}   217 +{39}{38;5;120}        } else if !b[j + 1..].iter().any(|t| *t == a[i]) {{49}{39}
+{48;5;233}{38;5;120}   218 +{39}{38;5;120}            i += 1; // the del token has no counterpart anywhere later in the{49}{39}
+{48;5;233}{38;5;120}   219 +{39}{38;5;120}        // add (`resolved` in `resolved_layers` → `layers`) — dropping it{49}{39}
+{48;5;233}{38;5;120}   220 +{39}{38;5;120}        // lets the following `layers` pair with the add's `layers`{49}{39}
+{48;5;233}{38;5;120}   221 +{39}{38;5;120}        // (the meaningful `self.` + `layers` run survives, the{49}{39}
+{48;5;233}{38;5;120}   222 +{39}{38;5;120}        // coincidental `_`-of-`sub_path` tie-break does not steal it){49}{39}
+{48;5;233}{38;5;120}   223 +{39}{38;5;120}        } else if !id_alnum[a[i] as usize] && id_alnum[b[j] as usize] {{49}{39}
+{48;5;233}{38;5;120}   224 +{39}{38;5;120}            i += 1; // the del's punctuation (`_` after `resolved`) has no word{49}{39}
+{48;5;233}{38;5;120}   225 +{39}{38;5;120}        // counterpart at this spot — a later word (`layers`) pairs{49}{39}
+{48;5;233}{38;5;120}   226 +{39}{38;5;120}        // with the add's `layers`, not with a stray underscore{49}{39}
+{48;5;233}{38;5;120}   227 +{39}{38;5;120}        } else {{49}{39}
+{48;5;233}{38;5;120}   228 +{39}{38;5;120}            j += 1; // both meaningful: keep the del — it pairs with its own{49}{39}
+{48;5;233}{38;5;120}   229 +{39}{38;5;120}            // counterpart later, or becomes a standalone del span{49}{39}
+{48;5;233}{38;5;120}   230 +{39}{38;5;120}        }{49}{39}
+{48;5;233}{38;5;120}   231 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}   232 +{39}{38;5;120}    pairs{49}{39}
+{48;5;233}{38;5;120}   233 +{39}{38;5;120}}{49}{39}
+{48;5;233}{38;5;120}   234 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;245}   235  {39}{38;5;245}/// Char-offset spans of the UNMATCHED (changed) tokens in `toks`.{49}{39}
+{48;5;233}{38;5;245}   236  {39}{38;5;245}pub fn spans_from({49}{39}
+{48;5;233}{38;5;245}   237  {39}{38;5;245}    text: &str,{49}{39}
+{48;5;233}{38;5;245}   238  {39}{38;5;245}    toks: &[String],{49}{39}
 {38;5;214}--- a/src/similarity/mod.rs{39}
 {38;5;214}+++ b/src/similarity/mod.rs{39}
 {48;5;233}{38;5;213}@@ -70,8 +70,136 @@{49}{39}
-{48;5;233}{38;5;245}   70  {39}{38;5;245}        .map(|t| char_len(&t)){49}{39}
-{48;5;233}{38;5;245}   71  {39}{38;5;245}        .sum(){49}{39}
-{48;5;233}{38;5;245}   72  {39}{38;5;245}}{49}{39}
-{48;5;233}{38;5;245}   73  {39}{38;5;245}{49}{39}
-{48;5;233}{38;5;120}   74 +{39}{38;5;120}/// The content-filtered tokens + the char sum — the PRECOMPUTED form of a{49}{39}
-{48;5;233}{38;5;120}   75 +{39}{38;5;120}/// line's similarity inputs. The collapse's pairing compares every del{49}{39}
-{48;5;233}{38;5;120}   76 +{39}{38;5;120}/// against every candidate add; tokenizing each row ONCE per hunk (instead{49}{39}
-{48;5;233}{38;5;120}   77 +{39}{38;5;120}/// of once per pair) is the difference between O(dels×adds) tokenizations{49}{39}
-{48;5;233}{38;5;120}   78 +{39}{38;5;120}/// and O(dels+adds). The tokens are INTERNED (the LCS compares u32 ids, not{49}{39}
-{48;5;233}{38;5;120}   79 +{39}{38;5;120}/// Strings — the pairing's hot inner loop).{49}{39}
-{48;5;233}{38;5;120}   80 +{39}{38;5;120}pub struct LineTokens {{49}{39}
-{48;5;233}{38;5;120}   81 +{39}{38;5;120}    pub tokens: Vec<String>,{49}{39}
-{48;5;233}{38;5;120}   82 +{39}{38;5;120}    /// The interned ids (one per content token) — the LCS input.{49}{39}
-{48;5;233}{38;5;120}   83 +{39}{38;5;120}    pub ids: Vec<u32>,{49}{39}
-{48;5;233}{38;5;120}   84 +{39}{38;5;120}    /// Each token's char length (the token-presence bound's sums).{49}{39}
-{48;5;233}{38;5;120}   85 +{39}{38;5;120}    pub token_chars: Vec<usize>,{49}{39}
-{48;5;233}{38;5;120}   86 +{39}{38;5;120}    pub chars: usize,{49}{39}
-{48;5;233}{38;5;120}   87 +{39}{38;5;120}    /// The whitespace-trimmed original (the empty-token case's tie-break:{49}{39}
-{48;5;233}{38;5;120}   88 +{39}{38;5;120}    /// two blank-ish lines score 1.0 when their trims match).{49}{39}
-{48;5;233}{38;5;120}   89 +{39}{38;5;120}    pub trimmed: String,{49}{39}
-{48;5;233}{38;5;120}   90 +{39}{38;5;120}}{49}{39}
-{48;5;233}{38;5;120}   91 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;120}   92 +{39}{38;5;120}/// The token interner: assigns one u32 id per distinct token + records the{49}{39}
-{48;5;233}{38;5;120}   93 +{39}{38;5;120}/// tie-break ladder's per-token flags (ws/alnum). Shared across a hunk's{49}{39}
-{48;5;233}{38;5;120}   94 +{39}{38;5;120}/// rows, so identical tokens in different lines compare by id.{49}{39}
-{48;5;233}{38;5;120}   95 +{39}{38;5;120}#[derive(Default)]{49}{39}
-{48;5;233}{38;5;120}   96 +{39}{38;5;120}pub struct TokenInterner {{49}{39}
-{48;5;233}{38;5;120}   97 +{39}{38;5;120}    map: std::collections::HashMap<String, u32>,{49}{39}
-{48;5;233}{38;5;120}   98 +{39}{38;5;120}    pub ws: Vec<bool>,{49}{39}
-{48;5;233}{38;5;120}   99 +{39}{38;5;120}    pub alnum: Vec<bool>,{49}{39}
-{48;5;233}{38;5;120}  100 +{39}{38;5;120}}{49}{39}
-{48;5;233}{38;5;120}  101 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;120}  102 +{39}{38;5;120}impl TokenInterner {{49}{39}
-{48;5;233}{38;5;120}  103 +{39}{38;5;120}    pub fn new() -> Self {{49}{39}
-{48;5;233}{38;5;120}  104 +{39}{38;5;120}        Self::default(){49}{39}
-{48;5;233}{38;5;120}  105 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  106 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;120}  107 +{39}{38;5;120}    fn intern(&mut self, token: &str) -> u32 {{49}{39}
-{48;5;233}{38;5;120}  108 +{39}{38;5;120}        if let Some(&id) = self.map.get(token) {{49}{39}
-{48;5;233}{38;5;120}  109 +{39}{38;5;120}            return id;{49}{39}
-{48;5;233}{38;5;120}  110 +{39}{38;5;120}        }{49}{39}
-{48;5;233}{38;5;120}  111 +{39}{38;5;120}        let id = self.map.len() as u32;{49}{39}
-{48;5;233}{38;5;120}  112 +{39}{38;5;120}        self.map.insert(token.to_string(), id);{49}{39}
-{48;5;233}{38;5;120}  113 +{39}{38;5;120}        self.ws.push(crate::lcs::token_is_ws(token));{49}{39}
-{48;5;233}{38;5;120}  114 +{39}{38;5;120}        self.alnum.push(crate::lcs::token_is_alnum(token));{49}{39}
-{48;5;233}{38;5;120}  115 +{39}{38;5;120}        id{49}{39}
-{48;5;233}{38;5;120}  116 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  117 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;120}  118 +{39}{38;5;120}    /// Tokenize + filter + intern a line once.{49}{39}
-{48;5;233}{38;5;120}  119 +{39}{38;5;120}    pub fn line_tokens(&mut self, text: &str) -> LineTokens {{49}{39}
-{48;5;233}{38;5;120}  120 +{39}{38;5;120}        let tokens = tokenize_line(text){49}{39}
-{48;5;233}{38;5;120}  121 +{39}{38;5;120}            .into_iter(){49}{39}
-{48;5;233}{38;5;120}  122 +{39}{38;5;120}            .filter(|t| !t.trim().is_empty()){49}{39}
-{48;5;233}{38;5;120}  123 +{39}{38;5;120}            .collect::<Vec<_>>();{49}{39}
-{48;5;233}{38;5;120}  124 +{39}{38;5;120}        let ids = tokens.iter().map(|t| self.intern(t)).collect::<Vec<_>>();{49}{39}
-{48;5;233}{38;5;120}  125 +{39}{38;5;120}        let token_chars = tokens.iter().map(|t| char_len(t)).collect::<Vec<_>>();{49}{39}
-{48;5;233}{38;5;120}  126 +{39}{38;5;120}        let chars = token_chars.iter().sum();{49}{39}
-{48;5;233}{38;5;120}  127 +{39}{38;5;120}        LineTokens {{49}{39}
-{48;5;233}{38;5;120}  128 +{39}{38;5;120}            trimmed: text.trim().to_string(),{49}{39}
-{48;5;233}{38;5;120}  129 +{39}{38;5;120}            tokens,{49}{39}
-{48;5;233}{38;5;120}  130 +{39}{38;5;120}            ids,{49}{39}
-{48;5;233}{38;5;120}  131 +{39}{38;5;120}            token_chars,{49}{39}
-{48;5;233}{38;5;120}  132 +{39}{38;5;120}            chars,{49}{39}
-{48;5;233}{38;5;120}  133 +{39}{38;5;120}        }{49}{39}
-{48;5;233}{38;5;120}  134 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  135 +{39}{38;5;120}}{49}{39}
-{48;5;233}{38;5;120}  136 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;120}  137 +{39}{38;5;120}/// The similarity over PRETOKENIZED lines (`line_similarity` on cached{49}{39}
-{48;5;233}{38;5;120}  138 +{39}{38;5;120}/// tokens — identical results, no re-tokenization). `ws`/`alnum` are the{49}{39}
-{48;5;233}{38;5;120}  139 +{39}{38;5;120}/// interner's per-id flags (the LCS tie-break ladder).{49}{39}
-{48;5;233}{38;5;120}  140 +{39}{38;5;120}pub fn line_similarity_parts_tokens({49}{39}
-{48;5;233}{38;5;120}  141 +{39}{38;5;120}    ot: &LineTokens,{49}{39}
-{48;5;233}{38;5;120}  142 +{39}{38;5;120}    nt: &LineTokens,{49}{39}
-{48;5;233}{38;5;120}  143 +{39}{38;5;120}    ws: &[bool],{49}{39}
-{48;5;233}{38;5;120}  144 +{39}{38;5;120}    alnum: &[bool],{49}{39}
-{48;5;233}{38;5;120}  145 +{39}{38;5;120}) -> SimilarityParts {{49}{39}
-{48;5;233}{38;5;120}  146 +{39}{38;5;120}    if ot.tokens.is_empty() || nt.tokens.is_empty() {{49}{39}
-{48;5;233}{38;5;120}  147 +{39}{38;5;120}        return SimilarityParts {{49}{39}
-{48;5;233}{38;5;120}  148 +{39}{38;5;120}            sim: if ot.trimmed == nt.trimmed { 1.0 } else { 0.0 },{49}{39}
-{48;5;233}{38;5;120}  149 +{39}{38;5;120}            add_matched: 0,{49}{39}
-{48;5;233}{38;5;120}  150 +{39}{38;5;120}            add_total: 0,{49}{39}
-{48;5;233}{38;5;120}  151 +{39}{38;5;120}        };{49}{39}
-{48;5;233}{38;5;120}  152 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  153 +{39}{38;5;120}    let pairs = crate::lcs::lcs_pairs_ids(&ot.ids, &nt.ids, ws, alnum);{49}{39}
-{48;5;233}{38;5;120}  154 +{39}{38;5;120}    let mut matched: usize = 0;{49}{39}
-{48;5;233}{38;5;120}  155 +{39}{38;5;120}    for j in pairs.values() {{49}{39}
-{48;5;233}{38;5;120}  156 +{39}{38;5;120}        matched += char_len(&nt.tokens[*j]);{49}{39}
-{48;5;233}{38;5;120}  157 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  158 +{39}{38;5;120}    let total = ot.chars.max(nt.chars);{49}{39}
-{48;5;233}{38;5;120}  159 +{39}{38;5;120}    SimilarityParts {{49}{39}
-{48;5;233}{38;5;120}  160 +{39}{38;5;120}        sim: if total > 0 {{49}{39}
-{48;5;233}{38;5;120}  161 +{39}{38;5;120}            matched as f64 / total as f64{49}{39}
-{48;5;233}{38;5;120}  162 +{39}{38;5;120}        } else {{49}{39}
-{48;5;233}{38;5;120}  163 +{39}{38;5;120}            0.0{49}{39}
-{48;5;233}{38;5;120}  164 +{39}{38;5;120}        },{49}{39}
-{48;5;233}{38;5;120}  165 +{39}{38;5;120}        add_matched: matched,{49}{39}
-{48;5;233}{38;5;120}  166 +{39}{38;5;120}        add_total: nt.chars,{49}{39}
-{48;5;233}{38;5;120}  167 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  168 +{39}{38;5;120}}{49}{39}
-{48;5;233}{38;5;120}  169 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;120}  170 +{39}{38;5;120}/// The similarity of a del (`ot`) against a stretch WINDOW whose content{49}{39}
-{48;5;233}{38;5;120}  171 +{39}{38;5;120}/// tokens are a contiguous slice `nt_ids` of some add-run's concatenated{49}{39}
-{48;5;233}{38;5;120}  172 +{39}{38;5;120}/// ids (with the matching `nt_token_chars` and the window's total `nt_chars`).{49}{39}
-{48;5;233}{38;5;120}  173 +{39}{38;5;120}/// Behavior-identical to `line_similarity_parts_tokens(…).sim` — the{49}{39}
-{48;5;233}{38;5;120}  174 +{39}{38;5;120}/// window scan builds NO per-window `LineTokens`: the run's ids/chars are{49}{39}
-{48;5;233}{38;5;120}  175 +{39}{38;5;120}/// precomputed once and each window is a slice into them (move the data,{49}{39}
-{48;5;233}{38;5;120}  176 +{39}{38;5;120}/// don't clone it per window).{49}{39}
-{48;5;233}{38;5;120}  177 +{39}{38;5;120}pub fn sim_window({49}{39}
-{48;5;233}{38;5;120}  178 +{39}{38;5;120}    ot: &LineTokens,{49}{39}
-{48;5;233}{38;5;120}  179 +{39}{38;5;120}    nt_ids: &[u32],{49}{39}
-{48;5;233}{38;5;120}  180 +{39}{38;5;120}    nt_token_chars: &[usize],{49}{39}
-{48;5;233}{38;5;120}  181 +{39}{38;5;120}    nt_chars: usize,{49}{39}
-{48;5;233}{38;5;120}  182 +{39}{38;5;120}    nt_trimmed: &str,{49}{39}
-{48;5;233}{38;5;120}  183 +{39}{38;5;120}    ws: &[bool],{49}{39}
-{48;5;233}{38;5;120}  184 +{39}{38;5;120}    alnum: &[bool],{49}{39}
-{48;5;233}{38;5;120}  185 +{39}{38;5;120}) -> f64 {{49}{39}
-{48;5;233}{38;5;120}  186 +{39}{38;5;120}    if ot.tokens.is_empty() || nt_ids.is_empty() {{49}{39}
-{48;5;233}{38;5;120}  187 +{39}{38;5;120}        return if ot.trimmed == nt_trimmed { 1.0 } else { 0.0 };{49}{39}
-{48;5;233}{38;5;120}  188 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  189 +{39}{38;5;120}    let pairs = crate::lcs::lcs_pairs_ids(&ot.ids, nt_ids, ws, alnum);{49}{39}
-{48;5;233}{38;5;120}  190 +{39}{38;5;120}    let mut matched: usize = 0;{49}{39}
-{48;5;233}{38;5;120}  191 +{39}{38;5;120}    for j in pairs.values() {{49}{39}
-{48;5;233}{38;5;120}  192 +{39}{38;5;120}        matched += nt_token_chars[*j];{49}{39}
-{48;5;233}{38;5;120}  193 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  194 +{39}{38;5;120}    let total = ot.chars.max(nt_chars);{49}{39}
-{48;5;233}{38;5;120}  195 +{39}{38;5;120}    if total > 0 {{49}{39}
-{48;5;233}{38;5;120}  196 +{39}{38;5;120}        matched as f64 / total as f64{49}{39}
-{48;5;233}{38;5;120}  197 +{39}{38;5;120}    } else {{49}{39}
-{48;5;233}{38;5;120}  198 +{39}{38;5;120}        0.0{49}{39}
-{48;5;233}{38;5;120}  199 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;120}  200 +{39}{38;5;120}}{49}{39}
-{48;5;233}{38;5;120}  201 +{39}{38;5;120}{49}{39}
-{48;5;233}{38;5;245}  202  {39}{38;5;245}/// A line that starts a comment (per-language): `///`, `//`, `/*`, `*`{49}{39}
-{48;5;233}{38;5;245}  203  {39}{38;5;245}/// continuations, and `#` for hash-comment languages. A comment run is its{49}{39}
-{48;5;233}{38;5;245}  204  {39}{38;5;245}/// own section — the mod's tail stops at one instead of gluing an unrelated{49}{39}
-{48;5;233}{38;5;245}  205  {39}{38;5;245}/// doc block onto the changed lines.{49}{39}
+{48;5;233}{38;5;245}    70  {39}{38;5;245}        .map(|t| char_len(&t)){49}{39}
+{48;5;233}{38;5;245}    71  {39}{38;5;245}        .sum(){49}{39}
+{48;5;233}{38;5;245}    72  {39}{38;5;245}}{49}{39}
+{48;5;233}{38;5;245}    73  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;120}    74 +{39}{38;5;120}/// The content-filtered tokens + the char sum — the PRECOMPUTED form of a{49}{39}
+{48;5;233}{38;5;120}    75 +{39}{38;5;120}/// line's similarity inputs. The collapse's pairing compares every del{49}{39}
+{48;5;233}{38;5;120}    76 +{39}{38;5;120}/// against every candidate add; tokenizing each row ONCE per hunk (instead{49}{39}
+{48;5;233}{38;5;120}    77 +{39}{38;5;120}/// of once per pair) is the difference between O(dels×adds) tokenizations{49}{39}
+{48;5;233}{38;5;120}    78 +{39}{38;5;120}/// and O(dels+adds). The tokens are INTERNED (the LCS compares u32 ids, not{49}{39}
+{48;5;233}{38;5;120}    79 +{39}{38;5;120}/// Strings — the pairing's hot inner loop).{49}{39}
+{48;5;233}{38;5;120}    80 +{39}{38;5;120}pub struct LineTokens {{49}{39}
+{48;5;233}{38;5;120}    81 +{39}{38;5;120}    pub tokens: Vec<String>,{49}{39}
+{48;5;233}{38;5;120}    82 +{39}{38;5;120}    /// The interned ids (one per content token) — the LCS input.{49}{39}
+{48;5;233}{38;5;120}    83 +{39}{38;5;120}    pub ids: Vec<u32>,{49}{39}
+{48;5;233}{38;5;120}    84 +{39}{38;5;120}    /// Each token's char length (the token-presence bound's sums).{49}{39}
+{48;5;233}{38;5;120}    85 +{39}{38;5;120}    pub token_chars: Vec<usize>,{49}{39}
+{48;5;233}{38;5;120}    86 +{39}{38;5;120}    pub chars: usize,{49}{39}
+{48;5;233}{38;5;120}    87 +{39}{38;5;120}    /// The whitespace-trimmed original (the empty-token case's tie-break:{49}{39}
+{48;5;233}{38;5;120}    88 +{39}{38;5;120}    /// two blank-ish lines score 1.0 when their trims match).{49}{39}
+{48;5;233}{38;5;120}    89 +{39}{38;5;120}    pub trimmed: String,{49}{39}
+{48;5;233}{38;5;120}    90 +{39}{38;5;120}}{49}{39}
+{48;5;233}{38;5;120}    91 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}    92 +{39}{38;5;120}/// The token interner: assigns one u32 id per distinct token + records the{49}{39}
+{48;5;233}{38;5;120}    93 +{39}{38;5;120}/// tie-break ladder's per-token flags (ws/alnum). Shared across a hunk's{49}{39}
+{48;5;233}{38;5;120}    94 +{39}{38;5;120}/// rows, so identical tokens in different lines compare by id.{49}{39}
+{48;5;233}{38;5;120}    95 +{39}{38;5;120}#[derive(Default)]{49}{39}
+{48;5;233}{38;5;120}    96 +{39}{38;5;120}pub struct TokenInterner {{49}{39}
+{48;5;233}{38;5;120}    97 +{39}{38;5;120}    map: std::collections::HashMap<String, u32>,{49}{39}
+{48;5;233}{38;5;120}    98 +{39}{38;5;120}    pub ws: Vec<bool>,{49}{39}
+{48;5;233}{38;5;120}    99 +{39}{38;5;120}    pub alnum: Vec<bool>,{49}{39}
+{48;5;233}{38;5;120}   100 +{39}{38;5;120}}{49}{39}
+{48;5;233}{38;5;120}   101 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}   102 +{39}{38;5;120}impl TokenInterner {{49}{39}
+{48;5;233}{38;5;120}   103 +{39}{38;5;120}    pub fn new() -> Self {{49}{39}
+{48;5;233}{38;5;120}   104 +{39}{38;5;120}        Self::default(){49}{39}
+{48;5;233}{38;5;120}   105 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}   106 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}   107 +{39}{38;5;120}    fn intern(&mut self, token: &str) -> u32 {{49}{39}
+{48;5;233}{38;5;120}   108 +{39}{38;5;120}        if let Some(&id) = self.map.get(token) {{49}{39}
+{48;5;233}{38;5;120}   109 +{39}{38;5;120}            return id;{49}{39}
+{48;5;233}{38;5;120}   110 +{39}{38;5;120}        }{49}{39}
+{48;5;233}{38;5;120}   111 +{39}{38;5;120}        let id = self.map.len() as u32;{49}{39}
+{48;5;233}{38;5;120}   112 +{39}{38;5;120}        self.map.insert(token.to_string(), id);{49}{39}
+{48;5;233}{38;5;120}   113 +{39}{38;5;120}        self.ws.push(crate::lcs::token_is_ws(token));{49}{39}
+{48;5;233}{38;5;120}   114 +{39}{38;5;120}        self.alnum.push(crate::lcs::token_is_alnum(token));{49}{39}
+{48;5;233}{38;5;120}   115 +{39}{38;5;120}        id{49}{39}
+{48;5;233}{38;5;120}   116 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}   117 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}   118 +{39}{38;5;120}    /// Tokenize + filter + intern a line once.{49}{39}
+{48;5;233}{38;5;120}   119 +{39}{38;5;120}    pub fn line_tokens(&mut self, text: &str) -> LineTokens {{49}{39}
+{48;5;233}{38;5;120}   120 +{39}{38;5;120}        let tokens = tokenize_line(text){49}{39}
+{48;5;233}{38;5;120}   121 +{39}{38;5;120}            .into_iter(){49}{39}
+{48;5;233}{38;5;120}   122 +{39}{38;5;120}            .filter(|t| !t.trim().is_empty()){49}{39}
+{48;5;233}{38;5;120}   123 +{39}{38;5;120}            .collect::<Vec<_>>();{49}{39}
+{48;5;233}{38;5;120}   124 +{39}{38;5;120}        let ids = tokens.iter().map(|t| self.intern(t)).collect::<Vec<_>>();{49}{39}
+{48;5;233}{38;5;120}   125 +{39}{38;5;120}        let token_chars = tokens.iter().map(|t| char_len(t)).collect::<Vec<_>>();{49}{39}
+{48;5;233}{38;5;120}   126 +{39}{38;5;120}        let chars = token_chars.iter().sum();{49}{39}
+{48;5;233}{38;5;120}   127 +{39}{38;5;120}        LineTokens {{49}{39}
+{48;5;233}{38;5;120}   128 +{39}{38;5;120}            trimmed: text.trim().to_string(),{49}{39}
+{48;5;233}{38;5;120}   129 +{39}{38;5;120}            tokens,{49}{39}
+{48;5;233}{38;5;120}   130 +{39}{38;5;120}            ids,{49}{39}
+{48;5;233}{38;5;120}   131 +{39}{38;5;120}            token_chars,{49}{39}
+{48;5;233}{38;5;120}   132 +{39}{38;5;120}            chars,{49}{39}
+{48;5;233}{38;5;120}   133 +{39}{38;5;120}        }{49}{39}
+{48;5;233}{38;5;120}   134 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}   135 +{39}{38;5;120}}{49}{39}
+{48;5;233}{38;5;120}   136 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}   137 +{39}{38;5;120}/// The similarity over PRETOKENIZED lines (`line_similarity` on cached{49}{39}
+{48;5;233}{38;5;120}   138 +{39}{38;5;120}/// tokens — identical results, no re-tokenization). `ws`/`alnum` are the{49}{39}
+{48;5;233}{38;5;120}   139 +{39}{38;5;120}/// interner's per-id flags (the LCS tie-break ladder).{49}{39}
+{48;5;233}{38;5;120}   140 +{39}{38;5;120}pub fn line_similarity_parts_tokens({49}{39}
+{48;5;233}{38;5;120}   141 +{39}{38;5;120}    ot: &LineTokens,{49}{39}
+{48;5;233}{38;5;120}   142 +{39}{38;5;120}    nt: &LineTokens,{49}{39}
+{48;5;233}{38;5;120}   143 +{39}{38;5;120}    ws: &[bool],{49}{39}
+{48;5;233}{38;5;120}   144 +{39}{38;5;120}    alnum: &[bool],{49}{39}
+{48;5;233}{38;5;120}   145 +{39}{38;5;120}) -> SimilarityParts {{49}{39}
+{48;5;233}{38;5;120}   146 +{39}{38;5;120}    if ot.tokens.is_empty() || nt.tokens.is_empty() {{49}{39}
+{48;5;233}{38;5;120}   147 +{39}{38;5;120}        return SimilarityParts {{49}{39}
+{48;5;233}{38;5;120}   148 +{39}{38;5;120}            sim: if ot.trimmed == nt.trimmed { 1.0 } else { 0.0 },{49}{39}
+{48;5;233}{38;5;120}   149 +{39}{38;5;120}            add_matched: 0,{49}{39}
+{48;5;233}{38;5;120}   150 +{39}{38;5;120}            add_total: 0,{49}{39}
+{48;5;233}{38;5;120}   151 +{39}{38;5;120}        };{49}{39}
+{48;5;233}{38;5;120}   152 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}   153 +{39}{38;5;120}    let pairs = crate::lcs::lcs_pairs_ids(&ot.ids, &nt.ids, ws, alnum);{49}{39}
+{48;5;233}{38;5;120}   154 +{39}{38;5;120}    let mut matched: usize = 0;{49}{39}
+{48;5;233}{38;5;120}   155 +{39}{38;5;120}    for j in pairs.values() {{49}{39}
+{48;5;233}{38;5;120}   156 +{39}{38;5;120}        matched += char_len(&nt.tokens[*j]);{49}{39}
+{48;5;233}{38;5;120}   157 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}   158 +{39}{38;5;120}    let total = ot.chars.max(nt.chars);{49}{39}
+{48;5;233}{38;5;120}   159 +{39}{38;5;120}    SimilarityParts {{49}{39}
+{48;5;233}{38;5;120}   160 +{39}{38;5;120}        sim: if total > 0 {{49}{39}
+{48;5;233}{38;5;120}   161 +{39}{38;5;120}            matched as f64 / total as f64{49}{39}
+{48;5;233}{38;5;120}   162 +{39}{38;5;120}        } else {{49}{39}
+{48;5;233}{38;5;120}   163 +{39}{38;5;120}            0.0{49}{39}
+{48;5;233}{38;5;120}   164 +{39}{38;5;120}        },{49}{39}
+{48;5;233}{38;5;120}   165 +{39}{38;5;120}        add_matched: matched,{49}{39}
+{48;5;233}{38;5;120}   166 +{39}{38;5;120}        add_total: nt.chars,{49}{39}
+{48;5;233}{38;5;120}   167 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}   168 +{39}{38;5;120}}{49}{39}
+{48;5;233}{38;5;120}   169 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}   170 +{39}{38;5;120}/// The similarity of a del (`ot`) against a stretch WINDOW whose content{49}{39}
+{48;5;233}{38;5;120}   171 +{39}{38;5;120}/// tokens are a contiguous slice `nt_ids` of some add-run's concatenated{49}{39}
+{48;5;233}{38;5;120}   172 +{39}{38;5;120}/// ids (with the matching `nt_token_chars` and the window's total `nt_chars`).{49}{39}
+{48;5;233}{38;5;120}   173 +{39}{38;5;120}/// Behavior-identical to `line_similarity_parts_tokens(…).sim` — the{49}{39}
+{48;5;233}{38;5;120}   174 +{39}{38;5;120}/// window scan builds NO per-window `LineTokens`: the run's ids/chars are{49}{39}
+{48;5;233}{38;5;120}   175 +{39}{38;5;120}/// precomputed once and each window is a slice into them (move the data,{49}{39}
+{48;5;233}{38;5;120}   176 +{39}{38;5;120}/// don't clone it per window).{49}{39}
+{48;5;233}{38;5;120}   177 +{39}{38;5;120}pub fn sim_window({49}{39}
+{48;5;233}{38;5;120}   178 +{39}{38;5;120}    ot: &LineTokens,{49}{39}
+{48;5;233}{38;5;120}   179 +{39}{38;5;120}    nt_ids: &[u32],{49}{39}
+{48;5;233}{38;5;120}   180 +{39}{38;5;120}    nt_token_chars: &[usize],{49}{39}
+{48;5;233}{38;5;120}   181 +{39}{38;5;120}    nt_chars: usize,{49}{39}
+{48;5;233}{38;5;120}   182 +{39}{38;5;120}    nt_trimmed: &str,{49}{39}
+{48;5;233}{38;5;120}   183 +{39}{38;5;120}    ws: &[bool],{49}{39}
+{48;5;233}{38;5;120}   184 +{39}{38;5;120}    alnum: &[bool],{49}{39}
+{48;5;233}{38;5;120}   185 +{39}{38;5;120}) -> f64 {{49}{39}
+{48;5;233}{38;5;120}   186 +{39}{38;5;120}    if ot.tokens.is_empty() || nt_ids.is_empty() {{49}{39}
+{48;5;233}{38;5;120}   187 +{39}{38;5;120}        return if ot.trimmed == nt_trimmed { 1.0 } else { 0.0 };{49}{39}
+{48;5;233}{38;5;120}   188 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}   189 +{39}{38;5;120}    let pairs = crate::lcs::lcs_pairs_ids(&ot.ids, nt_ids, ws, alnum);{49}{39}
+{48;5;233}{38;5;120}   190 +{39}{38;5;120}    let mut matched: usize = 0;{49}{39}
+{48;5;233}{38;5;120}   191 +{39}{38;5;120}    for j in pairs.values() {{49}{39}
+{48;5;233}{38;5;120}   192 +{39}{38;5;120}        matched += nt_token_chars[*j];{49}{39}
+{48;5;233}{38;5;120}   193 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}   194 +{39}{38;5;120}    let total = ot.chars.max(nt_chars);{49}{39}
+{48;5;233}{38;5;120}   195 +{39}{38;5;120}    if total > 0 {{49}{39}
+{48;5;233}{38;5;120}   196 +{39}{38;5;120}        matched as f64 / total as f64{49}{39}
+{48;5;233}{38;5;120}   197 +{39}{38;5;120}    } else {{49}{39}
+{48;5;233}{38;5;120}   198 +{39}{38;5;120}        0.0{49}{39}
+{48;5;233}{38;5;120}   199 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;120}   200 +{39}{38;5;120}}{49}{39}
+{48;5;233}{38;5;120}   201 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;245}   202  {39}{38;5;245}/// A line that starts a comment (per-language): `///`, `//`, `/*`, `*`{49}{39}
+{48;5;233}{38;5;245}   203  {39}{38;5;245}/// continuations, and `#` for hash-comment languages. A comment run is its{49}{39}
+{48;5;233}{38;5;245}   204  {39}{38;5;245}/// own section — the mod's tail stops at one instead of gluing an unrelated{49}{39}
+{48;5;233}{38;5;245}   205  {39}{38;5;245}/// doc block onto the changed lines.{49}{39}
 {38;5;214}--- a/src/syntax/mod.rs{39}
 {38;5;214}+++ b/src/syntax/mod.rs{39}
 {48;5;233}{38;5;213}@@ -199,11 +199,22 @@{49}{39}
-{48;5;233}{38;5;245}  199  {39}{38;5;245}/// alternation in the TS's fixed order.{49}{39}
-{48;5;233}{38;5;245}  200  {39}{38;5;245}pub fn token_re_for(profile: &LangProfile) -> Regex {{49}{39}
-{48;5;233}{38;5;245}  201  {39}{38;5;245}    static CACHE: OnceLock<std::sync::Mutex<std::collections::HashMap<u8, Regex>>> ={49}{39}
-{48;5;233}{38;5;245}  202  {39}{38;5;245}        OnceLock::new();{49}{39}
-{48;5;233}{3;38;5;203}  203{23} -{39}{38;5;203}    // (The TS caches per profile; the profile set is small and fixed — a{49}{39}
-{48;5;233}{3;38;5;203}  204{23} -{39}{38;5;203}    // per-lang code key works the same.){49}{39}
-{48;5;233}{3;38;5;203}  205{23} -{39}{38;5;203}    let _ = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));{49}{39}
-{48;5;233}{38;5;120}  203 +{39}{38;5;120}    // The key: the profile's feature flags (the regex depends on them —{49}{39}
-{48;5;233}{38;5;120}  204 +{39}{38;5;120}    // comment kinds). The TS caches per profile; a per-flags code works the{49}{39}
-{48;5;233}{38;5;120}  205 +{39}{38;5;120}    // same. THE CACHE MUST BE USED — the regex compile is expensive and the{49}{39}
-{48;5;233}{38;5;120}  206 +{39}{38;5;120}    // classify runs per row (and per merged fragment).{49}{39}
-{48;5;233}{38;5;120}  207 +{39}{38;5;120}    let key = (u8::from(profile.hash_comment)){49}{39}
-{48;5;233}{38;5;120}  208 +{39}{38;5;120}        | (u8::from(profile.line_comment) << 1){49}{39}
-{48;5;233}{38;5;120}  209 +{39}{38;5;120}        | (u8::from(profile.block_comment) << 2);{49}{39}
-{48;5;233}{38;5;120}  210 +{39}{38;5;120}    let cache = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));{49}{39}
-{48;5;233}{38;5;120}  211 +{39}{38;5;120}    {{49}{39}
-{48;5;233}{38;5;120}  212 +{39}{38;5;120}        let guard = cache.lock().unwrap();{49}{39}
-{48;5;233}{38;5;120}  213 +{39}{38;5;120}        if let Some(re) = guard.get(&key) {{49}{39}
-{48;5;233}{38;5;120}  214 +{39}{38;5;120}            return re.clone();{49}{39}
-{48;5;233}{38;5;120}  215 +{39}{38;5;120}        }{49}{39}
-{48;5;233}{38;5;120}  216 +{39}{38;5;120}    }{49}{39}
-{48;5;233}{38;5;245}  217  {39}{38;5;245}    let parts: Vec<&str> = [{49}{39}
-{48;5;233}{38;5;245}  218  {39}{38;5;245}        if profile.hash_comment {{49}{39}
-{48;5;233}{38;5;245}  219  {39}{38;5;245}            Some(RE_HASH){49}{39}
-{48;5;233}{38;5;245}  220  {39}{38;5;245}        } else {{49}{39}
+{48;5;233}{38;5;245}   199  {39}{38;5;245}/// alternation in the TS's fixed order.{49}{39}
+{48;5;233}{38;5;245}   200  {39}{38;5;245}pub fn token_re_for(profile: &LangProfile) -> Regex {{49}{39}
+{48;5;233}{38;5;245}   201  {39}{38;5;245}    static CACHE: OnceLock<std::sync::Mutex<std::collections::HashMap<u8, Regex>>> ={49}{39}
+{48;5;233}{38;5;245}   202  {39}{38;5;245}        OnceLock::new();{49}{39}
+{48;5;233}{3;38;5;203}   203{23} -{39}{38;5;203}    // (The TS caches per profile; the profile set is small and fixed — a{49}{39}
+{48;5;233}{3;38;5;203}   204{23} -{39}{38;5;203}    // per-lang code key works the same.){49}{39}
+{48;5;233}{3;38;5;203}   205{23} -{39}{38;5;203}    let _ = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));{49}{39}
+{48;5;233}{38;5;120}   203 +{39}{38;5;120}    // The key: the profile's feature flags (the regex depends on them —{49}{39}
+{48;5;233}{38;5;120}   204 +{39}{38;5;120}    // comment kinds). The TS caches per profile; a per-flags code works the{49}{39}
+{48;5;233}{38;5;120}   205 +{39}{38;5;120}    // same. THE CACHE MUST BE USED — the regex compile is expensive and the{49}{39}
+{48;5;233}{38;5;120}   206 +{39}{38;5;120}    // classify runs per row (and per merged fragment).{49}{39}
+{48;5;233}{38;5;120}   207 +{39}{38;5;120}    let key = (u8::from(profile.hash_comment)){49}{39}
+{48;5;233}{38;5;120}   208 +{39}{38;5;120}        | (u8::from(profile.line_comment) << 1){49}{39}
+{48;5;233}{38;5;120}   209 +{39}{38;5;120}        | (u8::from(profile.block_comment) << 2);{49}{39}
+{48;5;233}{38;5;120}   210 +{39}{38;5;120}    let cache = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));{49}{39}
+{48;5;233}{38;5;120}   211 +{39}{38;5;120}    {{49}{39}
+{48;5;233}{38;5;120}   212 +{39}{38;5;120}        let guard = cache.lock().unwrap();{49}{39}
+{48;5;233}{38;5;120}   213 +{39}{38;5;120}        if let Some(re) = guard.get(&key) {{49}{39}
+{48;5;233}{38;5;120}   214 +{39}{38;5;120}            return re.clone();{49}{39}
+{48;5;233}{38;5;120}   215 +{39}{38;5;120}        }{49}{39}
+{48;5;233}{38;5;120}   216 +{39}{38;5;120}    }{49}{39}
+{48;5;233}{38;5;245}   217  {39}{38;5;245}    let parts: Vec<&str> = [{49}{39}
+{48;5;233}{38;5;245}   218  {39}{38;5;245}        if profile.hash_comment {{49}{39}
+{48;5;233}{38;5;245}   219  {39}{38;5;245}            Some(RE_HASH){49}{39}
+{48;5;233}{38;5;245}   220  {39}{38;5;245}        } else {{49}{39}
 {48;5;233}{38;5;213}@@ -231,9 +242,11 @@{49}{39}
-{48;5;233}{38;5;245}  242  {39}{38;5;245}    ]{49}{39}
-{48;5;233}{38;5;245}  243  {39}{38;5;245}    .into_iter(){49}{39}
-{48;5;233}{38;5;245}  244  {39}{38;5;245}    .flatten(){49}{39}
-{48;5;233}{38;5;245}  245  {39}{38;5;245}    .collect();{49}{39}
-{48;5;233}{3;38;5;203}  235{23} -{39}{38;5;203}    Regex::new(&format!("({})", parts.join("|"))).expect("token regex"){49}{39}
-{48;5;233}{38;5;120}  246 +{39}{38;5;120}    let re = Regex::new(&format!("({})", parts.join("|"))).expect("token regex");{49}{39}
-{48;5;233}{38;5;120}  247 +{39}{38;5;120}    cache.lock().unwrap().insert(key, re.clone());{49}{39}
-{48;5;233}{38;5;120}  248 +{39}{38;5;120}    re{49}{39}
-{48;5;233}{38;5;245}  249  {39}{38;5;245}}{49}{39}
-{48;5;233}{38;5;245}  250  {39}{38;5;245}{49}{39}
-{48;5;233}{38;5;245}  251  {39}{38;5;245}/// A classified token: the semantic color name + its text (+ an optional{49}{39}
-{48;5;233}{38;5;245}  252  {39}{38;5;245}/// SGR attribute — the markdown emphasis: bold/italic/underline/strike).{49}{39}
+{48;5;233}{38;5;245}   242  {39}{38;5;245}    ]{49}{39}
+{48;5;233}{38;5;245}   243  {39}{38;5;245}    .into_iter(){49}{39}
+{48;5;233}{38;5;245}   244  {39}{38;5;245}    .flatten(){49}{39}
+{48;5;233}{38;5;245}   245  {39}{38;5;245}    .collect();{49}{39}
+{48;5;233}{3;38;5;203}   235{23} -{39}{38;5;203}    Regex::new(&format!("({})", parts.join("|"))).expect("token regex"){49}{39}
+{48;5;233}{38;5;120}   246 +{39}{38;5;120}    let re = Regex::new(&format!("({})", parts.join("|"))).expect("token regex");{49}{39}
+{48;5;233}{38;5;120}   247 +{39}{38;5;120}    cache.lock().unwrap().insert(key, re.clone());{49}{39}
+{48;5;233}{38;5;120}   248 +{39}{38;5;120}    re{49}{39}
+{48;5;233}{38;5;245}   249  {39}{38;5;245}}{49}{39}
+{48;5;233}{38;5;245}   250  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}   251  {39}{38;5;245}/// A classified token: the semantic color name + its text (+ an optional{49}{39}
+{48;5;233}{38;5;245}   252  {39}{38;5;245}/// SGR attribute — the markdown emphasis: bold/italic/underline/strike).{49}{39}
 {0}
