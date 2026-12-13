@@ -435,10 +435,11 @@
  296  541   │            text: text.into(),
  297  542   │        }];
  298  543   │    }
+ 299       -│    let re = token_re_for(profile);
       544  +│    // The hand-rolled scanner produces the same spans as the regex's
       545  +│    // find_iter (see `syntax_token_spans`) — the regex crate's NFA path
       546  +│    // on this alternation was the whole classify cost (~50× slower).
- 299  547  ~│    let [-re][+spans] = [-token_re_for][+syntax_token_spans]([+text, ]profile);
+      547  +│    let spans = syntax_token_spans(text, profile);
  300  548  ~│    let mut out: Vec<ClassifiedToken> = Vec::[-new()][+with_capacity(spans.len())];
  301  549   │    let mut last = 0usize;
  302       -│    for m in re.find_iter(text) {

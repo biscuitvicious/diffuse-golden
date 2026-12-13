@@ -660,7 +660,8 @@
   56   67   │pub fn project_old_runs(runs: &[Run]) -> String {
   57   68   │    let mut s = String::new();
   58   69   │    for r in runs {
-  59   70  ~│        if [-matches!(]r.kind[-, RunKind::Common | RunKind::Del |][+ !=] RunKind::[-Ctx)][+Add] {
+  59       -│        if matches!(r.kind, RunKind::Common | RunKind::Del | RunKind::Ctx) {
+       70  +│        if r.kind != RunKind::Add {
   60   71   │            s.push_str(r.text);
   61   72   │        }
   62   73   │    }
@@ -671,7 +672,8 @@
   67   78   │pub fn project_new_runs(runs: &[Run]) -> String {
   68   79   │    let mut s = String::new();
   69   80   │    for r in runs {
-  70   81  ~│        if [-matches!(]r.kind[-, RunKind::Common | RunKind::Add |][+ !=] RunKind::[-Ctx)][+Del] {
+  70       -│        if matches!(r.kind, RunKind::Common | RunKind::Add | RunKind::Ctx) {
+       81  +│        if r.kind != RunKind::Del {
   71   82   │            s.push_str(r.text);
   72   83   │        }
   73   84   │    }
@@ -695,9 +697,9 @@
   89  110   │    let add_chars: usize = spans.add.iter().map(|(s, e)| e.saturating_sub(*s)).sum();
   90  111   │    if del_chars == old_len && add_chars == new_len && (old_len > 0 || new_len > 0) {
   91  112   │        let runs = merged_runs_from_texts(del_text, add_text, spans);
-  92       -│        !runs
-  93      ╭-│[-            ][<.iter()]
-  94  113 ╰~│[-    ]        [+!runs][>.iter()].any(|run| [-matches!(]run.kind[-, RunKind::Common |][+ ==] RunKind::[-Mov)][+Ctx])
+  92  113 ╭~│        !runs[>.iter().any(|run| run.kind][+ == ][>RunKind::][+Ctx][>)]
+  93      │-│[-            ][<.iter()]
+  94      ╰-│[-            ][<.any(|run| ][-matches!(][<run.kind][-, RunKind::Common | ][<RunKind::][-Mov)][<)]
   95  114   │    } else {
   96  115   │        false
   97  116   │    }
@@ -1777,8 +1779,8 @@
  778  869   │                }
  779  870   │                Some(MovSide::Tgt) | None => {
  780  871   │                    let new_num = r.new_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
-      872  +│                    let del_text = r.del_text();
- 781  873  ~│                    let del_[-text][+str] = [-r.]del_text.as_deref().unwrap_or([-&r.text][+""]);
+ 781  872 ╭~│                    let del_text = r.del_text[<.as_deref().unwrap_or(][-&r.text][<);][+();]
+      873 ╰+│[+                    let del_str = del_text][>.as_deref().unwrap_or(][+""][>);]
  782  874  ~│                    let mut add = AddLine::with_donor(new_num, [-&]r.[+new_]text[+()], del_[-text][+str], r.spans[-.clone]());
  783  875   │                    add.group = r.group;
  784  876   │                    Row::MovTgt(add)
@@ -2528,8 +2530,8 @@
   12   12   │
   13   13   │use super::{
        14  +│    color::TokenColor,
-  14      ╭-│[-    ][<profile::{]
-  15   15 │~│[-    ]    [>profile::{]LangProfile, [-MD_]SGR_BOLD, [-MD_]SGR_BOLD_UNDERLINE, [-MD_]SGR_ITALIC, [-MD_]SGR_STRIKE,[+ ][>SGR_UNDERLINE},]
+  14   15 ╭~│    profile::{[>LangProfile, SGR_BOLD, SGR_BOLD_UNDERLINE, SGR_ITALIC, SGR_STRIKE,][+ ][>SGR_UNDERLINE},]
+  15      │-│[-        ][<LangProfile, ][-MD_][<SGR_BOLD, ][-MD_][<SGR_BOLD_UNDERLINE, ][-MD_][<SGR_ITALIC, ][-MD_][<SGR_STRIKE,]
   16      │-│[-        MD_][<SGR_UNDERLINE][-,]
   17      ╰-│[-    ][<},]
   18   16   │    registry::for_each_syntax_token_span,
@@ -3061,8 +3063,8 @@
  803  814   │                Tag::TableHead => {
       815 ╭+│[+                    ][>stack.push(]
       816 │+│                        TokenColor::TableHeader,
- 804  817 │~│[+    ]                    [<stack.push(][-"mdItalic", ]Some([-MD_]SGR_BOLD_UNDERLINE),[- ][<LayerTag::TableHead);]
-      818 │+│[+                        ][>LayerTag::TableHead][+,]
+      817 │+│[+                        ][>Some(SGR_BOLD_UNDERLINE),]
+ 804  818 │~│[+    ]                    [<stack.push(][-"mdItalic", ][<Some(][-MD_][<SGR_BOLD_UNDERLINE),][- ]LayerTag::TableHead[<);][+,]
       819 ╰+│[+                    ][>);]
  805  820   │                }
  806  821   │                Tag::BlockQuote(alert) => {
@@ -3447,7 +3449,7 @@
    5    8  ~│use crate::[+{color::TokenColor, ]prelude::*[+}];
    6    9   │
    7   10   │// The semantic colors, per the TS test's theme codes.
-   8   11  ~│fn color_of([-tok][+c]: [-&str][+TokenColor]) -> &[+'static ]str {
+   8   11  ~│fn color_of([-tok: &str) -> &][+c: TokenColor) -> &'static ]str {
    9   12  ~│    match [-tok][+c] {
   10       -│        "syntaxKeyword" => "31",
   11       -│        "syntaxComment" => "32",
@@ -3580,7 +3582,7 @@
  232  241  ~│            .any(|&(c, t)| c == [-"syntaxComment"][+TokenColor::Comment] && t.contains("[not link]")),
  233  242   │        "`[link](url)` in a plain comment stays comment-colored"
  234  243   │    );
- 235  244  ~│    // no [-mdBold][+bld] / [-mdItalic][+ita] / [-mdStrike][+stk] / [-mdLink][+lnk] / [-mdUrl][+url] tokens at all
+ 235  244  ~│    // no [-mdBold / mdItalic / mdStrike / mdLink / mdUrl][+bld / ita / stk / lnk / url] tokens at all
  236  245   │    assert!(
  237  246  ~│        toks.iter()[+.all(|&(c, _)| !matches!(]
  238       -│            .all(|&(c, _)| !matches!(c, "mdBold" | "mdItalic" | "mdStrike" | "mdLink" | "mdUrl")),
@@ -3886,10 +3888,10 @@
  615       -│    assert!(
  616       -│        lines[0]
  617       -│            .iter()
-      636  +│    assert!(lines[0].iter().any(|t| t.color == TokenColor::Delimiter
- 618  637  ~│[-    ]        [-.any(|t| t.color == "accent" ]&& t.sgr == Some([-MD_SGR][+SGR]_BOLD[-) && t.text == "Header"])
+      636 ╭+│[+    assert!(lines[0].iter()][>.any(|t| t.color == ][+TokenColor::Delimiter]
+      637 │+│[+        ][>&& t.sgr == Some(SGR_BOLD)]
+ 618  638 ╰~│[-    ]        [<.any(|t| t.color == ][-"accent" ][<&& t.sgr == Some(][-MD_][<SGR_BOLD)][- ]&& t.text == "Header")[+);]
  619       -│    );
-      638  +│        && t.text == "Header"));
  620  639   │    // Line 1: Empty
  621  640   │    assert!(lines[1].is_empty());
  622  641   │    // Line 2: Table Head
@@ -5350,8 +5352,9 @@
  439  409   │    merged
  440  410   │}
  441  411   │
- 442  412  ~│/// Common runs → [-moved][+identity] ([-a `Mov` row's subword: the][+all] common [-text is by][+runs are unified as Ctx).]
+ 442       -│/// Common runs → moved (a `Mov` row's subword: the common text is by
  443       -│/// definition the relocated content).
+      412  +│/// Common runs → identity (all common runs are unified as Ctx).
  444  413   │fn movify_common<'a>(r: Run<'a>) -> Run<'a> {
  445       -│    if r.kind == RunKind::Common {
  446       -│        Run {
@@ -8490,7 +8493,7 @@
       629  +│                TokenColor::FenceBorder => Some(self.fence_border),
  565  630  ~│                [-"mdLink"][+TokenColor::Link] => Some(self.[-md_]link),
  566  631  ~│                [-"mdStrike"][+TokenColor::Strike] => None,
- 567  632  ~│                [-"mdUrl"][+TokenColor::Url] | [-"syntaxComment"][+TokenColor::Comment] => Some(self.[-syntax_]comment),
+ 567  632  ~│                [-"mdUrl" | "syntaxComment"][+TokenColor::Url | TokenColor::Comment] => Some(self.[-syntax_]comment),
  568  633  ~│                [-"mdRule"][+TokenColor::Rule] => Some(self.[-md_]rule),
  569       -│                "accent" | "mdDelim" => Some(self.accent),
       634  +│                TokenColor::Delimiter => Some(self.delim),
@@ -10278,10 +10281,10 @@
  125  126   │                mov_side: None,
  126  127   │                new_line: Some(1),
  127  128   │                old_line: None,
- 128       -│                text: "fn new_untracked() {}".to_string(),
+ 128  129  ~│                [-text: ][+runs: vec![OutputRun::new(RunKind::Add, ]"fn new_untracked() {}"[-.to_string()][+)]],
  129       -│                del_text: None,
  130       -│                spans: Default::default(),
- 131  129  ~│                runs: [-Vec][+vec![OutputRun]::new([+RunKind::Add, "fn new_untracked() {}"])[+]],
+ 131       -│                runs: Vec::new(),
  132  130   │                wholesale: false,
  133  131   │                group: None,
  134  132   │            }],
@@ -10327,10 +10330,10 @@
  516  508   │            mov_side: None,
  517  509   │            new_line: Some(111 + i),
  518  510   │            old_line: None,
- 519  511  ~│            [-text][+runs]: [+vec![OutputRun::new(RunKind::Add, ]format!("add {}", 111 + i)[+)]],
+ 519       -│            text: format!("add {}", 111 + i),
  520       -│            del_text: None,
  521       -│            spans: Default::default(),
- 522       -│            runs: vec![],
+ 522  511  ~│            runs: vec![[+OutputRun::new(RunKind::Add, format!("add {}", 111 + i))]],
  523  512   │            wholesale: false,
  524  513   │            group: None,
  525  514   │        });
@@ -10417,10 +10420,10 @@
  947  953   │                    mov_side: None,
  948  954   │                    new_line: Some(1),
  949  955   │                    old_line: None,
- 950       -│                    text: "fn new_untracked() {}".to_string(),
+ 950  956  ~│                    [-text: ][+runs: vec![OutputRun::new(RunKind::Add, ]"fn new_untracked() {}"[-.to_string()][+)]],
  951       -│                    del_text: None,
  952       -│                    spans: Default::default(),
- 953  956  ~│                    runs: [-Vec][+vec![OutputRun]::new([+RunKind::Add, "fn new_untracked() {}"])[+]],
+ 953       -│                    runs: Vec::new(),
  954  957   │                    wholesale: false,
  955  958   │                    group: None,
  956  959   │                }],

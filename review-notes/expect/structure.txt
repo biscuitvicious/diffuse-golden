@@ -226,13 +226,13 @@
  482  550   │
  483  551  ~│/// Query notes for a [+specific ]file [-from `db`][+path].
  484  552   │///
- 485       -│/// If `repo` is provided:
- 486       -│/// - First checks an exact match on `repo`.
       553  +│/// Priority resolution order:
       554  +│/// - Exact match on bucket `repo` (e.g. `repo@commit` or bare `repo`).
- 487  555  ~│/// - If [-not found or empty, checks][+`repo` is] commit-scoped [-keys matching ][+(]`[-{]repo[-}@][+@commit]`[-.][+), matches buckets with]
+      555  +│/// - If `repo` is commit-scoped (`repo@commit`), matches buckets with
       556  +│///   compatible commit prefix.
-      557  +│/// - If `repo` is bare (`repo`), matches `{repo}@` buckets.
+ 485  557  ~│/// [+- ]If `repo` is [-provided:][+bare (`repo`), matches `{repo}@` buckets.]
+ 486       -│/// - First checks an exact match on `repo`.
+ 487       -│/// - If not found or empty, checks commit-scoped keys matching `{repo}@`.
  488  558   │///
  489  559  ~│/// If [-still not found or ]`repo` is `None`[+ (standalone review)]:
  490  560   │/// - Searches all buckets in `db` for notes matching `file`.
@@ -281,9 +281,10 @@
       615  +│        if let Some((repo_name, commit)) = r.split_once('@') {
  532  616  ~│[+    ]        let prefix = format!("{[-r][+repo_name]}@");
  533  617   │[+    ]        for (k, repo_map) in db {
- 534  618 ╭~│[+    ]            if [+let Some(hash) = ]k.[-starts_with][+strip_prefix](&prefix)[- ][<{]
-      619 │+│                    && (commit.starts_with(hash) || hash.starts_with(commit))
-      620 ╰+│[+                ][>{]
+ 534       -│            if k.starts_with(&prefix) {
+      618  +│                if let Some(hash) = k.strip_prefix(&prefix)
+      619  +│                    && (commit.starts_with(hash) || hash.starts_with(commit))
+      620  +│                {
  535  621   │[+    ]                for (f, notes) in repo_map {
  536  622   │[+    ]                    if !notes.is_empty() {
  537  623   │[+    ]                        files.insert(f.clone());
@@ -926,7 +927,7 @@
  535       -│                    }
  536  536   │                }
  537       -│
- 538  537  ~│                let target_row = [-if][+self.note_target_row(file_idx,] n[-.line_hash.is_some(])[+;]
+ 538  537  ~│                let target_row = [-if n.line_hash.is_some()][+self.note_target_row(file_idx, n);]
  539       -│                    && let Some(ref content) = anchor_line_content
  540       -│                    && note_anchors_cleanly(n, content)
  541       -│                    && let Some(inline_idx) = at
@@ -972,7 +973,7 @@
  648       -│                    }
  649  617   │                }
  650       -│
- 651  618  ~│                let target_row = [-if][+self.note_target_row(file_idx,] n[-.line_hash.is_some(])[+;]
+ 651  618  ~│                let target_row = [-if n.line_hash.is_some()][+self.note_target_row(file_idx, n);]
  652       -│                    && let Some(ref content) = anchor_line_content
  653       -│                    && note_anchors_cleanly(n, content)
  654       -│                    && let Some(inline_idx) = at
@@ -1057,7 +1058,8 @@
  343  343   │    let total = dels + adds + mods + movs;
       344  +│    let summary_part = if total > 0 {
  344  345   │[+    ]    let unit = if total == 1 { "line" } else { "lines" };
- 345  346  ~│[+    ]    let [-summary][+s] = format!("{[+total]} {unit}"[-, total]);
+ 345       -│    let summary = format!("{} {unit}", total);
+      346  +│        let s = format!("{total} {unit}");
  346  347   │[+    ]    let counts_str = format_counts_plain(&counts);
  347  348  ~│[+    ]    [-let summary = ]if counts_str.is_empty() {
  348       -│        summary
@@ -1167,7 +1169,8 @@
  330  338   │    );
  331  339   │
  332  340 ╭~│    // If line_hash was for first line [+only ]("    let x = 1;"), it should NOT match[- ][<when]
- 333  341 ╰~│    // [>when][+ compound-]anchoring [-against last ][+across the 3-]line[+ range]
+      341 ╰+│[+    // ][>when][+ compound-anchoring across the 3-line range]
+ 333       -│    // anchoring against last line
  334  342   │    state.notes.clear();
  335  343   │    let first_line_hash = hash_line_content("    let x = 1;");
  336  344   │    let mismatch_multiline = ReviewNote {

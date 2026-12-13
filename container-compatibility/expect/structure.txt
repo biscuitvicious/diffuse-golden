@@ -112,16 +112,13 @@
  323       -│                }
  324       -│            }
  325       -│            Some(DelimiterCategory::Symmetric(id)) => {
-      388  +│    let mut out = vec![0u8; items.len()];
-      389  +│    track_enclosing_containers_into(&[], items, classifier, &mut out);
-      390  +│    out.into_iter()
- 326  391 ╭~│[-        ]        [+.map(|id| ]if [-stack.last()][+id] == [+0 { None } else { ]Some([-&]id) [-{][>}][+)]
- 327      │-│                    let top = stack.pop();
- 328      │-│                    result.push(top);
- 329      │-│[-                ][<}][- else {]
- 330      │-│                    stack.push(id);
- 331      │-│                    result.push(stack.last().copied());
- 332      ╰-│                }
+ 326       -│                if stack.last() == Some(&id) {
+ 327       -│                    let top = stack.pop();
+ 328       -│                    result.push(top);
+ 329       -│                } else {
+ 330       -│                    stack.push(id);
+ 331       -│                    result.push(stack.last().copied());
+ 332       -│                }
  333       -│            }
  334       -│            _ => {
  335       -│                result.push(stack.last().copied());
@@ -130,6 +127,10 @@
  338       -│    }
  339       -│
  340       -│    result
+      388  +│    let mut out = vec![0u8; items.len()];
+      389  +│    track_enclosing_containers_into(&[], items, classifier, &mut out);
+      390  +│    out.into_iter()
+      391  +│        .map(|id| if id == 0 { None } else { Some(id) })
       392  +│        .collect()
  341  393   │}
  342  394   │
@@ -430,7 +431,7 @@
  679  718   │/// sequence.
  680  719   │pub fn compute_token_containers(tokens: &[&str]) -> Vec<Option<ContainerKind>> {
  681       -│    let mut result = Vec::with_capacity(tokens.len());
- 682  720  ~│    [-let mut stack: ]diffuse_algo::[-SmallStack<ContainerKind, 8> = ][+track_enclosing_containers(tokens, &]diffuse_algo::[-SmallStack::new(][+AsciiDelimiterClassifier])[-;]
+ 682       -│    let mut stack: diffuse_algo::SmallStack<ContainerKind, 8> = diffuse_algo::SmallStack::new();
  683       -│
  684       -│    for &t in tokens {
  685       -│        match t {
@@ -458,6 +459,7 @@
  707       -│        }
  708       -│    }
  709       -│    result
+      720  +│    diffuse_algo::track_enclosing_containers(tokens, &diffuse_algo::AsciiDelimiterClassifier)
       721  +│        .into_iter()
       722  +│        .map(|opt| opt.and_then(ContainerKind::from_id))
       723  +│        .collect()

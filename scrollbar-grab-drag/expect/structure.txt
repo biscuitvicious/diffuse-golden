@@ -536,8 +536,9 @@
  286       -│    /// scroll = round(clamp(row, 0, H−1) · max_scroll / (H−1))
  287       -│    /// ```
  288  354   │    ///
+ 289       -│    /// Pointer row 0 always yields scroll 0 and the last track row always
       355  +│    /// Respects the physical travel range `span = track_h - thumb_size`,
- 289  356  ~│    /// [-Pointer][+ensuring that pointer] row 0 [-always ]yields scroll 0 [-and the last track][+(top of thumb at] row [-always][+0),]
+      356  +│    /// ensuring that pointer row 0 yields scroll 0 (top of thumb at row 0),
       357  +│    /// pointer row 1 yields thumb offset 1, the penultimate row yields
       358  +│    /// `span - 1` (bottom of thumb at `track_h - 2`), and the last row
  290  359 ╭~│    /// yields `max_scroll`[-; everything between is proportional with no][+ (bottom of thumb at `track_h - 1`)][>. The thumb]
@@ -595,9 +596,10 @@
 2147 2147   │    let max_scroll = total.saturating_sub(vh);
 2148 2148   │
 2149 2149  ~│    // Clicking the [-thumb row][+track] seeks exactly [-like a track click][+according to the formula]: the mapping
-2150 2150  ~│    // uses the [-viewport-relative][+pointer] row [-and viewport ][+on the full-]height[+ scrollbar track].
+2150       -│    // uses the viewport-relative row and viewport height.
 2151       -│    let thumb_row = header_offset + vh / 2;
 2152       -│    let row_relative = thumb_row.saturating_sub(header_offset);
+     2150  +│    // uses the pointer row on the full-height scrollbar track.
      2151  +│    let (thumb_off, _) = AppState::scrollbar_thumb_for(track_h, vh, total, scrolled, header_vis)
      2152  +│        .expect("scrollbar must apply");
      2153  +│    let track_row = if thumb_off > 2 { 1 } else { track_h - 2 };

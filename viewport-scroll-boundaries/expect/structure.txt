@@ -30,16 +30,17 @@
  262  262   │        } else if scroll < header_vis {
  263  263   │            0
  264  264   │        } else if span >= 2 {
+ 265       -│            (1.0 + ((scroll - 1) as f64 / (max_scroll - 1) as f64) * (span - 2) as f64).floor()
+ 266       -│                as usize
       265  +│            let interior_min = header_vis;
       266  +│            let interior_max = max_scroll.saturating_sub(1);
-      267 ╭+│            if interior_max > interior_min {
-      268 │+│[+                let t = ][>(scroll][+.saturating_sub(interior_min][>) as f64][+)]
-      269 │+│                    / ((interior_max - interior_min) as f64);
- 265  270 │~│[+    ]            [-(1.0 + (][<(scroll][- - 1][<) as f64][- / (max_scroll - 1) as f64)][+1 + (t] * (span - 2) as f64).[-floor][+round]()[+ as usize]
-      271 │+│            } else {
-      272 │+│                1
-      273 ╰+│            }
- 266       -│                as usize
+      267  +│            if interior_max > interior_min {
+      268  +│                let t = (scroll.saturating_sub(interior_min) as f64)
+      269  +│                    / ((interior_max - interior_min) as f64);
+      270  +│                1 + (t * (span - 2) as f64).round() as usize
+      271  +│            } else {
+      272  +│                1
+      273  +│            }
  267  274   │        } else {
  268       -│            ((scroll as f64 / max_scroll as f64) * span as f64).floor() as usize
       275  +│            0

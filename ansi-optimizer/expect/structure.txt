@@ -590,15 +590,16 @@
   54   54   │    // Must contain colorized number gutter
   55   55   │    assert!(rendered.contains("\\x1b[38;5;120m") || rendered.contains("\\x1b[38;5;203m"));
   56   56  ~│    // Must contain colorized change symbols + / -[+ : gutter symbol renders]
+  57       -│    assert!(rendered.contains("\\x1b[38;5;120m+") || rendered.contains("\\x1b[38;5;203m-"));
        57  +│    // on a colorized line (byte adjacency is not asserted — the optimizer
        58  +│    // legitimately drops redundant repeats, carrying the color forward).
        59  +│    let stripped = strip_ansi(&rendered);
-       60 ╭+│[+    ][>assert!(]
-       61 │+│        stripped
-       62 │+│            .lines()
-  57   63 │~│[+        ]    [<assert!(][-rendered][+.any(|l| l].contains("[-\\x1b[38;5;120m][+ 1 ]+") || [-rendered][+l].contains("[-\\x1b[38;5;203m][+ 1 ]-"))[<;][+,]
-       64 │+│        "raw output must gutter-mark the change, got: {stripped:.300}"
-       65 ╰+│[+    )][>;]
+       60  +│    assert!(
+       61  +│        stripped
+       62  +│            .lines()
+       63  +│            .any(|l| l.contains(" 1 +") || l.contains(" 1 -")),
+       64  +│        "raw output must gutter-mark the change, got: {stripped:.300}"
+       65  +│    );
   58   66   │    // No mod ~ symbols in diff rows
   59   67   │    let diff_body: Vec<_> = rendered.lines().skip(1).collect();
   60   68   │    for line in &diff_body {
@@ -647,21 +648,22 @@
  376  376   │
  377  377   │    let frame = state.render_frame(120, 40);
  378  378   │    assert!(frame.contains("@@ -1025,6 +1025,8 @@"), "raw @@ header");
- 379       -│    assert!(
       379  +│    // Raw markers render in kind colors. Asserted on visible text plus
       380  +│    // live color, not byte adjacency (the optimizer drops redundant
       381  +│    // repeats, carrying the color forward instead).
- 380  382  ~│[-    ]    [-frame.contains][+for ]([+marker, color) in [("-", ]"\\x1b[38;5;203m[--\\x1b[39m\\x1b[23m][+"), ("+", "]\\x1b[38;5;[-203][+120]m")[-,][+] {]
- 381       -│        "raw deleted lines render red marker and red text"
- 382       -│    );
+      382  +│    for (marker, color) in [("-", "\\x1b[38;5;203m"), ("+", "\\x1b[38;5;120m")] {
       383  +│        let raw_line = frame
       384  +│            .lines()
       385  +│            .find(|l| crate::render::ansi::strip_ansi(l).contains(marker) && l.contains("comment"))
       386  +│            .unwrap_or_else(|| panic!("raw {marker} marker line must render"));
- 383  387   │[+    ]    assert!(
- 384       -│        frame.contains("\\x1b[38;5;120m+\\x1b[39m\\x1b[23m\\x1b[38;5;120m"),
+ 379  387   │[+    ]    assert!(
+ 380       -│        frame.contains("\\x1b[38;5;203m-\\x1b[39m\\x1b[23m\\x1b[38;5;203m"),
       388  +│            raw_line.contains(color),
- 385  389  ~│[+    ]        "raw [-added][+{marker}] lines render [-green][+{color}] marker and [-green ]text[+: {raw_line:?}]"
+ 381  389  ~│[+    ]        "raw [-deleted][+{marker}] lines render [-red][+{color}] marker and [-red ]text[+: {raw_line:?}]"
+ 382       -│    );
+ 383       -│    assert!(
+ 384       -│        frame.contains("\\x1b[38;5;120m+\\x1b[39m\\x1b[23m\\x1b[38;5;120m"),
+ 385       -│        "raw added lines render green marker and green text"
  386  390   │[+    ]    );
       391  +│    }
  387  392   │}

@@ -114,8 +114,8 @@
  380  380  ~│            Row::Ctx(c) => c.old_pos[-.get()] > 0 && c.new_pos[-.get()] > 0,
  381  381  ~│            Row::Add(a) => a.num[-.get()] > 0,
  382  382  ~│            Row::Del(d) => d.num[-.get()] > 0,
- 383  383  ~│            Row::MovSrc[-(d)][+ { line, .. }] => [-d][+line].num[-.get()] > 0,
- 384  384  ~│            Row::MovTgt[-(a)][+ { line, .. }] => [-a][+line].num[-.get()] > 0,
+ 383  383  ~│            Row::MovSrc[-(d) => d.num.get()][+ { line, .. } => line.num] > 0,
+ 384  384  ~│            Row::MovTgt[-(a) => a.num.get()][+ { line, .. } => line.num] > 0,
       385  +│            Row::AuxDel { line, .. } => line.num > 0,
       386  +│            Row::AuxAdd { line, .. } => line.num > 0,
  385  387   │            Row::Sep(_) => true,
@@ -244,8 +244,9 @@
 1609 1614   │                used_dels.insert(di);
 1610 1615   │                used_adds.insert(ai);
 1611 1616   │                reflow_ctx.push(Row::Ctx(CtxLine::new(
-1612 1617  ~│                    h.rows[di].old_line[-_num]().[-unwrap_or][+expect]([-LineNum::MIN][+"old line must be present"]),
+1612       -│                    h.rows[di].old_line_num().unwrap_or(LineNum::MIN),
 1613       -│                    a.new_line_num().unwrap_or(LineNum::MIN),
+     1617  +│                    h.rows[di].old_line().expect("old line must be present"),
      1618  +│                    a.new_line().expect("new line must be present"),
 1614 1619   │                    a.text().to_string(),
 1615 1620   │                )));
@@ -253,15 +254,15 @@
 1617 1622   │            } else if h.rows[di].text().trim() == at {
 1618 1623   │                used_dels.insert(di);
 1619 1624   │                used_adds.insert(ai);
-1620       -│                let spans =
-1621 1625 ╭~│[-    ]                [+let (spans, runs) = ]crate::lcs::word_spans[+_and_runs]_with_profile([<h.rows[di].text(),][- ][<a.text(),][- ][<profile);]
-     1626 │+│[+                    ][>h.rows[di].text(),]
+1620 1625 ╭~│                let [+(]spans[+, runs)] =[+ ][>crate::lcs::word_spans][+_and_runs][>_with_profile(]
+1621 1626 │~│                    [<crate::lcs::word_spans_with_profile(]h.rows[di].text(),[- ][<a.text(),][- ][<profile);]
      1627 │+│[+                    ][>a.text(),]
      1628 │+│[+                    ][>profile][+,]
      1629 ╰+│[+                ][>);]
 1622 1630   │                reflow_ctx.push(Row::Mod {
 1623 1631   │                    old_line: crate::parse::DelLine::new(
-1624 1632  ~│                        h.rows[di].old_line[-_num]().[-unwrap_or][+expect]([-LineNum::MIN][+"old line must be present"]),
+1624       -│                        h.rows[di].old_line_num().unwrap_or(LineNum::MIN),
+     1632  +│                        h.rows[di].old_line().expect("old line must be present"),
 1625 1633   │                        h.rows[di].text().to_string(),
 1626 1634   │                    ),
 1627 1635  ~│                    new_line: crate::parse::AddLine::[-with_spans][+new](
@@ -310,14 +311,14 @@
 1749 1750   │        };
 1750 1751   │        let row = match d {
 1751 1752   │            Row::Del(del_line) => {
-1752       -│                let mut line = del_line.clone();
-1753       -│                if line.group.is_none()
-1754 1753 ╭~│[-    ]                [-&&][+if] let Some([-grp][+RowGroup::Aux { anchor }]) = anchor_group[+ ][>{]
-1755      ╰-│[-                ][<{]
-1756       -│                    line.group = Some(grp);
+     1753  +│                if let Some(RowGroup::Aux { anchor }) = anchor_group {
      1754  +│                    Row::AuxDel {
      1755  +│                        anchor,
-     1756  +│                        line: del_line.clone(),
+1752 1756  ~│[+        ]                [-let mut ]line[- =][+:] del_line.clone()[-;][+,]
+1753       -│                if line.group.is_none()
+1754       -│                    && let Some(grp) = anchor_group
+1755       -│                {
+1756       -│                    line.group = Some(grp);
      1757  +│                        spans: Spans::default(),
      1758  +│                        cached_runs: vec![(RunKind::Del, del_line.text.clone())],
 1757 1759   │[+    ]                }
@@ -332,29 +333,30 @@
 1764 1768   │    for &ai in &reflow.kept_adds {
 1765 1769   │        let a = match &h.rows[ai] {
 1766 1770   │            Row::Add(add_line) => {
-     1771  +│                if let Some(&RowGroup::Aux { anchor }) = add_groups.get(&ai) {
-1767 1772 ╭~│[+    ]                [-let mut line = if ]let [-Some((]spans[-, del_text))] = add_spans.get(&ai)[+.cloned().unwrap_or_else(||] {
-1768      │-│                    let mut a = AddLine::with_donor(
-1769      │-│                        add_line.num,
-1770 1773 │~│                        [-add_line.text.clone][+if add_line.text.is_empty]()[-,][+ {]
-1771      │-│                        del_text.clone(),
-1772      │-│                        spans.clone(),
-1773      │-│                    );
-1774      │-│                    if let Some(runs) = add_runs.get(&ai) {
-1775      │-│                        a.cached_runs = runs.clone();
-     1774 │+│                            Spans {
-     1775 │+│                                del: Vec::new(),
-     1776 │+│                                add: vec![(0, 0)],
-1776 1777 │ │[+        ]                    }
-1777      │-│                    a
-1778 1778 │ │[+        ]                } else {
-1779      │-│                    let mut a = add_line.clone();
-1780      │-│                    if let Some(runs) = add_runs.get(&ai) {
-1781      │-│[-                        a.cached_runs = runs.clone(][<)][-;]
-     1779 │+│                            Spans::default()
-1782 1780 │ │[+    ]                    }
-1783      │-│                    a
-1784 1781 ╰~│[+    ]                }[>)];
+1767       -│                let mut line = if let Some((spans, del_text)) = add_spans.get(&ai) {
+1768       -│                    let mut a = AddLine::with_donor(
+1769       -│                        add_line.num,
+1770       -│                        add_line.text.clone(),
+1771       -│                        del_text.clone(),
+1772       -│                        spans.clone(),
+1773       -│                    );
+1774 1771  ~│[-    ]                if let Some([-runs][+&RowGroup::Aux { anchor }]) = add_[-runs][+groups].get(&ai) {
+1775       -│                        a.cached_runs = runs.clone();
+     1772  +│                    let spans = add_spans.get(&ai).cloned().unwrap_or_else(|| {
+     1773  +│                        if add_line.text.is_empty() {
+     1774  +│                            Spans {
+     1775  +│                                del: Vec::new(),
+     1776  +│                                add: vec![(0, 0)],
+1776 1777   │[+        ]                    }
+1777       -│                    a
+1778 1778   │[+        ]                } else {
+1779       -│                    let mut a = add_line.clone();
+1780       -│                    if let Some(runs) = add_runs.get(&ai) {
+1781       -│                        a.cached_runs = runs.clone();
+     1779  +│                            Spans::default()
+1782 1780   │[+    ]                    }
+1783       -│                    a
+1784 1781  ~│[+    ]                }[+)];
 1785       -│                if let Some(&grp) = add_groups.get(&ai) {
 1786       -│                    line.group = Some(grp);
 1787       -│                }
@@ -533,7 +535,8 @@
  250  262   │    // equally truthful; the mark lets renderers tell moved-in from merely
  251  263   │    // common, and completes the wire's account of the move whose source
  252  264   │    // half the anchor marks moved-out.) Genuine fills keep Add.
- 253  265  ~│    if matches!(r[-.group()], [-Some(RowGroup::Aux][+Row::AuxAdd] { .. }[-)) && matches!(r, Row::Add(_)]) {
+ 253       -│    if matches!(r.group(), Some(RowGroup::Aux { .. })) && matches!(r, Row::Add(_)) {
+      265  +│    if matches!(r, Row::AuxAdd { .. }) {
  254  266   │        return runs
  255  267   │            .into_iter()
  256  268   │            .map(|run| {
@@ -599,10 +602,11 @@
  141  148  ~│            if let Row::MovTgt[-(a)][+ { line, .. }] = r {
  142       -│                // Verify any MovTgt with del_text has matching trimmed text.
  143       -│                if let Some(dt) = a.del_text.as_deref() {
- 144  149  ~│[-    ]                [-key(dt)][+r.text()] == [-key(&a][+line].text[-)]
+ 144       -│                    key(dt) == key(&a.text)
  145       -│                } else {
  146       -│                    true
  147       -│                }
+      149  +│                r.text() == line.text
  148  150   │            } else {
  149  151   │                true
  150  152   │            }
@@ -1009,21 +1013,23 @@
  250  330   │    }
  251  331   │
  252  332   │    #[inline]
- 253  333  ~│    pub fn [-old_line_num][+new_text](&self) -> Option[-<LineNum][+<&str]> {
- 254  334   │        match self {
- 255  335  ~│            Row::Ctx(ctx_line) => Some([+&]ctx_line.[-old_pos][+text]),
- 256  336  ~│            Row::[-Del(del_line) | Row::MovSrc][+Add]([-del][+add]_line) => Some([-del][+&add]_line.[-num][+text]),
- 257  337  ~│            Row::Mod { [-old][+new]_line, .. } => Some([-old][+&new]_line.[-num][+text]),
+ 253       -│    pub fn old_line_num(&self) -> Option<LineNum> {
+ 254       -│        match self {
+ 255       -│            Row::Ctx(ctx_line) => Some(ctx_line.old_pos),
+ 256       -│            Row::Del(del_line) | Row::MovSrc(del_line) => Some(del_line.num),
+ 257       -│            Row::Mod { old_line, .. } => Some(old_line.num),
  258       -│            Row::Add(_) | Row::MovTgt(_) | Row::Sep(_) => None,
  259       -│        }
  260       -│    }
  261       -│
  262       -│    #[inline]
- 263       -│    pub fn new_line_num(&self) -> Option<LineNum> {
- 264       -│        match self {
- 265       -│            Row::Ctx(ctx_line) => Some(ctx_line.new_pos),
- 266  338  ~│            [-Row::Add(add_line) | ]Row::MovTgt[-(add_line)][+ { line, .. }] => Some([-add_][+&]line.[-num][+text]),
- 267  339  ~│            Row::[-Mod][+AuxAdd] { [-new_]line, .. } => Some([-new_][+&]line.[-num][+text]),
+ 263  333  ~│    pub fn new_[-line_num][+text](&self) -> Option[-<LineNum][+<&str]> {
+ 264  334   │        match self {
+ 265  335  ~│            Row::Ctx(ctx_line) => Some([+&]ctx_line.[-new_pos][+text]),
+ 266  336  ~│            Row::Add(add_line) [-| Row::MovTgt(add_line) ]=> Some([+&]add_line.[-num][+text]),
+ 267  337  ~│            Row::Mod { new_line, .. } => Some([+&]new_line.[-num][+text]),
+      338  +│            Row::MovTgt { line, .. } => Some(&line.text),
+      339  +│            Row::AuxAdd { line, .. } => Some(&line.text),
  268  340  ~│            Row::Del(_) | Row::MovSrc[-(_)][+ { .. } | Row::AuxDel { .. }] | Row::Sep(_) => None,
  269  341   │        }
  270  342   │    }
@@ -1066,16 +1072,18 @@
  282  378   │    #[inline]
  283  379   │    pub fn spans(&self) -> Option<&Spans> {
  284  380   │        match self {
-      381  +│            Row::Mod { spans, .. } => Some(spans),
- 285  382 ╭~│            [-Row::Add(add_line) | ]Row::MovTgt[+ { spans, .. } if !spans.is_empty]([-add_line]) => [-{][+Some(spans),]
- 286  383 │~│[-    ]            [+Row::MovSrc { spans, .. ][>}][+ ]if ![-add_line.]spans.is_empty() [-|| add_line.del_text.is_some() {][+=> ][>Some(spans)][+,]
- 287      │-│[-                    ][<Some(][-&add_line.][<spans)]
- 288      │-│                } else {
- 289      │-│                    None
- 290      │-│[-                ][<}]
- 291      ╰-│            }
+ 285       -│            Row::Add(add_line) | Row::MovTgt(add_line) => {
+ 286       -│                if !add_line.spans.is_empty() || add_line.del_text.is_some() {
+ 287       -│                    Some(&add_line.spans)
+ 288       -│                } else {
+ 289       -│                    None
+ 290       -│                }
+ 291       -│            }
+ 292  381  ~│            Row::Mod { [-new_line][+spans], .. } => Some([-&new_line.]spans),
+      382  +│            Row::MovTgt { spans, .. } if !spans.is_empty() => Some(spans),
+      383  +│            Row::MovSrc { spans, .. } if !spans.is_empty() => Some(spans),
       384  +│            Row::AuxAdd { spans, .. } if !spans.is_empty() => Some(spans),
- 292  385  ~│            Row::[-Mod][+AuxDel] { [-new_line][+spans], .. } [+if !spans.is_empty() ]=> Some([-&new_line.]spans),
+      385  +│            Row::AuxDel { spans, .. } if !spans.is_empty() => Some(spans),
  293  386   │            _ => None,
  294  387   │        }
  295  388   │    }
@@ -1090,11 +1098,11 @@
  304  396   │    #[inline]
  305  397   │    pub fn cached_runs(&self) -> &[(RunKind, String)] {
  306  398   │        match self {
-      399  +│            Row::Mod { cached_runs, .. } => cached_runs,
- 307  400  ~│            [-Row::Add(add_line) | ]Row::MovTgt[-(add_line)][+ { cached_runs, .. }] => [-&add_line.]cached_runs,
+ 307  399 ╭~│            Row::[-Add(add_line) | ][<Row::MovTgt][-(add_line) => &add_line.][<cached_runs,][+Mod { cached_runs, .. } => cached_runs,]
+      400 ╰+│[+            ][>Row::MovTgt][+ { cached_runs, .. } => ][>cached_runs,]
       401  +│            Row::MovSrc { cached_runs, .. } => cached_runs,
       402  +│            Row::AuxAdd { cached_runs, .. } => cached_runs,
- 308  403  ~│            Row::[-Mod][+AuxDel] { [-new_line][+cached_runs], .. } => [-&new_line.]cached_runs,
+ 308  403  ~│            Row::[-Mod { new_line, .. } => &new_line.][+AuxDel { cached_runs, .. } => ]cached_runs,
  309  404   │            _ => &[],
  310  405   │        }
  311  406   │    }
@@ -1389,8 +1397,9 @@
 1007 1003   │
 1008 1004  ~│    let use_merged =[- (matches!(r, Row::Mod { .. })]
 1009       -│        || (r.is_moved() && r.del_text() != Some(r.text()))
-1010 1005  ~│        [-|| (]matches!(r, Row::[-Add(_)][+Mod { .. } | Row::AuxAdd { .. }]) [-&& ][+|| !]r.[-del_text][+cached_runs]().is_[-some][+empty]()[-))][+;]
+1010       -│        || (matches!(r, Row::Add(_)) && r.del_text().is_some()))
 1011       -│        && r.del_text().is_some();
+     1005  +│        matches!(r, Row::Mod { .. } | Row::AuxAdd { .. }) || !r.cached_runs().is_empty();
 1012 1006   │
 1013 1007   │    if !use_merged {
 1014 1008 ╭~│        if matches!([<r,][- ][<Row::Add(_) | Row::MovTgt][-(_) ][<| Row::Ctx(_)) {]
@@ -1599,8 +1608,8 @@
 1278 1287   │            }
 1279 1288   │            RowKind::Add => {
 1280 1289  ~│                let num = r.new_line.[-and_then(LineNum::new).unwrap_or][+expect]([-LineNum::MIN][+"Add row must have new line"]);
-1281 1290  ~│                let [-mut ]add = [-if][+AddLine::new(num,] r.[-is_aux][+new_text]()[- {][+);]
-1282       -│                    AddLine::with_donor(num, r.new_text(), r.old_text(), r.spans())
+1281       -│                let mut add = if r.is_aux() {
+1282 1290  ~│[-    ]                [+let add = ]AddLine::[-with_donor][+new](num, r.new_text()[-, r.old_text(), r.spans()])[+;]
      1291  +│                if let Some(RowGroup::Aux { anchor }) = r.group {
      1292  +│                    Row::AuxAdd {
      1293  +│                        anchor,
@@ -1693,14 +1702,14 @@
   73   73   │fn apply_stream_with_mod() {
   74   74   │    let old = s(&["hello", "world"]);
   75   75   │    let rows = vec![
-  76      ╭-│        Row::Mod {
-  77      │-│[-            old_line: ][<DelLine::new(][-LineNum::new][<(][-1][<)][-.unwrap()][<, "hello"),]
-  78   76 │~│[-    ]        [-new_line:][+Row::mod_row][>(DelLine::new(][+1][>, "hello"),] AddLine::new[-(LineNum::new](1[-).unwrap()], "hello,"[>)]),
-  79      ╰-│        },
-  80      ╭-│        Row::Mod {
-  81      │-│[-            old_line: ][<DelLine::new(][-LineNum::new][<(][-2][<)][-.unwrap()][<, "world"),]
-  82   77 │~│[-    ]        [-new_line:][+Row::mod_row][>(DelLine::new(][+2][>, "world"),] AddLine::new[-(LineNum::new](2[-).unwrap()], "world!"[>)]),
-  83      ╰-│        },
+  76   76 ╭~│        Row::[-Mod {][+mod_row][>(DelLine::new(1, "hello"),][+ ][>AddLine::new(1, "hello,")),]
+  77      │-│[-            old_line: ][<DelLine][-::new][<(][-LineNum][<::new(1)][-.unwrap()][<, "hello"),]
+  78      │-│[-            new_line: ][<AddLine][-::new(LineNum][<::new(1][-).unwrap()][<, "hello,")][-,]
+  79      ╰-│[-        }][<,]
+  80   77 ╭~│        Row::[-Mod {][+mod_row][>(DelLine::new(2, "world"),][+ ][>AddLine::new(2, "world!")),]
+  81      │-│[-            old_line: ][<DelLine][-::new][<(][-LineNum][<::new(2)][-.unwrap()][<, "world"),]
+  82      │-│[-            new_line: ][<AddLine][-::new(LineNum][<::new(2][-).unwrap()][<, "world!")][-,]
+  83      ╰-│[-        }][<,]
   84   78   │    ];
   85   79   │    assert_eq!(apply_stream(&rows, &old), s(&["hello,", "world!"]));
   86   80   │}
@@ -3536,16 +3545,16 @@
  515  515   │    let ws = word_spans_with_profile(old_line, new_line, profile);
  516  516   │
  517  517 ╭~│    let r = crate::parse::Row::[-Mod {][+mod_with_spans(]
- 518      │-│[-        old_line: ][<crate::parse::DelLine][- {]
- 519  518 │~│[-    ]        [-num: crate::parse::LineNum::new][>crate::parse::DelLine][+::new](90[-).unwrap(][+, old_line])[-,][+,]
+ 518  518 │~│        [-old_line: ]crate::parse::DelLine[- {][+::new(90, old_line),]
+ 519      │-│            num: crate::parse::LineNum::new(90).unwrap(),
  520      │-│            text: old_line.to_string(),
  521      │-│            group: None,
  522      │-│        },
  523      │-│[-        new_line: crate::parse::][<AddLine][-::with_spans(]
- 524  519 │~│[-    ]        crate::parse::[-LineNum][>AddLine]::new(90[-).unwrap()],[+ new_line),]
+ 524  519 │~│[-    ]        crate::parse::[-LineNum][>AddLine]::new(90[<)][-.unwrap(][+, new_line]),
  525      │-│            new_line.to_string(),
  526  520 │ │[-    ]        ws,
- 527      │-│[-        ][<)][-,]
+ 527      │-│        ),
  528  521 ╰~│    [-}][>)];
  529  522   │    let runs = merged_runs(&r);
  530  523   │    // Find the run that adds the new object: it must start cleanly with
@@ -3634,9 +3643,9 @@
  595  585   │    assert!(!is_wholesale_replacement(&r_partial));
  596  586   │
  597  587   │    // Common indent returns false
- 598  588 ╭~│    let r_indent = Row::[-Mod {][+mod_][>with_spans][+(]
- 599  589 │~│        [-old_line: ]DelLine::new([-LineNum::][<new][-(]1[<)][-.unwrap()], "  foo"),
- 600  590 │~│        [-new_line: ]AddLine::[<with_spans][>new]([+1, "  bar"][>)][+,]
+ 598  588 ╭~│    let r_indent = Row::[-Mod {][+mod_][>with_spans(]
+ 599  589 │~│        [-old_line: ]DelLine::new([-LineNum::new(]1[-).unwrap()], "  foo"),
+ 600  590 │~│        [-new_line: ]AddLine::[<with_spans(][+new(1, "  bar"),]
  601      │-│            LineNum::new(1).unwrap(),
  602      │-│            "  bar",
  603  591 │ │[-    ]        Spans {
@@ -3648,9 +3657,9 @@
  609  596   │    assert!(!is_wholesale_replacement(&r_indent));
  610  597   │
  611  598   │    // Completely struck out and added returns true
- 612  599 ╭~│    let r_wholesale = Row::[-Mod {][+mod_][>with_spans][+(]
- 613  600 │~│        [-old_line: ]DelLine::new([-LineNum::][<new][-(]1[<)][-.unwrap()], "alpha"),
- 614  601 │~│        [-new_line: ]AddLine::[<with_spans][>new]([+1, "beta"][>)][+,]
+ 612  599 ╭~│    let r_wholesale = Row::[-Mod {][+mod_][>with_spans(]
+ 613  600 │~│        [-old_line: ]DelLine::new([-LineNum::new(]1[-).unwrap()], "alpha"),
+ 614  601 │~│        [-new_line: ]AddLine::[<with_spans(][+new(1, "beta"),]
  615      │-│            LineNum::new(1).unwrap(),
  616      │-│            "beta",
  617  602 │ │[-    ]        Spans {
@@ -3788,13 +3797,13 @@
   58   58   │    // trailing `layer's markers —` lands at the end
   59   59   │    let old_1078 = "// Walk the lowers top → bottom, honoring each layer's markers —";
   60   60   │    let new_1078 = "// Walk the non-top-upper layers top → bottom, honoring each";
-  61   61 ╭~│    let r_1078 = Row::[-Mod {][+mod_][>with_spans][+(]
-  62   62 │~│        [-old_line: ]DelLine::new([-LineNum::][<new][-(]1078[<)][-.unwrap()], old_1078),
-  63   63 │~│        [-new_line: ]AddLine::[<with_spans][>new]([+1078, ][>new][+_1078][>)][+,]
-  64      │-│[-            LineNum::][<new][-(1078][<)][-.unwrap(),]
+  61   61 ╭~│    let r_1078 = Row::[-Mod {][+mod_][>with_spans(]
+  62   62 │~│        [-old_line: ]DelLine::new([-LineNum::new(]1078[-).unwrap()], old_1078),
+  63   63 │~│        [-new_line: ]AddLine::[<with_spans(][+new(1078, new_1078][>),]
+  64      │-│[-            LineNum::new(1078][<)][-.unwrap(),]
   65      │-│            new_1078,
   66   64 │ │[-    ]        word_spans(old_1078, new_1078),
-  67      │-│        ),
+  67      │-│[-        ][<),]
   68   65 ╰~│    [-}][>)];
   69   66   │    let runs_1078 = crate::merge::merged_runs(&r_1078);
   70   67   │    let non_common_1078: Vec<(RunKind, &str)> = runs_1078
@@ -3805,13 +3814,13 @@
   86   83   │    // `whiteouts...` strikes at end of `carries` (not inside `ca...rries`)
   87   84   │    let old_1079 = "// a frozen (snapshotted) upper carries whiteouts and opaque dirs";
   88   85   │    let new_1079 = "// layer's markers — a frozen (snapshotted) layer carries";
-  89   86 ╭~│    let r_1079 = Row::[-Mod {][+mod_][>with_spans][+(]
-  90   87 │~│        [-old_line: ]DelLine::new([-LineNum::][<new][-(]1079[<)][-.unwrap()], old_1079),
-  91   88 │~│        [-new_line: ]AddLine::[<with_spans][>new]([+1079, ][>new][+_1079][>)][+,]
-  92      │-│[-            LineNum::][<new][-(1079][<)][-.unwrap(),]
+  89   86 ╭~│    let r_1079 = Row::[-Mod {][+mod_][>with_spans(]
+  90   87 │~│        [-old_line: ]DelLine::new([-LineNum::new(]1079[-).unwrap()], old_1079),
+  91   88 │~│        [-new_line: ]AddLine::[<with_spans(][+new(1079, new_1079][>),]
+  92      │-│[-            LineNum::new(1079][<)][-.unwrap(),]
   93      │-│            new_1079,
   94   89 │ │[-    ]        word_spans(old_1079, new_1079),
-  95      │-│        ),
+  95      │-│[-        ][<),]
   96   90 ╰~│    [-}][>)];
   97   91   │    let runs_1079 = crate::merge::merged_runs(&r_1079);
   98   92   │    let non_common_1079: Vec<(RunKind, &str)> = runs_1079
@@ -4091,10 +4100,10 @@
   24      │-│                LineNum::new(1).unwrap(),
   25      │-│[-                ][<"fn foo() {"][-,]
   26      ╰-│[-            ][<)),]
-  27      ╭-│            Row::Mod {
-  28      │-│[-                old_line: ][<DelLine::new(][-LineNum::new][<(][-2][<)][-.unwrap()][<, "let x = 1;"),]
-  29   23 │~│[-    ]            [-new_line:][+Row::mod_row][>(DelLine::new(][+2][>, "let x = 1;"),] AddLine::new[-(LineNum::new](2[-).unwrap()], "let x = 2;"[>)]),
-  30      ╰-│            },
+  27   23 ╭~│            Row::[-Mod {][+mod_row][>(DelLine::new(2, "let x = 1;"),][+ ][>AddLine::new(2, "let x = 2;")),]
+  28      │-│[-                old_line: ][<DelLine][-::new][<(][-LineNum][<::new(2)][-.unwrap()][<, "let x = 1;"),]
+  29      │-│[-                new_line: ][<AddLine][-::new(LineNum][<::new(2][-).unwrap()][<, "let x = 2;")][-,]
+  30      ╰-│[-            }][<,]
   31   24 ╭~│            Row::Ctx(CtxLine::new([+3, 3, ][>"}")),]
   32      │-│                LineNum::new(3).unwrap(),
   33      │-│                LineNum::new(3).unwrap(),

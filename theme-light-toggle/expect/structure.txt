@@ -3784,8 +3784,9 @@
       268 ╰+│[+        ][>)]
  257  269   │    } else if let Some(b) = branch.filter(|b| !b.is_empty()) {
  258  270   │        let staged_badge = if is_staged {
+ 259       -│            " \\x1b[38;5;244m(\\x1b[1m\\x1b[38;5;120mstaged\\x1b[0m\\x1b[38;5;244m)\\x1b[0m"
       271  +│            format!(
- 259  272  ~│[+    ]            " [-\\x1b[38;5;244m][+{}](\\x1b[1m[-\\x1b[38;5;120mstaged][+{}staged]\\x1b[0m[-\\x1b[38;5;244m][+{}])[-\\x1b[0m]"[+,]
+      272  +│                " {}(\\x1b[1m{}staged\\x1b[0m{})",
       273  +│                palette.header_dim.fg_code(),
       274  +│                palette.header_staged.fg_code(),
       275  +│                palette.header_dim.fg_code()
@@ -3800,9 +3801,10 @@
       283 │+│            palette.header_branch.fg_code()
       284 ╰+│[+        ][>)]
  264  285   │    } else if is_staged {
-      286  +│        format!(
- 265  287  ~│[+    ]        " [-\\x1b[38;5;244m][+{}]\\u{2387}(\\x1b[1m[-\\x1b[38;5;120mstaged][+{}staged]\\x1b[0m[-\\x1b[38;5;244m][+{}])[-\\x1b[0m]"[+,]
+ 265       -│        " \\x1b[38;5;244m\\u{2387}(\\x1b[1m\\x1b[38;5;120mstaged\\x1b[0m\\x1b[38;5;244m)\\x1b[0m"
  266       -│            .to_string()
+      286  +│        format!(
+      287  +│            " {}\\u{2387}(\\x1b[1m{}staged\\x1b[0m{})",
       288  +│            palette.header_dim.fg_code(),
       289  +│            palette.header_staged.fg_code(),
       290  +│            palette.header_dim.fg_code()
@@ -4739,7 +4741,7 @@
  908       -│        "\\x1b[38;5;250m"
       966  +│        palette.modal_text.fg_code()
  909  967   │    };
- 910  968  ~│    let match_color = [+format!(]"\\x1b[1m[-\\x1b[38;5;51m][+{}]"[+, palette.accent.fg_code())];
+ 910  968  ~│    let match_color = [+format!(]"\\x1b[1m[-\\x1b[38;5;51m"][+{}", palette.accent.fg_code())];
  911  969   │
  912  970   │    let mut cur_matched = None;
  913  971   │    for (i, ch) in path.char_indices() {

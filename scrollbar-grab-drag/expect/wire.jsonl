@@ -488,7 +488,7 @@
 {"t":"row","k":"ctx","ol":272,"nl":308,"r":[[" ",["                "],["1","num"]]]}
 {"t":"row","k":"ctx","ol":273,"nl":309,"r":[[" ",["            "],["}","op"]]]}
 {"t":"row","k":"ctx","ol":274,"nl":310,"r":[[" ",["        "],["} ","op"],["else ","kw"],["{","op"]]]}
-{"t":"hunk_header","oldStart":277,"oldCount":31,"newStart":313,"newCount":77,"rowCount":85}
+{"t":"hunk_header","oldStart":277,"oldCount":31,"newStart":313,"newCount":77,"rowCount":86}
 {"t":"row","k":"ctx","ol":277,"nl":313,"r":[[" ",["        "],[".","op"],["min","fn"],["(","op"],["span"],[");","op"]]]}
 {"t":"row","k":"ctx","ol":278,"nl":314,"r":[[" ",["        "],["Some","ty"],["((","op"],["thumb_offset"],[", ","op"],["thumb_size"],["))","op"]]]}
 {"t":"row","k":"ctx","ol":279,"nl":315,"r":[[" ",["    "],["}","op"]]]}
@@ -536,8 +536,9 @@
 {"t":"row","k":"del","ol":286,"r":[["-",["    /// scroll = round(clamp(row, 0, H−1) · max_scroll / (H−1))"]]]}
 {"t":"row","k":"del","ol":287,"r":[["-",["    /// ```"]]]}
 {"t":"row","k":"ctx","ol":288,"nl":354,"r":[[" ",["    "],["///","com"]]]}
+{"t":"row","k":"del","ol":289,"r":[["-",["    /// Pointer row 0 always yields scroll 0 and the last track row always"]]]}
 {"t":"row","k":"add","nl":355,"r":[["+",["    "],["/// Respects the physical travel range ","com"],["`","dlm"],["span "],["= ","op"],["track_h "],["- ","op"],["thumb_size"],["`","dlm"],[",","com"]]]}
-{"t":"row","k":"mod","ol":289,"nl":356,"r":[[" ",["    "],["/// ","com"]],["-",["Pointer"]],["+",["ensuring that pointer","com"]],[" ",[" row 0 ","com"]],["-",["always "]],[" ",["yields scroll 0 ","com"]],["-",["and the last track"]],["+",["(top of thumb at","com"]],[" ",[" row ","com"]],["-",["always"]],["+",["0),","com"]]]}
+{"t":"row","k":"add","nl":356,"r":[["+",["    "],["/// ensuring that pointer row 0 yields scroll 0 (top of thumb at row 0),","com"]]]}
 {"t":"row","k":"add","nl":357,"r":[["+",["    "],["/// pointer row 1 yields thumb offset 1, the penultimate row yields","com"]]]}
 {"t":"row","k":"add","nl":358,"r":[["+",["    "],["/// ","com"],["`","dlm"],["span "],["- ","op"],["1","num"],["`","dlm"],[" (bottom of thumb at ","com"],["`","dlm"],["track_h "],["- ","op"],["2","num"],["`","dlm"],["), and the last row","com"]]]}
 {"t":"row","k":"mod","ol":290,"nl":359,"r":[[" ",["    "],["/// yields ","com"],["`","dlm"],["max_scroll"],["`","dlm"]],["-",["; everything between is proportional with no"]],["+",[" (bottom of thumb at ","com"],["`","dlm"],["track_h "],["- ","op"],["1","num"],["`","dlm"],[")","com"]],[">",[". The thumb","com"]]],"g":{"id":2,"slot":0,"slots":3,"n":3,"m":2}}
@@ -574,9 +575,9 @@
 {"t":"row","k":"ctx","ol":305,"nl":387}
 {"t":"row","k":"ctx","ol":306,"nl":388,"r":[[" ",["    "],["/// Computes full visual layout mapping: starts, counts, ","com"],["`","dlm"],["seg_counts"],["`","dlm"],[", and","com"]]]}
 {"t":"row","k":"ctx","ol":307,"nl":389,"r":[[" ",["    "],["/// total visual lines. Always freshly computed; frame rendering should","com"]]]}
-{"t":"file_footer","path":"crates/diffuse-tui/src/app/geometry.rs","counts":{"adds":94,"dels":12,"mods":12,"movs":0}}
+{"t":"file_footer","path":"crates/diffuse-tui/src/app/geometry.rs","counts":{"adds":95,"dels":13,"mods":11,"movs":0}}
 {"t":"file_header","path":"crates/diffuse-tui/src/app/tests.rs","status":"modified","oldBytes":172741,"newBytes":178013,"newLineCount":5552,"oldLineCount":5393,"hunkCount":6}
-{"t":"hunk_header","oldStart":2133,"oldCount":27,"newStart":2133,"newCount":28,"rowCount":31}
+{"t":"hunk_header","oldStart":2133,"oldCount":27,"newStart":2133,"newCount":28,"rowCount":32}
 {"t":"row","k":"ctx","ol":2133,"nl":2133,"r":[[" ",["    "],[");","op"]]]}
 {"t":"row","k":"ctx","ol":2134,"nl":2134,"r":[[" ",["    state"],[".","op"],["render_frame","fn"],["(","op"],["80","num"],[", ","op"],["30","num"],[");","op"]]]}
 {"t":"row","k":"ctx","ol":2135,"nl":2135,"r":[[" ",["    "],["let ","kw"],["vh "],["= ","op"],["state"],[".","op"],["viewport_height"],[";","op"]]]}
@@ -595,9 +596,10 @@
 {"t":"row","k":"ctx","ol":2147,"nl":2147,"r":[[" ",["    "],["let ","kw"],["max_scroll "],["= ","op"],["total"],[".","op"],["saturating_sub","fn"],["(","op"],["vh"],[");","op"]]]}
 {"t":"row","k":"ctx","ol":2148,"nl":2148}
 {"t":"row","k":"mod","ol":2149,"nl":2149,"r":[[" ",["    "],["// Clicking the ","com"]],["-",["thumb row"]],["+",["track","com"]],[" ",[" seeks exactly ","com"]],["-",["like a track click"]],["+",["according to the formula","com"]],[" ",[": the mapping","com"]]]}
-{"t":"row","k":"mod","ol":2150,"nl":2150,"r":[[" ",["    "],["// uses the ","com"]],["-",["viewport-relative"]],["+",["pointer","com"]],[" ",[" row ","com"]],["-",["and viewport "]],["+",["on the full-","com"]],[" ",["height","com"]],["+",[" scrollbar track","com"]],[" ",[".","com"]]]}
+{"t":"row","k":"del","ol":2150,"r":[["-",["    // uses the viewport-relative row and viewport height."]]]}
 {"t":"row","k":"del","ol":2151,"r":[["-",["    let thumb_row = header_offset + vh / 2;"]]]}
 {"t":"row","k":"del","ol":2152,"r":[["-",["    let row_relative = thumb_row.saturating_sub(header_offset);"]]]}
+{"t":"row","k":"add","nl":2150,"r":[["+",["    "],["// uses the pointer row on the full-height scrollbar track.","com"]]]}
 {"t":"row","k":"add","nl":2151,"r":[["+",["    "],["let ","kw"],["(","op"],["thumb_off"],[", ","op"],["_"],[") = ","op"],["AppState","ty"],["::","op"],["scrollbar_thumb_for","fn"],["(","op"],["track_h"],[", ","op"],["vh"],[", ","op"],["total"],[", ","op"],["scrolled"],[", ","op"],["header_vis"],[")","op"]]]}
 {"t":"row","k":"add","nl":2152,"r":[["+",["        "],[".","op"],["expect","fn"],["(","op"],["\"scrollbar must apply\"","str"],[");","op"]]]}
 {"t":"row","k":"add","nl":2153,"r":[["+",["    "],["let ","kw"],["track_row "],["= ","op"],["if ","kw"],["thumb_off "],["> ","op"],["2","num"],[" "],["{ ","op"],["1","num"],[" "],["} ","op"],["else ","kw"],["{ ","op"],["track_h "],["- ","op"],["2","num"],[" "],["};","op"]]]}
@@ -831,7 +833,7 @@
 {"t":"row","k":"ctx","ol":2306,"nl":2465,"r":[[" ",["fn ","kw"],["test_scrollbar_column_spans_full_height","fn"],["() {","op"]]]}
 {"t":"row","k":"ctx","ol":2307,"nl":2466,"r":[[" ",["    "],["// The bar column must run the whole terminal height, including the","com"]]]}
 {"t":"row","k":"ctx","ol":2308,"nl":2467,"r":[[" ",["    "],["// header and ribbon rows — not just the viewport.","com"]]]}
-{"t":"file_footer","path":"crates/diffuse-tui/src/app/tests.rs","counts":{"adds":164,"dels":5,"mods":9,"movs":0}}
+{"t":"file_footer","path":"crates/diffuse-tui/src/app/tests.rs","counts":{"adds":165,"dels":6,"mods":8,"movs":0}}
 {"t":"file_header","path":"crates/diffuse-tui/src/app/geometry/tests.rs","status":"modified","oldBytes":15372,"newBytes":21699,"newLineCount":625,"oldLineCount":462,"hunkCount":2}
 {"t":"hunk_header","oldStart":378,"oldCount":29,"newStart":378,"newCount":169,"rowCount":172}
 {"t":"row","k":"ctx","ol":378,"nl":378,"r":[[" ",["        "],["\"scrolling 1 line up in large file must move thumb by exactly 1 row, got jump from {off_bottom} to {off_prev}\"","str"]]]}

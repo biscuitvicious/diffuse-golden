@@ -1,6 +1,6 @@
 ### Diff Summary
 
-**204 files changed**: **-10357** deletions, **+40430** additions
+**204 files changed**: **-10355** deletions, **+40428** additions
 
 | File | Status | -Dels | +Adds |
 |---|---|---|---|
@@ -8,7 +8,7 @@
 | `CODE_STYLE.md` | `8kB +3.1kB` | -11 | +46 |
 | `Cargo.lock` | `59kB +52kB` | -4 | +2201 |
 | `Cargo.toml` | `1.3kB −56B` | -25 | +30 |
-| `README.md` | `11kB +5kB` | -99 | +309 |
+| `README.md` | `11kB +5kB` | -97 | +307 |
 | `TODO.md` | `11kB +9kB` | -11 | +47 |
 | `scripts/check.sh` | `3.7kB +1.9kB` | -15 | +67 |
 | `tests/AGENTS.md` | `9kB +3.6kB` | -20 | +91 |
@@ -2922,7 +2922,7 @@
 </details>
 
 <details open>
-<summary><b>README.md</b> <code>(11kB +5kB: -99 +309)</code></summary>
+<summary><b>README.md</b> <code>(11kB +5kB: -97 +307)</code></summary>
 
 ```diff
 @@ -1,124 +1,334 @@

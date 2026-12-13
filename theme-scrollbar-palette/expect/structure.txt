@@ -37,9 +37,10 @@
  110  114   │   [`tests/AGENTS.md`](file:///home/daniel/lab/diffuse/tests/AGENTS.md):
  111  115   │   assert strictly-better-or-equivalent, flag and pause on anything
  112  116   │   suspicious.
- 113  117  ~│5. **Install [-the extension][+(dev by default)]** — `[-extension/pi/][+./]scripts/[-install][+check].sh`[+ already installs]
+ 113       -│5. **Install the extension** — `extension/pi/scripts/install.sh`
  114       -│   (bundles the release binary + review.ts into
  115       -│   `~/.pi/agent/extensions/`; `/reload` in pi, then `/review`).
+      117  +│5. **Install (dev by default)** — `./scripts/check.sh` already installs
       118  +│   the dev CLI binary (`~/.cargo/bin/diffuse`) and syncs the dev pi
       119  +│   extension automatically; use `./scripts/install.sh` (release build)
       120  +│   only if the profile demands it.
@@ -60,7 +61,8 @@
  130  135   │  [`GUIDELINES.md`](file:///home/daniel/lab/diffuse/GUIDELINES.md).
  131  136   │- `target/`, `extension/*/node_modules/`, and `extension/pi/bin/` are
  132  137   │  gitignored (build artifacts).
- 133  138  ~│- [+Install: ]`[-extension/pi/][+./]scripts/[-build-bin][+check].sh` [-builds][+installs] the [-diffuse][+dev CLI] binary[-;][+ and syncs the]
+ 133       -│- `extension/pi/scripts/build-bin.sh` builds the diffuse binary;
+      138  +│- Install: `./scripts/check.sh` installs the dev CLI binary and syncs the
       139  +│  dev pi extension automatically (explicit
  134  140  ~│  `extension/pi/scripts/install.sh` [-syncs review.ts + the binary into][+only if requested); `./scripts/install.sh`]
  135       -│  `~/.pi/agent/extensions/` for pi (`/reload` to pick it up).
@@ -1413,8 +1415,8 @@
        76  +│    let add_style = theme.row_style(diffuse_core::parse::RowKind::Add);
   53   77  ~│    assert_eq!([-s_add][+add_style].tint_bg, [-Color::Fixed(22)][+theme.palette.add_tint_bg]);
   54   78  ~│    assert_eq!([-s_add][+add_style].cursor_bg, [-Color::Fixed(28)][+theme.palette.add_cursor_bg]);
-  55       -│    assert_eq!(s_add.fill_bg, Some(Color::Fixed(28)));
-  56   79  ~│    assert_eq!([-s_add][+add_style].fill[-_cursor]_bg, Some([-Color::Fixed(34)][+theme.palette.add_fill_bg]));
+  55   79  ~│    assert_eq!([-s_add][+add_style].fill_bg, Some([-Color::Fixed(28)][+theme.palette.add_fill_bg]));
+  56       -│    assert_eq!(s_add.fill_cursor_bg, Some(Color::Fixed(34)));
   57       -│    assert_eq!(s_add.fg, Color::Fixed(150));
   58       -│
   59       -│    assert_eq!(s_add.tint_style(), Style::new().bg(Color::Fixed(22)));
@@ -1425,7 +1427,8 @@
   64       -│        Some(Style::new().bg(Color::Fixed(34)))
        82  +│        Some(theme.palette.add_fill_cursor_bg)
   65   83   │    );
-  66   84  ~│    assert_eq!([-s_add.fg][+add]_style[-(), Style::new()].fg[-(Color::Fixed(150))][+, theme.palette.add_fg]);
+  66       -│    assert_eq!(s_add.fg_style(), Style::new().fg(Color::Fixed(150)));
+       84  +│    assert_eq!(add_style.fg, theme.palette.add_fg);
   67   85   │
   68       -│    let s_del = S_DEL;
        86  +│    let del_style = theme.row_style(diffuse_core::parse::RowKind::Del);
@@ -1536,7 +1539,7 @@
  201  198   │                    let max_scroll = total_vis.saturating_sub(vh);
  202       -│                    if max_scroll > 0 && vh > 1 {
       199  +│                    let row_relative = row.saturating_sub(header_offset);
- 203  200  ~│[-    ]                    let target_vis = [-((row_in_vh as f64 / ][+Self::scrollbar_scroll_for_row](vh[- - 1) as f64) *][+,] max_scroll[- as f64][+, row_relative])[+;]
+ 203  200  ~│[-    ]                    let target_vis = [-((row_in_vh as f64 / (vh - 1) as f64) *][+Self::scrollbar_scroll_for_row(vh,] max_scroll[- as f64)][+, row_relative);]
  204       -│                            .round() as usize;
       201  +│                    tracing::debug!(row, col, target_vis, max_scroll, "scrollbar mousedown");
  205  202   │[-    ]                    self.scroll_to_visual(target_vis);
@@ -1611,7 +1614,7 @@
  357  347   │                    let max_scroll = total_vis.saturating_sub(vh);
  358       -│                    if max_scroll > 0 && vh > 1 {
       348  +│                    let row_relative = row.saturating_sub(header_offset);
- 359  349  ~│[-    ]                    let target_vis = [-((row_in_vh as f64 / ][+Self::scrollbar_scroll_for_row](vh[- - 1) as f64) *][+,] max_scroll[- as f64][+, row_relative])[+;]
+ 359  349  ~│[-    ]                    let target_vis = [-((row_in_vh as f64 / (vh - 1) as f64) *][+Self::scrollbar_scroll_for_row(vh,] max_scroll[- as f64)][+, row_relative);]
  360       -│                            .round() as usize;
       350  +│                    tracing::debug!(
       351  +│                        row,

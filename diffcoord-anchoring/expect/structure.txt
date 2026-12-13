@@ -195,8 +195,9 @@
       130  +│    /// The coordinate anchoring this location on its primary side: the line
       131  +│    /// coordinate, or the range start for ranges.
   89  132   │    #[inline]
+  90       -│    pub fn as_line(&self) -> Option<(Side, u32, u32)> {
       133  +│    #[must_use]
-  90  134  ~│    pub [+const ]fn [-as_line][+primary_coord](&self) -> Option<[-(Side, u32, u32)][+DiffCoord]> {
+      134  +│    pub const fn primary_coord(&self) -> Option<DiffCoord> {
   91  135  ~│        match [-*]self {
   92       -│            Self::Line { side, start, end } => Some((side, start.min(end), start.max(end))),
   93  136   │            Self::File => None,
@@ -440,11 +441,24 @@
  405       -│    /// Compute a deterministic line hash from trimmed line content.
  406       -│    pub fn from_content(content: &str) -> Self {
  407       -│        Self::from_lines([content])
- 408       -│    }
- 409       -│
- 410       -│    /// Compute a deterministic compound hash across all lines in an iterator.
       448  +│/// A stable FNV-1a 64-bit [`std::hash::Hasher`].
- 411  449   │[-    ]///
+      449  +│///
+      450  +│/// std's `DefaultHasher` (SipHash-1-3) carries no cross-compiler-version
+      451  +│/// stability guarantee; persisted content hashes must remain valid across
+      452  +│/// toolchain updates, so derived [`Hash`] streams are folded through this
+      453  +│/// fixed implementation instead. Integer writes use fixed little-endian
+      454  +│/// encodings for platform independence.
+      455  +│#[derive(Default)]
+      456  +│struct StableHasher(u64);
+      457  +│
+      458  +│impl Hasher for StableHasher {
+      459  +│    #[inline]
+      460  +│    fn finish(&self) -> u64 {
+      461  +│        self.0
+ 408  462   │    }
+ 409  463   │
+ 410       -│    /// Compute a deterministic compound hash across all lines in an iterator.
+ 411       -│    ///
  412       -│    /// Trims each line individually before hashing with FNV-1a. Between lines,
  413       -│    /// a newline byte delimiter is mixed in so distinct line boundaries cannot
  414       -│    /// accidentally collide. If the hash evaluates to 0, wraps to 1 to maintain
@@ -458,38 +472,25 @@
  422       -│        for line in lines {
  423       -│            if !first {
  424       -│                hash ^= b'\\n' as u32;
- 425       -│                hash = hash.wrapping_mul(0x01000193);
-      450  +│/// std's `DefaultHasher` (SipHash-1-3) carries no cross-compiler-version
-      451  +│/// stability guarantee; persisted content hashes must remain valid across
-      452  +│/// toolchain updates, so derived [`Hash`] streams are folded through this
-      453  +│/// fixed implementation instead. Integer writes use fixed little-endian
-      454  +│/// encodings for platform independence.
-      455  +│#[derive(Default)]
-      456  +│struct StableHasher(u64);
-      457  +│
-      458  +│impl Hasher for StableHasher {
-      459  +│    #[inline]
-      460  +│    fn finish(&self) -> u64 {
-      461  +│        self.0
- 426  462   │[-        ]    }
- 427       -│            first = false;
-      463  +│
       464  +│    #[inline]
       465  +│    fn write(&mut self, bytes: &[u8]) {
- 428  466  ~│[-    ]        for [-byte][+&b] in [-line.trim().as_]bytes[-()] {
- 429       -│                hash ^= *byte as u32;
+      466  +│        for &b in bytes {
       467  +│            self.0 ^= u64::from(b);
- 430  468  ~│[-    ]            [-hash][+self.0] = [-hash][+self.0].wrapping_mul(0x[-01000193][+0000_0100_0000_01b3]);
- 431  469   │[-    ]        }
- 432  470   │[-    ]    }
- 433       -│        let val = if hash == 0 { 1 } else { hash };
- 434       -│        // SAFETY: val is guaranteed non-zero.
- 435       -│        Self(unsafe { NonZero::new_unchecked(val) })
+ 425  468  ~│[-    ]            [-hash = hash][+self.0 = self.0].wrapping_mul(0x[-01000193][+0000_0100_0000_01b3]);
+ 426  469   │[-    ]        }
+ 427       -│            first = false;
+ 428       -│            for byte in line.trim().as_bytes() {
+ 429       -│                hash ^= *byte as u32;
+ 430       -│                hash = hash.wrapping_mul(0x01000193);
+ 431  470   │[-        ]    }
       471  +│
       472  +│    #[inline]
       473  +│    fn write_u8(&mut self, i: u8) {
       474  +│        self.write(&[i]);
-      475  +│    }
+ 432  475   │[-    ]    }
+ 433       -│        let val = if hash == 0 { 1 } else { hash };
+ 434       -│        // SAFETY: val is guaranteed non-zero.
+ 435       -│        Self(unsafe { NonZero::new_unchecked(val) })
       476  +│
       477  +│    #[inline]
       478  +│    fn write_u16(&mut self, i: u16) {
@@ -702,6 +703,7 @@
  551       -│///    source lines).
  552       -│/// 4. The matching text chunk is unique across the entire file (appears exactly
  553       -│///    once).
+ 554       -│pub fn note_anchors_in_file<S: AsRef<str>>(note: &ReviewNote, file_lines: &[S]) -> bool {
       678  +│/// 1. `File` -> unanchored.
       679  +│/// 2. `Line(coord)` -> the first row whose old AND new line numbers both
       680  +│///    exactly match `coord` locates the anchor; the hash is computed over that
@@ -716,7 +718,7 @@
       689  +│/// the computed hash must equal the note's stored `content_hash`. Any
       690  +│/// failure (missing hash, missing coordinates, hash mismatch) leaves the
       691  +│/// note unanchored.
- 554  692  ~│[-pub ]fn [-note_anchors_in_file<S: AsRef<str>>(][+anchors_by_coord(]note: &ReviewNote, [-file_lines][+rows]: &[[-S][+&crate::wire::OutputRow]][-)][+)] -> bool {
+      692  +│fn anchors_by_coord(note: &ReviewNote, rows: &[&crate::wire::OutputRow]) -> bool {
  555  693  ~│    let Some([-(_, start, end)][+expected]) = note.[-location.as_line()][+content_hash] else {
  556  694   │        return false;
  557  695   │    };
@@ -1099,13 +1101,14 @@
  179  179   │    let mut row_notes: HashMap<usize, Vec<&'a OutputNote>> = HashMap::new();
  180  180   │
  181  181   │    for note in &file.notes {
+ 182       -│        let Some((side, _start, end)) = note.location.as_line() else {
       182  +│        // `File` and unresolvable coordinates never bind to a row.
       183  +│        let line_coords = match &note.location {
       184  +│            crate::core::notes::NoteLocation::File => None,
       185  +│            crate::core::notes::NoteLocation::Line { coord } => Some((*coord, *coord)),
       186  +│            crate::core::notes::NoteLocation::Range { start, end } => Some((*start, *end)),
       187  +│        };
- 182  188  ~│        let Some(([-side, ]_start[+_coord], end[+_coord])) = [-note.location.as_line()][+line_coords] else {
+      188  +│        let Some((_start_coord, end_coord)) = line_coords else {
  183  189   │            banner_notes.push(note);
  184  190   │            continue;
  185       -│        };
@@ -1114,7 +1117,8 @@
  188       -│            Side::Old => &file.old_content,
  189  191   │        };
  190  192   │        let rn = ReviewNote::from(note);
- 191  193  ~│        if [-!content_lines.is_empty() && ]note_anchors_in_[-file][+rows](&rn, [-content_lines][+rows.iter().copied()]) {
+ 191       -│        if !content_lines.is_empty() && note_anchors_in_file(&rn, content_lines) {
+      193  +│        if note_anchors_in_rows(&rn, rows.iter().copied()) {
       194  +│            // Precise row pair matching: both line numbers must agree.
  192  195   │            let target_row = rows.iter().position(|r| {
  193       -│                let coord = match side {
@@ -1412,7 +1416,8 @@
  492  519   │            for _ in 0..h.rows.len() {
  493  520   │                if row_idx < file.rows.len() {
  494  521   │                    let r = &file.rows[row_idx];
- 495  522  ~│                    render_row[+_line]([-r, ]&mut out[+, r, theme, width, styled_prefixes]);
+ 495       -│                    render_row(r, &mut out);
+      522  +│                    render_row_line(&mut out, r, theme, width, styled_prefixes);
  496  523   │                    if let Some(notes) = row_notes.get(&row_idx) {
  497  524   │                        for note in notes {
  498  525   │                            emit_note(note, &mut out);
@@ -1422,7 +1427,8 @@
  504  531   │        }
  505  532   │        while row_idx < file.rows.len() {
  506  533   │            let r = &file.rows[row_idx];
- 507  534  ~│            render_row[+_line]([-r, ]&mut out[+, r, theme, width, styled_prefixes]);
+ 507       -│            render_row(r, &mut out);
+      534  +│            render_row_line(&mut out, r, theme, width, styled_prefixes);
  508  535   │            if let Some(notes) = row_notes.get(&row_idx) {
  509  536   │                for note in notes {
  510  537   │                    emit_note(note, &mut out);
@@ -1432,7 +1438,8 @@
  514  541   │        }
  515  542   │    } else if !file.rows.is_empty() {
  516  543   │        for r in &file.rows {
- 517  544  ~│            render_row[+_line]([-r, ]&mut out[+, r, theme, width, styled_prefixes]);
+ 517       -│            render_row(r, &mut out);
+      544  +│            render_row_line(&mut out, r, theme, width, styled_prefixes);
  518  545   │            if let Some(notes) = row_notes.get(&row_idx) {
  519  546   │                for note in notes {
  520  547   │                    emit_note(note, &mut out);
@@ -1442,7 +1449,8 @@
  526  553   │        for (hi, h) in file.hunks.iter().enumerate() {
  527  554   │            emit_hunk_divider(hi, h, &mut out);
  528  555   │            for r in &h.rows {
- 529  556  ~│                render_row[+_line]([-r, ]&mut out[+, r, theme, width, styled_prefixes]);
+ 529       -│                render_row(r, &mut out);
+      556  +│                render_row_line(&mut out, r, theme, width, styled_prefixes);
  530  557   │                if let Some(notes) = row_notes.get(&row_idx) {
  531  558   │                    for note in notes {
  532  559   │                        emit_note(note, &mut out);
@@ -2147,14 +2155,15 @@
  734  734   │        about = "Create a new review note",
  735  735  ~│        long_about = "Create a new review note anchored to [+diff coordinates on ]a [-specific ]file[- and line range]. \\
  736       -│Original source code under the selection is automatically captured from disk \\
-      736  +│Coordinates may be given as a target (`file.rs:17` on the new side), via `--new` \\
- 737  737  ~│([-for ]post-image [-changes][+line or range; alias `--line`])[+,] or [-git HEAD][+via `--old`] ([-for ]pre-image [-changes), or can be supplied][+line or] \\
+ 737       -│(for post-image changes) or git HEAD (for pre-image changes), or can be supplied \\
  738       -│explicitly via --source.\\n\\n\\
  739       -│Coordinates can be specified in standard syntax:
  740       -│  - 'path/file.rs:42' (single line 42)
  741       -│  - 'path/file.rs:10-25' (lines 10 through 25)
  742       -│  - 'path/file.rs 10 25' (positional start and end)
  743       -│  - '-f path/file.rs -l 10 -e 25' (explicit flags)",
+      736  +│Coordinates may be given as a target (`file.rs:17` on the new side), via `--new` \\
+      737  +│(post-image line or range; alias `--line`), or via `--old` (pre-image line or \\
       738  +│range). When both `--old` and `--new` are given, they must locate the same diff \\
       739  +│row(s).\\n\\n\\
       740  +│The note stores the exact diff rows it was created against, so it re-anchors to \\
@@ -2162,12 +2171,12 @@
  744  742   │        after_help = "TYPICAL USAGE & EXAMPLES:
  745  743  ~│    diffuse notes [-add][+create] src/lib.rs:42 \\"Fix typo in doc comment\\"
  746  744  ~│    diffuse notes [-add][+create] src/lib.rs:10-25 \\"Refactor into helper method\\"
- 747  745  ~│    diffuse notes [-add][+create] src/lib.rs [-10 25][+--new 12] \\"[-Positional range syntax][+New-side line 12]\\"
- 748  746  ~│    diffuse notes [-add -f][+create] src/lib.rs [--l 10 -e 25 -m][+--line 12] \\"[-Flag-based syntax][+--line is an alias for --new]\\"
- 749  747  ~│    diffuse notes [-add][+create] src/lib.rs[-:42] --[-side ]old [+15 ]\\"[-Comment on pre][+Pre]-image [+line 15 (]deletion[+)]\\"
- 750  748  ~│    diffuse notes [-add][+create] src/lib.rs[-:42] --old [+14 --new 15 ]\\"[-Shorthand for pre-image][+Both sides of a modification]\\"
- 751       -│    diffuse notes add src/lib.rs:42 --source \\"let x = 1;\\" -m \\"Explicit source lines\\"
- 752  749  ~│    diffuse notes [-add][+create] src/lib.rs[-:42] --[-no-source -m][+new 10-25] \\"[-Omit source capture][+Range on the new side]\\"
+ 747  745  ~│    diffuse notes [-add][+create] src/lib.rs [-10 25 \\"Positional range syntax][+--new 12 \\"New-side line 12]\\"
+ 748  746  ~│    diffuse notes [-add -f][+create] src/lib.rs [--l 10 -e 25 -m \\"Flag-based syntax][+--line 12 \\"--line is an alias for --new]\\"
+ 749       -│    diffuse notes add src/lib.rs:42 --side old \\"Comment on pre-image deletion\\"
+ 750  747  ~│    diffuse notes [-add][+create] src/lib.rs[-:42 --old \\"Shorthand for pre-image][+ --old 15 \\"Pre-image line 15 (deletion)]\\"
+ 751  748  ~│    diffuse notes [-add][+create] src/lib.rs[-:42 --source \\"let x = 1;\\" -m \\"Explicit source lines][+ --old 14 --new 15 \\"Both sides of a modification]\\"
+ 752  749  ~│    diffuse notes [-add][+create] src/lib.rs[-:42 --no-source -m \\"Omit source capture][+ --new 10-25 \\"Range on the new side]\\"
  753  750  ~│    diffuse notes [-add][+create] src/lib.rs:42 --status in-progress -m \\"Start as in-progress\\"
  754  751  ~│    echo \\"Detailed comment\\" | diffuse notes [-add][+create] src/lib.rs:42"
  755  752   │    )]
@@ -2242,11 +2251,13 @@
  823  767  ~│            value_name = "[-SIDE][+OLD]",
  824       -│            default_value = "new",
  825  768   │            help_heading = "Target & Coordinates",
- 826  769  ~│            help = "[-Side of the diff: 'new' (post][+Pre]-image[+ (old-side]) [+line or range: 'N' ]or [-'old' (pre-image)][+'N-M']",
+ 826       -│            help = "Side of the diff: 'new' (post-image) or 'old' (pre-image)",
+      769  +│            help = "Pre-image (old-side) line or range: 'N' or 'N-M'",
  827  770  ~│            long_help = "[-Side of the diff to attach][+Pre-image (old-side) coordinates] the note [-to: 'new' (default, post-image) or 'old' (pre-image deletion)."][+anchors to. Either a single line \\]
       771  +│number or an inclusive range 'N-M'. May be combined with --new only when both locate the same diff rows."
  828  772   │        )]
- 829  773  ~│        [-side][+old]: [+Option<]String[+>],
+ 829       -│        side: String,
+      773  +│        old: Option<String>,
  830  774   │
  831       -│        /// Shorthand for `--side old`
       775  +│        /// Post-image (new-side) line or range: `N` or `N-M`
@@ -2773,12 +2784,13 @@
  232  389   │            status,
  233  390   │            json,
  234  391   │        }) => {
- 235  392  ~│            // 1. Resolve [+the target ]file [-path ]and [-line coordinates][+coordinate spans.]
+ 235  392  ~│            // 1. Resolve [+the target ]file [-path and line coordinates][+and coordinate spans.]
  236       -│            let mut resolved_file = file.clone();
  237       -│            let mut resolved_start: Option<u32> = *line;
- 238  393  ~│            let mut [-resolved_end][+file_path]: Option<[-u32][+String]> = [-*end][+None];
- 239  394  ~│            let mut [-positional_msg][+target_span]: Option<[-String][+(u32, u32)]> = None;
+ 238       -│            let mut resolved_end: Option<u32> = *end;
+ 239  393  ~│            let mut [-positional_msg][+file_path]: Option<String> = None;
  240       -│
+      394  +│            let mut target_span: Option<(u32, u32)> = None;
  241  395   │            if let Some(t) = target {
  242  396  ~│                [-if let Some((f, range)) =][+match] t.split_once(':') {
       397  +│                    Some((f, range)) => {
@@ -2801,15 +2813,15 @@
  259       -│                        });
  260       -│                        resolved_start = Some(s);
  261       -│                        resolved_end = resolved_end.or(Some(s));
-      399  +│                        target_span = Some(parse_line_span(range, &format!("'{t}'")));
- 262  400   │                    }
+ 262       -│                    }
  263       -│                    if let Some(p2) = pos2 {
  264       -│                        positional_msg = Some(p2.clone());
  265       -│                    } else if let Some(p3) = pos3 {
- 266  401  ~│[-    ]                    [-positional_msg][+None => file_path] = Some([-p3][+t].clone())[-;][+,]
- 267  402   │[-    ]                }
+ 266       -│                        positional_msg = Some(p3.clone());
+      399  +│                        target_span = Some(parse_line_span(range, &format!("'{t}'")));
+ 267  400   │                    }
  268       -│                } else {
- 269       -│                    resolved_file = Some(t.clone());
+ 269  401  ~│                    [-resolved_file][+None => file_path] = Some(t.clone())[-;][+,]
  270       -│                    if resolved_start.is_none() {
  271       -│                        if let Some(p2) = pos2 {
  272       -│                            if let Ok(s) = p2.parse::<u32>() {
@@ -2820,7 +2832,7 @@
  277       -│                                    } else {
  278       -│                                        positional_msg = Some(p3.clone());
  279       -│                                    }
- 280       -│                                }
+ 280  402   │[-                ]                }
  281       -│                            } else {
  282       -│                                eprintln!(
  283       -│                                    "diffuse: missing line number for file '{t}' (expected e.g. '{t}:<line>' or '{t} <line>')"
@@ -2830,7 +2842,7 @@
  287       -│                        } else {
       404  +│            let Some(file_path) = file_path else {
  288  405   │[-            ]                eprintln!(
- 289  406  ~│[-            ]                    "diffuse: missing [-line number for][+target] file [-'{t}' ]([-expected ]e.g. [-'{t}:<line>' or '{t}][+diffuse notes create] <[+file>:<]line>[-'][+ -m \\"...\\"])"
+ 289  406  ~│[-            ]                    "diffuse: missing [-line number for file '{t}' (expected e.g. '{t}:<line>' or '{t} <line>'][+target file (e.g. diffuse notes create <file>:<line> -m \\"...\\"])"
  290  407   │[-            ]                );
  291  408   │[-            ]                process::exit(1);
  292       -│                        }
@@ -2864,7 +2876,7 @@
       414  +│                match new_span {
       415  +│                    Some(existing) if existing != sp => {
  316  416   │                        eprintln!(
- 317  417  ~│                            "diffuse: [-missing line number (use][+conflicting new-side coordinates between the target and] --[-line or provide line number)][+new {new}]"[+,]
+ 317  417  ~│                            "diffuse: [-missing line number (use --line or provide line number)"][+conflicting new-side coordinates between the target and --new {new}",]
       418  +│                            new = new.as_deref().unwrap_or_default()
  318  419   │                        );
  319  420   │                        process::exit(1);
@@ -2876,7 +2888,7 @@
       425  +│            }
       426  +│            if new_span.is_none() && old_span.is_none() {
  323  427   │                eprintln!(
- 324  428  ~│                    "diffuse: missing [-target file][+line coordinates] ([-e.g. diffuse notes add <][+provide {]file[->:<][+}:<]line>[- -m \\"...\\"][+, --new N, or --old N])"[+,]
+ 324  428  ~│                    "diffuse: missing [-target file (e.g. diffuse notes add <file>:<line> -m \\"...\\")"][+line coordinates (provide {file}:<line>, --new N, or --old N)",]
       429  +│                    file = file_path
  325  430   │                );
  326  431   │                process::exit(1);
@@ -2898,7 +2910,7 @@
       437  +│                && span_len(os) != span_len(ns)
       438  +│            {
  338  439   │                eprintln!(
- 339  440  ~│                    "diffuse: [-end line (][+--old range {}-{} and --new range ]{[-end_line]}[-) cannot be less than start line (][+-]{[-start_line]}[-)][+ must cover the same number of lines]"[+,]
+ 339  440  ~│                    "diffuse: [-end line ({end_line}) cannot be less than start line ({start_line})"][+--old range {}-{} and --new range {}-{} must cover the same number of lines",]
       441  +│                    os.0, os.1, ns.0, ns.1
  340  442   │                );
  341  443   │                process::exit(1);
@@ -2974,6 +2986,7 @@
       505  +│                    g.new_content.get(&file_path)
  384  506   │[+    ]            } else {
  385       -│                let repo_root = if is_inside_work_tree(&current_dir) {
+ 386       -│                    Some(current_dir.as_path())
       507  +│                    g.old_content.get(&file_path)
       508  +│                }
       509  +│            });
@@ -2991,7 +3004,7 @@
       521  +│                (_, _, _) => {
       522  +│                    // Not part of the reviewed diff: fall back to the
       523  +│                    // working-tree content (new side only).
- 386  524  ~│                    [-Some][+match std::fs::read_to_string](current_dir.[-as][+join(&file]_path[-(]))[+ {]
+      524  +│                    match std::fs::read_to_string(current_dir.join(&file_path)) {
       525  +│                        Ok(c) => (c, true),
       526  +│                        Err(_) => missing_file_exit(&file_path),
       527  +│                    }
@@ -3365,11 +3378,12 @@
 1223 1247   │    let notes_path = tmp.path().join("notes.json");
 1224 1248   │    let notes_file_arg = notes_path.to_str().unwrap();
 1225 1249   │
-     1250  +│    // A real repository with an uncommitted modification: the create flow
-     1251  +│    // anchors notes against the reviewed diff rows.
-1226 1252  ~│    let [-foo_path][+repo] = [+init_repo(]tmp.path()[-.join("foo.rs")][+).unwrap()];
+1226       -│    let foo_path = tmp.path().join("foo.rs");
 1227       -│    fs::write(
 1228       -│        &foo_path,
+     1250  +│    // A real repository with an uncommitted modification: the create flow
+     1251  +│    // anchors notes against the reviewed diff rows.
+     1252  +│    let repo = init_repo(tmp.path()).unwrap();
      1253  +│    let _ = commit_files(
      1254  +│        &repo,
      1255  +│        "commit 1",
@@ -3409,8 +3423,9 @@
      1300  +│    assert_eq!(n1.original_source_rows[0].text(), "fn first() {}");
 1262 1301   │    assert_eq!(
 1263       -│        n1.source_lines,
+1264       -│        Some("fn first() {}\\nfn second() {}".to_string())
      1302  +│        n1.original_source_rows[1].text(),
-1264 1303  ~│        [-Some(]"fn [-first() {}\\nfn ]second() [+renamed() ]{}"[-.to_string())]
+     1303  +│        "fn second() renamed() {}"
 1265 1304   │    );
      1305  +│    // The context row keeps only its new-side number; the modification row
      1306  +│    // carries both sides.
@@ -3665,7 +3680,7 @@
   43   75   │    let note = ReviewNote {
   44   76   │        id: "n1".into(),
   45   77   │        file: "src/main.rs".into(),
-  46   78  ~│        location: [-crate::notes::]NoteLocation::[-line][+range]([-crate::notes::Side::New, ][+DiffCoord::new_side(]10[+)], [+DiffCoord::new_side(]15[+)]),
+  46   78  ~│        location: [-crate::notes::]NoteLocation::[-line(crate::notes::Side::New, 10, 15][+range(DiffCoord::new_side(10), DiffCoord::new_side(15)]),
   47   79   │        text: "Check `this` out".into(),
   48   80   │        created_at: 1000,
   49   81  ~│        [-line][+content]_hash: None,
@@ -3678,7 +3693,7 @@
   66   98   │    let note1 = ReviewNote {
   67   99   │        id: "n1".into(),
   68  100   │        file: "src/main.rs".into(),
-  69  101  ~│        location: [-crate::notes::]NoteLocation::[-line][+range]([-crate::notes::Side::New, ][+DiffCoord::new_side(]10[+)], [+DiffCoord::new_side(]15[+)]),
+  69  101  ~│        location: [-crate::notes::]NoteLocation::[-line(crate::notes::Side::New, 10, 15][+range(DiffCoord::new_side(10), DiffCoord::new_side(15)]),
   70  102   │        text: "First".into(),
   71  103   │        created_at: 1000,
   72  104  ~│        [-line][+content]_hash: None,
@@ -3687,7 +3702,7 @@
   75  107   │    let note2 = ReviewNote {
   76  108   │        id: "n2".into(),
   77  109   │        file: "src/main.rs".into(),
-  78  110  ~│        location: [-crate::notes::]NoteLocation::[-line][+range]([-crate::notes::Side::New, ][+DiffCoord::new_side(]20[+)], [+DiffCoord::new_side(]25[+)]),
+  78  110  ~│        location: [-crate::notes::]NoteLocation::[-line(crate::notes::Side::New, 20, 25][+range(DiffCoord::new_side(20), DiffCoord::new_side(25)]),
   79  111   │        text: "Second".into(),
   80  112   │        created_at: 1001,
   81  113  ~│        [-line][+content]_hash: None,
@@ -3700,7 +3715,7 @@
   99  131   │    let note1 = ReviewNote {
  100  132   │        id: "n1".into(),
  101  133   │        file: "src/main.rs".into(),
- 102  134  ~│        location: [-crate::notes::]NoteLocation::[-line][+range]([-crate::notes::Side::New, ][+DiffCoord::new_side(]10[+)], [+DiffCoord::new_side(]15[+)]),
+ 102  134  ~│        location: [-crate::notes::]NoteLocation::[-line(crate::notes::Side::New, 10, 15][+range(DiffCoord::new_side(10), DiffCoord::new_side(15)]),
  103  135   │        text: "First".into(),
  104  136   │        created_at: 1000,
  105  137  ~│        [-line][+content]_hash: None,
@@ -3709,7 +3724,7 @@
  108  140   │    let note2 = ReviewNote {
  109  141   │        id: "n2".into(),
  110  142   │        file: "src/main.rs".into(),
- 111  143  ~│        location: [-crate::notes::]NoteLocation::[-line][+range]([-crate::notes::Side::New, ][+DiffCoord::new_side(]10[+)], [+DiffCoord::new_side(]15[+)]),
+ 111  143  ~│        location: [-crate::notes::]NoteLocation::[-line(crate::notes::Side::New, 10, 15][+range(DiffCoord::new_side(10), DiffCoord::new_side(15)]),
  112  144   │        text: "Second (same line)".into(),
  113  145   │        created_at: 1001,
  114  146  ~│        [-line][+content]_hash: None,
@@ -3722,7 +3737,7 @@
  157  189   │    let note = ReviewNote {
  158  190   │        id: "n1".into(),
  159  191   │        file: "src/main.rs".into(),
- 160  192  ~│        location: [-crate::notes::]NoteLocation::[-line][+range]([-crate::notes::Side::New, ][+DiffCoord::new_side(]10[+)], [+DiffCoord::new_side(]15[+)]),
+ 160  192  ~│        location: [-crate::notes::]NoteLocation::[-line(crate::notes::Side::New, 10, 15][+range(DiffCoord::new_side(10), DiffCoord::new_side(15)]),
  161  193   │        text: "Initial text".into(),
  162  194   │        created_at: 1000,
  163  195  ~│        [-line][+content]_hash: None,
@@ -3964,7 +3979,7 @@
  614  625  ~│    let [-legacy_in_bounds][+note_without_rows] = ReviewNote {
  615  626  ~│        id: "n_[-leg][+no_rows]".into(),
  616  627   │        file: "foo.rs".into(),
- 617  628  ~│        location: [-crate::notes::]NoteLocation::[-line][+range]([-crate::notes::Side::New, ][+DiffCoord::new_side(]2[+)], [+DiffCoord::new_side(]4[+)]),
+ 617  628  ~│        location: [-crate::notes::]NoteLocation::[-line(crate::notes::Side::New, 2, 4][+range(DiffCoord::new_side(2), DiffCoord::new_side(4)]),
  618  629  ~│        text: "[-legacy ]note[+ without rows]".into(),
  619  630  ~│        [-line][+content]_hash: None,
  620  631   │        ..Default::default()
@@ -5522,7 +5537,7 @@
  243  252   │[-    ]                .files
  244  253   │[-    ]                .get(sel.file_idx)
  245  254   │[-    ]                .expect("selection file_idx out of bounds in output.files");
- 246  255  ~│[-    ]            let [-mut ]selected_[-lines =][+rows:] Vec[-::new();][+<_> = self]
+ 246  255  ~│[-    ]            let [-mut ]selected_[-lines = Vec::new();][+rows: Vec<_> = self]
  247       -│                for fr in &self.flat {
       256  +│                .flat
       257  +│                .iter()
@@ -5593,15 +5608,16 @@
  307  283   │[-    ]        };
  308  284   │        self.note_id_counter += 1;
  309  285   │        let created_at = now_millis();
+ 310       -│        let line_hash = if !selected_lines.is_empty() {
+ 311       -│            Some(LineHash::from_lines(
+ 312       -│                selected_lines.iter().map(|s| s.as_str()),
+ 313       -│            ))
+ 314       -│        } else {
+ 315       -│            None
+ 316       -│        };
       286  +│        // The complete structural hash over the captured rows: verified at
       287  +│        // anchor time against the rows found at the note's coordinates.
- 310  288 ╭~│        let [-line][+content]_hash = [-if !][+LineHash::of_rows(&]selected_[-lines.is_empty(][+rows])[- {][>;]
- 311      │-│            Some(LineHash::from_lines(
- 312      │-│                selected_lines.iter().map(|s| s.as_str()),
- 313      │-│            ))
- 314      │-│        } else {
- 315      │-│            None
- 316      ╰-│[-        }][<;]
+      288  +│        let content_hash = LineHash::of_rows(&selected_rows);
  317  289   │        let note_file = file.clone();
       290  +│        // Build location from the row coords: both old and new are captured
       291  +│        // where the row carries them. Single row → Line; multi-row → Range;
@@ -5730,17 +5746,19 @@
  687  686   │    /// Determine which flat row a note anchors to.
  688  687   │    ///
  689  688  ~│    /// [-If][+Anchoring is coordinate-exact:] the note [-anchors cleanly][+must anchor] against the file's[- content lines, returns]
+ 690       -│    /// the row index corresponding to `note.end`. Otherwise, falls back to
       689  +│    /// output rows (exact both-side coordinate match plus complete hash), and
       690  +│    /// the flat row whose coordinates exactly match the note's end coordinate
- 690  691 ╭~│    /// [+receives ]the [-row index corresponding to `note.end`][+callout]. Otherwise, [+the note ]falls back to[+ ][>the file]
+      691 ╭+│[+    /// receives the callout. Otherwise, the note falls back to ][>the file]
  691  692 ╰~│    /// [<the file][- ]header banner row.
  692  693   │    pub fn note_target_row(&self, file_idx: usize, note: &ReviewNote) -> usize {
  693  694   │        let banner_idx = self.first_row_of_file(file_idx);
  694  695   │        let Some(f) = self.output.files.get(file_idx) else {
  695  696   │            return banner_idx;
  696  697   │        };
+ 697       -│        let Some(side) = note.side() else {
       698  +│        // The end coordinate of the location: where the callout attaches.
- 697  699  ~│        let [-Some(side)][+end_coord] = [+match &]note.[-side() else][+location] {
+      699  +│        let end_coord = match &note.location {
  698  700  ~│            [+NoteLocation::File => ]return banner_idx[-;][+,]
       701  +│            NoteLocation::Line { coord } => *coord,
       702  +│            NoteLocation::Range { end, .. } => *end,
@@ -6139,8 +6157,8 @@
    4    4   │    app::{AppState, temp_notes_path},
    5    5   │    core::{
    6    6   │        PipelineOptions,
-   7      ╭-│[-        ][<notes::{]
-   8    7 │~│[-    ]        [>notes::{]LineHash, NoteStatus, ReviewNote, add_note, [-hash_line_content, ]load_notes,[+ ][>notes_for_file},]
+   7    7 ╭~│        notes::{[>LineHash, NoteStatus, ReviewNote, add_note, load_notes,][+ ][>notes_for_file},]
+   8      │-│[-            ][<LineHash, NoteStatus, ReviewNote, add_note,][- hash_line_content,][< load_notes,]
    9      │-│[-            ][<notes_for_file][-,]
   10      ╰-│[-        ][<},]
   11    8   │        pipeline::run_pipeline_full,
@@ -6351,7 +6369,8 @@
       361 ╰+│[+        }][>,]
  342  362   │        text: "first line hash note".into(),
  343  363   │        created_at: 101,
- 344  364  ~│        [-line][+content]_hash: [-Some][+LineHash::of_rows]([+std::slice::from_ref(&]first_[-line_hash][+row)]),
+ 344       -│        line_hash: Some(first_line_hash),
+      364  +│        content_hash: LineHash::of_rows(std::slice::from_ref(&first_row)),
  345  365   │        ..Default::default()
  346  366   │    };
  347  367   │    add_note(&mut state.notes, &state.notes_key, mismatch_multiline);
@@ -6849,7 +6868,7 @@
      1425  +│        !anchored_callout
 1221       <│            .iter()
      1426  +│            .iter()
-1222 1427  ~│            .any(|l| [-l][+crate::render::strip_ansi(l)].contains([-"Feedback on snippet"][+anchored_src.trim()]))[+,]
+1222 1427  ~│            .any(|l| [-l][+crate::render::strip_ansi(l)].contains([-"Feedback on snippet"))][+anchored_src.trim())),]
      1428  +│        "anchored notes must NEVER display source lines in the TUI even when show_note_source is on"
 1223 1429   │    );
 1224 1430   │
@@ -6870,20 +6889,21 @@
      1443 │+│        src_idx < note_idx,
      1444 │+│        "original source line (idx {src_idx}) must appear above the note callout (idx {note_idx})"
      1445 ╰+│[+    ][>);]
-     1446  +│
-     1447  +│    // Layout helper for row must also reflect this distinction
-1228 1448  ~│    let [-callouts_src][+anchored_layout] = state.note_[-callouts][+callout_layout_for_row]([+content_row, ]80);
+1228       -│    let callouts_src = state.note_callouts(80);
 1229       -│    let lines_src = &callouts_src.values().next().unwrap();
 1230       -│    assert!(lines_src.iter().any(|l| l.contains(src.trim())));
 1231       -│    assert!(lines_src.iter().any(|l| l.contains("Feedback on snippet")));
+1232 1446   │
+1233       -│    // Toggle off
+1234       -│    state.toggle_show_source_lines();
+     1447  +│    // Layout helper for row must also reflect this distinction
+     1448  +│    let anchored_layout = state.note_callout_layout_for_row(content_row, 80);
      1449  +│    assert_eq!(anchored_layout.len(), 1);
      1450  +│    assert_eq!(
      1451  +│        anchored_layout[0].1, 1,
      1452  +│        "anchored note callout line count must not include source rows"
      1453  +│    );
-1232 1454   │
-1233       -│    // Toggle off
-1234       -│    state.toggle_show_source_lines();
+     1454  +│
      1455  +│    let banner_layout = state.note_callout_layout_for_row(banner_idx, 80);
 1235 1456 ╭~│    assert!([-!state.show_source_lines][<);]
      1457 │+│        banner_layout

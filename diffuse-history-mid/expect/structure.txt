@@ -128,11 +128,12 @@
   49   64   │[+  ]  ```
   50   65  ~│[+  ]- **Don't**:[- Write inline qualified paths:]
   51   66   │[+  ]  ```rust
+  52       -│  fn process(row: &crate::parse::Row) -> std::collections::HashMap<usize, usize> { ... }
        67  +│    // Root std:: and full inline paths in signatures/bodies
-  52   68 ╭~│[+  ]  fn process[-(row][+_file(path]: &[-crate::parse::Row][+std::path::Path]) -> [+std::io::Result<]std::collections::HashMap<[-usize][+String], [-usize>][+crate::parse::Row>>] {[- ][<...][- ][<}]
-       69 │+│        let content = std::fs::read_to_string(path)?;
-       70 │+│[+        ][>...]
-       71 ╰+│[+    ][>}]
+       68  +│    fn process_file(path: &std::path::Path) -> std::io::Result<std::collections::HashMap<String, crate::parse::Row>> {
+       69  +│        let content = std::fs::read_to_string(path)?;
+       70  +│        ...
+       71  +│    }
   53   72   │[+  ]  ```
   54   73  ~│- **[-Exception][+Exceptions]**: Serde attribute string paths [+and macro invocations ]that require absolute paths (e.g. `#[serde(skip_serializing_if = "std::ops::Not::not")]`).
   55   74   │
@@ -2945,47 +2946,55 @@
   26       -│                  the reflow rules (formatting merges), and the
   27       -│                  brace-anchor (a tail before a closing brace pairs with
   28       -│                  its counterpart in the same function)
+  29       -│  4. merge        produce the *token stream* per mod row: which characters
+  30       -│                  are common, which are struck (deleted), which are filled
+  31       -│                  (added) — computed by a word-level LCS with a long list
+  32       -│                  of hand-tuned rules (see PLAN.md §6)
       279  +│  2. moves        Detect relocated blocks (identical content elsewhere) with block-move rules.
       280  +│  3. cluster      Pair deletions with additions into "mod" rows using Dynamic Programming:
       281  +│                  - Stretch: one deletion across multiple additions.
       282  +│                  - Reverse-Stretch: multiple deletions into one addition.
       283  +│                  - Reflow: merging re-wrapped formatting changes.
       284  +│                  - Anchor Pairing: brace and function delimiter matching.
-  29  285 ╭~│  4. merge[-        produce the *][+ & LCS  Generate ]token stream[-* per mod row]: [-which][+common] characters[+, ][>struck ][+deletions, ][>filled][+ additions.]
-  30      ╰-│[-                  are common, which are ][<struck ][-(deleted), which are ][<filled]
-  31       -│                  (added) — computed by a word-level LCS with a long list
-  32       -│                  of hand-tuned rules (see PLAN.md §6)
-  33       -│```
-  34       -│
+      285  +│  4. merge & LCS  Generate token stream: common characters, struck deletions, filled additions.
+      286  +│  5. syntax       Overlay syntax highlighting profiles (Rust, TS/JS, Python, Go, C/C++, Markdown).
+      287  +│        │
+      288  +│        ▼
+      289  +│  Structured Token-Stream JSON (Renderer-Agnostic Contract)
+  33  290   │```
+  34  291   │
   35       -│The output is **renderer-agnostic**: the token stream describes the
   36       -│semantics of the change, not how to paint it. A renderer decides colors,
   37       -│layout, and interactivity. diffuse ships as a library (embed the
   38       -│pipeline) and a command-line binary (read a diff, emit the token streams
   39       -│as JSON).
-  40       -│
+      292  +│---
+  40  293   │
   41       -│## The two sides
-  42       -│
-  43       -│```
+      294  +│## Workspace Crate Topology
+  42  295   │
+  43  296   │```
   44       -│diffuse (the engine, this crate)
   45       -│   ↓ token-stream JSON (the wire contract)
   46       -│renderer (a TUI — any TUI)
-      286  +│  5. syntax       Overlay syntax highlighting profiles (Rust, TS/JS, Python, Go, C/C++, Markdown).
-      287  +│        │
-      288  +│        ▼
-      289  +│  Structured Token-Stream JSON (Renderer-Agnostic Contract)
-  47  290   │```
-  48  291   │
+      297  +│crates/
+      298  +│├── diffuse/          Top-level facade library and CLI binaries (`diffuse`, `diffuse-harvest`)
+      299  +│├── diffuse-core/     Core diff parsing, DP clustering, sequence alignment, and wire formats
+      300  +│├── diffuse-render/   ANSI terminal stylization, diff color themes, and row rendering
+      301  +│├── diffuse-syntax/   Language profiles, syntax token classification, and markdown fences
+      302  +│└── diffuse-tui/      Interactive terminal review application and state machine
+  47  303   │```
+  48       -│
   49       -│The engine never touches a terminal. It takes a diff and contents, and
   50       -│produces structured rows. The wire contract (input/output schema) is
   51       -│frozen in PLAN.md §2 — renderers are written against the contract, not
   52       -│the internals, so a new renderer (or a redesigned engine) doesn't break
   53       -│the other side.
-      292  +│---
-  54  293   │
+  54  304   │
   55       -│## Layout
-      294  +│## Workspace Crate Topology
-  56  295   │
-  57  296   │```
+      305  +│---
+  56  306   │
+  57       -│```
   58       -│src/              the engine (lib + bin)
   59       -│  lib.rs        the engine API (module tree)
   60       -│  main.rs       the binary: a CLI that reads a diff and emits the token
@@ -2998,11 +3007,7 @@
   67       -│  collapse.rs   the pairing: stretch, reverse-stretch, reflow, ordering
   68       -│  merge.rs      the token-stream merge per row
   69       -│  counts.rs     the add/del/mod/moved counts
-      297  +│crates/
-      298  +│├── diffuse/          Top-level facade library and CLI binaries (`diffuse`, `diffuse-harvest`)
-      299  +│├── diffuse-core/     Core diff parsing, DP clustering, sequence alignment, and wire formats
-      300  +│├── diffuse-render/   ANSI terminal stylization, diff color themes, and row rendering
-  70  301  ~│[-  ][+├── diffuse-syntax/   Language profiles, ]syntax[-.rs     the semantic] token classification[- (keyword, string, …)][+, and markdown fences]
+  70       -│  syntax.rs     the semantic token classification (keyword, string, …)
   71       -│tests/
   72       -│  golden.rs     the acceptance test (two legs)
   73       -│  golden/       the SHARED frozen diff corpus + its locked expected output
@@ -3012,14 +3017,10 @@
   77       -│    review.ts     the whole extension (single file, pi loads it as-is)
   78       -│    bin/diffuse   the BUNDLED diffuse binary (scripts/build-bin.sh)
   79       -│    test/         the unit + golden suites (npm test; npm run test:rust)
-      302  +│└── diffuse-tui/      Interactive terminal review application and state machine
-  80  303   │```
-  81  304   │
-  82       -│## Build & test
-      305  +│---
-      306  +│
+  80       -│```
       307  +│## Development & Verification
-      308  +│
+  81  308   │
+  82       -│## Build & test
       309  +│Diffuse enforces strict test-first discipline and latency budgets:
   83  310   │
   84  311   │```bash
@@ -3398,16 +3399,18 @@
    7       -│> (never fork a second fixture/golden pair).
    8    6   │>
    9    7  ~│> **Backend**: the extension [-runs the][+is a] **[-rust backend][+thin client]** [-— it spawns][+for] the[+ native Rust binary.]
-        8  +│> `/review` stops the pi TUI, resolves the git workspace and arguments, and
-  10    9  ~│> [-diffuse][+spawns the bundled `diffuse`] binary [-BUNDLED with it ](`bin/diffuse`[-, next to review.ts]) [-and][+in interactive TUI mode]
+  10       -│> diffuse binary BUNDLED with it (`bin/diffuse`, next to review.ts) and
   11       -│> renders its token-stream JSON; the byte-identical golden gate passed and
   12       -│> the TS engine is removed.
+        8  +│> `/review` stops the pi TUI, resolves the git workspace and arguments, and
+        9  +│> spawns the bundled `diffuse` binary (`bin/diffuse`) in interactive TUI mode
        10  +│> with `stdio: "inherit"`. On exit, it restarts the pi TUI and notifies note counts.
   13   11   │
   14   12   │Interactive git-diff review for [pi](https://github.com/earendil-works/pi-mono).
   15   13  ~│`/review` opens the working-tree diff in [-a full-screen][+the native diffuse] TUI: [-wrapped hunks with][+syntax-highlighted]
-  16   14 ╭~│[-syntax highlighting, ]word-level [-change marks][+diffs], persistent [-margin ]notes, [-and][>hunk][+/file ][>staging][+, discard checkpoints, editor]
-  17      ╰-│[<hunk][--level git ][<staging][-.]
+  16       -│syntax highlighting, word-level change marks, persistent margin notes, and
+  17       -│hunk-level git staging.
+       14  +│word-level diffs, persistent notes, hunk/file staging, discard checkpoints, editor
        15  +│jump, and interactive fuzzy file finder.
   18   16   │
   19   17   │## Layout
@@ -4311,8 +4314,7 @@
   16   18   │    // is still a move, not a change. Trailing whitespace is NOT stripped —
   17   19   │    // trimming the right side would cause trailing-space cleanup hunks (like
   18   20   │    // `/// ` → `///`) to match across hunks, producing false-positive ≈ moves.
-  19   21 ╭~│    [-let][+fn] key[- = |][+(]t: &str[-|][+)] -> [-String { ][<t.trim_start()][-.to_string() };][+&str {]
-       22 ╰+│[+        ][>t.trim_start()]
+  19       -│    let key = |t: &str| -> String { t.trim_start().to_string() };
   20       -│
   21       -│    let mut counts: HashMap<String, usize> = HashMap::new();
   22       -│    for h in &f.hunks {
@@ -4321,6 +4323,8 @@
   25       -│                *counts.entry(key(&add_line.text)).or_insert(0) += 1;
   26       -│            }
   27       -│        }
+       21  +│    fn key(t: &str) -> &str {
+       22  +│        t.trim_start()
   28   23   │    }
   29   24   │
   30       -│    // All add positions in document order — the TS re-scans the hunks per
@@ -4331,7 +4335,8 @@
        28  +│
   33   29   │    for (hi, h) in f.hunks.iter().enumerate() {
   34   30   │        for (ri, r) in h.rows.iter().enumerate() {
-  35   31  ~│            if [-matches!(r,][+let] Row::Add([-_)][+add_line]) [+= r ]{
+  35       -│            if matches!(r, Row::Add(_)) {
+       31  +│            if let Row::Add(add_line) = r {
        32  +│                let k = key(&add_line.text);
        33  +│                *counts.entry(k).or_insert(0) += 1;
   36   34  ~│                add_[-positions][+by_key.entry(k).or_default()].push((hi, ri));
@@ -4371,9 +4376,9 @@
   57   66   │            let reflow = !t.is_empty()
   58       -│                && f.hunks.iter().any(|h2| {
        67  +│                && add_texts
-  59   68 ╭~│                    [-h2.rows].iter()[<.any][-(|a| {]
-  60   69 │~│[-    ]                    [-matches!][>.any]([-a, Row::Add(][+|&]add_[-line) if][+text|] key([-&]add_[-line.]text) != t && add_[-line.]text.contains([-&]t))[+;]
-  61      ╰-│                    })
+  59   68 ╭~│                    [-h2.rows].iter()[-.any(|a| {]
+  60   69 │~│[-    ]                    [-matches!(a, Row::Add(add_line) if key(&add_line.][+.any(|&add_text| key(add_]text) != t && add_[-line.]text.contains([-&t))][+t][>)][+);]
+  61      ╰-│[-                    }][<)]
   62       -│                });
   63   70   │            if reflow {
   64       -│                continue;
@@ -5365,7 +5370,7 @@
  286  301   │            }
  287  302   │            let del_op = char_slice(del_text, *ds, *de).trim();
  288       -│            let op_chars = del_op.chars().collect::<Vec<char>>();
- 289  303  ~│            let is_compare_op = [-!op_chars.is_empty][+matches!]([+del_op, "<" | ">" | "<=" | ">="])[+;]
+ 289  303  ~│            let is_compare_op = [-!op_chars.is_empty()][+matches!(del_op, "<" | ">" | "<=" | ">=");]
  290       -│                && op_chars.len() <= 2
  291       -│                && (op_chars[0] == '<' || op_chars[0] == '>')
  292       -│                && (op_chars.len() == 1 || op_chars[1] == '=');
@@ -5864,8 +5869,8 @@
   53   56  ~│    assert!([+rs.]is_comment_line("* continuation"[-, false]));
   54   57  ~│    assert!([+py.]is_comment_line("# derive"[-, true]), "py hash comment");
   55      ╭-│[-    ][<assert!(]
-  56   58 │~│[-    ]    [>assert!(]![+rs.]is_comment_line("#[derive]"[-, false]),[+ ][>"rust # is not a comment");]
-  57      │-│[-        ][<"rust # is not a comment"]
+  56      │-│[-        !][<is_comment_line("#[derive]"][-, false][<),]
+  57   58 │~│[-    ]    [>assert!(][+!rs.][>is_comment_line("#[derive]"),][+ ]"rust # is not a comment"[>);]
   58      ╰-│[-    ][<);]
   59   59  ~│    assert!(![+rs.]is_comment_line("let x = 1;"[-, false]));
   60   60   │}
@@ -6125,10 +6130,11 @@
  398  429  ~│    assert_eq!(c[[-1][+0]].new_line(), Some(1));
  399  430   │}
  400  431   │
- 401  432  ~│// [-Wholesale][+Subword] pairs render as [-the -/+ baseline][+mod] rows[-: a WORD-led removal][+ with fine-grained del/add token spans.]
+ 401       -│// Wholesale pairs render as the -/+ baseline rows: a WORD-led removal
  402       -│// landing mid-word is garble — the collapse un-pairs it into the plain
  403       -│// `-` + `+` rows. Meaningful identity = subword still pairs (the
  404       -│// fragment-count mismatches included).
+      432  +│// Subword pairs render as mod rows with fine-grained del/add token spans.
  405  433   │#[test]
  406       -│fn wholesale_pairs_render_as_baseline_rows() {
  407       -│    // The split-word garble: `prefix_~~middle_~~suffix` — must NOT pair.
@@ -6715,18 +6721,17 @@
       144  +│        return;
   53  145  ~│    }[-);]
   54       -│    let mut out = Vec::new();
-  55       -│    let mut last = 0;
-  56       -│    for m in re.find_iter(text) {
-  57       -│        if m.start() > last {
       146  +│
       147  +│    if text.is_ascii() {
-  58  148  ~│[-    ]        let [-seg][+bytes] = [-&]text[-[last..m.start][+.as_bytes]()[-]];
+      148  +│        let bytes = text.as_bytes();
+      149  +│        let len = bytes.len();
+  55  150  ~│[+    ]    let mut [-last][+i] = 0;
+  56       -│    for m in re.find_iter(text) {
+  57       -│        if m.start() > last {
+      151  +│        while i < len {
+  58  152  ~│            let [-seg = &text[last..m.]start[-()]][+ = i];
   59       -│            if !seg.is_empty() {
   60       -│                out.push(seg);
-      149  +│        let len = bytes.len();
-      150  +│        let mut i = 0;
-      151  +│        while i < len {
-      152  +│            let start = i;
       153  +│            let kind = ASCII_KIND[bytes[i] as usize];
       154  +│            match kind {
       155  +│                KIND_DELIM => {
@@ -6763,6 +6768,9 @@
       182  +│        return;
   68  183   │    }
   69       -│    if last < text.len() {
+  70       -│        let seg = &text[last..];
+  71       -│        if !seg.is_empty() {
+  72       -│            out.push(seg);
       184  +│
       185  +│    let mut chars = text.char_indices().peekable();
       186  +│    while let Some(&(start_byte, c)) = chars.peek() {
@@ -6776,9 +6784,7 @@
       194  +│                }
       195  +│            }
       196  +│            let end_byte = chars.peek().map_or(text.len(), |&(i, _)| i);
-  70  197  ~│[+    ]        [-let seg = ][+f(]&text[[-last][+start_byte]..[+end_byte]][+)];
-  71       -│        if !seg.is_empty() {
-  72       -│            out.push(seg);
+      197  +│            f(&text[start_byte..end_byte]);
       198  +│        } else if is_delim_char(c) {
       199  +│            chars.next();
       200  +│            let end_byte = chars.peek().map_or(text.len(), |&(i, _)| i);
@@ -7046,11 +7052,13 @@
       673  +│    }
       674  +│    let stride = m + 1;
       675  +│    let total_len = (n + 1) * stride;
- 411  676  ~│    [+if ]scratch.[-clear][+len]()[-;][+ < total_len {]
+ 411  676  ~│    [+if ]scratch.[-clear();][+len() < total_len {]
  412  677  ~│[+    ]    scratch.resize([-(n + 1) * (m + 1)][+total_len], 0);
       678  +│    }
  413  679  ~│    let dp[+_ptr] = scratch.as_mut_[-slice][+ptr]();
  414       -│    for i in (0..n).rev() {
+ 415       -│        let row = i * (m + 1);
+ 416       -│        let next = row + m + 1;
       680  +│    unsafe {
       681  +│        let mut next_row_ptr = dp_ptr.add(n * stride);
       682  +│        for col in 0..=m {
@@ -7059,8 +7067,7 @@
       685  +│        let mut i = n;
       686  +│        while i > 0 {
       687  +│            i -= 1;
- 415  688  ~│[+    ]        let [+curr_]row[+_ptr] = [+dp_ptr.add(]i * [-(m + 1][+stride]);
- 416       -│        let next = row + m + 1;
+      688  +│            let curr_row_ptr = dp_ptr.add(i * stride);
       689  +│            *curr_row_ptr.add(m) = 0;
  417  690  ~│[+    ]        let ai = [-a[i]][+*a.get_unchecked(i)];
  418       -│        for j in (0..m).rev() {
@@ -7495,7 +7502,8 @@
   24   32 │~│[-    ]    [-toks.into_iter][+let ot][>: Vec<&str>][+ = tokenize_line]([+a]).filter(|t| !t.trim().is_empty()).collect()[+;]
   25      ╰-│    }
   26       -│    let ot = content(tokenize_line(a));
-  27   33  ~│    let nt[+: Vec<&str>] = [-content(]tokenize_line(b)[+.filter(|t| !t.trim().is_empty()).collect(]);
+  27       -│    let nt = content(tokenize_line(b));
+       33  +│    let nt: Vec<&str> = tokenize_line(b).filter(|t| !t.trim().is_empty()).collect();
   28   34   │
   29   35   │    if ot.is_empty() || nt.is_empty() {
   30   36   │        return SimilarityParts {
@@ -7586,9 +7594,11 @@
  128       -│            .filter(|t| !t.trim().is_empty())
  129       -│            .map(std::string::ToString::to_string)
  130       -│            .collect::<Vec<_>>();
- 131  132  ~│        let [+mut ]ids = [-tokens.iter().map(|t| self.intern(t)).collect::<]Vec[-<_>>][+::new]();
- 132  133  ~│        let [+mut ]token_chars = [-tokens.iter().map(|t| char_len(t)).collect::<]Vec[-<_>>][+::new]();
- 133  134  ~│        let [+mut ]chars = [-token_chars.iter().sum()][+0];
+ 131       -│        let ids = tokens.iter().map(|t| self.intern(t)).collect::<Vec<_>>();
+ 132       -│        let token_chars = tokens.iter().map(|t| char_len(t)).collect::<Vec<_>>();
+      132  +│        let mut ids = Vec::new();
+ 133  133 ╭~│        let [<chars =][+mut] token_chars[-.iter().sum][+ = Vec::new]();
+      134 ╰+│[+        let mut ][>chars =][+ 0;]
       135  +│        crate::lcs::for_each_token(text, |t| {
       136  +│            if !t.trim().is_empty() {
       137  +│                tokens.push(t);
