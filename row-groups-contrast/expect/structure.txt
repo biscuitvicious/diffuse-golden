@@ -278,9 +278,9 @@
       347 │+│[+                Row::Del(del][>)]
       348 ╰+│            }
  301  349  ~│            Row::Mod { old_line, new_line } => [-Row::Mod ]{
- 302  350  ~│                [+let mut ]old[-_line:][+ =] DelLine::new(new_line.num, new_line.text.clone())[-,][+;]
+ 302  350  ~│                [-old_line:][+let mut old =] DelLine::new(new_line.num, new_line.text.clone())[-,][+;]
       351  +│                old.group = new_line.group;
- 303  352  ~│                [+let mut ]new[-_line:][+ =] AddLine::with_spans(
+ 303  352  ~│                [-new_line:][+let mut new =] AddLine::with_spans(
  304  353   │                    old_line.num,
  305  354   │                    old_line.text.clone(),
  306  355   │                    new_line.spans.reverse(),

@@ -603,7 +603,7 @@
      2151  +│    let (thumb_off, _) = AppState::scrollbar_thumb_for(track_h, vh, total, scrolled, header_vis)
      2152  +│        .expect("scrollbar must apply");
      2153  +│    let track_row = if thumb_off > 2 { 1 } else { track_h - 2 };
-2153 2154  ~│    let want = AppState::scrollbar_scroll_for_row([+track_h, ]vh, [-max_scroll][+total, header_vis], [-row_relative][+track_row]);
+2153 2154  ~│    let want = AppState::scrollbar_scroll_for_row([-vh, max_scroll, row_relative][+track_h, vh, total, header_vis, track_row]);
 2154 2155   │    state.execute(TuiCommand::MouseClick {
 2155 2156  ~│        row: [-thumb][+track]_row,
 2156 2157   │        col: cw,
@@ -745,7 +745,7 @@
 2227 2313   │            shift: false,
 2228 2314   │        });
 2229       -│        let row_relative = r.saturating_sub(header_offset);
-2230 2315  ~│        let want = AppState::scrollbar_scroll_for_[-row][+offset]([+track_h, ]vh, [-max_scroll][+total, header_vis], [-row_relative][+r]);
+2230 2315  ~│        let want = AppState::scrollbar_scroll_for_[-row][+offset]([-vh, max_scroll, row_relative][+track_h, vh, total, header_vis, r]);
 2231 2316   │        assert_eq!(
 2232 2317   │            state.scroll, want,
 2233 2318   │            "drag to row {r} must follow the formula"
@@ -903,7 +903,7 @@
  397  439   │    // Monotone across the track.
  398  440   │    let mut prev = 0;
  399  441   │    for r in 1..74 {
- 400  442  ~│        let s = AppState::scrollbar_scroll_for_row([-74][+track_h, vh, total], [-2672][+header_vis], r);
+ 400  442  ~│        let s = AppState::scrollbar_scroll_for_row([-74, 2672][+track_h, vh, total, header_vis], r);
  401  443   │        assert!(s >= prev, "mapping must not go backwards at row {r}");
  402  444   │        prev = s;
       445  +│    }

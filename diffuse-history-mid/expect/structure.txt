@@ -17,12 +17,12 @@
   25   24   │
   26   25   │## Engine Development & Specification
   27   26   │
-  28   27  ~│The engine[- port from TypeScript to][+, terminal renderer, and interactive reviewer TUI are all natively implemented in] Rust[- is complete (Phases 1–4 passed with byte-identical equivalence)]. **The Rust implementation is [-now ]the primary engine and canonical specification.**
+  28   27  ~│The engine[- port from TypeScript to Rust is complete (Phases 1–4 passed with byte-identical equivalence)][+, terminal renderer, and interactive reviewer TUI are all natively implemented in Rust]. **The Rust implementation is [-now ]the primary engine and canonical specification.**
   29   28   │
   30   29   │In this active development phase:
   31   30   │
   32   31  ~│- **Rust is the Canonical Reference**: The Rust codebase (`[-src][+crates]/`) is the source of truth for [+all ]engine[+, render, and TUI] behavior.
-  33   32  ~│- **Verification via Test Corpus**: Engine behavior and edge cases are specified and guarded by unit tests (`#[test]` in Rust[-,][+) and the smoke suite in] `[-review.test.ts][+extension/pi/]`[- in TS)].
+  33   32  ~│- **Verification via Test Corpus**: Engine behavior and edge cases are specified and guarded by unit tests (`#[test]` in Rust[-, `review.test.ts][+) and the smoke suite in `extension/pi/]`[- in TS)].
   34   33   │- **Behavior Improvements & Visual Tuning**: Subword boundaries, reflow pairing, move detection, syntax highlighting, and rendering aesthetics are actively refined to deliver the best visual diff experience.
   35   34   │- **Golden Corpus**: `tests/golden/` serves as the acceptance baseline
   36   35   │  (7 frozen corpora). As rendering and subword improvements land, fixtures
@@ -3398,7 +3398,7 @@
    6       -│> frozen corpus is shared: the golden walk reads `../../../tests/golden/`
    7       -│> (never fork a second fixture/golden pair).
    8    6   │>
-   9    7  ~│> **Backend**: the extension [-runs the][+is a] **[-rust backend][+thin client]** [-— it spawns][+for] the[+ native Rust binary.]
+   9    7  ~│> **Backend**: the extension [-runs the **rust backend** — it spawns the][+is a **thin client** for the native Rust binary.]
   10       -│> diffuse binary BUNDLED with it (`bin/diffuse`, next to review.ts) and
   11       -│> renders its token-stream JSON; the byte-identical golden gate passed and
   12       -│> the TS engine is removed.
@@ -3407,7 +3407,7 @@
        10  +│> with `stdio: "inherit"`. On exit, it restarts the pi TUI and notifies note counts.
   13   11   │
   14   12   │Interactive git-diff review for [pi](https://github.com/earendil-works/pi-mono).
-  15   13  ~│`/review` opens the working-tree diff in [-a full-screen][+the native diffuse] TUI: [-wrapped hunks with][+syntax-highlighted]
+  15   13  ~│`/review` opens the working-tree diff in [-a full-screen TUI: wrapped hunks with][+the native diffuse TUI: syntax-highlighted]
   16       -│syntax highlighting, word-level change marks, persistent margin notes, and
   17       -│hunk-level git staging.
        14  +│word-level diffs, persistent notes, hunk/file staging, discard checkpoints, editor
@@ -3424,7 +3424,7 @@
        23  +│src/persistence.ts     # notes database reader for summary notification
        24  +│test/smoke.test.ts     # smoke test verifying binary execution & args
        25  +│scripts/build-bin.sh   # builds & bundles bin/diffuse
-  24   26  ~│scripts/[-check][+install].sh     [-  ]# [-syntax-check][+installs] the extension [-(parse only)][+into ~/.pi/agent/extensions/]
+  24   26  ~│scripts/[-check.sh       # syntax-check][+install.sh     # installs] the extension [-(parse only)][+into ~/.pi/agent/extensions/]
   25       -│scripts/test.sh        # run the unit suite
   26   27   │```
   27       -│
@@ -4331,7 +4331,7 @@
   31       -│    // del; precomputing keeps the same "first un-moved add" semantics.
        25  +│    let mut counts: FxHashMap<&str, usize> = FxHashMap::default();
        26  +│    let mut add_by_key: FxHashMap<&str, Vec<RowPos>> = FxHashMap::default();
-  32   27  ~│    let mut add_[-positions][+texts]: Vec[-<RowPos][+<&str]> = Vec::new();
+  32   27  ~│    let mut add_[-positions: Vec<RowPos][+texts: Vec<&str]> = Vec::new();
        28  +│
   33   29   │    for (hi, h) in f.hunks.iter().enumerate() {
   34   30   │        for (ri, r) in h.rows.iter().enumerate() {
@@ -4572,7 +4572,7 @@
  155  187   │        "Two hunks separated by only 2 lines (gap < 2*budget) must merge into 1 contiguous hunk"
  156  188   │    );
  157  189  ~│    assert_eq!(f.hunks[0].old_start, [-10][+5]);[+ // expanded leading context (line 11 - 6 = line 5)]
- 158  190  ~│    assert_eq!(f.hunks[0].rows.len(), [-8][+18]); // lines [-10][+5]..=[-17][+22 (6 above + mod11 + ctx12..15 + mod16 + 6 below)]
+ 158  190  ~│    assert_eq!(f.hunks[0].rows.len(), [-8); // lines 10..=17][+18); // lines 5..=22 (6 above + mod11 + ctx12..15 + mod16 + 6 below)]
  159  191   │}
  160  192   │
  161  193   │#[test]
@@ -5985,10 +5985,10 @@
  152  155   │// `Some(result)` before the `}` — not the mid-block `return None;`.
  153  156   │#[test]
  154  157   │fn brace_anchor_none_some_result() {
- 155  158  ~│    let mut old_content: Vec[-<String][+<&str]> = [-Vec::new()][+vec![""; 130]];
+ 155  158  ~│    let mut old_content: Vec[-<String> = Vec::new()][+<&str> = vec![""; 130]];
  156       -│    old_content.resize(130, String::new());
  157  159  ~│    old_content[113] = "    }"[-.to_string()]; // the fn's closing brace after the del
- 158  160  ~│    let mut new_content: Vec[-<String][+<&str]> = [-Vec::new()][+vec![""; 320]];
+ 158  160  ~│    let mut new_content: Vec[-<String> = Vec::new()][+<&str> = vec![""; 320]];
  159       -│    new_content.resize(320, String::new());
  160  161  ~│    new_content[155] = "    }"[-.to_string()]; // the fn's closing brace after Some(result)
  161  162  ~│    new_content[299] = "        None"[-.to_string()]; // a verbatim None elsewhere
@@ -6077,8 +6077,8 @@
  281  319   │#[test]
  282  320   │fn modified_pair_absorbs_section_and_reflow() {
  283  321   │    let mut f = file(vec![hunk(vec![
- 284  322  ~│        row(RowKind::Del, "[+let ]old[- one][+_value = calculate();]", None, Some(1)),
- 285  323  ~│        row(RowKind::Add, "[+let ]new[- one][+_value = calculate();]", Some(1), None),
+ 284  322  ~│        row(RowKind::Del, "[-old one][+let old_value = calculate();]", None, Some(1)),
+ 285  323  ~│        row(RowKind::Add, "[-new one][+let new_value = calculate();]", Some(1), None),
  286  324   │        row(RowKind::Add, "extra line", Some(2), None),
  287  325   │        row(RowKind::Add, "", Some(3), None), // section break
  288  326   │        row(RowKind::Del, "moved line", None, Some(4)),
@@ -6125,7 +6125,7 @@
  394       -│        "all seven split lines survive"
       426  +│        "subsequent lines are subword-expanded additions"
  395  427   │    );
- 396  428  ~│    assert_eq!(c[0].kind(), RowKind::[-Del][+Mod], "[-removal][+mod] leads the [+expansion ]block");
+ 396  428  ~│    assert_eq!(c[0].kind(), RowKind::[-Del, "removal][+Mod, "mod] leads the [+expansion ]block");
  397       -│    assert_eq!(c[1].kind(), RowKind::Add);
  398  429  ~│    assert_eq!(c[[-1][+0]].new_line(), Some(1));
  399  430   │}
@@ -6209,7 +6209,7 @@
       556  +│    old_content[113] = "    }";
       557  +│    let mut new_content = vec![""; 200];
       558  +│    new_content[155] = "    }";
- 537  559  ~│    let c = collapse_hunk_rows(&h3, [-false][+Some(&old_content)], [-None][+Some(&new_content)], None);
+ 537  559  ~│    let c = collapse_hunk_rows(&h3, [-false, None][+Some(&old_content), Some(&new_content)], None);
  538  560   │    let mod3 = c
  539  561   │        .iter()
  540  562   │        .find(|r| r.kind() == RowKind::Mod)
@@ -6384,10 +6384,10 @@
  983  976   │        ),
  984  977   │        row(RowKind::Add, "    }", Some(1061), None),
  985  978   │    ]);
- 986  979  ~│    let mut old_content: Vec[-<String][+<&str]> = [-Vec::new()][+vec![""; 1030]];
+ 986  979  ~│    let mut old_content: Vec[-<String> = Vec::new()][+<&str> = vec![""; 1030]];
  987       -│    old_content.resize(1030, String::new());
  988  980  ~│    old_content[1023] = "    }"[-.to_string()];
- 989  981  ~│    let mut new_content: Vec[-<String][+<&str]> = [-Vec::new()][+vec![""; 20]];
+ 989  981  ~│    let mut new_content: Vec[-<String> = Vec::new()][+<&str> = vec![""; 20]];
  990       -│    new_content.resize(20, String::new());
  991      ╭-│[-    ][<new_content[8] =]
  992  982 ╰~│[-    ]    [>new_content[8] =][+ ]"    pub fn get(&self, guest_path: &Path) -> Option<&dyn Filesystem> {"[-.to_string()];
@@ -6513,7 +6513,7 @@
      1239  +│        "released blank is context"
      1240  +│    );
 1245 1241  ~│    assert_eq!(collapsed[-.last().unwrap()][+[6]].new_line(), Some([-1067][+1062]));
-1246 1242  ~│    assert_eq!(collapsed[-.last().unwrap().text][+[7].kind](), [-""][+RowKind::Add]);
+1246 1242  ~│    assert_eq!(collapsed[-.last().unwrap().text(), ""][+[7].kind(), RowKind::Add]);
 1247 1243 ╭~│    assert_eq!(collapsed[[-collapsed.len() - 2][+7]].[-text][+new_line](), [-"    }][<");][+Some(1063));]
      1244 ╰+│[+    assert_eq!(collapsed[10].kind(), RowKind::Add, "absorbed brace is add][>");]
 1248 1245  ~│    assert_eq!(collapsed[[-collapsed.len() - 2][+10]].new_line(), Some(1066));
@@ -7259,7 +7259,7 @@
  192  193   │// `*italic*`, `~~strike~~`, `[link](url)`. Doc comments (`///`, `//!`) ARE
  193  194   │// markdown — full emphasis. The split lives in
  194  195   │// `tokenize_comment_with_backticks`.
- 195  196  ~│fn colors_of[+<'a>](text: &[+'a ]str, profile: Option<&LangProfile>) -> Vec<([-String][+&'static str], [-String][+&'a str])> {
+ 195  196  ~│fn colors_of[+<'a>](text: &[+'a ]str, profile: Option<&LangProfile>) -> Vec<([-String, String][+&'static str, &'a str])> {
  196  197   │    classify_tokens(text, profile)
  197  198   │        .into_iter()
  198  199   │        .map(|t| (t.color, t.text))

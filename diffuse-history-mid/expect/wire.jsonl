@@ -17,12 +17,12 @@
 {"t":"row","k":"ctx","ol":25,"nl":24}
 {"t":"row","k":"ctx","ol":26,"nl":25,"r":[[" ",["##","dlm"],[" "],["Engine Development & Specification","dlm",1]]]}
 {"t":"row","k":"ctx","ol":27,"nl":26}
-{"t":"row","k":"mod","ol":28,"nl":27,"r":[[" ",["The engine"]],["-",[" port from TypeScript to"]],["+",[", terminal renderer, and interactive reviewer TUI are all natively implemented in"]],[" ",[" Rust"]],["-",[" is complete (Phases 1–4 passed with byte-identical equivalence)"]],[" ",[". "],["**","dlm"],["The Rust implementation is ","bold",1]],["-",["now "]],[" ",["the primary engine and canonical specification.","bold",1],["**","dlm"]]]}
+{"t":"row","k":"mod","ol":28,"nl":27,"r":[[" ",["The engine"]],["-",[" port from TypeScript to Rust is complete (Phases 1–4 passed with byte-identical equivalence)"]],["+",[", terminal renderer, and interactive reviewer TUI are all natively implemented in Rust"]],[" ",[". "],["**","dlm"],["The Rust implementation is ","bold",1]],["-",["now "]],[" ",["the primary engine and canonical specification.","bold",1],["**","dlm"]]]}
 {"t":"row","k":"ctx","ol":29,"nl":28}
 {"t":"row","k":"ctx","ol":30,"nl":29,"r":[[" ",["In this active development phase:"]]]}
 {"t":"row","k":"ctx","ol":31,"nl":30}
 {"t":"row","k":"mod","ol":32,"nl":31,"r":[[" ",["- **","dlm"],["Rust is the Canonical Reference","bold",1],["**","dlm"],[": The Rust codebase ("],["`","dlm"]],["-",["src"]],["+",["crates","cde"]],[" ",["/","cde"],["`","dlm"],[") is the source of truth for "]],["+",["all "]],[" ",["engine"]],["+",[", render, and TUI"]],[" ",[" behavior."]]]}
-{"t":"row","k":"mod","ol":33,"nl":32,"r":[[" ",["- **","dlm"],["Verification via Test Corpus","bold",1],["**","dlm"],[": Engine behavior and edge cases are specified and guarded by unit tests ("],["`","dlm"],["#[test]","cde"],["`","dlm"],[" in Rust"]],["-",[","]],["+",[") and the smoke suite in"]],[" ",[" "],["`","dlm"]],["-",["review.test.ts"]],["+",["extension/pi/","cde"]],[" ",["`","dlm"]],["-",[" in TS)"]],[" ",["."]]]}
+{"t":"row","k":"mod","ol":33,"nl":32,"r":[[" ",["- **","dlm"],["Verification via Test Corpus","bold",1],["**","dlm"],[": Engine behavior and edge cases are specified and guarded by unit tests ("],["`","dlm"],["#[test]","cde"],["`","dlm"],[" in Rust"]],["-",[", `review.test.ts"]],["+",[") and the smoke suite in "],["`","dlm"],["extension/pi/","cde"]],[" ",["`","dlm"]],["-",[" in TS)"]],[" ",["."]]]}
 {"t":"row","k":"ctx","ol":34,"nl":33,"r":[[" ",["- **","dlm"],["Behavior Improvements & Visual Tuning","bold",1],["**","dlm"],[": Subword boundaries, reflow pairing, move detection, syntax highlighting, and rendering aesthetics are actively refined to deliver the best visual diff experience."]]]}
 {"t":"row","k":"ctx","ol":35,"nl":34,"r":[[" ",["- **","dlm"],["Golden Corpus","bold",1],["**","dlm"],[": "],["`","dlm"],["tests/golden/","cde"],["`","dlm"],[" serves as the acceptance baseline"]]]}
 {"t":"row","k":"ctx","ol":36,"nl":35,"r":[[" ",["  (7 frozen corpora). As rendering and subword improvements land, fixtures"]]]}
@@ -3398,7 +3398,7 @@
 {"t":"row","k":"del","ol":6,"r":[["-",["> frozen corpus is shared: the golden walk reads `../../../tests/golden/`"]]]}
 {"t":"row","k":"del","ol":7,"r":[["-",["> (never fork a second fixture/golden pair)."]]]}
 {"t":"row","k":"ctx","ol":8,"nl":6,"r":[[" ",[">","dlm"]]]}
-{"t":"row","k":"mod","ol":9,"nl":7,"r":[[" ",["> **","dlm"],["Backend","bold",1],["**","dlm"],[": the extension "]],["-",["runs the"]],["+",["is a"]],[" ",[" "],["**","dlm"]],["-",["rust backend"]],["+",["thin client","bold",1]],[" ",["**","dlm"],[" "]],["-",["— it spawns"]],["+",["for"]],[" ",[" the"]],["+",[" native Rust binary."]]]}
+{"t":"row","k":"mod","ol":9,"nl":7,"r":[[" ",["> **","dlm"],["Backend","bold",1],["**","dlm"],[": the extension "]],["-",["runs the **rust backend** — it spawns the"]],["+",["is a "],["**","dlm"],["thin client","bold",1],["**","dlm"],[" for the native Rust binary."]]]}
 {"t":"row","k":"del","ol":10,"r":[["-",["> diffuse binary BUNDLED with it (`bin/diffuse`, next to review.ts) and"]]]}
 {"t":"row","k":"del","ol":11,"r":[["-",["> renders its token-stream JSON; the byte-identical golden gate passed and"]]]}
 {"t":"row","k":"del","ol":12,"r":[["-",["> the TS engine is removed."]]]}
@@ -3407,7 +3407,7 @@
 {"t":"row","k":"add","nl":10,"r":[["+",["> ","dlm"],["with "],["`","dlm"],["stdio: \"inherit\"","cde"],["`","dlm"],[". On exit, it restarts the pi TUI and notifies note counts."]]]}
 {"t":"row","k":"ctx","ol":13,"nl":11}
 {"t":"row","k":"ctx","ol":14,"nl":12,"r":[[" ",["Interactive git-diff review for "],["[","dlm"],["pi","lnk",4],["](","dlm"],["https://github.com/earendil-works/pi-mono","url",4],[")","dlm"],["."]]]}
-{"t":"row","k":"mod","ol":15,"nl":13,"r":[[" ",["`","dlm"],["/review","cde"],["`","dlm"],[" opens the working-tree diff in "]],["-",["a full-screen"]],["+",["the native diffuse"]],[" ",[" TUI: "]],["-",["wrapped hunks with"]],["+",["syntax-highlighted"]]]}
+{"t":"row","k":"mod","ol":15,"nl":13,"r":[[" ",["`","dlm"],["/review","cde"],["`","dlm"],[" opens the working-tree diff in "]],["-",["a full-screen TUI: wrapped hunks with"]],["+",["the native diffuse TUI: syntax-highlighted"]]]}
 {"t":"row","k":"del","ol":16,"r":[["-",["syntax highlighting, word-level change marks, persistent margin notes, and"]]]}
 {"t":"row","k":"del","ol":17,"r":[["-",["hunk-level git staging."]]]}
 {"t":"row","k":"add","nl":14,"r":[["+",["word-level diffs, persistent notes, hunk/file staging, discard checkpoints, editor"]]]}
@@ -3424,7 +3424,7 @@
 {"t":"row","k":"add","nl":23,"r":[["+",["src/persistence.ts     # notes database reader for summary notification"]]]}
 {"t":"row","k":"add","nl":24,"r":[["+",["test/smoke.test.ts     # smoke test verifying binary execution & args"]]]}
 {"t":"row","k":"add","nl":25,"r":[["+",["scripts/build-bin.sh   # builds & bundles bin/diffuse"]]]}
-{"t":"row","k":"mod","ol":24,"nl":26,"r":[[" ",["scripts/"]],["-",["check"]],["+",["install"]],[" ",[".sh     "]],["-",["  "]],[" ",["# "]],["-",["syntax-check"]],["+",["installs"]],[" ",[" the extension "]],["-",["(parse only)"]],["+",["into ~/.pi/agent/extensions/"]]]}
+{"t":"row","k":"mod","ol":24,"nl":26,"r":[[" ",["scripts/"]],["-",["check.sh       # syntax-check"]],["+",["install.sh     # installs"]],[" ",[" the extension "]],["-",["(parse only)"]],["+",["into ~/.pi/agent/extensions/"]]]}
 {"t":"row","k":"del","ol":25,"r":[["-",["scripts/test.sh        # run the unit suite"]]]}
 {"t":"row","k":"ctx","ol":26,"nl":27,"r":[[" ",["```","fbd"]]]}
 {"t":"row","k":"del","ol":27}
@@ -4331,7 +4331,7 @@
 {"t":"row","k":"del","ol":31,"r":[["-",["    // del; precomputing keeps the same \"first un-moved add\" semantics."]]]}
 {"t":"row","k":"add","nl":25,"r":[["+",["    "],["let mut ","kw"],["counts"],[": ","op"],["FxHashMap","ty"],["<&","op"],["str","ty"],[", ","op"],["usize","ty"],["> = ","op"],["FxHashMap","ty"],["::","op"],["default","fn"],["();","op"]]]}
 {"t":"row","k":"add","nl":26,"r":[["+",["    "],["let mut ","kw"],["add_by_key"],[": ","op"],["FxHashMap","ty"],["<&","op"],["str","ty"],[", ","op"],["Vec","ty"],["<","op"],["RowPos","ty"],[">> = ","op"],["FxHashMap","ty"],["::","op"],["default","fn"],["();","op"]]]}
-{"t":"row","k":"mod","ol":32,"nl":27,"r":[[" ",["    "],["let mut","kw"],[" add_"]],["-",["positions"]],["+",["texts"]],[" ",[": ","op"],["Vec","ty"]],["-",["<RowPos"]],["+",["<&","op"],["str","ty"]],[" ",["> = ","op"],["Vec","ty"],["::","op"],["new","fn"],["();","op"]]]}
+{"t":"row","k":"mod","ol":32,"nl":27,"r":[[" ",["    "],["let mut","kw"],[" add_"]],["-",["positions: Vec<RowPos"]],["+",["texts"],[": ","op"],["Vec","ty"],["<&","op"],["str","ty"]],[" ",["> = ","op"],["Vec","ty"],["::","op"],["new","fn"],["();","op"]]]}
 {"t":"row","k":"add","nl":28}
 {"t":"row","k":"ctx","ol":33,"nl":29,"r":[[" ",["    "],["for ","kw"],["(","op"],["hi"],[", ","op"],["h"],[") ","op"],["in ","kw"],["f"],[".","op"],["hunks"],[".","op"],["iter","fn"],["().","op"],["enumerate","fn"],["() {","op"]]]}
 {"t":"row","k":"ctx","ol":34,"nl":30,"r":[[" ",["        "],["for ","kw"],["(","op"],["ri"],[", ","op"],["r"],[") ","op"],["in ","kw"],["h"],[".","op"],["rows"],[".","op"],["iter","fn"],["().","op"],["enumerate","fn"],["() {","op"]]]}
@@ -4572,7 +4572,7 @@
 {"t":"row","k":"ctx","ol":155,"nl":187,"r":[[" ",["        "],["\"Two hunks separated by only 2 lines (gap < 2*budget) must merge into 1 contiguous hunk\"","str"]]]}
 {"t":"row","k":"ctx","ol":156,"nl":188,"r":[[" ",["    "],[");","op"]]]}
 {"t":"row","k":"mod","ol":157,"nl":189,"r":[[" ",["    assert_eq"],["!(","op"],["f"],[".","op"],["hunks"],["[","op"],["0","num"],["].","op"],["old_start"],[", ","op"]],["-",["10"]],["+",["5","num"]],[" ",[");","op"]],["+",[" "],["// expanded leading context (line 11 - 6 = line 5)","com"]]]}
-{"t":"row","k":"mod","ol":158,"nl":190,"r":[[" ",["    assert_eq"],["!(","op"],["f"],[".","op"],["hunks"],["[","op"],["0","num"],["].","op"],["rows"],[".","op"],["len","fn"],["(), ","op"]],["-",["8"]],["+",["18","num"]],[" ",["); ","op"],["// lines ","com"]],["-",["10"]],["+",["5","com"]],[" ",["..=","com"]],["-",["17"]],["+",["22 (6 above + mod11 + ctx12..15 + mod16 + 6 below)","com"]]]}
+{"t":"row","k":"mod","ol":158,"nl":190,"r":[[" ",["    assert_eq"],["!(","op"],["f"],[".","op"],["hunks"],["[","op"],["0","num"],["].","op"],["rows"],[".","op"],["len","fn"],["(), ","op"]],["-",["8); // lines 10..=17"]],["+",["18","num"],["); ","op"],["// lines 5..=22 (6 above + mod11 + ctx12..15 + mod16 + 6 below)","com"]]]}
 {"t":"row","k":"ctx","ol":159,"nl":191,"r":[[" ",["}","op"]]]}
 {"t":"row","k":"ctx","ol":160,"nl":192}
 {"t":"row","k":"ctx","ol":161,"nl":193,"r":[[" ",["#[","op"],["test"],["]","op"]]]}
@@ -5985,10 +5985,10 @@
 {"t":"row","k":"ctx","ol":152,"nl":155,"r":[[" ",["// ","com"],["`","dlm"],["Some","ty"],["(","op"],["result"],[")","op"],["`","dlm"],[" before the ","com"],["`","dlm"],["}","op"],["`","dlm"],[" — not the mid-block ","com"],["`","dlm"],["return ","kw"],["None","ty"],[";","op"],["`","dlm"],[".","com"]]]}
 {"t":"row","k":"ctx","ol":153,"nl":156,"r":[[" ",["#[","op"],["test"],["]","op"]]]}
 {"t":"row","k":"ctx","ol":154,"nl":157,"r":[[" ",["fn ","kw"],["brace_anchor_none_some_result","fn"],["() {","op"]]]}
-{"t":"row","k":"mod","ol":155,"nl":158,"r":[[" ",["    "],["let mut","kw"],[" old_content"],[": ","op"],["Vec","ty"]],["-",["<String"]],["+",["<&","op"],["str","ty"]],[" ",["> = ","op"]],["-",["Vec::new()"]],["+",["vec"],["![","op"],["\"\"","str"],["; ","op"],["130","num"],["]","op"]],[" ",[";","op"]]]}
+{"t":"row","k":"mod","ol":155,"nl":158,"r":[[" ",["    "],["let mut","kw"],[" old_content"],[": ","op"],["Vec","ty"]],["-",["<String> = Vec::new()"]],["+",["<&","op"],["str","ty"],["> =","op"],[" vec"],["![","op"],["\"\"","str"],["; ","op"],["130","num"],["]","op"]],[" ",[";","op"]]]}
 {"t":"row","k":"del","ol":156,"r":[["-",["    old_content.resize(130, String::new());"]]]}
 {"t":"row","k":"mod","ol":157,"nl":159,"r":[[" ",["    old_content"],["[","op"],["113","num"],["] = ","op"],["\"    }\"","str"]],["-",[".to_string()"]],[" ",["; ","op"],["// the fn's closing brace after the del","com"]]]}
-{"t":"row","k":"mod","ol":158,"nl":160,"r":[[" ",["    "],["let mut","kw"],[" new_content"],[": ","op"],["Vec","ty"]],["-",["<String"]],["+",["<&","op"],["str","ty"]],[" ",["> = ","op"]],["-",["Vec::new()"]],["+",["vec"],["![","op"],["\"\"","str"],["; ","op"],["320","num"],["]","op"]],[" ",[";","op"]]]}
+{"t":"row","k":"mod","ol":158,"nl":160,"r":[[" ",["    "],["let mut","kw"],[" new_content"],[": ","op"],["Vec","ty"]],["-",["<String> = Vec::new()"]],["+",["<&","op"],["str","ty"],["> =","op"],[" vec"],["![","op"],["\"\"","str"],["; ","op"],["320","num"],["]","op"]],[" ",[";","op"]]]}
 {"t":"row","k":"del","ol":159,"r":[["-",["    new_content.resize(320, String::new());"]]]}
 {"t":"row","k":"mod","ol":160,"nl":161,"r":[[" ",["    new_content"],["[","op"],["155","num"],["] = ","op"],["\"    }\"","str"]],["-",[".to_string()"]],[" ",["; ","op"],["// the fn's closing brace after Some(result)","com"]]]}
 {"t":"row","k":"mod","ol":161,"nl":162,"r":[[" ",["    new_content"],["[","op"],["299","num"],["] = ","op"],["\"        None\"","str"]],["-",[".to_string()"]],[" ",["; ","op"],["// a verbatim None elsewhere","com"]]]}
@@ -6077,8 +6077,8 @@
 {"t":"row","k":"ctx","ol":281,"nl":319,"r":[[" ",["#[","op"],["test"],["]","op"]]]}
 {"t":"row","k":"ctx","ol":282,"nl":320,"r":[[" ",["fn ","kw"],["modified_pair_absorbs_section_and_reflow","fn"],["() {","op"]]]}
 {"t":"row","k":"ctx","ol":283,"nl":321,"r":[[" ",["    "],["let mut ","kw"],["f "],["= ","op"],["file","fn"],["(","op"],["vec"],["![","op"],["hunk","fn"],["(","op"],["vec"],["![","op"]]]}
-{"t":"row","k":"mod","ol":284,"nl":322,"r":[[" ",["        "],["row","fn"],["(","op"],["RowKind","ty"],["::","op"],["Del","ty"],[", ","op"],["\"","str"]],["+",["let ","str"]],[" ",["old","str"]],["-",[" one"]],["+",["_value = calculate();","str"]],[" ",["\"","str"],[", ","op"],["None","ty"],[", ","op"],["Some","ty"],["(","op"],["1","num"],[")),","op"]]]}
-{"t":"row","k":"mod","ol":285,"nl":323,"r":[[" ",["        "],["row","fn"],["(","op"],["RowKind","ty"],["::","op"],["Add","ty"],[", ","op"],["\"","str"]],["+",["let ","str"]],[" ",["new","str"]],["-",[" one"]],["+",["_value = calculate();","str"]],[" ",["\"","str"],[", ","op"],["Some","ty"],["(","op"],["1","num"],["), ","op"],["None","ty"],["),","op"]]]}
+{"t":"row","k":"mod","ol":284,"nl":322,"r":[[" ",["        "],["row","fn"],["(","op"],["RowKind","ty"],["::","op"],["Del","ty"],[", ","op"],["\"","str"]],["-",["old one"]],["+",["let old_value = calculate();","str"]],[" ",["\"","str"],[", ","op"],["None","ty"],[", ","op"],["Some","ty"],["(","op"],["1","num"],[")),","op"]]]}
+{"t":"row","k":"mod","ol":285,"nl":323,"r":[[" ",["        "],["row","fn"],["(","op"],["RowKind","ty"],["::","op"],["Add","ty"],[", ","op"],["\"","str"]],["-",["new one"]],["+",["let new_value = calculate();","str"]],[" ",["\"","str"],[", ","op"],["Some","ty"],["(","op"],["1","num"],["), ","op"],["None","ty"],["),","op"]]]}
 {"t":"row","k":"ctx","ol":286,"nl":324,"r":[[" ",["        "],["row","fn"],["(","op"],["RowKind","ty"],["::","op"],["Add","ty"],[", ","op"],["\"extra line\"","str"],[", ","op"],["Some","ty"],["(","op"],["2","num"],["), ","op"],["None","ty"],["),","op"]]]}
 {"t":"row","k":"ctx","ol":287,"nl":325,"r":[[" ",["        "],["row","fn"],["(","op"],["RowKind","ty"],["::","op"],["Add","ty"],[", ","op"],["\"\"","str"],[", ","op"],["Some","ty"],["(","op"],["3","num"],["), ","op"],["None","ty"],["), ","op"],["// section break","com"]]]}
 {"t":"row","k":"ctx","ol":288,"nl":326,"r":[[" ",["        "],["row","fn"],["(","op"],["RowKind","ty"],["::","op"],["Del","ty"],[", ","op"],["\"moved line\"","str"],[", ","op"],["None","ty"],[", ","op"],["Some","ty"],["(","op"],["4","num"],[")),","op"]]]}
@@ -6125,7 +6125,7 @@
 {"t":"row","k":"del","ol":394,"r":[["-",["        \"all seven split lines survive\""]]]}
 {"t":"row","k":"add","nl":426,"r":[["+",["        "],["\"subsequent lines are subword-expanded additions\"","str"]]]}
 {"t":"row","k":"ctx","ol":395,"nl":427,"r":[[" ",["    "],[");","op"]]]}
-{"t":"row","k":"mod","ol":396,"nl":428,"r":[[" ",["    assert_eq"],["!(","op"],["c"],["[","op"],["0","num"],["].","op"],["kind","fn"],["(), ","op"],["RowKind","ty"],["::","op"]],["-",["Del"]],["+",["Mod","ty"]],[" ",[", ","op"],["\"","str"]],["-",["removal"]],["+",["mod","str"]],[" ",[" leads the ","str"]],["+",["expansion ","str"]],[" ",["block\"","str"],[");","op"]]]}
+{"t":"row","k":"mod","ol":396,"nl":428,"r":[[" ",["    assert_eq"],["!(","op"],["c"],["[","op"],["0","num"],["].","op"],["kind","fn"],["(), ","op"],["RowKind","ty"],["::","op"]],["-",["Del, \"removal"]],["+",["Mod","ty"],[", ","op"],["\"mod","str"]],[" ",[" leads the ","str"]],["+",["expansion ","str"]],[" ",["block\"","str"],[");","op"]]]}
 {"t":"row","k":"del","ol":397,"r":[["-",["    assert_eq!(c[1].kind(), RowKind::Add);"]]]}
 {"t":"row","k":"mod","ol":398,"nl":429,"r":[[" ",["    assert_eq"],["!(","op"],["c"],["[","op"]],["-",["1"]],["+",["0","num"]],[" ",["].","op"],["new_line","fn"],["(), ","op"],["Some","ty"],["(","op"],["1","num"],["));","op"]]]}
 {"t":"row","k":"ctx","ol":399,"nl":430,"r":[[" ",["}","op"]]]}
@@ -6209,7 +6209,7 @@
 {"t":"row","k":"add","nl":556,"r":[["+",["    old_content"],["[","op"],["113","num"],["] = ","op"],["\"    }\"","str"],[";","op"]]]}
 {"t":"row","k":"add","nl":557,"r":[["+",["    "],["let mut ","kw"],["new_content "],["= ","op"],["vec"],["![","op"],["\"\"","str"],["; ","op"],["200","num"],["];","op"]]]}
 {"t":"row","k":"add","nl":558,"r":[["+",["    new_content"],["[","op"],["155","num"],["] = ","op"],["\"    }\"","str"],[";","op"]]]}
-{"t":"row","k":"mod","ol":537,"nl":559,"r":[[" ",["    "],["let","kw"],[" c "],["= ","op"],["collapse_hunk_rows","fn"],["(&","op"],["h3"],[", ","op"]],["-",["false"]],["+",["Some","ty"],["(&","op"],["old_content"],[")","op"]],[" ",[", ","op"]],["-",["None"]],["+",["Some","ty"],["(&","op"],["new_content"],[")","op"]],[" ",[", ","op"],["None","ty"],[");","op"]]]}
+{"t":"row","k":"mod","ol":537,"nl":559,"r":[[" ",["    "],["let","kw"],[" c "],["= ","op"],["collapse_hunk_rows","fn"],["(&","op"],["h3"],[", ","op"]],["-",["false, None"]],["+",["Some","ty"],["(&","op"],["old_content"],["), ","op"],["Some","ty"],["(&","op"],["new_content"],[")","op"]],[" ",[", ","op"],["None","ty"],[");","op"]]]}
 {"t":"row","k":"ctx","ol":538,"nl":560,"r":[[" ",["    "],["let ","kw"],["mod3 "],["= ","op"],["c"]]]}
 {"t":"row","k":"ctx","ol":539,"nl":561,"r":[[" ",["        "],[".","op"],["iter","fn"],["()","op"]]]}
 {"t":"row","k":"ctx","ol":540,"nl":562,"r":[[" ",["        "],[".","op"],["find","fn"],["(|","op"],["r"],["| ","op"],["r"],[".","op"],["kind","fn"],["() == ","op"],["RowKind","ty"],["::","op"],["Mod","ty"],[")","op"]]]}
@@ -6384,10 +6384,10 @@
 {"t":"row","k":"ctx","ol":983,"nl":976,"r":[[" ",["        "],["),","op"]]]}
 {"t":"row","k":"ctx","ol":984,"nl":977,"r":[[" ",["        "],["row","fn"],["(","op"],["RowKind","ty"],["::","op"],["Add","ty"],[", ","op"],["\"    }\"","str"],[", ","op"],["Some","ty"],["(","op"],["1061","num"],["), ","op"],["None","ty"],["),","op"]]]}
 {"t":"row","k":"ctx","ol":985,"nl":978,"r":[[" ",["    "],["]);","op"]]]}
-{"t":"row","k":"mod","ol":986,"nl":979,"r":[[" ",["    "],["let mut","kw"],[" old_content"],[": ","op"],["Vec","ty"]],["-",["<String"]],["+",["<&","op"],["str","ty"]],[" ",["> = ","op"]],["-",["Vec::new()"]],["+",["vec"],["![","op"],["\"\"","str"],["; ","op"],["1030","num"],["]","op"]],[" ",[";","op"]]]}
+{"t":"row","k":"mod","ol":986,"nl":979,"r":[[" ",["    "],["let mut","kw"],[" old_content"],[": ","op"],["Vec","ty"]],["-",["<String> = Vec::new()"]],["+",["<&","op"],["str","ty"],["> =","op"],[" vec"],["![","op"],["\"\"","str"],["; ","op"],["1030","num"],["]","op"]],[" ",[";","op"]]]}
 {"t":"row","k":"del","ol":987,"r":[["-",["    old_content.resize(1030, String::new());"]]]}
 {"t":"row","k":"mod","ol":988,"nl":980,"r":[[" ",["    old_content"],["[","op"],["1023","num"],["] = ","op"],["\"    }\"","str"]],["-",[".to_string()"]],[" ",[";","op"]]]}
-{"t":"row","k":"mod","ol":989,"nl":981,"r":[[" ",["    "],["let mut","kw"],[" new_content"],[": ","op"],["Vec","ty"]],["-",["<String"]],["+",["<&","op"],["str","ty"]],[" ",["> = ","op"]],["-",["Vec::new()"]],["+",["vec"],["![","op"],["\"\"","str"],["; ","op"],["20","num"],["]","op"]],[" ",[";","op"]]]}
+{"t":"row","k":"mod","ol":989,"nl":981,"r":[[" ",["    "],["let mut","kw"],[" new_content"],[": ","op"],["Vec","ty"]],["-",["<String> = Vec::new()"]],["+",["<&","op"],["str","ty"],["> =","op"],[" vec"],["![","op"],["\"\"","str"],["; ","op"],["20","num"],["]","op"]],[" ",[";","op"]]]}
 {"t":"row","k":"del","ol":990,"r":[["-",["    new_content.resize(20, String::new());"]]]}
 {"t":"row","k":"del","ol":991,"r":[["-",["    "]],["<",["new_content[8] ="]]],"g":{"id":1,"slot":0,"slots":2,"n":2,"m":1}}
 {"t":"row","k":"mod","ol":992,"nl":982,"r":[["-",["    "]],[" ",["    "]],[">",["new_content"],["[","op"],["8","num"],["] =","op"]],["+",[" "]],[" ",["\"    pub fn get(&self, guest_path: &Path) -> Option<&dyn Filesystem> {\"","str"]],["-",[".to_string()"]],[" ",[";","op"]]],"g":{"id":1,"slot":1,"slots":2,"n":2,"m":1}}
@@ -6513,7 +6513,7 @@
 {"t":"row","k":"add","nl":1239,"r":[["+",["        "],["\"released blank is context\"","str"]]]}
 {"t":"row","k":"add","nl":1240,"r":[["+",["    "],[");","op"]]]}
 {"t":"row","k":"mod","ol":1245,"nl":1241,"r":[[" ",["    assert_eq"],["!(","op"],["collapsed"]],["-",[".last().unwrap()"]],["+",["[","op"],["6","num"],["]","op"]],[" ",[".","op"],["new_line","fn"],["(), ","op"],["Some","ty"],["(","op"]],["-",["1067"]],["+",["1062","num"]],[" ",["));","op"]]]}
-{"t":"row","k":"mod","ol":1246,"nl":1242,"r":[[" ",["    assert_eq"],["!(","op"],["collapsed"]],["-",[".last().unwrap().text"]],["+",["[","op"],["7","num"],["].","op"],["kind","fn"]],[" ",["(), ","op"]],["-",["\"\""]],["+",["RowKind","ty"],["::","op"],["Add","ty"]],[" ",[");","op"]]]}
+{"t":"row","k":"mod","ol":1246,"nl":1242,"r":[[" ",["    assert_eq"],["!(","op"],["collapsed"]],["-",[".last().unwrap().text(), \"\""]],["+",["[","op"],["7","num"],["].","op"],["kind","fn"],["(), ","op"],["RowKind","ty"],["::","op"],["Add","ty"]],[" ",[");","op"]]]}
 {"t":"row","k":"mod","ol":1247,"nl":1243,"r":[[" ",["    assert_eq"],["!(","op"],["collapsed"],["[","op"]],["-",["collapsed.len() - 2"]],["+",["7","num"]],[" ",["].","op"]],["-",["text"]],["+",["new_line","fn"]],[" ",["(), ","op"]],["-",["\"    }"]],["<",["\");"]],["+",["Some","ty"],["(","op"],["1063","num"],["));","op"]]],"g":{"id":3,"slot":0,"slots":2,"n":1,"m":2}}
 {"t":"row","k":"add","nl":1244,"r":[["+",["    assert_eq"],["!(","op"],["collapsed"],["[","op"],["10","num"],["].","op"],["kind","fn"],["(), ","op"],["RowKind","ty"],["::","op"],["Add","ty"],[", ","op"],["\"absorbed brace is add","str"]],[">",["\"","str"],[");","op"]]],"g":{"id":3,"slot":1,"slots":2,"n":1,"m":2}}
 {"t":"row","k":"mod","ol":1248,"nl":1245,"r":[[" ",["    assert_eq"],["!(","op"],["collapsed"],["[","op"]],["-",["collapsed.len() - 2"]],["+",["10","num"]],[" ",["].","op"],["new_line","fn"],["(), ","op"],["Some","ty"],["(","op"],["1066","num"],["));","op"]]]}
@@ -7259,7 +7259,7 @@
 {"t":"row","k":"ctx","ol":192,"nl":193,"r":[[" ",["// ","com"],["`","dlm"],["*","op"],["italic"],["*","op"],["`","dlm"],[", ","com"],["`","dlm"],["~~","op"],["strike"],["~~","op"],["`","dlm"],[", ","com"],["`","dlm"],["[","op"],["link"],["](","op"],["url"],[")","op"],["`","dlm"],[". Doc comments (","com"],["`","dlm"],["///","com"],["`","dlm"],[", ","com"],["`","dlm"],["//!","com"],["`","dlm"],[") ARE","com"]]]}
 {"t":"row","k":"ctx","ol":193,"nl":194,"r":[[" ",["// markdown — full emphasis. The split lives in","com"]]]}
 {"t":"row","k":"ctx","ol":194,"nl":195,"r":[[" ",["// ","com"],["`","dlm"],["tokenize_comment_with_backticks"],["`","dlm"],[".","com"]]]}
-{"t":"row","k":"mod","ol":195,"nl":196,"r":[[" ",["fn","kw"],[" colors_of"]],["+",["<'","op"],["a"],[">","op"]],[" ",["(","op"],["text"],[": &","op"]],["+",["'","op"],["a "]],[" ",["str","ty"],[",","op"],[" profile"],[": ","op"],["Option","ty"],["<&","op"],["LangProfile","ty"],[">) -> ","op"],["Vec","ty"],["<(","op"]],["-",["String"]],["+",["&'","op"],["static ","kw"],["str","ty"]],[" ",[", ","op"]],["-",["String"]],["+",["&'","op"],["a "],["str","ty"]],[" ",[")> {","op"]]]}
+{"t":"row","k":"mod","ol":195,"nl":196,"r":[[" ",["fn","kw"],[" colors_of"]],["+",["<'","op"],["a"],[">","op"]],[" ",["(","op"],["text"],[": &","op"]],["+",["'","op"],["a "]],[" ",["str","ty"],[",","op"],[" profile"],[": ","op"],["Option","ty"],["<&","op"],["LangProfile","ty"],[">) -> ","op"],["Vec","ty"],["<(","op"]],["-",["String, String"]],["+",["&'","op"],["static ","kw"],["str","ty"],[", &'","op"],["a "],["str","ty"]],[" ",[")> {","op"]]]}
 {"t":"row","k":"ctx","ol":196,"nl":197,"r":[[" ",["    "],["classify_tokens","fn"],["(","op"],["text"],[", ","op"],["profile"],[")","op"]]]}
 {"t":"row","k":"ctx","ol":197,"nl":198,"r":[[" ",["        "],[".","op"],["into_iter","fn"],["()","op"]]]}
 {"t":"row","k":"ctx","ol":198,"nl":199,"r":[[" ",["        "],[".","op"],["map","fn"],["(|","op"],["t"],["| (","op"],["t"],[".","op"],["color"],[", ","op"],["t"],[".","op"],["text"],["))","op"]]]}

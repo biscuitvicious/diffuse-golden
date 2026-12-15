@@ -351,7 +351,7 @@
  256  209   │        }
  257  210   │    }
  258  211   │
- 259  212  ~│    /// Resolve a theme by name (`"[-magic][+default]"`, `"[-deep_black][+dark]"`, `"[-legacy][+black]"`).
+ 259  212  ~│    /// Resolve a theme by name (`"[-magic"`, `"deep_black"`, `"legacy][+default"`, `"dark"`, `"black]"`).
  260  213   │    #[must_use]
  261  214   │    pub fn from_name(name: &str) -> Option<Self> {
  262  215   │        match name.trim().to_lowercase().as_str() {
@@ -944,7 +944,7 @@
  239  239   │    assert!(add_trailing.contains("\\x1b[38;5;120mlet x = 1;"));
       240  +│    // add_fill_bg is Rgb(28,99,52) and add_gutter_num is Fixed(120)
  240  241   │    assert!(
- 241  242  ~│        add_trailing.contains("\\x1b[48;[-5][+2];28[+;99;52]m\\x1b[38;5;[-151][+120]m   [-\\x1b[49m]"),
+ 241  242  ~│        add_trailing.contains("\\x1b[48;[-5;28][+2;28;99;52]m\\x1b[38;5;[-151m   \\x1b[49m][+120m   ]"),
  242  243  ~│        "added trailing spaces must [-reset background to default immediately after spaces][+have fill bg + gutter-num fg: {add_trailing:?}]"
  243  244   │    );
  244  245   │    assert!(
@@ -1212,22 +1212,22 @@
  284  112   │            ctx_fg: Color::Fixed(245),
  285  113   │            band_bg: Color::Fixed(235),
  286  114   │
- 287  115  ~│            add_tint_bg: Color::Rgb([-29][+22], [-35][+38], [-31][+23]),
- 288  116  ~│            add_cursor_bg: Color::Rgb([-40][+36], [-47][+56], [-42][+37]),
- 289  117  ~│            add_fill_bg: Color::Rgb([-40][+28], [-75][+99], [-48][+52]),
- 290  118  ~│            add_fill_cursor_bg: Color::Rgb([-52][+36], [-98][+126], [-64][+68]),
+ 287  115  ~│            add_tint_bg: Color::Rgb([-29, 35, 31][+22, 38, 23]),
+ 288  116  ~│            add_cursor_bg: Color::Rgb([-40, 47, 42][+36, 56, 37]),
+ 289  117  ~│            add_fill_bg: Color::Rgb([-40, 75, 48][+28, 99, 52]),
+ 290  118  ~│            add_fill_cursor_bg: Color::Rgb([-52, 98, 64][+36, 126, 68]),
  291  119   │            add_fg: Color::Fixed(120),
  292  120   │
- 293  121  ~│            del_tint_bg: Color::Rgb([-48][+38], [-18][+12], [-20][+14]),
+ 293  121  ~│            del_tint_bg: Color::Rgb([-48, 18, 20][+38, 12, 14]),
  294  122   │            del_cursor_bg: Color::Rgb(68, 24, 26),
  295  123   │            del_fill_bg: Color::Rgb(82, 28, 32),
  296  124   │            del_fill_cursor_bg: Color::Rgb(100, 34, 38),
  297  125   │            del_fg: Color::Fixed(203),
  298  126   │
- 299  127  ~│            mod_tint_bg: Color::[-Fixed][+Rgb]([-233][+30, 30, 30]),
- 300  128  ~│            mod_cursor_bg: Color::[-Fixed][+Rgb]([-235][+54, 54, 54]),
- 301  129  ~│            mod_fill_bg: Color::Rgb([-40][+28], [-75][+99], [-48][+52]),
- 302  130  ~│            mod_fill_cursor_bg: Color::Rgb([-52][+36], [-98][+126], [-64][+68]),
+ 299  127  ~│            mod_tint_bg: Color::[-Fixed(233][+Rgb(30, 30, 30]),
+ 300  128  ~│            mod_cursor_bg: Color::[-Fixed(235][+Rgb(54, 54, 54]),
+ 301  129  ~│            mod_fill_bg: Color::Rgb([-40, 75, 48][+28, 99, 52]),
+ 302  130  ~│            mod_fill_cursor_bg: Color::Rgb([-52, 98, 64][+36, 126, 68]),
  303  131   │            mod_fg: Color::Fixed(245),
  304  132   │
  305  133   │            mov_tint_bg: Color::Fixed(233),
@@ -1393,9 +1393,9 @@
   40   55   │    assert_eq!(palette.bg_base, Color::Fixed(233));
   41   56   │    assert_eq!(palette.add_fg, Color::Fixed(120));
   42   57   │    assert_eq!(palette.del_fg, Color::Fixed(203));
-  43   58  ~│    assert_eq!(palette.add_tint_bg, Color::Rgb([-29][+22], [-35][+38], [-31][+23]));
+  43   58  ~│    assert_eq!(palette.add_tint_bg, Color::Rgb([-29, 35, 31][+22, 38, 23]));
        59  +│    assert_eq!(palette.add_cursor_bg, Color::Rgb(36, 56, 37));
-  44   60  ~│    assert_eq!(palette.del_tint_bg, Color::Rgb([-48][+38], [-18][+12], [-20][+14]));
+  44   60  ~│    assert_eq!(palette.del_tint_bg, Color::Rgb([-48, 18, 20][+38, 12, 14]));
        61  +│    assert_eq!(palette.add_fill_bg, Color::Rgb(28, 99, 52));
        62  +│    assert_eq!(palette.add_fill_cursor_bg, Color::Rgb(36, 126, 68));
        63  +│    assert_eq!(palette.mod_fill_bg, Color::Rgb(28, 99, 52));
@@ -2024,7 +2024,7 @@
  515  522   │    let lines: Vec<&str> = frame.lines().collect();
  516  523   │
  517  524   │    // The first segment of the wrapped line must not contain green background
- 518  525  ~│    // highlight \\x1b[48;[-5][+2];28[-m][+;99;52m (default add_fill_bg)]
+ 518  525  ~│    // highlight \\x1b[48;[-5;28m][+2;28;99;52m (default add_fill_bg)]
  519  526   │    for line in &lines[2..4] {
  520  527   │        assert!(
  521  528  ~│            !line.contains("\\x1b[48;[-5][+2];28[+;99;52]m"),
@@ -2951,7 +2951,7 @@
  241  241   │    // Unselected addition row starts with addition background before the gutter
  242  242   │    // numbers
  243  243   │    assert!(
- 244  244  ~│        frame_ctx.contains("\\x1b[48;[-5][+2];22[+;38;23]m\\x1b[38;5;[-151][+120]m"),
+ 244  244  ~│        frame_ctx.contains("\\x1b[48;[-5;22][+2;22;38;23]m\\x1b[38;5;[-151][+120]m"),
  245  245   │        "addition row must start with green tint before gutter numbers"
  246  246   │    );
  247  247   │}

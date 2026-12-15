@@ -170,7 +170,7 @@
   71       -│    /// stored line locations.
   72  111   │    #[inline]
       112  +│    #[must_use]
-  73  113  ~│    pub const fn line([-side: Side, start: u32, end][+coord]: [-u32][+DiffCoord]) -> Self {
+  73  113  ~│    pub const fn line([-side: Side, start: u32, end: u32][+coord: DiffCoord]) -> Self {
   74  114  ~│        Self::Line {[+ coord }]
   75       -│            side,
   76       -│            start: if start <= end { start } else { end },
@@ -276,7 +276,7 @@
       250  +│    /// The output rows captured at note creation time — the original source
       251  +│    /// the note was written against, preserved for display and hashed into
       252  +│    /// the content hash.
- 196  253  ~│    #[serde(default, skip_serializing_if = "[-Option][+Vec]::is_[-none][+empty]")]
+ 196  253  ~│    #[serde(default, skip_serializing_if = "[-Option::is_none][+Vec::is_empty]")]
  197       -│    pub source_lines: Option<String>,
       254  +│    pub original_source_rows: Vec<crate::wire::OutputRow>,
  198  255   │}
@@ -694,7 +694,7 @@
       673  +│        && row.new_line == coord.new_line_num.map(|n| n.get())
  543  674   │}
  544  675   │
- 545  676  ~│/// Check whether a note anchors [-cleanly in][+against] a [-file's content lines.][+row slice. Anchoring semantics:]
+ 545  676  ~│/// Check whether a note anchors [-cleanly in a file's content lines.][+against a row slice. Anchoring semantics:]
  546  677   │///
  547       -│/// Returns true only if:
  548       -│/// 1. The note has a recorded compound hash or source lines to verify against.
@@ -1015,7 +1015,7 @@
 1614 1614   │    pub status: NoteStatus,
      1615  +│    /// The output rows captured at note creation time — the original source
      1616  +│    /// the note was written against, preserved for display.
-1615 1617  ~│    #[serde(default, skip_serializing_if = "[-Option][+Vec]::is_[-none][+empty]")]
+1615 1617  ~│    #[serde(default, skip_serializing_if = "[-Option::is_none][+Vec::is_empty]")]
 1616       -│    pub source_lines: Option<String>,
      1618  +│    pub original_source_rows: Vec<OutputRow>,
 1617 1619   │}
@@ -2253,7 +2253,7 @@
  825  768   │            help_heading = "Target & Coordinates",
  826       -│            help = "Side of the diff: 'new' (post-image) or 'old' (pre-image)",
       769  +│            help = "Pre-image (old-side) line or range: 'N' or 'N-M'",
- 827  770  ~│            long_help = "[-Side of the diff to attach][+Pre-image (old-side) coordinates] the note [-to: 'new' (default, post-image) or 'old' (pre-image deletion)."][+anchors to. Either a single line \\]
+ 827  770  ~│            long_help = "[-Side of the diff to attach the note to: 'new' (default, post-image) or 'old' (pre-image deletion)."][+Pre-image (old-side) coordinates the note anchors to. Either a single line \\]
       771  +│number or an inclusive range 'N-M'. May be combined with --new only when both locate the same diff rows."
  828  772   │        )]
  829       -│        side: String,
@@ -2429,7 +2429,7 @@
  546  542  ~│                [-source][+old]: Some(ref [-src][+old]),
       543  +│                new: None,
  547  544   │                ..
- 548  545  ~│            }) if t == "src/lib.rs:10-20" && msg == "hello" && [-src][+old] == "[-code][+9-19]"
+ 548  545  ~│            }) if t == "src/lib.rs:10-20" && msg == "hello" && [-src == "code][+old == "9-19]"
  549  546   │        ));
  550  547   │    } else {
  551  548   │        panic!("expected Notes subcommand");
@@ -3975,7 +3975,7 @@
       621  +│        &file_lines
       622  +│    ));
  612  623   │
- 613  624  ~│    // Note without [-hash or source_lines][+stored rows] cannot [-reanchor][+anchor]
+ 613  624  ~│    // Note without [-hash or source_lines cannot reanchor][+stored rows cannot anchor]
  614  625  ~│    let [-legacy_in_bounds][+note_without_rows] = ReviewNote {
  615  626  ~│        id: "n_[-leg][+no_rows]".into(),
  616  627   │        file: "foo.rs".into(),
@@ -3984,7 +3984,7 @@
  619  630  ~│        [-line][+content]_hash: None,
  620  631   │        ..Default::default()
  621  632   │    };
- 622  633  ~│    assert!(!note_anchors_in_[-file(&legacy_in_bounds, &file][+context]_lines[-));][+(]
+ 622  633  ~│    assert!(!note_anchors_in_[-file(&legacy_in_bounds, &file_lines));][+context_lines(]
  623       -│    assert!(!note_anchors_in_file(&legacy_in_bounds, &short_file));
  624       -│
  625       -│    // Note with source_lines (no line_hash) -> succeeds when matching, fails when
@@ -4028,7 +4028,7 @@
       658  +│        ..note_multi.clone()
       659  +│    };
  652  660   │    assert!(
- 653  661  ~│        [+!]note_anchors_in_[-file][+context_lines](&[-note_multi][+shifted], &file_with_duplicate),
+ 653  661  ~│        [+!]note_anchors_in_[-file(&note_multi][+context_lines(&shifted], &file_with_duplicate),
  654       -│        "anchor by coordinate should succeed even if chunk is duplicated"
       662  +│        "the gate checks the exact recorded span, not a content search"
       663  +│    );
@@ -4311,8 +4311,8 @@
  674  940   │    let deserialized: ReviewNote = serde_json::from_str(&json).unwrap();
  675  941  ~│    assert_eq!(deserialized.[-line][+content]_hash, Some(hash));
  676  942   │
- 677  943  ~│    // Deserialize note without [-line][+content]Hash[- (new schema)]
- 678  944  ~│    let [-legacy][+plain]_json = r#"{"id":"n2","file":"lib.rs","location":{"kind":"line","[-side][+coord]":[+{]"new[-","start":5,"end][+LineNum]":5[+}]},"text":"hi","createdAt":500}"#;
+ 677  943  ~│    // Deserialize note without [-lineHash (new schema)][+contentHash]
+ 678  944  ~│    let [-legacy][+plain]_json = r#"{"id":"n2","file":"lib.rs","location":{"kind":"line","[-side][+coord]":[-"new","start":5,"end":5][+{"newLineNum":5}]},"text":"hi","createdAt":500}"#;
  679  945  ~│    let [-legacy][+plain]_note: ReviewNote = serde_json::from_str([-legacy][+plain]_json).unwrap();
  680  946  ~│    assert_eq!([-legacy][+plain]_note.[-line][+content]_hash, None);
  681  947   │}
@@ -4397,7 +4397,7 @@
  846 1112   │    assert!(json_res.contains("\\"status\\":\\"resolved\\""));
  847 1113   │
  848 1114  ~│    // Deserialization without status [-or sourceLines ]defaults properly
- 849 1115  ~│    let raw[-_legacy] = r#"{"id":"2","file":"b.rs","location":{"kind":"line","[-side][+coord]":[+{]"new[-","start":5,"end][+LineNum]":5[+}]},"text":"[-legacy][+plain]","createdAt":200}"#;
+ 849 1115  ~│    let raw[-_legacy] = r#"{"id":"2","file":"b.rs","location":{"kind":"line","[-side][+coord]":[-"new","start":5,"end":5][+{"newLineNum":5}]},"text":"[-legacy][+plain]","createdAt":200}"#;
  850 1116  ~│    let parsed: ReviewNote = serde_json::from_str(raw[-_legacy]).unwrap();
  851 1117   │    assert_eq!(parsed.status, NoteStatus::Open);
  852 1118  ~│    assert_eq!(parsed.[-source_lines][+content_hash], None);
@@ -4649,7 +4649,7 @@
 1225 1220   │        },
 1226 1221   │    );
 1227 1222   │
-1228 1223  ~│    // 2. [-Mismatched line_][+Note whose ]hash [-note][+matches nothing] -> kept (displayed on file banner)
+1228 1223  ~│    // 2. [-Mismatched line_hash note][+Note whose hash matches nothing] -> kept (displayed on file banner)
 1229 1224   │    add_note(
 1230 1225   │        &mut db,
 1231 1226   │        "myrepo",
@@ -4669,7 +4669,7 @@
 1247 1242   │        ReviewNote {
 1248 1243   │            id: "orphan".into(),
 1249 1244   │            file: "a.txt".into(),
-1250 1245  ~│            location: crate::notes::NoteLocation::line(crate::notes::[-Side::New, 9999, ][+DiffCoord::new_side(]9999[+)]),
+1250 1245  ~│            location: crate::notes::NoteLocation::line(crate::notes::[-Side::New, 9999, 9999][+DiffCoord::new_side(9999)]),
 1251 1246   │            text: "orphan note".into(),
 1252 1247   │            created_at: 0,
 1253       -│            line_hash: Some(hash_line_content("some content")),
@@ -5544,7 +5544,7 @@
  248  258  ~│[-    ]                [-if][+.filter(|fr|] fr.file_idx [-!=][+==] sel.file_idx[- {][+)]
  249       -│                        continue;
  250       -│                    }
- 251  259  ~│[-    ]                [-if let Some][+.filter_map]([-r) =][+|fr|] self.row_of(fr)[- {][+)]
+ 251  259  ~│[-    ]                [-if let Some(r) =][+.filter_map(|fr|] self.row_of(fr)[- {][+)]
  252       -│                        let coord = if sel.side_is_new {
  253       -│                            r.new_line
  254       -│                        } else {
@@ -6323,7 +6323,7 @@
  304  318   │    let file = state.current_file().unwrap().path.clone();
  305  319   │    let banner_idx = state.first_row_of_file(state.current_file_idx());
  306  320   │
- 307  321  ~│    // Multi-line range 1025..=1027: [-compound][+complete] hash [-across][+over] all [-selected lines][+captured rows]
+ 307  321  ~│    // Multi-line range 1025..=1027: [-compound hash across all selected lines][+complete hash over all captured rows]
  308       -│    let compound_hash = LineHash::from_lines([
  309       -│        "    let x = 1;",
  310       -│        "    // new comment — em dash updated",

@@ -656,7 +656,7 @@
   52   63   │    }
   53   64   │}
   54   65   │
-  55   66  ~│/// Project the old side of a run sequence ([-Common + Del +][+non-Add, i.e.] Ctx[+ + Del]).
+  55   66  ~│/// Project the old side of a run sequence ([-Common + Del + Ctx][+non-Add, i.e. Ctx + Del]).
   56   67   │pub fn project_old_runs(runs: &[Run]) -> String {
   57   68   │    let mut s = String::new();
   58   69   │    for r in runs {
@@ -668,7 +668,7 @@
   63   74   │    s
   64   75   │}
   65   76   │
-  66   77  ~│/// Project the new side of a run sequence ([-Common + Add +][+non-Del, i.e.] Ctx[+ + Add]).
+  66   77  ~│/// Project the new side of a run sequence ([-Common + Add + Ctx][+non-Del, i.e. Ctx + Add]).
   67   78   │pub fn project_new_runs(runs: &[Run]) -> String {
   68   79   │    let mut s = String::new();
   69   80   │    for r in runs {
@@ -2520,7 +2520,7 @@
    2    2   │//!
    3    3   │//! `classify_tokens` is the hot path: it splits a text fragment into tokens
    4    4   │//! via the hand-rolled scanner and maps each token to a semantic color name
-   5    5  ~│//! (`[-syntaxKeyword][+skw]`, `[-syntaxString][+str]`, …). The markdown classifiers
+   5    5  ~│//! (`[-syntaxKeyword`, `syntaxString][+skw`, `str]`, …). The markdown classifiers
    6    6   │//! (`markdown_tokens`, `md_inner_tokens`) handle doc-comment prose and the
    7    7   │//! markdown default region.
    8    8   │
@@ -3353,7 +3353,7 @@
 @@ -1,7 +1,7 @@
    1    1   │//! One-for-one port of `review.ts`'s syntax classification (PLAN.md §3):
    2    2   │//! `langProfile`, `tokenReFor`, `classifyTokens`. The output carries the
-   3    3  ~│//! SEMANTIC colors (`[-syntaxKeyword][+skw]`, `[-syntaxString][+str]`, …) — the renderer
+   3    3  ~│//! SEMANTIC colors (`[-syntaxKeyword`, `syntaxString][+skw`, `str]`, …) — the renderer
    4    4   │//! maps them to theme colors.
    5    5   │//!
    6    6   │//! ## Module structure
@@ -3570,13 +3570,13 @@
       229 ╰+│[+            ][>.any(|&(c, t)| c == ][+TokenColor::Keyword ][>&& t == "if"),]
  221  230   │        "`if` inside backticks renders as a Rust keyword"
  222  231   │    );
- 223  232  ~│    // the `**not bold**` text outside backticks stays [-syntaxComment][+com] — no [-mdBold][+bld]
+ 223  232  ~│    // the `**not bold**` text outside backticks stays [-syntaxComment — no mdBold][+com — no bld]
  224  233   │    assert!(
  225  234   │        toks.iter()
  226  235  ~│            .any(|&(c, t)| c == [-"syntaxComment"][+TokenColor::Comment] && t.contains("**not bold**")),
  227  236   │        "`**bold**` in a plain comment (outside backticks) stays comment-colored"
  228  237   │    );
- 229  238  ~│    // `[not link](u)` outside backticks stays [-syntaxComment][+com] — no [-mdUrl][+url]
+ 229  238  ~│    // `[not link](u)` outside backticks stays [-syntaxComment — no mdUrl][+com — no url]
  230  239   │    assert!(
  231  240   │        toks.iter()
  232  241  ~│            .any(|&(c, t)| c == [-"syntaxComment"][+TokenColor::Comment] && t.contains("[not link]")),
@@ -3600,7 +3600,7 @@
  243  258   │#[test]
  244  259   │fn doc_comment_full_markdown_renders() {
  245  260   │    let rs = lang_profile("rs").unwrap();
- 246  261  ~│    // A `///` doc comment: `**bold**` renders as [-accent][+dlm] `**` + [-mdBold][+bld] body,
+ 246  261  ~│    // A `///` doc comment: `**bold**` renders as [-accent `**` + mdBold][+dlm `**` + bld] body,
  247  262  ~│    // and `` `code` `` renders as [-accent][+dlm] backticks + Rust inner.
  248  263   │    let toks = colors_of("/// **bold** and `code`", Some(rs));
  249  264   │    assert!(
@@ -6481,7 +6481,7 @@
 1408 1406   │    let md_rows = &md_file.hunks[0].rows;
 1409 1407   │    assert_eq!(md_rows.len(), 3);
 1410 1408   │
-1411 1409  ~│    // Markdown Header row: pipes [-muted][+table borders], header text [-mdItalic][+table_header] with[- SGR 14 (bold]
+1411 1409  ~│    // Markdown Header row: pipes [-muted][+table borders], header text [-mdItalic with SGR 14 (bold][+table_header with]
 1412 1410  ~│    // [+SGR 14 (bold ]underline)
 1413 1411   │    let header_runs = &md_rows[0].runs;
 1414 1412   │    let pipe_runs: Vec<_> = header_runs
@@ -6551,7 +6551,7 @@
 1478 1476  ~│        assert_eq!(r.color[-.as_deref()], [-Some("muted")][+TokenColor::TableBorder]);
 1479 1477   │    }
 1480 1478   │
-1481 1479  ~│    // Doc comment Body row: /// is [-syntaxComment][+com], pipes [-muted][+table borders]
+1481 1479  ~│    // Doc comment Body row: /// is [-syntaxComment, pipes muted][+com, pipes table borders]
 1482 1480   │    let rs_body_runs = &rs_rows[2].runs;
 1483 1481  ~│    assert_eq!(rs_body_runs[0].color[-.as_deref()], [-Some("syntaxComment")][+TokenColor::Comment]);
 1484 1482   │    let rs_body_pipes: Vec<_> = rs_body_runs
@@ -6581,7 +6581,7 @@
 1536 1534  ~│        assert_eq!(p.kind, RunKind::[-Common][+Ctx]);
 1537 1535  ~│        assert_eq!(p.color[-.as_deref()], [-Some("muted")][+TokenColor::TableBorder]);
 1538 1536   │    }
-1539 1537  ~│    // "Feature" is [-Common][+Ctx] and [-mdItalic][+table_header] with SGR 14 (header)
+1539 1537  ~│    // "Feature" is [-Common and mdItalic][+Ctx and table_header] with SGR 14 (header)
 1540 1538   │    let feat = row0
 1541 1539   │        .runs
 1542 1540   │        .iter()
@@ -6601,7 +6601,7 @@
 1556 1554  ~│    assert_eq!(new_run.color[-.as_deref()], [-Some("mdItalic")][+TokenColor::TableHeader]);
 1557 1555   │    assert_eq!(new_run.sgr, Some(14));
 1558 1556   │
-1559 1557  ~│    // "Description" is [-Common][+Ctx] and [-mdItalic][+table_header] with SGR 14 (header)
+1559 1557  ~│    // "Description" is [-Common and mdItalic][+Ctx and table_header] with SGR 14 (header)
 1560 1558   │    let desc = row0
 1561 1559   │        .runs
 1562 1560   │        .iter()
@@ -6617,7 +6617,7 @@
 1572 1570   │    let row3 = &rows[3];
 1573 1571   │    assert_eq!(row3.kind, RowKind::Mod);
 1574 1572   │
-1575 1573  ~│    // Unchanged pipes are [-Common][+Ctx] and [-muted][+table borders]
+1575 1573  ~│    // Unchanged pipes are [-Common and muted][+Ctx and table borders]
 1576 1574   │    let row3_pipes: Vec<_> = row3
 1577 1575   │        .runs
 1578 1576   │        .iter()
@@ -8634,7 +8634,7 @@
       229  +│    use diffuse_core::parse::RowKind;
  224  230   │    let theme = DiffuseTheme::DEFAULT;
  225       -│    for rk in ["ctx", "add", "del", "mod"] {
- 226  231  ~│[-    ]    let [-tok][+code_ctx] = theme.render_token([+TokenColor::Code, ]"[-muted][+code]", "[-|][+ctx]", [-rk, ]None, None);
+ 226  231  ~│[-    ]    let [-tok][+code_ctx] = theme.render_token([+TokenColor::Code, ]"[-muted", "|][+code", "ctx]", [-rk, ]None, None);
  227  232  ~│[-    ]    assert_eq!([-tok][+code_ctx], "\\x1b[38;5;[-243m|\\][+81mcode\\]x1b[39m");
  228       -│    }
       233  +│    // Row-aware overrides resolve to the code palette keys.
@@ -9757,7 +9757,7 @@
        49  +│                            kind: RunKind::Del,
        50  +│                            color: TokenColor::Default,
        51  +│                            sgr: None,
-  48   52  ~│[+        ]                    text: "    println!(\\"[-hello][+world]\\");".[-to_string][+into](),
+  48   52  ~│[+        ]                    text: "    println!(\\"[-hello\\");".to_string][+world\\");".into](),
   49       -│                    del_text: Some("    println!(\\"world\\");".to_string()),
   50       -│                    spans: Spans::default(),
        53  +│                        },

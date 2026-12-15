@@ -266,7 +266,7 @@
  111  181   │
       182  +│    let mut hard = FxHashSet::default();
  112  183  ~│    let mut [-skip][+soft] = FxHashSet::default();
- 113  184  ~│    let mut new_[-trimmed_set][+counts]: Option<FxHash[-Set][+Map]<&str[+, usize]>> = None;
+ 113  184  ~│    let mut new_[-trimmed_set][+counts]: Option<FxHash[-Set<&str][+Map<&str, usize]>> = None;
       185  +│    let mut old_counts: Option<FxHashMap<&str, usize>> = None;
  114  186   │    let has_any_moved = h.rows.iter().any(|a| a.is_moved());
  115  187   │
@@ -280,7 +280,7 @@
       248  +│        // Del and moved-source rows carry old line numbers by construction;
       249  +│        // everything else skips classification entirely.
       250  +│        let Some(line_num) = (match r {
- 176  251  ~│[+    ]        [-if !matches!(r, ]Row::Del([-_][+d]) | Row::MovSrc([-_][+d) => Some(d.num.get(]))[- {][+,]
+ 176  251  ~│[+    ]        [-if !matches!(r, ]Row::Del([-_][+d]) | Row::MovSrc([-_)) {][+d) => Some(d.num.get()),]
       252  +│            _ => None,
       253  +│        }) else {
  177  254   │            continue;
@@ -368,7 +368,7 @@
  333  401   │    super::dp::with_tls_arena(|arena| {
  334  402   │        for seg in segments {
  335  403   │            let cluster = match seg {
- 336  404  ~│                HunkSegment::Cluster([+mut ]c) => [-c,][+{]
+ 336  404  ~│                HunkSegment::Cluster([-c) => c,][+mut c) => {]
       405  +│                    c.del_survival = guards.soft.clone();
       406  +│                    c
       407  +│                }

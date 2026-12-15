@@ -1284,7 +1284,7 @@
  855  974   │            } else if let Some(rest) = line.strip_prefix(' ') {
  856       -│                let old_num = LineNum::new(oi).unwrap_or(LineNum::MIN);
  857       -│                let new_num = LineNum::new(ni).unwrap_or(LineNum::MIN);
- 858  975  ~│                let row = Row::Ctx(CtxLine::new([-old_num][+oi], [-new_num][+ni], rest));
+ 858  975  ~│                let row = Row::Ctx(CtxLine::new([-old_num, new_num][+oi, ni], rest));
  859  976   │                hunk.rows.push(row.clone());
  860  977   │                raw_hunk.rows.push(row);
  861  978   │                oi += 1;
@@ -1442,8 +1442,8 @@
 1278 1292   │    regions: &[FenceRegion],
 1279 1293   │) -> OutputRow {
 1280 1294   │    let (kind, mov_side, new_line, old_line) = match r {
-1281 1295  ~│        Row::MovSrc[-(del)][+ { line, .. }] => (RowKind::Mov, Some(MovSide::Src), None, Some([-del][+line].num[-.get()])),
-1282 1296  ~│        Row::MovTgt[-(add)][+ { line, .. }] => (RowKind::Mov, Some(MovSide::Tgt), Some([-add][+line].num[-.get()]), None),
+1281 1295  ~│        Row::MovSrc[-(del)][+ { line, .. }] => (RowKind::Mov, Some(MovSide::Src), None, Some([-del.num.get()][+line.num])),
+1282 1296  ~│        Row::MovTgt[-(add)][+ { line, .. }] => (RowKind::Mov, Some(MovSide::Tgt), Some([-add.num.get()][+line.num]), None),
 1283 1297   │        _ => (r.kind(), None, r.new_line(), r.old_line()),
 1284 1298   │    };
 1285 1299   │    OutputRow {
@@ -1455,7 +1455,7 @@
 1506 1520   │                };
 1507       -│                let old_pos = LineNum::new(ol).unwrap_or(LineNum::MIN);
 1508       -│                let new_pos = LineNum::new(nl).unwrap_or(LineNum::MIN);
-1509 1521  ~│                rows.push(Row::Ctx(CtxLine::new([-old_pos][+ol], [-new_pos][+nl], text)));
+1509 1521  ~│                rows.push(Row::Ctx(CtxLine::new([-old_pos, new_pos][+ol, nl], text)));
 1510 1522   │            }
 1511 1523   │
 1512 1524   │            let hunk = Hunk {
@@ -1587,8 +1587,8 @@
      1267  +│        let spans = r.spans();
 1267 1268   │        match r.kind {
 1268 1269   │            RowKind::Ctx => {
-1269 1270  ~│                let old_pos = r.old_line.[-and_then(LineNum::new).unwrap_or][+expect]([-LineNum::MIN][+"Ctx row must have old line"]);
-1270 1271  ~│                let new_pos = r.new_line.[-and_then(LineNum::new).unwrap_or][+expect]([-LineNum::MIN][+"Ctx row must have new line"]);
+1269 1270  ~│                let old_pos = r.old_line.[-and_then(LineNum::new).unwrap_or(LineNum::MIN][+expect("Ctx row must have old line"]);
+1270 1271  ~│                let new_pos = r.new_line.[-and_then(LineNum::new).unwrap_or(LineNum::MIN][+expect("Ctx row must have new line"]);
 1271 1272   │                Row::Ctx(CtxLine::new(old_pos, new_pos, r.new_text()))
 1272 1273   │            }
 1273 1274   │            RowKind::Del => {
@@ -1626,8 +1626,8 @@
      1300  +│                }
 1289 1301   │            }
 1290 1302   │            RowKind::Mod => {
-1291 1303  ~│                let old_num = r.old_line.[-and_then(LineNum::new).unwrap_or][+expect]([-LineNum::MIN][+"Mod row must have old line"]);
-1292 1304  ~│                let new_num = r.new_line.[-and_then(LineNum::new).unwrap_or][+expect]([-LineNum::MIN][+"Mod row must have new line"]);
+1291 1303  ~│                let old_num = r.old_line.[-and_then(LineNum::new).unwrap_or(LineNum::MIN][+expect("Mod row must have old line"]);
+1292 1304  ~│                let new_num = r.new_line.[-and_then(LineNum::new).unwrap_or(LineNum::MIN][+expect("Mod row must have new line"]);
 1293 1305  ~│                let [-mut ]old_line = DelLine::new(old_num, r.old_text());
 1294       -│                old_line.group = r.group;
 1295 1306  ~│                let [-mut ]new_line = AddLine::[-with_spans][+new](new_num, r.new_text[-(), r.spans]());
@@ -1644,7 +1644,7 @@
 1299 1315   │            }
 1300 1316   │            RowKind::Mov => match r.mov_side {
 1301 1317   │                Some(MovSide::Src) => {
-1302 1318  ~│                    let old_num = r.old_line.[-and_then(LineNum::new).unwrap_or][+expect]([-LineNum::MIN][+"MovSrc row must have old line"]);
+1302 1318  ~│                    let old_num = r.old_line.[-and_then(LineNum::new).unwrap_or(LineNum::MIN][+expect("MovSrc row must have old line"]);
 1303 1319  ~│                    let [-mut del][+line] = DelLine::new(old_num, r.old_text());
 1304       -│                    del.group = r.group;
 1305 1320  ~│                    Row::MovSrc[-(del)][+ {]
@@ -1654,7 +1654,7 @@
      1324  +│                    }
 1306 1325   │                }
 1307 1326   │                Some(MovSide::Tgt) | None => {
-1308 1327  ~│                    let new_num = r.new_line.[-and_then(LineNum::new).unwrap_or][+expect]([-LineNum::MIN][+"MovTgt row must have new line"]);
+1308 1327  ~│                    let new_num = r.new_line.[-and_then(LineNum::new).unwrap_or(LineNum::MIN][+expect("MovTgt row must have new line"]);
 1309       -│                    let mut add =
 1310 1328  ~│[-    ]                    [+let line = ]AddLine::[-with_donor][+new](new_num, r.new_text[-(), r.old_text(), r.spans]());
 1311       -│                    add.group = r.group;

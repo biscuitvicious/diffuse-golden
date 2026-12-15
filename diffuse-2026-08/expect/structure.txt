@@ -46,8 +46,8 @@
   51   63   │  behavior is intended — the golden encodes it. If the Rust port deviates
   52   64   │  from the reference, the port is wrong; fix the port.
   53   65   │
-  54      ╭-│[-A later phase][< (PLAN.md Phase ][-4) will redesign the engine in idiomatic]
-  55   66 │~│[+The ]Rust[-. That phase][+-y redesign][> (PLAN.md Phase ][+5)] is explicitly deferred: first the[- ][<port must prove itself]
+  54      ╭-│[-A later phase ][<(PLAN.md Phase ][-4) will redesign the engine in idiomatic]
+  55   66 │~│[-Rust. That phase][+The Rust-y redesign ][>(PLAN.md Phase ][+5)] is explicitly deferred: first the[- ][<port must prove itself]
        67 ╰+│[>port must prove itself][+ identical to the reference (Phase 3's acceptance +]
   56   68  ~│[+Phase 4's byte-]identical [-to the reference][+golden)], then the redesign may change internals —[- but]
   57   69  ~│[+but ]never the golden without explicit human sign-off.
@@ -82,13 +82,13 @@
   80  103   │
   81  104   │## Working with the reference
   82  105   │
-  83  106  ~│- The spec (the original engine): `[-~/lab][+extension]/pi[--review]/review.ts`[-.][+ (pristine]
+  83  106  ~│- The spec (the original engine): `[-~/lab/pi-review][+extension/pi]/review.ts`[-.][+ (pristine]
       107  +│  upstream: `~/lab/pi-review/review.ts` — read-only).
-  84  108  ~│- The reference's own tests: `[-~/lab][+extension]/pi[--review]/test/review.test.ts` (unit
+  84  108  ~│- The reference's own tests: `[-~/lab/pi-review][+extension/pi]/test/review.test.ts` (unit
   85  109 ╭~│  blocks — Phase [-2][+3] ports each [+ENGINE-side ]block to a `#[test]` with the[- ][<same inputs]
   86  110 ╰~│  [>same inputs][+ ]and expectations[-).][+; the renderer-side blocks stay in TS and]
       111  +│  run with the extension).
-  87  112  ~│- The reference's golden walk: `[-~/lab][+extension]/pi[--review]/test/golden.test.ts` —[+ the]
+  87  112  ~│- The reference's golden walk: `[-~/lab/pi-review][+extension/pi]/test/golden.test.ts` —[+ the]
   88       -│  the acceptance walk is its port.
   89       -│- The corpus here is a frozen copy of the reference's fixture + golden.
       113  +│  rendered acceptance walk; its rust leg is Phase 4's equivalence gate.
@@ -264,7 +264,7 @@
       211  +│  `extension/pi/review.ts`.
  172  212   │
  173  213  ~│### Phase [-2][+3] — the tests in Rust[+ ✅]
- 174  214  ~│[-- ]Port [-every assertion][+the engine-side assertions] in `test/review.test.ts` (1789 lines) into
+ 174  214  ~│[-- Port every assertion][+Port the engine-side assertions] in `test/review.test.ts` (1789 lines) into
  175  215  ~│[-  ]`#[test]`s, one block per source block, same inputs, same expectations[-.][+ —]
  176       -│- Port the golden walk as a **`tests/` e2e/acceptance test with two
  177       -│  legs**:
@@ -284,7 +284,7 @@
  180       -│     `mirage-2025-08.golden.txt`.
  181  228   │  2. **bin leg** — spawn the built `diffuse` binary, feed it the same
  182  229  ~│     input, decode the token-stream JSON, run the SAME walk[- over it, and][+.]
- 183  230  ~│[-   ]  [-assert the same golden — this pins][+The walk asserts] the wire contract [-(§2) to][+is self-consistent over] the[+ real]
+ 183  230  ~│[-   ]  [-assert the same golden — this pins][+The walk asserts] the wire contract [-(§2) to the][+is self-consistent over the real]
  184       -│     golden as well as the engine.
  185       -│  Both legs walk the full scrolldown: the width invariant, every flat row
  186       -│  reachable, the byte-exact golden rows.
@@ -328,7 +328,7 @@
       264  +│- [x] The diffuse binary is BUNDLED with the extension (`bin/diffuse`),
       265  +│      and `scripts/install.sh` syncs review.ts + the binary into pi's
       266  +│      extensions dir — the installed copy finds its engine with no env.
- 197  267  ~│- [+[x] ]**The equivalence proof[+ passed]**: the [-TS renderer fed the Rust backend's JSON][+extension's golden walk with]
+ 197  267  ~│- [+[x] ]**The equivalence proof[-**: the TS renderer fed the Rust backend's JSON][+ passed**: the extension's golden walk with]
  198  268  ~│[+    ]  [-must produce][+the rust backend produces] the byte-identical golden[-. That is the integration gate.][+ — same]
  199       -│
  200       -│### Phase 4 — the extension moves into the workspace
@@ -498,7 +498,7 @@
   88   94   │engine's *ideal* output over a real captured diff
   89   95   │(`tests/golden/mirage-2025-08.json`). It encodes dozens of hand-tuned
   90   96   │rendering behaviors — the exact strike/fill minimums, which anchor
-  91   97  ~│pairings win, how moved blocks read. The [-acceptance test walks][+corpus is] the [-golden][+SINGLE canonical]
+  91   97  ~│pairings win, how moved blocks read. The [-acceptance test walks the golden][+corpus is the SINGLE canonical]
        98  +│copy: the extension's golden walk reads the same files.
        99  +│
       100  +│The rendered golden is a TUI output, so the byte-exact walk against it
