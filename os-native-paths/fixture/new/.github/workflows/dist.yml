@@ -1,0 +1,369 @@
+name: Dist
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  check:
+    name: Format, Clippy & Cross-Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Install nightly rustfmt
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly
+          components: rustfmt
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.0
+          components: clippy
+          targets: x86_64-unknown-linux-musl,aarch64-unknown-linux-musl,x86_64-apple-darwin,aarch64-apple-darwin,x86_64-pc-windows-msvc
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting (nightly rustfmt)
+        run: cargo +nightly fmt --all -- --check
+
+      - name: Check clippy
+        run: cargo clippy --no-deps --workspace --all-targets -- -D warnings
+
+      - name: Cross-check all non-host release targets (tests)
+        shell: bash
+        run: |
+          for t in \
+            x86_64-unknown-linux-musl \
+            aarch64-unknown-linux-musl \
+            x86_64-apple-darwin \
+            aarch64-apple-darwin \
+            x86_64-pc-windows-msvc; do
+            echo "Checking $t..."
+            RUSTFLAGS="-D warnings" cargo check --workspace --tests --no-default-features --target "$t" --quiet
+          done
+
+  test:
+    name: Test (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+            musl: false
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            musl: true
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+            musl: true
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            musl: false
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            musl: false
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            musl: false
+    steps:
+      - name: Preserve LF line endings on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.0
+          targets: ${{ matrix.target }}
+
+      - name: Install musl-tools
+        if: matrix.musl
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y musl-tools
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: test-${{ matrix.target }}
+
+      - name: Build all workspace test targets
+        shell: bash
+        env:
+          CC_x86_64_unknown_linux_musl: musl-gcc
+          CC_aarch64_unknown_linux_musl: musl-gcc
+        run: cargo test --no-run --workspace --all-targets --target ${{ matrix.target }}
+
+      - name: Run workspace tests (including doctests)
+        shell: bash
+        env:
+          CC_x86_64_unknown_linux_musl: musl-gcc
+          CC_aarch64_unknown_linux_musl: musl-gcc
+        run: cargo test --workspace --target ${{ matrix.target }}
+
+  prune:
+    name: Prune Stale Artifacts
+    if: github.ref == 'refs/heads/release' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Prune older artifacts exceeding 100 MB
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAX_ARTIFACTS_MB: "100"
+        run: python3 .github/scripts/prune-artifacts.py
+
+  release-build:
+    name: Build Release (${{ matrix.target }})
+    needs: [check, test, prune]
+    if: github.ref == 'refs/heads/release' && github.event_name == 'push'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            use_cross: false
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+            use_cross: false
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-latest
+            use_cross: true
+          - target: x86_64-apple-darwin
+            os: macos-latest
+            use_cross: false
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            use_cross: false
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            use_cross: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Extract package version
+        id: version
+        shell: bash
+        run: |
+          VERSION="$(sed -n 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)"
+          if [ -z "$VERSION" ]; then
+            echo "Error: Could not extract version from Cargo.toml" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building diffuse v$VERSION for ${{ matrix.target }}"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.0
+          targets: ${{ matrix.target }}
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux' && !matrix.use_cross
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y musl-tools
+
+      - name: Install cross
+        if: matrix.use_cross
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cross
+
+      - name: Build release binary
+        shell: bash
+        env:
+          CC_x86_64_unknown_linux_musl: musl-gcc
+        run: |
+          if [ "${{ matrix.use_cross }}" = "true" ]; then
+            cross build --release --target ${{ matrix.target }} --bin diffuse
+          else
+            cargo build --release --target ${{ matrix.target }} --bin diffuse
+          fi
+
+      - name: Stage & package artifacts (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          TARGET="${{ matrix.target }}"
+          BIN_SRC="target/${TARGET}/release/diffuse"
+          STAGE_DIR="stage-${TARGET}"
+          mkdir -p "$STAGE_DIR"
+
+          # 1. Standalone version-stamped binary
+          STANDALONE_BIN="diffuse-v${VERSION}-${TARGET}"
+          cp "$BIN_SRC" "$STAGE_DIR/$STANDALONE_BIN"
+          chmod +x "$STAGE_DIR/$STANDALONE_BIN"
+
+          # 2. Archive bundle (binary + README + LICENSE)
+          BUNDLE_DIR="diffuse-v${VERSION}-${TARGET}"
+          mkdir -p "$BUNDLE_DIR"
+          cp "$BIN_SRC" "$BUNDLE_DIR/diffuse"
+          chmod +x "$BUNDLE_DIR/diffuse"
+          cp README.md "$BUNDLE_DIR/"
+          cp LICENSE "$BUNDLE_DIR/"
+
+          ARCHIVE_NAME="diffuse-v${VERSION}-${TARGET}.tar.gz"
+          tar -czf "$STAGE_DIR/$ARCHIVE_NAME" "$BUNDLE_DIR"
+          rm -rf "$BUNDLE_DIR"
+
+          # 3. Checksums for this target
+          cd "$STAGE_DIR"
+          sha256sum "$STANDALONE_BIN" "$ARCHIVE_NAME" > "${TARGET}.sha256"
+          cd ..
+
+      - name: Stage & package artifacts (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          TARGET="${{ matrix.target }}"
+          BIN_SRC="target/${TARGET}/release/diffuse.exe"
+          STAGE_DIR="stage-${TARGET}"
+          mkdir -p "$STAGE_DIR"
+
+          # 1. Standalone version-stamped binary
+          STANDALONE_BIN="diffuse-v${VERSION}-${TARGET}.exe"
+          cp "$BIN_SRC" "$STAGE_DIR/$STANDALONE_BIN"
+
+          # 2. Archive bundle (binary + README + LICENSE)
+          BUNDLE_DIR="diffuse-v${VERSION}-${TARGET}"
+          mkdir -p "$BUNDLE_DIR"
+          cp "$BIN_SRC" "$BUNDLE_DIR/diffuse.exe"
+          cp README.md "$BUNDLE_DIR/"
+          cp LICENSE "$BUNDLE_DIR/"
+
+          ARCHIVE_NAME="diffuse-v${VERSION}-${TARGET}.zip"
+          powershell -Command "Compress-Archive -Path '$BUNDLE_DIR\*' -DestinationPath '$STAGE_DIR/$ARCHIVE_NAME'"
+          rm -rf "$BUNDLE_DIR"
+
+          # 3. Checksums for this target
+          cd "$STAGE_DIR"
+          sha256sum "$STANDALONE_BIN" "$ARCHIVE_NAME" > "${TARGET}.sha256"
+          cd ..
+
+      - name: Upload target artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: diffuse-${{ matrix.target }}
+          path: stage-${{ matrix.target }}/*
+          if-no-files-found: error
+          retention-days: 10
+
+  publish:
+    name: Publish Release (release branch only)
+    needs: release-build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/release' && github.event_name == 'push'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Extract package version
+        id: version
+        shell: bash
+        run: |
+          VERSION="$(sed -n 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)"
+          if [ -z "$VERSION" ]; then
+            echo "Error: Could not extract version from Cargo.toml" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Release candidate version: v$VERSION"
+
+      - name: Check if release already exists
+        id: check_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          TAG="v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists in GitHub Releases."
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Release $TAG does not exist yet. Proceeding with publication."
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download all build artifacts
+        if: steps.check_release.outputs.should_publish == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          path: downloaded-artifacts
+
+      - name: Assemble release distribution
+        if: steps.check_release.outputs.should_publish == 'true'
+        shell: bash
+        run: |
+          mkdir -p dist
+          # Copy standalone binaries and archive bundles
+          find downloaded-artifacts -type f \( -name "diffuse-v*" \) -exec cp {} dist/ \;
+          # Aggregate checksums into a single canonical SHA256SUMS file
+          find downloaded-artifacts -type f -name "*.sha256" -exec cat {} + | sort -k2 > dist/SHA256SUMS
+          # Include root documentation files as direct release assets
+          cp README.md dist/
+          cp LICENSE dist/
+
+          echo "Staged release assets:"
+          ls -la dist/
+          echo "SHA256SUMS contents:"
+          cat dist/SHA256SUMS
+
+      - name: Create GitHub Release and tag
+        if: steps.check_release.outputs.should_publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          TAG="v${VERSION}"
+
+          echo "Publishing release $TAG for commit $GITHUB_SHA..."
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "v${VERSION}" \
+            --generate-notes \
+            dist/*
+
+      - name: Clean up workflow artifacts after release
+        if: steps.check_release.outputs.should_publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          echo "Purging temporary workflow artifacts for run ${{ github.run_id }}..."
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --jq '.artifacts[].id' | \
+            xargs -r -P 8 -I "{}" gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/{}" || true
+

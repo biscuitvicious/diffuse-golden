@@ -1,0 +1,311 @@
+use std::{collections::HashSet, ffi::OsString, path::PathBuf, time::Instant};
+
+use super::AppState;
+use crate::{
+    core::{
+        DEFAULT_EXPAND_LINES, GitCompare, NotesScope, ReviewSpec, ReviewSubject, notes::load_notes,
+        wire::PipelineOutput,
+    },
+    render::DiffuseTheme,
+};
+
+impl AppState {
+    pub fn new(
+        output: PipelineOutput,
+        repo: String,
+        notes_path: PathBuf,
+        theme: DiffuseTheme,
+    ) -> Self {
+        let notes = (!repo.is_empty() && repo != "<unnamed>")
+            .then(|| NotesScope::new(notes_path, repo.clone(), None));
+        let spec = ReviewSpec::diff_stream(repo, Vec::new(), notes);
+        Self::from_spec(output, spec, theme)
+    }
+
+    /// Construct an [`AppState`] directly from a canonical [`ReviewSpec`].
+    pub fn from_spec(mut output: PipelineOutput, spec: ReviewSpec, theme: DiffuseTheme) -> Self {
+        output
+            .files
+            .sort_by(|a, b| crate::file_browser::cmp_tree_path(&a.path, &b.path));
+        let mut collapsed_files = HashSet::new();
+        for (fi, f) in output.files.iter().enumerate() {
+            if Self::should_default_collapse(f) {
+                collapsed_files.insert(fi);
+            }
+        }
+
+        let (flat, hunk_starts) =
+            Self::build_visual_flat(&output, &collapsed_files, &HashSet::new());
+
+        // Start on first coordinate row if available, or first row (e.g.
+        // header)
+        let start_row = flat
+            .iter()
+            .position(|r| Self::flat_coord(&output, false, r).is_some())
+            .unwrap_or(0);
+        let start_vis_line =
+            if start_row > 0 && !output.files.is_empty() && !output.files[0].hunks.is_empty() {
+                1
+            } else {
+                0
+            };
+
+        let hunk_meta = Self::build_hunk_meta(&output);
+
+        let loaded_notes = spec.notes_db_path().map(load_notes).unwrap_or_default();
+        let repo_display = spec.display_name();
+        let commit_range = spec.commit_range();
+        let mut state = Self {
+            output,
+            flat,
+            row_idx: start_row,
+            vis_line: start_vis_line,
+            hover: None,
+            scroll: 0,
+            col_offset: 0,
+            num_buffer: String::new(),
+            syntax_on: true,
+            word_diff: true,
+            raw_diff: false,
+            hunk_edit: false,
+            show_help: false,
+            note_draft: None,
+            note_editor: None,
+            editing_note_id: None,
+            anchor: None,
+            sel_pivot: None,
+            confirmed_sel: None,
+            theme,
+            repo: repo_display,
+            spec,
+            should_quit: false,
+            status_message: None,
+            viewport_height: 20,
+            screen_height: 24,
+            show_resolved_notes: false,
+            show_note_source: false,
+            notes: loaded_notes,
+            hunk_starts,
+            hunk_meta,
+            note_id_counter: 0,
+            pending_editor: None,
+            file_finder: None,
+            collapsed_files,
+            expanded_mods: HashSet::new(),
+            expand_mods: Some(false),
+            old_line_num: crate::types::LineNumTracking::default(),
+            new_line_num: crate::types::LineNumTracking::default(),
+            show_old_line_gutter: None,
+            show_file_browser: None,
+            file_browser_scroll: 0,
+            file_browser_scroll_exact: None,
+            is_dragging_file_browser_scrollbar: false,
+            file_browser_scrollbar_drag_grab: None,
+            file_browser_hover: None,
+            file_browser_hovered: false,
+            last_diff_x: 0,
+            last_file_browser_width: 0,
+            last_file_browser_has_scrollbar: false,
+            file_browser_tree: None,
+            file_browser_last_synced_file: None,
+            explicit_line_num_width: None,
+            side_by_side: false,
+            explicit_side_by_side: Some(false),
+            loading_files: HashSet::new(),
+            on_demand_tx: None,
+            on_demand_rx: None,
+            last_content_width: 80,
+            terminal_width: 80,
+            is_dragging_scrollbar: false,
+            scrollbar_drag_grab: None,
+            scrollbar_scroll_exact: None,
+            last_viewport_start: 2,
+            is_streaming: false,
+            pending_force_reload: false,
+            pending_notes_reload: None,
+            commit_range,
+            last_stream_activity: None,
+            start_time: Instant::now(),
+            expand_lines: DEFAULT_EXPAND_LINES,
+            scroll_pin: None,
+            auto_scroll_on_load: None,
+            geo_cache: Default::default(),
+            intrinsic_widths: None,
+        };
+        state.sync_all_notes();
+        state.recalculate_line_num_width();
+        state
+    }
+
+    pub fn with_expand_lines(mut self, expand_lines: usize) -> Self {
+        self.expand_lines = expand_lines;
+        self
+    }
+
+    pub fn with_theme(mut self, theme: DiffuseTheme) -> Self {
+        self.theme = theme;
+        self
+    }
+
+    /// Replace the active theme at runtime, refreshing any active note-editor
+    /// Markdown highlighter and bumping the content epoch.
+    pub fn set_theme(&mut self, theme: DiffuseTheme) {
+        if self.theme == theme {
+            return;
+        }
+        self.theme = theme;
+        if let Some(ref mut editor) = self.note_editor {
+            editor.set_highlighter(Some(crate::editor::markdown_highlighter(self.theme)));
+        }
+        self.bump_content();
+    }
+
+    pub fn with_commit_range(mut self, commit_range: Option<String>) -> Self {
+        self.commit_range = commit_range;
+        self
+    }
+
+    pub fn with_line_num_width(mut self, width: Option<usize>) -> Self {
+        self.explicit_line_num_width = width.map(|w| w.min(diffuse_render::MAX_LINE_NUM_WIDTH));
+        self.recalculate_line_num_width();
+        self
+    }
+
+    pub fn with_show_resolved_notes(mut self, show_resolved: bool) -> Self {
+        self.show_resolved_notes = show_resolved;
+        self
+    }
+
+    pub fn with_show_note_source(mut self, show_source: bool) -> Self {
+        self.show_note_source = show_source;
+        self
+    }
+
+    pub fn with_expand_mods(mut self, expand_mods: Option<bool>) -> Self {
+        self.expand_mods = expand_mods;
+        if expand_mods == Some(true) {
+            self.populate_all_expanded_mods();
+            let (flat, hunk_starts) = self.build_current_flat();
+            self.flat = flat;
+            self.hunk_starts = hunk_starts;
+            self.bump_content();
+        }
+        self
+    }
+
+    pub fn with_side_by_side(mut self, side_by_side: bool) -> Self {
+        self.side_by_side = side_by_side;
+        self.explicit_side_by_side = Some(side_by_side);
+        let (flat, hunk_starts) = self.build_current_flat();
+        self.flat = flat;
+        self.hunk_starts = hunk_starts;
+        self.bump_content();
+        self
+    }
+
+    pub fn with_explicit_side_by_side(mut self, explicit: Option<bool>) -> Self {
+        self.explicit_side_by_side = explicit;
+        if let Some(sbs) = explicit {
+            self.side_by_side = sbs;
+            let (flat, hunk_starts) = self.build_current_flat();
+            self.flat = flat;
+            self.hunk_starts = hunk_starts;
+            self.bump_content();
+        }
+        self
+    }
+
+    /// Replace the active [`ReviewSpec`], synchronizing cached display name,
+    /// commit range, and notes state.
+    pub fn with_spec(mut self, spec: ReviewSpec) -> Self {
+        let prev_db = self.spec.notes_db_path().map(PathBuf::from);
+        let next_db = spec.notes_db_path().map(PathBuf::from);
+        if prev_db != next_db {
+            self.notes = next_db.as_deref().map(load_notes).unwrap_or_default();
+        }
+        self.repo = spec.display_name();
+        self.commit_range = spec.commit_range();
+        self.spec = spec;
+        self.sync_all_notes();
+        self
+    }
+
+    pub fn with_repo_context(
+        self,
+        repo_root: PathBuf,
+        git_revs: Vec<OsString>,
+        staged: bool,
+    ) -> Self {
+        let (revs, paths) = diffuse_core::parse_git_rev_and_pathspecs(Some(&repo_root), &git_revs);
+        let compare = diffuse_git::Repository::open(&repo_root)
+            .or_else(|_| diffuse_git::Repository::discover(&repo_root))
+            .map_or_else(
+                |_| GitCompare::from_args(&revs, staged),
+                |r| GitCompare::resolve(&r, &revs, staged),
+            );
+        let canonical_root = repo_root
+            .canonicalize()
+            .unwrap_or_else(|_| repo_root.clone());
+        let subject = ReviewSubject::Git {
+            root: canonical_root,
+            compare,
+        };
+        let notes = self.spec.notes.as_ref().map(|existing| {
+            let repo_key = if existing.repo_key.is_empty() || existing.repo_key == "test" {
+                subject.default_repo_key()
+            } else {
+                existing.repo_key.clone()
+            };
+            let rev_key = existing
+                .rev_key
+                .clone()
+                .or_else(|| subject.default_rev_key());
+            NotesScope::new(existing.db_path.clone(), repo_key, rev_key)
+        });
+        let spec = ReviewSpec {
+            subject,
+            paths,
+            notes,
+        };
+        self.with_spec(spec)
+    }
+
+    /// Returns true if the user is in an active interaction modal or drafting
+    /// state where reloading would disrupt ongoing user input.
+    #[must_use]
+    pub fn is_reload_deferred(&self) -> bool {
+        self.note_draft.is_some()
+            || self.file_finder.is_some()
+            || self.show_help
+            || self.is_dragging_scrollbar
+            || self.anchor.is_some()
+            || self.pending_editor.is_some()
+    }
+
+    /// Explicitly override the repository key for review notes.
+    pub fn with_repo_key(mut self, repo_key: Option<String>) -> Self {
+        match repo_key.filter(|k| !k.is_empty()) {
+            Some(key) => {
+                if let Some(ref mut notes) = self.spec.notes {
+                    notes.repo_key = key;
+                } else {
+                    self.spec.notes = Some(NotesScope::with_default_path(key, None));
+                }
+            }
+            None => {
+                self.spec.notes = None;
+            }
+        }
+        self.sync_all_notes();
+        self
+    }
+
+    /// Explicitly override the revision key for review notes.
+    pub fn with_rev_key(mut self, rev_key: Option<String>) -> Self {
+        if let Some(ref mut notes) = self.spec.notes {
+            notes.rev_key = rev_key;
+        }
+        self.sync_all_notes();
+        self
+    }
+}

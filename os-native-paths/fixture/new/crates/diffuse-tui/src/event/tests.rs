@@ -1,0 +1,1711 @@
+use std::path::PathBuf;
+
+use super::*;
+use crate::core::{PipelineOptions, pipeline::run_pipeline_full, wire::PipelineOutput};
+
+fn unique_notes_path() -> PathBuf {
+    PathBuf::from("/nonexistent-diffuse-test-notes.json")
+}
+
+fn state_with_draft() -> AppState {
+    let mut s = AppState::new(
+        PipelineOutput {
+            files: Vec::new(),
+            branch: String::new(),
+            untracked_skipped: Vec::new(),
+        },
+        "test".into(),
+        unique_notes_path(),
+        crate::render::DiffuseTheme::dark(),
+    );
+    s.note_draft = Some("hello".into());
+    s
+}
+
+fn state_with_rows() -> AppState {
+    let diff = r#"diff --git a/filesystem.rs b/filesystem.rs
+index 1111111..2222222 100644
+--- a/filesystem.rs
++++ b/filesystem.rs
+@@ -1025,3 +1025,4 @@ fn test() {
+     let x = 1;
+-    // old comment — em dash
++    // new comment — em dash updated
++    let y = 2;
+ }
+"#;
+    let new_content = [(
+        PathBuf::from("filesystem.rs"),
+        "fn test() {\n    let x = 1;\n    // new comment — em dash updated\n    let y = 2;\n}\n"
+            .to_string(),
+    )]
+    .into_iter()
+    .collect();
+    let old_content = [(
+        PathBuf::from("filesystem.rs"),
+        "fn test() {\n    let x = 1;\n    // old comment — em dash\n}\n".to_string(),
+    )]
+    .into_iter()
+    .collect();
+    AppState::new(
+        run_pipeline_full(
+            diff,
+            Some(new_content),
+            Some(old_content),
+            PipelineOptions::default(),
+        ),
+        "test_repo".into(),
+        unique_notes_path(),
+        crate::render::DiffuseTheme::dark(),
+    )
+}
+
+/// Primary display number of a selection bound (new side preferred).
+fn coord_num(c: diffuse_core::notes::DiffCoord) -> u32 {
+    c.new_line_num
+        .or(c.old_line_num)
+        .map(|n| n.get())
+        .unwrap_or(0)
+}
+
+#[test]
+fn test_note_draft_enter_inserts_newline() {
+    let mut s = state_with_draft();
+    s.note_draft = Some("line 1".into());
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)),
+    );
+    assert_eq!(
+        s.note_draft.as_deref(),
+        Some("line 1\n"),
+        "Enter must insert a newline in multiline draft"
+    );
+}
+
+#[test]
+fn test_note_draft_shift_and_alt_enter_insert_newline() {
+    let mut s = state_with_draft();
+    s.note_draft = Some("line 1".into());
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::SHIFT)),
+    );
+    assert_eq!(
+        s.note_draft.as_deref(),
+        Some("line 1\n"),
+        "Shift+Enter must insert a newline in multiline draft"
+    );
+
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::ALT)),
+    );
+    assert_eq!(
+        s.note_draft.as_deref(),
+        Some("line 1\n\n"),
+        "Alt+Enter must insert a newline in multiline draft"
+    );
+}
+
+#[test]
+fn test_note_draft_ctrl_j_and_o_insert_newline_and_ctrl_n_navigates() {
+    let mut s = state_with_draft();
+    s.note_draft = Some("hello".into());
+
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('j'), KeyModifiers::CONTROL)),
+    );
+    assert_eq!(s.note_draft.as_deref(), Some("hello\n"));
+
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('o'), KeyModifiers::CONTROL)),
+    );
+    assert_eq!(s.note_draft.as_deref(), Some("hello\n\n"));
+
+    // Ctrl-n is standard Readline move_down, not newline insertion
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('n'), KeyModifiers::CONTROL)),
+    );
+    assert_eq!(s.note_draft.as_deref(), Some("hello\n\n"));
+}
+
+#[test]
+fn test_note_draft_carriage_return_key_inserts_newline() {
+    let mut s = state_with_draft();
+    s.note_draft = Some("line 1".into());
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('\r'), KeyModifiers::NONE)),
+    );
+    assert_eq!(
+        s.note_draft.as_deref(),
+        Some("line 1\n"),
+        "Char('\\r') must insert a newline in multiline draft"
+    );
+}
+
+#[test]
+fn test_note_draft_paste_normalizes_crlf_and_cr() {
+    let mut s = state_with_draft();
+    s.note_draft = Some(String::new());
+    handle_event(
+        &mut s,
+        Event::Paste("line 1\r\nline 2\rline 3\nline 4".into()),
+    );
+    assert_eq!(
+        s.note_draft.as_deref(),
+        Some("line 1\nline 2\nline 3\nline 4"),
+        "Pasted CRLF and CR must be normalized to LF"
+    );
+}
+
+#[test]
+fn test_help_modal_key_handling_dismiss_and_swallow() {
+    let mut s = state_with_draft();
+    s.show_help = true;
+
+    // Pressing '@' while help is open must NOT open file finder
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('@'), KeyModifiers::NONE)),
+    );
+    assert!(s.show_help, "Help modal should stay open");
+    assert!(s.file_finder.is_none(), "File finder must not open");
+
+    // Pressing 'q' while help is open must close help, not quit app
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('q'), KeyModifiers::NONE)),
+    );
+    assert!(!s.show_help, "Help modal should close on 'q'");
+    assert!(!s.should_quit, "App must not quit on 'q' inside help modal");
+
+    // Re-open help and test '?' dismissal
+    s.show_help = true;
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('?'), KeyModifiers::NONE)),
+    );
+    assert!(!s.show_help, "Help modal should close on '?'");
+
+    // Re-open help and test 'Esc' dismissal
+    s.show_help = true;
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)),
+    );
+    assert!(!s.show_help, "Help modal should close on 'Esc'");
+}
+
+#[test]
+fn test_note_draft_ctrl_enter_commits() {
+    let mut s = state_with_draft();
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::CONTROL)),
+    );
+    assert!(s.note_draft.is_none());
+}
+
+#[test]
+fn test_note_draft_ctrl_s_commits_and_ctrl_d_deletes_forward() {
+    let mut s = state_with_draft();
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('s'), KeyModifiers::CONTROL)),
+    );
+    assert!(s.note_draft.is_none());
+
+    let mut s2 = state_with_draft();
+    handle_event(
+        &mut s2,
+        Event::Key(KeyEvent::new(KeyCode::Char('a'), KeyModifiers::CONTROL)),
+    );
+    handle_event(
+        &mut s2,
+        Event::Key(KeyEvent::new(KeyCode::Char('d'), KeyModifiers::CONTROL)),
+    );
+    assert!(
+        s2.note_draft.is_some(),
+        "Ctrl-d must delete forward, not commit"
+    );
+    assert_eq!(s2.note_draft.as_deref(), Some("ello"));
+}
+
+#[test]
+fn test_note_draft_esc_cancels() {
+    let mut s = state_with_draft();
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)),
+    );
+    assert!(s.note_draft.is_none());
+}
+
+#[test]
+fn test_note_draft_readline_kill_yank_undo() {
+    let mut s = state_with_draft();
+    s.note_draft = Some("hello world".into());
+
+    // Move to start: Ctrl-a
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('a'), KeyModifiers::CONTROL)),
+    );
+    // Kill to end of line: Ctrl-k
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('k'), KeyModifiers::CONTROL)),
+    );
+    assert_eq!(s.note_draft.as_deref(), Some(""));
+
+    // Yank: Ctrl-y
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('y'), KeyModifiers::CONTROL)),
+    );
+    assert_eq!(s.note_draft.as_deref(), Some("hello world"));
+
+    // Undo: Ctrl-_
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('_'), KeyModifiers::CONTROL)),
+    );
+    assert_eq!(s.note_draft.as_deref(), Some(""));
+}
+
+#[test]
+fn test_note_draft_readline_word_deletion() {
+    let mut s = state_with_draft();
+    s.note_draft = Some("foo bar baz".into());
+
+    // Cursor is at end of text ("baz")
+    // Kill word backward: Ctrl-w
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('w'), KeyModifiers::CONTROL)),
+    );
+    assert_eq!(s.note_draft.as_deref(), Some("foo bar "));
+
+    // Kill word backward again: Alt-Backspace
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Backspace, KeyModifiers::ALT)),
+    );
+    assert_eq!(s.note_draft.as_deref(), Some("foo "));
+
+    // Move home: Ctrl-a
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('a'), KeyModifiers::CONTROL)),
+    );
+    // Kill word forward: Alt-d
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('d'), KeyModifiers::ALT)),
+    );
+    assert_eq!(s.note_draft.as_deref(), Some(" "));
+}
+
+#[test]
+fn test_esc_cancels_anchor_before_quit() {
+    let mut s = state_with_rows();
+    s.move_down();
+    s.start_or_confirm_selection();
+    assert!(s.anchor.is_some());
+
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)),
+    );
+    assert!(s.anchor.is_none(), "Esc must cancel the active anchor");
+    assert!(!s.should_quit, "Esc must not quit while anchoring");
+
+    // Hitting Esc with no active overlays/selection must NOT quit the app
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)),
+    );
+    assert!(!s.should_quit, "Esc must never quit the application");
+}
+
+#[test]
+fn test_v_starts_and_confirms_selection() {
+    let mut s = state_with_rows();
+    // Walk past the file header + the engine's padded above-context rows
+    // (1022-1024) onto the real content (1025+).
+    for _ in 0..3 {
+        s.move_down();
+    }
+
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('v'), KeyModifiers::NONE)),
+    );
+    assert!(s.anchor.is_some(), "first v starts the anchor");
+
+    s.move_down();
+    s.move_down();
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('V'), KeyModifiers::NONE)),
+    );
+    assert!(s.anchor.is_none(), "second v confirms and clears");
+    let sel = s.confirmed_sel.expect("confirmed selection recorded");
+    assert_eq!(coord_num(sel.start), 1025);
+    assert_eq!(coord_num(sel.end), 1027);
+}
+
+#[test]
+fn test_r_toggles_raw_diff() {
+    let mut s = state_with_rows();
+    assert!(!s.raw_diff);
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('R'), KeyModifiers::SHIFT)),
+    );
+    assert!(s.raw_diff, "Shift+R enters raw diff view");
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('R'), KeyModifiers::NONE)),
+    );
+    assert!(!s.raw_diff, "R returns to the visual view");
+}
+
+#[test]
+fn test_note_commit_on_range_selection() {
+    let mut s = state_with_rows();
+    for _ in 0..3 {
+        s.move_down();
+    }
+    s.start_or_confirm_selection(); // anchor at 1025
+    s.move_down();
+    s.move_down();
+    s.start_or_confirm_selection(); // confirm 1025..1027
+
+    s.note_draft = Some("Range note test".into());
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::CONTROL)),
+    );
+
+    let notes: Vec<_> =
+        crate::core::notes::notes_for_file(&s.notes, &s.repo, "", "filesystem.rs").collect();
+    assert_eq!(notes.len(), 1, "note must be saved");
+    assert_eq!(notes[0].start(), 1025);
+    assert_eq!(notes[0].end(), 1027);
+    assert_eq!(notes[0].text, "Range note test");
+}
+
+#[test]
+fn test_note_delete_on_range_selection() {
+    let mut s = state_with_rows();
+    for _ in 0..3 {
+        s.move_down();
+    }
+    s.start_or_confirm_selection(); // anchor at 1025
+    s.move_down();
+    s.move_down();
+    s.start_or_confirm_selection(); // confirm 1025..1027
+
+    s.note_draft = Some("To be deleted".into());
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::CONTROL)),
+    );
+
+    // Delete with range selection
+    s.start_or_confirm_selection(); // anchor at 1027
+    s.move_up();
+    s.move_up();
+    s.start_or_confirm_selection(); // confirm 1025..1027
+
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('d'), KeyModifiers::NONE)),
+    );
+
+    let notes: Vec<_> =
+        crate::core::notes::notes_for_file(&s.notes, &s.repo, "", "filesystem.rs").collect();
+    assert_eq!(notes.len(), 0, "note must be deleted by range selection");
+}
+
+#[test]
+fn test_numeric_goto_buffer() {
+    let mut s = state_with_rows();
+    // Type '1', '0', '2', '6', 'g'
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('1'), KeyModifiers::NONE)),
+    );
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('0'), KeyModifiers::NONE)),
+    );
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('2'), KeyModifiers::NONE)),
+    );
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('6'), KeyModifiers::NONE)),
+    );
+    assert_eq!(s.num_buffer, "1026");
+
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('g'), KeyModifiers::NONE)),
+    );
+    assert_eq!(s.num_buffer, "");
+    let cur_row = s.current_flat_row().expect("cur row");
+    assert_eq!(s.flat_row_coord(cur_row), Some(1026));
+
+    // '0' with empty buffer resets col_offset to 0 without buffering
+    s.col_offset = 12;
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('0'), KeyModifiers::NONE)),
+    );
+    assert_eq!(s.col_offset, 0);
+    assert_eq!(s.num_buffer, "");
+
+    // Backspace removes trailing digits from num_buffer
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('4'), KeyModifiers::NONE)),
+    );
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('2'), KeyModifiers::NONE)),
+    );
+    assert_eq!(s.num_buffer, "42");
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Backspace, KeyModifiers::NONE)),
+    );
+    assert_eq!(s.num_buffer, "4");
+
+    // Backspace on last digit empties buffer and triggers Dismiss
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Backspace, KeyModifiers::NONE)),
+    );
+    assert_eq!(s.num_buffer, "");
+
+    // Esc clears the buffer
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('9'), KeyModifiers::NONE)),
+    );
+    assert_eq!(s.num_buffer, "9");
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)),
+    );
+    assert_eq!(s.num_buffer, "");
+
+    // Backspace with empty buffer acts as Dismiss (e.g. cancels active
+    // selection)
+    s.start_or_confirm_selection();
+    assert!(s.anchor.is_some());
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Backspace, KeyModifiers::NONE)),
+    );
+    assert!(
+        s.anchor.is_none(),
+        "Backspace on empty buffer must dismiss selection"
+    );
+}
+
+#[test]
+fn test_tab_and_backtab_file_navigation() {
+    let mut s = state_with_rows();
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Tab, KeyModifiers::NONE)),
+    );
+    // Only one file in test repo, so it stays on file 0
+    assert_eq!(s.current_file_idx(), 0);
+
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::BackTab, KeyModifiers::SHIFT)),
+    );
+    assert_eq!(s.current_file_idx(), 0);
+}
+
+#[test]
+fn test_caret_and_dollar_col_scroll() {
+    let mut s = state_with_rows();
+    s.col_offset = 20;
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('^'), KeyModifiers::NONE)),
+    );
+    assert_eq!(s.col_offset, 0, "^ must reset col_offset to 0");
+
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('$'), KeyModifiers::NONE)),
+    );
+    assert!(s.col_offset > 0, "$ must advance col_offset");
+}
+
+#[test]
+fn test_file_finder_live_jump_and_cancel() {
+    let diff = r#"diff --git a/apple.rs b/apple.rs
+index 1111111..2222222 100644
+--- a/apple.rs
++++ b/apple.rs
+@@ -1,1 +1,2 @@
+ fn apple() {}
++fn apple_extra() {}
+diff --git a/banana.rs b/banana.rs
+index 3333333..4444444 100644
+--- a/banana.rs
++++ b/banana.rs
+@@ -1,1 +1,2 @@
+ fn banana() {}
++fn banana_extra() {}
+"#;
+    let new_content = [
+        (
+            PathBuf::from("apple.rs"),
+            "fn apple() {}\nfn apple_extra() {}\n".to_string(),
+        ),
+        (
+            PathBuf::from("banana.rs"),
+            "fn banana() {}\nfn banana_extra() {}\n".to_string(),
+        ),
+    ]
+    .into_iter()
+    .collect();
+
+    let mut s = AppState::new(
+        run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default()),
+        "test_repo".into(),
+        unique_notes_path(),
+        crate::render::DiffuseTheme::dark(),
+    );
+
+    assert_eq!(s.current_file_idx(), 0, "starts on file 0 (apple.rs)");
+    let initial_row = s.row_idx;
+
+    // Open file finder with '@'
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('@'), KeyModifiers::NONE)),
+    );
+    assert!(s.file_finder.is_some(), "file finder must be open");
+
+    // Type 'b', 'a', 'n' -> matches banana.rs
+    for c in ['b', 'a', 'n'] {
+        handle_event(
+            &mut s,
+            Event::Key(KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE)),
+        );
+    }
+
+    let finder = s.file_finder.as_ref().unwrap();
+    assert_eq!(finder.query, "ban");
+    assert_eq!(finder.matches.len(), 1);
+    assert_eq!(finder.matches[0].path, PathBuf::from("banana.rs"));
+    assert_eq!(
+        s.current_file_idx(),
+        0,
+        "does not auto-jump to banana.rs before confirmation"
+    );
+    assert_eq!(
+        s.row_idx, initial_row,
+        "stays on initial row while searching"
+    );
+
+    // Esc cancels and closes finder
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)),
+    );
+    assert!(s.file_finder.is_none(), "file finder is closed");
+    assert_eq!(s.current_file_idx(), 0, "restored to file 0 (apple.rs)");
+    assert_eq!(s.row_idx, initial_row, "restored to initial row");
+
+    // Open again, search, and press Enter to confirm
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('@'), KeyModifiers::NONE)),
+    );
+    for c in ['b', 'a', 'n'] {
+        handle_event(
+            &mut s,
+            Event::Key(KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE)),
+        );
+    }
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)),
+    );
+    assert!(s.file_finder.is_none(), "file finder confirmed and closed");
+    assert_eq!(
+        s.current_file_idx(),
+        1,
+        "stays on banana.rs after confirmation"
+    );
+    assert!(
+        s.flat[s.row_idx].is_file_header(),
+        "stays on the file banner row after confirmation"
+    );
+}
+
+#[test]
+fn test_enter_key_toggles_file_collapse() {
+    let mut s = state_with_rows();
+    s.jump_to_row(0, false);
+    assert!(!s.collapsed_files.contains(&0), "starts expanded");
+    let initial_len = s.flat.len();
+    assert!(initial_len > 1);
+
+    // Press Enter to collapse current file
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)),
+    );
+    assert!(s.collapsed_files.contains(&0), "now collapsed");
+    assert_eq!(s.flat.len(), 1, "collapsed file has 1 row (header)");
+    assert_eq!(s.row_idx, 0, "cursor on header row");
+
+    // Press Enter again to expand
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)),
+    );
+    assert!(!s.collapsed_files.contains(&0), "expanded again");
+    assert_eq!(
+        s.flat.len(),
+        initial_len,
+        "restored original flat row count"
+    );
+}
+
+#[test]
+fn test_mouse_scrollbar_drag() {
+    use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+    let mut s = state_with_rows();
+    // Render once to populate viewport geometry
+    s.render_frame(80, 10);
+    assert!(s.viewport_height > 0);
+
+    // Click on scrollbar column (col 79, row 5)
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: 79,
+            row: 5,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    assert!(s.is_dragging_scrollbar, "dragging flag should be active");
+
+    // Drag down to row 8
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Drag(MouseButton::Left),
+            column: 79,
+            row: 8,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    assert!(s.is_dragging_scrollbar);
+
+    // Release mouse
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Up(MouseButton::Left),
+            column: 79,
+            row: 8,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    assert!(!s.is_dragging_scrollbar, "dragging flag should be cleared");
+}
+
+#[test]
+fn test_mouse_wrapped_negative_coords_clamp_to_zero() {
+    use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+    let mut diff =
+        String::from("diff --git a/a.rs b/a.rs\n--- a/a.rs\n+++ b/a.rs\n@@ -1,1 +1,60 @@\n-old\n");
+    for i in 1..=60 {
+        diff.push_str(&format!("+line {i}\n"));
+    }
+    let out = crate::core::pipeline::run_pipeline_full(
+        &diff,
+        None,
+        None,
+        crate::core::PipelineOptions::default(),
+    );
+    let mut s = AppState::new(
+        out,
+        "test_repo".into(),
+        crate::app::temp_notes_path(),
+        crate::render::DiffuseTheme::dark(),
+    );
+    s.render_frame(80, 20);
+    s.scroll_to_visual(20);
+    s.render_frame(80, 20);
+    let cw = s.last_content_width as u16;
+
+    // Start dragging scrollbar at row 5, then receive a wrapped `u16::MAX` row
+    // (crossterm 0.29.0's `0u16.wrapping_sub(1)` when dragging above pane top).
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: cw,
+            row: 5,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    assert!(s.is_dragging_scrollbar);
+
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Drag(MouseButton::Left),
+            column: cw,
+            row: u16::MAX,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    assert_eq!(
+        s.scroll, 0,
+        "wrapped u16::MAX row from above-pane drag must clamp to top (0), not teleport to bottom"
+    );
+
+    // Release and click with wrapped `column = u16::MAX` (left of pane): must
+    // clamp to column 0 and NOT activate scrollbar dragging.
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Up(MouseButton::Left),
+            column: cw,
+            row: 0,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: u16::MAX,
+            row: 5,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    assert!(
+        !s.is_dragging_scrollbar,
+        "wrapped u16::MAX column must clamp to 0, not hit the right-edge scrollbar"
+    );
+}
+
+#[test]
+fn test_push_coalesced_event_collapses_drag_moved_resize_and_preserves_order() {
+    use crossterm::event::{KeyCode, KeyEvent, MouseButton, MouseEvent, MouseEventKind};
+
+    let drag = |button, row| {
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Drag(button),
+            column: 79,
+            row,
+            modifiers: KeyModifiers::NONE,
+        })
+    };
+    let moved = |row| {
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Moved,
+            column: 10,
+            row,
+            modifiers: KeyModifiers::NONE,
+        })
+    };
+    let scroll_up = Event::Mouse(MouseEvent {
+        kind: MouseEventKind::ScrollUp,
+        column: 79,
+        row: 5,
+        modifiers: KeyModifiers::NONE,
+    });
+    let key_j = Event::Key(KeyEvent::new(KeyCode::Char('j'), KeyModifiers::NONE));
+
+    let mut batch = Vec::new();
+    // Consecutive same-button Drag events collapse to the final position.
+    push_coalesced_event(&mut batch, drag(MouseButton::Left, 1));
+    push_coalesced_event(&mut batch, drag(MouseButton::Left, 5));
+    push_coalesced_event(&mut batch, drag(MouseButton::Left, 12));
+    assert_eq!(batch, vec![drag(MouseButton::Left, 12)]);
+
+    // Different drag button does NOT coalesce.
+    push_coalesced_event(&mut batch, drag(MouseButton::Right, 14));
+    assert_eq!(batch.len(), 2);
+
+    // Consecutive Moved events collapse.
+    push_coalesced_event(&mut batch, moved(1));
+    push_coalesced_event(&mut batch, moved(9));
+    assert_eq!(batch.len(), 3);
+    assert_eq!(batch[2], moved(9));
+
+    // Consecutive Resize events collapse to the latest dimensions.
+    push_coalesced_event(&mut batch, Event::Resize(80, 24));
+    push_coalesced_event(&mut batch, Event::Resize(120, 40));
+    assert_eq!(batch.len(), 4);
+    assert_eq!(batch[3], Event::Resize(120, 40));
+
+    // Relative scroll ticks and keypresses are NEVER coalesced/dropped.
+    push_coalesced_event(&mut batch, scroll_up.clone());
+    push_coalesced_event(&mut batch, scroll_up);
+    push_coalesced_event(&mut batch, key_j.clone());
+    push_coalesced_event(&mut batch, key_j);
+    assert_eq!(batch.len(), 8);
+
+    // Drag after a non-drag event starts a fresh entry rather than merging
+    // back.
+    push_coalesced_event(&mut batch, drag(MouseButton::Left, 20));
+    assert_eq!(batch.len(), 9);
+    assert_eq!(batch[8], drag(MouseButton::Left, 20));
+}
+
+#[test]
+fn test_dispatch_event_batch_global_coalescing_policies() {
+    use crate::command::CoalescePolicy;
+    use crossterm::event::{KeyCode, KeyEvent, MouseEvent, MouseEventKind};
+
+    // Policy classification spot-checks across all 4 algebraic classes:
+    assert_eq!(
+        TuiCommand::MoveDown(1).coalesce_policy(),
+        CoalescePolicy::Additive
+    );
+    assert_eq!(
+        TuiCommand::PageDown.coalesce_policy(),
+        CoalescePolicy::Additive
+    );
+    assert_eq!(
+        TuiCommand::MouseDrag {
+            row: 0,
+            col: 0,
+            shift: false
+        }
+        .coalesce_policy(),
+        CoalescePolicy::ReplaceLast
+    );
+    assert_eq!(
+        TuiCommand::ToggleCollapseFile(None).coalesce_policy(),
+        CoalescePolicy::Toggle
+    );
+    assert_eq!(
+        TuiCommand::OpenFileFinder.coalesce_policy(),
+        CoalescePolicy::Never
+    );
+    assert_eq!(
+        TuiCommand::ToggleHelp.coalesce_policy(),
+        CoalescePolicy::Never
+    );
+
+    let mut diff =
+        String::from("diff --git a/a.rs b/a.rs\n--- a/a.rs\n+++ b/a.rs\n@@ -1,1 +1,80 @@\n-old\n");
+    for i in 1..=80 {
+        diff.push_str(&format!("+line {i}\n"));
+    }
+    let out = crate::core::pipeline::run_pipeline_full(
+        &diff,
+        None,
+        None,
+        crate::core::PipelineOptions::default(),
+    );
+    let mut s = AppState::new(
+        out.clone(),
+        "test_repo".into(),
+        crate::app::temp_notes_path(),
+        crate::render::DiffuseTheme::dark(),
+    );
+    s.render_frame(80, 20);
+    let cw = s.last_content_width;
+
+    let key = |code| Event::Key(KeyEvent::new(code, KeyModifiers::NONE));
+
+    // 1. Additive `j` + opposite `k` net cancellation: 8 downs + 3 ups == 5
+    //    downs.
+    let start_row = s.row_idx;
+    let mut seq = vec![key(KeyCode::Char('j')); 8];
+    seq.extend(vec![key(KeyCode::Char('k')); 3]);
+    dispatch_event_batch(&mut s, seq);
+    assert_eq!(s.row_idx, start_row + 5);
+
+    // Full cancellation (2 ups + 2 downs) leaves position unchanged.
+    dispatch_event_batch(
+        &mut s,
+        vec![
+            key(KeyCode::Char('k')),
+            key(KeyCode::Char('k')),
+            key(KeyCode::Char('j')),
+            key(KeyCode::Char('j')),
+        ],
+    );
+    assert_eq!(s.row_idx, start_row + 5);
+
+    // 2. Additive horizontal scroll `l`/`h` with net cancellation.
+    dispatch_event_batch(
+        &mut s,
+        vec![
+            key(KeyCode::Char('l')),
+            key(KeyCode::Char('l')),
+            key(KeyCode::Char('l')),
+            key(KeyCode::Char('h')),
+        ],
+    );
+    assert_eq!(s.col_offset, 8);
+    dispatch_event_batch(
+        &mut s,
+        vec![key(KeyCode::Char('h')), key(KeyCode::Char('h'))],
+    );
+    assert_eq!(s.col_offset, 0);
+
+    // 3. Additive PageDown / PageUp batching matches sequential presses
+    //    exactly.
+    let mut seq_ref = AppState::new(
+        out,
+        "test_repo".into(),
+        crate::app::temp_notes_path(),
+        crate::render::DiffuseTheme::dark(),
+    );
+    seq_ref.render_frame(80, 20);
+    s.move_top();
+    for _ in 0..4 {
+        seq_ref.page_down();
+    }
+    dispatch_event_batch(&mut s, vec![key(KeyCode::PageDown); 4]);
+    assert_eq!((s.scroll, s.row_idx), (seq_ref.scroll, seq_ref.row_idx));
+
+    for _ in 0..3 {
+        seq_ref.page_up();
+    }
+    dispatch_event_batch(&mut s, vec![key(KeyCode::PageUp); 3]);
+    assert_eq!((s.scroll, s.row_idx), (seq_ref.scroll, seq_ref.row_idx));
+
+    // 4. Additive viewport mouse scroll accumulates cleanly in 1 scroll update.
+    s.move_top();
+    s.render_frame(80, 20);
+    let scroll_down_vp = Event::Mouse(MouseEvent {
+        kind: MouseEventKind::ScrollDown,
+        column: 10,
+        row: 5,
+        modifiers: KeyModifiers::NONE,
+    });
+    dispatch_event_batch(&mut s, vec![scroll_down_vp; 5]);
+    assert_eq!(
+        s.scroll, 15,
+        "5 viewport scroll ticks must advance 15 lines"
+    );
+
+    // 5. Scrollbar touch-scroll accumulates exact fractional steps without
+    //    drift.
+    s.scroll_to_visual(0);
+    let track_h = s.screen_height;
+    let vh = s.viewport_height;
+    let total = s.cached_geometry(cw).total_vis_lines;
+    let exact_step = AppState::scrollbar_step_exact(track_h, vh, total, 3);
+    let scroll_up_bar = Event::Mouse(MouseEvent {
+        kind: MouseEventKind::ScrollUp,
+        column: cw as u16,
+        row: 5,
+        modifiers: KeyModifiers::NONE,
+    });
+    dispatch_event_batch(&mut s, vec![scroll_up_bar; 4]);
+    assert_eq!(
+        s.scroll,
+        (exact_step * 4.0).round() as usize,
+        "4 coalesced scrollbar scroll ticks must advance 4x exact_step"
+    );
+
+    // 6. Involutive toggle cancellation on file header (`Enter`): 4 Enters
+    //    cancel out (file remains expanded); 3 Enters collapse once.
+    s.move_top();
+    assert!(!s.collapsed_files.contains(&0));
+    dispatch_event_batch(&mut s, vec![key(KeyCode::Enter); 4]);
+    assert!(
+        !s.collapsed_files.contains(&0),
+        "even number of Enters on file header must cancel"
+    );
+    dispatch_event_batch(&mut s, vec![key(KeyCode::Enter); 3]);
+    assert!(
+        s.collapsed_files.contains(&0),
+        "odd number of Enters on file header must toggle once"
+    );
+    // Expand back for modal test
+    dispatch_event_batch(&mut s, vec![key(KeyCode::Enter)]);
+    assert!(!s.collapsed_files.contains(&0));
+
+    // 7. Modal bypass: opening file finder (`@`) then typing repeated `'a'`
+    //    must NEVER coalesce modal keystrokes.
+    dispatch_event_batch(
+        &mut s,
+        vec![
+            key(KeyCode::Char('@')),
+            key(KeyCode::Char('a')),
+            key(KeyCode::Char('a')),
+        ],
+    );
+    assert!(s.is_in_modal());
+    assert_eq!(
+        s.file_finder.as_ref().map(|f| f.query.as_str()),
+        Some("aa"),
+        "modal typing must never coalesce repeated keys"
+    );
+
+    // 8. Pure MouseEventKind::Moved batches while a modal is open return
+    //    `false` so the event loop skips redundant repaints.
+    let moved_ev = Event::Mouse(MouseEvent {
+        kind: MouseEventKind::Moved,
+        column: 20,
+        row: 10,
+        modifiers: KeyModifiers::NONE,
+    });
+    assert!(
+        !dispatch_event_batch(&mut s, vec![moved_ev.clone(), moved_ev]),
+        "modal hover-only MouseEventKind::Moved batches must report handled=false"
+    );
+}
+
+#[test]
+fn test_mouse_hover_batch_repaint_gating_and_scroll_tracking() {
+    use crossterm::event::{KeyCode, KeyEvent, MouseEvent, MouseEventKind};
+
+    let mut diff = String::from(
+        "diff --git a/big.rs b/big.rs\n--- a/big.rs\n+++ b/big.rs\n@@ -1,20 +1,20 @@\n",
+    );
+    for i in 1..=20 {
+        if i == 10 {
+            diff.push_str("-old line 10\n+new line 10\n");
+        } else {
+            diff.push_str(&format!(" ctx line {i}\n"));
+        }
+    }
+    let mut s = AppState::new(
+        run_pipeline_full(&diff, None, None, PipelineOptions::default()),
+        "test_repo".into(),
+        unique_notes_path(),
+        crate::render::DiffuseTheme::dark(),
+    )
+    .with_side_by_side(false);
+    s.render_frame(80, 12);
+    let vp_top = s.last_viewport_start as u16;
+
+    let moved = |col: u16, row: u16| {
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Moved,
+            column: col,
+            row,
+            modifiers: KeyModifiers::NONE,
+        })
+    };
+
+    // Moving onto a diff row sets hover and returns `true`.
+    assert!(dispatch_event_batch(&mut s, vec![moved(10, vp_top + 2)]));
+    let first_hover = s.hover.expect("hover target set on diff row");
+
+    // Moving horizontally across the same row keeps the same target and skips
+    // repaint (`false`).
+    assert!(!dispatch_event_batch(
+        &mut s,
+        vec![moved(20, vp_top + 2), moved(35, vp_top + 2)]
+    ));
+    assert_eq!(s.hover, Some(first_hover));
+
+    // Moving vertically onto another row updates hover and returns `true`.
+    assert!(dispatch_event_batch(&mut s, vec![moved(20, vp_top + 4)]));
+    let second_hover = s.hover.expect("hover target moved to row +4");
+    assert_ne!(second_hover, first_hover);
+
+    // Mouse-wheel scroll updates hover to the newly exposed line under the
+    // stationary pointer.
+    let scroll_down = Event::Mouse(MouseEvent {
+        kind: MouseEventKind::ScrollDown,
+        column: 20,
+        row: vp_top + 4,
+        modifiers: KeyModifiers::NONE,
+    });
+    assert!(dispatch_event_batch(&mut s, vec![scroll_down]));
+    assert_ne!(
+        s.hover,
+        Some(second_hover),
+        "scroll must update hover to the new line under the pointer"
+    );
+
+    // Moving onto the scrollbar column or header clears hover (`true`), and
+    // staying outside reports `false`.
+    let bar_col = s.last_content_width as u16;
+    assert!(dispatch_event_batch(
+        &mut s,
+        vec![moved(bar_col, vp_top + 2)]
+    ));
+    assert!(s.hover.is_none(), "hover must clear over scrollbar");
+    assert!(!dispatch_event_batch(&mut s, vec![moved(10, 0)]));
+
+    // Moving back in, then pressing a key keeps hover active; resize clears it.
+    assert!(dispatch_event_batch(&mut s, vec![moved(10, vp_top + 2)]));
+    let hovered = s.hover;
+    assert!(hovered.is_some());
+    assert!(dispatch_event_batch(
+        &mut s,
+        vec![Event::Key(KeyEvent::new(
+            KeyCode::Char('j'),
+            KeyModifiers::NONE
+        ))]
+    ));
+    assert_eq!(s.hover, hovered, "keyboard input must preserve hover");
+    assert!(dispatch_event_batch(&mut s, vec![Event::Resize(80, 12)]));
+    assert!(s.hover.is_none(), "terminal resize must clear hover");
+}
+
+#[test]
+fn test_mouse_drag_selection_and_click_reset_and_esc_dismiss() {
+    let mut s = state_with_rows();
+    s.render_frame(80, 24);
+    let header_offset = s.last_viewport_start;
+
+    // 1. Mouse Down on row 3 (relative to header)
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: 10,
+            row: (header_offset + 3) as u16,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    assert!(s.anchor.is_none(), "single click must not anchor");
+    assert!(s.confirmed_sel.is_none());
+
+    // 2. Drag to row 5
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Drag(MouseButton::Left),
+            column: 10,
+            row: (header_offset + 5) as u16,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    assert!(
+        s.anchor.is_some(),
+        "dragging starts anchor at origin row and moves cursor"
+    );
+
+    // 3. Mouse Up (release button): should exit active dragging and confirm
+    //    selection band
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Up(MouseButton::Left),
+            column: 10,
+            row: (header_offset + 5) as u16,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    assert!(
+        s.anchor.is_none(),
+        "mouse up must exit active selection anchor mode"
+    );
+    assert!(
+        s.confirmed_sel.is_some(),
+        "mouse up must preserve the selection as a confirmed selection band"
+    );
+
+    // 4. Pressing Escape must dismiss confirmed selection and NOT quit the app
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)),
+    );
+    assert!(
+        s.confirmed_sel.is_none(),
+        "Esc must clear confirmed selection"
+    );
+    assert!(
+        !s.should_quit,
+        "Esc must not quit when dismissing selection"
+    );
+
+    // 5. Drag again to create a selection
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: 10,
+            row: (header_offset + 3) as u16,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Drag(MouseButton::Left),
+            column: 10,
+            row: (header_offset + 5) as u16,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Up(MouseButton::Left),
+            column: 10,
+            row: (header_offset + 5) as u16,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    assert!(s.confirmed_sel.is_some());
+
+    // 6. Clicking anywhere on screen must clear the selection
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: 10,
+            row: (header_offset + 2) as u16,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    assert!(
+        s.confirmed_sel.is_none(),
+        "clicking anywhere must reset and remove selection"
+    );
+    assert!(s.anchor.is_none());
+}
+
+#[test]
+fn test_shift_click_and_shift_drag_selection_modification() {
+    let mut s = state_with_rows();
+    s.render_frame(80, 24);
+    let header_offset = s.last_viewport_start;
+
+    // 1. Initial drag select rows 4 to 5 (lines 1024 to 1025)
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: 10,
+            row: (header_offset + 4) as u16,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Drag(MouseButton::Left),
+            column: 10,
+            row: (header_offset + 5) as u16,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Up(MouseButton::Left),
+            column: 10,
+            row: (header_offset + 5) as u16,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    let initial_sel = s.confirmed_sel.expect("confirmed selection exists");
+    assert_eq!(coord_num(initial_sel.start), 1024);
+    assert_eq!(coord_num(initial_sel.end), 1025);
+    assert!(s.anchor.is_none(), "not in active drag mode");
+
+    // 2. Shift-Click on row 7 (line 1027): modifies confirmed_sel in place
+    //    without entering active drag
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: 10,
+            row: (header_offset + 7) as u16,
+            modifiers: KeyModifiers::SHIFT,
+        }),
+    );
+    assert!(
+        s.anchor.is_none(),
+        "Shift-click must not enter active selection mode"
+    );
+    let updated_sel = s.confirmed_sel.expect("confirmed selection modified");
+    assert_eq!(coord_num(updated_sel.start), 1024);
+    assert_eq!(
+        coord_num(updated_sel.end),
+        1027,
+        "Shift-click extended selection end to row 7 (1027)"
+    );
+
+    // 3. Shift-Drag: re-enters active selection mode while dragging
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: 10,
+            row: (header_offset + 7) as u16,
+            modifiers: KeyModifiers::SHIFT,
+        }),
+    );
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Drag(MouseButton::Left),
+            column: 10,
+            row: (header_offset + 7) as u16,
+            modifiers: KeyModifiers::SHIFT,
+        }),
+    );
+    assert!(
+        s.anchor.is_some(),
+        "Shift-drag re-enters active selection mode"
+    );
+
+    // 4. Release mouse: confirms extended selection and exits active mode
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::Up(MouseButton::Left),
+            column: 10,
+            row: (header_offset + 7) as u16,
+            modifiers: KeyModifiers::SHIFT,
+        }),
+    );
+    assert!(s.anchor.is_none(), "mouse up clears active anchor");
+    let drag_sel = s
+        .confirmed_sel
+        .expect("confirmed selection updated by drag");
+    assert_eq!(coord_num(drag_sel.start), 1024);
+    assert_eq!(coord_num(drag_sel.end), 1027);
+}
+
+#[test]
+fn test_t_toggles_staged() {
+    let mut s = state_with_rows();
+    // 1. When commit range is set, 't' fails and reports status message
+    s.commit_range = Some("HEAD~1..HEAD".into());
+    assert!(s.status_message.is_none());
+
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('t'), KeyModifiers::NONE)),
+    );
+    assert!(
+        s.status_message.is_some(),
+        "Pressing 't' on commit range must set error status message"
+    );
+}
+
+#[test]
+fn test_shift_t_toggles_theme() {
+    let mut s = state_with_rows();
+    assert_eq!(s.theme, crate::render::DiffuseTheme::dark());
+
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('T'), KeyModifiers::SHIFT)),
+    );
+    assert_eq!(s.theme, crate::render::DiffuseTheme::light());
+
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('T'), KeyModifiers::SHIFT)),
+    );
+    assert_eq!(s.theme, crate::render::DiffuseTheme::dark());
+}
+
+#[test]
+fn test_mouse_wheel_scroll_moves_viewport() {
+    let mut lines = String::new();
+    let mut diff_lines = String::new();
+    for i in 1..=50 {
+        lines.push_str(&format!("line {i}\n"));
+        diff_lines.push_str(&format!("+line {i}\n"));
+    }
+    let diff = format!(
+        "diff --git a/a.rs b/a.rs\nindex 000..111 100644\n--- a/a.rs\n+++ b/a.rs\n@@ -0,0 +1,50 @@\n{diff_lines}"
+    );
+    let new_content = [(PathBuf::from("a.rs"), lines)].into_iter().collect();
+    let mut s = AppState::new(
+        run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
+        "test".into(),
+        unique_notes_path(),
+        crate::render::DiffuseTheme::dark(),
+    );
+    s.viewport_height = 10;
+    s.last_content_width = 80;
+    s.render_diff_viewport_lines(80, 10, 10);
+    assert_eq!(s.scroll, 0);
+
+    // ScrollDown should scroll viewport down by 3 lines
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::ScrollDown,
+            column: 10,
+            row: 5,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    s.render_diff_viewport_lines(80, 10, 10);
+    assert_eq!(s.scroll, 3);
+
+    // ScrollUp should scroll viewport back up by 3 lines
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::ScrollUp,
+            column: 10,
+            row: 5,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    s.render_diff_viewport_lines(80, 10, 10);
+    assert_eq!(s.scroll, 0);
+}
+
+#[test]
+fn test_force_reload_keybinding() {
+    let mut s = state_with_rows();
+    assert!(!s.pending_force_reload);
+
+    // Press 'r'
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('r'), KeyModifiers::NONE)),
+    );
+    assert!(s.pending_force_reload);
+    s.pending_force_reload = false;
+
+    // Press Ctrl+r
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('r'), KeyModifiers::CONTROL)),
+    );
+    assert!(s.pending_force_reload);
+}
+
+#[test]
+fn test_toggle_side_by_side_keybinding() {
+    let mut s = state_with_rows();
+    assert!(!s.side_by_side);
+
+    // Press '\'
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('\\'), KeyModifiers::NONE)),
+    );
+    assert!(s.side_by_side);
+    assert_eq!(s.explicit_side_by_side, Some(true));
+
+    // Press '|'
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('|'), KeyModifiers::SHIFT)),
+    );
+    assert!(!s.side_by_side);
+    assert_eq!(s.explicit_side_by_side, Some(false));
+
+    // Press 'b'
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('b'), KeyModifiers::NONE)),
+    );
+    assert!(s.side_by_side);
+    assert_eq!(s.explicit_side_by_side, Some(true));
+
+    // Press 'B'
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('B'), KeyModifiers::SHIFT)),
+    );
+    assert!(!s.side_by_side);
+    assert_eq!(s.explicit_side_by_side, Some(false));
+
+    // Press F3
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::F(3), KeyModifiers::NONE)),
+    );
+    assert!(s.side_by_side);
+    assert_eq!(s.explicit_side_by_side, Some(true));
+}
+
+#[test]
+fn test_event_resize_updates_geometry_and_adapts_side_by_side() {
+    let mut s = state_with_rows().with_explicit_side_by_side(None);
+    assert!(!s.side_by_side);
+
+    // Resize event to wide (190x30 >= 184)
+    handle_event(&mut s, Event::Resize(190, 30));
+    assert_eq!(s.terminal_width, 190);
+    assert_eq!(s.screen_height, 30);
+    assert!(s.side_by_side);
+
+    // Resize event to medium (180x30 < 184 -> unified + file pane)
+    handle_event(&mut s, Event::Resize(180, 30));
+    assert_eq!(s.terminal_width, 180);
+    assert_eq!(s.screen_height, 30);
+    assert!(!s.side_by_side);
+
+    // Resize event to narrow (100x20)
+    handle_event(&mut s, Event::Resize(100, 20));
+    assert_eq!(s.terminal_width, 100);
+    assert_eq!(s.screen_height, 20);
+    assert!(!s.side_by_side);
+}
+
+#[test]
+fn test_mouse_wheel_scroll_scales_with_viewport_height_and_preserves_scrollbar() {
+    // Build a diff tall enough (>200 lines) to scroll freely on a 90-row
+    // monitor.
+    let mut diff =
+        String::from("diff --git a/a.rs b/a.rs\n--- a/a.rs\n+++ a/a.rs\n@@ -1,220 +1,220 @@\n");
+    for i in 0..220 {
+        diff.push_str(&format!(" line_{i}\n"));
+    }
+    let out = diffuse_core::pipeline::run_pipeline_full(
+        &diff,
+        None,
+        None,
+        diffuse_core::PipelineOptions::default(),
+    );
+    let mut s = AppState::new(
+        out,
+        "repo".into(),
+        std::path::PathBuf::from("/tmp/n"),
+        crate::render::DiffuseTheme::dark(),
+    );
+    s.last_content_width = 120;
+
+    let wheel_down_viewport = Event::Mouse(MouseEvent {
+        kind: MouseEventKind::ScrollDown,
+        column: 20,
+        row: 10,
+        modifiers: KeyModifiers::NONE,
+    });
+
+    // Mobile-height viewport (~30 rows): stays at 3 lines per wheel tick.
+    s.screen_height = 33;
+    s.viewport_height = 30;
+    s.scroll = 0;
+    handle_event(&mut s, wheel_down_viewport.clone());
+    assert_eq!(s.scroll, 3, "small mobile viewport keeps 3-line wheel step");
+
+    // Tall desktop monitor (~90 rows): scales proportionally (~9 lines/tick).
+    s.screen_height = 93;
+    s.viewport_height = 90;
+    s.scroll = 0;
+    handle_event(&mut s, wheel_down_viewport);
+    assert_eq!(
+        s.scroll, 9,
+        "tall 90-row viewport scales scroll wheel step proportionally to height"
+    );
+
+    // Scrollbar-column swipe/drag still uses the 1:1 kinematic slope regardless
+    // of viewport wheel scaling.
+    s.scroll = 0;
+    s.scrollbar_scroll_exact = None;
+    let total_vis = s.cached_geometry(s.last_content_width).total_vis_lines;
+    let expected_bar_step =
+        AppState::scrollbar_step_exact(s.screen_height, s.viewport_height, total_vis, 3).round()
+            as usize;
+    handle_event(
+        &mut s,
+        Event::Mouse(MouseEvent {
+            kind: MouseEventKind::ScrollUp,
+            column: 120,
+            row: 10,
+            modifiers: KeyModifiers::NONE,
+        }),
+    );
+    assert_eq!(
+        s.scroll, expected_bar_step,
+        "scrollbar-zone touch/scroll must keep exact 1:1 kinematic step"
+    );
+}
+
+#[test]
+fn test_hunk_edit_mode_preserves_note_cycle_and_layered_esc() {
+    use crossterm::event::{KeyCode, KeyEvent};
+
+    let mut s = state_with_rows();
+    for _ in 0..3 {
+        s.move_down();
+    }
+    s.render_frame(80, 24);
+
+    // Add a review note on the current code row.
+    s.note_draft = Some("review note".into());
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::CONTROL)),
+    );
+    assert!(!s.hunk_edit);
+
+    // Outside hunk edit mode, `x` still cycles note status without discarding.
+    let status_before = crate::core::notes::notes_for_file(&s.notes, &s.repo, "", "filesystem.rs")
+        .next()
+        .expect("saved note")
+        .status;
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('x'), KeyModifiers::NONE)),
+    );
+    let status_after = crate::core::notes::notes_for_file(&s.notes, &s.repo, "", "filesystem.rs")
+        .next()
+        .expect("saved note")
+        .status;
+    assert_ne!(
+        status_after, status_before,
+        "x must still cycle note status outside hunk edit mode"
+    );
+    assert!(
+        s.status_message
+            .as_ref()
+            .is_some_and(|(m, ok, _)| *ok && m.contains("note marked")),
+        "expected note-status feedback, not discard error: {:?}",
+        s.status_message
+    );
+
+    // Enter hunk edit mode, open help modal, then press Esc: first Esc closes
+    // help while keeping hunk edit active; second Esc exits hunk edit mode.
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('H'), KeyModifiers::SHIFT)),
+    );
+    assert!(s.hunk_edit);
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Char('?'), KeyModifiers::NONE)),
+    );
+    assert!(s.show_help);
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)),
+    );
+    assert!(!s.show_help);
+    assert!(
+        s.hunk_edit,
+        "Esc closing a modal must not turn off hunk edit mode"
+    );
+    handle_event(
+        &mut s,
+        Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)),
+    );
+    assert!(
+        !s.hunk_edit,
+        "Esc with no modal/selection active exits hunk edit mode"
+    );
+}
