@@ -22,22 +22,22 @@
 | `extension/pi/src/backend.ts` | `2.3kB −3.5kB` | -124 | +5 |
 | `extension/pi/src/persistence.ts` | `0.7kB −3.1kB` | -115 | +12 |
 | `extension/pi/test/runner.ts` | `88B +34B` | -2 | +6 |
-| `src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs` | `renamed, 7kB +252B` | -39 | +57 |
-| `src/shift/tests.rs -> crates/diffuse-core/src/shift/tests.rs` | `renamed, 11kB +1.5kB` | -36 | +89 |
-| `src/parse/mod.rs -> crates/diffuse-core/src/parse/mod.rs` | `renamed, 20kB +2.8kB` | -34 | +126 |
-| `src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs` | `renamed, 3.1kB +72B` | -5 | +6 |
-| `src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs` | `renamed, 21kB +1.3kB` | -118 | +158 |
-| `plan/Atomic Cluster Transformation.md -> done/Atomic Cluster Transformation.md` | `renamed, 12kB +492B` | -15 | +23 |
-| `src/lcs/tests.rs -> crates/diffuse-core/src/lcs/tests.rs` | `renamed, 12kB +3.2kB` | -6 | +94 |
-| `src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs` | `renamed, 13kB +367B` | -6 | +17 |
-| `src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs` | `renamed, 3.4kB +31B` | -0 | +1 |
-| `src/similarity/tests.rs -> crates/diffuse-core/src/similarity/tests.rs` | `renamed, 2.8kB −96B` | -14 | +14 |
-| `src/apply.rs -> crates/diffuse-core/src/apply/mod.rs` | `renamed, 10kB −1.6kB` | -46 | +1 |
-| `src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs` | `renamed, 45kB +154B` | -174 | +173 |
-| `src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs` | `renamed, 28kB +9kB` | -74 | +393 |
-| `src/syntax/tests.rs -> crates/diffuse-syntax/src/tests.rs` | `renamed, 15kB +4.6kB` | -14 | +158 |
-| `src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs` | `renamed, 7kB −407B` | -43 | +36 |
-| `src/parse/tests.rs -> crates/diffuse-core/src/parse/tests.rs` | `renamed, 4.4kB +0.9kB` | -0 | +36 |
+| `{ => crates/diffuse-core}/src/moves/mod.rs` | `renamed, 7kB +252B` | -39 | +57 |
+| `{ => crates/diffuse-core}/src/shift/tests.rs` | `renamed, 11kB +1.5kB` | -36 | +89 |
+| `{ => crates/diffuse-core}/src/parse/mod.rs` | `renamed, 20kB +2.8kB` | -34 | +126 |
+| `{ => crates/diffuse-core}/src/counts/tests.rs` | `renamed, 3.1kB +72B` | -5 | +6 |
+| `{ => crates/diffuse-core}/src/merge/mod.rs` | `renamed, 21kB +1.3kB` | -118 | +158 |
+| `plan/{ => done}/Atomic Cluster Transformation.md` | `renamed, 12kB +492B` | -15 | +23 |
+| `{ => crates/diffuse-core}/src/lcs/tests.rs` | `renamed, 12kB +3.2kB` | -6 | +94 |
+| `{ => crates/diffuse-core}/src/merge/tests.rs` | `renamed, 13kB +367B` | -6 | +17 |
+| `{ => crates/diffuse-core}/src/moves/tests.rs` | `renamed, 3.4kB +31B` | -0 | +1 |
+| `{ => crates/diffuse-core}/src/similarity/tests.rs` | `renamed, 2.8kB −96B` | -14 | +14 |
+| `{ => crates/diffuse-core}/src/{apply.rs => apply/mod.rs}` | `renamed, 10kB −1.6kB` | -46 | +1 |
+| `{ => crates/diffuse-core}/src/collapse/tests.rs` | `renamed, 45kB +154B` | -174 | +173 |
+| `{ => crates/diffuse-core}/src/lcs/mod.rs` | `renamed, 28kB +9kB` | -74 | +393 |
+| `{ => crates/diffuse-syntax}/src/{syntax => }/tests.rs` | `renamed, 15kB +4.6kB` | -14 | +158 |
+| `{ => crates/diffuse-core}/src/similarity/mod.rs` | `renamed, 7kB −407B` | -43 | +36 |
+| `{ => crates/diffuse-core}/src/parse/tests.rs` | `renamed, 4.4kB +0.9kB` | -0 | +36 |
 | `GUIDELINES.md` | `added, +3.8kB` | -0 | +33 |
 | `ROADMAP.md` | `added, +3.4kB` | -0 | +57 |
 | `crates/diffuse-core/Cargo.toml` | `added, +0.7kB` | -0 | +24 |
@@ -4716,7 +4716,7 @@
 </details>
 
 <details open>
-<summary><b>src/moves/mod.rs -> crates/diffuse-core/src/moves/mod.rs</b> <code>(renamed, 7kB +252B: -39 +57)</code></summary>
+<summary><b>{ => crates/diffuse-core}/src/moves/mod.rs</b> <code>(renamed, 7kB +252B: -39 +57)</code></summary>
 
 ```diff
 @@ -2,84 +2,91 @@
@@ -4888,7 +4888,7 @@
 </details>
 
 <details open>
-<summary><b>src/shift/tests.rs -> crates/diffuse-core/src/shift/tests.rs</b> <code>(renamed, 11kB +1.5kB: -36 +89)</code></summary>
+<summary><b>{ => crates/diffuse-core}/src/shift/tests.rs</b> <code>(renamed, 11kB +1.5kB: -36 +89)</code></summary>
 
 ```diff
 @@ -1,8 +1,11 @@
@@ -5125,7 +5125,7 @@
 </details>
 
 <details open>
-<summary><b>src/parse/mod.rs -> crates/diffuse-core/src/parse/mod.rs</b> <code>(renamed, 20kB +2.8kB: -34 +126)</code></summary>
+<summary><b>{ => crates/diffuse-core}/src/parse/mod.rs</b> <code>(renamed, 20kB +2.8kB: -34 +126)</code></summary>
 
 ```diff
 @@ -1,41 +1,42 @@
@@ -5546,7 +5546,7 @@
 </details>
 
 <details open>
-<summary><b>src/counts/tests.rs -> crates/diffuse-core/src/counts/tests.rs</b> <code>(renamed, 3.1kB +72B: -5 +6)</code></summary>
+<summary><b>{ => crates/diffuse-core}/src/counts/tests.rs</b> <code>(renamed, 3.1kB +72B: -5 +6)</code></summary>
 
 ```diff
 @@ -37,8 +37,9 @@
@@ -5611,7 +5611,7 @@
 </details>
 
 <details open>
-<summary><b>src/merge/mod.rs -> crates/diffuse-core/src/merge/mod.rs</b> <code>(renamed, 21kB +1.3kB: -118 +158)</code></summary>
+<summary><b>{ => crates/diffuse-core}/src/merge/mod.rs</b> <code>(renamed, 21kB +1.3kB: -118 +158)</code></summary>
 
 ```diff
 @@ -2,36 +2,73 @@
@@ -6233,7 +6233,7 @@
 </details>
 
 <details open>
-<summary><b>plan/Atomic Cluster Transformation.md -> done/Atomic Cluster Transformation.md</b> <code>(renamed, 12kB +492B: -15 +23)</code></summary>
+<summary><b>plan/{ => done}/Atomic Cluster Transformation.md</b> <code>(renamed, 12kB +492B: -15 +23)</code></summary>
 
 ```diff
 @@ -9,23 +9,23 @@
@@ -6298,7 +6298,7 @@
 </details>
 
 <details open>
-<summary><b>src/lcs/tests.rs -> crates/diffuse-core/src/lcs/tests.rs</b> <code>(renamed, 12kB +3.2kB: -6 +94)</code></summary>
+<summary><b>{ => crates/diffuse-core}/src/lcs/tests.rs</b> <code>(renamed, 12kB +3.2kB: -6 +94)</code></summary>
 
 ```diff
 @@ -157,10 +157,10 @@
@@ -6441,7 +6441,7 @@
 </details>
 
 <details open>
-<summary><b>src/merge/tests.rs -> crates/diffuse-core/src/merge/tests.rs</b> <code>(renamed, 13kB +367B: -6 +17)</code></summary>
+<summary><b>{ => crates/diffuse-core}/src/merge/tests.rs</b> <code>(renamed, 13kB +367B: -6 +17)</code></summary>
 
 ```diff
 @@ -55,10 +55,11 @@
@@ -6513,7 +6513,7 @@
 </details>
 
 <details open>
-<summary><b>src/moves/tests.rs -> crates/diffuse-core/src/moves/tests.rs</b> <code>(renamed, 3.4kB +31B: -0 +1)</code></summary>
+<summary><b>{ => crates/diffuse-core}/src/moves/tests.rs</b> <code>(renamed, 3.4kB +31B: -0 +1)</code></summary>
 
 ```diff
 @@ -20,8 +20,9 @@
@@ -6531,7 +6531,7 @@
 </details>
 
 <details open>
-<summary><b>src/similarity/tests.rs -> crates/diffuse-core/src/similarity/tests.rs</b> <code>(renamed, 2.8kB −96B: -14 +14)</code></summary>
+<summary><b>{ => crates/diffuse-core}/src/similarity/tests.rs</b> <code>(renamed, 2.8kB −96B: -14 +14)</code></summary>
 
 ```diff
 @@ -1,9 +1,12 @@
@@ -6588,7 +6588,7 @@
 </details>
 
 <details open>
-<summary><b>src/apply.rs -> crates/diffuse-core/src/apply/mod.rs</b> <code>(renamed, 10kB −1.6kB: -46 +1)</code></summary>
+<summary><b>{ => crates/diffuse-core}/src/{apply.rs => apply/mod.rs}</b> <code>(renamed, 10kB −1.6kB: -46 +1)</code></summary>
 
 ```diff
 @@ -261,50 +261,5 @@
@@ -6648,7 +6648,7 @@
 </details>
 
 <details open>
-<summary><b>src/collapse/tests.rs -> crates/diffuse-core/src/collapse/tests.rs</b> <code>(renamed, 45kB +154B: -174 +173)</code></summary>
+<summary><b>{ => crates/diffuse-core}/src/collapse/tests.rs</b> <code>(renamed, 45kB +154B: -174 +173)</code></summary>
 
 ```diff
 @@ -1,14 +1,16 @@
@@ -7415,7 +7415,7 @@
 </details>
 
 <details open>
-<summary><b>src/lcs/mod.rs -> crates/diffuse-core/src/lcs/mod.rs</b> <code>(renamed, 28kB +9kB: -74 +393)</code></summary>
+<summary><b>{ => crates/diffuse-core}/src/lcs/mod.rs</b> <code>(renamed, 28kB +9kB: -74 +393)</code></summary>
 
 ```diff
 @@ -7,73 +7,325 @@
@@ -8146,7 +8146,7 @@
 </details>
 
 <details open>
-<summary><b>src/syntax/tests.rs -> crates/diffuse-syntax/src/tests.rs</b> <code>(renamed, 15kB +4.6kB: -14 +158)</code></summary>
+<summary><b>{ => crates/diffuse-syntax}/src/{syntax => }/tests.rs</b> <code>(renamed, 15kB +4.6kB: -14 +158)</code></summary>
 
 ```diff
 @@ -1,9 +1,10 @@
@@ -8406,7 +8406,7 @@
 </details>
 
 <details open>
-<summary><b>src/similarity/mod.rs -> crates/diffuse-core/src/similarity/mod.rs</b> <code>(renamed, 7kB −407B: -43 +36)</code></summary>
+<summary><b>{ => crates/diffuse-core}/src/similarity/mod.rs</b> <code>(renamed, 7kB −407B: -43 +36)</code></summary>
 
 ```diff
 @@ -1,12 +1,21 @@
@@ -8610,7 +8610,7 @@
 </details>
 
 <details open>
-<summary><b>src/parse/tests.rs -> crates/diffuse-core/src/parse/tests.rs</b> <code>(renamed, 4.4kB +0.9kB: -0 +36)</code></summary>
+<summary><b>{ => crates/diffuse-core}/src/parse/tests.rs</b> <code>(renamed, 4.4kB +0.9kB: -0 +36)</code></summary>
 
 ```diff
 @@ -124,4 +124,40 @@
