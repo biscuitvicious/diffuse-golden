@@ -1,0 +1,680 @@
+=== cpp/Makefile ===
+@@ -24,9 +24,9 @@
+   24   24  │unit: $(TEST_BIN)
+   25   25  │\t./$(TEST_BIN)
+   26   26  │
+   27   27  │acceptance: $(BIN)
+   28   28 ~│\tpython3 ../harness/run_acceptance.py --stage [-2][+3] -- ./$(BIN)
+   29   29  │
+   30   30  │test: unit acceptance
+   31   31  │
+   32   32  │clean:
+
+=== cpp/README.md ===
+@@ -8,6 +8,7 @@
+    8    8  │make
+    9    9  │make test
+   10   10  │```
+   11   11  │
+   12      -│Stage: **2** — Recursive-descent precedence layers (`+`, `-`, `*`, `/`, `%`,
+   13      -│parentheses) with 1-based byte-column diagnostics.
+        12 +│Stage: **3** — AST evaluation (`std::variant`), right-associative
+        13 +│exponentiation (`^`), constants (`pi`, `e`, `tau`), and real math functions
+        14 +│with arity and domain validation.
+
+=== cpp/src/calcus.cpp ===
+@@ -2,31 +2,71 @@
+    2    2  │
+    3    3  │#include <cmath>
+    4    4  │#include <cstdio>
+    5    5  │#include <cstdlib>
+         6 +│#include <memory>
+         7 +│#include <numbers>
+    6    8  │#include <string>
+         9 +│#include <unordered_map>
+        10 +│#include <vector>
+    7   11  │
+    8   12  │namespace calcus {
+    9   13  │namespace {
+   10   14  │
+   11   15  │enum class TokenKind {
+   12   16  │    Eof,
+   13   17  │    Number,
+        18 +│    Ident,
+   14   19  │    Plus,
+   15   20  │    Minus,
+   16   21  │    Star,
+   17   22  │    Slash,
+   18   23  │    Percent,
+        24 +│    Caret,
+        25 +│    Comma,
+   19   26  │    LParen,
+   20   27  │    RParen,
+   21   28  │};
+   22   29  │
+   23   30  │struct Token {
+   24   31  │    TokenKind kind = TokenKind::Eof;
+   25   32  │    std::size_t col = 1;
+   26   33  │    double number = 0.0;
+        34 +│    std::string ident;
+   27   35  │};
+   28   36  │
+        37 +│struct Expr;
+        38 +│using ExprPtr = std::unique_ptr<Expr>;
+        39 +│
+        40 +│struct NumberExpr {
+        41 +│    double value = 0.0;
+        42 +│};
+        43 +│
+        44 +│struct IdentExpr {
+        45 +│    std::string name;
+        46 +│};
+        47 +│
+        48 +│struct UnaryExpr {
+        49 +│    TokenKind op = TokenKind::Plus;
+        50 +│    ExprPtr operand;
+        51 +│};
+        52 +│
+        53 +│struct BinaryExpr {
+        54 +│    TokenKind op = TokenKind::Plus;
+        55 +│    ExprPtr lhs;
+        56 +│    ExprPtr rhs;
+        57 +│};
+        58 +│
+        59 +│struct CallExpr {
+        60 +│    std::string callee;
+        61 +│    std::vector<ExprPtr> args;
+        62 +│};
+        63 +│
+        64 +│struct Expr {
+        65 +│    std::size_t col = 1;
+        66 +│    std::variant<NumberExpr, IdentExpr, UnaryExpr, BinaryExpr, CallExpr> node;
+        67 +│};
+        68 +│
+   29   69  │[[nodiscard]] double snap_zero(double value) noexcept {
+   30   70  │    return std::fabs(value) < kZeroSnapEps ? 0.0 : value;
+   31   71  │}
+   32   72  │
+@@ -37,8 +77,40 @@
+   37   77  │[[nodiscard]] bool is_ascii_digit(char ch) noexcept {
+   38   78  │    return ch >= '0' && ch <= '9';
+   39   79  │}
+   40   80  │
+        81 +│[[nodiscard]] bool is_ident_start(char ch) noexcept {
+        82 +│    return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch == '_';
+        83 +│}
+        84 +│
+        85 +│[[nodiscard]] bool is_ident_char(char ch) noexcept {
+        86 +│    return is_ident_start(ch) || is_ascii_digit(ch);
+        87 +│}
+        88 +│
+        89 +│[[nodiscard]] Result<double> eval_pow(double base, double exp,
+        90 +│                                      std::size_t col) {
+        91 +│    if (base == 0.0) {
+        92 +│        if (exp == 0.0) {
+        93 +│            return Result<double>::ok(1.0);
+        94 +│        }
+        95 +│        if (exp < 0.0) {
+        96 +│            return Result<double>::err("zero cannot be raised to a negative power",
+        97 +│                                       col);
+        98 +│        }
+        99 +│        return Result<double>::ok(0.0);
+       100 +│    }
+       101 +│    if (base < 0.0 && std::floor(exp) != exp) {
+       102 +│        return Result<double>::err(
+       103 +│            "negative base with non-integer exponent is undefined over reals",
+       104 +│            col);
+       105 +│    }
+       106 +│    const double val = std::pow(base, exp);
+       107 +│    if (!std::isfinite(val)) {
+       108 +│        return Result<double>::err("non-finite result", col);
+       109 +│    }
+       110 +│    return Result<double>::ok(val);
+       111 +│}
+       112 +│
+   41  113  │class Lexer {
+   42  114  │public:
+   43  115  │    explicit Lexer(std::string_view input) : input_(input) {}
+   44  116  │
+@@ -47,40 +119,52 @@
+   47  119  │            ++pos_;
+   48  120  │        }
+   49  121  │        const std::size_t col = pos_ + 1;
+   50  122  │        if (pos_ >= input_.size()) {
+   51  123 ~│            return Result<Token>::ok(Token{TokenKind::Eof, col, 0.0[+, {}]});
+   52  124  │        }
+   53  125  │
+   54  126  │        const char ch = input_[pos_];
+   55  127  │        switch (ch) {
+   56  128  │            case '+':
+   57  129  │                ++pos_;
+   58  130 ~│                return Result<Token>::ok(Token{TokenKind::Plus, col, 0.0[+, {}]});
+   59  131  │            case '-':
+   60  132  │                ++pos_;
+   61  133 ~│                return Result<Token>::ok(Token{TokenKind::Minus, col, 0.0[+, {}]});
+   62  134  │            case '*':
+   63  135  │                ++pos_;
+   64  136 ~│                return Result<Token>::ok(Token{TokenKind::Star, col, 0.0[+, {}]});
+   65  137  │            case '/':
+   66  138  │                ++pos_;
+   67  139 ~│                return Result<Token>::ok(Token{TokenKind::Slash, col, 0.0[+, {}]});
+   68  140  │            case '%':
+   69  141  │                ++pos_;
+┌  70  142 ~│                return Result<Token>::ok([<Token{TokenKind::Percent, col, 0.0});]
+└      143 +│[+                    ][>Token{TokenKind::Percent, col, 0.0][+, {}][>});]
+       144 +│            case '^':
+       145 +│                ++pos_;
+       146 +│                return Result<Token>::ok(Token{TokenKind::Caret, col, 0.0, {}});
+       147 +│            case ',':
+       148 +│                ++pos_;
+       149 +│                return Result<Token>::ok(Token{TokenKind::Comma, col, 0.0, {}});
+   71  150  │            case '(':
+   72  151  │                ++pos_;
+┌  73  152 ~│                return Result<Token>::ok([<Token{TokenKind::LParen, col, 0.0});]
+└      153 +│[+                    ][>Token{TokenKind::LParen, col, 0.0][+, {}][>});]
+   74  154  │            case ')':
+   75  155  │                ++pos_;
+┌  76  156 ~│                return Result<Token>::ok([<Token{TokenKind::RParen, col, 0.0});]
+└      157 +│[+                    ][>Token{TokenKind::RParen, col, 0.0][+, {}][>});]
+   77  158  │            default:
+   78  159  │                break;
+   79  160  │        }
+   80  161  │
+   81  162  │        if (is_ascii_digit(ch) || ch == '.') {
+   82  163  │            return scan_number(col);
+       164 +│        }
+       165 +│        if (is_ident_start(ch)) {
+       166 +│            return scan_ident(col);
+   83  167  │        }
+   84  168  │        return Result<Token>::err(
+   85  169  │            std::string("unexpected character '") + ch + "'", col);
+   86  170  │    }
+@@ -126,160 +210,404 @@
+  126  210  │        const double value = std::strtod(raw.c_str(), &end_ptr);
+  127  211  │        if (end_ptr != raw.c_str() + raw.size() || !std::isfinite(value)) {
+  128  212  │            return Result<Token>::err("numeric literal out of range", col);
+  129  213  │        }
+  130  214 ~│        return Result<Token>::ok(Token{TokenKind::Number, col, value[+, {}]});
+  131  215  │    }
+  132  216  │
+       217 +│    [[nodiscard]] Result<Token> scan_ident(std::size_t col) {
+       218 +│        const std::size_t start = pos_;
+       219 +│        while (pos_ < input_.size() && is_ident_char(input_[pos_])) {
+       220 +│            ++pos_;
+       221 +│        }
+       222 +│        return Result<Token>::ok(Token{
+       223 +│            TokenKind::Ident, col, 0.0,
+       224 +│            std::string(input_.substr(start, pos_ - start))});
+       225 +│    }
+       226 +│
+  133  227  │    std::string_view input_;
+  134  228  │    std::size_t pos_ = 0;
+  135  229  │};
+  136  230  │
+  137  231  │class Parser {
+  138  232  │public:
+  139  233  │    explicit Parser(std::string_view input) : lexer_(input) {}
+  140  234  │
+  141  235 ~│    [[nodiscard]] Result<[-double][+ExprPtr]> parse() {
+  142  236 ~│        [+if (]auto err = advance()[-;][+) {]
+  143      -│        if (err.has_value()) {
+  144  237 ~│            return Result<[-double][+ExprPtr]>::err(err->message, err->col);
+  145  238  │        }
+  146  239  │        if (current_.kind == TokenKind::Eof) {
+  147  240 ~│            return Result<[-double][+ExprPtr]>::err("empty expression", current_.col);
+  148  241  │        }
+  149  242 ~│        auto [-value][+expr] = parse_expr();
+  150  243 ~│        if (![-value][+expr].is_ok()) {
+  151  244 ~│            return [-value][+expr];
+  152  245  │        }
+  153  246  │        if (current_.kind != TokenKind::Eof) {
+  154  247 ~│            return Result<[-double][+ExprPtr]>::err("unexpected trailing token",
+  155  248  │[+ ]                                       current_.col);
+  156      -│        }
+  157      -│        if (!std::isfinite(value.value())) {
+  158      -│            return Result<double>::err("non-finite result");
+  159  249  │        }
+  160      -│        return Result<double>::ok(snap_zero(value.value()));
+       250 +│        return expr;
+  161  251  │    }
+  162  252  │
+  163  253  │private:
+  164  254  │    std::optional<Diagnostic> advance() {
+  165  255  │        auto next = lexer_.next();
+  166  256  │        if (!next.is_ok()) {
+  167  257  │            return next.error();
+  168  258  │        }
+  169  259 ~│        current_ = [+std::move(]next.value()[+)];
+  170  260  │        return std::nullopt;
+  171  261  │    }
+  172  262  │
+  173  263 ~│    [[nodiscard]] Result<[-double][+ExprPtr]> parse_expr() {
+  174  264  │        auto lhs = parse_term();
+  175  265  │        if (!lhs.is_ok()) {
+  176  266  │            return lhs;
+  177  267  │        }
+  178      -│        double acc = lhs.value();
+       268 +│        ExprPtr node = std::move(lhs.value());
+  179  269  │        while (current_.kind == TokenKind::Plus ||
+  180  270  │               current_.kind == TokenKind::Minus) {
+  181  271 ~│            const Token[+Kind] op = current[-_][+_.kind];
+       272 +│            const std::size_t col = current_.col;
+  182  273  │            if (auto err = advance()) {
+  183  274 ~│                return Result<[-double][+ExprPtr]>::err(err->message, err->col);
+  184  275  │            }
+  185  276  │            auto rhs = parse_term();
+  186  277  │            if (!rhs.is_ok()) {
+  187  278  │                return rhs;
+  188  279  │            }
+  189      -│            acc = (op.kind == TokenKind::Plus) ? (acc + rhs.value())
+       280 +│            node = std::make_unique<Expr>(
+       281 +│                Expr{col, BinaryExpr{op, std::move(node),
+  190  282 ~│[-          ]                                     [-: (acc - ][+std::move(]rhs.value()[+)}}]);
+  191      -│            if (!std::isfinite(acc)) {
+  192      -│                return Result<double>::err("non-finite result", op.col);
+  193      -│            }
+  194  283  │        }
+  195  284 ~│        return Result<[-double>::ok(acc][+ExprPtr>::ok(std::move(node)]);
+  196  285  │    }
+  197  286  │
+  198  287 ~│    [[nodiscard]] Result<[-double][+ExprPtr]> parse_term() {
+  199  288  │        auto lhs = parse_unary();
+  200  289  │        if (!lhs.is_ok()) {
+  201  290  │            return lhs;
+  202  291  │        }
+  203      -│        double acc = lhs.value();
+       292 +│        ExprPtr node = std::move(lhs.value());
+  204  293  │        while (current_.kind == TokenKind::Star ||
+  205  294  │               current_.kind == TokenKind::Slash ||
+  206  295  │               current_.kind == TokenKind::Percent) {
+  207  296 ~│            const Token[+Kind] op = current[-_][+_.kind];
+       297 +│            const std::size_t col = current_.col;
+  208  298  │            if (auto err = advance()) {
+  209  299 ~│                return Result<[-double][+ExprPtr]>::err(err->message, err->col);
+  210  300  │            }
+  211  301  │            auto rhs = parse_unary();
+  212  302  │            if (!rhs.is_ok()) {
+  213  303  │                return rhs;
+  214  304  │            }
+  215      -│            if (op.kind == TokenKind::Star) {
+  216      -│                acc *= rhs.value();
+  217      -│            } else if (op.kind == TokenKind::Slash) {
+  218      -│                if (rhs.value() == 0.0) {
+  219      -│                    return Result<double>::err("division by zero", op.col);
+  220      -│                }
+  221      -│                acc /= rhs.value();
+  222      -│            } else {
+┌      305 +│            node = std::make_unique<Expr>(
+│      306 +│                Expr{col, BinaryExpr{op, std::move(node),
+│ 223  307 ~│[+                     ]                [-if ][+std::move](rhs.value()[- == 0.0])[- {][>}][+});]
+│ 224      -│                    return Result<double>::err("modulo by zero", op.col);
+└ 225      -│[-                ][<}]
+  226      -│                acc = std::fmod(acc, rhs.value());
+  227      -│            }
+  228      -│            if (!std::isfinite(acc)) {
+  229      -│                return Result<double>::err("non-finite result", op.col);
+  230      -│            }
+  231  308  │        }
+  232  309 ~│        return Result<[-double>::ok(acc][+ExprPtr>::ok(std::move(node)]);
+  233  310  │    }
+  234  311  │
+       312 +│    // Unary binds looser than `^`, so `-2^2` parses as `-(2^2)`.
+  235  313 ~│    [[nodiscard]] Result<[-double][+ExprPtr]> parse_unary() {
+  236  314  │        if (current_.kind == TokenKind::Plus ||
+  237  315  │            current_.kind == TokenKind::Minus) {
+  238  316 ~│            const [-bool neg = (][+TokenKind op = ]current_.kind[- == TokenKind::Minus)];
+       317 +│            const std::size_t col = current_.col;
+  239  318  │            if (auto err = advance()) {
+  240  319 ~│                return Result<[-double][+ExprPtr]>::err(err->message, err->col);
+  241  320  │            }
+  242  321  │            auto operand = parse_unary();
+  243  322  │            if (!operand.is_ok()) {
+  244  323  │                return operand;
+  245  324  │            }
+┌ 246  325 ~│            return Result<[-double][+ExprPtr]>::ok([-neg ? -operand.value][+std::make_unique<Expr>]([-) : ][<operand.value());]
+└      326 +│[+                Expr{col, UnaryExpr{op, std::move(][>operand.value(][+))}}][>));]
+  247  327  │        }
+  248  328 ~│        return parse_[-primary][+power]();
+       329 +│    }
+       330 +│
+       331 +│    [[nodiscard]] Result<ExprPtr> parse_power() {
+       332 +│        auto base = parse_primary();
+       333 +│        if (!base.is_ok()) {
+       334 +│            return base;
+       335 +│        }
+       336 +│        if (current_.kind == TokenKind::Caret) {
+       337 +│            const std::size_t col = current_.col;
+       338 +│            if (auto err = advance()) {
+       339 +│                return Result<ExprPtr>::err(err->message, err->col);
+       340 +│            }
+       341 +│            // Right-associative; allows signed exponent like `2^-3`.
+       342 +│            auto exp = parse_unary();
+       343 +│            if (!exp.is_ok()) {
+       344 +│                return exp;
+       345 +│            }
+       346 +│            return Result<ExprPtr>::ok(std::make_unique<Expr>(
+       347 +│                Expr{col, BinaryExpr{TokenKind::Caret, std::move(base.value()),
+       348 +│                                     std::move(exp.value())}}));
+       349 +│        }
+       350 +│        return base;
+  249  351  │    }
+  250  352  │
+  251  353 ~│    [[nodiscard]] Result<[-double][+ExprPtr]> parse_primary() {
+  252  354  │        if (current_.kind == TokenKind::Number) {
+  253  355  │            const double val = current_.number;
+       356 +│            const std::size_t col = current_.col;
+  254  357  │            if (auto err = advance()) {
+       358 +│                return Result<ExprPtr>::err(err->message, err->col);
+       359 +│            }
+       360 +│            return Result<ExprPtr>::ok(
+       361 +│                std::make_unique<Expr>(Expr{col, NumberExpr{val}}));
+       362 +│        }
+       363 +│        if (current_.kind == TokenKind::Ident) {
+       364 +│            std::string name = std::move(current_.ident);
+       365 +│            const std::size_t col = current_.col;
+       366 +│            if (auto err = advance()) {
+  255  367 ~│                return Result<[-double][+ExprPtr]>::err(err->message, err->col);
+       368 +│            }
+       369 +│            if (current_.kind == TokenKind::LParen) {
+       370 +│                if (auto err = advance()) {
+       371 +│                    return Result<ExprPtr>::err(err->message, err->col);
+       372 +│                }
+       373 +│                std::vector<ExprPtr> args;
+       374 +│                if (current_.kind != TokenKind::RParen) {
+       375 +│                    while (true) {
+       376 +│                        auto arg = parse_expr();
+       377 +│                        if (!arg.is_ok()) {
+       378 +│                            return arg;
+       379 +│                        }
+       380 +│                        args.push_back(std::move(arg.value()));
+       381 +│                        if (current_.kind == TokenKind::Comma) {
+       382 +│                            if (auto err = advance()) {
+       383 +│                                return Result<ExprPtr>::err(err->message,
+       384 +│                                                            err->col);
+       385 +│                            }
+       386 +│                            continue;
+       387 +│                        }
+       388 +│                        break;
+       389 +│                    }
+       390 +│                }
+       391 +│                if (current_.kind != TokenKind::RParen) {
+       392 +│                    return Result<ExprPtr>::err("expected closing ')'",
+       393 +│                                                current_.col);
+       394 +│                }
+       395 +│                if (auto err = advance()) {
+       396 +│                    return Result<ExprPtr>::err(err->message, err->col);
+       397 +│                }
+       398 +│                return Result<ExprPtr>::ok(std::make_unique<Expr>(
+       399 +│                    Expr{col, CallExpr{std::move(name), std::move(args)}}));
+  256  400  │            }
+┌ 257  401 ~│            return Result<[-double][+ExprPtr]>::ok([-val][<);]
+└      402 +│[+                std::make_unique<Expr>(Expr{col, IdentExpr{std::move(name)}})][>);]
+  258  403  │        }
+  259  404  │        if (current_.kind == TokenKind::LParen) {
+  260  405  │            if (auto err = advance()) {
+  261  406 ~│                return Result<[-double][+ExprPtr]>::err(err->message, err->col);
+  262  407  │            }
+  263  408  │            auto inner = parse_expr();
+  264  409  │            if (!inner.is_ok()) {
+  265  410  │                return inner;
+  266  411  │            }
+  267  412  │            if (current_.kind != TokenKind::RParen) {
+  268  413 ~│                return Result<[-double][+ExprPtr]>::err("expected closing ')'",
+  269  414  │[+ ]                                           current_.col);
+  270  415  │            }
+  271  416  │            if (auto err = advance()) {
+  272  417 ~│                return Result<[-double][+ExprPtr]>::err(err->message, err->col);
+  273  418  │            }
+  274  419  │            return inner;
+  275  420  │        }
+  276  421 ~│        return Result<[-double][+ExprPtr]>::err("expected expression", current_.col);
+  277  422  │    }
+  278  423  │
+  279  424  │    Lexer lexer_;
+  280  425  │    Token current_;
+  281  426  │};
+       427 +│
+       428 +│[[nodiscard]] std::optional<double> lookup_constant(std::string_view name) {
+       429 +│    static const std::unordered_map<std::string_view, double> kConstants = {
+       430 +│        {"pi", std::numbers::pi},
+       431 +│        {"e", std::numbers::e},
+       432 +│        {"tau", 2.0 * std::numbers::pi},
+       433 +│    };
+       434 +│    const auto it = kConstants.find(name);
+       435 +│    if (it == kConstants.end()) {
+       436 +│        return std::nullopt;
+       437 +│    }
+       438 +│    return it->second;
+       439 +│}
+       440 +│
+       441 +│[[nodiscard]] Result<double> eval_call(const CallExpr& call, std::size_t col,
+       442 +│                                       const std::vector<double>& args) {
+       443 +│    const std::string_view name = call.callee;
+       444 +│    auto check_arity = [&](std::size_t expected) -> std::optional<Diagnostic> {
+       445 +│        if (args.size() != expected) {
+       446 +│            return Diagnostic{
+       447 +│                "function '" + call.callee + "' expects " +
+       448 +│                    std::to_string(expected) + " argument(s), got " +
+       449 +│                    std::to_string(args.size()),
+       450 +│                col};
+       451 +│        }
+       452 +│        return std::nullopt;
+       453 +│    };
+       454 +│
+       455 +│    if (name == "sqrt") {
+       456 +│        if (auto err = check_arity(1)) {
+       457 +│            return Result<double>::err(err->message, err->col);
+       458 +│        }
+       459 +│        if (args[0] < 0.0) {
+       460 +│            return Result<double>::err("sqrt domain error: negative input",
+       461 +│                                       col);
+       462 +│        }
+       463 +│        return Result<double>::ok(std::sqrt(args[0]));
+       464 +│    }
+       465 +│    if (name == "abs") {
+       466 +│        if (auto err = check_arity(1)) {
+       467 +│            return Result<double>::err(err->message, err->col);
+       468 +│        }
+       469 +│        return Result<double>::ok(std::fabs(args[0]));
+       470 +│    }
+       471 +│    if (name == "floor") {
+       472 +│        if (auto err = check_arity(1)) {
+       473 +│            return Result<double>::err(err->message, err->col);
+       474 +│        }
+       475 +│        return Result<double>::ok(std::floor(args[0]));
+       476 +│    }
+       477 +│    if (name == "ceil") {
+       478 +│        if (auto err = check_arity(1)) {
+       479 +│            return Result<double>::err(err->message, err->col);
+       480 +│        }
+       481 +│        return Result<double>::ok(std::ceil(args[0]));
+       482 +│    }
+       483 +│    if (name == "round") {
+       484 +│        if (auto err = check_arity(1)) {
+       485 +│            return Result<double>::err(err->message, err->col);
+       486 +│        }
+       487 +│        return Result<double>::ok(std::round(args[0]));
+       488 +│    }
+       489 +│    if (name == "ln") {
+       490 +│        if (auto err = check_arity(1)) {
+       491 +│            return Result<double>::err(err->message, err->col);
+       492 +│        }
+       493 +│        if (args[0] <= 0.0) {
+       494 +│            return Result<double>::err("ln domain error: input must be > 0",
+       495 +│                                       col);
+       496 +│        }
+       497 +│        return Result<double>::ok(std::log(args[0]));
+       498 +│    }
+       499 +│    if (name == "log10") {
+       500 +│        if (auto err = check_arity(1)) {
+       501 +│            return Result<double>::err(err->message, err->col);
+       502 +│        }
+       503 +│        if (args[0] <= 0.0) {
+       504 +│            return Result<double>::err("log10 domain error: input must be > 0",
+       505 +│                                       col);
+       506 +│        }
+       507 +│        return Result<double>::ok(std::log10(args[0]));
+       508 +│    }
+       509 +│    if (name == "exp") {
+       510 +│        if (auto err = check_arity(1)) {
+       511 +│            return Result<double>::err(err->message, err->col);
+       512 +│        }
+       513 +│        return Result<double>::ok(std::exp(args[0]));
+       514 +│    }
+       515 +│    if (name == "min") {
+       516 +│        if (auto err = check_arity(2)) {
+       517 +│            return Result<double>::err(err->message, err->col);
+       518 +│        }
+       519 +│        return Result<double>::ok(std::fmin(args[0], args[1]));
+       520 +│    }
+       521 +│    if (name == "max") {
+       522 +│        if (auto err = check_arity(2)) {
+       523 +│            return Result<double>::err(err->message, err->col);
+       524 +│        }
+       525 +│        return Result<double>::ok(std::fmax(args[0], args[1]));
+       526 +│    }
+       527 +│    if (name == "pow") {
+       528 +│        if (auto err = check_arity(2)) {
+       529 +│            return Result<double>::err(err->message, err->col);
+       530 +│        }
+       531 +│        return eval_pow(args[0], args[1], col);
+       532 +│    }
+       533 +│
+       534 +│    return Result<double>::err("unknown function '" + call.callee + "'", col);
+       535 +│}
+       536 +│
+       537 +│[[nodiscard]] Result<double> eval_expr(const Expr& expr) {
+       538 +│    const std::size_t col = expr.col;
+       539 +│    Result<double> result = std::visit(
+       540 +│        [&](const auto& node) -> Result<double> {
+       541 +│            using T = std::decay_t<decltype(node)>;
+       542 +│            if constexpr (std::is_same_v<T, NumberExpr>) {
+       543 +│                return Result<double>::ok(node.value);
+       544 +│            } else if constexpr (std::is_same_v<T, IdentExpr>) {
+       545 +│                if (auto val = lookup_constant(node.name)) {
+       546 +│                    return Result<double>::ok(*val);
+       547 +│                }
+       548 +│                return Result<double>::err(
+       549 +│                    "unknown identifier '" + node.name + "'", col);
+       550 +│            } else if constexpr (std::is_same_v<T, UnaryExpr>) {
+       551 +│                auto val = eval_expr(*node.operand);
+       552 +│                if (!val.is_ok()) {
+       553 +│                    return val;
+       554 +│                }
+       555 +│                return Result<double>::ok(
+       556 +│                    node.op == TokenKind::Minus ? -val.value() : val.value());
+       557 +│            } else if constexpr (std::is_same_v<T, BinaryExpr>) {
+       558 +│                auto lhs = eval_expr(*node.lhs);
+       559 +│                if (!lhs.is_ok()) {
+       560 +│                    return lhs;
+       561 +│                }
+       562 +│                auto rhs = eval_expr(*node.rhs);
+       563 +│                if (!rhs.is_ok()) {
+       564 +│                    return rhs;
+       565 +│                }
+       566 +│                switch (node.op) {
+       567 +│                    case TokenKind::Plus:
+       568 +│                        return Result<double>::ok(lhs.value() + rhs.value());
+       569 +│                    case TokenKind::Minus:
+       570 +│                        return Result<double>::ok(lhs.value() - rhs.value());
+       571 +│                    case TokenKind::Star:
+       572 +│                        return Result<double>::ok(lhs.value() * rhs.value());
+       573 +│                    case TokenKind::Slash:
+       574 +│                        if (rhs.value() == 0.0) {
+       575 +│                            return Result<double>::err("division by zero", col);
+       576 +│                        }
+       577 +│                        return Result<double>::ok(lhs.value() / rhs.value());
+       578 +│                    case TokenKind::Percent:
+       579 +│                        if (rhs.value() == 0.0) {
+       580 +│                            return Result<double>::err("modulo by zero", col);
+       581 +│                        }
+       582 +│                        return Result<double>::ok(
+       583 +│                            std::fmod(lhs.value(), rhs.value()));
+       584 +│                    case TokenKind::Caret:
+       585 +│                        return eval_pow(lhs.value(), rhs.value(), col);
+       586 +│                    default:
+       587 +│                        return Result<double>::err("invalid binary operator",
+       588 +│                                                   col);
+       589 +│                }
+       590 +│            } else {
+       591 +│                std::vector<double> vals;
+       592 +│                vals.reserve(node.args.size());
+       593 +│                for (const auto& arg : node.args) {
+       594 +│                    auto evaluated = eval_expr(*arg);
+       595 +│                    if (!evaluated.is_ok()) {
+       596 +│                        return evaluated;
+       597 +│                    }
+       598 +│                    vals.push_back(evaluated.value());
+       599 +│                }
+       600 +│                return eval_call(node, col, vals);
+       601 +│            }
+       602 +│        },
+       603 +│        expr.node);
+       604 +│
+       605 +│    if (result.is_ok() && !std::isfinite(result.value())) {
+       606 +│        return Result<double>::err("non-finite result", col);
+       607 +│    }
+       608 +│    return result;
+       609 +│}
+  282  610  │
+  283  611  │void strip_fraction_zeros(std::string& out) {
+  284  612  │    if (out.find('.') == std::string::npos) {
+  285  613  │        return;
+@@ -302,9 +630,17 @@
+  302  630  │}
+  303  631  │
+  304  632  │Result<double> evaluate(std::string_view expr) {
+  305  633  │    Parser parser(expr);
+       634 +│    auto ast = parser.parse();
+       635 +│    if (!ast.is_ok()) {
+       636 +│        return Result<double>::err(ast.error().message, ast.error().col);
+       637 +│    }
+       638 +│    auto val = eval_expr(*ast.value());
+       639 +│    if (!val.is_ok()) {
+  306  640 ~│[+    ]    return [-parser.parse()][+val];
+       641 +│    }
+       642 +│    return Result<double>::ok(snap_zero(val.value()));
+  307  643  │}
+  308  644  │
+  309  645  │Result<std::string> format_real(double value, int precision) {
+  310  646  │    if (!std::isfinite(value)) {
+
+=== cpp/tests/test_calcus.cpp ===
+@@ -101,8 +101,36 @@
+  101  101  │
+  102  102  │    const auto sci = calcus::evaluate("1e2 + 2.5e-1 - .5");
+  103  103  │    expect(sci.is_ok() && std::fabs(sci.value() - 99.75) < 1e-12,
+  104  104  │           "scientific + leading-dot literal evaluation");
+       105 +│
+       106 +│    const auto unknown_id = calcus::evaluate("foo + 1");
+       107 +│    expect(!unknown_id.is_ok() && unknown_id.error().col == 1,
+       108 +│           "unknown identifier reports col 1");
+       109 +│    const auto unknown_fn = calcus::evaluate("nope(1)");
+       110 +│    expect(!unknown_fn.is_ok(), "unknown function must error");
+       111 +│    const auto arity_bad = calcus::evaluate("sqrt(1, 2)");
+       112 +│    expect(!arity_bad.is_ok(), "arity mismatch must error");
+       113 +│    const auto arity_empty = calcus::evaluate("min()");
+       114 +│    expect(!arity_empty.is_ok(), "zero args to min must error");
+       115 +│
+       116 +│    const auto zero_pow_zero = calcus::evaluate("0^0");
+       117 +│    expect(zero_pow_zero.is_ok() && zero_pow_zero.value() == 1.0, "0^0 == 1");
+       118 +│    const auto zero_pow_neg = calcus::evaluate("0^-2");
+       119 +│    expect(!zero_pow_neg.is_ok(), "0^-2 must error");
+       120 +│    const auto neg_pow_int = calcus::evaluate("(-2)^3");
+       121 +│    expect(neg_pow_int.is_ok() && neg_pow_int.value() == -8.0, "(-2)^3 == -8");
+       122 +│    const auto neg_pow_frac = calcus::evaluate("(-2)^0.5");
+       123 +│    expect(!neg_pow_frac.is_ok(), "(-2)^0.5 must error in stage 3");
+       124 +│    const auto log_zero = calcus::evaluate("ln(0)");
+       125 +│    expect(!log_zero.is_ok(), "ln(0) must error");
+       126 +│    const auto log10_neg = calcus::evaluate("log10(-1)");
+       127 +│    expect(!log10_neg.is_ok(), "log10(-1) must error");
+       128 +│    const auto round_half = calcus::evaluate("round(-2.5)");
+       129 +│    expect(round_half.is_ok() && round_half.value() == -3.0,
+       130 +│           "round(-2.5) half away from zero");
+       131 +│    const auto exp_ovf = calcus::evaluate("exp(1000)");
+       132 +│    expect(!exp_ovf.is_ok(), "exp overflow must error");
+  105  133  │}
+  106  134  │
+  107  135  │}  // namespace
+  108  136  │
+

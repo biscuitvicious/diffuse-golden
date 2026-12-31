@@ -1,0 +1,723 @@
+=== cpp/Makefile ===
+@@ -24,9 +24,9 @@
+   24   24  │unit: $(TEST_BIN)
+   25   25  │\t./$(TEST_BIN)
+   26   26  │
+   27   27  │acceptance: $(BIN)
+   28   28 ~│\tpython3 ../harness/run_acceptance.py --stage [-3][+4] -- ./$(BIN)
+   29   29  │
+   30   30  │test: unit acceptance
+   31   31  │
+   32   32  │clean:
+
+=== cpp/README.md ===
+@@ -8,7 +8,8 @@
+    8    8  │make
+    9    9  │make test
+   10   10  │```
+   11   11  │
+   12      -│Stage: **3** — AST evaluation (`std::variant`), right-associative
+   13      -│exponentiation (`^`), constants (`pi`, `e`, `tau`), and real math functions
+   14      -│with arity and domain validation.
+        12 +│Stage: **4** — Full `std::complex<double>` value model across evaluation,
+        13 +│arithmetic, elementary functions (`sqrt`, `abs`, `exp`, `ln`, `log10`, `^`),
+        14 +│complex introspection (`conj`, `re`, `im`, `arg`), and canonical complex
+        15 +│formatting.
+
+=== cpp/src/calcus.cpp ===
+@@ -14,8 +14,9 @@
+   14   14  │
+   15   15  │enum class TokenKind {
+   16   16  │    Eof,
+   17   17  │    Number,
+        18 +│    Imag,
+   18   19  │    Ident,
+   19   20  │    Plus,
+   20   21  │    Minus,
+   21   22  │    Star,
+@@ -36,10 +37,10 @@
+   36   37  │
+   37   38  │struct Expr;
+   38   39  │using ExprPtr = std::unique_ptr<Expr>;
+   39   40  │
+   40   41 ~│struct [-Number][+Value]Expr {
+   41      -│    double value = 0.0;
+        42 +│    Complex value{0.0, 0.0};
+   42   43  │};
+   43   44  │
+   44   45  │struct IdentExpr {
+   45   46  │    std::string name;
+@@ -62,13 +63,33 @@
+   62   63  │};
+   63   64  │
+   64   65  │struct Expr {
+   65   66  │    std::size_t col = 1;
+   66   67 ~│    std::variant<[-Number][+Value]Expr, IdentExpr, UnaryExpr, BinaryExpr, CallExpr> node;
+   67   68  │};
+   68   69  │
+   69   70  │[[nodiscard]] double snap_zero(double value) noexcept {
+   70   71  │    return std::fabs(value) < kZeroSnapEps ? 0.0 : value;
+        72 +│}
+        73 +│
+        74 +│// Normalize signed -0.0 to +0.0 so principal branch cuts (arg, ln) on the
+        75 +│// negative real axis yield +pi rather than -pi.
+        76 +│[[nodiscard]] Complex normalize_zero(Complex z) noexcept {
+        77 +│    const double re = (z.real() == 0.0) ? 0.0 : z.real();
+        78 +│    const double im = (z.imag() == 0.0) ? 0.0 : z.imag();
+        79 +│    return Complex{re, im};
+        80 +│}
+        81 +│
+        82 +│[[nodiscard]] Complex snap_complex(Complex z) noexcept {
+        83 +│    return Complex{snap_zero(z.real()), snap_zero(z.imag())};
+        84 +│}
+        85 +│
+        86 +│[[nodiscard]] bool is_finite_complex(Complex z) noexcept {
+        87 +│    return std::isfinite(z.real()) && std::isfinite(z.imag());
+        88 +│}
+        89 +│
+        90 +│[[nodiscard]] bool is_real(Complex z) noexcept {
+        91 +│    return std::fabs(z.imag()) < kZeroSnapEps;
+   71   92  │}
+   72   93  │
+   73   94  │[[nodiscard]] bool is_ascii_space(char ch) noexcept {
+   74   95  │    return ch == ' ' || ch == '\\t' || ch == '\\n' || ch == '\\r';
+@@ -85,32 +106,109 @@
+   85  106  │[[nodiscard]] bool is_ident_char(char ch) noexcept {
+   86  107  │    return is_ident_start(ch) || is_ascii_digit(ch);
+   87  108  │}
+   88  109  │
+       110 +│[[nodiscard]] double complex_arg(Complex z) noexcept {
+       111 +│    const Complex norm = normalize_zero(z);
+       112 +│    return std::atan2(norm.imag(), norm.real());
+       113 +│}
+       114 +│
+       115 +│[[nodiscard]] Complex complex_ln_unchecked(Complex z) noexcept {
+       116 +│    const Complex norm = normalize_zero(z);
+       117 +│    return Complex{std::log(std::hypot(norm.real(), norm.imag())),
+       118 +│                   std::atan2(norm.imag(), norm.real())};
+       119 +│}
+       120 +│
+   89  121 ~│[[nodiscard]] Result<[-double> eval_pow(double base, double exp][+Complex> complex_div(Complex a, Complex b],
+   90  122  │[+    ]                                      std::size_t col) {
+   91      -│    if (base == 0.0) {
+       123 +│    const double denom = b.real() * b.real() + b.imag() * b.imag();
+       124 +│    if (denom == 0.0 || !std::isfinite(denom)) {
+   92  125 ~│        if ([-exp][+b.real() == 0.0 && b.imag()] == 0.0) {
+   93  126 ~│            return Result<[-double>::ok][+Complex>::err]([-1.0][+"division by zero", col]);
+   94  127  │        }
+       128 +│        // Smith's formula avoids overflow/underflow for extreme magnitudes.
+       129 +│        const Complex q = a / b;
+   95  130 ~│        if ([-exp < 0.0][+!is_finite_complex(q)]) {
+┌  96  131 ~│            return Result<[-double][+Complex]>::err("[-zero cannot be raised to a negative power][+non-finite result]",[+ ][>col);]
+└  97      -│[-                                       ][<col);]
+   98  132  │        }
+   99  133 ~│        return Result<[-double][+Complex]>::ok([-0.0][+q]);
+  100  134  │    }
+  101      -│    if (base < 0.0 && std::floor(exp) != exp) {
+       135 +│    return Result<Complex>::ok(a / b);
+       136 +│}
+       137 +│
+       138 +│[[nodiscard]] Result<Complex> complex_sqrt(Complex z, std::size_t col) {
+       139 +│    const Complex res = std::sqrt(normalize_zero(z));
+       140 +│    if (!is_finite_complex(res)) {
+┌ 102  141 ~│        return Result<[-double][+Complex]>::err([>"non-][+finite result][>",][+ ][>col);]
+│ 103      -│[-            ][<"][-negative base with ][<non-][-integer exponent is undefined over reals][<",]
+└ 104      -│[-            ][<col);]
+  105  142  │    }
+  106      -│    const double val = std::pow(base, exp);
+  107      -│    if (!std::isfinite(val)) {
+       143 +│    return Result<Complex>::ok(res);
+       144 +│}
+       145 +│
+       146 +│[[nodiscard]] Result<Complex> complex_exp(Complex z, std::size_t col) {
+       147 +│    const Complex res = std::exp(z);
+       148 +│    if (!is_finite_complex(res)) {
+  108  149 ~│        return Result<[-double][+Complex]>::err("non-finite result", col);
+  109  150  │    }
+  110  151 ~│    return Result<[-double][+Complex]>::ok([-val][+res]);
+  111  152  │}
+  112  153  │
+       154 +│[[nodiscard]] Result<Complex> complex_ln(Complex z, std::size_t col) {
+       155 +│    if (z.real() == 0.0 && z.imag() == 0.0) {
+       156 +│        return Result<Complex>::err("ln domain error: input is zero", col);
+       157 +│    }
+       158 +│    const Complex res = complex_ln_unchecked(z);
+       159 +│    if (!is_finite_complex(res)) {
+       160 +│        return Result<Complex>::err("non-finite result", col);
+       161 +│    }
+       162 +│    return Result<Complex>::ok(res);
+       163 +│}
+       164 +│
+       165 +│[[nodiscard]] Result<Complex> complex_log10(Complex z, std::size_t col) {
+       166 +│    if (z.real() == 0.0 && z.imag() == 0.0) {
+       167 +│        return Result<Complex>::err("log10 domain error: input is zero", col);
+       168 +│    }
+       169 +│    constexpr double kLn10 = std::numbers::ln10;
+       170 +│    const Complex res = complex_ln_unchecked(z) / kLn10;
+       171 +│    if (!is_finite_complex(res)) {
+       172 +│        return Result<Complex>::err("non-finite result", col);
+       173 +│    }
+       174 +│    return Result<Complex>::ok(res);
+       175 +│}
+       176 +│
+       177 +│[[nodiscard]] Result<Complex> complex_pow(Complex base, Complex exp,
+       178 +│                                          std::size_t col) {
+       179 +│    if (base.real() == 0.0 && base.imag() == 0.0) {
+       180 +│        if (exp.real() == 0.0 && exp.imag() == 0.0) {
+       181 +│            return Result<Complex>::ok(Complex{1.0, 0.0});
+       182 +│        }
+       183 +│        if (exp.real() < 0.0) {
+       184 +│            return Result<Complex>::err(
+       185 +│                "zero cannot be raised to a negative power", col);
+       186 +│        }
+       187 +│        if (exp.real() == 0.0 && exp.imag() != 0.0) {
+       188 +│            return Result<Complex>::err(
+       189 +│                "zero cannot be raised to a purely imaginary power", col);
+       190 +│        }
+       191 +│        return Result<Complex>::ok(Complex{0.0, 0.0});
+       192 +│    }
+       193 +│    if (is_real(base) && is_real(exp)) {
+       194 +│        const double b = base.real();
+       195 +│        const double e = exp.real();
+       196 +│        if (b >= 0.0 || std::floor(e) == e) {
+       197 +│            const double real_val = std::pow(b, e);
+       198 +│            if (!std::isfinite(real_val)) {
+       199 +│                return Result<Complex>::err("non-finite result", col);
+       200 +│            }
+       201 +│            return Result<Complex>::ok(Complex{real_val, 0.0});
+       202 +│        }
+       203 +│    }
+       204 +│    const Complex res = std::exp(exp * complex_ln_unchecked(base));
+       205 +│    if (!is_finite_complex(res)) {
+       206 +│        return Result<Complex>::err("non-finite result", col);
+       207 +│    }
+       208 +│    return Result<Complex>::ok(res);
+       209 +│}
+       210 +│
+  113  211  │class Lexer {
+  114  212  │public:
+  115  213  │    explicit Lexer(std::string_view input) : input_(input) {}
+  116  214  │
+@@ -210,8 +308,15 @@
+  210  308  │        const double value = std::strtod(raw.c_str(), &end_ptr);
+  211  309  │        if (end_ptr != raw.c_str() + raw.size() || !std::isfinite(value)) {
+  212  310  │            return Result<Token>::err("numeric literal out of range", col);
+  213  311  │        }
+       312 +│
+       313 +│        // Imaginary literal: `3i`, `2.5i`, `1e2i`, without trailing ident chars.
+       314 +│        if (pos_ < input_.size() && input_[pos_] == 'i' &&
+       315 +│            (pos_ + 1 >= input_.size() || !is_ident_char(input_[pos_ + 1]))) {
+       316 +│            ++pos_;
+       317 +│            return Result<Token>::ok(Token{TokenKind::Imag, col, value, {}});
+       318 +│        }
+  214  319  │        return Result<Token>::ok(Token{TokenKind::Number, col, value, {}});
+  215  320  │    }
+  216  321  │
+  217  322  │    [[nodiscard]] Result<Token> scan_ident(std::size_t col) {
+@@ -308,9 +413,8 @@
+  308  413  │        }
+  309  414  │        return Result<ExprPtr>::ok(std::move(node));
+  310  415  │    }
+  311  416  │
+  312      -│    // Unary binds looser than `^`, so `-2^2` parses as `-(2^2)`.
+  313  417  │    [[nodiscard]] Result<ExprPtr> parse_unary() {
+  314  418  │        if (current_.kind == TokenKind::Plus ||
+  315  419  │            current_.kind == TokenKind::Minus) {
+  316  420  │            const TokenKind op = current_.kind;
+@@ -337,9 +441,8 @@
+  337  441  │            const std::size_t col = current_.col;
+  338  442  │            if (auto err = advance()) {
+  339  443  │                return Result<ExprPtr>::err(err->message, err->col);
+  340  444  │            }
+  341      -│            // Right-associative; allows signed exponent like `2^-3`.
+  342  445  │            auto exp = parse_unary();
+  343  446  │            if (!exp.is_ok()) {
+  344  447  │                return exp;
+  345  448  │            }
+@@ -350,16 +453,19 @@
+  350  453  │        return base;
+  351  454  │    }
+  352  455  │
+  353  456  │    [[nodiscard]] Result<ExprPtr> parse_primary() {
+  354  457 ~│        if (current_.kind == TokenKind::Number[-) {][+ ||]
+       458 +│            current_.kind == TokenKind::Imag) {
+       459 +│            const Complex val = (current_.kind == TokenKind::Imag)
+       460 +│                                    ? Complex{0.0, current_.number}
+  355  461 ~│[+                        ]            [-const double val = ][+: Complex{]current_.number[+, 0.0}];
+  356  462  │            const std::size_t col = current_.col;
+  357  463  │            if (auto err = advance()) {
+  358  464  │                return Result<ExprPtr>::err(err->message, err->col);
+  359  465  │            }
+  360  466  │            return Result<ExprPtr>::ok(
+  361  467 ~│                std::make_unique<Expr>(Expr{col, [-Number][+Value]Expr{val}}));
+  362  468  │        }
+  363  469  │        if (current_.kind == TokenKind::Ident) {
+  364  470  │            std::string name = std::move(current_.ident);
+  365  471  │            const std::size_t col = current_.col;
+@@ -424,23 +530,33 @@
+  424  530  │    Lexer lexer_;
+  425  531  │    Token current_;
+  426  532  │};
+  427  533  │
+  428  534 ~│[[nodiscard]] std::optional<[-double][+Complex]> lookup_constant(std::string_view name) {
+  429  535 ~│    static const std::unordered_map<std::string_view, [-double][+Complex]> kConstants = {
+  430  536 ~│        {"pi", [+Complex{]std::numbers::pi[+, 0.0}]},
+  431  537 ~│        {"e", [+Complex{]std::numbers::e[+, 0.0}]},
+  432  538 ~│        {"tau", [+Complex{]2.0 * std::numbers::pi[+, 0.0}]},
+       539 +│        {"i", Complex{0.0, 1.0}},
+  433  540  │    };
+  434  541  │    const auto it = kConstants.find(name);
+  435  542  │    if (it == kConstants.end()) {
+  436  543  │        return std::nullopt;
+  437  544  │    }
+  438  545  │    return it->second;
+       546 +│}
+       547 +│
+       548 +│[[nodiscard]] Result<double> require_real(Complex z, std::string_view context,
+       549 +│                                          std::size_t col) {
+       550 +│    if (!is_real(z)) {
+       551 +│        return Result<double>::err(
+       552 +│            std::string(context) + " requires real arguments", col);
+       553 +│    }
+       554 +│    return Result<double>::ok(z.real());
+  439  555  │}
+  440  556  │
+  441  557 ~│[[nodiscard]] Result<[-double][+Complex]> eval_call(const CallExpr& call, std::size_t col,
+  442  558 ~│[+ ]                                       const std::vector<[-double][+Complex]>& args) {
+  443  559  │    const std::string_view name = call.callee;
+  444  560  │    auto check_arity = [&](std::size_t expected) -> std::optional<Diagnostic> {
+  445  561  │        if (args.size() != expected) {
+  446  562  │            return Diagnostic{
+@@ -453,107 +569,119 @@
+  453  569  │    };
+  454  570  │
+  455  571  │    if (name == "sqrt") {
+  456  572  │        if (auto err = check_arity(1)) {
+  457  573 ~│            return Result<[-double][+Complex]>::err(err->message, err->col);
+  458      -│        }
+  459      -│        if (args[0] < 0.0) {
+  460      -│            return Result<double>::err("sqrt domain error: negative input",
+  461      -│                                       col);
+  462  574  │        }
+  463  575 ~│        return [-Result<double>::ok(std::sqrt][+complex_sqrt](args[0][-)][+, col]);
+  464  576  │    }
+  465  577  │    if (name == "abs") {
+  466  578  │        if (auto err = check_arity(1)) {
+  467  579 ~│            return Result<[-double][+Complex]>::err(err->message, err->col);
+  468  580  │        }
+┌ 469  581 ~│        return Result<[-double][+Complex]>::ok([-std::fabs(args[0])][<);]
+└      582 +│[+            Complex{std::hypot(args[0].real(), args[0].imag()), 0.0}][>);]
+  470  583  │    }
+  471  584 ~│    if (name == "floor[+" || name == "ceil" || name == "round]") {
+  472  585  │        if (auto err = check_arity(1)) {
+  473  586 ~│            return Result<[-double][+Complex]>::err(err->message, err->col);
+  474  587  │        }
+  475      -│        return Result<double>::ok(std::floor(args[0]));
+  476      -│    }
+       588 +│        auto real_arg = require_real(args[0], name, col);
+  477  589 ~│[+    ]    if ([-name == "ceil"][+!real_arg.is_ok()]) {
+  478      <│        if (auto err = check_arity(1)) {
+  479  590 ~│            return Result<[-double>::err(err->][+Complex>::err(real_arg.error().]message, [-err->]col);
+  480  591  │        }
+       592 +│        const double val = (name == "floor")  ? std::floor(real_arg.value())
+       593 +│                           : (name == "ceil") ? std::ceil(real_arg.value())
+       594 +│                                              : std::round(real_arg.value());
+  481  595 ~│        return Result<[-double][+Complex]>::ok([-std::ceil(args[0])][+Complex{val, 0.0}]);
+  482      -│    }
+  483      -│    if (name == "round") {
+  484      -│        if (auto err = check_arity(1)) {
+  485      -│            return Result<double>::err(err->message, err->col);
+  486      -│        }
+  487      -│        return Result<double>::ok(std::round(args[0]));
+  488  596  │    }
+  489  597  │    if (name == "ln") {
+  490  598  │        if (auto err = check_arity(1)) {
+  491  599 ~│            return Result<[-double][+Complex]>::err(err->message, err->col);
+  492      -│        }
+  493      -│        if (args[0] <= 0.0) {
+  494      -│            return Result<double>::err("ln domain error: input must be > 0",
+  495      -│                                       col);
+  496  600  │        }
+  497  601 ~│        return [-Result<double>::ok(std::log][+complex_ln](args[0][-)][+, col]);
+  498  602  │    }
+  499  603  │    if (name == "log10") {
+  500  604  │        if (auto err = check_arity(1)) {
+  501  605 ~│            return Result<[-double][+Complex]>::err(err->message, err->col);
+  502      -│        }
+  503      -│        if (args[0] <= 0.0) {
+  504      -│            return Result<double>::err("log10 domain error: input must be > 0",
+  505      -│                                       col);
+  506  606  │        }
+  507  607 ~│        return [-Result<double>::ok(std::log][+complex_log]10(args[0][-)][+, col]);
+  508  608  │    }
+  509  609  │    if (name == "exp") {
+  510  610  │        if (auto err = check_arity(1)) {
+       611 +│            return Result<Complex>::err(err->message, err->col);
+       612 +│        }
+       613 +│        return complex_exp(args[0], col);
+       614 +│    }
+       615 +│    if (name == "conj") {
+       616 >│        if (auto err = check_arity(1)) {
+  511  617 ~│            return Result<[-double][+Complex]>::err(err->message, err->col);
+  512  618  │        }
+  513  619 ~│        return Result<[-double][+Complex]>::ok(std::[-exp][+conj](args[0]));
+       620 +│    }
+       621 +│    if (name == "re") {
+       622 +│        if (auto err = check_arity(1)) {
+       623 +│            return Result<Complex>::err(err->message, err->col);
+       624 +│        }
+       625 +│        return Result<Complex>::ok(Complex{args[0].real(), 0.0});
+       626 +│    }
+       627 +│    if (name == "im") {
+       628 +│        if (auto err = check_arity(1)) {
+       629 +│            return Result<Complex>::err(err->message, err->col);
+       630 +│        }
+       631 +│        return Result<Complex>::ok(Complex{args[0].imag(), 0.0});
+  514  632  │    }
+  515  633 ~│    if (name == "[-min][+arg]") {
+  516  634 ~│        if (auto err = check_arity([-2][+1])) {
+  517  635 ~│            return Result<[-double][+Complex]>::err(err->message, err->col);
+  518  636  │        }
+  519  637 ~│        return Result<[-double>::ok(std::fmin][+Complex>::ok(Complex{complex_arg](args[0][-, args[1])][+), 0.0}]);
+  520  638  │    }
+  521  639 ~│    if (name == [+"min" || name == ]"max") {
+  522  640  │        if (auto err = check_arity(2)) {
+  523  641 ~│            return Result<[-double][+Complex]>::err(err->message, err->col);
+       642 +│        }
+       643 +│        auto a = require_real(args[0], name, col);
+       644 +│        if (!a.is_ok()) {
+       645 +│            return Result<Complex>::err(a.error().message, col);
+       646 +│        }
+       647 +│        auto b = require_real(args[1], name, col);
+       648 +│        if (!b.is_ok()) {
+       649 +│            return Result<Complex>::err(b.error().message, col);
+  524  650  │        }
+       651 +│        const double val = (name == "min") ? std::fmin(a.value(), b.value())
+       652 +│                                           : std::fmax(a.value(), b.value());
+  525  653 ~│        return Result<[-double][+Complex]>::ok([-std::fmax(args[0], args[1])][+Complex{val, 0.0}]);
+  526  654  │    }
+  527  655  │    if (name == "pow") {
+  528  656  │        if (auto err = check_arity(2)) {
+  529  657 ~│            return Result<[-double][+Complex]>::err(err->message, err->col);
+  530  658  │        }
+  531  659 ~│        return [-eval][+complex]_pow(args[0], args[1], col);
+  532  660  │    }
+  533  661  │
+  534  662 ~│    return Result<[-double][+Complex]>::err("unknown function '" + call.callee + "'", col);
+  535  663  │}
+  536  664  │
+  537  665 ~│[[nodiscard]] Result<[-double][+Complex]> eval_expr(const Expr& expr) {
+  538  666  │    const std::size_t col = expr.col;
+  539  667 ~│    Result<[-double][+Complex]> result = std::visit(
+  540  668 ~│        [&](const auto& node) -> Result<[-double][+Complex]> {
+  541  669  │            using T = std::decay_t<decltype(node)>;
+  542  670 ~│            if constexpr (std::is_same_v<T, [-Number][+Value]Expr>) {
+  543  671 ~│                return Result<[-double][+Complex]>::ok(node.value);
+  544  672  │            } else if constexpr (std::is_same_v<T, IdentExpr>) {
+  545  673  │                if (auto val = lookup_constant(node.name)) {
+  546  674 ~│                    return Result<[-double][+Complex]>::ok(*val);
+  547  675  │                }
+  548  676 ~│                return Result<[-double][+Complex]>::err(
+  549  677  │                    "unknown identifier '" + node.name + "'", col);
+  550  678  │            } else if constexpr (std::is_same_v<T, UnaryExpr>) {
+  551  679  │                auto val = eval_expr(*node.operand);
+  552  680  │                if (!val.is_ok()) {
+  553  681  │                    return val;
+  554  682  │                }
+  555  683 ~│                return Result<[-double][+Complex]>::ok(
+  556  684  │                    node.op == TokenKind::Minus ? -val.value() : val.value());
+  557  685  │            } else if constexpr (std::is_same_v<T, BinaryExpr>) {
+  558  686  │                auto lhs = eval_expr(*node.lhs);
+  559  687  │                if (!lhs.is_ok()) {
+@@ -564,32 +692,38 @@
+  564  692  │                    return rhs;
+  565  693  │                }
+  566  694  │                switch (node.op) {
+  567  695  │                    case TokenKind::Plus:
+  568  696 ~│                        return Result<[-double][+Complex]>::ok(lhs.value() + rhs.value());
+  569  697  │                    case TokenKind::Minus:
+  570  698 ~│                        return Result<[-double][+Complex]>::ok(lhs.value() - rhs.value());
+  571  699  │                    case TokenKind::Star:
+  572  700 ~│                        return Result<[-double][+Complex]>::ok(lhs.value() * rhs.value());
+  573  701  │                    case TokenKind::Slash:
+  574      -│                        if (rhs.value() == 0.0) {
+  575      -│                            return Result<double>::err("division by zero", col);
+  576      -│                        }
+  577  702 ~│                        return [-Result<double>::ok][+complex_div](lhs.value()[- /][+,] rhs.value()[+, col]);
+  578  703 ~│                    case TokenKind::Percent:[+ {]
+       704 +│                        auto a = require_real(lhs.value(), "modulo", col);
+       705 +│                        if (!a.is_ok()) {
+       706 +│                            return Result<Complex>::err(a.error().message, col);
+       707 +│                        }
+       708 +│                        auto b = require_real(rhs.value(), "modulo", col);
+       709 +│                        if (!b.is_ok()) {
+       710 +│                            return Result<Complex>::err(b.error().message, col);
+       711 +│                        }
+  579  712 ~│                        if ([-rhs][+b].value() == 0.0) {
+  580  713 ~│                            return Result<[-double][+Complex]>::err("modulo by zero", col);
+  581  714  │                        }
+  582  715 ~│                        return Result<[-double][+Complex]>::ok(
+  583  716 ~│                            [+Complex{]std::fmod([-lhs][+a].value(), [-rhs][+b].value())[+, 0.0}]);
+       717 +│                    }
+  584  718  │                    case TokenKind::Caret:
+  585  719 ~│                        return [-eval][+complex]_pow(lhs.value(), rhs.value(), col);
+  586  720  │                    default:
+  587  721 ~│                        return Result<[-double][+Complex]>::err("invalid binary operator",
+  588  722  │[+ ]                                                   col);
+  589  723  │                }
+  590  724  │            } else {
+  591  725 ~│                std::vector<[-double][+Complex]> vals;
+  592  726  │                vals.reserve(node.args.size());
+  593  727  │                for (const auto& arg : node.args) {
+  594  728  │                    auto evaluated = eval_expr(*arg);
+  595  729  │                    if (!evaluated.is_ok()) {
+@@ -601,10 +735,10 @@
+  601  735  │            }
+  602  736  │        },
+  603  737  │        expr.node);
+  604  738  │
+  605  739 ~│    if (result.is_ok() && ![-std::isfinite][+is_finite_complex](result.value())) {
+  606  740 ~│        return Result<[-double][+Complex]>::err("non-finite result", col);
+  607  741  │    }
+  608  742  │    return result;
+  609  743  │}
+  610  744  │
+@@ -628,19 +762,19 @@
+  628  762  │    }
+  629  763  │    return "error: " + diag.message;
+  630  764  │}
+  631  765  │
+  632  766 ~│Result<[-double][+Complex]> evaluate(std::string_view expr) {
+  633  767  │    Parser parser(expr);
+  634  768  │    auto ast = parser.parse();
+  635  769  │    if (!ast.is_ok()) {
+  636  770 ~│        return Result<[-double][+Complex]>::err(ast.error().message, ast.error().col);
+  637  771  │    }
+  638  772  │    auto val = eval_expr(*ast.value());
+  639  773  │    if (!val.is_ok()) {
+  640  774  │        return val;
+  641  775  │    }
+  642  776 ~│    return Result<[-double][+Complex]>::ok(snap_[-zero][+complex](val.value()));
+  643  777  │}
+  644  778  │
+  645  779  │Result<std::string> format_real(double value, int precision) {
+  646  780  │    if (!std::isfinite(value)) {
+@@ -689,5 +823,47 @@
+  689  823  │    out.append(exp_part);
+  690  824  │    return Result<std::string>::ok(std::move(out));
+  691  825  │}
+  692  826  │
+       827 +│Result<std::string> format_complex(Complex value, int precision) {
+       828 +│    if (!is_finite_complex(value)) {
+       829 +│        return Result<std::string>::err("non-finite result");
+       830 +│    }
+       831 +│    const double re = snap_zero(value.real());
+       832 +│    const double im = snap_zero(value.imag());
+       833 +│    if (im == 0.0) {
+       834 +│        return format_real(re, precision);
+       835 +│    }
+       836 +│    if (re == 0.0) {
+       837 +│        if (std::fabs(im - 1.0) < kZeroSnapEps) {
+       838 +│            return Result<std::string>::ok("i");
+       839 +│        }
+       840 +│        if (std::fabs(im + 1.0) < kZeroSnapEps) {
+       841 +│            return Result<std::string>::ok("-i");
+       842 +│        }
+       843 +│        auto im_str = format_real(im, precision);
+       844 +│        if (!im_str.is_ok()) {
+       845 +│            return im_str;
+       846 +│        }
+       847 +│        return Result<std::string>::ok(im_str.value() + "i");
+       848 +│    }
+       849 +│
+       850 +│    auto re_str = format_real(re, precision);
+       851 +│    if (!re_str.is_ok()) {
+       852 +│        return re_str;
+       853 +│    }
+       854 +│    const double abs_im = std::fabs(im);
+       855 +│    std::string im_part;
+       856 +│    if (std::fabs(abs_im - 1.0) < kZeroSnapEps) {
+       857 +│        im_part = "i";
+       858 +│    } else {
+       859 +│        auto im_str = format_real(abs_im, precision);
+       860 +│        if (!im_str.is_ok()) {
+       861 +│            return im_str;
+       862 +│        }
+       863 +│        im_part = im_str.value() + "i";
+       864 +│    }
+       865 +│    const char* sign = (im > 0.0) ? " + " : " - ";
+       866 +│    return Result<std::string>::ok(re_str.value() + sign + im_part);
+       867 +│}
+       868 +│
+  693  869  │}  // namespace calcus
+
+=== cpp/src/calcus.hpp ===
+@@ -1,6 +1,7 @@
+    1    1  │#pragma once
+    2    2  │
+         3 +│#include <complex>
+    3    4  │#include <cstddef>
+    4    5  │#include <optional>
+    5    6  │#include <string>
+    6    7  │#include <string_view>
+@@ -8,8 +9,10 @@
+    8    9  │#include <variant>
+    9   10  │
+   10   11  │namespace calcus {
+   11   12  │
+        13 +│using Complex = std::complex<double>;
+        14 +│
+   12   15  │inline constexpr double kZeroSnapEps = 1e-12;
+   13   16  │inline constexpr double kFixedMinAbs = 1e-6;
+   14   17  │inline constexpr double kFixedMaxAbs = 1e12;
+   15   18  │inline constexpr int kDefaultPrecision = 9;
+@@ -45,9 +48,11 @@
+   45   48  │    std::variant<T, Diagnostic> data_;
+   46   49  │};
+   47   50  │
+   48   51  │[[nodiscard]] std::string format_diagnostic(const Diagnostic& diag);
+   49   52 ~│[[nodiscard]] Result<[-double][+Complex]> evaluate(std::string_view expr);
+   50   53  │[[nodiscard]] Result<std::string> format_real(
+   51   54  │    double value, int precision = kDefaultPrecision);
+        55 +│[[nodiscard]] Result<std::string> format_complex(
+        56 +│    Complex value, int precision = kDefaultPrecision);
+   52   57  │
+   53   58  │}  // namespace calcus
+
+=== cpp/src/main.cpp ===
+@@ -47,9 +47,9 @@
+   47   47  │        std::cerr << calcus::format_diagnostic(eval_res.error()) << '\\n';
+   48   48  │        return 1;
+   49   49  │    }
+   50   50  │
+   51   51 ~│    const auto fmt_res = calcus::format_[-real][+complex](eval_res.value());
+   52   52  │    if (!fmt_res.is_ok()) {
+   53   53  │        std::cerr << calcus::format_diagnostic(fmt_res.error()) << '\\n';
+   54   54  │        return 1;
+   55   55  │    }
+
+=== cpp/tests/test_calcus.cpp ===
+@@ -3,8 +3,9 @@
+    3    3  │#include <cmath>
+    4    4  │#include <cstdlib>
+    5    5  │#include <iostream>
+    6    6  │#include <limits>
+         7 +│#include <numbers>
+    7    8  │#include <string>
+    8    9  │
+    9   10  │namespace {
+   10   11  │
+@@ -26,8 +27,18 @@
+   26   27  │        ++g_failures;
+   27   28  │    }
+   28   29  │}
+   29   30  │
+        31 +│void expect_cfmt(calcus::Complex value, const std::string& expected,
+        32 +│                 int precision = 9) {
+        33 +│    const auto res = calcus::format_complex(value, precision);
+        34 +│    if (!res.is_ok() || res.value() != expected) {
+        35 +│        std::cerr << "FAIL: format_complex expected '" << expected << "' got '"
+        36 +│                  << (res.is_ok() ? res.value() : res.error().message) << "'\\n";
+        37 +│        ++g_failures;
+        38 +│    }
+        39 +│}
+        40 +│
+   30   41  │void test_format_edges() {
+   31   42  │    expect_fmt(-0.0, "0");
+   32   43  │    expect_fmt(5e-13, "0");
+   33   44  │    expect_fmt(-5e-13, "0");
+@@ -41,14 +52,23 @@
+   41   52  │    expect_fmt(-0.0000001, "-1e-7");
+   42   53  │    expect_fmt(1.500, "1.5", 3);
+   43   54  │    expect_fmt(-0.001, "0", 2);
+   44   55  │
+        56 +│    expect_cfmt({-0.0, -0.0}, "0");
+        57 +│    expect_cfmt({0.0, 1.0}, "i");
+        58 +│    expect_cfmt({0.0, -1.0}, "-i");
+        59 +│    expect_cfmt({0.0, 2.5}, "2.5i");
+        60 +│    expect_cfmt({1.0, 1.0}, "1 + i");
+        61 +│    expect_cfmt({1.0, -1.0}, "1 - i");
+        62 +│    expect_cfmt({3.0, -4.0}, "3 - 4i");
+        63 +│    expect_cfmt({2.0, 5e-13}, "2");
+        64 +│
+   45   65  │    const auto nan_res =
+   46   66  │        calcus::format_real(std::numeric_limits<double>::quiet_NaN());
+   47   67  │    expect(!nan_res.is_ok(), "NaN formatting must error");
+   48   68  │    const auto inf_res =
+   49   69 ~│        calcus::format_[-real][+complex]([-std::numeric_limits<double>::infinity()][+{std::numeric_limits<double>::infinity(), 0.0}]);
+   50   70 ~│    expect(!inf_res.is_ok(), "Inf [+complex ]formatting must error");
+   51   71  │}
+   52   72  │
+   53   73  │void test_eval_edges() {
+   54   74  │    const auto empty = calcus::evaluate("   \\t\\r\\n");
+@@ -85,23 +105,23 @@
+   85  105  │    expect(!mod_zero.is_ok() && mod_zero.error().col == 3,
+   86  106  │           "modulo by zero reports operator column");
+   87  107  │
+   88  108  │    const auto mod_val = calcus::evaluate("-7.5 % 2");
+   89  109 ~│    expect(mod_val.is_ok() && std::fabs(mod_val.value[+().real]() - (-1.5)) < 1e-12,
+   90  110  │           "negative floating-point remainder matches fmod");
+   91  111  │
+   92  112  │    const auto div_overflow = calcus::evaluate("1e308 / 1e-10");
+   93  113  │    expect(!div_overflow.is_ok(), "overflow division must error");
+   94  114  │
+   95  115 ~│    const auto diag_no_col =[- calcus::format_diagnostic(]
+   96  116 ~│        calcus::[+format_diagnostic(calcus::]Diagnostic{"boom", std::nullopt});
+   97  117  │    expect(diag_no_col == "error: boom", "diagnostic without column");
+   98  118 ~│    const auto diag_col =[- calcus::format_diagnostic(]
+   99  119 ~│        calcus::[+format_diagnostic(calcus::]Diagnostic{"boom", 4});
+  100  120  │    expect(diag_col == "error[col 4]: boom", "diagnostic with column");
+  101  121  │
+  102  122  │    const auto sci = calcus::evaluate("1e2 + 2.5e-1 - .5");
+  103  123 ~│    expect(sci.is_ok() && std::fabs(sci.value[+().real]() - 99.75) < 1e-12,
+  104  124  │           "scientific + leading-dot literal evaluation");
+  105  125  │
+  106  126  │    const auto unknown_id = calcus::evaluate("foo + 1");
+  107  127  │    expect(!unknown_id.is_ok() && unknown_id.error().col == 1,
+@@ -113,24 +133,43 @@
+  113  133  │    const auto arity_empty = calcus::evaluate("min()");
+  114  134  │    expect(!arity_empty.is_ok(), "zero args to min must error");
+  115  135  │
+  116  136  │    const auto zero_pow_zero = calcus::evaluate("0^0");
+┌ 117  137 ~│    expect(zero_pow_zero.is_ok() && zero_pow_zero.value[+().real]() == 1.0,[- ][<"0^0 == 1");]
+└      138 +│[+           ][>"0^0 == 1");]
+  118  139  │    const auto zero_pow_neg = calcus::evaluate("0^-2");
+  119  140  │    expect(!zero_pow_neg.is_ok(), "0^-2 must error");
+       141 +│    const auto zero_pow_imag = calcus::evaluate("0^i");
+       142 +│    expect(!zero_pow_imag.is_ok(), "0^i must error");
+  120  143  │    const auto neg_pow_int = calcus::evaluate("(-2)^3");
+┌ 121  144 ~│    expect(neg_pow_int.is_ok() && neg_pow_int.value[+().real]() == -8.0,[- ][<"(-2)^3 == -8");]
+└      145 +│[+           ][>"(-2)^3 == -8");]
+  122      -│    const auto neg_pow_frac = calcus::evaluate("(-2)^0.5");
+  123      -│    expect(!neg_pow_frac.is_ok(), "(-2)^0.5 must error in stage 3");
+  124  146  │    const auto log_zero = calcus::evaluate("ln(0)");
+  125  147  │    expect(!log_zero.is_ok(), "ln(0) must error");
+  126  148 ~│    const auto log10_[-neg][+zero] = calcus::evaluate("log10([--1][+0])");
+  127  149 ~│    expect(!log10_[-neg][+zero].is_ok(), "log10([--1][+0]) must error");
+       150 +│    const auto arg_neg1 = calcus::evaluate("arg(-1)");
+       151 +│    expect(arg_neg1.is_ok() &&
+       152 +│               std::fabs(arg_neg1.value().real() - std::numbers::pi) < 1e-12,
+       153 +│           "arg(-1) == +pi");
+       154 +│    const auto ln_neg1 = calcus::evaluate("ln(-1)");
+       155 +│    expect(ln_neg1.is_ok() &&
+       156 +│               std::fabs(ln_neg1.value().imag() - std::numbers::pi) < 1e-12,
+       157 +│           "ln(-1) == +pi*i");
+  128  158  │    const auto round_half = calcus::evaluate("round(-2.5)");
+  129  159 ~│    expect(round_half.is_ok() && round_half.value[+().real]() == -3.0,
+  130  160  │           "round(-2.5) half away from zero");
+  131  161  │    const auto exp_ovf = calcus::evaluate("exp(1000)");
+  132  162  │    expect(!exp_ovf.is_ok(), "exp overflow must error");
+       163 +│
+       164 +│    expect(!calcus::evaluate("floor(1+i)").is_ok(),
+       165 +│           "floor rejects non-real input");
+       166 +│    expect(!calcus::evaluate("min(1, 2i)").is_ok(),
+       167 +│           "min rejects non-real input");
+       168 +│    expect(!calcus::evaluate("i % 2").is_ok(),
+       169 +│           "modulo rejects non-real input");
+       170 +│    expect(!calcus::evaluate("3in").is_ok(),
+       171 +│           "3in is not parsed as imaginary literal 3i + n");
+  133  172  │}
+  134  173  │
+  135  174  │}  // namespace
+  136  175  │
+
