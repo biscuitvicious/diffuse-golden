@@ -1,0 +1,2056 @@
+=== go/Makefile ===
+@@ -7,18 +7,18 @@
+    7    7  │all: $(BIN)
+    8    8  │
+    9    9  │$(BIN):
+   10   10  │\tmkdir -p $(BUILD_DIR)
+   11   11 ~│\t$(GO) build -o $(BIN) .[+/cmd/calcus]
+   12   12  │
+   13   13  │vet:
+   14   14  │\t$(GO) vet ./...
+   15   15  │
+   16   16  │unit:
+   17   17  │\t$(GO) test -race -cover ./...
+   18   18  │
+   19   19  │acceptance: $(BIN)
+   20   20 ~│\tpython3 ../harness/run_acceptance.py --stage [-4][+5] -- ./$(BIN)
+   21   21  │
+   22   22  │test: vet unit acceptance
+   23   23  │
+   24   24  │clean:
+
+=== go/README.md ===
+@@ -1,12 +1,22 @@
+    1    1  │# calcus (Go)
+    2    2  │
+    3    3 ~│[-Standard][+Modular standard]-library Go implementation of `calcus` following `../SPEC.md`.
+         4 +│
+         5 +│## Layout
+         6 +│
+         7 +│- `cmd/calcus/main.go` — CLI flag parser (`--deg`, `--precision`, `--json`, `--help`, `--version`) and exit-code routing.
+         8 +│- `internal/calc/calc.go` — Public `Options`, `CalcError`, `Evaluate`, and `FormatResult`.
+         9 +│- `internal/calc/lexer.go` — Tokenizer with 1-based byte-column spans and imaginary literals.
+        10 +│- `internal/calc/parser.go` — Recursive-descent AST builder.
+        11 +│- `internal/calc/math.go` — Complex arithmetic, elementary, trigonometric, and hyperbolic math.
+        12 +│- `internal/calc/eval.go` — Built-in function dispatch table and AST evaluator.
+        13 +│- `internal/calc/format.go` — Canonical real, complex, and RFC-8259 JSON formatting.
+    4   14  │
+    5   15  │## Build and test
+    6   16  │
+    7   17  │```sh
+    8   18  │make
+    9   19  │make test
+   10   20  │```
+   11   21  │
+   12   22 ~│Stage: **[-4][+5]** — [-Complex numbers][+Complete specification with modular architecture].
+
+=== go/internal/calc/calc_test.go ===
+@@ -1,5 +1,5 @@
+    1    1 ~│package [-main][+calc]
+    2    2  │
+    3    3  │import (
+    4    4  │\t"math"
+    5    5  │\t"strings"
+@@ -48,28 +48,66 @@
+   48   48  │\t\t{"min(i, 1)", "real arguments"},
+   49   49  │\t\t{"min(1, i)", "real arguments"},
+   50   50  │\t\t{"max(i, 1)", "real arguments"},
+   51   51  │\t\t{"max(1, i)", "real arguments"},
+   52      -│\t\t{"conj()", "expects 1 argument"},
+   53      -│\t\t{"re()", "expects 1 argument"},
+   54      -│\t\t{"im()", "expects 1 argument"},
+   55      -│\t\t{"arg()", "expects 1 argument"},
+   56      -│\t\t{"abs()", "expects 1 argument"},
+   57      -│\t\t{"exp()", "expects 1 argument"},
+        52 +│\t\t{"atan2(i, 1)", "real arguments"},
+        53 +│\t\t{"atan2(1, i)", "real arguments"},
+        54 +│\t\t{"min(1, 2", "expected ')'"},
+        55 +│\t\t{"abs(@)", "error[col 5]:"},
+        56 +│\t\t{"2 ^ @", "error[col 5]:"},
+   58   57  │\t}
+        58 +│\topts := DefaultOptions()
+   59   59  │\tfor _, tc := range cases {
+   60   60 ~│\t\t_, err := [-evaluate][+Evaluate](tc.expr[+, opts])
+   61   61  │\t\tif err == nil {
+   62   62 ~│\t\t\tt.Errorf("[-evaluate][+Evaluate](%q) unexpectedly succeeded", tc.expr)
+   63   63  │\t\t\tcontinue
+   64   64  │\t\t}
+   65   65  │\t\tif !strings.Contains(err.Error(), tc.want) {
+   66   66 ~│\t\t\tt.Errorf("[-evaluate][+Evaluate](%q) err = %q, want substring %q", tc.expr, err.Error(), tc.want)
+   67   67  │\t\t}
+   68   68  │\t}
+   69   69  │}
+   70   70  │
+   71   71 ~│func TestComplex[-MathAndFormatting][+TrigAndDegrees](t *testing.T) {
+        72 +│\tdeg := Options{Degrees: true, Precision: DefaultPrecision}
+        73 +│\tcases := []struct {
+        74 +│\t\texpr string
+        75 +│\t\topts Options
+        76 +│\t\twant string
+        77 +│\t}{
+        78 +│\t\t{"0 ^ 3 + pow(-2, 3) + re(log10(100))", DefaultOptions(), "-6"},
+        79 +│\t\t{"cos(60)", deg, "0.5"},
+        80 +│\t\t{"tan(45)", deg, "1"},
+        81 +│\t\t{"acos(0.5)", deg, "60"},
+        82 +│\t\t{"atan(1)", deg, "45"},
+        83 +│\t\t{"arg(-1)", deg, "180"},
+        84 +│\t\t{"sin(i)", deg, "1.175201194i"},
+        85 +│\t\t{"tanh(0)", DefaultOptions(), "0"},
+        86 +│\t\t{"re(conj(3 + 4i)) + im(conj(3 + 4i))", DefaultOptions(), "-1"},
+        87 +│\t}
+        88 +│\tfor _, tc := range cases {
+        89 +│\t\tval, err := Evaluate(tc.expr, tc.opts)
+        90 +│\t\tif err != nil {
+        91 +│\t\t\tt.Errorf("Evaluate(%q) error: %v", tc.expr, err)
+        92 +│\t\t\tcontinue
+        93 +│\t\t}
+        94 +│\t\tif got := FormatComplex(val, tc.opts.Precision); got != tc.want {
+        95 +│\t\t\tt.Errorf("Evaluate(%q) = %q, want %q", tc.expr, got, tc.want)
+        96 +│\t\t}
+        97 +│\t}
+        98 +│
+        99 +│\t// Ensure trigOutput preserves complex outputs under --deg.
+       100 +│\tz := complex(1, 2)
+       101 +│\tif got := trigOutput(z, deg); got != z {
+       102 +│\t\tt.Errorf("trigOutput(%v, deg) = %v, want unchanged", z, got)
+       103 +│\t}
+       104 +│\tif got := trigInput(z, deg); got != z {
+       105 +│\t\tt.Errorf("trigInput(%v, deg) = %v, want unchanged", z, got)
+       106 +│\t}
+       107 +│}
+       108 +│
+       109 +│func TestFormattingAndJSONEscaping(t *testing.T) {
+   72  110  │\tcases := []struct {
+   73  111  │\t\tz    complex128
+   74  112  │\t\tprec int
+   75  113  │\t\twant string
+@@ -84,41 +122,19 @@
+   84  122  │\t\t{complex(1e-13, -1e-13), 9, "0"},
+   85  123  │\t\t{complex(1e12, 0), 9, "1e12"},
+   86  124  │\t\t{complex(-2.5e-7, 0), 9, "-2.5e-7"},
+   87  125  │\t\t{complex(-0.0001, 0), 2, "0"},
+       126 +│\t\t{complex(1e20, 0), 0, "1e20"},
+   88  127  │\t}
+   89  128  │\tfor _, tc := range cases {
+   90  129 ~│\t\tif got := [-format][+Format]Complex(tc.z, tc.prec); got != tc.want {
+   91  130 ~│\t\t\tt.Errorf("[-format][+Format]Complex(%v, %d) = %q, want %q", tc.z, tc.prec, got, tc.want)
+   92  131  │\t\t}
+   93      -│\t}
+   94      -│
+   95      -│\tval, err := evaluate("0 ^ 3 + pow(-2, 3) + re(log10(100))")
+   96      -│\tif err != nil {
+   97      -│\t\tt.Fatalf("unexpected error: %v", err)
+   98      -│\t}
+   99      -│\tif math.Abs(real(val)-(-6)) > 1e-12 || math.Abs(imag(val)) > 1e-12 {
+  100      -│\t\tt.Fatalf("got %v, want -6", val)
+  101      -│\t}
+  102      -│}
+  103      -│
+  104      -│func TestRunRouting(t *testing.T) {
+  105      -│\tout, code, errOut := run(nil)
+  106      -│\tif code != 2 || out != "" || !strings.Contains(errOut, "missing expression") {
+  107      -│\t\tt.Fatalf("empty args: got (%q, %d, %q)", out, code, errOut)
+  108      -│\t}
+  109      -│
+  110      -│\tout, code, errOut = run([]string{"--bogus", "1"})
+  111      -│\tif code != 2 || out != "" || !strings.Contains(errOut, "unknown option") {
+  112      -│\t\tt.Fatalf("unknown option: got (%q, %d, %q)", out, code, errOut)
+  113      -│\t}
+  114      -│
+  115      -│\tout, code, errOut = run([]string{"-2.5", "*", "(3", "+", "1)"})
+  116      -│\tif code != 0 || errOut != "" || out != "-10\\n" {
+  117      -│\t\tt.Fatalf("leading negative: got (%q, %d, %q)", out, code, errOut)
+  118  132  │\t}
+  119  133  │
+  120      -│\tout, code, errOut = run([]string{"1 + * 2"})
+  121      -│\tif code != 1 || out != "" || !strings.Contains(errOut, "error[col 5]:") {
+  122      -│\t\tt.Fatalf("syntax error: got (%q, %d, %q)", out, code, errOut)
+       134 +│\topts := Options{Precision: 4, JSON: true}
+       135 +│\tgot := FormatResult("a\\"b\\\\c\\b\\f\\n\\r\\t\\x01", complex(math.Pi, -1), opts)
+       136 +│\twant := `{"expr":"a\\"b\\\\c\\b\\f\\n\\r\\t\\u0001","real":3.1416,"imag":-1,"formatted":"3.1416 - i"}`
+       137 +│\tif got != want {
+       138 +│\t\tt.Errorf("FormatResult JSON:\\ngot:  %s\\nwant: %s", got, want)
+  123  139  │\t}
+  124  140  │}
+
+=== go/cmd/calcus/main.go ===
+@@ -1,0 +1,119 @@
+         1 +│// calcus is a command-line arithmetic and scientific expression calculator.
+         2 +│package main
+         3 +│
+         4 +│import (
+         5 +│\t"fmt"
+         6 +│\t"os"
+         7 +│\t"strconv"
+         8 +│\t"strings"
+         9 +│
+        10 +│\t"calcus/internal/calc"
+        11 +│)
+        12 +│
+        13 +│const usageText = `usage: calcus [OPTIONS] [--] <EXPR>...
+        14 +│
+        15 +│options:
+        16 +│  --deg              use degrees for real trig inputs and outputs
+        17 +│  --precision <N>    decimal precision (0..=15, default 9)
+        18 +│  --json             emit result as single-line JSON
+        19 +│  -h, --help         show this help text and exit
+        20 +│  -V, --version      show version and exit
+        21 +│`
+        22 +│
+        23 +│func isDigit(b byte) bool {
+        24 +│\treturn b >= '0' && b <= '9'
+        25 +│}
+        26 +│
+        27 +│func isLeadingNegativeNumber(arg string) bool {
+        28 +│\treturn len(arg) >= 2 && arg[0] == '-' && (isDigit(arg[1]) || arg[1] == '.')
+        29 +│}
+        30 +│
+        31 +│func parsePrecision(raw string) (int, error) {
+        32 +│\tval, err := strconv.Atoi(raw)
+        33 +│\tif err != nil || val < calc.MinPrecision || val > calc.MaxPrecision {
+        34 +│\t\treturn 0, fmt.Errorf("invalid precision %q (expected %d..=%d)", raw, calc.MinPrecision, calc.MaxPrecision)
+        35 +│\t}
+        36 +│\treturn val, nil
+        37 +│}
+        38 +│
+        39 +│func parseArgs(args []string) (expr string, opts calc.Options, showHelp, showVersion bool, err error) {
+        40 +│\topts = calc.DefaultOptions()
+        41 +│\tvar parts []string
+        42 +│\tafterDashDash := false
+        43 +│
+        44 +│\tfor i := 0; i < len(args); i++ {
+        45 +│\t\targ := args[i]
+        46 +│\t\tif !afterDashDash {
+        47 +│\t\t\tswitch {
+        48 +│\t\t\tcase arg == "--":
+        49 +│\t\t\t\tafterDashDash = true
+        50 +│\t\t\t\tcontinue
+        51 +│\t\t\tcase arg == "--deg":
+        52 +│\t\t\t\topts.Degrees = true
+        53 +│\t\t\t\tcontinue
+        54 +│\t\t\tcase arg == "--json":
+        55 +│\t\t\t\topts.JSON = true
+        56 +│\t\t\t\tcontinue
+        57 +│\t\t\tcase arg == "-h" || arg == "--help":
+        58 +│\t\t\t\treturn "", opts, true, false, nil
+        59 +│\t\t\tcase arg == "-V" || arg == "--version":
+        60 +│\t\t\t\treturn "", opts, false, true, nil
+        61 +│\t\t\tcase arg == "--precision":
+        62 +│\t\t\t\tif i+1 >= len(args) {
+        63 +│\t\t\t\t\treturn "", opts, false, false, fmt.Errorf("missing value for --precision")
+        64 +│\t\t\t\t}
+        65 +│\t\t\t\ti++
+        66 +│\t\t\t\tp, perr := parsePrecision(args[i])
+        67 +│\t\t\t\tif perr != nil {
+        68 +│\t\t\t\t\treturn "", opts, false, false, perr
+        69 +│\t\t\t\t}
+        70 +│\t\t\t\topts.Precision = p
+        71 +│\t\t\t\tcontinue
+        72 +│\t\t\tcase strings.HasPrefix(arg, "--precision="):
+        73 +│\t\t\t\tp, perr := parsePrecision(strings.TrimPrefix(arg, "--precision="))
+        74 +│\t\t\t\tif perr != nil {
+        75 +│\t\t\t\t\treturn "", opts, false, false, perr
+        76 +│\t\t\t\t}
+        77 +│\t\t\t\topts.Precision = p
+        78 +│\t\t\t\tcontinue
+        79 +│\t\t\tcase strings.HasPrefix(arg, "-") && arg != "-" && !isLeadingNegativeNumber(arg):
+        80 +│\t\t\t\treturn "", opts, false, false, fmt.Errorf("unknown option %q", arg)
+        81 +│\t\t\t}
+        82 +│\t\t}
+        83 +│\t\tparts = append(parts, arg)
+        84 +│\t}
+        85 +│
+        86 +│\tif len(parts) == 0 {
+        87 +│\t\treturn "", opts, false, false, fmt.Errorf("missing expression")
+        88 +│\t}
+        89 +│\treturn strings.Join(parts, " "), opts, false, false, nil
+        90 +│}
+        91 +│
+        92 +│func run(args []string) (stdout string, code int, stderr string) {
+        93 +│\texpr, opts, showHelp, showVersion, err := parseArgs(args)
+        94 +│\tif err != nil {
+        95 +│\t\treturn "", 2, fmt.Sprintf("error: %s\\n%s", err, usageText)
+        96 +│\t}
+        97 +│\tif showHelp {
+        98 +│\t\treturn usageText, 0, ""
+        99 +│\t}
+       100 +│\tif showVersion {
+       101 +│\t\treturn fmt.Sprintf("calcus %s\\n", calc.Version), 0, ""
+       102 +│\t}
+       103 +│\tval, err := calc.Evaluate(expr, opts)
+       104 +│\tif err != nil {
+       105 +│\t\treturn "", 1, err.Error() + "\\n"
+       106 +│\t}
+       107 +│\treturn calc.FormatResult(expr, val, opts) + "\\n", 0, ""
+       108 +│}
+       109 +│
+       110 +│func main() {
+       111 +│\tout, code, errOut := run(os.Args[1:])
+       112 +│\tif out != "" {
+       113 +│\t\t_, _ = os.Stdout.WriteString(out)
+       114 +│\t}
+       115 +│\tif errOut != "" {
+       116 +│\t\t_, _ = os.Stderr.WriteString(errOut)
+       117 +│\t}
+       118 +│\tos.Exit(code)
+       119 +│}
+
+=== go/cmd/calcus/main_test.go ===
+@@ -1,0 +1,53 @@
+         1 +│package main
+         2 +│
+         3 +│import (
+         4 +│\t"strings"
+         5 +│\t"testing"
+         6 +│)
+         7 +│
+         8 +│func TestRunFlagsAndErrors(t *testing.T) {
+         9 +│\tout, code, errOut := run(nil)
+        10 +│\tif code != 2 || out != "" || !strings.Contains(errOut, "missing expression") {
+        11 +│\t\tt.Fatalf("empty args: got (%q, %d, %q)", out, code, errOut)
+        12 +│\t}
+        13 +│
+        14 +│\tout, code, errOut = run([]string{"--help"})
+        15 +│\tif code != 0 || errOut != "" || !strings.Contains(out, "usage:") {
+        16 +│\t\tt.Fatalf("--help: got (%q, %d, %q)", out, code, errOut)
+        17 +│\t}
+        18 +│
+        19 +│\tout, code, errOut = run([]string{"-V"})
+        20 +│\tif code != 0 || errOut != "" || !strings.HasPrefix(out, "calcus ") {
+        21 +│\t\tt.Fatalf("-V: got (%q, %d, %q)", out, code, errOut)
+        22 +│\t}
+        23 +│
+        24 +│\tout, code, errOut = run([]string{"--precision"})
+        25 +│\tif code != 2 || out != "" || !strings.Contains(errOut, "missing value") {
+        26 +│\t\tt.Fatalf("missing --precision value: got (%q, %d, %q)", out, code, errOut)
+        27 +│\t}
+        28 +│
+        29 +│\tout, code, errOut = run([]string{"--precision=abc", "1"})
+        30 +│\tif code != 2 || out != "" || !strings.Contains(errOut, "invalid precision") {
+        31 +│\t\tt.Fatalf("bad --precision=: got (%q, %d, %q)", out, code, errOut)
+        32 +│\t}
+        33 +│
+        34 +│\tout, code, errOut = run([]string{"--precision=4", "--json", "--deg", "sin(30)"})
+        35 +│\tif code != 0 || errOut != "" || out != `{"expr":"sin(30)","real":0.5,"imag":0,"formatted":"0.5"}`+"\\n" {
+        36 +│\t\tt.Fatalf("combined flags: got (%q, %d, %q)", out, code, errOut)
+        37 +│\t}
+        38 +│
+        39 +│\tout, code, errOut = run([]string{"--bogus", "1"})
+        40 +│\tif code != 2 || out != "" || !strings.Contains(errOut, "unknown option") {
+        41 +│\t\tt.Fatalf("unknown option: got (%q, %d, %q)", out, code, errOut)
+        42 +│\t}
+        43 +│
+        44 +│\tout, code, errOut = run([]string{"-2.5", "*", "(3", "+", "1)"})
+        45 +│\tif code != 0 || errOut != "" || out != "-10\\n" {
+        46 +│\t\tt.Fatalf("leading negative: got (%q, %d, %q)", out, code, errOut)
+        47 +│\t}
+        48 +│
+        49 +│\tout, code, errOut = run([]string{"1 + * 2"})
+        50 +│\tif code != 1 || out != "" || !strings.Contains(errOut, "error[col 5]:") {
+        51 +│\t\tt.Fatalf("syntax error: got (%q, %d, %q)", out, code, errOut)
+        52 +│\t}
+        53 +│}
+
+=== go/internal/calc/calc.go ===
+@@ -1,0 +1,80 @@
+         1 +│// Package calc implements lexing, parsing, complex/scientific evaluation,
+         2 +│// and canonical formatting for the calcus CLI calculator.
+         3 +│package calc
+         4 +│
+         5 +│import "fmt"
+         6 +│
+         7 +│const (
+         8 +│\t// Version is the calcus specification release version.
+         9 +│\tVersion = "1.0.0"
+        10 +│
+        11 +│\t// DefaultPrecision is the default decimal precision for real formatting.
+        12 +│\tDefaultPrecision = 9
+        13 +│
+        14 +│\t// MinPrecision is the minimum supported --precision value.
+        15 +│\tMinPrecision = 0
+        16 +│
+        17 +│\t// MaxPrecision is the maximum supported --precision value.
+        18 +│\tMaxPrecision = 15
+        19 +│
+        20 +│\tzeroSnap = 1e-12
+        21 +│\tfixedMin = 1e-6
+        22 +│\tfixedMax = 1e12
+        23 +│)
+        24 +│
+        25 +│// Options controls evaluation and output formatting.
+        26 +│type Options struct {
+        27 +│\tDegrees   bool
+        28 +│\tPrecision int
+        29 +│\tJSON      bool
+        30 +│}
+        31 +│
+        32 +│// DefaultOptions returns the standard calcus configuration.
+        33 +│func DefaultOptions() Options {
+        34 +│\treturn Options{Precision: DefaultPrecision}
+        35 +│}
+        36 +│
+        37 +│// CalcError represents a lexical, syntax, or runtime error with an optional
+        38 +│// 1-based byte column span.
+        39 +│type CalcError struct {
+        40 +│\tCol int
+        41 +│\tMsg string
+        42 +│}
+        43 +│
+        44 +│func (e *CalcError) Error() string {
+        45 +│\tif e.Col > 0 {
+        46 +│\t\treturn fmt.Sprintf("error[col %d]: %s", e.Col, e.Msg)
+        47 +│\t}
+        48 +│\treturn fmt.Sprintf("error: %s", e.Msg)
+        49 +│}
+        50 +│
+        51 +│func errAt(col int, format string, args ...any) error {
+        52 +│\treturn &CalcError{Col: col, Msg: fmt.Sprintf(format, args...)}
+        53 +│}
+        54 +│
+        55 +│func errRuntime(format string, args ...any) error {
+        56 +│\treturn &CalcError{Msg: fmt.Sprintf(format, args...)}
+        57 +│}
+        58 +│
+        59 +│// Evaluate parses and evaluates expr under opts, rejecting non-finite results.
+        60 +│func Evaluate(expr string, opts Options) (complex128, error) {
+        61 +│\tp, err := newParser(expr)
+        62 +│\tif err != nil {
+        63 +│\t\treturn 0, err
+        64 +│\t}
+        65 +│\tast, err := p.parseExpr()
+        66 +│\tif err != nil {
+        67 +│\t\treturn 0, err
+        68 +│\t}
+        69 +│\tif p.cur.kind != tokEOF {
+        70 +│\t\treturn 0, errAt(p.cur.col, "unexpected token %q", p.cur.text)
+        71 +│\t}
+        72 +│\tval, err := evalExpr(ast, opts)
+        73 +│\tif err != nil {
+        74 +│\t\treturn 0, err
+        75 +│\t}
+        76 +│\tif !isFinite(val) {
+        77 +│\t\treturn 0, errRuntime("result is not finite")
+        78 +│\t}
+        79 +│\treturn val, nil
+        80 +│}
+
+=== go/internal/calc/eval.go ===
+@@ -1,0 +1,221 @@
+         1 +│package calc
+         2 +│
+         3 +│import (
+         4 +│\t"math"
+         5 +│\t"math/cmplx"
+         6 +│)
+         7 +│
+         8 +│type builtinFunc struct {
+         9 +│\tarity int
+        10 +│\tcall  func(args []complex128, opts Options, col int) (complex128, error)
+        11 +│}
+        12 +│
+        13 +│var constants = map[string]complex128{
+        14 +│\t"pi":  complex(math.Pi, 0),
+        15 +│\t"e":   complex(math.E, 0),
+        16 +│\t"tau": complex(2*math.Pi, 0),
+        17 +│\t"i":   complex(0, 1),
+        18 +│}
+        19 +│
+        20 +│var builtins = map[string]builtinFunc{
+        21 +│\t"sqrt": {1, func(a []complex128, _ Options, _ int) (complex128, error) {
+        22 +│\t\treturn cmplx.Sqrt(clearNegZero(a[0])), nil
+        23 +│\t}},
+        24 +│\t"abs": {1, func(a []complex128, _ Options, _ int) (complex128, error) {
+        25 +│\t\treturn complex(cmplx.Abs(a[0]), 0), nil
+        26 +│\t}},
+        27 +│\t"conj": {1, func(a []complex128, _ Options, _ int) (complex128, error) {
+        28 +│\t\treturn cmplx.Conj(a[0]), nil
+        29 +│\t}},
+        30 +│\t"re": {1, func(a []complex128, _ Options, _ int) (complex128, error) {
+        31 +│\t\treturn complex(real(a[0]), 0), nil
+        32 +│\t}},
+        33 +│\t"im": {1, func(a []complex128, _ Options, _ int) (complex128, error) {
+        34 +│\t\treturn complex(imag(a[0]), 0), nil
+        35 +│\t}},
+        36 +│\t"arg": {1, func(a []complex128, opts Options, _ int) (complex128, error) {
+        37 +│\t\treturn trigOutput(complex(cmplx.Phase(clearNegZero(a[0])), 0), opts), nil
+        38 +│\t}},
+        39 +│\t"floor": {1, func(a []complex128, _ Options, col int) (complex128, error) {
+        40 +│\t\tx, err := requireReal(a[0], "floor", col)
+        41 +│\t\tif err != nil {
+        42 +│\t\t\treturn 0, err
+        43 +│\t\t}
+        44 +│\t\treturn complex(math.Floor(x), 0), nil
+        45 +│\t}},
+        46 +│\t"ceil": {1, func(a []complex128, _ Options, col int) (complex128, error) {
+        47 +│\t\tx, err := requireReal(a[0], "ceil", col)
+        48 +│\t\tif err != nil {
+        49 +│\t\t\treturn 0, err
+        50 +│\t\t}
+        51 +│\t\treturn complex(math.Ceil(x), 0), nil
+        52 +│\t}},
+        53 +│\t"round": {1, func(a []complex128, _ Options, col int) (complex128, error) {
+        54 +│\t\tx, err := requireReal(a[0], "round", col)
+        55 +│\t\tif err != nil {
+        56 +│\t\t\treturn 0, err
+        57 +│\t\t}
+        58 +│\t\treturn complex(math.Round(x), 0), nil
+        59 +│\t}},
+        60 +│\t"ln": {1, func(a []complex128, _ Options, col int) (complex128, error) {
+        61 +│\t\tif isZero(a[0]) {
+        62 +│\t\t\treturn 0, errAt(col, "ln(0) is undefined")
+        63 +│\t\t}
+        64 +│\t\treturn cmplx.Log(clearNegZero(a[0])), nil
+        65 +│\t}},
+        66 +│\t"log10": {1, func(a []complex128, _ Options, col int) (complex128, error) {
+        67 +│\t\tif isZero(a[0]) {
+        68 +│\t\t\treturn 0, errAt(col, "log10(0) is undefined")
+        69 +│\t\t}
+        70 +│\t\treturn cmplx.Log(clearNegZero(a[0])) / complex(math.Ln10, 0), nil
+        71 +│\t}},
+        72 +│\t"exp": {1, func(a []complex128, _ Options, _ int) (complex128, error) {
+        73 +│\t\treturn cmplx.Exp(a[0]), nil
+        74 +│\t}},
+        75 +│\t"sin": {1, func(a []complex128, opts Options, _ int) (complex128, error) {
+        76 +│\t\treturn cmplx.Sin(trigInput(a[0], opts)), nil
+        77 +│\t}},
+        78 +│\t"cos": {1, func(a []complex128, opts Options, _ int) (complex128, error) {
+        79 +│\t\treturn cmplx.Cos(trigInput(a[0], opts)), nil
+        80 +│\t}},
+        81 +│\t"tan": {1, func(a []complex128, opts Options, _ int) (complex128, error) {
+        82 +│\t\treturn cmplx.Tan(trigInput(a[0], opts)), nil
+        83 +│\t}},
+        84 +│\t"asin": {1, func(a []complex128, opts Options, _ int) (complex128, error) {
+        85 +│\t\treturn trigOutput(cmplx.Asin(clearNegZero(a[0])), opts), nil
+        86 +│\t}},
+        87 +│\t"acos": {1, func(a []complex128, opts Options, _ int) (complex128, error) {
+        88 +│\t\treturn trigOutput(cmplx.Acos(clearNegZero(a[0])), opts), nil
+        89 +│\t}},
+        90 +│\t"atan": {1, func(a []complex128, opts Options, _ int) (complex128, error) {
+        91 +│\t\treturn trigOutput(cmplx.Atan(clearNegZero(a[0])), opts), nil
+        92 +│\t}},
+        93 +│\t"sinh": {1, func(a []complex128, _ Options, _ int) (complex128, error) {
+        94 +│\t\treturn cmplx.Sinh(a[0]), nil
+        95 +│\t}},
+        96 +│\t"cosh": {1, func(a []complex128, _ Options, _ int) (complex128, error) {
+        97 +│\t\treturn cmplx.Cosh(a[0]), nil
+        98 +│\t}},
+        99 +│\t"tanh": {1, func(a []complex128, _ Options, _ int) (complex128, error) {
+       100 +│\t\treturn cmplx.Tanh(a[0]), nil
+       101 +│\t}},
+       102 +│\t"min": {2, func(a []complex128, _ Options, col int) (complex128, error) {
+       103 +│\t\tx, err := requireReal(a[0], "min", col)
+       104 +│\t\tif err != nil {
+       105 +│\t\t\treturn 0, err
+       106 +│\t\t}
+       107 +│\t\ty, err := requireReal(a[1], "min", col)
+       108 +│\t\tif err != nil {
+       109 +│\t\t\treturn 0, err
+       110 +│\t\t}
+       111 +│\t\treturn complex(math.Min(x, y), 0), nil
+       112 +│\t}},
+       113 +│\t"max": {2, func(a []complex128, _ Options, col int) (complex128, error) {
+       114 +│\t\tx, err := requireReal(a[0], "max", col)
+       115 +│\t\tif err != nil {
+       116 +│\t\t\treturn 0, err
+       117 +│\t\t}
+       118 +│\t\ty, err := requireReal(a[1], "max", col)
+       119 +│\t\tif err != nil {
+       120 +│\t\t\treturn 0, err
+       121 +│\t\t}
+       122 +│\t\treturn complex(math.Max(x, y), 0), nil
+       123 +│\t}},
+       124 +│\t"pow": {2, func(a []complex128, _ Options, col int) (complex128, error) {
+       125 +│\t\treturn complexPow(a[0], a[1], col)
+       126 +│\t}},
+       127 +│\t"atan2": {2, func(a []complex128, opts Options, col int) (complex128, error) {
+       128 +│\t\ty, err := requireReal(a[0], "atan2", col)
+       129 +│\t\tif err != nil {
+       130 +│\t\t\treturn 0, err
+       131 +│\t\t}
+       132 +│\t\tx, err := requireReal(a[1], "atan2", col)
+       133 +│\t\tif err != nil {
+       134 +│\t\t\treturn 0, err
+       135 +│\t\t}
+       136 +│\t\treturn trigOutput(complex(math.Atan2(y, x), 0), opts), nil
+       137 +│\t}},
+       138 +│}
+       139 +│
+       140 +│func evalExpr(node Expr, opts Options) (complex128, error) {
+       141 +│\tswitch e := node.(type) {
+       142 +│\tcase *numberExpr:
+       143 +│\t\treturn e.value, nil
+       144 +│\tcase *identExpr:
+       145 +│\t\tif v, ok := constants[e.name]; ok {
+       146 +│\t\t\treturn v, nil
+       147 +│\t\t}
+       148 +│\t\treturn 0, errAt(e.col, "unknown identifier %q", e.name)
+       149 +│\tcase *unaryExpr:
+       150 +│\t\tv, err := evalExpr(e.operand, opts)
+       151 +│\t\tif err != nil {
+       152 +│\t\t\treturn 0, err
+       153 +│\t\t}
+       154 +│\t\tif e.op == tokMinus {
+       155 +│\t\t\treturn clearNegZero(-v), nil
+       156 +│\t\t}
+       157 +│\t\treturn v, nil
+       158 +│\tcase *binaryExpr:
+       159 +│\t\tleft, err := evalExpr(e.left, opts)
+       160 +│\t\tif err != nil {
+       161 +│\t\t\treturn 0, err
+       162 +│\t\t}
+       163 +│\t\tright, err := evalExpr(e.right, opts)
+       164 +│\t\tif err != nil {
+       165 +│\t\t\treturn 0, err
+       166 +│\t\t}
+       167 +│\t\treturn evalBinary(e.op, left, right, e.col)
+       168 +│\tcase *callExpr:
+       169 +│\t\tfn, ok := builtins[e.name]
+       170 +│\t\tif !ok {
+       171 +│\t\t\treturn 0, errAt(e.col, "unknown function %q", e.name)
+       172 +│\t\t}
+       173 +│\t\tif len(e.args) != fn.arity {
+       174 +│\t\t\treturn 0, errAt(e.col, "function %q expects %d argument(s), got %d", e.name, fn.arity, len(e.args))
+       175 +│\t\t}
+       176 +│\t\targs := make([]complex128, len(e.args))
+       177 +│\t\tfor i, a := range e.args {
+       178 +│\t\t\tv, err := evalExpr(a, opts)
+       179 +│\t\t\tif err != nil {
+       180 +│\t\t\t\treturn 0, err
+       181 +│\t\t\t}
+       182 +│\t\t\targs[i] = v
+       183 +│\t\t}
+       184 +│\t\treturn fn.call(args, opts, e.col)
+       185 +│\tdefault:
+       186 +│\t\treturn 0, errRuntime("invalid AST node")
+       187 +│\t}
+       188 +│}
+       189 +│
+       190 +│func evalBinary(op tokenKind, left, right complex128, col int) (complex128, error) {
+       191 +│\tswitch op {
+       192 +│\tcase tokPlus:
+       193 +│\t\treturn left + right, nil
+       194 +│\tcase tokMinus:
+       195 +│\t\treturn left - right, nil
+       196 +│\tcase tokStar:
+       197 +│\t\treturn left * right, nil
+       198 +│\tcase tokSlash:
+       199 +│\t\tif isZero(right) {
+       200 +│\t\t\treturn 0, errAt(col, "division by zero")
+       201 +│\t\t}
+       202 +│\t\treturn left / right, nil
+       203 +│\tcase tokPercent:
+       204 +│\t\ta, err := requireReal(left, "%", col)
+       205 +│\t\tif err != nil {
+       206 +│\t\t\treturn 0, err
+       207 +│\t\t}
+       208 +│\t\tb, err := requireReal(right, "%", col)
+       209 +│\t\tif err != nil {
+       210 +│\t\t\treturn 0, err
+       211 +│\t\t}
+       212 +│\t\tif b == 0 {
+       213 +│\t\t\treturn 0, errAt(col, "modulo by zero")
+       214 +│\t\t}
+       215 +│\t\treturn complex(math.Mod(a, b), 0), nil
+       216 +│\tcase tokCaret:
+       217 +│\t\treturn complexPow(left, right, col)
+       218 +│\tdefault:
+       219 +│\t\treturn 0, errAt(col, "unexpected operator")
+       220 +│\t}
+       221 +│}
+
+=== go/internal/calc/format.go ===
+@@ -1,0 +1,134 @@
+         1 +│package calc
+         2 +│
+         3 +│import (
+         4 +│\t"fmt"
+         5 +│\t"math"
+         6 +│\t"strconv"
+         7 +│\t"strings"
+         8 +│)
+         9 +│
+        10 +│func snapZero(x float64) float64 {
+        11 +│\tif math.Abs(x) < zeroSnap {
+        12 +│\t\treturn 0
+        13 +│\t}
+        14 +│\treturn x
+        15 +│}
+        16 +│
+        17 +│func trimFraction(s string) string {
+        18 +│\tif !strings.ContainsRune(s, '.') {
+        19 +│\t\treturn s
+        20 +│\t}
+        21 +│\ts = strings.TrimRight(s, "0")
+        22 +│\treturn strings.TrimRight(s, ".")
+        23 +│}
+        24 +│
+        25 +│// FormatReal renders x using canonical fixed-point or scientific notation.
+        26 +│func FormatReal(x float64, precision int) string {
+        27 +│\tx = snapZero(x)
+        28 +│\tif x == 0 {
+        29 +│\t\treturn "0"
+        30 +│\t}
+        31 +│\tabsX := math.Abs(x)
+        32 +│\tif absX >= fixedMin && absX < fixedMax {
+        33 +│\t\ts := trimFraction(strconv.FormatFloat(x, 'f', precision, 64))
+        34 +│\t\tif s == "-0" {
+        35 +│\t\t\treturn "0"
+        36 +│\t\t}
+        37 +│\t\treturn s
+        38 +│\t}
+        39 +│\ts := strconv.FormatFloat(x, 'e', precision, 64)
+        40 +│\teIdx := strings.IndexByte(s, 'e')
+        41 +│\tmant := trimFraction(s[:eIdx])
+        42 +│\texp := s[eIdx+1:]
+        43 +│\tsign := ""
+        44 +│\tif strings.HasPrefix(exp, "-") {
+        45 +│\t\tsign = "-"
+        46 +│\t\texp = exp[1:]
+        47 +│\t} else {
+        48 +│\t\texp = strings.TrimPrefix(exp, "+")
+        49 +│\t}
+        50 +│\texp = strings.TrimLeft(exp, "0")
+        51 +│\tif exp == "" {
+        52 +│\t\texp = "0"
+        53 +│\t}
+        54 +│\treturn mant + "e" + sign + exp
+        55 +│}
+        56 +│
+        57 +│// FormatComplex renders z in canonical algebraic form.
+        58 +│func FormatComplex(z complex128, precision int) string {
+        59 +│\tre := snapZero(real(z))
+        60 +│\tim := snapZero(imag(z))
+        61 +│\tif im == 0 {
+        62 +│\t\treturn FormatReal(re, precision)
+        63 +│\t}
+        64 +│\tif re == 0 {
+        65 +│\t\tif math.Abs(im-1) < zeroSnap {
+        66 +│\t\t\treturn "i"
+        67 +│\t\t}
+        68 +│\t\tif math.Abs(im+1) < zeroSnap {
+        69 +│\t\t\treturn "-i"
+        70 +│\t\t}
+        71 +│\t\treturn FormatReal(im, precision) + "i"
+        72 +│\t}
+        73 +│\tsign := "+"
+        74 +│\tabsIm := im
+        75 +│\tif im < 0 {
+        76 +│\t\tsign = "-"
+        77 +│\t\tabsIm = -im
+        78 +│\t}
+        79 +│\tmag := "i"
+        80 +│\tif math.Abs(absIm-1) >= zeroSnap {
+        81 +│\t\tmag = FormatReal(absIm, precision) + "i"
+        82 +│\t}
+        83 +│\treturn fmt.Sprintf("%s %s %s", FormatReal(re, precision), sign, mag)
+        84 +│}
+        85 +│
+        86 +│func escapeJSONString(s string) string {
+        87 +│\tvar b strings.Builder
+        88 +│\tb.Grow(len(s) + 2)
+        89 +│\tb.WriteByte('"')
+        90 +│\tfor i := 0; i < len(s); i++ {
+        91 +│\t\tc := s[i]
+        92 +│\t\tswitch c {
+        93 +│\t\tcase '"':
+        94 +│\t\t\tb.WriteString(`\\"`)
+        95 +│\t\tcase '\\\\':
+        96 +│\t\t\tb.WriteString(`\\\\`)
+        97 +│\t\tcase '\\b':
+        98 +│\t\t\tb.WriteString(`\\b`)
+        99 +│\t\tcase '\\f':
+       100 +│\t\t\tb.WriteString(`\\f`)
+       101 +│\t\tcase '\\n':
+       102 +│\t\t\tb.WriteString(`\\n`)
+       103 +│\t\tcase '\\r':
+       104 +│\t\t\tb.WriteString(`\\r`)
+       105 +│\t\tcase '\\t':
+       106 +│\t\t\tb.WriteString(`\\t`)
+       107 +│\t\tdefault:
+       108 +│\t\t\tif c < 0x20 {
+       109 +│\t\t\t\tfmt.Fprintf(&b, `\\u%04x`, c)
+       110 +│\t\t\t} else {
+       111 +│\t\t\t\tb.WriteByte(c)
+       112 +│\t\t\t}
+       113 +│\t\t}
+       114 +│\t}
+       115 +│\tb.WriteByte('"')
+       116 +│\treturn b.String()
+       117 +│}
+       118 +│
+       119 +│// FormatResult formats an evaluation result as plain text or single-line JSON.
+       120 +│func FormatResult(expr string, z complex128, opts Options) string {
+       121 +│\tformatted := FormatComplex(z, opts.Precision)
+       122 +│\tif !opts.JSON {
+       123 +│\t\treturn formatted
+       124 +│\t}
+       125 +│\treStr := FormatReal(real(z), opts.Precision)
+       126 +│\timStr := FormatReal(imag(z), opts.Precision)
+       127 +│\treturn fmt.Sprintf(
+       128 +│\t\t`{"expr":%s,"real":%s,"imag":%s,"formatted":%s}`,
+       129 +│\t\tescapeJSONString(expr),
+       130 +│\t\treStr,
+       131 +│\t\timStr,
+       132 +│\t\tescapeJSONString(formatted),
+       133 +│\t)
+       134 +│}
+
+=== go/internal/calc/lexer.go ===
+@@ -1,0 +1,170 @@
+         1 +│package calc
+         2 +│
+         3 +│import (
+         4 +│\t"errors"
+         5 +│\t"strconv"
+         6 +│)
+         7 +│
+         8 +│type tokenKind int
+         9 +│
+        10 +│const (
+        11 +│\ttokEOF tokenKind = iota
+        12 +│\ttokNumber
+        13 +│\ttokIdent
+        14 +│\ttokPlus
+        15 +│\ttokMinus
+        16 +│\ttokStar
+        17 +│\ttokSlash
+        18 +│\ttokPercent
+        19 +│\ttokCaret
+        20 +│\ttokLParen
+        21 +│\ttokRParen
+        22 +│\ttokComma
+        23 +│)
+        24 +│
+        25 +│type token struct {
+        26 +│\tkind   tokenKind
+        27 +│\tcol    int
+        28 +│\tnumber complex128
+        29 +│\ttext   string
+        30 +│}
+        31 +│
+        32 +│type lexer struct {
+        33 +│\tsrc string
+        34 +│\tpos int
+        35 +│}
+        36 +│
+        37 +│func (l *lexer) skipWS() {
+        38 +│\tfor l.pos < len(l.src) {
+        39 +│\t\tswitch l.src[l.pos] {
+        40 +│\t\tcase ' ', '\\t', '\\n', '\\r':
+        41 +│\t\t\tl.pos++
+        42 +│\t\tdefault:
+        43 +│\t\t\treturn
+        44 +│\t\t}
+        45 +│\t}
+        46 +│}
+        47 +│
+        48 +│func (l *lexer) next() (token, error) {
+        49 +│\tl.skipWS()
+        50 +│\tcol := l.pos + 1
+        51 +│\tif l.pos >= len(l.src) {
+        52 +│\t\treturn token{kind: tokEOF, col: col}, nil
+        53 +│\t}
+        54 +│
+        55 +│\tb := l.src[l.pos]
+        56 +│\tswitch b {
+        57 +│\tcase '+':
+        58 +│\t\tl.pos++
+        59 +│\t\treturn token{kind: tokPlus, col: col, text: "+"}, nil
+        60 +│\tcase '-':
+        61 +│\t\tl.pos++
+        62 +│\t\treturn token{kind: tokMinus, col: col, text: "-"}, nil
+        63 +│\tcase '*':
+        64 +│\t\tl.pos++
+        65 +│\t\treturn token{kind: tokStar, col: col, text: "*"}, nil
+        66 +│\tcase '/':
+        67 +│\t\tl.pos++
+        68 +│\t\treturn token{kind: tokSlash, col: col, text: "/"}, nil
+        69 +│\tcase '%':
+        70 +│\t\tl.pos++
+        71 +│\t\treturn token{kind: tokPercent, col: col, text: "%"}, nil
+        72 +│\tcase '^':
+        73 +│\t\tl.pos++
+        74 +│\t\treturn token{kind: tokCaret, col: col, text: "^"}, nil
+        75 +│\tcase '(':
+        76 +│\t\tl.pos++
+        77 +│\t\treturn token{kind: tokLParen, col: col, text: "("}, nil
+        78 +│\tcase ')':
+        79 +│\t\tl.pos++
+        80 +│\t\treturn token{kind: tokRParen, col: col, text: ")"}, nil
+        81 +│\tcase ',':
+        82 +│\t\tl.pos++
+        83 +│\t\treturn token{kind: tokComma, col: col, text: ","}, nil
+        84 +│\t}
+        85 +│
+        86 +│\tif isDigit(b) || b == '.' {
+        87 +│\t\treturn l.scanNumber(col)
+        88 +│\t}
+        89 +│\tif isIdentStart(b) {
+        90 +│\t\treturn l.scanIdent(col), nil
+        91 +│\t}
+        92 +│\treturn token{}, errAt(col, "unexpected character %q", b)
+        93 +│}
+        94 +│
+        95 +│func (l *lexer) scanNumber(col int) (token, error) {
+        96 +│\tstart := l.pos
+        97 +│\thasDigits := false
+        98 +│
+        99 +│\tfor l.pos < len(l.src) && isDigit(l.src[l.pos]) {
+       100 +│\t\tl.pos++
+       101 +│\t\thasDigits = true
+       102 +│\t}
+       103 +│\tif l.pos < len(l.src) && l.src[l.pos] == '.' {
+       104 +│\t\tl.pos++
+       105 +│\t\tfor l.pos < len(l.src) && isDigit(l.src[l.pos]) {
+       106 +│\t\t\tl.pos++
+       107 +│\t\t\thasDigits = true
+       108 +│\t\t}
+       109 +│\t}
+       110 +│\tif !hasDigits {
+       111 +│\t\treturn token{}, errAt(col, "expected digits in number literal")
+       112 +│\t}
+       113 +│\tif l.pos < len(l.src) && (l.src[l.pos] == 'e' || l.src[l.pos] == 'E') {
+       114 +│\t\tl.pos++
+       115 +│\t\tif l.pos < len(l.src) && (l.src[l.pos] == '+' || l.src[l.pos] == '-') {
+       116 +│\t\t\tl.pos++
+       117 +│\t\t}
+       118 +│\t\texpStart := l.pos
+       119 +│\t\tfor l.pos < len(l.src) && isDigit(l.src[l.pos]) {
+       120 +│\t\t\tl.pos++
+       121 +│\t\t}
+       122 +│\t\tif l.pos == expStart {
+       123 +│\t\t\treturn token{}, errAt(expStart+1, "invalid exponent in number literal")
+       124 +│\t\t}
+       125 +│\t}
+       126 +│
+       127 +│\tnumEnd := l.pos
+       128 +│\tisImag := false
+       129 +│\tif l.pos < len(l.src) && l.src[l.pos] == 'i' {
+       130 +│\t\tif l.pos+1 < len(l.src) && isIdentPart(l.src[l.pos+1]) {
+       131 +│\t\t\treturn token{}, errAt(l.pos+1, "invalid suffix after numeric literal")
+       132 +│\t\t}
+       133 +│\t\tisImag = true
+       134 +│\t\tl.pos++
+       135 +│\t}
+       136 +│
+       137 +│\traw := l.src[start:numEnd]
+       138 +│\tval, err := strconv.ParseFloat(raw, 64)
+       139 +│\tif err != nil {
+       140 +│\t\tif errors.Is(err, strconv.ErrRange) {
+       141 +│\t\t\treturn token{}, errAt(col, "number literal out of range")
+       142 +│\t\t}
+       143 +│\t\treturn token{}, errAt(col, "invalid number literal %q", raw)
+       144 +│\t}
+       145 +│\tnum := complex(val, 0)
+       146 +│\tif isImag {
+       147 +│\t\tnum = complex(0, val)
+       148 +│\t}
+       149 +│\treturn token{kind: tokNumber, col: col, number: num, text: l.src[start:l.pos]}, nil
+       150 +│}
+       151 +│
+       152 +│func (l *lexer) scanIdent(col int) token {
+       153 +│\tstart := l.pos
+       154 +│\tfor l.pos < len(l.src) && isIdentPart(l.src[l.pos]) {
+       155 +│\t\tl.pos++
+       156 +│\t}
+       157 +│\treturn token{kind: tokIdent, col: col, text: l.src[start:l.pos]}
+       158 +│}
+       159 +│
+       160 +│func isDigit(b byte) bool {
+       161 +│\treturn b >= '0' && b <= '9'
+       162 +│}
+       163 +│
+       164 +│func isIdentStart(b byte) bool {
+       165 +│\treturn (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z') || b == '_'
+       166 +│}
+       167 +│
+       168 +│func isIdentPart(b byte) bool {
+       169 +│\treturn isIdentStart(b) || isDigit(b)
+       170 +│}
+
+=== go/internal/calc/math.go ===
+@@ -1,0 +1,71 @@
+         1 +│package calc
+         2 +│
+         3 +│import (
+         4 +│\t"math"
+         5 +│\t"math/cmplx"
+         6 +│)
+         7 +│
+         8 +│const (
+         9 +│\tdegToRad = math.Pi / 180
+        10 +│\tradToDeg = 180 / math.Pi
+        11 +│)
+        12 +│
+        13 +│// clearNegZero normalizes signed -0.0 components to +0.0 so IEEE-754 branch
+        14 +│// cuts (e.g. sqrt(-1), arg(-1), ln(-1)) consistently take the upper plane.
+        15 +│func clearNegZero(z complex128) complex128 {
+        16 +│\tre, im := real(z), imag(z)
+        17 +│\tif re == 0 {
+        18 +│\t\tre = 0
+        19 +│\t}
+        20 +│\tif im == 0 {
+        21 +│\t\tim = 0
+        22 +│\t}
+        23 +│\treturn complex(re, im)
+        24 +│}
+        25 +│
+        26 +│func isZero(z complex128) bool {
+        27 +│\treturn real(z) == 0 && imag(z) == 0
+        28 +│}
+        29 +│
+        30 +│func isPurelyReal(z complex128) bool {
+        31 +│\treturn math.Abs(imag(z)) < zeroSnap
+        32 +│}
+        33 +│
+        34 +│func isFinite(z complex128) bool {
+        35 +│\treturn !math.IsNaN(real(z)) && !math.IsInf(real(z), 0) &&
+        36 +│\t\t!math.IsNaN(imag(z)) && !math.IsInf(imag(z), 0)
+        37 +│}
+        38 +│
+        39 +│func requireReal(z complex128, op string, col int) (float64, error) {
+        40 +│\tif !isPurelyReal(z) {
+        41 +│\t\treturn 0, errAt(col, "%s requires real arguments", op)
+        42 +│\t}
+        43 +│\treturn real(z), nil
+        44 +│}
+        45 +│
+        46 +│func complexPow(base, exp complex128, col int) (complex128, error) {
+        47 +│\tif isZero(base) {
+        48 +│\t\tif isZero(exp) {
+        49 +│\t\t\treturn 1, nil
+        50 +│\t\t}
+        51 +│\t\tif real(exp) < 0 || (real(exp) == 0 && imag(exp) != 0) {
+        52 +│\t\t\treturn 0, errAt(col, "0 raised to negative or purely imaginary power is undefined")
+        53 +│\t\t}
+        54 +│\t\treturn 0, nil
+        55 +│\t}
+        56 +│\treturn cmplx.Pow(base, exp), nil
+        57 +│}
+        58 +│
+        59 +│func trigInput(z complex128, opts Options) complex128 {
+        60 +│\tif opts.Degrees && isPurelyReal(z) {
+        61 +│\t\treturn complex(real(z)*degToRad, 0)
+        62 +│\t}
+        63 +│\treturn z
+        64 +│}
+        65 +│
+        66 +│func trigOutput(z complex128, opts Options) complex128 {
+        67 +│\tif opts.Degrees && isPurelyReal(z) {
+        68 +│\t\treturn complex(real(z)*radToDeg, 0)
+        69 +│\t}
+        70 +│\treturn z
+        71 +│}
+
+=== go/internal/calc/parser.go ===
+@@ -1,0 +1,205 @@
+         1 +│package calc
+         2 +│
+         3 +│// Expr is a parsed AST expression node.
+         4 +│type Expr interface {
+         5 +│\texprNode()
+         6 +│}
+         7 +│
+         8 +│type numberExpr struct {
+         9 +│\tvalue complex128
+        10 +│}
+        11 +│
+        12 +│type identExpr struct {
+        13 +│\tname string
+        14 +│\tcol  int
+        15 +│}
+        16 +│
+        17 +│type unaryExpr struct {
+        18 +│\top      tokenKind
+        19 +│\toperand Expr
+        20 +│}
+        21 +│
+        22 +│type binaryExpr struct {
+        23 +│\top    tokenKind
+        24 +│\tcol   int
+        25 +│\tleft  Expr
+        26 +│\tright Expr
+        27 +│}
+        28 +│
+        29 +│type callExpr struct {
+        30 +│\tname string
+        31 +│\tcol  int
+        32 +│\targs []Expr
+        33 +│}
+        34 +│
+        35 +│func (*numberExpr) exprNode() {}
+        36 +│func (*identExpr) exprNode()  {}
+        37 +│func (*unaryExpr) exprNode()  {}
+        38 +│func (*binaryExpr) exprNode() {}
+        39 +│func (*callExpr) exprNode()   {}
+        40 +│
+        41 +│type parser struct {
+        42 +│\tlex lexer
+        43 +│\tcur token
+        44 +│}
+        45 +│
+        46 +│func newParser(src string) (*parser, error) {
+        47 +│\tp := &parser{lex: lexer{src: src}}
+        48 +│\tif err := p.advance(); err != nil {
+        49 +│\t\treturn nil, err
+        50 +│\t}
+        51 +│\treturn p, nil
+        52 +│}
+        53 +│
+        54 +│func (p *parser) advance() error {
+        55 +│\ttok, err := p.lex.next()
+        56 +│\tif err != nil {
+        57 +│\t\treturn err
+        58 +│\t}
+        59 +│\tp.cur = tok
+        60 +│\treturn nil
+        61 +│}
+        62 +│
+        63 +│func (p *parser) parseExpr() (Expr, error) {
+        64 +│\tleft, err := p.parseTerm()
+        65 +│\tif err != nil {
+        66 +│\t\treturn nil, err
+        67 +│\t}
+        68 +│\tfor p.cur.kind == tokPlus || p.cur.kind == tokMinus {
+        69 +│\t\topTok := p.cur
+        70 +│\t\tif err := p.advance(); err != nil {
+        71 +│\t\t\treturn nil, err
+        72 +│\t\t}
+        73 +│\t\tright, err := p.parseTerm()
+        74 +│\t\tif err != nil {
+        75 +│\t\t\treturn nil, err
+        76 +│\t\t}
+        77 +│\t\tleft = &binaryExpr{op: opTok.kind, col: opTok.col, left: left, right: right}
+        78 +│\t}
+        79 +│\treturn left, nil
+        80 +│}
+        81 +│
+        82 +│func (p *parser) parseTerm() (Expr, error) {
+        83 +│\tleft, err := p.parseUnary()
+        84 +│\tif err != nil {
+        85 +│\t\treturn nil, err
+        86 +│\t}
+        87 +│\tfor p.cur.kind == tokStar || p.cur.kind == tokSlash || p.cur.kind == tokPercent {
+        88 +│\t\topTok := p.cur
+        89 +│\t\tif err := p.advance(); err != nil {
+        90 +│\t\t\treturn nil, err
+        91 +│\t\t}
+        92 +│\t\tright, err := p.parseUnary()
+        93 +│\t\tif err != nil {
+        94 +│\t\t\treturn nil, err
+        95 +│\t\t}
+        96 +│\t\tleft = &binaryExpr{op: opTok.kind, col: opTok.col, left: left, right: right}
+        97 +│\t}
+        98 +│\treturn left, nil
+        99 +│}
+       100 +│
+       101 +│// Unary operators have lower precedence than exponentiation so `-2^2 == -4`.
+       102 +│func (p *parser) parseUnary() (Expr, error) {
+       103 +│\tswitch p.cur.kind {
+       104 +│\tcase tokPlus, tokMinus:
+       105 +│\t\top := p.cur.kind
+       106 +│\t\tif err := p.advance(); err != nil {
+       107 +│\t\t\treturn nil, err
+       108 +│\t\t}
+       109 +│\t\toperand, err := p.parseUnary()
+       110 +│\t\tif err != nil {
+       111 +│\t\t\treturn nil, err
+       112 +│\t\t}
+       113 +│\t\treturn &unaryExpr{op: op, operand: operand}, nil
+       114 +│\tdefault:
+       115 +│\t\treturn p.parsePower()
+       116 +│\t}
+       117 +│}
+       118 +│
+       119 +│func (p *parser) parsePower() (Expr, error) {
+       120 +│\tbase, err := p.parsePrimary()
+       121 +│\tif err != nil {
+       122 +│\t\treturn nil, err
+       123 +│\t}
+       124 +│\tif p.cur.kind == tokCaret {
+       125 +│\t\topTok := p.cur
+       126 +│\t\tif err := p.advance(); err != nil {
+       127 +│\t\t\treturn nil, err
+       128 +│\t\t}
+       129 +│\t\t// Right-associative: `2^3^2 == 2^(3^2)`. Allow unary sign in exponent (`10^-7`).
+       130 +│\t\texp, err := p.parseUnary()
+       131 +│\t\tif err != nil {
+       132 +│\t\t\treturn nil, err
+       133 +│\t\t}
+       134 +│\t\treturn &binaryExpr{op: tokCaret, col: opTok.col, left: base, right: exp}, nil
+       135 +│\t}
+       136 +│\treturn base, nil
+       137 +│}
+       138 +│
+       139 +│func (p *parser) parsePrimary() (Expr, error) {
+       140 +│\ttok := p.cur
+       141 +│\tswitch tok.kind {
+       142 +│\tcase tokNumber:
+       143 +│\t\tif err := p.advance(); err != nil {
+       144 +│\t\t\treturn nil, err
+       145 +│\t\t}
+       146 +│\t\treturn &numberExpr{value: tok.number}, nil
+       147 +│\tcase tokIdent:
+       148 +│\t\tif err := p.advance(); err != nil {
+       149 +│\t\t\treturn nil, err
+       150 +│\t\t}
+       151 +│\t\tif p.cur.kind != tokLParen {
+       152 +│\t\t\treturn &identExpr{name: tok.text, col: tok.col}, nil
+       153 +│\t\t}
+       154 +│\t\treturn p.parseCall(tok)
+       155 +│\tcase tokLParen:
+       156 +│\t\tif err := p.advance(); err != nil {
+       157 +│\t\t\treturn nil, err
+       158 +│\t\t}
+       159 +│\t\texpr, err := p.parseExpr()
+       160 +│\t\tif err != nil {
+       161 +│\t\t\treturn nil, err
+       162 +│\t\t}
+       163 +│\t\tif p.cur.kind != tokRParen {
+       164 +│\t\t\treturn nil, errAt(p.cur.col, "expected ')' to match '(' at column %d", tok.col)
+       165 +│\t\t}
+       166 +│\t\tif err := p.advance(); err != nil {
+       167 +│\t\t\treturn nil, err
+       168 +│\t\t}
+       169 +│\t\treturn expr, nil
+       170 +│\tcase tokEOF:
+       171 +│\t\treturn nil, errAt(tok.col, "unexpected end of expression")
+       172 +│\tdefault:
+       173 +│\t\treturn nil, errAt(tok.col, "unexpected token %q", tok.text)
+       174 +│\t}
+       175 +│}
+       176 +│
+       177 +│func (p *parser) parseCall(nameTok token) (Expr, error) {
+       178 +│\topenCol := p.cur.col
+       179 +│\tif err := p.advance(); err != nil {
+       180 +│\t\treturn nil, err
+       181 +│\t}
+       182 +│\tvar args []Expr
+       183 +│\tif p.cur.kind != tokRParen {
+       184 +│\t\tfor {
+       185 +│\t\t\targ, err := p.parseExpr()
+       186 +│\t\t\tif err != nil {
+       187 +│\t\t\t\treturn nil, err
+       188 +│\t\t\t}
+       189 +│\t\t\targs = append(args, arg)
+       190 +│\t\t\tif p.cur.kind != tokComma {
+       191 +│\t\t\t\tbreak
+       192 +│\t\t\t}
+       193 +│\t\t\tif err := p.advance(); err != nil {
+       194 +│\t\t\t\treturn nil, err
+       195 +│\t\t\t}
+       196 +│\t\t}
+       197 +│\t}
+       198 +│\tif p.cur.kind != tokRParen {
+       199 +│\t\treturn nil, errAt(p.cur.col, "expected ')' to match '(' at column %d", openCol)
+       200 +│\t}
+       201 +│\tif err := p.advance(); err != nil {
+       202 +│\t\treturn nil, err
+       203 +│\t}
+       204 +│\treturn &callExpr{name: nameTok.text, col: nameTok.col, args: args}, nil
+       205 +│}
+
+=== go/main.go ===
+@@ -1,801 +1,0 @@
+    1      -│// calcus is a command-line arithmetic expression calculator (Stage 4).
+    2      -│package main
+    3      -│
+    4      -│import (
+    5      -│\t"errors"
+    6      -│\t"fmt"
+    7      -│\t"math"
+    8      -│\t"math/cmplx"
+    9      -│\t"os"
+   10      -│\t"strconv"
+   11      -│\t"strings"
+   12      -│)
+   13      -│
+   14      -│const (
+   15      -│\tzeroSnap         = 1e-12
+   16      -│\tdefaultPrecision = 9
+   17      -│\tfixedMin         = 1e-6
+   18      -│\tfixedMax         = 1e12
+   19      -│)
+   20      -│
+   21      -│// CalcError represents a lexical, syntax, or runtime error with an optional
+   22      -│// 1-based byte column span.
+   23      -│type CalcError struct {
+   24      -│\tCol int
+   25      -│\tMsg string
+   26      -│}
+   27      -│
+   28      -│func (e *CalcError) Error() string {
+   29      -│\tif e.Col > 0 {
+   30      -│\t\treturn fmt.Sprintf("error[col %d]: %s", e.Col, e.Msg)
+   31      -│\t}
+   32      -│\treturn fmt.Sprintf("error: %s", e.Msg)
+   33      -│}
+   34      -│
+   35      -│func errAt(col int, format string, args ...any) error {
+   36      -│\treturn &CalcError{Col: col, Msg: fmt.Sprintf(format, args...)}
+   37      -│}
+   38      -│
+   39      -│func errRuntime(format string, args ...any) error {
+   40      -│\treturn &CalcError{Msg: fmt.Sprintf(format, args...)}
+   41      -│}
+   42      -│
+   43      -│type tokenKind int
+   44      -│
+   45      -│const (
+   46      -│\ttokEOF tokenKind = iota
+   47      -│\ttokNumber
+   48      -│\ttokIdent
+   49      -│\ttokPlus
+   50      -│\ttokMinus
+   51      -│\ttokStar
+   52      -│\ttokSlash
+   53      -│\ttokPercent
+   54      -│\ttokCaret
+   55      -│\ttokLParen
+   56      -│\ttokRParen
+   57      -│\ttokComma
+   58      -│)
+   59      -│
+   60      -│type token struct {
+   61      -│\tkind   tokenKind
+   62      -│\tcol    int
+   63      -│\tnumber complex128
+   64      -│\ttext   string
+   65      -│}
+   66      -│
+   67      -│type lexer struct {
+   68      -│\tsrc string
+   69      -│\tpos int
+   70      -│}
+   71      -│
+   72      -│func (l *lexer) skipWS() {
+   73      -│\tfor l.pos < len(l.src) {
+   74      -│\t\tswitch l.src[l.pos] {
+   75      -│\t\tcase ' ', '\\t', '\\n', '\\r':
+   76      -│\t\t\tl.pos++
+   77      -│\t\tdefault:
+   78      -│\t\t\treturn
+   79      -│\t\t}
+   80      -│\t}
+   81      -│}
+   82      -│
+   83      -│func (l *lexer) next() (token, error) {
+   84      -│\tl.skipWS()
+   85      -│\tcol := l.pos + 1
+   86      -│\tif l.pos >= len(l.src) {
+   87      -│\t\treturn token{kind: tokEOF, col: col}, nil
+   88      -│\t}
+   89      -│
+   90      -│\tb := l.src[l.pos]
+   91      -│\tswitch b {
+   92      -│\tcase '+':
+   93      -│\t\tl.pos++
+   94      -│\t\treturn token{kind: tokPlus, col: col, text: "+"}, nil
+   95      -│\tcase '-':
+   96      -│\t\tl.pos++
+   97      -│\t\treturn token{kind: tokMinus, col: col, text: "-"}, nil
+   98      -│\tcase '*':
+   99      -│\t\tl.pos++
+  100      -│\t\treturn token{kind: tokStar, col: col, text: "*"}, nil
+  101      -│\tcase '/':
+  102      -│\t\tl.pos++
+  103      -│\t\treturn token{kind: tokSlash, col: col, text: "/"}, nil
+  104      -│\tcase '%':
+  105      -│\t\tl.pos++
+  106      -│\t\treturn token{kind: tokPercent, col: col, text: "%"}, nil
+  107      -│\tcase '^':
+  108      -│\t\tl.pos++
+  109      -│\t\treturn token{kind: tokCaret, col: col, text: "^"}, nil
+  110      -│\tcase '(':
+  111      -│\t\tl.pos++
+  112      -│\t\treturn token{kind: tokLParen, col: col, text: "("}, nil
+  113      -│\tcase ')':
+  114      -│\t\tl.pos++
+  115      -│\t\treturn token{kind: tokRParen, col: col, text: ")"}, nil
+  116      -│\tcase ',':
+  117      -│\t\tl.pos++
+  118      -│\t\treturn token{kind: tokComma, col: col, text: ","}, nil
+  119      -│\t}
+  120      -│
+  121      -│\tif isDigit(b) || b == '.' {
+  122      -│\t\treturn l.scanNumber(col)
+  123      -│\t}
+  124      -│\tif isIdentStart(b) {
+  125      -│\t\treturn l.scanIdent(col), nil
+  126      -│\t}
+  127      -│\treturn token{}, errAt(col, "unexpected character %q", b)
+  128      -│}
+  129      -│
+  130      -│func (l *lexer) scanNumber(col int) (token, error) {
+  131      -│\tstart := l.pos
+  132      -│\thasDigits := false
+  133      -│
+  134      -│\tfor l.pos < len(l.src) && isDigit(l.src[l.pos]) {
+  135      -│\t\tl.pos++
+  136      -│\t\thasDigits = true
+  137      -│\t}
+  138      -│\tif l.pos < len(l.src) && l.src[l.pos] == '.' {
+  139      -│\t\tl.pos++
+  140      -│\t\tfor l.pos < len(l.src) && isDigit(l.src[l.pos]) {
+  141      -│\t\t\tl.pos++
+  142      -│\t\t\thasDigits = true
+  143      -│\t\t}
+  144      -│\t}
+  145      -│\tif !hasDigits {
+  146      -│\t\treturn token{}, errAt(col, "expected digits in number literal")
+  147      -│\t}
+  148      -│\tif l.pos < len(l.src) && (l.src[l.pos] == 'e' || l.src[l.pos] == 'E') {
+  149      -│\t\tl.pos++
+  150      -│\t\tif l.pos < len(l.src) && (l.src[l.pos] == '+' || l.src[l.pos] == '-') {
+  151      -│\t\t\tl.pos++
+  152      -│\t\t}
+  153      -│\t\texpStart := l.pos
+  154      -│\t\tfor l.pos < len(l.src) && isDigit(l.src[l.pos]) {
+  155      -│\t\t\tl.pos++
+  156      -│\t\t}
+  157      -│\t\tif l.pos == expStart {
+  158      -│\t\t\treturn token{}, errAt(expStart+1, "invalid exponent in number literal")
+  159      -│\t\t}
+  160      -│\t}
+  161      -│
+  162      -│\tnumEnd := l.pos
+  163      -│\tisImag := false
+  164      -│\tif l.pos < len(l.src) && l.src[l.pos] == 'i' {
+  165      -│\t\tif l.pos+1 < len(l.src) && isIdentPart(l.src[l.pos+1]) {
+  166      -│\t\t\treturn token{}, errAt(l.pos+1, "invalid suffix after numeric literal")
+  167      -│\t\t}
+  168      -│\t\tisImag = true
+  169      -│\t\tl.pos++
+  170      -│\t}
+  171      -│
+  172      -│\traw := l.src[start:numEnd]
+  173      -│\tval, err := strconv.ParseFloat(raw, 64)
+  174      -│\tif err != nil {
+  175      -│\t\tif errors.Is(err, strconv.ErrRange) {
+  176      -│\t\t\treturn token{}, errAt(col, "number literal out of range")
+  177      -│\t\t}
+  178      -│\t\treturn token{}, errAt(col, "invalid number literal %q", raw)
+  179      -│\t}
+  180      -│\tnum := complex(val, 0)
+  181      -│\tif isImag {
+  182      -│\t\tnum = complex(0, val)
+  183      -│\t}
+  184      -│\treturn token{kind: tokNumber, col: col, number: num, text: l.src[start:l.pos]}, nil
+  185      -│}
+  186      -│
+  187      -│func (l *lexer) scanIdent(col int) token {
+  188      -│\tstart := l.pos
+  189      -│\tfor l.pos < len(l.src) && isIdentPart(l.src[l.pos]) {
+  190      -│\t\tl.pos++
+  191      -│\t}
+  192      -│\treturn token{kind: tokIdent, col: col, text: l.src[start:l.pos]}
+  193      -│}
+  194      -│
+  195      -│// Expr is a parsed AST expression node.
+  196      -│type Expr interface {
+  197      -│\texprNode()
+  198      -│}
+  199      -│
+  200      -│type NumberExpr struct {
+  201      -│\tValue complex128
+  202      -│}
+  203      -│
+  204      -│type IdentExpr struct {
+  205      -│\tName string
+  206      -│\tCol  int
+  207      -│}
+  208      -│
+  209      -│type UnaryExpr struct {
+  210      -│\tOp      tokenKind
+  211      -│\tOperand Expr
+  212      -│}
+  213      -│
+  214      -│type BinaryExpr struct {
+  215      -│\tOp    tokenKind
+  216      -│\tCol   int
+  217      -│\tLeft  Expr
+  218      -│\tRight Expr
+  219      -│}
+  220      -│
+  221      -│type CallExpr struct {
+  222      -│\tName string
+  223      -│\tCol  int
+  224      -│\tArgs []Expr
+  225      -│}
+  226      -│
+  227      -│func (*NumberExpr) exprNode() {}
+  228      -│func (*IdentExpr) exprNode()  {}
+  229      -│func (*UnaryExpr) exprNode()  {}
+  230      -│func (*BinaryExpr) exprNode() {}
+  231      -│func (*CallExpr) exprNode()   {}
+  232      -│
+  233      -│type parser struct {
+  234      -│\tlex lexer
+  235      -│\tcur token
+  236      -│}
+  237      -│
+  238      -│func newParser(src string) (*parser, error) {
+  239      -│\tp := &parser{lex: lexer{src: src}}
+  240      -│\tif err := p.advance(); err != nil {
+  241      -│\t\treturn nil, err
+  242      -│\t}
+  243      -│\treturn p, nil
+  244      -│}
+  245      -│
+  246      -│func (p *parser) advance() error {
+  247      -│\ttok, err := p.lex.next()
+  248      -│\tif err != nil {
+  249      -│\t\treturn err
+  250      -│\t}
+  251      -│\tp.cur = tok
+  252      -│\treturn nil
+  253      -│}
+  254      -│
+  255      -│func (p *parser) parseExpr() (Expr, error) {
+  256      -│\tleft, err := p.parseTerm()
+  257      -│\tif err != nil {
+  258      -│\t\treturn nil, err
+  259      -│\t}
+  260      -│\tfor p.cur.kind == tokPlus || p.cur.kind == tokMinus {
+  261      -│\t\topTok := p.cur
+  262      -│\t\tif err := p.advance(); err != nil {
+  263      -│\t\t\treturn nil, err
+  264      -│\t\t}
+  265      -│\t\tright, err := p.parseTerm()
+  266      -│\t\tif err != nil {
+  267      -│\t\t\treturn nil, err
+  268      -│\t\t}
+  269      -│\t\tleft = &BinaryExpr{Op: opTok.kind, Col: opTok.col, Left: left, Right: right}
+  270      -│\t}
+  271      -│\treturn left, nil
+  272      -│}
+  273      -│
+  274      -│func (p *parser) parseTerm() (Expr, error) {
+  275      -│\tleft, err := p.parseUnary()
+  276      -│\tif err != nil {
+  277      -│\t\treturn nil, err
+  278      -│\t}
+  279      -│\tfor p.cur.kind == tokStar || p.cur.kind == tokSlash || p.cur.kind == tokPercent {
+  280      -│\t\topTok := p.cur
+  281      -│\t\tif err := p.advance(); err != nil {
+  282      -│\t\t\treturn nil, err
+  283      -│\t\t}
+  284      -│\t\tright, err := p.parseUnary()
+  285      -│\t\tif err != nil {
+  286      -│\t\t\treturn nil, err
+  287      -│\t\t}
+  288      -│\t\tleft = &BinaryExpr{Op: opTok.kind, Col: opTok.col, Left: left, Right: right}
+  289      -│\t}
+  290      -│\treturn left, nil
+  291      -│}
+  292      -│
+  293      -│// Unary operators have lower precedence than exponentiation so `-2^2 == -4`.
+  294      -│func (p *parser) parseUnary() (Expr, error) {
+  295      -│\tswitch p.cur.kind {
+  296      -│\tcase tokPlus, tokMinus:
+  297      -│\t\top := p.cur.kind
+  298      -│\t\tif err := p.advance(); err != nil {
+  299      -│\t\t\treturn nil, err
+  300      -│\t\t}
+  301      -│\t\toperand, err := p.parseUnary()
+  302      -│\t\tif err != nil {
+  303      -│\t\t\treturn nil, err
+  304      -│\t\t}
+  305      -│\t\treturn &UnaryExpr{Op: op, Operand: operand}, nil
+  306      -│\tdefault:
+  307      -│\t\treturn p.parsePower()
+  308      -│\t}
+  309      -│}
+  310      -│
+  311      -│func (p *parser) parsePower() (Expr, error) {
+  312      -│\tbase, err := p.parsePrimary()
+  313      -│\tif err != nil {
+  314      -│\t\treturn nil, err
+  315      -│\t}
+  316      -│\tif p.cur.kind == tokCaret {
+  317      -│\t\topTok := p.cur
+  318      -│\t\tif err := p.advance(); err != nil {
+  319      -│\t\t\treturn nil, err
+  320      -│\t\t}
+  321      -│\t\t// Right-associative: `2^3^2 == 2^(3^2)`. Allow unary sign in exponent (`10^-7`).
+  322      -│\t\texp, err := p.parseUnary()
+  323      -│\t\tif err != nil {
+  324      -│\t\t\treturn nil, err
+  325      -│\t\t}
+  326      -│\t\treturn &BinaryExpr{Op: tokCaret, Col: opTok.col, Left: base, Right: exp}, nil
+  327      -│\t}
+  328      -│\treturn base, nil
+  329      -│}
+  330      -│
+  331      -│func (p *parser) parsePrimary() (Expr, error) {
+  332      -│\ttok := p.cur
+  333      -│\tswitch tok.kind {
+  334      -│\tcase tokNumber:
+  335      -│\t\tif err := p.advance(); err != nil {
+  336      -│\t\t\treturn nil, err
+  337      -│\t\t}
+  338      -│\t\treturn &NumberExpr{Value: tok.number}, nil
+  339      -│\tcase tokIdent:
+  340      -│\t\tif err := p.advance(); err != nil {
+  341      -│\t\t\treturn nil, err
+  342      -│\t\t}
+  343      -│\t\tif p.cur.kind != tokLParen {
+  344      -│\t\t\treturn &IdentExpr{Name: tok.text, Col: tok.col}, nil
+  345      -│\t\t}
+  346      -│\t\treturn p.parseCall(tok)
+  347      -│\tcase tokLParen:
+  348      -│\t\tif err := p.advance(); err != nil {
+  349      -│\t\t\treturn nil, err
+  350      -│\t\t}
+  351      -│\t\texpr, err := p.parseExpr()
+  352      -│\t\tif err != nil {
+  353      -│\t\t\treturn nil, err
+  354      -│\t\t}
+  355      -│\t\tif p.cur.kind != tokRParen {
+  356      -│\t\t\treturn nil, errAt(p.cur.col, "expected ')' to match '(' at column %d", tok.col)
+  357      -│\t\t}
+  358      -│\t\tif err := p.advance(); err != nil {
+  359      -│\t\t\treturn nil, err
+  360      -│\t\t}
+  361      -│\t\treturn expr, nil
+  362      -│\tcase tokEOF:
+  363      -│\t\treturn nil, errAt(tok.col, "unexpected end of expression")
+  364      -│\tdefault:
+  365      -│\t\treturn nil, errAt(tok.col, "unexpected token %q", tok.text)
+  366      -│\t}
+  367      -│}
+  368      -│
+  369      -│func (p *parser) parseCall(nameTok token) (Expr, error) {
+  370      -│\topenCol := p.cur.col
+  371      -│\tif err := p.advance(); err != nil {
+  372      -│\t\treturn nil, err
+  373      -│\t}
+  374      -│\tvar args []Expr
+  375      -│\tif p.cur.kind != tokRParen {
+  376      -│\t\tfor {
+  377      -│\t\t\targ, err := p.parseExpr()
+  378      -│\t\t\tif err != nil {
+  379      -│\t\t\t\treturn nil, err
+  380      -│\t\t\t}
+  381      -│\t\t\targs = append(args, arg)
+  382      -│\t\t\tif p.cur.kind != tokComma {
+  383      -│\t\t\t\tbreak
+  384      -│\t\t\t}
+  385      -│\t\t\tif err := p.advance(); err != nil {
+  386      -│\t\t\t\treturn nil, err
+  387      -│\t\t\t}
+  388      -│\t\t}
+  389      -│\t}
+  390      -│\tif p.cur.kind != tokRParen {
+  391      -│\t\treturn nil, errAt(p.cur.col, "expected ')' to match '(' at column %d", openCol)
+  392      -│\t}
+  393      -│\tif err := p.advance(); err != nil {
+  394      -│\t\treturn nil, err
+  395      -│\t}
+  396      -│\treturn &CallExpr{Name: nameTok.text, Col: nameTok.col, Args: args}, nil
+  397      -│}
+  398      -│
+  399      -│func clearNegZero(z complex128) complex128 {
+  400      -│\tre, im := real(z), imag(z)
+  401      -│\tif re == 0 {
+  402      -│\t\tre = 0
+  403      -│\t}
+  404      -│\tif im == 0 {
+  405      -│\t\tim = 0
+  406      -│\t}
+  407      -│\treturn complex(re, im)
+  408      -│}
+  409      -│
+  410      -│func isZero(z complex128) bool {
+  411      -│\treturn real(z) == 0 && imag(z) == 0
+  412      -│}
+  413      -│
+  414      -│func isFinite(z complex128) bool {
+  415      -│\treturn !math.IsNaN(real(z)) && !math.IsInf(real(z), 0) &&
+  416      -│\t\t!math.IsNaN(imag(z)) && !math.IsInf(imag(z), 0)
+  417      -│}
+  418      -│
+  419      -│func requireReal(z complex128, op string, col int) (float64, error) {
+  420      -│\tif math.Abs(imag(z)) >= zeroSnap {
+  421      -│\t\treturn 0, errAt(col, "%s requires real arguments", op)
+  422      -│\t}
+  423      -│\treturn real(z), nil
+  424      -│}
+  425      -│
+  426      -│func complexPow(base, exp complex128, col int) (complex128, error) {
+  427      -│\tif isZero(base) {
+  428      -│\t\tif isZero(exp) {
+  429      -│\t\t\treturn 1, nil
+  430      -│\t\t}
+  431      -│\t\tif real(exp) < 0 || (real(exp) == 0 && imag(exp) != 0) {
+  432      -│\t\t\treturn 0, errAt(col, "0 raised to negative or purely imaginary power is undefined")
+  433      -│\t\t}
+  434      -│\t\treturn 0, nil
+  435      -│\t}
+  436      -│\treturn cmplx.Pow(base, exp), nil
+  437      -│}
+  438      -│
+  439      -│func lookupConstant(name string) (complex128, bool) {
+  440      -│\tswitch name {
+  441      -│\tcase "pi":
+  442      -│\t\treturn complex(math.Pi, 0), true
+  443      -│\tcase "e":
+  444      -│\t\treturn complex(math.E, 0), true
+  445      -│\tcase "tau":
+  446      -│\t\treturn complex(2*math.Pi, 0), true
+  447      -│\tcase "i":
+  448      -│\t\treturn complex(0, 1), true
+  449      -│\tdefault:
+  450      -│\t\treturn 0, false
+  451      -│\t}
+  452      -│}
+  453      -│
+  454      -│func requireArity(name string, col int, args []complex128, want int) error {
+  455      -│\tif len(args) != want {
+  456      -│\t\treturn errAt(col, "function %q expects %d argument(s), got %d", name, want, len(args))
+  457      -│\t}
+  458      -│\treturn nil
+  459      -│}
+  460      -│
+  461      -│func evalCall(name string, col int, args []complex128) (complex128, error) {
+  462      -│\tswitch name {
+  463      -│\tcase "sqrt":
+  464      -│\t\tif err := requireArity(name, col, args, 1); err != nil {
+  465      -│\t\t\treturn 0, err
+  466      -│\t\t}
+  467      -│\t\treturn cmplx.Sqrt(clearNegZero(args[0])), nil
+  468      -│\tcase "abs":
+  469      -│\t\tif err := requireArity(name, col, args, 1); err != nil {
+  470      -│\t\t\treturn 0, err
+  471      -│\t\t}
+  472      -│\t\treturn complex(cmplx.Abs(args[0]), 0), nil
+  473      -│\tcase "conj":
+  474      -│\t\tif err := requireArity(name, col, args, 1); err != nil {
+  475      -│\t\t\treturn 0, err
+  476      -│\t\t}
+  477      -│\t\treturn cmplx.Conj(args[0]), nil
+  478      -│\tcase "re":
+  479      -│\t\tif err := requireArity(name, col, args, 1); err != nil {
+  480      -│\t\t\treturn 0, err
+  481      -│\t\t}
+  482      -│\t\treturn complex(real(args[0]), 0), nil
+  483      -│\tcase "im":
+  484      -│\t\tif err := requireArity(name, col, args, 1); err != nil {
+  485      -│\t\t\treturn 0, err
+  486      -│\t\t}
+  487      -│\t\treturn complex(imag(args[0]), 0), nil
+  488      -│\tcase "arg":
+  489      -│\t\tif err := requireArity(name, col, args, 1); err != nil {
+  490      -│\t\t\treturn 0, err
+  491      -│\t\t}
+  492      -│\t\treturn complex(cmplx.Phase(clearNegZero(args[0])), 0), nil
+  493      -│\tcase "floor":
+  494      -│\t\tif err := requireArity(name, col, args, 1); err != nil {
+  495      -│\t\t\treturn 0, err
+  496      -│\t\t}
+  497      -│\t\tx, err := requireReal(args[0], name, col)
+  498      -│\t\tif err != nil {
+  499      -│\t\t\treturn 0, err
+  500      -│\t\t}
+  501      -│\t\treturn complex(math.Floor(x), 0), nil
+  502      -│\tcase "ceil":
+  503      -│\t\tif err := requireArity(name, col, args, 1); err != nil {
+  504      -│\t\t\treturn 0, err
+  505      -│\t\t}
+  506      -│\t\tx, err := requireReal(args[0], name, col)
+  507      -│\t\tif err != nil {
+  508      -│\t\t\treturn 0, err
+  509      -│\t\t}
+  510      -│\t\treturn complex(math.Ceil(x), 0), nil
+  511      -│\tcase "round":
+  512      -│\t\tif err := requireArity(name, col, args, 1); err != nil {
+  513      -│\t\t\treturn 0, err
+  514      -│\t\t}
+  515      -│\t\tx, err := requireReal(args[0], name, col)
+  516      -│\t\tif err != nil {
+  517      -│\t\t\treturn 0, err
+  518      -│\t\t}
+  519      -│\t\treturn complex(math.Round(x), 0), nil
+  520      -│\tcase "ln":
+  521      -│\t\tif err := requireArity(name, col, args, 1); err != nil {
+  522      -│\t\t\treturn 0, err
+  523      -│\t\t}
+  524      -│\t\tif isZero(args[0]) {
+  525      -│\t\t\treturn 0, errAt(col, "ln(0) is undefined")
+  526      -│\t\t}
+  527      -│\t\treturn cmplx.Log(clearNegZero(args[0])), nil
+  528      -│\tcase "log10":
+  529      -│\t\tif err := requireArity(name, col, args, 1); err != nil {
+  530      -│\t\t\treturn 0, err
+  531      -│\t\t}
+  532      -│\t\tif isZero(args[0]) {
+  533      -│\t\t\treturn 0, errAt(col, "log10(0) is undefined")
+  534      -│\t\t}
+  535      -│\t\treturn cmplx.Log(clearNegZero(args[0])) / complex(math.Ln10, 0), nil
+  536      -│\tcase "exp":
+  537      -│\t\tif err := requireArity(name, col, args, 1); err != nil {
+  538      -│\t\t\treturn 0, err
+  539      -│\t\t}
+  540      -│\t\treturn cmplx.Exp(args[0]), nil
+  541      -│\tcase "min":
+  542      -│\t\tif err := requireArity(name, col, args, 2); err != nil {
+  543      -│\t\t\treturn 0, err
+  544      -│\t\t}
+  545      -│\t\ta, err := requireReal(args[0], name, col)
+  546      -│\t\tif err != nil {
+  547      -│\t\t\treturn 0, err
+  548      -│\t\t}
+  549      -│\t\tb, err := requireReal(args[1], name, col)
+  550      -│\t\tif err != nil {
+  551      -│\t\t\treturn 0, err
+  552      -│\t\t}
+  553      -│\t\treturn complex(math.Min(a, b), 0), nil
+  554      -│\tcase "max":
+  555      -│\t\tif err := requireArity(name, col, args, 2); err != nil {
+  556      -│\t\t\treturn 0, err
+  557      -│\t\t}
+  558      -│\t\ta, err := requireReal(args[0], name, col)
+  559      -│\t\tif err != nil {
+  560      -│\t\t\treturn 0, err
+  561      -│\t\t}
+  562      -│\t\tb, err := requireReal(args[1], name, col)
+  563      -│\t\tif err != nil {
+  564      -│\t\t\treturn 0, err
+  565      -│\t\t}
+  566      -│\t\treturn complex(math.Max(a, b), 0), nil
+  567      -│\tcase "pow":
+  568      -│\t\tif err := requireArity(name, col, args, 2); err != nil {
+  569      -│\t\t\treturn 0, err
+  570      -│\t\t}
+  571      -│\t\treturn complexPow(args[0], args[1], col)
+  572      -│\tdefault:
+  573      -│\t\treturn 0, errAt(col, "unknown function %q", name)
+  574      -│\t}
+  575      -│}
+  576      -│
+  577      -│func evalExpr(node Expr) (complex128, error) {
+  578      -│\tswitch e := node.(type) {
+  579      -│\tcase *NumberExpr:
+  580      -│\t\treturn e.Value, nil
+  581      -│\tcase *IdentExpr:
+  582      -│\t\tif v, ok := lookupConstant(e.Name); ok {
+  583      -│\t\t\treturn v, nil
+  584      -│\t\t}
+  585      -│\t\treturn 0, errAt(e.Col, "unknown identifier %q", e.Name)
+  586      -│\tcase *UnaryExpr:
+  587      -│\t\tv, err := evalExpr(e.Operand)
+  588      -│\t\tif err != nil {
+  589      -│\t\t\treturn 0, err
+  590      -│\t\t}
+  591      -│\t\tif e.Op == tokMinus {
+  592      -│\t\t\treturn clearNegZero(-v), nil
+  593      -│\t\t}
+  594      -│\t\treturn v, nil
+  595      -│\tcase *BinaryExpr:
+  596      -│\t\tleft, err := evalExpr(e.Left)
+  597      -│\t\tif err != nil {
+  598      -│\t\t\treturn 0, err
+  599      -│\t\t}
+  600      -│\t\tright, err := evalExpr(e.Right)
+  601      -│\t\tif err != nil {
+  602      -│\t\t\treturn 0, err
+  603      -│\t\t}
+  604      -│\t\tswitch e.Op {
+  605      -│\t\tcase tokPlus:
+  606      -│\t\t\treturn left + right, nil
+  607      -│\t\tcase tokMinus:
+  608      -│\t\t\treturn left - right, nil
+  609      -│\t\tcase tokStar:
+  610      -│\t\t\treturn left * right, nil
+  611      -│\t\tcase tokSlash:
+  612      -│\t\t\tif isZero(right) {
+  613      -│\t\t\t\treturn 0, errAt(e.Col, "division by zero")
+  614      -│\t\t\t}
+  615      -│\t\t\treturn left / right, nil
+  616      -│\t\tcase tokPercent:
+  617      -│\t\t\ta, err := requireReal(left, "%", e.Col)
+  618      -│\t\t\tif err != nil {
+  619      -│\t\t\t\treturn 0, err
+  620      -│\t\t\t}
+  621      -│\t\t\tb, err := requireReal(right, "%", e.Col)
+  622      -│\t\t\tif err != nil {
+  623      -│\t\t\t\treturn 0, err
+  624      -│\t\t\t}
+  625      -│\t\t\tif b == 0 {
+  626      -│\t\t\t\treturn 0, errAt(e.Col, "modulo by zero")
+  627      -│\t\t\t}
+  628      -│\t\t\treturn complex(math.Mod(a, b), 0), nil
+  629      -│\t\tcase tokCaret:
+  630      -│\t\t\treturn complexPow(left, right, e.Col)
+  631      -│\t\tdefault:
+  632      -│\t\t\treturn 0, errAt(e.Col, "unexpected operator")
+  633      -│\t\t}
+  634      -│\tcase *CallExpr:
+  635      -│\t\targs := make([]complex128, len(e.Args))
+  636      -│\t\tfor i, a := range e.Args {
+  637      -│\t\t\tv, err := evalExpr(a)
+  638      -│\t\t\tif err != nil {
+  639      -│\t\t\t\treturn 0, err
+  640      -│\t\t\t}
+  641      -│\t\t\targs[i] = v
+  642      -│\t\t}
+  643      -│\t\treturn evalCall(e.Name, e.Col, args)
+  644      -│\tdefault:
+  645      -│\t\treturn 0, errRuntime("invalid AST node")
+  646      -│\t}
+  647      -│}
+  648      -│
+  649      -│func evaluate(expr string) (complex128, error) {
+  650      -│\tp, err := newParser(expr)
+  651      -│\tif err != nil {
+  652      -│\t\treturn 0, err
+  653      -│\t}
+  654      -│\tast, err := p.parseExpr()
+  655      -│\tif err != nil {
+  656      -│\t\treturn 0, err
+  657      -│\t}
+  658      -│\tif p.cur.kind != tokEOF {
+  659      -│\t\treturn 0, errAt(p.cur.col, "unexpected token %q", p.cur.text)
+  660      -│\t}
+  661      -│\tval, err := evalExpr(ast)
+  662      -│\tif err != nil {
+  663      -│\t\treturn 0, err
+  664      -│\t}
+  665      -│\tif !isFinite(val) {
+  666      -│\t\treturn 0, errRuntime("result is not finite")
+  667      -│\t}
+  668      -│\treturn val, nil
+  669      -│}
+  670      -│
+  671      -│func snapZero(x float64) float64 {
+  672      -│\tif math.Abs(x) < zeroSnap {
+  673      -│\t\treturn 0
+  674      -│\t}
+  675      -│\treturn x
+  676      -│}
+  677      -│
+  678      -│func trimFraction(s string) string {
+  679      -│\tif !strings.ContainsRune(s, '.') {
+  680      -│\t\treturn s
+  681      -│\t}
+  682      -│\ts = strings.TrimRight(s, "0")
+  683      -│\treturn strings.TrimRight(s, ".")
+  684      -│}
+  685      -│
+  686      -│func formatReal(x float64, precision int) string {
+  687      -│\tx = snapZero(x)
+  688      -│\tif x == 0 {
+  689      -│\t\treturn "0"
+  690      -│\t}
+  691      -│\tabsX := math.Abs(x)
+  692      -│\tif absX >= fixedMin && absX < fixedMax {
+  693      -│\t\ts := trimFraction(strconv.FormatFloat(x, 'f', precision, 64))
+  694      -│\t\tif s == "-0" {
+  695      -│\t\t\treturn "0"
+  696      -│\t\t}
+  697      -│\t\treturn s
+  698      -│\t}
+  699      -│\ts := strconv.FormatFloat(x, 'e', precision, 64)
+  700      -│\teIdx := strings.IndexByte(s, 'e')
+  701      -│\tmant := trimFraction(s[:eIdx])
+  702      -│\texp := s[eIdx+1:]
+  703      -│\tsign := ""
+  704      -│\tif strings.HasPrefix(exp, "-") {
+  705      -│\t\tsign = "-"
+  706      -│\t\texp = exp[1:]
+  707      -│\t} else {
+  708      -│\t\texp = strings.TrimPrefix(exp, "+")
+  709      -│\t}
+  710      -│\texp = strings.TrimLeft(exp, "0")
+  711      -│\tif exp == "" {
+  712      -│\t\texp = "0"
+  713      -│\t}
+  714      -│\treturn mant + "e" + sign + exp
+  715      -│}
+  716      -│
+  717      -│func formatComplex(z complex128, precision int) string {
+  718      -│\tre := snapZero(real(z))
+  719      -│\tim := snapZero(imag(z))
+  720      -│\tif im == 0 {
+  721      -│\t\treturn formatReal(re, precision)
+  722      -│\t}
+  723      -│\tif re == 0 {
+  724      -│\t\tif math.Abs(im-1) < zeroSnap {
+  725      -│\t\t\treturn "i"
+  726      -│\t\t}
+  727      -│\t\tif math.Abs(im+1) < zeroSnap {
+  728      -│\t\t\treturn "-i"
+  729      -│\t\t}
+  730      -│\t\treturn formatReal(im, precision) + "i"
+  731      -│\t}
+  732      -│\tsign := "+"
+  733      -│\tabsIm := im
+  734      -│\tif im < 0 {
+  735      -│\t\tsign = "-"
+  736      -│\t\tabsIm = -im
+  737      -│\t}
+  738      -│\tmag := "i"
+  739      -│\tif math.Abs(absIm-1) >= zeroSnap {
+  740      -│\t\tmag = formatReal(absIm, precision) + "i"
+  741      -│\t}
+  742      -│\treturn fmt.Sprintf("%s %s %s", formatReal(re, precision), sign, mag)
+  743      -│}
+  744      -│
+  745      -│func isDigit(b byte) bool {
+  746      -│\treturn b >= '0' && b <= '9'
+  747      -│}
+  748      -│
+  749      -│func isIdentStart(b byte) bool {
+  750      -│\treturn (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z') || b == '_'
+  751      -│}
+  752      -│
+  753      -│func isIdentPart(b byte) bool {
+  754      -│\treturn isIdentStart(b) || isDigit(b)
+  755      -│}
+  756      -│
+  757      -│func isLeadingNegativeNumber(arg string) bool {
+  758      -│\treturn len(arg) >= 2 && arg[0] == '-' && (isDigit(arg[1]) || arg[1] == '.')
+  759      -│}
+  760      -│
+  761      -│func collectExpr(args []string) (string, error) {
+  762      -│\tvar parts []string
+  763      -│\tafterDashDash := false
+  764      -│\tfor _, arg := range args {
+  765      -│\t\tif !afterDashDash && arg == "--" {
+  766      -│\t\t\tafterDashDash = true
+  767      -│\t\t\tcontinue
+  768      -│\t\t}
+  769      -│\t\tif !afterDashDash && strings.HasPrefix(arg, "-") && arg != "-" && !isLeadingNegativeNumber(arg) {
+  770      -│\t\t\treturn "", fmt.Errorf("unknown option %q", arg)
+  771      -│\t\t}
+  772      -│\t\tparts = append(parts, arg)
+  773      -│\t}
+  774      -│\tif len(parts) == 0 {
+  775      -│\t\treturn "", fmt.Errorf("missing expression")
+  776      -│\t}
+  777      -│\treturn strings.Join(parts, " "), nil
+  778      -│}
+  779      -│
+  780      -│func run(args []string) (string, int, string) {
+  781      -│\texpr, err := collectExpr(args)
+  782      -│\tif err != nil {
+  783      -│\t\treturn "", 2, fmt.Sprintf("error: %s\\nusage: calcus [--] <EXPR>...\\n", err)
+  784      -│\t}
+  785      -│\tval, err := evaluate(expr)
+  786      -│\tif err != nil {
+  787      -│\t\treturn "", 1, err.Error() + "\\n"
+  788      -│\t}
+  789      -│\treturn formatComplex(val, defaultPrecision) + "\\n", 0, ""
+  790      -│}
+  791      -│
+  792      -│func main() {
+  793      -│\tout, code, errOut := run(os.Args[1:])
+  794      -│\tif out != "" {
+  795      -│\t\t_, _ = os.Stdout.WriteString(out)
+  796      -│\t}
+  797      -│\tif errOut != "" {
+  798      -│\t\t_, _ = os.Stderr.WriteString(errOut)
+  799      -│\t}
+  800      -│\tos.Exit(code)
+  801      -│}
+

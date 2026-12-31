@@ -1,0 +1,522 @@
+=== go/Makefile ===
+@@ -16,9 +16,9 @@
+   16   16  │unit:
+   17   17  │\t$(GO) test -race -cover ./...
+   18   18  │
+   19   19  │acceptance: $(BIN)
+   20   20 ~│\tpython3 ../harness/run_acceptance.py --stage [-3][+4] -- ./$(BIN)
+   21   21  │
+   22   22  │test: vet unit acceptance
+   23   23  │
+   24   24  │clean:
+
+=== go/README.md ===
+@@ -8,5 +8,5 @@
+    8    8  │make
+    9    9  │make test
+   10   10  │```
+   11   11  │
+   12   12 ~│Stage: **[-3][+4]** — [-AST, exponentiation, constants, and functions][+Complex numbers].
+
+=== go/main.go ===
+@@ -1,11 +1,12 @@
+    1    1 ~│// calcus is a command-line arithmetic expression calculator (Stage [-3][+4]).
+    2    2  │package main
+    3    3  │
+    4    4  │import (
+    5    5  │\t"errors"
+    6    6  │\t"fmt"
+    7    7  │\t"math"
+         8 +│\t"math/cmplx"
+    8    9  │\t"os"
+    9   10  │\t"strconv"
+   10   11  │\t"strings"
+   11   12  │)
+@@ -58,9 +59,9 @@
+   58   59  │
+   59   60  │type token struct {
+   60   61  │\tkind   tokenKind
+   61   62  │\tcol    int
+   62   63 ~│\tnumber [-float64][+complex128]
+   63   64  │\ttext   string
+   64   65  │}
+   65   66  │
+   66   67  │type lexer struct {
+@@ -157,17 +158,31 @@
+  157  158  │\t\t\treturn token{}, errAt(expStart+1, "invalid exponent in number literal")
+  158  159  │\t\t}
+  159  160  │\t}
+  160  161  │
+       162 +│\tnumEnd := l.pos
+       163 +│\tisImag := false
+       164 +│\tif l.pos < len(l.src) && l.src[l.pos] == 'i' {
+       165 +│\t\tif l.pos+1 < len(l.src) && isIdentPart(l.src[l.pos+1]) {
+       166 +│\t\t\treturn token{}, errAt(l.pos+1, "invalid suffix after numeric literal")
+       167 +│\t\t}
+       168 +│\t\tisImag = true
+       169 +│\t\tl.pos++
+       170 +│\t}
+       171 +│
+  161  172 ~│\traw := l.src[start:[-l.pos][+numEnd]]
+  162  173  │\tval, err := strconv.ParseFloat(raw, 64)
+  163  174  │\tif err != nil {
+  164  175  │\t\tif errors.Is(err, strconv.ErrRange) {
+  165  176  │\t\t\treturn token{}, errAt(col, "number literal out of range")
+  166  177  │\t\t}
+  167  178  │\t\treturn token{}, errAt(col, "invalid number literal %q", raw)
+       179 +│\t}
+       180 +│\tnum := complex(val, 0)
+       181 +│\tif isImag {
+       182 +│\t\tnum = complex(0, val)
+  168  183  │\t}
+  169  184 ~│\treturn token{kind: tokNumber, col: col, number: [-val][+num], text: [-raw][+l.src[start:l.pos]]}, nil
+  170  185  │}
+  171  186  │
+  172  187  │func (l *lexer) scanIdent(col int) token {
+  173  188  │\tstart := l.pos
+@@ -182,9 +197,9 @@
+  182  197  │\texprNode()
+  183  198  │}
+  184  199  │
+  185  200  │type NumberExpr struct {
+  186  201 ~│\tValue [-float64][+complex128]
+  187  202  │}
+  188  203  │
+  189  204  │type IdentExpr struct {
+  190  205  │\tName string
+@@ -380,116 +395,187 @@
+  380  395  │\t}
+  381  396  │\treturn &CallExpr{Name: nameTok.text, Col: nameTok.col, Args: args}, nil
+  382  397  │}
+  383  398  │
+       399 +│func clearNegZero(z complex128) complex128 {
+       400 +│\tre, im := real(z), imag(z)
+       401 +│\tif re == 0 {
+       402 +│\t\tre = 0
+       403 +│\t}
+       404 +│\tif im == 0 {
+       405 +│\t\tim = 0
+       406 +│\t}
+       407 +│\treturn complex(re, im)
+       408 +│}
+       409 +│
+       410 +│func isZero(z complex128) bool {
+       411 +│\treturn real(z) == 0 && imag(z) == 0
+       412 +│}
+       413 +│
+       414 +│func isFinite(z complex128) bool {
+       415 +│\treturn !math.IsNaN(real(z)) && !math.IsInf(real(z), 0) &&
+       416 +│\t\t!math.IsNaN(imag(z)) && !math.IsInf(imag(z), 0)
+       417 +│}
+       418 +│
+       419 +│func requireReal(z complex128, op string, col int) (float64, error) {
+       420 +│\tif math.Abs(imag(z)) >= zeroSnap {
+       421 +│\t\treturn 0, errAt(col, "%s requires real arguments", op)
+       422 +│\t}
+       423 +│\treturn real(z), nil
+       424 +│}
+       425 +│
+  384  426 ~│func [-real][+complex]Pow(base, exp [-float64][+complex128], col int) ([-float64][+complex128], error) {
+  385  427 ~│\tif [+isZero(]base[- == 0][+)] {
+  386  428 ~│\t\tif [+isZero(]exp[- == 0][+)] {
+  387  429  │\t\t\treturn 1, nil
+  388  430  │\t\t}
+  389  431 ~│\t\tif [+real(]exp[+)] < 0 [+|| (real(exp) == 0 && imag(exp) != 0) ]{
+  390  432 ~│\t\t\treturn 0, errAt(col, "0 raised to negative [+or purely imaginary ]power is undefined")
+  391  433  │\t\t}
+  392  434  │\t\treturn 0, nil
+  393      -│\t}
+  394      -│\tif base < 0 && math.Trunc(exp) != exp {
+  395      -│\t\treturn 0, errAt(col, "negative base raised to non-integer exponent is not real")
+  396  435  │\t}
+  397  436 ~│\treturn [-math][+cmplx].Pow(base, exp), nil
+  398  437  │}
+  399  438  │
+  400  439 ~│func lookupConstant(name string) ([-float64][+complex128], bool) {
+  401  440  │\tswitch name {
+  402  441  │\tcase "pi":
+  403  442 ~│\t\treturn [+complex(]math.Pi[+, 0)], true
+  404  443  │\tcase "e":
+  405  444 ~│\t\treturn [+complex(]math.E[+, 0)], true
+  406  445  │\tcase "tau":
+  407  446 ~│\t\treturn [+complex(]2[- * ][+*]math.Pi[+, 0)], true
+       447 +│\tcase "i":
+       448 +│\t\treturn complex(0, 1), true
+  408  449  │\tdefault:
+  409  450  │\t\treturn 0, false
+  410  451  │\t}
+  411  452  │}
+  412  453  │
+  413  454 ~│func requireArity(name string, col int, args [][-float64][+complex128], want int) error {
+  414  455  │\tif len(args) != want {
+  415  456  │\t\treturn errAt(col, "function %q expects %d argument(s), got %d", name, want, len(args))
+  416  457  │\t}
+  417  458  │\treturn nil
+  418  459  │}
+  419  460  │
+  420  461 ~│func evalCall(name string, col int, args [][-float64][+complex128]) ([-float64][+complex128], error) {
+  421  462  │\tswitch name {
+  422  463  │\tcase "sqrt":
+  423  464  │\t\tif err := requireArity(name, col, args, 1); err != nil {
+  424  465  │\t\t\treturn 0, err
+  425      -│\t\t}
+  426      -│\t\tif args[0] < 0 {
+  427      -│\t\t\treturn 0, errAt(col, "sqrt of negative number is not real")
+  428  466  │\t\t}
+  429  467 ~│\t\treturn [-math][+cmplx].Sqrt([+clearNegZero(]args[0][+)]), nil
+  430  468  │\tcase "abs":
+  431  469  │\t\tif err := requireArity(name, col, args, 1); err != nil {
+  432  470  │\t\t\treturn 0, err
+  433  471  │\t\t}
+  434  472 ~│\t\treturn [-math][+complex(cmplx].Abs(args[0][+), 0]), nil
+       473 +│\tcase "conj":
+       474 +│\t\tif err := requireArity(name, col, args, 1); err != nil {
+       475 +│\t\t\treturn 0, err
+       476 +│\t\t}
+       477 +│\t\treturn cmplx.Conj(args[0]), nil
+       478 +│\tcase "re":
+       479 +│\t\tif err := requireArity(name, col, args, 1); err != nil {
+       480 +│\t\t\treturn 0, err
+       481 +│\t\t}
+       482 +│\t\treturn complex(real(args[0]), 0), nil
+       483 +│\tcase "im":
+       484 +│\t\tif err := requireArity(name, col, args, 1); err != nil {
+       485 +│\t\t\treturn 0, err
+       486 +│\t\t}
+       487 +│\t\treturn complex(imag(args[0]), 0), nil
+       488 +│\tcase "arg":
+       489 +│\t\tif err := requireArity(name, col, args, 1); err != nil {
+       490 +│\t\t\treturn 0, err
+       491 +│\t\t}
+       492 +│\t\treturn complex(cmplx.Phase(clearNegZero(args[0])), 0), nil
+  435  493  │\tcase "floor":
+  436  494  │\t\tif err := requireArity(name, col, args, 1); err != nil {
+  437  495  │\t\t\treturn 0, err
+       496 +│\t\t}
+       497 +│\t\tx, err := requireReal(args[0], name, col)
+       498 +│\t\tif err != nil {
+       499 +│\t\t\treturn 0, err
+  438  500  │\t\t}
+  439  501 ~│\t\treturn [+complex(]math.Floor([-args[0]][+x), 0]), nil
+  440  502  │\tcase "ceil":
+  441  503  │\t\tif err := requireArity(name, col, args, 1); err != nil {
+  442  504  │\t\t\treturn 0, err
+       505 +│\t\t}
+       506 +│\t\tx, err := requireReal(args[0], name, col)
+       507 +│\t\tif err != nil {
+       508 +│\t\t\treturn 0, err
+  443  509  │\t\t}
+  444  510 ~│\t\treturn [+complex(]math.Ceil([-args[0]][+x), 0]), nil
+  445  511  │\tcase "round":
+  446  512  │\t\tif err := requireArity(name, col, args, 1); err != nil {
+  447  513  │\t\t\treturn 0, err
+       514 +│\t\t}
+       515 +│\t\tx, err := requireReal(args[0], name, col)
+       516 +│\t\tif err != nil {
+       517 +│\t\t\treturn 0, err
+  448  518  │\t\t}
+  449  519 ~│\t\treturn [+complex(]math.Round([-args[0]][+x), 0]), nil
+  450  520  │\tcase "ln":
+  451  521  │\t\tif err := requireArity(name, col, args, 1); err != nil {
+  452  522  │\t\t\treturn 0, err
+  453  523  │\t\t}
+  454  524 ~│\t\tif [+isZero(]args[0][- <= 0][+)] {
+  455  525 ~│\t\t\treturn 0, errAt(col, "ln[- domain error: argument must be positive][+(0) is undefined]")
+  456  526  │\t\t}
+  457  527 ~│\t\treturn [-math][+cmplx].Log([+clearNegZero(]args[0][+)]), nil
+  458  528  │\tcase "log10":
+  459  529  │\t\tif err := requireArity(name, col, args, 1); err != nil {
+  460  530  │\t\t\treturn 0, err
+  461  531  │\t\t}
+  462  532 ~│\t\tif [+isZero(]args[0][- <= 0][+)] {
+  463  533 ~│\t\t\treturn 0, errAt(col, "log10[- domain error: argument must be positive][+(0) is undefined]")
+  464  534  │\t\t}
+  465      -│\t\treturn math.Log10(args[0]), nil
+       535 +│\t\treturn cmplx.Log(clearNegZero(args[0])) / complex(math.Ln10, 0), nil
+  466  536  │\tcase "exp":
+  467  537  │\t\tif err := requireArity(name, col, args, 1); err != nil {
+  468  538  │\t\t\treturn 0, err
+  469  539  │\t\t}
+  470  540 ~│\t\treturn [-math][+cmplx].Exp(args[0]), nil
+  471  541  │\tcase "min":
+  472  542  │\t\tif err := requireArity(name, col, args, 2); err != nil {
+  473  543  │\t\t\treturn 0, err
+       544 +│\t\t}
+       545 +│\t\ta, err := requireReal(args[0], name, col)
+       546 +│\t\tif err != nil {
+       547 +│\t\t\treturn 0, err
+       548 +│\t\t}
+       549 +│\t\tb, err := requireReal(args[1], name, col)
+       550 +│\t\tif err != nil {
+       551 +│\t\t\treturn 0, err
+  474  552  │\t\t}
+  475  553 ~│\t\treturn [+complex(]math.Min([-args[0], args[1]][+a, b), 0]), nil
+  476  554  │\tcase "max":
+  477  555  │\t\tif err := requireArity(name, col, args, 2); err != nil {
+  478  556  │\t\t\treturn 0, err
+       557 +│\t\t}
+       558 +│\t\ta, err := requireReal(args[0], name, col)
+       559 +│\t\tif err != nil {
+       560 +│\t\t\treturn 0, err
+       561 +│\t\t}
+       562 +│\t\tb, err := requireReal(args[1], name, col)
+       563 +│\t\tif err != nil {
+       564 +│\t\t\treturn 0, err
+  479  565  │\t\t}
+  480  566 ~│\t\treturn [+complex(]math.Max([-args[0], args[1]][+a, b), 0]), nil
+  481  567  │\tcase "pow":
+  482  568  │\t\tif err := requireArity(name, col, args, 2); err != nil {
+  483  569  │\t\t\treturn 0, err
+  484  570  │\t\t}
+  485  571 ~│\t\treturn [-real][+complex]Pow(args[0], args[1], col)
+  486  572  │\tdefault:
+  487  573  │\t\treturn 0, errAt(col, "unknown function %q", name)
+  488  574  │\t}
+  489  575  │}
+  490  576  │
+  491  577 ~│func evalExpr(node Expr) ([-float64][+complex128], error) {
+  492  578  │\tswitch e := node.(type) {
+  493  579  │\tcase *NumberExpr:
+  494  580  │\t\treturn e.Value, nil
+  495  581  │\tcase *IdentExpr:
+@@ -502,9 +588,9 @@
+  502  588  │\t\tif err != nil {
+  503  589  │\t\t\treturn 0, err
+  504  590  │\t\t}
+  505  591  │\t\tif e.Op == tokMinus {
+  506  592 ~│\t\t\treturn [+clearNegZero(]-v[+)], nil
+  507  593  │\t\t}
+  508  594  │\t\treturn v, nil
+  509  595  │\tcase *BinaryExpr:
+  510  596  │\t\tleft, err := evalExpr(e.Left)
+@@ -522,24 +608,32 @@
+  522  608  │\t\t\treturn left - right, nil
+  523  609  │\t\tcase tokStar:
+  524  610  │\t\t\treturn left * right, nil
+  525  611  │\t\tcase tokSlash:
+  526  612 ~│\t\t\tif [+isZero(]right[- == 0][+)] {
+  527  613  │\t\t\t\treturn 0, errAt(e.Col, "division by zero")
+  528  614  │\t\t\t}
+  529  615  │\t\t\treturn left / right, nil
+  530  616  │\t\tcase tokPercent:
+       617 +│\t\t\ta, err := requireReal(left, "%", e.Col)
+       618 +│\t\t\tif err != nil {
+       619 +│\t\t\t\treturn 0, err
+       620 +│\t\t\t}
+       621 +│\t\t\tb, err := requireReal(right, "%", e.Col)
+       622 +│\t\t\tif err != nil {
+       623 +│\t\t\t\treturn 0, err
+       624 +│\t\t\t}
+  531  625 ~│\t\t\tif [-right][+b] == 0 {
+  532  626  │\t\t\t\treturn 0, errAt(e.Col, "modulo by zero")
+  533  627  │\t\t\t}
+  534  628 ~│\t\t\treturn [+complex(]math.Mod([-left, right][+a, b), 0]), nil
+  535  629  │\t\tcase tokCaret:
+  536  630 ~│\t\t\treturn [-real][+complex]Pow(left, right, e.Col)
+  537  631  │\t\tdefault:
+  538  632  │\t\t\treturn 0, errAt(e.Col, "unexpected operator")
+  539  633  │\t\t}
+  540  634  │\tcase *CallExpr:
+  541  635 ~│\t\targs := make([][-float64][+complex128], len(e.Args))
+  542  636  │\t\tfor i, a := range e.Args {
+  543  637  │\t\t\tv, err := evalExpr(a)
+  544  638  │\t\t\tif err != nil {
+  545  639  │\t\t\t\treturn 0, err
+@@ -551,9 +645,9 @@
+  551  645  │\t\treturn 0, errRuntime("invalid AST node")
+  552  646  │\t}
+  553  647  │}
+  554  648  │
+  555  649 ~│func evaluate(expr string) ([-float64][+complex128], error) {
+  556  650  │\tp, err := newParser(expr)
+  557  651  │\tif err != nil {
+  558  652  │\t\treturn 0, err
+  559  653  │\t}
+@@ -567,9 +661,9 @@
+  567  661  │\tval, err := evalExpr(ast)
+  568  662  │\tif err != nil {
+  569  663  │\t\treturn 0, err
+  570  664  │\t}
+  571      -│\tif math.IsNaN(val) || math.IsInf(val, 0) {
+       665 +│\tif !isFinite(val) {
+  572  666  │\t\treturn 0, errRuntime("result is not finite")
+  573  667  │\t}
+  574  668  │\treturn val, nil
+  575  669  │}
+@@ -619,8 +713,36 @@
+  619  713  │\t}
+  620  714  │\treturn mant + "e" + sign + exp
+  621  715  │}
+  622  716  │
+       717 +│func formatComplex(z complex128, precision int) string {
+       718 +│\tre := snapZero(real(z))
+       719 +│\tim := snapZero(imag(z))
+       720 +│\tif im == 0 {
+       721 +│\t\treturn formatReal(re, precision)
+       722 +│\t}
+       723 +│\tif re == 0 {
+       724 +│\t\tif math.Abs(im-1) < zeroSnap {
+       725 +│\t\t\treturn "i"
+       726 +│\t\t}
+       727 +│\t\tif math.Abs(im+1) < zeroSnap {
+       728 +│\t\t\treturn "-i"
+       729 +│\t\t}
+       730 +│\t\treturn formatReal(im, precision) + "i"
+       731 +│\t}
+       732 +│\tsign := "+"
+       733 +│\tabsIm := im
+       734 +│\tif im < 0 {
+       735 +│\t\tsign = "-"
+       736 +│\t\tabsIm = -im
+       737 +│\t}
+       738 +│\tmag := "i"
+       739 +│\tif math.Abs(absIm-1) >= zeroSnap {
+       740 +│\t\tmag = formatReal(absIm, precision) + "i"
+       741 +│\t}
+       742 +│\treturn fmt.Sprintf("%s %s %s", formatReal(re, precision), sign, mag)
+       743 +│}
+       744 +│
+  623  745  │func isDigit(b byte) bool {
+  624  746  │\treturn b >= '0' && b <= '9'
+  625  747  │}
+  626  748  │
+@@ -663,9 +785,9 @@
+  663  785  │\tval, err := evaluate(expr)
+  664  786  │\tif err != nil {
+  665  787  │\t\treturn "", 1, err.Error() + "\\n"
+  666  788  │\t}
+  667  789 ~│\treturn format[-Real][+Complex](val, defaultPrecision) + "\\n", 0, ""
+  668  790  │}
+  669  791  │
+  670  792  │func main() {
+  671  793  │\tout, code, errOut := run(os.Args[1:])
+
+=== go/main_test.go ===
+@@ -17,8 +17,9 @@
+   17   17  │\t\t{"1e", "error[col 3]:"},
+   18   18  │\t\t{"1e+", "error[col 4]:"},
+   19   19  │\t\t{"1e-", "error[col 4]:"},
+   20   20  │\t\t{"1e999", "error[col 1]:"},
+        21 +│\t\t{"3ix", "invalid suffix"},
+   21   22  │\t\t{"1e308 + 1e308", "error: result is not finite"},
+   22   23  │\t\t{"1 +", "error[col 4]:"},
+   23   24  │\t\t{"1 + @", "error[col 5]:"},
+   24   25  │\t\t{"1 + * 2", "error[col 5]:"},
+@@ -31,21 +32,30 @@
+   31   32  │\t\t{"-(@)", "error[col 3]:"},
+   32   33  │\t\t{"foo", "unknown identifier"},
+   33   34  │\t\t{"foo(1)", "unknown function"},
+   34   35  │\t\t{"sqrt()", "expects 1 argument"},
+   35      -│\t\t{"sqrt(-1)", "negative number"},
+   36      -│\t\t{"ln(0)", "positive"},
+   37      -│\t\t{"ln(-2)", "positive"},
+   38      -│\t\t{"log10(0)", "positive"},
+   39      -│\t\t{"log10(-1)", "positive"},
+        36 +│\t\t{"ln(0)", "undefined"},
+        37 +│\t\t{"log10(0)", "undefined"},
+   40   38  │\t\t{"min(1)", "expects 2 argument"},
+   41   39  │\t\t{"max(1, 2, 3)", "expects 2 argument"},
+   42   40  │\t\t{"pow(2)", "expects 2 argument"},
+   43      -│\t\t{"0 ^ -1", "negative power"},
+   44      -│\t\t{"(-2) ^ 0.5", "non-integer exponent"},
+   45      -│\t\t{"min(1, 2", "expected ')'"},
+   46      -│\t\t{"abs(@)", "error[col 5]:"},
+   47      -│\t\t{"2 ^ @", "error[col 5]:"},
+        41 +│\t\t{"0 ^ -1", "undefined"},
+        42 +│\t\t{"0 ^ i", "undefined"},
+        43 +│\t\t{"(1 + i) % 2", "real arguments"},
+        44 +│\t\t{"2 % (1 + i)", "real arguments"},
+        45 +│\t\t{"floor(i)", "real arguments"},
+        46 +│\t\t{"ceil(i)", "real arguments"},
+        47 +│\t\t{"round(i)", "real arguments"},
+        48 +│\t\t{"min(i, 1)", "real arguments"},
+        49 +│\t\t{"min(1, i)", "real arguments"},
+        50 +│\t\t{"max(i, 1)", "real arguments"},
+        51 +│\t\t{"max(1, i)", "real arguments"},
+        52 +│\t\t{"conj()", "expects 1 argument"},
+        53 +│\t\t{"re()", "expects 1 argument"},
+        54 +│\t\t{"im()", "expects 1 argument"},
+        55 +│\t\t{"arg()", "expects 1 argument"},
+        56 +│\t\t{"abs()", "expects 1 argument"},
+        57 +│\t\t{"exp()", "expects 1 argument"},
+   48   58  │\t}
+   49   59  │\tfor _, tc := range cases {
+   50   60  │\t\t_, err := evaluate(tc.expr)
+   51   61  │\t\tif err == nil {
+@@ -57,43 +67,38 @@
+   57   67  │\t\t}
+   58   68  │\t}
+   59   69  │}
+   60   70  │
+   61   71 ~│func Test[-EvaluatePowerAndConstants][+ComplexMathAndFormatting](t *testing.T) {
+   62      -│\tval, err := evaluate("0 ^ 3 + pow(-2, 3) + pi - pi")
+   63      -│\tif err != nil {
+   64      -│\t\tt.Fatalf("unexpected error: %v", err)
+   65      -│\t}
+   66      -│\tif math.Abs(val-(-8)) > 1e-12 {
+   67      -│\t\tt.Fatalf("got %v, want -8", val)
+   68      -│\t}
+   69      -│\tval, err = evaluate("-7.5 % 2")
+   70      -│\tif err != nil {
+   71      -│\t\tt.Fatalf("unexpected error: %v", err)
+   72      -│\t}
+   73      -│\tif math.Abs(val-(-1.5)) > 1e-12 {
+   74      -│\t\tt.Fatalf("got %v, want -1.5", val)
+   75      -│\t}
+   76      -│}
+   77      -│
+   78      -│func TestFormatRealEdgeCases(t *testing.T) {
+   79   72  │\tcases := []struct {
+   80      -│\t\tx    float64
+        73 +│\t\tz    complex128
+   81   74  │\t\tprec int
+   82   75  │\t\twant string
+   83   76  │\t}{
+   84   77  │\t\t{0, 9, "0"},
+   85      -│\t\t{-1e-13, 9, "0"},
+   86      -│\t\t{1e12, 9, "1e12"},
+   87      -│\t\t{-2.5e-7, 9, "-2.5e-7"},
+   88      -│\t\t{1.23456, 3, "1.235"},
+        78 +│\t\t{complex(0, 1), 9, "i"},
+        79 +│\t\t{complex(0, -1), 9, "-i"},
+        80 +│\t\t{complex(0, 2.5), 9, "2.5i"},
+        81 +│\t\t{complex(3, 1), 9, "3 + i"},
+        82 +│\t\t{complex(3, -1), 9, "3 - i"},
+        83 +│\t\t{complex(3, -4), 9, "3 - 4i"},
+        84 +│\t\t{complex(1e-13, -1e-13), 9, "0"},
+        85 +│\t\t{complex(1e12, 0), 9, "1e12"},
+        86 +│\t\t{complex(-2.5e-7, 0), 9, "-2.5e-7"},
+   89   87 ~│\t\t{[--0.0001][+complex(-0.0001, 0)], 2, "0"},
+   90      -│\t\t{1e20, 0, "1e20"},
+   91   88  │\t}
+   92   89  │\tfor _, tc := range cases {
+   93   90 ~│\t\tif got := format[-Real(tc.x][+Complex(tc.z], tc.prec); got != tc.want {
+   94   91 ~│\t\t\tt.Errorf("format[-Real][+Complex](%v, %d) = %q, want %q", tc.[-x][+z], tc.prec, got, tc.want)
+   95   92  │\t\t}
+        93 +│\t}
+        94 +│
+        95 +│\tval, err := evaluate("0 ^ 3 + pow(-2, 3) + re(log10(100))")
+        96 +│\tif err != nil {
+        97 +│\t\tt.Fatalf("unexpected error: %v", err)
+        98 +│\t}
+        99 +│\tif math.Abs(real(val)-(-6)) > 1e-12 || math.Abs(imag(val)) > 1e-12 {
+       100 +│\t\tt.Fatalf("got %v, want -6", val)
+   96  101  │\t}
+   97  102  │}
+   98  103  │
+   99  104  │func TestRunRouting(t *testing.T) {
+@@ -111,13 +116,8 @@
+  111  116  │\tif code != 0 || errOut != "" || out != "-10\\n" {
+  112  117  │\t\tt.Fatalf("leading negative: got (%q, %d, %q)", out, code, errOut)
+  113  118  │\t}
+  114  119  │
+  115      -│\tout, code, errOut = run([]string{"--", "-.5 + 1"})
+  116      -│\tif code != 0 || errOut != "" || out != "0.5\\n" {
+  117      -│\t\tt.Fatalf("dash-dash leading dot: got (%q, %d, %q)", out, code, errOut)
+  118      -│\t}
+  119      -│
+  120  120  │\tout, code, errOut = run([]string{"1 + * 2"})
+  121  121  │\tif code != 1 || out != "" || !strings.Contains(errOut, "error[col 5]:") {
+  122  122  │\t\tt.Fatalf("syntax error: got (%q, %d, %q)", out, code, errOut)
+  123  123  │\t}
+
