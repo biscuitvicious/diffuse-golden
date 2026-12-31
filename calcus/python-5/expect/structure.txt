@@ -1,0 +1,1909 @@
+=== python/Makefile ===
+@@ -5,15 +5,15 @@
+    5    5  │
+    6    6  │all: lint
+    7    7  │
+    8    8  │lint:
+    9    9 ~│\t$(PYTHON) -W error -m py_compile calcus.py [-test_]calcus[-.][+/*.py tests/*.]py
+   10   10  │
+   11   11  │unit:
+   12   12 ~│\t$(PYTHON) -W error -m unittest discover -s [-.][+tests] -p 'test_*.py' -v
+   13   13  │
+   14   14  │acceptance:
+   15   15 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-4][+5] -- $(SCRIPT)
+   16   16  │
+   17   17  │test: lint unit acceptance
+   18   18  │
+   19   19  │clean:
+
+=== python/README.md ===
+@@ -1,13 +1,25 @@
+    1    1  │# calcus (Python)
+    2    2  │
+    3    3 ~│[-Standard][+Modular standard]-library Python 3 implementation of `calcus` following `../SPEC.md`.
+         4 +│
+         5 +│## Layout
+         6 +│
+         7 +│- `calcus.py` — Thin executable entry point delegating to `calcus.cli.main`.
+         8 +│- `calcus/cli.py` — CLI flag parser (`--deg`, `--precision`, `--json`, `--help`, `--version`) and exit-code routing.
+         9 +│- `calcus/errors.py` — `CalcError` diagnostic formatter with optional 1-based UTF-8 byte columns.
+        10 +│- `calcus/value.py` — Immutable `Complex` value class and negative-zero/zero-snap normalization.
+        11 +│- `calcus/lexer.py` — Tokenizer with 1-based UTF-8 byte-column spans and imaginary literals.
+        12 +│- `calcus/ast_nodes.py` — Frozen dataclass AST nodes.
+        13 +│- `calcus/parser.py` — Recursive-descent AST builder.
+        14 +│- `calcus/math_ops.py` — Complex arithmetic, elementary, trigonometric, and hyperbolic math.
+        15 +│- `calcus/evaluator.py` — Built-in function dispatch table and AST evaluator.
+        16 +│- `calcus/formatter.py` — Canonical real, complex, and RFC-8259 JSON formatting.
+        17 +│- `tests/test_calcus.py` — Complementary `unittest` suite.
+    4   18  │
+    5   19  │## Test
+    6   20  │
+    7   21  │```sh
+    8   22  │make test
+    9   23  │```
+   10   24  │
+   11   25 ~│Stage: **[-4][+5]** — [-Full `Complex` value model, imaginary literals, principal-branch][+Complete specification with modular package architecture.]
+   12      -│complex elementary functions (`sqrt`, `abs`, `exp`, `ln`, `log10`, `^`),
+   13      -│`conj`/`re`/`im`/`arg`, and canonical complex formatting.
+
+=== python/calcus.py ===
+@@ -1,638 +1,7 @@
+    1    1  │#!/usr/bin/env python3
+    2      -│"""calcus - command-line arithmetic calculator (Stage 4)."""
+    3      -│
+    4      -│from __future__ import annotations
+    5      -│
+    6      -│import cmath
+    7      -│import math
+    8      -│import sys
+    9      -│from dataclasses import dataclass
+   10      -│from enum import Enum, auto
+   11      -│
+   12      -│ZERO_SNAP = 1e-12
+   13      -│DEFAULT_PRECISION = 9
+   14      -│
+   15      -│
+   16      -│class CalcError(Exception):
+   17      -│    """Lexical, syntax, or runtime evaluation error."""
+   18      -│
+   19      -│    def __init__(self, message: str, col: int | None = None) -> None:
+   20      -│        super().__init__(message)
+   21      -│        self.message = message
+   22      -│        self.col = col
+   23      -│
+   24      -│    def format_diagnostic(self) -> str:
+   25      -│        if self.col is not None:
+   26      -│            return f"error[col {self.col}]: {self.message}"
+   27      -│        return f"error: {self.message}"
+   28      -│
+   29      -│
+   30      -│def clear_neg_zero(x: float) -> float:
+   31      -│    """Normalize -0.0 to +0.0 without altering small non-zero values."""
+   32      -│    return 0.0 if x == 0.0 else x
+   33      -│
+   34      -│
+   35      -│def snap_zero(x: float) -> float:
+   36      -│    """Snap residual floating-point noise and -0.0 to exact +0.0."""
+   37      -│    return 0.0 if abs(x) < ZERO_SNAP else x
+   38      -│
+   39      -│
+   40      -│@dataclass(frozen=True, slots=True)
+   41      -│class Complex:
+   42      -│    """Immutable IEEE-754 complex value with branch-cut normalization."""
+   43      -│
+   44      -│    re: float
+   45      -│    im: float = 0.0
+   46      -│
+   47      -│    @classmethod
+   48      -│    def real(cls, x: float) -> Complex:
+   49      -│        return cls(clear_neg_zero(x), 0.0)
+   50      -│
+   51      -│    @classmethod
+   52      -│    def imag(cls, y: float) -> Complex:
+   53      -│        return cls(0.0, clear_neg_zero(y))
+   54      -│
+   55      -│    @classmethod
+   56      -│    def from_builtin(cls, z: complex) -> Complex:
+   57      -│        return cls(clear_neg_zero(z.real), clear_neg_zero(z.imag))
+   58      -│
+   59      -│    @property
+   60      -│    def is_real(self) -> bool:
+   61      -│        return abs(self.im) < ZERO_SNAP
+   62      -│
+   63      -│    def normalized(self) -> Complex:
+   64      -│        return Complex(clear_neg_zero(self.re), clear_neg_zero(self.im))
+   65      -│
+   66      -│    def snapped(self) -> Complex:
+   67      -│        return Complex(snap_zero(self.re), snap_zero(self.im))
+   68      -│
+   69      -│    def to_builtin(self) -> complex:
+   70      -│        n = self.normalized()
+   71      -│        return complex(n.re, n.im)
+   72      -│
+   73      -│    def __pos__(self) -> Complex:
+   74      -│        return self.normalized()
+   75      -│
+   76      -│    def __neg__(self) -> Complex:
+   77      -│        return Complex(clear_neg_zero(-self.re), clear_neg_zero(-self.im))
+   78      -│
+   79      -│    def __add__(self, other: Complex) -> Complex:
+   80      -│        return Complex(
+   81      -│            clear_neg_zero(self.re + other.re),
+   82      -│            clear_neg_zero(self.im + other.im),
+   83      -│        )
+   84      -│
+   85      -│    def __sub__(self, other: Complex) -> Complex:
+   86      -│        return Complex(
+   87      -│            clear_neg_zero(self.re - other.re),
+   88      -│            clear_neg_zero(self.im - other.im),
+   89      -│        )
+   90      -│
+   91      -│    def __mul__(self, other: Complex) -> Complex:
+   92      -│        re = self.re * other.re - self.im * other.im
+   93      -│        im = self.re * other.im + self.im * other.re
+   94      -│        return Complex(clear_neg_zero(re), clear_neg_zero(im))
+   95      -│
+   96      -│    def __truediv__(self, other: Complex) -> Complex:
+   97      -│        if other.re == 0.0 and other.im == 0.0:
+   98      -│            raise ZeroDivisionError("division by zero")
+   99      -│        z = self.to_builtin() / other.to_builtin()
+  100      -│        return Complex.from_builtin(z)
+  101      -│
+  102      -│
+  103      -│def require_finite(value: Complex, col: int | None = None) -> Complex:
+  104      -│    if not (math.isfinite(value.re) and math.isfinite(value.im)):
+  105      -│        raise CalcError("non-finite result", col)
+  106      -│    return value.normalized()
+  107      -│
+  108      -│
+  109      -│def require_real(value: Complex, op_name: str, col: int | None = None) -> float:
+  110      -│    require_finite(value, col)
+  111      -│    if not value.is_real:
+  112      -│        raise CalcError(f"{op_name} requires a real value", col)
+  113      -│    return clear_neg_zero(value.re)
+  114      -│
+  115      -│
+  116      -│class TokenKind(Enum):
+  117      -│    NUMBER = auto()
+  118      -│    IMAG = auto()
+  119      -│    IDENT = auto()
+  120      -│    PLUS = auto()
+  121      -│    MINUS = auto()
+  122      -│    STAR = auto()
+  123      -│    SLASH = auto()
+  124      -│    PERCENT = auto()
+  125      -│    CARET = auto()
+  126      -│    LPAREN = auto()
+  127      -│    RPAREN = auto()
+  128      -│    COMMA = auto()
+  129      -│    EOF = auto()
+  130      -│
+  131      -│
+  132      -│@dataclass(frozen=True, slots=True)
+  133      -│class Token:
+  134      -│    kind: TokenKind
+  135      -│    text: str
+  136      -│    col: int
+  137      -│
+  138      -│
+  139      -│_SINGLE_CHAR_TOKENS = {
+  140      -│    "+": TokenKind.PLUS,
+  141      -│    "-": TokenKind.MINUS,
+  142      -│    "*": TokenKind.STAR,
+  143      -│    "/": TokenKind.SLASH,
+  144      -│    "%": TokenKind.PERCENT,
+  145      -│    "^": TokenKind.CARET,
+  146      -│    "(": TokenKind.LPAREN,
+  147      -│    ")": TokenKind.RPAREN,
+  148      -│    ",": TokenKind.COMMA,
+  149      -│}
+  150      -│
+  151      -│
+  152      -│def _is_ident_start(ch: str) -> bool:
+  153      -│    return ch.isascii() and (ch.isalpha() or ch == "_")
+  154      -│
+  155      -│
+  156      -│def _is_ident_cont(ch: str) -> bool:
+  157      -│    return ch.isascii() and (ch.isalnum() or ch == "_")
+  158      -│
+  159      -│
+  160      -│class Lexer:
+  161      -│    """Tokenizer reporting 1-based UTF-8 byte columns and imaginary literals."""
+  162      -│
+  163      -│    def __init__(self, text: str) -> None:
+  164      -│        self._text = text
+  165      -│        self._pos = 0
+  166      -│        self._byte_col = 1
+  167      -│
+  168      -│    def _advance(self) -> str:
+  169      -│        ch = self._text[self._pos]
+  170      -│        self._pos += 1
+  171      -│        self._byte_col += len(ch.encode("utf-8"))
+  172      -│        return ch
+  173      -│
+  174      -│    def _skip_ws(self) -> None:
+  175      -│        while self._pos < len(self._text) and self._text[self._pos] in " \\t\\n\\r":
+  176      -│            self._advance()
+  177      -│
+  178      -│    def _scan_number(self, col: int) -> Token:
+  179      -│        start = self._pos
+  180      -│        saw_digits = False
+  181      -│        while (
+  182      -│            self._pos < len(self._text)
+  183      -│            and self._text[self._pos].isascii()
+  184      -│            and self._text[self._pos].isdigit()
+  185      -│        ):
+  186      -│            saw_digits = True
+  187      -│            self._advance()
+  188      -│        if self._pos < len(self._text) and self._text[self._pos] == ".":
+  189      -│            self._advance()
+  190      -│            while (
+  191      -│                self._pos < len(self._text)
+  192      -│                and self._text[self._pos].isascii()
+  193      -│                and self._text[self._pos].isdigit()
+  194      -│            ):
+  195      -│                saw_digits = True
+  196      -│                self._advance()
+  197      -│        if not saw_digits:
+  198      -│            raise CalcError("invalid number literal", col)
+  199      -│        if self._pos < len(self._text) and self._text[self._pos] in "eE":
+  200      -│            self._advance()
+  201      -│            if self._pos < len(self._text) and self._text[self._pos] in "+-":
+  202      -│                self._advance()
+  203      -│            exp_start = self._pos
+  204      -│            while (
+  205      -│                self._pos < len(self._text)
+  206      -│                and self._text[self._pos].isascii()
+  207      -│                and self._text[self._pos].isdigit()
+  208      -│            ):
+  209      -│                self._advance()
+  210      -│            if self._pos == exp_start:
+  211      -│                raise CalcError("invalid exponent in number literal", col)
+  212      -│        if self._pos < len(self._text) and self._text[self._pos] == "i":
+  213      -│            next_pos = self._pos + 1
+  214      -│            if next_pos >= len(self._text) or not _is_ident_cont(self._text[next_pos]):
+  215      -│                num_text = self._text[start : self._pos]
+  216      -│                self._advance()
+  217      -│                return Token(TokenKind.IMAG, num_text, col)
+  218      -│        return Token(TokenKind.NUMBER, self._text[start : self._pos], col)
+  219      -│
+  220      -│    def _scan_ident(self, col: int) -> Token:
+  221      -│        start = self._pos
+  222      -│        while self._pos < len(self._text) and _is_ident_cont(self._text[self._pos]):
+  223      -│            self._advance()
+  224      -│        return Token(TokenKind.IDENT, self._text[start : self._pos], col)
+  225      -│
+  226      -│    def tokenize(self) -> list[Token]:
+  227      -│        tokens: list[Token] = []
+  228      -│        while True:
+  229      -│            self._skip_ws()
+  230      -│            if self._pos >= len(self._text):
+  231      -│                tokens.append(Token(TokenKind.EOF, "", self._byte_col))
+  232      -│                return tokens
+  233      -│            col = self._byte_col
+  234      -│            ch = self._text[self._pos]
+  235      -│            if (ch.isascii() and ch.isdigit()) or ch == ".":
+  236      -│                tokens.append(self._scan_number(col))
+  237      -│            elif _is_ident_start(ch):
+  238      -│                tokens.append(self._scan_ident(col))
+  239      -│            elif (kind := _SINGLE_CHAR_TOKENS.get(ch)) is not None:
+  240      -│                self._advance()
+  241      -│                tokens.append(Token(kind, ch, col))
+  242      -│            else:
+  243      -│                raise CalcError(f"unexpected character {ch!r}", col)
+  244      -│
+  245      -│
+  246      -│@dataclass(frozen=True, slots=True)
+  247      -│class NumberLit:
+  248      -│    value: float
+  249      -│    col: int
+  250      -│
+  251      -│
+  252      -│@dataclass(frozen=True, slots=True)
+  253      -│class ImagLit:
+  254      -│    value: float
+  255      -│    col: int
+  256      -│
+  257      -│
+  258      -│@dataclass(frozen=True, slots=True)
+  259      -│class IdentRef:
+  260      -│    name: str
+  261      -│    col: int
+  262      -│
+  263      -│
+  264      -│@dataclass(frozen=True, slots=True)
+  265      -│class UnaryOp:
+  266      -│    op: str
+  267      -│    operand: Expr
+  268      -│    col: int
+  269      -│
+  270      -│
+  271      -│@dataclass(frozen=True, slots=True)
+  272      -│class BinaryOp:
+  273      -│    op: str
+  274      -│    left: Expr
+  275      -│    right: Expr
+  276      -│    col: int
+  277      -│
+  278      -│
+  279      -│@dataclass(frozen=True, slots=True)
+  280      -│class CallExpr:
+  281      -│    name: str
+  282      -│    args: tuple[Expr, ...]
+  283      -│    col: int
+  284      -│
+  285      -│
+  286      -│type Expr = NumberLit | ImagLit | IdentRef | UnaryOp | BinaryOp | CallExpr
+  287      -│
+  288      -│
+  289      -│def round_half_away(x: float) -> float:
+  290      -│    """Round to nearest integer, breaking half ties away from zero."""
+  291      -│    return math.floor(x + 0.5) if x >= 0.0 else math.ceil(x - 0.5)
+  292      -│
+  293      -│
+  294      -│def sqrt_complex(z: Complex, col: int) -> Complex:
+  295      -│    if z.is_real and z.re >= 0.0:
+  296      -│        return Complex.real(math.sqrt(z.re))
+  297      -│    return require_finite(Complex.from_builtin(cmath.sqrt(z.to_builtin())), col)
+  298      -│
+  299      -│
+  300      -│def exp_complex(z: Complex, col: int) -> Complex:
+  301      -│    try:
+  302      -│        return require_finite(Complex.from_builtin(cmath.exp(z.to_builtin())), col)
+  303      -│    except OverflowError as exc:
+  304      -│        raise CalcError(f"exp overflow: {exc}", col) from exc
+  305      -│
+  306      -│
+  307      -│def ln_complex(z: Complex, col: int) -> Complex:
+  308      -│    if z.re == 0.0 and z.im == 0.0:
+  309      -│        raise CalcError("ln domain error: input cannot be zero", col)
+  310      -│    return require_finite(Complex.from_builtin(cmath.log(z.to_builtin())), col)
+  311      -│
+  312      -│
+  313      -│def log10_complex(z: Complex, col: int) -> Complex:
+  314      -│    if z.re == 0.0 and z.im == 0.0:
+  315      -│        raise CalcError("log10 domain error: input cannot be zero", col)
+  316      -│    return require_finite(ln_complex(z, col) / Complex.real(math.log(10.0)), col)
+  317      -│
+  318      -│
+  319      -│def pow_complex(base: Complex, exp: Complex, col: int) -> Complex:
+  320      -│    if base.re == 0.0 and base.im == 0.0:
+  321      -│        if exp.re == 0.0 and exp.im == 0.0:
+  322      -│            return Complex.real(1.0)
+  323      -│        if exp.re < 0.0 or (exp.re == 0.0 and exp.im != 0.0):
+  324      -│            raise CalcError("0 cannot be raised to a negative or imaginary power", col)
+  325      -│        return Complex.real(0.0)
+  326      -│    try:
+  327      -│        if base.is_real and exp.is_real:
+  328      -│            if base.re > 0.0 or exp.re.is_integer():
+  329      -│                return require_finite(Complex.real(math.pow(base.re, exp.re)), col)
+  330      -│        z = cmath.exp(exp.to_builtin() * cmath.log(base.to_builtin()))
+  331      -│        return require_finite(Complex.from_builtin(z), col)
+  332      -│    except (OverflowError, ValueError) as exc:
+  333      -│        raise CalcError(f"power error: {exc}", col) from exc
+  334      -│
+  335      -│
+  336      -│def format_real(value: float, precision: int = DEFAULT_PRECISION) -> str:
+  337      -│    """Format a finite float according to the canonical calcus rules."""
+  338      -│    if not math.isfinite(value):
+  339      -│        raise CalcError("non-finite result")
+  340      -│    x = snap_zero(value)
+  341      -│    if x == 0.0:
+  342      -│        return "0"
+  343      -│    ax = abs(x)
+  344      -│    if 1e-6 <= ax < 1e12:
+  345      -│        text = f"{x:.{precision}f}"
+  346      -│        if "." in text:
+  347      -│            text = text.rstrip("0").rstrip(".")
+  348      -│        return "0" if text == "-0" else text
+  349      -│    text = f"{x:.{precision}e}"
+  350      -│    mantissa, exp = text.split("e")
+  351      -│    if "." in mantissa:
+  352      -│        mantissa = mantissa.rstrip("0").rstrip(".")
+  353      -│    sign = "-" if exp.startswith("-") else ""
+  354      -│    digits = exp[1:].lstrip("0") or "0"
+  355      -│    return f"{mantissa}e{sign}{digits}"
+  356      -│
+  357      -│
+  358      -│def format_complex(value: Complex, precision: int = DEFAULT_PRECISION) -> str:
+  359      -│    """Format a complex value according to the canonical Stage 4 rules."""
+  360      -│    require_finite(value)
+  361      -│    z = value.snapped()
+  362      -│    if z.im == 0.0:
+  363      -│        return format_real(z.re, precision)
+  364      -│    if z.re == 0.0:
+  365      -│        if abs(z.im - 1.0) < ZERO_SNAP:
+  366      -│            return "i"
+  367      -│        if abs(z.im + 1.0) < ZERO_SNAP:
+  368      -│            return "-i"
+  369      -│        return f"{format_real(z.im, precision)}i"
+  370      -│    sign = "+" if z.im > 0.0 else "-"
+  371      -│    aim = abs(z.im)
+  372      -│    mag = "i" if abs(aim - 1.0) < ZERO_SNAP else f"{format_real(aim, precision)}i"
+  373      -│    return f"{format_real(z.re, precision)} {sign} {mag}"
+  374      -│
+  375      -│
+  376      -│class Parser:
+  377      -│    """Recursive-descent parser building an explicit AST."""
+  378      -│
+  379      -│    def __init__(self, tokens: list[Token]) -> None:
+  380      -│        self._tokens = tokens
+  381      -│        self._pos = 0
+  382      -│
+  383      -│    def _peek(self) -> Token:
+  384      -│        return self._tokens[self._pos]
+  385      -│
+  386      -│    def _advance(self) -> Token:
+  387      -│        tok = self._tokens[self._pos]
+  388      -│        self._pos += 1
+  389      -│        return tok
+  390      -│
+  391      -│    def parse_all(self) -> Expr:
+  392      -│        if self._peek().kind == TokenKind.EOF:
+  393      -│            raise CalcError("empty expression", self._peek().col)
+  394      -│        expr = self._parse_expr()
+  395      -│        tok = self._peek()
+  396      -│        if tok.kind != TokenKind.EOF:
+  397      -│            raise CalcError(f"unexpected token {tok.text!r}", tok.col)
+  398      -│        return expr
+  399      -│
+  400      -│    def _parse_expr(self) -> Expr:
+  401      -│        left = self._parse_term()
+  402      -│        while self._peek().kind in (TokenKind.PLUS, TokenKind.MINUS):
+  403      -│            op = self._advance()
+  404      -│            right = self._parse_term()
+  405      -│            left = BinaryOp(op.text, left, right, op.col)
+  406      -│        return left
+  407      -│
+  408      -│    def _parse_term(self) -> Expr:
+  409      -│        left = self._parse_unary()
+  410      -│        while self._peek().kind in (TokenKind.STAR, TokenKind.SLASH, TokenKind.PERCENT):
+  411      -│            op = self._advance()
+  412      -│            right = self._parse_unary()
+  413      -│            left = BinaryOp(op.text, left, right, op.col)
+  414      -│        return left
+  415      -│
+  416      -│    def _parse_unary(self) -> Expr:
+  417      -│        tok = self._peek()
+  418      -│        if tok.kind in (TokenKind.PLUS, TokenKind.MINUS):
+  419      -│            self._advance()
+  420      -│            return UnaryOp(tok.text, self._parse_unary(), tok.col)
+  421      -│        return self._parse_power()
+  422      -│
+  423      -│    def _parse_power(self) -> Expr:
+  424      -│        base = self._parse_primary()
+  425      -│        if self._peek().kind == TokenKind.CARET:
+  426      -│            op = self._advance()
+  427      -│            exponent = self._parse_unary()
+  428      -│            return BinaryOp(op.text, base, exponent, op.col)
+  429      -│        return base
+  430      -│
+  431      -│    def _parse_call_args(self) -> tuple[Expr, ...]:
+  432      -│        self._advance()  # '('
+  433      -│        args: list[Expr] = []
+  434      -│        if self._peek().kind == TokenKind.RPAREN:
+  435      -│            self._advance()
+  436      -│            return ()
+  437      -│        while True:
+  438      -│            args.append(self._parse_expr())
+  439      -│            tok = self._peek()
+  440      -│            if tok.kind == TokenKind.COMMA:
+  441      -│                self._advance()
+  442      -│                continue
+  443      -│            if tok.kind == TokenKind.RPAREN:
+  444      -│                self._advance()
+  445      -│                return tuple(args)
+  446      -│            raise CalcError("expected ',' or ')' in function call", tok.col)
+  447      -│
+  448      -│    def _parse_primary(self) -> Expr:
+  449      -│        tok = self._peek()
+  450      -│        if tok.kind == TokenKind.NUMBER:
+  451      -│            self._advance()
+  452      -│            val = float(tok.text)
+  453      -│            if not math.isfinite(val):
+  454      -│                raise CalcError("non-finite number literal", tok.col)
+  455      -│            return NumberLit(val, tok.col)
+  456      -│        if tok.kind == TokenKind.IMAG:
+  457      -│            self._advance()
+  458      -│            val = float(tok.text)
+  459      -│            if not math.isfinite(val):
+  460      -│                raise CalcError("non-finite imaginary literal", tok.col)
+  461      -│            return ImagLit(val, tok.col)
+  462      -│        if tok.kind == TokenKind.IDENT:
+  463      -│            self._advance()
+  464      -│            if self._peek().kind == TokenKind.LPAREN:
+  465      -│                return CallExpr(tok.text, self._parse_call_args(), tok.col)
+  466      -│            return IdentRef(tok.text, tok.col)
+  467      -│        if tok.kind == TokenKind.LPAREN:
+  468      -│            self._advance()
+  469      -│            expr = self._parse_expr()
+  470      -│            closing = self._peek()
+  471      -│            if closing.kind != TokenKind.RPAREN:
+  472      -│                raise CalcError("unmatched '('; expected ')'", closing.col)
+  473      -│            self._advance()
+  474      -│            return expr
+  475      -│        if tok.kind == TokenKind.EOF:
+  476      -│            raise CalcError("unexpected end of expression", tok.col)
+  477      -│        raise CalcError(f"unexpected token {tok.text!r}", tok.col)
+  478      -│
+  479      -│
+  480      -│CONSTANTS: dict[str, Complex] = {
+  481      -│    "pi": Complex.real(math.pi),
+  482      -│    "e": Complex.real(math.e),
+  483      -│    "tau": Complex.real(math.tau),
+  484      -│    "i": Complex.imag(1.0),
+  485      -│}
+  486      -│
+  487      -│_UNARY_FUNCS = (
+  488      -│    "sqrt",
+  489      -│    "abs",
+  490      -│    "floor",
+  491      -│    "ceil",
+  492      -│    "round",
+  493      -│    "ln",
+  494      -│    "log10",
+  495      -│    "exp",
+  496      -│    "conj",
+  497      -│    "re",
+  498      -│    "im",
+  499      -│    "arg",
+  500      -│)
+  501      -│
+  502      -│
+  503      -│def _eval_call(expr: CallExpr) -> Complex:
+  504      -│    name = expr.name
+  505      -│    args = [eval_expr(arg) for arg in expr.args]
+  506      -│    if name in _UNARY_FUNCS:
+  507      -│        if len(args) != 1:
+  508      -│            raise CalcError(
+  509      -│                f"function {name!r} expects 1 argument, got {len(args)}",
+  510      -│                expr.col,
+  511      -│            )
+  512      -│        z = args[0].normalized()
+  513      -│        if name == "sqrt":
+  514      -│            return sqrt_complex(z, expr.col)
+  515      -│        if name == "abs":
+  516      -│            return Complex.real(math.hypot(z.re, z.im))
+  517      -│        if name == "floor":
+  518      -│            return Complex.real(float(math.floor(require_real(z, name, expr.col))))
+  519      -│        if name == "ceil":
+  520      -│            return Complex.real(float(math.ceil(require_real(z, name, expr.col))))
+  521      -│        if name == "round":
+  522      -│            return Complex.real(round_half_away(require_real(z, name, expr.col)))
+  523      -│        if name == "ln":
+  524      -│            return ln_complex(z, expr.col)
+  525      -│        if name == "log10":
+  526      -│            return log10_complex(z, expr.col)
+  527      -│        if name == "exp":
+  528      -│            return exp_complex(z, expr.col)
+  529      -│        if name == "conj":
+  530      -│            return Complex(z.re, clear_neg_zero(-z.im))
+  531      -│        if name == "re":
+  532      -│            return Complex.real(z.re)
+  533      -│        if name == "im":
+  534      -│            return Complex.real(z.im)
+  535      -│        return Complex.real(math.atan2(z.im, z.re))
+  536      -│
+  537      -│    if name in ("min", "max", "pow"):
+  538      -│        if len(args) != 2:
+  539      -│            raise CalcError(
+  540      -│                f"function {name!r} expects 2 arguments, got {len(args)}",
+  541      -│                expr.col,
+  542      -│            )
+  543      -│        a, b = args
+  544      -│        if name == "min":
+  545      -│            return Complex.real(
+  546      -│                min(require_real(a, name, expr.col), require_real(b, name, expr.col))
+  547      -│            )
+  548      -│        if name == "max":
+  549      -│            return Complex.real(
+  550      -│                max(require_real(a, name, expr.col), require_real(b, name, expr.col))
+  551      -│            )
+  552      -│        return pow_complex(a, b, expr.col)
+  553      -│
+  554      -│    raise CalcError(f"unknown function {name!r}", expr.col)
+  555      -│
+  556      -│
+  557      -│def eval_expr(expr: Expr) -> Complex:
+  558      -│    """Evaluate a Stage 4 AST node."""
+  559      -│    match expr:
+  560      -│        case NumberLit(value=value):
+  561      -│            return Complex.real(value)
+  562      -│        case ImagLit(value=value):
+  563      -│            return Complex.imag(value)
+  564      -│        case IdentRef(name=name, col=col):
+  565      -│            if (val := CONSTANTS.get(name)) is not None:
+  566      -│                return val
+  567      -│            raise CalcError(f"unknown identifier {name!r}", col)
+  568      -│        case UnaryOp(op=op, operand=operand):
+  569      -│            val = eval_expr(operand)
+  570      -│            return +val if op == "+" else -val
+  571      -│        case BinaryOp(op=op, left=left, right=right, col=col):
+  572      -│            a = eval_expr(left)
+  573      -│            b = eval_expr(right)
+  574      -│            if op == "+":
+  575      -│                return require_finite(a + b, col)
+  576      -│            if op == "-":
+  577      -│                return require_finite(a - b, col)
+  578      -│            if op == "*":
+  579      -│                return require_finite(a * b, col)
+  580      -│            if op == "/":
+  581      -│                try:
+  582      -│                    return require_finite(a / b, col)
+  583      -│                except ZeroDivisionError as exc:
+  584      -│                    raise CalcError("division by zero", col) from exc
+  585      -│            if op == "%":
+  586      -│                ra = require_real(a, "%", col)
+  587      -│                rb = require_real(b, "%", col)
+  588      -│                if rb == 0.0:
+  589      -│                    raise CalcError("modulo by zero", col)
+  590      -│                return require_finite(Complex.real(math.fmod(ra, rb)), col)
+  591      -│            return pow_complex(a, b, col)
+  592      -│        case CallExpr():
+  593      -│            return _eval_call(expr)
+  594      -│
+  595      -│
+  596      -│def evaluate(expr: str) -> Complex:
+  597      -│    """Evaluate a Stage 4 expression."""
+  598      -│    ast = Parser(Lexer(expr).tokenize()).parse_all()
+  599      -│    return require_finite(eval_expr(ast))
+  600      -│
+  601      -│
+  602      -│def _extract_expr(argv: list[str]) -> str | None:
+  603      -│    if "--" in argv:
+  604      -│        sep = argv.index("--")
+  605      -│        if sep > 0:
+  606      -│            raise SystemExit(f"error: unknown option {argv[0]!r}")
+  607      -│        parts = argv[sep + 1 :]
+  608      -│    else:
+  609      -│        for arg in argv:
+  610      -│            if arg.startswith("-") and len(arg) > 1 and arg[1] not in "0123456789.":
+  611      -│                raise SystemExit(f"error: unknown option {arg!r}")
+  612      -│        parts = argv
+  613      -│    if not parts:
+  614      -│        return None
+  615      -│    return " ".join(parts)
+  616      -│
+  617      -│
+  618      -│def main(argv: list[str] | None = None) -> int:
+  619      -│    args = sys.argv[1:] if argv is None else argv
+  620      -│    try:
+  621      -│        expr = _extract_expr(args)
+  622      -│    except SystemExit as exc:
+  623      -│        print(exc, file=sys.stderr)
+  624      -│        return 2
+  625      -│    if expr is None:
+  626      -│        print("usage: calcus [--] <expr>...", file=sys.stderr)
+  627      -│        return 2
+  628      -│    try:
+  629      -│        result = evaluate(expr)
+  630      -│        print(format_complex(result))
+  631      -│    except CalcError as exc:
+  632      -│        print(exc.format_diagnostic(), file=sys.stderr)
+  633      -│        return 1
+  634      -│    return 0
+         2 +│"""Executable entry point for calcus."""
+  635    3  │
+         4 +│from calcus.cli import main
+  636    5  │
+  637    6  │if __name__ == "__main__":
+  638    7  │    raise SystemExit(main())
+
+=== python/calcus/__init__.py ===
+@@ -1,0 +1,19 @@
+         1 +│"""calcus - standard-library arithmetic and scientific expression calculator."""
+         2 +│
+         3 +│from .errors import CalcError
+         4 +│from .evaluator import Options, evaluate
+         5 +│from .formatter import format_complex, format_json, format_real
+         6 +│from .value import Complex
+         7 +│
+         8 +│VERSION = "0.1.0"
+         9 +│
+        10 +│__all__ = [
+        11 +│    "CalcError",
+        12 +│    "Complex",
+        13 +│    "Options",
+        14 +│    "VERSION",
+        15 +│    "evaluate",
+        16 +│    "format_complex",
+        17 +│    "format_json",
+        18 +│    "format_real",
+        19 +│]
+
+=== python/calcus/ast_nodes.py ===
+@@ -1,0 +1,48 @@
+         1 +│"""Immutable AST node definitions for parsed calcus expressions."""
+         2 +│
+         3 +│from __future__ import annotations
+         4 +│
+         5 +│from dataclasses import dataclass
+         6 +│
+         7 +│
+         8 +│@dataclass(frozen=True, slots=True)
+         9 +│class NumberLit:
+        10 +│    value: float
+        11 +│    col: int
+        12 +│
+        13 +│
+        14 +│@dataclass(frozen=True, slots=True)
+        15 +│class ImagLit:
+        16 +│    value: float
+        17 +│    col: int
+        18 +│
+        19 +│
+        20 +│@dataclass(frozen=True, slots=True)
+        21 +│class IdentRef:
+        22 +│    name: str
+        23 +│    col: int
+        24 +│
+        25 +│
+        26 +│@dataclass(frozen=True, slots=True)
+        27 +│class UnaryOp:
+        28 +│    op: str
+        29 +│    operand: Expr
+        30 +│    col: int
+        31 +│
+        32 +│
+        33 +│@dataclass(frozen=True, slots=True)
+        34 +│class BinaryOp:
+        35 +│    op: str
+        36 +│    left: Expr
+        37 +│    right: Expr
+        38 +│    col: int
+        39 +│
+        40 +│
+        41 +│@dataclass(frozen=True, slots=True)
+        42 +│class CallExpr:
+        43 +│    name: str
+        44 +│    args: tuple[Expr, ...]
+        45 +│    col: int
+        46 +│
+        47 +│
+        48 +│type Expr = NumberLit | ImagLit | IdentRef | UnaryOp | BinaryOp | CallExpr
+
+=== python/calcus/cli.py ===
+@@ -1,0 +1,103 @@
+         1 +│"""Command-line interface and exit-code routing for calcus."""
+         2 +│
+         3 +│from __future__ import annotations
+         4 +│
+         5 +│import sys
+         6 +│
+         7 +│from . import VERSION
+         8 +│from .errors import CalcError
+         9 +│from .evaluator import Options, evaluate
+        10 +│from .formatter import DEFAULT_PRECISION, format_complex, format_json
+        11 +│
+        12 +│USAGE = """\\
+        13 +│usage: calcus [OPTIONS] [--] <EXPR>...
+        14 +│
+        15 +│options:
+        16 +│  --deg              Use degrees for real trig inputs and inverse/arg outputs
+        17 +│  --precision <N>    Decimal precision in 0..=15 (default 9)
+        18 +│  --json             Emit a single-line JSON object
+        19 +│  --help, -h         Print this help text and exit
+        20 +│  --version, -V      Print version information and exit"""
+        21 +│
+        22 +│
+        23 +│def _parse_precision(raw: str) -> int:
+        24 +│    try:
+        25 +│        value = int(raw, 10)
+        26 +│    except ValueError as exc:
+        27 +│        raise ValueError(f"invalid precision {raw!r}: expected integer 0..=15") from exc
+        28 +│    if not 0 <= value <= 15:
+        29 +│        raise ValueError(f"precision {value} out of range: expected 0..=15")
+        30 +│    return value
+        31 +│
+        32 +│
+        33 +│def parse_cli_args(argv: list[str]) -> tuple[Options, str | None, str | None]:
+        34 +│    """Parse CLI arguments.
+        35 +│
+        36 +│    Returns `(options, expr_or_none, immediate_stdout_message)`. Raises
+        37 +│    `ValueError` for CLI usage errors (exit code 2).
+        38 +│    """
+        39 +│    deg = False
+        40 +│    precision = DEFAULT_PRECISION
+        41 +│    json_output = False
+        42 +│    parts: list[str] = []
+        43 +│    i = 0
+        44 +│    while i < len(argv):
+        45 +│        arg = argv[i]
+        46 +│        if arg == "--":
+        47 +│            parts.extend(argv[i + 1 :])
+        48 +│            break
+        49 +│        if arg in ("--help", "-h"):
+        50 +│            return Options(deg, precision, json_output), None, USAGE
+        51 +│        if arg in ("--version", "-V"):
+        52 +│            return Options(deg, precision, json_output), None, f"calcus {VERSION}"
+        53 +│        if arg == "--deg":
+        54 +│            deg = True
+        55 +│        elif arg == "--json":
+        56 +│            json_output = True
+        57 +│        elif arg == "--precision":
+        58 +│            if i + 1 >= len(argv):
+        59 +│                raise ValueError("missing value for --precision")
+        60 +│            i += 1
+        61 +│            precision = _parse_precision(argv[i])
+        62 +│        elif arg.startswith("--precision="):
+        63 +│            precision = _parse_precision(arg.split("=", 1)[1])
+        64 +│        elif arg.startswith("-") and len(arg) > 1 and arg[1] not in "0123456789.":
+        65 +│            raise ValueError(f"unknown option {arg!r}")
+        66 +│        else:
+        67 +│            parts.append(arg)
+        68 +│        i += 1
+        69 +│
+        70 +│    options = Options(deg=deg, precision=precision, json_output=json_output)
+        71 +│    if not parts:
+        72 +│        return options, None, None
+        73 +│    return options, " ".join(parts), None
+        74 +│
+        75 +│
+        76 +│def run(argv: list[str]) -> int:
+        77 +│    """Execute calcus for `argv` and return its process exit code."""
+        78 +│    try:
+        79 +│        options, expr, message = parse_cli_args(argv)
+        80 +│    except ValueError as exc:
+        81 +│        print(f"error: {exc}", file=sys.stderr)
+        82 +│        return 2
+        83 +│    if message is not None:
+        84 +│        print(message)
+        85 +│        return 0
+        86 +│    if expr is None:
+        87 +│        print(USAGE, file=sys.stderr)
+        88 +│        return 2
+        89 +│    try:
+        90 +│        result = evaluate(expr, options)
+        91 +│        if options.json_output:
+        92 +│            print(format_json(expr, result, options.precision))
+        93 +│        else:
+        94 +│            print(format_complex(result, options.precision))
+        95 +│    except CalcError as exc:
+        96 +│        print(exc.format_diagnostic(), file=sys.stderr)
+        97 +│        return 1
+        98 +│    return 0
+        99 +│
+       100 +│
+       101 +│def main(argv: list[str] | None = None) -> int:
+       102 +│    """Process entry point."""
+       103 +│    return run(sys.argv[1:] if argv is None else argv)
+
+=== python/calcus/errors.py ===
+@@ -1,0 +1,18 @@
+         1 +│"""Diagnostic error type with optional 1-based UTF-8 byte column."""
+         2 +│
+         3 +│from __future__ import annotations
+         4 +│
+         5 +│
+         6 +│class CalcError(Exception):
+         7 +│    """Lexical, syntax, or runtime evaluation error."""
+         8 +│
+         9 +│    def __init__(self, message: str, col: int | None = None) -> None:
+        10 +│        super().__init__(message)
+        11 +│        self.message = message
+        12 +│        self.col = col
+        13 +│
+        14 +│    def format_diagnostic(self) -> str:
+        15 +│        """Render the canonical single-line stderr diagnostic."""
+        16 +│        if self.col is not None:
+        17 +│            return f"error[col {self.col}]: {self.message}"
+        18 +│        return f"error: {self.message}"
+
+=== python/calcus/evaluator.py ===
+@@ -1,0 +1,158 @@
+         1 +│"""AST evaluator and built-in function dispatch table."""
+         2 +│
+         3 +│from __future__ import annotations
+         4 +│
+         5 +│import math
+         6 +│from dataclasses import dataclass
+         7 +│from typing import Callable
+         8 +│
+         9 +│from .ast_nodes import BinaryOp, CallExpr, Expr, IdentRef, ImagLit, NumberLit, UnaryOp
+        10 +│from .errors import CalcError
+        11 +│from .lexer import Lexer
+        12 +│from .math_ops import (
+        13 +│    acos_complex,
+        14 +│    arg_complex,
+        15 +│    asin_complex,
+        16 +│    atan2_real,
+        17 +│    atan_complex,
+        18 +│    cos_complex,
+        19 +│    cosh_complex,
+        20 +│    exp_complex,
+        21 +│    ln_complex,
+        22 +│    log10_complex,
+        23 +│    pow_complex,
+        24 +│    round_half_away,
+        25 +│    sin_complex,
+        26 +│    sinh_complex,
+        27 +│    sqrt_complex,
+        28 +│    tan_complex,
+        29 +│    tanh_complex,
+        30 +│)
+        31 +│from .parser import Parser
+        32 +│from .value import Complex, clear_neg_zero, require_finite, require_real
+        33 +│
+        34 +│type BuiltinFn = Callable[[list[Complex], Options, int], Complex]
+        35 +│
+        36 +│
+        37 +│@dataclass(frozen=True, slots=True)
+        38 +│class Options:
+        39 +│    """Evaluation and formatting options supplied by the caller or CLI."""
+        40 +│
+        41 +│    deg: bool = False
+        42 +│    precision: int = 9
+        43 +│    json_output: bool = False
+        44 +│
+        45 +│
+        46 +│@dataclass(frozen=True, slots=True)
+        47 +│class BuiltinSpec:
+        48 +│    """Arity metadata and implementation callback for a built-in function."""
+        49 +│
+        50 +│    arity: int
+        51 +│    func: BuiltinFn
+        52 +│
+        53 +│
+        54 +│CONSTANTS: dict[str, Complex] = {
+        55 +│    "pi": Complex.real(math.pi),
+        56 +│    "e": Complex.real(math.e),
+        57 +│    "tau": Complex.real(math.tau),
+        58 +│    "i": Complex.imag(1.0),
+        59 +│}
+        60 +│
+        61 +│BUILTINS: dict[str, BuiltinSpec] = {
+        62 +│    "sqrt": BuiltinSpec(1, lambda a, _o, c: sqrt_complex(a[0], c)),
+        63 +│    "abs": BuiltinSpec(1, lambda a, _o, _c: Complex.real(math.hypot(a[0].re, a[0].im))),
+        64 +│    "floor": BuiltinSpec(
+        65 +│        1, lambda a, _o, c: Complex.real(float(math.floor(require_real(a[0], "floor", c))))
+        66 +│    ),
+        67 +│    "ceil": BuiltinSpec(
+        68 +│        1, lambda a, _o, c: Complex.real(float(math.ceil(require_real(a[0], "ceil", c))))
+        69 +│    ),
+        70 +│    "round": BuiltinSpec(
+        71 +│        1, lambda a, _o, c: Complex.real(round_half_away(require_real(a[0], "round", c)))
+        72 +│    ),
+        73 +│    "ln": BuiltinSpec(1, lambda a, _o, c: ln_complex(a[0], c)),
+        74 +│    "log10": BuiltinSpec(1, lambda a, _o, c: log10_complex(a[0], c)),
+        75 +│    "exp": BuiltinSpec(1, lambda a, _o, c: exp_complex(a[0], c)),
+        76 +│    "conj": BuiltinSpec(1, lambda a, _o, _c: Complex(a[0].re, clear_neg_zero(-a[0].im))),
+        77 +│    "re": BuiltinSpec(1, lambda a, _o, _c: Complex.real(a[0].re)),
+        78 +│    "im": BuiltinSpec(1, lambda a, _o, _c: Complex.real(a[0].im)),
+        79 +│    "arg": BuiltinSpec(1, lambda a, o, _c: arg_complex(a[0], o.deg)),
+        80 +│    "sin": BuiltinSpec(1, lambda a, o, c: sin_complex(a[0], o.deg, c)),
+        81 +│    "cos": BuiltinSpec(1, lambda a, o, c: cos_complex(a[0], o.deg, c)),
+        82 +│    "tan": BuiltinSpec(1, lambda a, o, c: tan_complex(a[0], o.deg, c)),
+        83 +│    "asin": BuiltinSpec(1, lambda a, o, c: asin_complex(a[0], o.deg, c)),
+        84 +│    "acos": BuiltinSpec(1, lambda a, o, c: acos_complex(a[0], o.deg, c)),
+        85 +│    "atan": BuiltinSpec(1, lambda a, o, c: atan_complex(a[0], o.deg, c)),
+        86 +│    "sinh": BuiltinSpec(1, lambda a, _o, c: sinh_complex(a[0], c)),
+        87 +│    "cosh": BuiltinSpec(1, lambda a, _o, c: cosh_complex(a[0], c)),
+        88 +│    "tanh": BuiltinSpec(1, lambda a, _o, c: tanh_complex(a[0], c)),
+        89 +│    "min": BuiltinSpec(
+        90 +│        2,
+        91 +│        lambda a, _o, c: Complex.real(
+        92 +│            min(require_real(a[0], "min", c), require_real(a[1], "min", c))
+        93 +│        ),
+        94 +│    ),
+        95 +│    "max": BuiltinSpec(
+        96 +│        2,
+        97 +│        lambda a, _o, c: Complex.real(
+        98 +│            max(require_real(a[0], "max", c), require_real(a[1], "max", c))
+        99 +│        ),
+       100 +│    ),
+       101 +│    "pow": BuiltinSpec(2, lambda a, _o, c: pow_complex(a[0], a[1], c)),
+       102 +│    "atan2": BuiltinSpec(2, lambda a, o, c: atan2_real(a[0], a[1], o.deg, c)),
+       103 +│}
+       104 +│
+       105 +│
+       106 +│def eval_expr(expr: Expr, options: Options) -> Complex:
+       107 +│    """Evaluate a parsed AST node under `options`."""
+       108 +│    match expr:
+       109 +│        case NumberLit(value=value):
+       110 +│            return Complex.real(value)
+       111 +│        case ImagLit(value=value):
+       112 +│            return Complex.imag(value)
+       113 +│        case IdentRef(name=name, col=col):
+       114 +│            if (val := CONSTANTS.get(name)) is not None:
+       115 +│                return val
+       116 +│            raise CalcError(f"unknown identifier {name!r}", col)
+       117 +│        case UnaryOp(op=op, operand=operand):
+       118 +│            val = eval_expr(operand, options)
+       119 +│            return +val if op == "+" else -val
+       120 +│        case BinaryOp(op=op, left=left, right=right, col=col):
+       121 +│            a = eval_expr(left, options)
+       122 +│            b = eval_expr(right, options)
+       123 +│            if op == "+":
+       124 +│                return require_finite(a + b, col)
+       125 +│            if op == "-":
+       126 +│                return require_finite(a - b, col)
+       127 +│            if op == "*":
+       128 +│                return require_finite(a * b, col)
+       129 +│            if op == "/":
+       130 +│                try:
+       131 +│                    return require_finite(a / b, col)
+       132 +│                except ZeroDivisionError as exc:
+       133 +│                    raise CalcError("division by zero", col) from exc
+       134 +│            if op == "%":
+       135 +│                ra = require_real(a, "%", col)
+       136 +│                rb = require_real(b, "%", col)
+       137 +│                if rb == 0.0:
+       138 +│                    raise CalcError("modulo by zero", col)
+       139 +│                return require_finite(Complex.real(math.fmod(ra, rb)), col)
+       140 +│            return pow_complex(a, b, col)
+       141 +│        case CallExpr(name=name, args=raw_args, col=col):
+       142 +│            spec = BUILTINS.get(name)
+       143 +│            if spec is None:
+       144 +│                raise CalcError(f"unknown function {name!r}", col)
+       145 +│            if len(raw_args) != spec.arity:
+       146 +│                noun = "argument" if spec.arity == 1 else "arguments"
+       147 +│                raise CalcError(
+       148 +│                    f"function {name!r} expects {spec.arity} {noun}, got {len(raw_args)}",
+       149 +│                    col,
+       150 +│                )
+       151 +│            args = [eval_expr(arg, options).normalized() for arg in raw_args]
+       152 +│            return spec.func(args, options, col)
+       153 +│
+       154 +│
+       155 +│def evaluate(expr_text: str, options: Options = Options()) -> Complex:
+       156 +│    """Lex, parse, and evaluate `expr_text` under `options`."""
+       157 +│    ast = Parser(Lexer(expr_text).tokenize()).parse_all()
+       158 +│    return require_finite(eval_expr(ast, options))
+
+=== python/calcus/formatter.py ===
+@@ -1,0 +1,64 @@
+         1 +│"""Canonical real, complex, and RFC-8259 JSON formatting."""
+         2 +│
+         3 +│from __future__ import annotations
+         4 +│
+         5 +│import json
+         6 +│import math
+         7 +│
+         8 +│from .errors import CalcError
+         9 +│from .value import ZERO_SNAP, Complex, require_finite, snap_zero
+        10 +│
+        11 +│DEFAULT_PRECISION = 9
+        12 +│
+        13 +│
+        14 +│def format_real(value: float, precision: int = DEFAULT_PRECISION) -> str:
+        15 +│    """Format a finite float according to the canonical calcus rules."""
+        16 +│    if not math.isfinite(value):
+        17 +│        raise CalcError("non-finite result")
+        18 +│    x = snap_zero(value)
+        19 +│    if x == 0.0:
+        20 +│        return "0"
+        21 +│    ax = abs(x)
+        22 +│    if 1e-6 <= ax < 1e12:
+        23 +│        text = f"{x:.{precision}f}"
+        24 +│        if "." in text:
+        25 +│            text = text.rstrip("0").rstrip(".")
+        26 +│        return "0" if text == "-0" else text
+        27 +│    text = f"{x:.{precision}e}"
+        28 +│    mantissa, exp = text.split("e")
+        29 +│    if "." in mantissa:
+        30 +│        mantissa = mantissa.rstrip("0").rstrip(".")
+        31 +│    sign = "-" if exp.startswith("-") else ""
+        32 +│    digits = exp[1:].lstrip("0") or "0"
+        33 +│    return f"{mantissa}e{sign}{digits}"
+        34 +│
+        35 +│
+        36 +│def format_complex(value: Complex, precision: int = DEFAULT_PRECISION) -> str:
+        37 +│    """Format a complex value according to the canonical calcus rules."""
+        38 +│    require_finite(value)
+        39 +│    z = value.snapped()
+        40 +│    if z.im == 0.0:
+        41 +│        return format_real(z.re, precision)
+        42 +│    if z.re == 0.0:
+        43 +│        if abs(z.im - 1.0) < ZERO_SNAP:
+        44 +│            return "i"
+        45 +│        if abs(z.im + 1.0) < ZERO_SNAP:
+        46 +│            return "-i"
+        47 +│        return f"{format_real(z.im, precision)}i"
+        48 +│    sign = "+" if z.im > 0.0 else "-"
+        49 +│    aim = abs(z.im)
+        50 +│    mag = "i" if abs(aim - 1.0) < ZERO_SNAP else f"{format_real(aim, precision)}i"
+        51 +│    return f"{format_real(z.re, precision)} {sign} {mag}"
+        52 +│
+        53 +│
+        54 +│def format_json(expr: str, value: Complex, precision: int = DEFAULT_PRECISION) -> str:
+        55 +│    """Format an evaluation result as a compact single-line JSON object."""
+        56 +│    z = require_finite(value).snapped()
+        57 +│    escaped_expr = json.dumps(expr, ensure_ascii=False)
+        58 +│    real_num = format_real(z.re, precision)
+        59 +│    imag_num = format_real(z.im, precision)
+        60 +│    escaped_fmt = json.dumps(format_complex(z, precision), ensure_ascii=False)
+        61 +│    return (
+        62 +│        f'{{"expr":{escaped_expr},"real":{real_num},'
+        63 +│        f'"imag":{imag_num},"formatted":{escaped_fmt}}}'
+        64 +│    )
+
+=== python/calcus/lexer.py ===
+@@ -1,0 +1,130 @@
+         1 +│"""Tokenizer with 1-based UTF-8 byte columns and imaginary literals."""
+         2 +│
+         3 +│from __future__ import annotations
+         4 +│
+         5 +│from dataclasses import dataclass
+         6 +│from enum import Enum, auto
+         7 +│
+         8 +│from .errors import CalcError
+         9 +│
+        10 +│
+        11 +│class TokenKind(Enum):
+        12 +│    NUMBER = auto()
+        13 +│    IMAG = auto()
+        14 +│    IDENT = auto()
+        15 +│    PLUS = auto()
+        16 +│    MINUS = auto()
+        17 +│    STAR = auto()
+        18 +│    SLASH = auto()
+        19 +│    PERCENT = auto()
+        20 +│    CARET = auto()
+        21 +│    LPAREN = auto()
+        22 +│    RPAREN = auto()
+        23 +│    COMMA = auto()
+        24 +│    EOF = auto()
+        25 +│
+        26 +│
+        27 +│@dataclass(frozen=True, slots=True)
+        28 +│class Token:
+        29 +│    kind: TokenKind
+        30 +│    text: str
+        31 +│    col: int
+        32 +│
+        33 +│
+        34 +│_SINGLE_CHAR_TOKENS = {
+        35 +│    "+": TokenKind.PLUS,
+        36 +│    "-": TokenKind.MINUS,
+        37 +│    "*": TokenKind.STAR,
+        38 +│    "/": TokenKind.SLASH,
+        39 +│    "%": TokenKind.PERCENT,
+        40 +│    "^": TokenKind.CARET,
+        41 +│    "(": TokenKind.LPAREN,
+        42 +│    ")": TokenKind.RPAREN,
+        43 +│    ",": TokenKind.COMMA,
+        44 +│}
+        45 +│
+        46 +│
+        47 +│def _is_ident_start(ch: str) -> bool:
+        48 +│    return ch.isascii() and (ch.isalpha() or ch == "_")
+        49 +│
+        50 +│
+        51 +│def _is_ident_cont(ch: str) -> bool:
+        52 +│    return ch.isascii() and (ch.isalnum() or ch == "_")
+        53 +│
+        54 +│
+        55 +│class Lexer:
+        56 +│    """Stream-free expression lexer producing a token list ending in EOF."""
+        57 +│
+        58 +│    def __init__(self, text: str) -> None:
+        59 +│        self._text = text
+        60 +│        self._pos = 0
+        61 +│        self._byte_col = 1
+        62 +│
+        63 +│    def _advance(self) -> str:
+        64 +│        ch = self._text[self._pos]
+        65 +│        self._pos += 1
+        66 +│        self._byte_col += len(ch.encode("utf-8"))
+        67 +│        return ch
+        68 +│
+        69 +│    def _skip_ws(self) -> None:
+        70 +│        while self._pos < len(self._text) and self._text[self._pos] in " \\t\\n\\r":
+        71 +│            self._advance()
+        72 +│
+        73 +│    def _scan_digits(self) -> bool:
+        74 +│        saw = False
+        75 +│        while (
+        76 +│            self._pos < len(self._text)
+        77 +│            and self._text[self._pos].isascii()
+        78 +│            and self._text[self._pos].isdigit()
+        79 +│        ):
+        80 +│            saw = True
+        81 +│            self._advance()
+        82 +│        return saw
+        83 +│
+        84 +│    def _scan_number(self, col: int) -> Token:
+        85 +│        start = self._pos
+        86 +│        saw_digits = self._scan_digits()
+        87 +│        if self._pos < len(self._text) and self._text[self._pos] == ".":
+        88 +│            self._advance()
+        89 +│            saw_digits = self._scan_digits() or saw_digits
+        90 +│        if not saw_digits:
+        91 +│            raise CalcError("invalid number literal", col)
+        92 +│        if self._pos < len(self._text) and self._text[self._pos] in "eE":
+        93 +│            self._advance()
+        94 +│            if self._pos < len(self._text) and self._text[self._pos] in "+-":
+        95 +│                self._advance()
+        96 +│            if not self._scan_digits():
+        97 +│                raise CalcError("invalid exponent in number literal", col)
+        98 +│        if self._pos < len(self._text) and self._text[self._pos] == "i":
+        99 +│            next_pos = self._pos + 1
+       100 +│            if next_pos >= len(self._text) or not _is_ident_cont(self._text[next_pos]):
+       101 +│                num_text = self._text[start : self._pos]
+       102 +│                self._advance()
+       103 +│                return Token(TokenKind.IMAG, num_text, col)
+       104 +│        return Token(TokenKind.NUMBER, self._text[start : self._pos], col)
+       105 +│
+       106 +│    def _scan_ident(self, col: int) -> Token:
+       107 +│        start = self._pos
+       108 +│        while self._pos < len(self._text) and _is_ident_cont(self._text[self._pos]):
+       109 +│            self._advance()
+       110 +│        return Token(TokenKind.IDENT, self._text[start : self._pos], col)
+       111 +│
+       112 +│    def tokenize(self) -> list[Token]:
+       113 +│        """Tokenize the full expression string."""
+       114 +│        tokens: list[Token] = []
+       115 +│        while True:
+       116 +│            self._skip_ws()
+       117 +│            if self._pos >= len(self._text):
+       118 +│                tokens.append(Token(TokenKind.EOF, "", self._byte_col))
+       119 +│                return tokens
+       120 +│            col = self._byte_col
+       121 +│            ch = self._text[self._pos]
+       122 +│            if (ch.isascii() and ch.isdigit()) or ch == ".":
+       123 +│                tokens.append(self._scan_number(col))
+       124 +│            elif _is_ident_start(ch):
+       125 +│                tokens.append(self._scan_ident(col))
+       126 +│            elif (kind := _SINGLE_CHAR_TOKENS.get(ch)) is not None:
+       127 +│                self._advance()
+       128 +│                tokens.append(Token(kind, ch, col))
+       129 +│            else:
+       130 +│                raise CalcError(f"unexpected character {ch!r}", col)
+
+=== python/calcus/math_ops.py ===
+@@ -1,0 +1,129 @@
+         1 +│"""Real and complex elementary, trigonometric, and hyperbolic operations."""
+         2 +│
+         3 +│from __future__ import annotations
+         4 +│
+         5 +│import cmath
+         6 +│import math
+         7 +│from typing import Callable
+         8 +│
+         9 +│from .errors import CalcError
+        10 +│from .value import Complex, require_finite, require_real
+        11 +│
+        12 +│_DEG_TO_RAD = math.pi / 180.0
+        13 +│_RAD_TO_DEG = 180.0 / math.pi
+        14 +│
+        15 +│
+        16 +│def round_half_away(x: float) -> float:
+        17 +│    """Round to nearest integer, breaking half ties away from zero."""
+        18 +│    return math.floor(x + 0.5) if x >= 0.0 else math.ceil(x - 0.5)
+        19 +│
+        20 +│
+        21 +│def sqrt_complex(z: Complex, col: int) -> Complex:
+        22 +│    if z.is_real and z.re >= 0.0:
+        23 +│        return Complex.real(math.sqrt(z.re))
+        24 +│    return require_finite(Complex.from_builtin(cmath.sqrt(z.to_builtin())), col)
+        25 +│
+        26 +│
+        27 +│def exp_complex(z: Complex, col: int) -> Complex:
+        28 +│    try:
+        29 +│        return require_finite(Complex.from_builtin(cmath.exp(z.to_builtin())), col)
+        30 +│    except OverflowError as exc:
+        31 +│        raise CalcError(f"exp overflow: {exc}", col) from exc
+        32 +│
+        33 +│
+        34 +│def ln_complex(z: Complex, col: int) -> Complex:
+        35 +│    if z.re == 0.0 and z.im == 0.0:
+        36 +│        raise CalcError("ln domain error: input cannot be zero", col)
+        37 +│    return require_finite(Complex.from_builtin(cmath.log(z.to_builtin())), col)
+        38 +│
+        39 +│
+        40 +│def log10_complex(z: Complex, col: int) -> Complex:
+        41 +│    if z.re == 0.0 and z.im == 0.0:
+        42 +│        raise CalcError("log10 domain error: input cannot be zero", col)
+        43 +│    return require_finite(ln_complex(z, col) / Complex.real(math.log(10.0)), col)
+        44 +│
+        45 +│
+        46 +│def pow_complex(base: Complex, exp: Complex, col: int) -> Complex:
+        47 +│    if base.re == 0.0 and base.im == 0.0:
+        48 +│        if exp.re == 0.0 and exp.im == 0.0:
+        49 +│            return Complex.real(1.0)
+        50 +│        if exp.re < 0.0 or (exp.re == 0.0 and exp.im != 0.0):
+        51 +│            raise CalcError("0 cannot be raised to a negative or imaginary power", col)
+        52 +│        return Complex.real(0.0)
+        53 +│    try:
+        54 +│        if base.is_real and exp.is_real:
+        55 +│            if base.re > 0.0 or exp.re.is_integer():
+        56 +│                return require_finite(Complex.real(math.pow(base.re, exp.re)), col)
+        57 +│        z = cmath.exp(exp.to_builtin() * cmath.log(base.to_builtin()))
+        58 +│        return require_finite(Complex.from_builtin(z), col)
+        59 +│    except (OverflowError, ValueError) as exc:
+        60 +│        raise CalcError(f"power error: {exc}", col) from exc
+        61 +│
+        62 +│
+        63 +│def arg_complex(z: Complex, deg: bool) -> Complex:
+        64 +│    angle = math.atan2(z.im, z.re)
+        65 +│    return Complex.real(angle * _RAD_TO_DEG if deg else angle)
+        66 +│
+        67 +│
+        68 +│def _apply_unary_cmath(
+        69 +│    name: str,
+        70 +│    func: Callable[[complex], complex],
+        71 +│    z: Complex,
+        72 +│    col: int,
+        73 +│) -> Complex:
+        74 +│    try:
+        75 +│        return require_finite(Complex.from_builtin(func(z.to_builtin())), col)
+        76 +│    except (OverflowError, ValueError, ZeroDivisionError) as exc:
+        77 +│        raise CalcError(f"{name} domain error: {exc}", col) from exc
+        78 +│
+        79 +│
+        80 +│def sin_complex(z: Complex, deg: bool, col: int) -> Complex:
+        81 +│    arg = Complex.real(z.re * _DEG_TO_RAD) if deg and z.is_real else z
+        82 +│    return _apply_unary_cmath("sin", cmath.sin, arg, col)
+        83 +│
+        84 +│
+        85 +│def cos_complex(z: Complex, deg: bool, col: int) -> Complex:
+        86 +│    arg = Complex.real(z.re * _DEG_TO_RAD) if deg and z.is_real else z
+        87 +│    return _apply_unary_cmath("cos", cmath.cos, arg, col)
+        88 +│
+        89 +│
+        90 +│def tan_complex(z: Complex, deg: bool, col: int) -> Complex:
+        91 +│    arg = Complex.real(z.re * _DEG_TO_RAD) if deg and z.is_real else z
+        92 +│    return _apply_unary_cmath("tan", cmath.tan, arg, col)
+        93 +│
+        94 +│
+        95 +│def _scale_inverse_trig(result: Complex, deg: bool) -> Complex:
+        96 +│    if deg and result.is_real:
+        97 +│        return Complex.real(result.re * _RAD_TO_DEG)
+        98 +│    return result
+        99 +│
+       100 +│
+       101 +│def asin_complex(z: Complex, deg: bool, col: int) -> Complex:
+       102 +│    return _scale_inverse_trig(_apply_unary_cmath("asin", cmath.asin, z, col), deg)
+       103 +│
+       104 +│
+       105 +│def acos_complex(z: Complex, deg: bool, col: int) -> Complex:
+       106 +│    return _scale_inverse_trig(_apply_unary_cmath("acos", cmath.acos, z, col), deg)
+       107 +│
+       108 +│
+       109 +│def atan_complex(z: Complex, deg: bool, col: int) -> Complex:
+       110 +│    return _scale_inverse_trig(_apply_unary_cmath("atan", cmath.atan, z, col), deg)
+       111 +│
+       112 +│
+       113 +│def atan2_real(y: Complex, x: Complex, deg: bool, col: int) -> Complex:
+       114 +│    ry = require_real(y, "atan2", col)
+       115 +│    rx = require_real(x, "atan2", col)
+       116 +│    angle = math.atan2(ry, rx)
+       117 +│    return Complex.real(angle * _RAD_TO_DEG if deg else angle)
+       118 +│
+       119 +│
+       120 +│def sinh_complex(z: Complex, col: int) -> Complex:
+       121 +│    return _apply_unary_cmath("sinh", cmath.sinh, z, col)
+       122 +│
+       123 +│
+       124 +│def cosh_complex(z: Complex, col: int) -> Complex:
+       125 +│    return _apply_unary_cmath("cosh", cmath.cosh, z, col)
+       126 +│
+       127 +│
+       128 +│def tanh_complex(z: Complex, col: int) -> Complex:
+       129 +│    return _apply_unary_cmath("tanh", cmath.tanh, z, col)
+
+=== python/calcus/parser.py ===
+@@ -1,0 +1,114 @@
+         1 +│"""Recursive-descent parser producing an explicit calcus AST."""
+         2 +│
+         3 +│from __future__ import annotations
+         4 +│
+         5 +│import math
+         6 +│
+         7 +│from .ast_nodes import BinaryOp, CallExpr, Expr, IdentRef, ImagLit, NumberLit, UnaryOp
+         8 +│from .errors import CalcError
+         9 +│from .lexer import Token, TokenKind
+        10 +│
+        11 +│
+        12 +│class Parser:
+        13 +│    """Parse a token stream with standard calcus operator precedence."""
+        14 +│
+        15 +│    def __init__(self, tokens: list[Token]) -> None:
+        16 +│        self._tokens = tokens
+        17 +│        self._pos = 0
+        18 +│
+        19 +│    def _peek(self) -> Token:
+        20 +│        return self._tokens[self._pos]
+        21 +│
+        22 +│    def _advance(self) -> Token:
+        23 +│        tok = self._tokens[self._pos]
+        24 +│        self._pos += 1
+        25 +│        return tok
+        26 +│
+        27 +│    def parse_all(self) -> Expr:
+        28 +│        """Parse the complete token stream or raise CalcError."""
+        29 +│        if self._peek().kind == TokenKind.EOF:
+        30 +│            raise CalcError("empty expression", self._peek().col)
+        31 +│        expr = self._parse_expr()
+        32 +│        tok = self._peek()
+        33 +│        if tok.kind != TokenKind.EOF:
+        34 +│            raise CalcError(f"unexpected token {tok.text!r}", tok.col)
+        35 +│        return expr
+        36 +│
+        37 +│    def _parse_expr(self) -> Expr:
+        38 +│        left = self._parse_term()
+        39 +│        while self._peek().kind in (TokenKind.PLUS, TokenKind.MINUS):
+        40 +│            op = self._advance()
+        41 +│            right = self._parse_term()
+        42 +│            left = BinaryOp(op.text, left, right, op.col)
+        43 +│        return left
+        44 +│
+        45 +│    def _parse_term(self) -> Expr:
+        46 +│        left = self._parse_unary()
+        47 +│        while self._peek().kind in (TokenKind.STAR, TokenKind.SLASH, TokenKind.PERCENT):
+        48 +│            op = self._advance()
+        49 +│            right = self._parse_unary()
+        50 +│            left = BinaryOp(op.text, left, right, op.col)
+        51 +│        return left
+        52 +│
+        53 +│    def _parse_unary(self) -> Expr:
+        54 +│        tok = self._peek()
+        55 +│        if tok.kind in (TokenKind.PLUS, TokenKind.MINUS):
+        56 +│            self._advance()
+        57 +│            return UnaryOp(tok.text, self._parse_unary(), tok.col)
+        58 +│        return self._parse_power()
+        59 +│
+        60 +│    def _parse_power(self) -> Expr:
+        61 +│        base = self._parse_primary()
+        62 +│        if self._peek().kind == TokenKind.CARET:
+        63 +│            op = self._advance()
+        64 +│            exponent = self._parse_unary()
+        65 +│            return BinaryOp(op.text, base, exponent, op.col)
+        66 +│        return base
+        67 +│
+        68 +│    def _parse_call_args(self) -> tuple[Expr, ...]:
+        69 +│        self._advance()  # '('
+        70 +│        args: list[Expr] = []
+        71 +│        if self._peek().kind == TokenKind.RPAREN:
+        72 +│            self._advance()
+        73 +│            return ()
+        74 +│        while True:
+        75 +│            args.append(self._parse_expr())
+        76 +│            tok = self._peek()
+        77 +│            if tok.kind == TokenKind.COMMA:
+        78 +│                self._advance()
+        79 +│                continue
+        80 +│            if tok.kind == TokenKind.RPAREN:
+        81 +│                self._advance()
+        82 +│                return tuple(args)
+        83 +│            raise CalcError("expected ',' or ')' in function call", tok.col)
+        84 +│
+        85 +│    def _parse_primary(self) -> Expr:
+        86 +│        tok = self._peek()
+        87 +│        if tok.kind == TokenKind.NUMBER:
+        88 +│            self._advance()
+        89 +│            val = float(tok.text)
+        90 +│            if not math.isfinite(val):
+        91 +│                raise CalcError("non-finite number literal", tok.col)
+        92 +│            return NumberLit(val, tok.col)
+        93 +│        if tok.kind == TokenKind.IMAG:
+        94 +│            self._advance()
+        95 +│            val = float(tok.text)
+        96 +│            if not math.isfinite(val):
+        97 +│                raise CalcError("non-finite imaginary literal", tok.col)
+        98 +│            return ImagLit(val, tok.col)
+        99 +│        if tok.kind == TokenKind.IDENT:
+       100 +│            self._advance()
+       101 +│            if self._peek().kind == TokenKind.LPAREN:
+       102 +│                return CallExpr(tok.text, self._parse_call_args(), tok.col)
+       103 +│            return IdentRef(tok.text, tok.col)
+       104 +│        if tok.kind == TokenKind.LPAREN:
+       105 +│            self._advance()
+       106 +│            expr = self._parse_expr()
+       107 +│            closing = self._peek()
+       108 +│            if closing.kind != TokenKind.RPAREN:
+       109 +│                raise CalcError("unmatched '('; expected ')'", closing.col)
+       110 +│            self._advance()
+       111 +│            return expr
+       112 +│        if tok.kind == TokenKind.EOF:
+       113 +│            raise CalcError("unexpected end of expression", tok.col)
+       114 +│        raise CalcError(f"unexpected token {tok.text!r}", tok.col)
+
+=== python/calcus/value.py ===
+@@ -1,0 +1,97 @@
+         1 +│"""Complex value representation and floating-point normalization helpers."""
+         2 +│
+         3 +│from __future__ import annotations
+         4 +│
+         5 +│import math
+         6 +│from dataclasses import dataclass
+         7 +│
+         8 +│from .errors import CalcError
+         9 +│
+        10 +│ZERO_SNAP = 1e-12
+        11 +│
+        12 +│
+        13 +│def clear_neg_zero(x: float) -> float:
+        14 +│    """Normalize -0.0 to +0.0 without altering small non-zero values."""
+        15 +│    return 0.0 if x == 0.0 else x
+        16 +│
+        17 +│
+        18 +│def snap_zero(x: float) -> float:
+        19 +│    """Snap residual floating-point noise and -0.0 to exact +0.0."""
+        20 +│    return 0.0 if abs(x) < ZERO_SNAP else x
+        21 +│
+        22 +│
+        23 +│@dataclass(frozen=True, slots=True)
+        24 +│class Complex:
+        25 +│    """Immutable IEEE-754 complex value with branch-cut normalization."""
+        26 +│
+        27 +│    re: float
+        28 +│    im: float = 0.0
+        29 +│
+        30 +│    @classmethod
+        31 +│    def real(cls, x: float) -> Complex:
+        32 +│        return cls(clear_neg_zero(x), 0.0)
+        33 +│
+        34 +│    @classmethod
+        35 +│    def imag(cls, y: float) -> Complex:
+        36 +│        return cls(0.0, clear_neg_zero(y))
+        37 +│
+        38 +│    @classmethod
+        39 +│    def from_builtin(cls, z: complex) -> Complex:
+        40 +│        return cls(clear_neg_zero(z.real), clear_neg_zero(z.imag))
+        41 +│
+        42 +│    @property
+        43 +│    def is_real(self) -> bool:
+        44 +│        return abs(self.im) < ZERO_SNAP
+        45 +│
+        46 +│    def normalized(self) -> Complex:
+        47 +│        return Complex(clear_neg_zero(self.re), clear_neg_zero(self.im))
+        48 +│
+        49 +│    def snapped(self) -> Complex:
+        50 +│        return Complex(snap_zero(self.re), snap_zero(self.im))
+        51 +│
+        52 +│    def to_builtin(self) -> complex:
+        53 +│        n = self.normalized()
+        54 +│        return complex(n.re, n.im)
+        55 +│
+        56 +│    def __pos__(self) -> Complex:
+        57 +│        return self.normalized()
+        58 +│
+        59 +│    def __neg__(self) -> Complex:
+        60 +│        return Complex(clear_neg_zero(-self.re), clear_neg_zero(-self.im))
+        61 +│
+        62 +│    def __add__(self, other: Complex) -> Complex:
+        63 +│        return Complex(
+        64 +│            clear_neg_zero(self.re + other.re),
+        65 +│            clear_neg_zero(self.im + other.im),
+        66 +│        )
+        67 +│
+        68 +│    def __sub__(self, other: Complex) -> Complex:
+        69 +│        return Complex(
+        70 +│            clear_neg_zero(self.re - other.re),
+        71 +│            clear_neg_zero(self.im - other.im),
+        72 +│        )
+        73 +│
+        74 +│    def __mul__(self, other: Complex) -> Complex:
+        75 +│        re = self.re * other.re - self.im * other.im
+        76 +│        im = self.re * other.im + self.im * other.re
+        77 +│        return Complex(clear_neg_zero(re), clear_neg_zero(im))
+        78 +│
+        79 +│    def __truediv__(self, other: Complex) -> Complex:
+        80 +│        if other.re == 0.0 and other.im == 0.0:
+        81 +│            raise ZeroDivisionError("division by zero")
+        82 +│        return Complex.from_builtin(self.to_builtin() / other.to_builtin())
+        83 +│
+        84 +│
+        85 +│def require_finite(value: Complex, col: int | None = None) -> Complex:
+        86 +│    """Validate that both components are finite and clear negative zeros."""
+        87 +│    if not (math.isfinite(value.re) and math.isfinite(value.im)):
+        88 +│        raise CalcError("non-finite result", col)
+        89 +│    return value.normalized()
+        90 +│
+        91 +│
+        92 +│def require_real(value: Complex, op_name: str, col: int | None = None) -> float:
+        93 +│    """Validate that `value` is finite and effectively real."""
+        94 +│    require_finite(value, col)
+        95 +│    if not value.is_real:
+        96 +│        raise CalcError(f"{op_name} requires a real value", col)
+        97 +│    return clear_neg_zero(value.re)
+
+=== python/test_calcus.py ===
+@@ -1,116 +1,0 @@
+    1      -│"""Unit tests for Stage 4 calcus."""
+    2      -│
+    3      -│from __future__ import annotations
+    4      -│
+    5      -│import io
+    6      -│import math
+    7      -│import unittest
+    8      -│from contextlib import redirect_stderr, redirect_stdout
+    9      -│
+   10      -│import calcus
+   11      -│from calcus import Complex
+   12      -│
+   13      -│
+   14      -│class Stage4Tests(unittest.TestCase):
+   15      -│    def test_format_complex_branches(self) -> None:
+   16      -│        self.assertEqual(calcus.format_complex(Complex(-0.0, -0.0)), "0")
+   17      -│        self.assertEqual(calcus.format_complex(Complex(5e-13, -5e-13)), "0")
+   18      -│        self.assertEqual(calcus.format_complex(Complex(0.0, 1.0)), "i")
+   19      -│        self.assertEqual(calcus.format_complex(Complex(0.0, -1.0)), "-i")
+   20      -│        self.assertEqual(calcus.format_complex(Complex(0.0, 2.5)), "2.5i")
+   21      -│        self.assertEqual(calcus.format_complex(Complex(0.0, -2.5)), "-2.5i")
+   22      -│        self.assertEqual(calcus.format_complex(Complex(1.0, 1.0)), "1 + i")
+   23      -│        self.assertEqual(calcus.format_complex(Complex(1.0, -1.0)), "1 - i")
+   24      -│        self.assertEqual(calcus.format_complex(Complex(3.0, -4.0)), "3 - 4i")
+   25      -│        self.assertEqual(calcus.format_real(1e-6), "0.000001")
+   26      -│        self.assertEqual(calcus.format_real(1e12), "1e12")
+   27      -│        self.assertEqual(calcus.format_real(-2.5e-7), "-2.5e-7")
+   28      -│        self.assertEqual(calcus.format_real(1.5, precision=0), "2")
+   29      -│        with self.assertRaises(calcus.CalcError):
+   30      -│            calcus.format_real(math.inf)
+   31      -│        with self.assertRaises(calcus.CalcError):
+   32      -│            calcus.format_complex(Complex(math.nan, 0.0))
+   33      -│
+   34      -│    def test_complex_math_and_branch_cuts(self) -> None:
+   35      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("(1 + 2i) / (1 - i)")), "-0.5 + 1.5i")
+   36      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("sqrt(-1)")), "i")
+   37      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("sqrt(4)")), "2")
+   38      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("arg(-1)")), "3.141592654")
+   39      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("ln(-1)")), "3.141592654i")
+   40      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("log10(100)")), "2")
+   41      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("0 ^ 2")), "0")
+   42      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("(-2) ^ 3")), "-8")
+   43      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("(-2) ^ 0.5")), "1.414213562i")
+   44      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("round(-1.5)")), "-2")
+   45      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("round(1.5)")), "2")
+   46      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("-7 % 3")), "-1")
+   47      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("2.5i + .5i")), "3i")
+   48      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("1e2i")), "100i")
+   49      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("\\t 1.0E+2 - .5 \\r\\n")), "99.5")
+   50      -│        self.assertEqual(calcus.format_complex(calcus.evaluate("--+3")), "3")
+   51      -│
+   52      -│    def test_complex_and_syntax_errors(self) -> None:
+   53      -│        for expr in [
+   54      -│            "",
+   55      -│            "   ",
+   56      -│            ".",
+   57      -│            "1e",
+   58      -│            "1e+",
+   59      -│            "1info",
+   60      -│            "1 2",
+   61      -│            "1 + )",
+   62      -│            "(1 + 2",
+   63      -│            "1 + @",
+   64      -│            "1 +",
+   65      -│            "1e309",
+   66      -│            "1e309i",
+   67      -│            "5 / (0 + 0i)",
+   68      -│            "5 % 0",
+   69      -│            "0 ^ -1",
+   70      -│            "0 ^ i",
+   71      -│            "10 ^ 400",
+   72      -│            "ln(0)",
+   73      -│            "log10(0)",
+   74      -│            "exp(1000)",
+   75      -│            "ceil(i)",
+   76      -│            "round(i)",
+   77      -│            "min(i, 1)",
+   78      -│            "max(1, i)",
+   79      -│            "sqrt()",
+   80      -│            "min(1)",
+   81      -│            "min(1, )",
+   82      -│            "min(1 2)",
+   83      -│            "unknown_const",
+   84      -│            "unknown_fn(1)",
+   85      -│        ]:
+   86      -│            with self.subTest(expr=expr):
+   87      -│                with self.assertRaises(calcus.CalcError):
+   88      -│                    calcus.evaluate(expr)
+   89      -│
+   90      -│        err = calcus.CalcError("boom")
+   91      -│        self.assertEqual(err.format_diagnostic(), "error: boom")
+   92      -│        lexer = calcus.Lexer("éx")
+   93      -│        self.assertEqual(lexer._advance(), "é")
+   94      -│        self.assertEqual(lexer._byte_col, 3)
+   95      -│
+   96      -│    def test_cli_edge_cases(self) -> None:
+   97      -│        out, err = io.StringIO(), io.StringIO()
+   98      -│        with redirect_stdout(out), redirect_stderr(err):
+   99      -│            code = calcus.main(["-2.5", "+", "5"])
+  100      -│        self.assertEqual(code, 0)
+  101      -│        self.assertEqual(out.getvalue(), "2.5\\n")
+  102      -│
+  103      -│        for argv in [["--foo", "--", "1"], ["--bogus"], ["--"]]:
+  104      -│            out, err = io.StringIO(), io.StringIO()
+  105      -│            with redirect_stdout(out), redirect_stderr(err):
+  106      -│                self.assertEqual(calcus.main(argv), 2)
+  107      -│
+  108      -│        out, err = io.StringIO(), io.StringIO()
+  109      -│        with redirect_stdout(out), redirect_stderr(err):
+  110      -│            code = calcus.main(["1", "+", "*", "2"])
+  111      -│        self.assertEqual(code, 1)
+  112      -│        self.assertIn("error[col 5]:", err.getvalue())
+  113      -│
+  114      -│
+  115      -│if __name__ == "__main__":
+  116      -│    unittest.main()
+
+=== python/tests/__init__.py ===
+@@ -1,0 +1,1 @@
+         1 +│"""Unit tests for Stage 5 calcus."""
+
+=== python/tests/test_calcus.py ===
+@@ -1,0 +1,182 @@
+         1 +│"""Complementary unit tests for Stage 5 modular calcus."""
+         2 +│
+         3 +│from __future__ import annotations
+         4 +│
+         5 +│import io
+         6 +│import json
+         7 +│import math
+         8 +│import unittest
+         9 +│from contextlib import redirect_stderr, redirect_stdout
+        10 +│
+        11 +│from calcus import CalcError, Complex, Options, VERSION, evaluate, format_complex, format_json, format_real
+        12 +│from calcus.cli import main, parse_cli_args
+        13 +│from calcus.lexer import Lexer
+        14 +│
+        15 +│
+        16 +│class Stage5Tests(unittest.TestCase):
+        17 +│    def test_format_real_and_complex_branches(self) -> None:
+        18 +│        self.assertEqual(format_complex(Complex(-0.0, -0.0)), "0")
+        19 +│        self.assertEqual(format_complex(Complex(5e-13, -5e-13)), "0")
+        20 +│        self.assertEqual(format_complex(Complex(0.0, 1.0)), "i")
+        21 +│        self.assertEqual(format_complex(Complex(0.0, -1.0)), "-i")
+        22 +│        self.assertEqual(format_complex(Complex(0.0, 2.5)), "2.5i")
+        23 +│        self.assertEqual(format_complex(Complex(0.0, -2.5)), "-2.5i")
+        24 +│        self.assertEqual(format_complex(Complex(1.0, 1.0)), "1 + i")
+        25 +│        self.assertEqual(format_complex(Complex(1.0, -1.0)), "1 - i")
+        26 +│        self.assertEqual(format_complex(Complex(3.0, -4.0)), "3 - 4i")
+        27 +│        self.assertEqual(format_real(1e-6), "0.000001")
+        28 +│        self.assertEqual(format_real(1e12), "1e12")
+        29 +│        self.assertEqual(format_real(-2.5e-7), "-2.5e-7")
+        30 +│        self.assertEqual(format_real(1.5, precision=0), "2")
+        31 +│        self.assertEqual(format_real(math.pi, precision=15), "3.141592653589793")
+        32 +│        with self.assertRaises(CalcError):
+        33 +│            format_real(math.inf)
+        34 +│        with self.assertRaises(CalcError):
+        35 +│            format_complex(Complex(math.nan, 0.0))
+        36 +│
+        37 +│    def test_json_formatting_and_escaping(self) -> None:
+        38 +│        raw_expr = '1 + "2"\\\\\\n\\t'
+        39 +│        line = format_json(raw_expr, Complex(-0.0, 3.0), precision=9)
+        40 +│        self.assertEqual(
+        41 +│            line,
+        42 +│            '{"expr":"1 + \\\\"2\\\\"\\\\\\\\\\\\n\\\\t","real":0,"imag":3,"formatted":"3i"}',
+        43 +│        )
+        44 +│        parsed = json.loads(line)
+        45 +│        self.assertEqual(parsed["expr"], raw_expr)
+        46 +│        self.assertEqual(parsed["real"], 0)
+        47 +│        self.assertEqual(parsed["imag"], 3)
+        48 +│        self.assertEqual(parsed["formatted"], "3i")
+        49 +│
+        50 +│    def test_complex_elementary_and_branch_cuts(self) -> None:
+        51 +│        self.assertEqual(format_complex(evaluate("(1 + 2i) / (1 - i)")), "-0.5 + 1.5i")
+        52 +│        self.assertEqual(format_complex(evaluate("sqrt(-1)")), "i")
+        53 +│        self.assertEqual(format_complex(evaluate("sqrt(4)")), "2")
+        54 +│        self.assertEqual(format_complex(evaluate("arg(-1)")), "3.141592654")
+        55 +│        self.assertEqual(format_complex(evaluate("ln(-1)")), "3.141592654i")
+        56 +│        self.assertEqual(format_complex(evaluate("log10(100)")), "2")
+        57 +│        self.assertEqual(format_complex(evaluate("0 ^ 2")), "0")
+        58 +│        self.assertEqual(format_complex(evaluate("(-2) ^ 3")), "-8")
+        59 +│        self.assertEqual(format_complex(evaluate("(-2) ^ 0.5")), "1.414213562i")
+        60 +│        self.assertEqual(format_complex(evaluate("round(-1.5)")), "-2")
+        61 +│        self.assertEqual(format_complex(evaluate("round(1.5)")), "2")
+        62 +│        self.assertEqual(format_complex(evaluate("ceil(2.1)")), "3")
+        63 +│        self.assertEqual(format_complex(evaluate("floor(2.9)")), "2")
+        64 +│        self.assertEqual(format_complex(evaluate("-7 % 3")), "-1")
+        65 +│        self.assertEqual(format_complex(evaluate("2.5i + .5i")), "3i")
+        66 +│        self.assertEqual(format_complex(evaluate("1e2i")), "100i")
+        67 +│        self.assertEqual(format_complex(evaluate("\\t 1.0E+2 - .5 \\r\\n")), "99.5")
+        68 +│        self.assertEqual(format_complex(evaluate("--+3")), "3")
+        69 +│
+        70 +│    def test_trig_hyperbolic_and_deg_mode(self) -> None:
+        71 +│        deg = Options(deg=True)
+        72 +│        self.assertEqual(format_complex(evaluate("sin(90)", deg)), "1")
+        73 +│        self.assertEqual(format_complex(evaluate("cos(60)", deg)), "0.5")
+        74 +│        self.assertEqual(format_complex(evaluate("tan(45)", deg)), "1")
+        75 +│        self.assertEqual(format_complex(evaluate("asin(1)", deg)), "90")
+        76 +│        self.assertEqual(format_complex(evaluate("acos(0.5)", deg)), "60")
+        77 +│        self.assertEqual(format_complex(evaluate("atan(1)", deg)), "45")
+        78 +│        self.assertEqual(format_complex(evaluate("arg(i)", deg)), "90")
+        79 +│        self.assertEqual(format_complex(evaluate("atan2(0, -1)", deg)), "180")
+        80 +│        # Complex inputs bypass degree scaling.
+        81 +│        self.assertEqual(format_complex(evaluate("sin(i)", deg)), "1.175201194i")
+        82 +│        self.assertEqual(format_complex(evaluate("cos(i)", deg)), "1.543080635")
+        83 +│        self.assertEqual(format_complex(evaluate("tan(i)", deg)), "0.761594156i")
+        84 +│        self.assertEqual(format_complex(evaluate("asin(2)", deg)), "1.570796327 + 1.316957897i")
+        85 +│        self.assertEqual(format_complex(evaluate("acos(2)", deg)), "-1.316957897i")
+        86 +│        self.assertEqual(format_complex(evaluate("atan(2i)", deg)), "1.570796327 + 0.549306144i")
+        87 +│        self.assertEqual(format_complex(evaluate("tanh(0)")), "0")
+        88 +│
+        89 +│    def test_errors_and_lexer_utf8_col(self) -> None:
+        90 +│        for expr in [
+        91 +│            "",
+        92 +│            "   ",
+        93 +│            ".",
+        94 +│            "1e",
+        95 +│            "1e+",
+        96 +│            "1info",
+        97 +│            "1 2",
+        98 +│            "1 + )",
+        99 +│            "(1 + 2",
+       100 +│            "1 + @",
+       101 +│            "1 +",
+       102 +│            "1e309",
+       103 +│            "1e309i",
+       104 +│            "5 / (0 + 0i)",
+       105 +│            "5 % 0",
+       106 +│            "0 ^ -1",
+       107 +│            "0 ^ i",
+       108 +│            "10 ^ 400",
+       109 +│            "ln(0)",
+       110 +│            "log10(0)",
+       111 +│            "exp(1000)",
+       112 +│            "sinh(1000)",
+       113 +│            "cosh(1000)",
+       114 +│            "atan(i)",
+       115 +│            "ceil(i)",
+       116 +│            "round(i)",
+       117 +│            "min(i, 1)",
+       118 +│            "max(1, i)",
+       119 +│            "atan2(1, i)",
+       120 +│            "sqrt()",
+       121 +│            "min(1)",
+       122 +│            "min(1, )",
+       123 +│            "min(1 2)",
+       124 +│            "unknown_const",
+       125 +│            "unknown_fn(1)",
+       126 +│        ]:
+       127 +│            with self.subTest(expr=expr):
+       128 +│                with self.assertRaises(CalcError):
+       129 +│                    evaluate(expr)
+       130 +│
+       131 +│        self.assertEqual(CalcError("boom").format_diagnostic(), "error: boom")
+       132 +│        lexer = Lexer("éx")
+       133 +│        self.assertEqual(lexer._advance(), "é")
+       134 +│        self.assertEqual(lexer._byte_col, 3)
+       135 +│
+       136 +│    def test_cli_flags_and_errors(self) -> None:
+       137 +│        opts, expr, msg = parse_cli_args(["--precision=4", "--deg", "--json", "--", "-2+5"])
+       138 +│        self.assertEqual(opts, Options(deg=True, precision=4, json_output=True))
+       139 +│        self.assertEqual(expr, "-2+5")
+       140 +│        self.assertIsNone(msg)
+       141 +│
+       142 +│        for flag in ("--help", "-h"):
+       143 +│            out = io.StringIO()
+       144 +│            with redirect_stdout(out):
+       145 +│                self.assertEqual(main([flag]), 0)
+       146 +│            self.assertIn("usage: calcus", out.getvalue())
+       147 +│
+       148 +│        for flag in ("--version", "-V"):
+       149 +│            out = io.StringIO()
+       150 +│            with redirect_stdout(out):
+       151 +│                self.assertEqual(main([flag]), 0)
+       152 +│            self.assertEqual(out.getvalue().strip(), f"calcus {VERSION}")
+       153 +│
+       154 +│        for argv in [
+       155 +│            [],
+       156 +│            ["--"],
+       157 +│            ["--precision"],
+       158 +│            ["--precision", "-1", "1"],
+       159 +│            ["--precision", "16", "1"],
+       160 +│            ["--precision", "abc", "1"],
+       161 +│            ["--precision=99", "1"],
+       162 +│            ["--bogus", "1"],
+       163 +│        ]:
+       164 +│            with self.subTest(argv=argv):
+       165 +│                err = io.StringIO()
+       166 +│                with redirect_stderr(err):
+       167 +│                    self.assertEqual(main(argv), 2)
+       168 +│                self.assertTrue(err.getvalue().strip())
+       169 +│
+       170 +│        err = io.StringIO()
+       171 +│        with redirect_stderr(err):
+       172 +│            self.assertEqual(main(["1", "+", "*", "2"]), 1)
+       173 +│        self.assertIn("error[col 5]:", err.getvalue())
+       174 +│
+       175 +│        out = io.StringIO()
+       176 +│        with redirect_stdout(out):
+       177 +│            self.assertEqual(main(["--precision", "0", "3.6"]), 0)
+       178 +│        self.assertEqual(out.getvalue(), "4\\n")
+       179 +│
+       180 +│
+       181 +│if __name__ == "__main__":
+       182 +│    unittest.main()
+

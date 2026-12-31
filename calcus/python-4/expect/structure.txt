@@ -1,0 +1,550 @@
+=== python/Makefile ===
+@@ -11,9 +11,9 @@
+   11   11  │unit:
+   12   12  │\t$(PYTHON) -W error -m unittest discover -s . -p 'test_*.py' -v
+   13   13  │
+   14   14  │acceptance:
+   15   15 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-3][+4] -- $(SCRIPT)
+   16   16  │
+   17   17  │test: lint unit acceptance
+   18   18  │
+   19   19  │clean:
+
+=== python/README.md ===
+@@ -7,7 +7,7 @@
+    7    7  │```sh
+    8    8  │make test
+    9    9  │```
+   10   10  │
+   11      -│Stage: **3** — Explicit AST, right-associative exponentiation (`^`),
+   12      -│constants (`pi`, `e`, `tau`), and real math functions with domain and arity
+   13      -│validation.
+        11 +│Stage: **4** — Full `Complex` value model, imaginary literals, principal-branch
+        12 +│complex elementary functions (`sqrt`, `abs`, `exp`, `ln`, `log10`, `^`),
+        13 +│`conj`/`re`/`im`/`arg`, and canonical complex formatting.
+
+=== python/calcus.py ===
+@@ -1,9 +1,10 @@
+    1    1  │#!/usr/bin/env python3
+    2    2 ~│"""calcus - command-line arithmetic calculator (Stage [-3][+4])."""
+    3    3  │
+    4    4  │from __future__ import annotations
+    5    5  │
+         6 +│import cmath
+    6    7  │import math
+    7    8  │import sys
+    8    9  │from dataclasses import dataclass
+    9   10  │from enum import Enum, auto
+@@ -25,10 +26,97 @@
+   25   26  │            return f"error[col {self.col}]: {self.message}"
+   26   27  │        return f"error: {self.message}"
+   27   28  │
+   28   29  │
+        30 +│def clear_neg_zero(x: float) -> float:
+        31 +│    """Normalize -0.0 to +0.0 without altering small non-zero values."""
+        32 +│    return 0.0 if x == 0.0 else x
+        33 +│
+        34 +│
+        35 +│def snap_zero(x: float) -> float:
+        36 +│    """Snap residual floating-point noise and -0.0 to exact +0.0."""
+        37 +│    return 0.0 if abs(x) < ZERO_SNAP else x
+        38 +│
+        39 +│
+        40 +│@dataclass(frozen=True, slots=True)
+        41 +│class Complex:
+        42 +│    """Immutable IEEE-754 complex value with branch-cut normalization."""
+        43 +│
+        44 +│    re: float
+        45 +│    im: float = 0.0
+        46 +│
+        47 +│    @classmethod
+        48 +│    def real(cls, x: float) -> Complex:
+        49 +│        return cls(clear_neg_zero(x), 0.0)
+        50 +│
+        51 +│    @classmethod
+        52 +│    def imag(cls, y: float) -> Complex:
+        53 +│        return cls(0.0, clear_neg_zero(y))
+        54 +│
+        55 +│    @classmethod
+        56 +│    def from_builtin(cls, z: complex) -> Complex:
+        57 +│        return cls(clear_neg_zero(z.real), clear_neg_zero(z.imag))
+        58 +│
+        59 +│    @property
+        60 +│    def is_real(self) -> bool:
+        61 +│        return abs(self.im) < ZERO_SNAP
+        62 +│
+        63 +│    def normalized(self) -> Complex:
+        64 +│        return Complex(clear_neg_zero(self.re), clear_neg_zero(self.im))
+        65 +│
+        66 +│    def snapped(self) -> Complex:
+        67 +│        return Complex(snap_zero(self.re), snap_zero(self.im))
+        68 +│
+        69 +│    def to_builtin(self) -> complex:
+        70 +│        n = self.normalized()
+        71 +│        return complex(n.re, n.im)
+        72 +│
+        73 +│    def __pos__(self) -> Complex:
+        74 +│        return self.normalized()
+        75 +│
+        76 +│    def __neg__(self) -> Complex:
+        77 +│        return Complex(clear_neg_zero(-self.re), clear_neg_zero(-self.im))
+        78 +│
+        79 +│    def __add__(self, other: Complex) -> Complex:
+        80 +│        return Complex(
+        81 +│            clear_neg_zero(self.re + other.re),
+        82 +│            clear_neg_zero(self.im + other.im),
+        83 +│        )
+        84 +│
+        85 +│    def __sub__(self, other: Complex) -> Complex:
+        86 +│        return Complex(
+        87 +│            clear_neg_zero(self.re - other.re),
+        88 +│            clear_neg_zero(self.im - other.im),
+        89 +│        )
+        90 +│
+        91 +│    def __mul__(self, other: Complex) -> Complex:
+        92 +│        re = self.re * other.re - self.im * other.im
+        93 +│        im = self.re * other.im + self.im * other.re
+        94 +│        return Complex(clear_neg_zero(re), clear_neg_zero(im))
+        95 +│
+        96 +│    def __truediv__(self, other: Complex) -> Complex:
+        97 +│        if other.re == 0.0 and other.im == 0.0:
+        98 +│            raise ZeroDivisionError("division by zero")
+        99 +│        z = self.to_builtin() / other.to_builtin()
+       100 +│        return Complex.from_builtin(z)
+       101 +│
+       102 +│
+       103 +│def require_finite(value: Complex, col: int | None = None) -> Complex:
+       104 +│    if not (math.isfinite(value.re) and math.isfinite(value.im)):
+       105 +│        raise CalcError("non-finite result", col)
+       106 +│    return value.normalized()
+       107 +│
+       108 +│
+       109 +│def require_real(value: Complex, op_name: str, col: int | None = None) -> float:
+       110 +│    require_finite(value, col)
+       111 +│    if not value.is_real:
+       112 +│        raise CalcError(f"{op_name} requires a real value", col)
+       113 +│    return clear_neg_zero(value.re)
+       114 +│
+       115 +│
+   29  116  │class TokenKind(Enum):
+   30  117  │    NUMBER = auto()
+       118 +│    IMAG = auto()
+   31  119  │    IDENT = auto()
+   32  120  │    PLUS = auto()
+   33  121  │    MINUS = auto()
+   34  122  │    STAR = auto()
+@@ -69,9 +157,9 @@
+   69  157  │    return ch.isascii() and (ch.isalnum() or ch == "_")
+   70  158  │
+   71  159  │
+   72  160  │class Lexer:
+   73  161 ~│    """Tokenizer reporting 1-based UTF-8 byte columns[+ and imaginary literals]."""
+   74  162  │
+   75  163  │    def __init__(self, text: str) -> None:
+   76  164  │        self._text = text
+   77  165  │        self._pos = 0
+@@ -120,8 +208,14 @@
+  120  208  │            ):
+  121  209  │                self._advance()
+  122  210  │            if self._pos == exp_start:
+  123  211  │                raise CalcError("invalid exponent in number literal", col)
+       212 +│        if self._pos < len(self._text) and self._text[self._pos] == "i":
+       213 +│            next_pos = self._pos + 1
+       214 +│            if next_pos >= len(self._text) or not _is_ident_cont(self._text[next_pos]):
+       215 +│                num_text = self._text[start : self._pos]
+       216 +│                self._advance()
+       217 +│                return Token(TokenKind.IMAG, num_text, col)
+  124  218  │        return Token(TokenKind.NUMBER, self._text[start : self._pos], col)
+  125  219  │
+  126  220  │    def _scan_ident(self, col: int) -> Token:
+  127  221  │        start = self._pos
+@@ -154,8 +248,14 @@
+  154  248  │    value: float
+  155  249  │    col: int
+  156  250  │
+  157  251  │
+       252 +│@dataclass(frozen=True, slots=True)
+       253 +│class ImagLit:
+       254 +│    value: float
+       255 +│    col: int
+       256 +│
+       257 +│
+  158  258  │@dataclass(frozen=True, slots=True)
+  159  259  │class IdentRef:
+  160  260  │    name: str
+  161  261  │    col: int
+@@ -182,48 +282,62 @@
+  182  282  │    args: tuple[Expr, ...]
+  183  283  │    col: int
+  184  284  │
+  185  285  │
+  186  286 ~│type Expr = NumberLit | [+ImagLit | ]IdentRef | UnaryOp | BinaryOp | CallExpr
+  187      -│
+  188      -│
+  189      -│def snap_zero(x: float) -> float:
+  190      -│    """Snap residual floating-point noise and -0.0 to exact +0.0."""
+  191      -│    if abs(x) < ZERO_SNAP:
+  192      -│        return 0.0
+  193      -│    return x
+  194      -│
+  195      -│
+  196      -│def require_finite(value: float, col: int | None = None) -> float:
+  197      -│    if not math.isfinite(value):
+  198      -│        raise CalcError("non-finite result", col)
+  199      -│    return value
+  200  287  │
+  201  288  │
+  202  289  │def round_half_away(x: float) -> float:
+  203  290  │    """Round to nearest integer, breaking half ties away from zero."""
+  204  291  │    return math.floor(x + 0.5) if x >= 0.0 else math.ceil(x - 0.5)
+  205  292  │
+  206  293  │
+  207      -│def pow_real(base: float, exp: float, col: int) -> float:
+  208      -│    """Evaluate real exponentiation with Stage 3 domain checks."""
+       294 +│def sqrt_complex(z: Complex, col: int) -> Complex:
+       295 +│    if z.is_real and z.re >= 0.0:
+       296 +│        return Complex.real(math.sqrt(z.re))
+       297 +│    return require_finite(Complex.from_builtin(cmath.sqrt(z.to_builtin())), col)
+       298 +│
+       299 +│
+       300 +│def exp_complex(z: Complex, col: int) -> Complex:
+       301 +│    try:
+       302 +│        return require_finite(Complex.from_builtin(cmath.exp(z.to_builtin())), col)
+       303 +│    except OverflowError as exc:
+       304 +│        raise CalcError(f"exp overflow: {exc}", col) from exc
+       305 +│
+       306 +│
+       307 +│def ln_complex(z: Complex, col: int) -> Complex:
+       308 +│    if z.re == 0.0 and z.im == 0.0:
+       309 +│        raise CalcError("ln domain error: input cannot be zero", col)
+       310 +│    return require_finite(Complex.from_builtin(cmath.log(z.to_builtin())), col)
+       311 +│
+       312 +│
+       313 +│def log10_complex(z: Complex, col: int) -> Complex:
+       314 +│    if z.re == 0.0 and z.im == 0.0:
+       315 +│        raise CalcError("log10 domain error: input cannot be zero", col)
+       316 +│    return require_finite(ln_complex(z, col) / Complex.real(math.log(10.0)), col)
+       317 +│
+       318 +│
+       319 +│def pow_complex(base: Complex, exp: Complex, col: int) -> Complex:
+  209  320 ~│    if base[+.re == 0.0 and base.im] == 0.0:
+  210  321 ~│        if exp[+.re == 0.0 and exp.im] == 0.0:
+  211  322 ~│            return [+Complex.real(]1.0[+)]
+  212  323 ~│        if exp[+.re] < 0.0[+ or (exp.re == 0.0 and exp.im != 0.0)]:
+  213  324 ~│            raise CalcError("0 cannot be raised to a negative [+or imaginary ]power", col)
+  214  325 ~│        return [+Complex.real(]0.0[+)]
+  215      -│    if base < 0.0 and not exp.is_integer():
+  216      -│        raise CalcError("negative base with non-integer exponent", col)
+  217  326  │    try:
+       327 +│        if base.is_real and exp.is_real:
+       328 +│            if base.re > 0.0 or exp.re.is_integer():
+  218  329 ~│[+        ]        return require_finite([+Complex.real(]math.pow(base[+.re], exp[+.re)]), col)
+       330 +│        z = cmath.exp(exp.to_builtin() * cmath.log(base.to_builtin()))
+       331 +│        return require_finite(Complex.from_builtin(z), col)
+  219  332  │    except (OverflowError, ValueError) as exc:
+  220  333  │        raise CalcError(f"power error: {exc}", col) from exc
+  221  334  │
+  222  335  │
+  223  336  │def format_real(value: float, precision: int = DEFAULT_PRECISION) -> str:
+  224  337  │    """Format a finite float according to the canonical calcus rules."""
+  225      <│    require_finite(value)
+       338 +│    if not math.isfinite(value):
+       339 +│        raise CalcError("non-finite result")
+  226  340  │    x = snap_zero(value)
+  227  341  │    if x == 0.0:
+  228  342  │        return "0"
+  229  343  │    ax = abs(x)
+@@ -240,8 +354,26 @@
+  240  354  │    digits = exp[1:].lstrip("0") or "0"
+  241  355  │    return f"{mantissa}e{sign}{digits}"
+  242  356  │
+  243  357  │
+       358 +│def format_complex(value: Complex, precision: int = DEFAULT_PRECISION) -> str:
+       359 +│    """Format a complex value according to the canonical Stage 4 rules."""
+       360 >│    require_finite(value)
+       361 +│    z = value.snapped()
+       362 +│    if z.im == 0.0:
+       363 +│        return format_real(z.re, precision)
+       364 +│    if z.re == 0.0:
+       365 +│        if abs(z.im - 1.0) < ZERO_SNAP:
+       366 +│            return "i"
+       367 +│        if abs(z.im + 1.0) < ZERO_SNAP:
+       368 +│            return "-i"
+       369 +│        return f"{format_real(z.im, precision)}i"
+       370 +│    sign = "+" if z.im > 0.0 else "-"
+       371 +│    aim = abs(z.im)
+       372 +│    mag = "i" if abs(aim - 1.0) < ZERO_SNAP else f"{format_real(aim, precision)}i"
+       373 +│    return f"{format_real(z.re, precision)} {sign} {mag}"
+       374 +│
+       375 +│
+  244  376  │class Parser:
+  245  377  │    """Recursive-descent parser building an explicit AST."""
+  246  378  │
+  247  379  │    def __init__(self, tokens: list[Token]) -> None:
+@@ -316,9 +448,18 @@
+  316  448  │    def _parse_primary(self) -> Expr:
+  317  449  │        tok = self._peek()
+  318  450  │        if tok.kind == TokenKind.NUMBER:
+  319  451  │            self._advance()
+       452 +│            val = float(tok.text)
+       453 +│            if not math.isfinite(val):
+       454 +│                raise CalcError("non-finite number literal", tok.col)
+  320  455 ~│            return NumberLit([-require_finite(float(tok.text), tok.col)][+val], tok.col)
+       456 +│        if tok.kind == TokenKind.IMAG:
+       457 +│            self._advance()
+       458 +│            val = float(tok.text)
+       459 +│            if not math.isfinite(val):
+       460 +│                raise CalcError("non-finite imaginary literal", tok.col)
+       461 +│            return ImagLit(val, tok.col)
+  321  462  │        if tok.kind == TokenKind.IDENT:
+  322  463  │            self._advance()
+  323  464  │            if self._peek().kind == TokenKind.LPAREN:
+  324  465  │                return CallExpr(tok.text, self._parse_call_args(), tok.col)
+@@ -335,49 +476,64 @@
+  335  476  │            raise CalcError("unexpected end of expression", tok.col)
+  336  477  │        raise CalcError(f"unexpected token {tok.text!r}", tok.col)
+  337  478  │
+  338  479  │
+  339  480 ~│CONSTANTS: dict[str, [-float][+Complex]] = {
+  340  481 ~│    "pi": [+Complex.real(]math.pi[+)],
+  341  482 ~│    "e": [+Complex.real(]math.e[+)],
+  342  483 ~│    "tau": [+Complex.real(]math.tau[+)],
+       484 +│    "i": Complex.imag(1.0),
+  343  485  │}
+       486 +│
+       487 +│_UNARY_FUNCS = (
+       488 +│    "sqrt",
+       489 +│    "abs",
+       490 +│    "floor",
+       491 +│    "ceil",
+       492 +│    "round",
+       493 +│    "ln",
+       494 +│    "log10",
+       495 +│    "exp",
+       496 +│    "conj",
+       497 +│    "re",
+       498 +│    "im",
+       499 +│    "arg",
+       500 +│)
+  344  501  │
+  345  502  │
+  346  503 ~│def _eval_call(expr: CallExpr) -> [-float][+Complex]:
+  347  504  │    name = expr.name
+  348  505  │    args = [eval_expr(arg) for arg in expr.args]
+  349  506 ~│    if name in [-("sqrt", "abs", "floor", "ceil", "round", "ln", "log10", "exp")][+_UNARY_FUNCS]:
+  350  507  │        if len(args) != 1:
+  351  508  │            raise CalcError(
+  352  509  │                f"function {name!r} expects 1 argument, got {len(args)}",
+  353  510  │                expr.col,
+  354  511  │            )
+  355  512 ~│        [-x][+z] = args[0][+.normalized()]
+  356  513  │        if name == "sqrt":
+  357      -│            if x < 0.0:
+  358      -│                raise CalcError("sqrt domain error: negative input", expr.col)
+  359      -│            return math.sqrt(x)
+       514 +│            return sqrt_complex(z, expr.col)
+  360  515  │        if name == "abs":
+  361      -│            return abs(x)
+       516 +│            return Complex.real(math.hypot(z.re, z.im))
+  362  517  │        if name == "floor":
+  363  518 ~│            return [+Complex.real(]float(math.floor([-x][+require_real(z, name, expr.col))]))
+  364  519  │        if name == "ceil":
+  365  520 ~│            return [+Complex.real(]float(math.ceil([-x][+require_real(z, name, expr.col))]))
+  366  521  │        if name == "round":
+  367  522 ~│            return [+Complex.real(]round_half_away([-x][+require_real(z, name, expr.col))])
+  368  523  │        if name == "ln":
+  369      -│            if x <= 0.0:
+  370      -│                raise CalcError("ln domain error: input must be positive", expr.col)
+  371      -│            return math.log(x)
+       524 +│            return ln_complex(z, expr.col)
+  372  525  │        if name == "log10":
+       526 +│            return log10_complex(z, expr.col)
+  373  527 ~│[-    ]        if [-x <= 0.0][+name == "exp"]:
+  374      -│                raise CalcError("log10 domain error: input must be positive", expr.col)
+  375      -│            return math.log10(x)
+  376      -│        try:
+  377  528 ~│            return [-require_finite][+exp_complex]([-math.exp(x)][+z], expr.col)
+  378      -│        except OverflowError as exc:
+  379      -│            raise CalcError(f"exp overflow: {exc}", expr.col) from exc
+       529 +│        if name == "conj":
+       530 +│            return Complex(z.re, clear_neg_zero(-z.im))
+       531 +│        if name == "re":
+       532 +│            return Complex.real(z.re)
+       533 +│        if name == "im":
+       534 +│            return Complex.real(z.im)
+       535 +│        return Complex.real(math.atan2(z.im, z.re))
+  380  536  │
+  381  537  │    if name in ("min", "max", "pow"):
+  382  538  │        if len(args) != 2:
+  383  539  │            raise CalcError(
+@@ -385,28 +541,34 @@
+  385  541  │                expr.col,
+  386  542  │            )
+  387  543  │        a, b = args
+  388  544  │        if name == "min":
+  389      -│            return min(a, b)
+       545 +│            return Complex.real(
+       546 +│                min(require_real(a, name, expr.col), require_real(b, name, expr.col))
+       547 +│            )
+  390  548  │        if name == "max":
+  391      -│            return max(a, b)
+       549 +│            return Complex.real(
+       550 +│                max(require_real(a, name, expr.col), require_real(b, name, expr.col))
+       551 +│            )
+  392  552 ~│        return pow_[-real][+complex](a, b, expr.col)
+  393  553  │
+  394  554  │    raise CalcError(f"unknown function {name!r}", expr.col)
+  395  555  │
+  396  556  │
+  397  557 ~│def eval_expr(expr: Expr) -> [-float][+Complex]:
+  398  558 ~│    """Evaluate a Stage [-3][+4] AST node."""
+  399  559  │    match expr:
+  400  560  │        case NumberLit(value=value):
+       561 +│            return Complex.real(value)
+       562 +│        case ImagLit(value=value):
+  401  563 ~│            return [+Complex.imag(]value[+)]
+  402  564  │        case IdentRef(name=name, col=col):
+  403  565  │            if (val := CONSTANTS.get(name)) is not None:
+  404  566  │                return val
+  405  567  │            raise CalcError(f"unknown identifier {name!r}", col)
+  406  568  │        case UnaryOp(op=op, operand=operand):
+  407  569  │            val = eval_expr(operand)
+  408  570 ~│            return [++]val if op == "+" else -val
+  409  571  │        case BinaryOp(op=op, left=left, right=right, col=col):
+  410  572  │            a = eval_expr(left)
+  411  573  │            b = eval_expr(right)
+  412  574  │            if op == "+":
+@@ -415,22 +577,25 @@
+  415  577  │                return require_finite(a - b, col)
+  416  578  │            if op == "*":
+  417  579  │                return require_finite(a * b, col)
+  418  580  │            if op == "/":
+  419      -│                if b == 0.0:
+       581 +│                try:
+       582 +│                    return require_finite(a / b, col)
+       583 +│                except ZeroDivisionError as exc:
+  420  584 ~│                    raise CalcError("division by zero", col)[+ from exc]
+  421      -│                return require_finite(a / b, col)
+  422  585  │            if op == "%":
+       586 +│                ra = require_real(a, "%", col)
+       587 +│                rb = require_real(b, "%", col)
+  423  588 ~│                if [-b][+rb] == 0.0:
+  424  589  │                    raise CalcError("modulo by zero", col)
+  425  590 ~│                return require_finite([+Complex.real(]math.fmod([-a, b][+ra, rb)]), col)
+  426  591 ~│            return pow_[-real][+complex](a, b, col)
+  427  592  │        case CallExpr():
+  428  593  │            return _eval_call(expr)
+  429  594  │
+  430  595  │
+  431  596 ~│def evaluate(expr: str) -> [-float][+Complex]:
+  432  597 ~│    """Evaluate a Stage [-3][+4] expression."""
+  433  598  │    ast = Parser(Lexer(expr).tokenize()).parse_all()
+  434  599  │    return require_finite(eval_expr(ast))
+  435  600  │
+  436  601  │
+@@ -461,9 +626,9 @@
+  461  626  │        print("usage: calcus [--] <expr>...", file=sys.stderr)
+  462  627  │        return 2
+  463  628  │    try:
+  464  629  │        result = evaluate(expr)
+  465  630 ~│        print(format_[-real][+complex](result))
+  466  631  │    except CalcError as exc:
+  467  632  │        print(exc.format_diagnostic(), file=sys.stderr)
+  468  633  │        return 1
+  469  634  │    return 0
+
+=== python/test_calcus.py ===
+@@ -1,5 +1,5 @@
+    1    1 ~│"""Unit tests for Stage [-3][+4] calcus."""
+    2    2  │
+    3    3  │from __future__ import annotations
+    4    4  │
+    5    5  │import io
+@@ -7,63 +7,78 @@
+    7    7  │import unittest
+    8    8  │from contextlib import redirect_stderr, redirect_stdout
+    9    9  │
+   10   10  │import calcus
+        11 +│from calcus import Complex
+   11   12  │
+   12   13  │
+   13   14 ~│class Stage[-3][+4]Tests(unittest.TestCase):
+   14   15 ~│    def test_format_[-real_boundaries][+complex_branches](self) -> None:
+   15   16 ~│        self.assertEqual(calcus.format_[-real(-0.0][+complex(Complex(-0.0, -0.0)]), "0")
+   16   17 ~│        self.assertEqual(calcus.format_[-real][+complex(Complex](5e-13[+, -5e-13)]), "0")
+        18 +│        self.assertEqual(calcus.format_complex(Complex(0.0, 1.0)), "i")
+        19 +│        self.assertEqual(calcus.format_complex(Complex(0.0, -1.0)), "-i")
+        20 +│        self.assertEqual(calcus.format_complex(Complex(0.0, 2.5)), "2.5i")
+        21 +│        self.assertEqual(calcus.format_complex(Complex(0.0, -2.5)), "-2.5i")
+        22 +│        self.assertEqual(calcus.format_complex(Complex(1.0, 1.0)), "1 + i")
+        23 +│        self.assertEqual(calcus.format_complex(Complex(1.0, -1.0)), "1 - i")
+        24 +│        self.assertEqual(calcus.format_complex(Complex(3.0, -4.0)), "3 - 4i")
+   17   25  │        self.assertEqual(calcus.format_real(1e-6), "0.000001")
+   18   26  │        self.assertEqual(calcus.format_real(1e12), "1e12")
+   19   27  │        self.assertEqual(calcus.format_real(-2.5e-7), "-2.5e-7")
+   20   28  │        self.assertEqual(calcus.format_real(1.5, precision=0), "2")
+   21   29  │        with self.assertRaises(calcus.CalcError):
+   22   30  │            calcus.format_real(math.inf)
+        31 +│        with self.assertRaises(calcus.CalcError):
+        32 +│            calcus.format_complex(Complex(math.nan, 0.0))
+   23   33  │
+   24   34 ~│    def test_[-precedence_ast_and_round_half_away][+complex_math_and_branch_cuts](self) -> None:
+        35 +│        self.assertEqual(calcus.format_complex(calcus.evaluate("(1 + 2i) / (1 - i)")), "-0.5 + 1.5i")
+        36 +│        self.assertEqual(calcus.format_complex(calcus.evaluate("sqrt(-1)")), "i")
+        37 +│        self.assertEqual(calcus.format_complex(calcus.evaluate("sqrt(4)")), "2")
+   25   38 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[-\\t 1.0E+2 - .5 \\r\\n"), 99.5][+arg(-1)")), "3.141592654"])
+   26   39 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[---+3][+ln(-1)]"[+)]), [-3.0][+"3.141592654i"])
+   27   40 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[--7 % 3][+log10(100)]"[+)]), [--1.0][+"2"])
+   28      -│        self.assertEqual(calcus.evaluate("2 ^ -3"), 0.125)
+   29   41 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("0 ^ [-3][+2]"[+)]), [-0.0][+"0"])
+   30      -│        self.assertEqual(calcus.evaluate("(-2) ^ 3"), -8.0)
+   31   42 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[-round(0.5)"), 1.0][+(-2) ^ 3")), "-8"])
+   32   43 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[-round(1.5)"), 2.0][+(-2) ^ 0.5")), "1.414213562i"])
+   33      -│        self.assertEqual(calcus.evaluate("round(-0.5)"), -1.0)
+   34   44 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("round(-1.5)"[+)]), [--2.0][+"-2"])
+   35   45 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("round([-2.4][+1.5])"[+)]), [-2.0][+"2"])
+        46 +│        self.assertEqual(calcus.format_complex(calcus.evaluate("-7 % 3")), "-1")
+        47 +│        self.assertEqual(calcus.format_complex(calcus.evaluate("2.5i + .5i")), "3i")
+        48 +│        self.assertEqual(calcus.format_complex(calcus.evaluate("1e2i")), "100i")
+        49 +│        self.assertEqual(calcus.format_complex(calcus.evaluate("\\t 1.0E+2 - .5 \\r\\n")), "99.5")
+   36   50 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[-round(-2.4)][+--+3]"[+)]), [--2.0][+"3"])
+   37   51  │
+   38   52 ~│    def test_[-domain_syntax_and_arity][+complex_and_syntax]_errors(self) -> None:
+   39   53  │        for expr in [
+   40   54  │            "",
+   41   55  │            "   ",
+   42   56  │            ".",
+   43   57  │            "1e",
+   44   58  │            "1e+",
+        59 +│            "1info",
+   45   60  │            "1 2",
+   46   61  │            "1 + )",
+   47   62  │            "(1 + 2",
+   48   63  │            "1 + @",
+   49   64  │            "1 +",
+   50   65  │            "1e309",
+        66 +│            "1e309i",
+   51   67 ~│            "5 / [-0][+(0 + 0i)]",
+   52   68  │            "5 % 0",
+   53   69  │            "0 ^ -1",
+   54   70 ~│            "[-(-2) ^ ]0[-.5][+ ^ i]",
+   55   71  │            "10 ^ 400",
+   56      -│            "sqrt(-1)",
+   57   72  │            "ln(0)",
+   58      -│            "ln(-2)",
+   59   73  │            "log10(0)",
+   60      -│            "log10(-5)",
+   61   74  │            "exp(1000)",
+        75 +│            "ceil(i)",
+        76 +│            "round(i)",
+        77 +│            "min(i, 1)",
+        78 +│            "max(1, i)",
+   62   79  │            "sqrt()",
+   63      -│            "sqrt(1, 2)",
+   64   80  │            "min(1)",
+   65      -│            "min(1, 2, 3)",
+   66   81  │            "min(1, )",
+   67   82  │            "min(1 2)",
+   68   83  │            "unknown_const",
+   69   84  │            "unknown_fn(1)",
+
