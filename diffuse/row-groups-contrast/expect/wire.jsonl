@@ -1496,13 +1496,13 @@
 {"t":"row","k":"add","nl":559,"r":[["+",["fn ","kw"],["test_row_group_wire_serialization","fn"],["() {","pnc"]]]}
 {"t":"row","k":"add","nl":560,"r":[["+",["    "],["let ","kw"],["anchor "],["= ","op"],["RowGroup","ty"],["::","pnc"],["Anchor","ty"],[";","pnc"]]]}
 {"t":"row","k":"add","nl":561,"r":[["+",["    "],["let ","kw"],["anchor_json "],["= ","op"],["serde_json"],["::","pnc"],["to_string","fn"],["(","pnc"],["&","op"],["anchor"],[").","pnc"],["unwrap","fn"],["();","pnc"]]]}
-{"t":"row","k":"add","nl":562,"r":[["+",["    assert_eq"],["!","op"],["(","pnc"],["anchor_json"],[", ","pnc"],["r#\"{\"role"],["\":\"","str"],["anchor"],["\"}\"","str"],["#);","pnc"]]]}
+{"t":"row","k":"add","nl":562,"r":[["+",["    assert_eq"],["!","op"],["(","pnc"],["anchor_json"],[", ","pnc"],["r#\"{\"role\":\"anchor\"}\"#","str"],[");","pnc"]]]}
 {"t":"row","k":"add","nl":563,"r":[["+",["    "],["let ","kw"],["de_anchor"],[": ","pnc"],["RowGroup ","ty"],["= ","op"],["serde_json"],["::","pnc"],["from_str","fn"],["(","pnc"],["&","op"],["anchor_json"],[").","pnc"],["unwrap","fn"],["();","pnc"]]]}
 {"t":"row","k":"add","nl":564,"r":[["+",["    assert_eq"],["!","op"],["(","pnc"],["de_anchor"],[", ","pnc"],["RowGroup","ty"],["::","pnc"],["Anchor","ty"],[");","pnc"]]]}
 {"t":"row","k":"add","nl":565}
 {"t":"row","k":"add","nl":566,"r":[["+",["    "],["let ","kw"],["aux "],["= ","op"],["RowGroup","ty"],["::","pnc"],["Aux ","ty"],["{ ","pnc"],["anchor"],[": ","pnc"],["141","num"],[" "],["};","pnc"]]]}
 {"t":"row","k":"add","nl":567,"r":[["+",["    "],["let ","kw"],["aux_json "],["= ","op"],["serde_json"],["::","pnc"],["to_string","fn"],["(","pnc"],["&","op"],["aux"],[").","pnc"],["unwrap","fn"],["();","pnc"]]]}
-{"t":"row","k":"add","nl":568,"r":[["+",["    assert_eq"],["!","op"],["(","pnc"],["aux_json"],[", ","pnc"],["r#\"{\"role"],["\":\"","str"],["aux"],["\",\"","str"],["anchor"],["\":141}\"","str"],["#);","pnc"]]]}
+{"t":"row","k":"add","nl":568,"r":[["+",["    assert_eq"],["!","op"],["(","pnc"],["aux_json"],[", ","pnc"],["r#\"{\"role\":\"aux\",\"anchor\":141}\"#","str"],[");","pnc"]]]}
 {"t":"row","k":"add","nl":569,"r":[["+",["    "],["let ","kw"],["de_aux"],[": ","pnc"],["RowGroup ","ty"],["= ","op"],["serde_json"],["::","pnc"],["from_str","fn"],["(","pnc"],["&","op"],["aux_json"],[").","pnc"],["unwrap","fn"],["();","pnc"]]]}
 {"t":"row","k":"add","nl":570,"r":[["+",["    assert_eq"],["!","op"],["(","pnc"],["de_aux"],[", ","pnc"],["RowGroup","ty"],["::","pnc"],["Aux ","ty"],["{ ","pnc"],["anchor"],[": ","pnc"],["141","num"],[" "],["});","pnc"]]]}
 {"t":"row","k":"add","nl":571}
@@ -1521,7 +1521,7 @@
 {"t":"row","k":"add","nl":584,"r":[["+",["    "],["};","pnc"]]]}
 {"t":"row","k":"add","nl":585,"r":[["+",["    "],["let ","kw"],["json_anchor "],["= ","op"],["serde_json"],["::","pnc"],["to_string","fn"],["(","pnc"],["&","op"],["row_anchor"],[").","pnc"],["unwrap","fn"],["();","pnc"]]]}
 {"t":"row","k":"add","nl":586,"r":[["+",["    assert"],["!","op"],["(","pnc"]]]}
-{"t":"row","k":"add","nl":587,"r":[["+",["        json_anchor"],[".","pnc"],["contains","fn"],["(","pnc"],["r#\"\"group"],["\":{\"","str"],["role"],["\":\"","str"],["anchor"],["\"}\"","str"],["#),","pnc"]]]}
+{"t":"row","k":"add","nl":587,"r":[["+",["        json_anchor"],[".","pnc"],["contains","fn"],["(","pnc"],["r#\"\"group\":{\"role\":\"anchor\"}\"#","str"],["),","pnc"]]]}
 {"t":"row","k":"add","nl":588,"r":[["+",["        "],["\"serialized OutputRow must contain group with anchor role: {json_anchor}\"","str"]]]}
 {"t":"row","k":"add","nl":589,"r":[["+",["    "],[");","pnc"]]]}
 {"t":"row","k":"add","nl":590,"r":[["+",["    "],["let ","kw"],["de_row_anchor"],[": ","pnc"],["OutputRow ","ty"],["= ","op"],["serde_json"],["::","pnc"],["from_str","fn"],["(","pnc"],["&","op"],["json_anchor"],[").","pnc"],["unwrap","fn"],["();","pnc"]]]}
@@ -1542,7 +1542,7 @@
 {"t":"row","k":"add","nl":605,"r":[["+",["    "],["};","pnc"]]]}
 {"t":"row","k":"add","nl":606,"r":[["+",["    "],["let ","kw"],["json_aux "],["= ","op"],["serde_json"],["::","pnc"],["to_string","fn"],["(","pnc"],["&","op"],["row_aux"],[").","pnc"],["unwrap","fn"],["();","pnc"]]]}
 {"t":"row","k":"add","nl":607,"r":[["+",["    assert"],["!","op"],["(","pnc"]]]}
-{"t":"row","k":"add","nl":608,"r":[["+",["        json_aux"],[".","pnc"],["contains","fn"],["(","pnc"],["r#\"\"group"],["\":{\"","str"],["role"],["\":\"","str"],["aux"],["\",\"","str"],["anchor"],["\":141}\"","str"],["#),","pnc"]]]}
+{"t":"row","k":"add","nl":608,"r":[["+",["        json_aux"],[".","pnc"],["contains","fn"],["(","pnc"],["r#\"\"group\":{\"role\":\"aux\",\"anchor\":141}\"#","str"],["),","pnc"]]]}
 {"t":"row","k":"add","nl":609,"r":[["+",["        "],["\"serialized OutputRow must contain group with aux role and anchor num: {json_aux}\"","str"]]]}
 {"t":"row","k":"add","nl":610,"r":[["+",["    "],[");","pnc"]]]}
 {"t":"row","k":"add","nl":611,"r":[["+",["    "],["let ","kw"],["de_row_aux"],[": ","pnc"],["OutputRow ","ty"],["= ","op"],["serde_json"],["::","pnc"],["from_str","fn"],["(","pnc"],["&","op"],["json_aux"],[").","pnc"],["unwrap","fn"],["();","pnc"]]]}
