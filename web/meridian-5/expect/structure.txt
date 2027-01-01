@@ -1,0 +1,1191 @@
+=== web/meridian/Makefile ===
+@@ -1,5 +1,5 @@
+    1    1 ~│STAGE = [-4][+5]
+    2    2  │PYTHON ?= python3
+    3    3  │PORT ?= 8080
+    4    4  │
+    5    5  │.PHONY: verify serve clean
+
+=== web/meridian/README.md ===
+@@ -5,14 +5,16 @@
+    5    5  │## Files
+    6    6  │
+    7    7  │- `index.html` — Primary observation log with hero plate, three featured entries, and accessibility landmarks.
+    8    8  │- `archive.html` — Ephemeris observation table and collapsible instrument logs.
+    9      -│- `styles.css` — Dark/light theme tokens, `@supports (color: oklch(...))`, `@keyframes`, and responsive layout.
+         9 +│- `report.html` — Validated HTML5 observation submission form.
+        10 +│- `styles.css` — `@layer` and `@import` entry stylesheet loading `css/*.css`.
+        11 +│- `css/{reset,tokens,layout,components,print}.css` — Modular layered stylesheets including print overrides.
+   10   12  │- `assets/emblem.svg` — `currentColor`-adaptive meridian observatory vector emblem.
+   11   13  │- `assets/{hero-dome.jpg,lunar-transit.png,comet-plate.jpg}` — Editorial astronomy illustrations.
+   12   14  │- `feed.xml` — Atom 1.0 syndication feed with `<![CDATA[...]]>` summaries.
+   13   15  │- `sitemap.xml` — XML sitemap for site pages.
+   14   16  │- `Makefile` — Verification (`make verify`) and local preview (`make serve`).
+   15   17  │
+   16   18  │## Current stage
+   17   19  │
+   18      -│Stage 4 — dark/light theming, motion with reduced-motion respect, accessibility polish, and Log 043.
+        20 +│Stage 5 — modular CSS `@layer` split, print stylesheet, and observation report form (`report.html`).
+
+=== web/meridian/archive.html ===
+@@ -24,8 +24,9 @@
+   24   24  │      <nav aria-label="Primary">
+   25   25  │        <ul class="nav-list">
+   26   26  │          <li><a href="index.html">Journal</a></li>
+   27   27  │          <li><a href="archive.html" aria-current="page">Archive</a></li>
+        28 +│          <li><a href="report.html">Report</a></li>
+   28   29  │          <li><a href="feed.xml">Feed</a></li>
+   29   30  │        </ul>
+   30   31  │      </nav>
+   31   32  │    </div>
+
+=== web/meridian/index.html ===
+@@ -25,8 +25,9 @@
+   25   25  │      <nav aria-label="Primary">
+   26   26  │        <ul class="nav-list">
+   27   27  │          <li><a href="index.html" aria-current="page">Journal</a></li>
+   28   28  │          <li><a href="archive.html">Archive</a></li>
+        29 +│          <li><a href="report.html">Report</a></li>
+   29   30  │          <li><a href="feed.xml">Feed</a></li>
+   30   31  │        </ul>
+   31   32  │      </nav>
+   32   33  │    </div>
+
+=== web/meridian/sitemap.xml ===
+@@ -12,5 +12,11 @@
+   12   12  │    <lastmod>2027-01-01</lastmod>
+   13   13  │    <changefreq>weekly</changefreq>
+   14   14  │    <priority>0.8</priority>
+   15   15  │  </url>
+        16 +│  <url>
+        17 +│    <loc>https://meridian.example.org/report.html</loc>
+        18 +│    <lastmod>2027-01-01</lastmod>
+        19 +│    <changefreq>monthly</changefreq>
+        20 +│    <priority>0.6</priority>
+        21 +│  </url>
+   16   22  │</urlset>
+
+=== web/meridian/styles.css ===
+@@ -1,442 +1,9 @@
+    1    1 ~│/* Meridian Observatory — Stage [-4 semantic tokens, dark theme, motion, and accessibility][+5 layered stylesheet entry point] */
+    2      -│
+    3      -│:root {
+    4      -│  color-scheme: light dark;
+    5      -│  --surface-canvas: #f6f4ee;
+    6      -│  --surface-card: #fffdf8;
+    7      -│  --surface-subtle: #ede9df;
+    8      -│  --ink-primary: #182032;
+    9      -│  --ink-secondary: #3a4559;
+   10      -│  --ink-muted: #5e6a80;
+   11      -│  --accent-primary: #1d3f66;
+   12      -│  --accent-gold: #9a6c22;
+   13      -│  --focus-ring: #c88d2c;
+   14      -│  --border-subtle: #d7d2c6;
+   15      -│  --font-serif: Georgia, "Times New Roman", serif;
+   16      -│  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+   17      -│  --radius-md: 0.75rem;
+   18      -│  --space-sm: 0.75rem;
+   19      -│  --space-md: 1.25rem;
+   20      -│  --space-lg: 2.25rem;
+   21      -│  --space-xl: 3.5rem;
+   22      -│  --shadow-card: 0 6px 20px rgba(24, 32, 50, 0.08);
+   23      -│}
+   24      -│
+   25      -│@supports (color: oklch(0% 0 0)) {
+   26      -│  :root {
+   27      -│    --accent-gold: oklch(57% 0.12 72);
+   28      -│    --focus-ring: oklch(68% 0.15 76);
+   29      -│  }
+   30      -│}
+   31      -│
+   32      -│@media (prefers-color-scheme: dark) {
+   33      -│  :root:not([data-theme="light"]) {
+   34      -│    --surface-canvas: #0f1422;
+   35      -│    --surface-card: #161d31;
+   36      -│    --surface-subtle: #1f2842;
+   37      -│    --ink-primary: #eef1f7;
+   38      -│    --ink-secondary: #c5cde0;
+   39      -│    --ink-muted: #93a0be;
+   40      -│    --accent-primary: #8eb8ea;
+   41      -│    --accent-gold: #e3b65e;
+   42      -│    --border-subtle: #2c385a;
+   43      -│    --shadow-card: 0 8px 28px rgba(4, 7, 16, 0.45);
+   44      -│  }
+   45      -│}
+   46      -│
+   47      -│:root[data-theme="dark"] {
+   48      -│  --surface-canvas: #0f1422;
+   49      -│  --surface-card: #161d31;
+   50      -│  --surface-subtle: #1f2842;
+   51      -│  --ink-primary: #eef1f7;
+   52      -│  --ink-secondary: #c5cde0;
+   53      -│  --ink-muted: #93a0be;
+   54      -│  --accent-primary: #8eb8ea;
+   55      -│  --accent-gold: #e3b65e;
+   56      -│  --border-subtle: #2c385a;
+   57      -│  --shadow-card: 0 8px 28px rgba(4, 7, 16, 0.45);
+   58      -│}
+   59      -│
+   60      -│@keyframes meridian-rise {
+   61      -│  from {
+   62      -│    opacity: 0;
+   63      -│    transform: translateY(10px);
+   64      -│  }
+   65      -│  to {
+   66      -│    opacity: 1;
+   67      -│    transform: translateY(0);
+   68      -│  }
+   69      -│}
+   70      -│
+   71      -│*,
+   72      -│*::before,
+   73      -│*::after {
+   74      -│  box-sizing: border-box;
+   75      -│}
+   76      -│
+   77      -│body {
+   78      -│  margin: 0;
+   79      -│  font-family: var(--font-serif);
+   80      -│  line-height: 1.65;
+   81      -│  color: var(--ink-primary);
+   82      -│  background-color: var(--surface-canvas);
+   83      -│}
+   84      -│
+   85      -│img {
+   86      -│  display: block;
+   87      -│  max-width: 100%;
+   88      -│  height: auto;
+   89      -│}
+   90      -│
+   91      -│a {
+   92      -│  color: var(--accent-primary);
+   93      -│  text-underline-offset: 0.18em;
+   94      -│}
+   95      -│
+   96      -│a:hover {
+   97      -│  color: var(--accent-gold);
+   98      -│}
+   99      -│
+  100      -│:focus-visible {
+  101      -│  outline: 2px solid var(--focus-ring);
+  102      -│  outline-offset: 3px;
+  103      -│}
+  104      -│
+  105      -│.skip-link {
+  106      -│  position: absolute;
+  107      -│  left: -9999px;
+  108      -│  top: 0;
+  109      -│  padding: 0.6rem 1rem;
+  110      -│  background-color: var(--ink-primary);
+  111      -│  color: var(--surface-canvas);
+  112      -│  font-family: var(--font-sans);
+  113      -│  font-weight: 600;
+  114      -│  z-index: 100;
+  115      -│}
+  116      -│
+  117      -│.skip-link:focus {
+  118      -│  left: 0.75rem;
+  119      -│  top: 0.75rem;
+  120      -│}
+  121      -│
+  122      -│.container {
+  123      -│  max-width: 1040px;
+  124      -│  margin: 0 auto;
+  125      -│  padding: 0 var(--space-md);
+  126      -│}
+  127      -│
+  128      -│.site-header {
+  129      -│  border-bottom: 1px solid var(--border-subtle);
+  130      -│  padding: var(--space-md) 0;
+  131      -│  background-color: var(--surface-card);
+  132      -│}
+  133      -│
+  134      -│.header-inner {
+  135      -│  display: flex;
+  136      -│  flex-wrap: wrap;
+  137      -│  align-items: center;
+  138      -│  justify-content: space-between;
+  139      -│  gap: var(--space-md);
+  140      -│}
+  141      -│
+  142      -│.brand {
+  143      -│  display: flex;
+  144      -│  align-items: center;
+  145      -│  gap: var(--space-sm);
+  146      -│}
+  147      -│
+  148      -│.brand-emblem {
+  149      -│  width: 44px;
+  150      -│  height: 44px;
+  151      -│  flex-shrink: 0;
+  152      -│}
+  153      -│
+  154      -│.brand-name {
+  155      -│  font-size: 1.35rem;
+  156      -│  font-weight: 700;
+  157      -│  text-decoration: none;
+  158      -│  color: var(--ink-primary);
+  159      -│}
+  160      -│
+  161      -│.brand-tagline {
+  162      -│  margin: 0.15rem 0 0;
+  163      -│  font-family: var(--font-sans);
+  164      -│  font-size: 0.8rem;
+  165      -│  color: var(--ink-muted);
+  166      -│}
+  167      -│
+  168      -│.nav-list {
+  169      -│  display: flex;
+  170      -│  gap: var(--space-md);
+  171      -│  list-style: none;
+  172      -│  margin: 0;
+  173      -│  padding: 0;
+  174      -│  font-family: var(--font-sans);
+  175      -│  font-weight: 500;
+  176      -│}
+  177      -│
+  178      -│.nav-list a {
+  179      -│  text-decoration: none;
+  180      -│}
+  181      -│
+  182      -│.nav-list a[aria-current="page"] {
+  183      -│  color: var(--accent-gold);
+  184      -│  border-bottom: 2px solid var(--accent-gold);
+  185      -│  padding-bottom: 0.15rem;
+  186      -│}
+  187      -│
+  188      -│.hero,
+  189      -│.page-intro {
+  190      -│  padding: var(--space-xl) 0 var(--space-lg);
+  191      -│  border-bottom: 1px solid var(--border-subtle);
+  192      -│  animation: meridian-rise 420ms ease-out both;
+  193      -│}
+  194      -│
+  195      -│.hero {
+  196      -│  display: grid;
+  197      -│  gap: var(--space-lg);
+  198      -│}
+  199      -│
+  200      -│.hero h1,
+  201      -│.page-intro h1 {
+  202      -│  margin: 0.4rem 0 var(--space-sm);
+  203      -│  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  204      -│  line-height: 1.15;
+  205      -│}
+  206      -│
+  207      -│.eyebrow {
+  208      -│  margin: 0;
+  209      -│  font-family: var(--font-sans);
+  210      -│  font-size: 0.78rem;
+  211      -│  font-weight: 600;
+  212      -│  text-transform: uppercase;
+  213      -│  letter-spacing: 0.1em;
+  214      -│  color: var(--accent-gold);
+  215      -│}
+  216      -│
+  217      -│.lead {
+  218      -│  max-width: 62ch;
+  219      -│  margin: 0;
+  220      -│  font-size: clamp(1rem, 1.8vw, 1.18rem);
+  221      -│  color: var(--ink-secondary);
+  222      -│}
+  223      -│
+  224      -│.station-stats {
+  225      -│  display: flex;
+  226      -│  flex-wrap: wrap;
+  227      -│  gap: var(--space-lg);
+  228      -│  margin: var(--space-md) 0 0;
+  229      -│  padding-top: var(--space-md);
+  230      -│  border-top: 1px solid var(--border-subtle);
+  231      -│  font-family: var(--font-sans);
+  232      -│}
+  233      -│
+  234      -│.station-stats dt {
+  235      -│  font-size: 0.72rem;
+  236      -│  text-transform: uppercase;
+  237      -│  letter-spacing: 0.08em;
+  238      -│  color: var(--ink-muted);
+  239      -│}
+  240      -│
+  241      -│.station-stats dd {
+  242      -│  margin: 0.15rem 0 0;
+  243      -│  font-size: 1.1rem;
+  244      -│  font-weight: 600;
+  245      -│  color: var(--ink-primary);
+  246      -│}
+  247      -│
+  248      -│.hero-figure,
+  249      -│.card-figure {
+  250      -│  margin: 0;
+  251      -│}
+  252      -│
+  253      -│.hero-figure img {
+  254      -│  width: 100%;
+  255      -│  border-radius: var(--radius-md);
+  256      -│  box-shadow: var(--shadow-card);
+  257      -│}
+  258      -│
+  259      -│figcaption {
+  260      -│  margin-top: 0.5rem;
+  261      -│  font-family: var(--font-sans);
+  262      -│  font-size: 0.8rem;
+  263      -│  color: var(--ink-muted);
+  264      -│}
+  265      -│
+  266      -│.logs,
+  267      -│.archive-section {
+  268      -│  padding: var(--space-lg) 0;
+  269      -│}
+  270      -│
+  271      -│.section-heading {
+  272      -│  display: flex;
+  273      -│  flex-wrap: wrap;
+  274      -│  align-items: baseline;
+  275      -│  justify-content: space-between;
+  276      -│  gap: var(--space-sm);
+  277      -│  margin-bottom: var(--space-md);
+  278      -│}
+  279      -│
+  280      -│.section-heading h2,
+  281      -│.archive-section h2 {
+  282      -│  margin: 0 0 var(--space-sm);
+  283      -│  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  284      -│}
+  285      -│
+  286      -│.section-link {
+  287      -│  font-family: var(--font-sans);
+  288      -│  font-size: 0.9rem;
+  289      -│  text-decoration: none;
+  290      -│}
+  291      -│
+  292      -│.section-link::after {
+  293      -│  content: " \\2192";
+  294      -│}
+  295      -│
+  296      -│.card-grid {
+  297      -│  display: grid;
+  298      -│  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  299      -│  gap: var(--space-lg);
+  300      -│}
+  301      -│
+  302      -│.log-card {
+  303      -│  background-color: var(--surface-card);
+  304      -│  border: 1px solid var(--border-subtle);
+  305      -│  border-radius: var(--radius-md);
+  306      -│  overflow: hidden;
+  307      -│  box-shadow: var(--shadow-card);
+  308      -│  animation: meridian-rise 480ms ease-out both;
+  309      -│}
+  310      -│
+  311      -│.log-card[data-featured="true"] {
+  312      -│  border-color: var(--accent-gold);
+  313      -│}
+  314      -│
+  315      -│.log-card:has(a:hover) {
+  316      -│  border-color: var(--accent-primary);
+  317      -│}
+  318      -│
+  319      -│.card-figure img {
+  320      -│  width: 100%;
+  321      -│  aspect-ratio: 4 / 3;
+  322      -│  object-fit: cover;
+  323      -│}
+  324      -│
+  325      -│.card-figure figcaption {
+  326      -│  padding: 0 var(--space-md);
+  327      -│}
+  328      -│
+  329      -│.card-body {
+  330      -│  padding: var(--space-sm) var(--space-md) var(--space-md);
+  331      -│}
+  332      -│
+  333      -│.card-body h3 {
+  334      -│  margin: 0.35rem 0 0.5rem;
+  335      -│  font-size: 1.25rem;
+  336      -│  line-height: 1.3;
+  337      -│}
+  338      -│
+  339      -│.meta {
+  340      -│  margin: 0;
+  341      -│  font-family: var(--font-sans);
+  342      -│  font-size: 0.78rem;
+  343      -│  font-weight: 600;
+  344      -│  color: var(--accent-gold);
+  345      -│}
+  346      -│
+  347      -│.table-wrap {
+  348      -│  overflow-x: auto;
+  349      -│  border: 1px solid var(--border-subtle);
+  350      -│  border-radius: var(--radius-md);
+  351      -│  background-color: var(--surface-card);
+  352      -│}
+  353      -│
+  354      -│.data-table {
+  355      -│  width: 100%;
+  356      -│  border-collapse: collapse;
+  357      -│  font-family: var(--font-sans);
+  358      -│  font-size: 0.92rem;
+  359      -│}
+  360      -│
+  361      -│.data-table th,
+  362      -│.data-table td {
+  363      -│  padding: 0.85rem 1rem;
+  364      -│  text-align: left;
+  365      -│  border-bottom: 1px solid var(--border-subtle);
+  366      -│}
+  367      -│
+  368      -│.data-table thead th {
+  369      -│  background-color: var(--surface-subtle);
+  370      -│  font-size: 0.78rem;
+  371      -│  text-transform: uppercase;
+  372      -│  letter-spacing: 0.06em;
+  373      -│  color: var(--ink-secondary);
+  374      -│}
+  375      -│
+  376      -│.data-table tbody tr:last-child td {
+  377      -│  border-bottom: 0;
+  378      -│}
+  379      -│
+  380      -│details {
+  381      -│  margin-bottom: var(--space-sm);
+  382      -│  padding: var(--space-sm) var(--space-md);
+  383      -│  border: 1px solid var(--border-subtle);
+  384      -│  border-radius: var(--radius-md);
+  385      -│  background-color: var(--surface-card);
+  386      -│}
+  387      -│
+  388      -│summary {
+  389      -│  cursor: pointer;
+  390      -│  font-family: var(--font-sans);
+  391      -│  font-weight: 600;
+  392      -│  color: var(--ink-primary);
+  393      -│}
+  394      -│
+  395      -│.site-footer {
+  396      -│  margin-top: var(--space-lg);
+  397      -│  border-top: 1px solid var(--border-subtle);
+  398      -│  padding: var(--space-md) 0;
+  399      -│  font-family: var(--font-sans);
+  400      -│  font-size: 0.85rem;
+  401      -│  color: var(--ink-muted);
+  402      -│}
+  403      -│
+  404      -│.footer-inner {
+  405      -│  display: flex;
+  406      -│  flex-wrap: wrap;
+  407      -│  justify-content: space-between;
+  408      -│  gap: var(--space-sm);
+  409      -│}
+  410      -│
+  411      -│@media (max-width: 768px) {
+  412      -│  .hero,
+  413      -│  .page-intro {
+  414      -│    padding: var(--space-lg) 0 var(--space-md);
+  415      -│  }
+  416      -│
+  417      -│  .header-inner {
+  418      -│    flex-direction: column;
+  419      -│    align-items: flex-start;
+  420      -│  }
+  421      -│
+  422      -│  .station-stats {
+  423      -│    gap: var(--space-md);
+  424      -│  }
+  425      -│}
+  426    2  │
+  427      -│@media (min-width: 1080px) {
+  428      -│  .hero {
+  429      -│    grid-template-columns: 1fr 1.15fr;
+  430      -│    align-items: center;
+  431      -│  }
+  432      -│}
+         3 +│@layer reset, tokens, layout, components, print;
+  433    4  │
+  434      -│@media (prefers-reduced-motion: reduce) {
+  435      -│  *,
+  436      -│  *::before,
+  437      -│  *::after {
+  438      -│    animation-duration: 0.01ms !important;
+  439      -│    animation-iteration-count: 1 !important;
+  440      -│    transition-duration: 0.01ms !important;
+  441      -│  }
+  442      -│}
+         5 +│@import url("css/reset.css") layer(reset);
+         6 +│@import url("css/tokens.css") layer(tokens);
+         7 +│@import url("css/layout.css") layer(layout);
+         8 +│@import url("css/components.css") layer(components);
+         9 +│@import url("css/print.css") layer(print);
+
+=== web/meridian/css/components.css ===
+@@ -1,0 +1,312 @@
+         1 +│/* Brand header, cards, data tables, disclosures, and observation report form */
+         2 +│
+         3 +│.skip-link {
+         4 +│  position: absolute;
+         5 +│  left: -9999px;
+         6 +│  top: 0;
+         7 +│  padding: 0.6rem 1rem;
+         8 +│  background-color: var(--ink-primary);
+         9 +│  color: var(--surface-canvas);
+        10 +│  font-family: var(--font-sans);
+        11 +│  font-weight: 600;
+        12 +│  z-index: 100;
+        13 +│}
+        14 +│
+        15 +│.skip-link:focus {
+        16 +│  left: 0.75rem;
+        17 +│  top: 0.75rem;
+        18 +│}
+        19 +│
+        20 +│.brand {
+        21 +│  display: flex;
+        22 +│  align-items: center;
+        23 +│  gap: var(--space-sm);
+        24 +│}
+        25 +│
+        26 +│.brand-emblem {
+        27 +│  width: 44px;
+        28 +│  height: 44px;
+        29 +│  flex-shrink: 0;
+        30 +│}
+        31 +│
+        32 +│.brand-name {
+        33 +│  font-size: 1.35rem;
+        34 +│  font-weight: 700;
+        35 +│  text-decoration: none;
+        36 +│  color: var(--ink-primary);
+        37 +│}
+        38 +│
+        39 +│.brand-tagline {
+        40 +│  margin: 0.15rem 0 0;
+        41 +│  font-family: var(--font-sans);
+        42 +│  font-size: 0.8rem;
+        43 +│  color: var(--ink-muted);
+        44 +│}
+        45 +│
+        46 +│.nav-list {
+        47 +│  display: flex;
+        48 +│  gap: var(--space-md);
+        49 +│  list-style: none;
+        50 +│  margin: 0;
+        51 +│  padding: 0;
+        52 +│  font-family: var(--font-sans);
+        53 +│  font-weight: 500;
+        54 +│}
+        55 +│
+        56 +│.nav-list a {
+        57 +│  text-decoration: none;
+        58 +│}
+        59 +│
+        60 +│.nav-list a[aria-current="page"] {
+        61 +│  color: var(--accent-gold);
+        62 +│  border-bottom: 2px solid var(--accent-gold);
+        63 +│  padding-bottom: 0.15rem;
+        64 +│}
+        65 +│
+        66 +│.hero h1,
+        67 +│.page-intro h1 {
+        68 +│  margin: 0.4rem 0 var(--space-sm);
+        69 +│  font-size: clamp(1.9rem, 4vw, 2.9rem);
+        70 +│  line-height: 1.15;
+        71 +│}
+        72 +│
+        73 +│.eyebrow {
+        74 +│  margin: 0;
+        75 +│  font-family: var(--font-sans);
+        76 +│  font-size: 0.78rem;
+        77 +│  font-weight: 600;
+        78 +│  text-transform: uppercase;
+        79 +│  letter-spacing: 0.1em;
+        80 +│  color: var(--accent-gold);
+        81 +│}
+        82 +│
+        83 +│.lead {
+        84 +│  max-width: 62ch;
+        85 +│  margin: 0;
+        86 +│  font-size: clamp(1rem, 1.8vw, 1.18rem);
+        87 +│  color: var(--ink-secondary);
+        88 +│}
+        89 +│
+        90 +│.station-stats {
+        91 +│  display: flex;
+        92 +│  flex-wrap: wrap;
+        93 +│  gap: var(--space-lg);
+        94 +│  margin: var(--space-md) 0 0;
+        95 +│  padding-top: var(--space-md);
+        96 +│  border-top: 1px solid var(--border-subtle);
+        97 +│  font-family: var(--font-sans);
+        98 +│}
+        99 +│
+       100 +│.station-stats dt {
+       101 +│  font-size: 0.72rem;
+       102 +│  text-transform: uppercase;
+       103 +│  letter-spacing: 0.08em;
+       104 +│  color: var(--ink-muted);
+       105 +│}
+       106 +│
+       107 +│.station-stats dd {
+       108 +│  margin: 0.15rem 0 0;
+       109 +│  font-size: 1.1rem;
+       110 +│  font-weight: 600;
+       111 +│  color: var(--ink-primary);
+       112 +│}
+       113 +│
+       114 +│.hero-figure,
+       115 +│.card-figure {
+       116 +│  margin: 0;
+       117 +│}
+       118 +│
+       119 +│.hero-figure img {
+       120 +│  width: 100%;
+       121 +│  border-radius: var(--radius-md);
+       122 +│  box-shadow: var(--shadow-card);
+       123 +│}
+       124 +│
+       125 +│figcaption {
+       126 +│  margin-top: 0.5rem;
+       127 +│  font-family: var(--font-sans);
+       128 +│  font-size: 0.8rem;
+       129 +│  color: var(--ink-muted);
+       130 +│}
+       131 +│
+       132 +│.section-heading h2,
+       133 +│.archive-section h2,
+       134 +│.report-section h2 {
+       135 +│  margin: 0 0 var(--space-sm);
+       136 +│  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+       137 +│}
+       138 +│
+       139 +│.section-link {
+       140 +│  font-family: var(--font-sans);
+       141 +│  font-size: 0.9rem;
+       142 +│  text-decoration: none;
+       143 +│}
+       144 +│
+       145 +│.section-link::after {
+       146 +│  content: " \\2192";
+       147 +│}
+       148 +│
+       149 +│.log-card {
+       150 +│  background-color: var(--surface-card);
+       151 +│  border: 1px solid var(--border-subtle);
+       152 +│  border-radius: var(--radius-md);
+       153 +│  overflow: hidden;
+       154 +│  box-shadow: var(--shadow-card);
+       155 +│  animation: meridian-rise 480ms ease-out both;
+       156 +│}
+       157 +│
+       158 +│.log-card[data-featured="true"] {
+       159 +│  border-color: var(--accent-gold);
+       160 +│}
+       161 +│
+       162 +│.log-card:has(a:hover) {
+       163 +│  border-color: var(--accent-primary);
+       164 +│}
+       165 +│
+       166 +│.card-figure img {
+       167 +│  width: 100%;
+       168 +│  aspect-ratio: 4 / 3;
+       169 +│  object-fit: cover;
+       170 +│}
+       171 +│
+       172 +│.card-figure figcaption {
+       173 +│  padding: 0 var(--space-md);
+       174 +│}
+       175 +│
+       176 +│.card-body {
+       177 +│  padding: var(--space-sm) var(--space-md) var(--space-md);
+       178 +│}
+       179 +│
+       180 +│.card-body h3 {
+       181 +│  margin: 0.35rem 0 0.5rem;
+       182 +│  font-size: 1.25rem;
+       183 +│  line-height: 1.3;
+       184 +│}
+       185 +│
+       186 +│.meta {
+       187 +│  margin: 0;
+       188 +│  font-family: var(--font-sans);
+       189 +│  font-size: 0.78rem;
+       190 +│  font-weight: 600;
+       191 +│  color: var(--accent-gold);
+       192 +│}
+       193 +│
+       194 +│.table-wrap {
+       195 +│  overflow-x: auto;
+       196 +│  border: 1px solid var(--border-subtle);
+       197 +│  border-radius: var(--radius-md);
+       198 +│  background-color: var(--surface-card);
+       199 +│}
+       200 +│
+       201 +│.data-table {
+       202 +│  width: 100%;
+       203 +│  border-collapse: collapse;
+       204 +│  font-family: var(--font-sans);
+       205 +│  font-size: 0.92rem;
+       206 +│}
+       207 +│
+       208 +│.data-table th,
+       209 +│.data-table td {
+       210 +│  padding: 0.85rem 1rem;
+       211 +│  text-align: left;
+       212 +│  border-bottom: 1px solid var(--border-subtle);
+       213 +│}
+       214 +│
+       215 +│.data-table thead th {
+       216 +│  background-color: var(--surface-subtle);
+       217 +│  font-size: 0.78rem;
+       218 +│  text-transform: uppercase;
+       219 +│  letter-spacing: 0.06em;
+       220 +│  color: var(--ink-secondary);
+       221 +│}
+       222 +│
+       223 +│.data-table tbody tr:last-child td {
+       224 +│  border-bottom: 0;
+       225 +│}
+       226 +│
+       227 +│details {
+       228 +│  margin-bottom: var(--space-sm);
+       229 +│  padding: var(--space-sm) var(--space-md);
+       230 +│  border: 1px solid var(--border-subtle);
+       231 +│  border-radius: var(--radius-md);
+       232 +│  background-color: var(--surface-card);
+       233 +│}
+       234 +│
+       235 +│summary {
+       236 +│  cursor: pointer;
+       237 +│  font-family: var(--font-sans);
+       238 +│  font-weight: 600;
+       239 +│  color: var(--ink-primary);
+       240 +│}
+       241 +│
+       242 +│.report-form {
+       243 +│  max-width: 680px;
+       244 +│  display: grid;
+       245 +│  gap: var(--space-md);
+       246 +│}
+       247 +│
+       248 +│.report-form fieldset {
+       249 +│  margin: 0;
+       250 +│  padding: var(--space-md);
+       251 +│  border: 1px solid var(--border-subtle);
+       252 +│  border-radius: var(--radius-md);
+       253 +│  background-color: var(--surface-card);
+       254 +│  display: grid;
+       255 +│  gap: var(--space-sm);
+       256 +│}
+       257 +│
+       258 +│.report-form legend {
+       259 +│  padding: 0 0.4rem;
+       260 +│  font-family: var(--font-sans);
+       261 +│  font-weight: 600;
+       262 +│  color: var(--accent-gold);
+       263 +│}
+       264 +│
+       265 +│.field {
+       266 +│  display: grid;
+       267 +│  gap: 0.3rem;
+       268 +│}
+       269 +│
+       270 +│.field label {
+       271 +│  font-family: var(--font-sans);
+       272 +│  font-size: 0.88rem;
+       273 +│  font-weight: 600;
+       274 +│  color: var(--ink-primary);
+       275 +│}
+       276 +│
+       277 +│.field input,
+       278 +│.field select,
+       279 +│.field textarea {
+       280 +│  width: 100%;
+       281 +│  padding: 0.6rem 0.75rem;
+       282 +│  border: 1px solid var(--border-subtle);
+       283 +│  border-radius: 0.45rem;
+       284 +│  font-family: var(--font-sans);
+       285 +│  font-size: 0.95rem;
+       286 +│  color: var(--ink-primary);
+       287 +│  background-color: var(--surface-canvas);
+       288 +│}
+       289 +│
+       290 +│.field-hint {
+       291 +│  margin: 0;
+       292 +│  font-family: var(--font-sans);
+       293 +│  font-size: 0.78rem;
+       294 +│  color: var(--ink-muted);
+       295 +│}
+       296 +│
+       297 +│.btn-primary {
+       298 +│  justify-self: start;
+       299 +│  padding: 0.7rem 1.35rem;
+       300 +│  border: 0;
+       301 +│  border-radius: 0.5rem;
+       302 +│  font-family: var(--font-sans);
+       303 +│  font-size: 0.95rem;
+       304 +│  font-weight: 600;
+       305 +│  color: var(--surface-canvas);
+       306 +│  background-color: var(--accent-primary);
+       307 +│  cursor: pointer;
+       308 +│}
+       309 +│
+       310 +│.btn-primary:hover {
+       311 +│  background-color: var(--accent-gold);
+       312 +│}
+
+=== web/meridian/css/layout.css ===
+@@ -1,0 +1,104 @@
+         1 +│/* Page framing, responsive grid layout, and entrance keyframes */
+         2 +│
+         3 +│@keyframes meridian-rise {
+         4 +│  from {
+         5 +│    opacity: 0;
+         6 +│    transform: translateY(10px);
+         7 +│  }
+         8 +│  to {
+         9 +│    opacity: 1;
+        10 +│    transform: translateY(0);
+        11 +│  }
+        12 +│}
+        13 +│
+        14 +│.container {
+        15 +│  max-width: 1040px;
+        16 +│  margin: 0 auto;
+        17 +│  padding: 0 var(--space-md);
+        18 +│}
+        19 +│
+        20 +│.site-header {
+        21 +│  border-bottom: 1px solid var(--border-subtle);
+        22 +│  padding: var(--space-md) 0;
+        23 +│  background-color: var(--surface-card);
+        24 +│}
+        25 +│
+        26 +│.header-inner {
+        27 +│  display: flex;
+        28 +│  flex-wrap: wrap;
+        29 +│  align-items: center;
+        30 +│  justify-content: space-between;
+        31 +│  gap: var(--space-md);
+        32 +│}
+        33 +│
+        34 +│.hero,
+        35 +│.page-intro {
+        36 +│  padding: var(--space-xl) 0 var(--space-lg);
+        37 +│  border-bottom: 1px solid var(--border-subtle);
+        38 +│  animation: meridian-rise 420ms ease-out both;
+        39 +│}
+        40 +│
+        41 +│.hero {
+        42 +│  display: grid;
+        43 +│  gap: var(--space-lg);
+        44 +│}
+        45 +│
+        46 +│.logs,
+        47 +│.archive-section,
+        48 +│.report-section {
+        49 +│  padding: var(--space-lg) 0;
+        50 +│}
+        51 +│
+        52 +│.section-heading {
+        53 +│  display: flex;
+        54 +│  flex-wrap: wrap;
+        55 +│  align-items: baseline;
+        56 +│  justify-content: space-between;
+        57 +│  gap: var(--space-sm);
+        58 +│  margin-bottom: var(--space-md);
+        59 +│}
+        60 +│
+        61 +│.card-grid {
+        62 +│  display: grid;
+        63 +│  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        64 +│  gap: var(--space-lg);
+        65 +│}
+        66 +│
+        67 +│.site-footer {
+        68 +│  margin-top: var(--space-lg);
+        69 +│  border-top: 1px solid var(--border-subtle);
+        70 +│  padding: var(--space-md) 0;
+        71 +│  font-family: var(--font-sans);
+        72 +│  font-size: 0.85rem;
+        73 +│  color: var(--ink-muted);
+        74 +│}
+        75 +│
+        76 +│.footer-inner {
+        77 +│  display: flex;
+        78 +│  flex-wrap: wrap;
+        79 +│  justify-content: space-between;
+        80 +│  gap: var(--space-sm);
+        81 +│}
+        82 +│
+        83 +│@media (max-width: 768px) {
+        84 +│  .hero,
+        85 +│  .page-intro {
+        86 +│    padding: var(--space-lg) 0 var(--space-md);
+        87 +│  }
+        88 +│
+        89 +│  .header-inner {
+        90 +│    flex-direction: column;
+        91 +│    align-items: flex-start;
+        92 +│  }
+        93 +│
+        94 +│  .station-stats {
+        95 +│    gap: var(--space-md);
+        96 +│  }
+        97 +│}
+        98 +│
+        99 +│@media (min-width: 1080px) {
+       100 +│  .hero {
+       101 +│    grid-template-columns: 1fr 1.15fr;
+       102 +│    align-items: center;
+       103 +│  }
+       104 +│}
+
+=== web/meridian/css/print.css ===
+@@ -1,0 +1,33 @@
+         1 +│/* Print stylesheet for archival almanac handouts */
+         2 +│
+         3 +│@media print {
+         4 +│  :root {
+         5 +│    --surface-canvas: #ffffff !important;
+         6 +│    --surface-card: #ffffff !important;
+         7 +│    --ink-primary: #000000 !important;
+         8 +│    --ink-secondary: #222222 !important;
+         9 +│    --ink-muted: #444444 !important;
+        10 +│    --border-subtle: #999999 !important;
+        11 +│  }
+        12 +│
+        13 +│  .skip-link,
+        14 +│  .nav-list,
+        15 +│  .btn-primary {
+        16 +│    display: none !important;
+        17 +│  }
+        18 +│
+        19 +│  body {
+        20 +│    font-size: 11pt;
+        21 +│  }
+        22 +│
+        23 +│  .log-card,
+        24 +│  .hero-figure img {
+        25 +│    box-shadow: none !important;
+        26 +│    break-inside: avoid;
+        27 +│  }
+        28 +│
+        29 +│  a[href^="http"]::after {
+        30 +│    content: " (" attr(href) ")";
+        31 +│    font-size: 0.85em;
+        32 +│  }
+        33 +│}
+
+=== web/meridian/css/reset.css ===
+@@ -1,0 +1,45 @@
+         1 +│/* Base element reset and reduced-motion safeguards */
+         2 +│
+         3 +│*,
+         4 +│*::before,
+         5 +│*::after {
+         6 +│  box-sizing: border-box;
+         7 +│}
+         8 +│
+         9 +│body {
+        10 +│  margin: 0;
+        11 +│  font-family: var(--font-serif);
+        12 +│  line-height: 1.65;
+        13 +│  color: var(--ink-primary);
+        14 +│  background-color: var(--surface-canvas);
+        15 +│}
+        16 +│
+        17 +│img {
+        18 +│  display: block;
+        19 +│  max-width: 100%;
+        20 +│  height: auto;
+        21 +│}
+        22 +│
+        23 +│a {
+        24 +│  color: var(--accent-primary);
+        25 +│  text-underline-offset: 0.18em;
+        26 +│}
+        27 +│
+        28 +│a:hover {
+        29 +│  color: var(--accent-gold);
+        30 +│}
+        31 +│
+        32 +│:focus-visible {
+        33 +│  outline: 2px solid var(--focus-ring);
+        34 +│  outline-offset: 3px;
+        35 +│}
+        36 +│
+        37 +│@media (prefers-reduced-motion: reduce) {
+        38 +│  *,
+        39 +│  *::before,
+        40 +│  *::after {
+        41 +│    animation-duration: 0.01ms !important;
+        42 +│    animation-iteration-count: 1 !important;
+        43 +│    transition-duration: 0.01ms !important;
+        44 +│  }
+        45 +│}
+
+=== web/meridian/css/tokens.css ===
+@@ -1,0 +1,58 @@
+         1 +│/* Semantic design tokens and light/dark color-scheme overrides */
+         2 +│
+         3 +│:root {
+         4 +│  color-scheme: light dark;
+         5 +│  --surface-canvas: #f6f4ee;
+         6 +│  --surface-card: #fffdf8;
+         7 +│  --surface-subtle: #ede9df;
+         8 +│  --ink-primary: #182032;
+         9 +│  --ink-secondary: #3a4559;
+        10 +│  --ink-muted: #5e6a80;
+        11 +│  --accent-primary: #1d3f66;
+        12 +│  --accent-gold: #9a6c22;
+        13 +│  --focus-ring: #c88d2c;
+        14 +│  --border-subtle: #d7d2c6;
+        15 +│  --font-serif: Georgia, "Times New Roman", serif;
+        16 +│  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        17 +│  --radius-md: 0.75rem;
+        18 +│  --space-sm: 0.75rem;
+        19 +│  --space-md: 1.25rem;
+        20 +│  --space-lg: 2.25rem;
+        21 +│  --space-xl: 3.5rem;
+        22 +│  --shadow-card: 0 6px 20px rgba(24, 32, 50, 0.08);
+        23 +│}
+        24 +│
+        25 +│@supports (color: oklch(0% 0 0)) {
+        26 +│  :root {
+        27 +│    --accent-gold: oklch(57% 0.12 72);
+        28 +│    --focus-ring: oklch(68% 0.15 76);
+        29 +│  }
+        30 +│}
+        31 +│
+        32 +│@media (prefers-color-scheme: dark) {
+        33 +│  :root:not([data-theme="light"]) {
+        34 +│    --surface-canvas: #0f1422;
+        35 +│    --surface-card: #161d31;
+        36 +│    --surface-subtle: #1f2842;
+        37 +│    --ink-primary: #eef1f7;
+        38 +│    --ink-secondary: #c5cde0;
+        39 +│    --ink-muted: #93a0be;
+        40 +│    --accent-primary: #8eb8ea;
+        41 +│    --accent-gold: #e3b65e;
+        42 +│    --border-subtle: #2c385a;
+        43 +│    --shadow-card: 0 8px 28px rgba(4, 7, 16, 0.45);
+        44 +│  }
+        45 +│}
+        46 +│
+        47 +│:root[data-theme="dark"] {
+        48 +│  --surface-canvas: #0f1422;
+        49 +│  --surface-card: #161d31;
+        50 +│  --surface-subtle: #1f2842;
+        51 +│  --ink-primary: #eef1f7;
+        52 +│  --ink-secondary: #c5cde0;
+        53 +│  --ink-muted: #93a0be;
+        54 +│  --accent-primary: #8eb8ea;
+        55 +│  --accent-gold: #e3b65e;
+        56 +│  --border-subtle: #2c385a;
+        57 +│  --shadow-card: 0 8px 28px rgba(4, 7, 16, 0.45);
+        58 +│}
+
+=== web/meridian/report.html ===
+@@ -1,0 +1,103 @@
+         1 +│<!DOCTYPE html>
+         2 +│<html lang="en">
+         3 +│<head>
+         4 +│  <meta charset="utf-8">
+         5 +│  <meta name="viewport" content="width=device-width, initial-scale=1">
+         6 +│  <meta name="color-scheme" content="light dark">
+         7 +│  <title>Submit Report &mdash; Meridian Observatory</title>
+         8 +│  <meta name="description" content="Submit an amateur transit, seeing, or comet observation report to Meridian Observatory.">
+         9 +│  <link rel="alternate" type="application/atom+xml" title="Meridian Observatory Feed" href="feed.xml">
+        10 +│  <link rel="stylesheet" href="styles.css">
+        11 +│</head>
+        12 +│<body>
+        13 +│  <a class="skip-link" href="#content">Skip to main content</a>
+        14 +│
+        15 +│  <header class="site-header">
+        16 +│    <div class="container header-inner">
+        17 +│      <div class="brand">
+        18 +│        <img class="brand-emblem" src="assets/emblem.svg" alt="Meridian Observatory dome emblem" width="44" height="44">
+        19 +│        <div>
+        20 +│          <a class="brand-name" href="index.html">Meridian Observatory</a>
+        21 +│          <p class="brand-tagline">47&deg;36&prime;N &middot; Seasonal Skywatching Almanac</p>
+        22 +│        </div>
+        23 +│      </div>
+        24 +│      <nav aria-label="Primary">
+        25 +│        <ul class="nav-list">
+        26 +│          <li><a href="index.html">Journal</a></li>
+        27 +│          <li><a href="archive.html">Archive</a></li>
+        28 +│          <li><a href="report.html" aria-current="page">Report</a></li>
+        29 +│          <li><a href="feed.xml">Feed</a></li>
+        30 +│        </ul>
+        31 +│      </nav>
+        32 +│    </div>
+        33 +│  </header>
+        34 +│
+        35 +│  <main id="content" class="container">
+        36 +│    <section class="page-intro">
+        37 +│      <p class="eyebrow">Observer Dispatch</p>
+        38 +│      <h1>Submit an Observation Report</h1>
+        39 +│      <p class="lead">
+        40 +│        Log a visual transit, occultation timing, or transient sky note for inclusion
+        41 +│        in the seasonal almanac ledger.
+        42 +│      </p>
+        43 +│    </section>
+        44 +│
+        45 +│    <section class="report-section" aria-labelledby="form-heading">
+        46 +│      <h2 id="form-heading">Observation Form</h2>
+        47 +│      <form class="report-form" action="report.html" method="get">
+        48 +│        <fieldset>
+        49 +│          <legend>Observer Details</legend>
+        50 +│          <div class="field">
+        51 +│            <label for="observer-name">Observer name</label>
+        52 +│            <input id="observer-name" name="name" type="text" required autocomplete="name">
+        53 +│          </div>
+        54 +│          <div class="field">
+        55 +│            <label for="observer-email">Contact email</label>
+        56 +│            <input id="observer-email" name="email" type="email" required autocomplete="email" aria-describedby="email-hint">
+        57 +│            <p id="email-hint" class="field-hint">Used only to verify ambiguous transit timings.</p>
+        58 +│          </div>
+        59 +│        </fieldset>
+        60 +│
+        61 +│        <fieldset>
+        62 +│          <legend>Target &amp; Conditions</legend>
+        63 +│          <div class="field">
+        64 +│            <label for="target-name">Target designation</label>
+        65 +│            <input id="target-name" name="target" type="text" required placeholder="e.g. C/2026 R4 or NGC 891">
+        66 +│          </div>
+        67 +│          <div class="field">
+        68 +│            <label for="obs-date">Observation date (UTC)</label>
+        69 +│            <input id="obs-date" name="date" type="date" required>
+        70 +│          </div>
+        71 +│          <div class="field">
+        72 +│            <label for="obs-time">Transit time (HH:MM UTC)</label>
+        73 +│            <input id="obs-time" name="time" type="text" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="22:18" aria-describedby="time-hint">
+        74 +│            <p id="time-hint" class="field-hint">24-hour UTC format, rounded to the nearest minute.</p>
+        75 +│          </div>
+        76 +│          <div class="field">
+        77 +│            <label for="seeing-scale">Seeing rating</label>
+        78 +│            <select id="seeing-scale" name="seeing">
+        79 +│              <option value="excellent">Excellent (&le; 1.0&Prime;)</option>
+        80 +│              <option value="good" selected>Good (1.1&Prime;&ndash;1.8&Prime;)</option>
+        81 +│              <option value="fair">Fair (1.9&Prime;&ndash;2.8&Prime;)</option>
+        82 +│              <option value="poor">Poor (&gt; 2.8&Prime;)</option>
+        83 +│            </select>
+        84 +│          </div>
+        85 +│          <div class="field">
+        86 +│            <label for="obs-notes">Field notes</label>
+        87 +│            <textarea id="obs-notes" name="notes" rows="5" placeholder="Eyepiece, transparency, terminator or tail remarks..."></textarea>
+        88 +│          </div>
+        89 +│        </fieldset>
+        90 +│
+        91 +│        <button class="btn-primary" type="submit">Log Report</button>
+        92 +│      </form>
+        93 +│    </section>
+        94 +│  </main>
+        95 +│
+        96 +│  <footer class="site-footer">
+        97 +│    <div class="container footer-inner">
+        98 +│      <p>&copy; <time datetime="2027">2027</time> Meridian Observatory &mdash; Maintained in plain HTML, CSS, and XML.</p>
+        99 +│      <p><a href="feed.xml">Atom Feed</a> &middot; <a href="sitemap.xml">Sitemap</a></p>
+       100 +│    </div>
+       101 +│  </footer>
+       102 +│</body>
+       103 +│</html>
+

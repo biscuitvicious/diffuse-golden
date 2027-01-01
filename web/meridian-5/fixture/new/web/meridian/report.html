@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Submit Report &mdash; Meridian Observatory</title>
+  <meta name="description" content="Submit an amateur transit, seeing, or comet observation report to Meridian Observatory.">
+  <link rel="alternate" type="application/atom+xml" title="Meridian Observatory Feed" href="feed.xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <img class="brand-emblem" src="assets/emblem.svg" alt="Meridian Observatory dome emblem" width="44" height="44">
+        <div>
+          <a class="brand-name" href="index.html">Meridian Observatory</a>
+          <p class="brand-tagline">47&deg;36&prime;N &middot; Seasonal Skywatching Almanac</p>
+        </div>
+      </div>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="index.html">Journal</a></li>
+          <li><a href="archive.html">Archive</a></li>
+          <li><a href="report.html" aria-current="page">Report</a></li>
+          <li><a href="feed.xml">Feed</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content" class="container">
+    <section class="page-intro">
+      <p class="eyebrow">Observer Dispatch</p>
+      <h1>Submit an Observation Report</h1>
+      <p class="lead">
+        Log a visual transit, occultation timing, or transient sky note for inclusion
+        in the seasonal almanac ledger.
+      </p>
+    </section>
+
+    <section class="report-section" aria-labelledby="form-heading">
+      <h2 id="form-heading">Observation Form</h2>
+      <form class="report-form" action="report.html" method="get">
+        <fieldset>
+          <legend>Observer Details</legend>
+          <div class="field">
+            <label for="observer-name">Observer name</label>
+            <input id="observer-name" name="name" type="text" required autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="observer-email">Contact email</label>
+            <input id="observer-email" name="email" type="email" required autocomplete="email" aria-describedby="email-hint">
+            <p id="email-hint" class="field-hint">Used only to verify ambiguous transit timings.</p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Target &amp; Conditions</legend>
+          <div class="field">
+            <label for="target-name">Target designation</label>
+            <input id="target-name" name="target" type="text" required placeholder="e.g. C/2026 R4 or NGC 891">
+          </div>
+          <div class="field">
+            <label for="obs-date">Observation date (UTC)</label>
+            <input id="obs-date" name="date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="obs-time">Transit time (HH:MM UTC)</label>
+            <input id="obs-time" name="time" type="text" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="22:18" aria-describedby="time-hint">
+            <p id="time-hint" class="field-hint">24-hour UTC format, rounded to the nearest minute.</p>
+          </div>
+          <div class="field">
+            <label for="seeing-scale">Seeing rating</label>
+            <select id="seeing-scale" name="seeing">
+              <option value="excellent">Excellent (&le; 1.0&Prime;)</option>
+              <option value="good" selected>Good (1.1&Prime;&ndash;1.8&Prime;)</option>
+              <option value="fair">Fair (1.9&Prime;&ndash;2.8&Prime;)</option>
+              <option value="poor">Poor (&gt; 2.8&Prime;)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="obs-notes">Field notes</label>
+            <textarea id="obs-notes" name="notes" rows="5" placeholder="Eyepiece, transparency, terminator or tail remarks..."></textarea>
+          </div>
+        </fieldset>
+
+        <button class="btn-primary" type="submit">Log Report</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <time datetime="2027">2027</time> Meridian Observatory &mdash; Maintained in plain HTML, CSS, and XML.</p>
+      <p><a href="feed.xml">Atom Feed</a> &middot; <a href="sitemap.xml">Sitemap</a></p>
+    </div>
+  </footer>
+</body>
+</html>

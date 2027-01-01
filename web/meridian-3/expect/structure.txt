@@ -1,0 +1,482 @@
+=== web/meridian/Makefile ===
+@@ -1,5 +1,5 @@
+    1    1 ~│STAGE = [-2][+3]
+    2    2  │PYTHON ?= python3
+    3    3  │PORT ?= 8080
+    4    4  │
+    5    5  │.PHONY: verify serve clean
+
+=== web/meridian/README.md ===
+@@ -4,13 +4,15 @@
+    4    4  │
+    5    5  │## Files
+    6    6  │
+    7    7  │- `index.html` — Primary observation log with hero plate and illustrated cards.
+         8 +│- `archive.html` — Ephemeris observation table and collapsible instrument logs.
+    8    9 ~│- `styles.css` — Design tokens[- (`:root`), fluid typography, and][+,] CSS Grid layout[+, and responsive `@media` breakpoints].
+    9   10  │- `assets/emblem.svg` — Hand-authored meridian observatory vector emblem.
+   10   11  │- `assets/{hero-dome.jpg,lunar-transit.png,comet-plate.jpg}` — Editorial astronomy illustrations.
+        12 +│- `feed.xml` — Atom 1.0 syndication feed with `<![CDATA[...]]>` summaries.
+   11   13  │- `sitemap.xml` — XML sitemap for site pages.
+   12   14  │- `Makefile` — Verification (`make verify`) and local preview (`make serve`).
+   13   15  │
+   14   16  │## Current stage
+   15   17  │
+   16      -│Stage 2 — design tokens, CSS Grid card layout, SVG emblem, and `<figure>`/`<figcaption>` editorial artwork.
+        18 +│Stage 3 — `archive.html`, responsive breakpoints, and Atom 1.0 syndication feed.
+
+=== web/meridian/index.html ===
+@@ -4,8 +4,9 @@
+    4    4  │  <meta charset="utf-8">
+    5    5  │  <meta name="viewport" content="width=device-width, initial-scale=1">
+    6    6  │  <title>Meridian Observatory &mdash; Skywatching Almanac</title>
+    7    7  │  <meta name="description" content="Field notes, transit timings, and seasonal observation logs from Meridian Observatory.">
+         8 +│  <link rel="alternate" type="application/atom+xml" title="Meridian Observatory Feed" href="feed.xml">
+    8    9  │  <link rel="stylesheet" href="styles.css">
+    9   10  │</head>
+   10   11  │<body>
+   11   12  │  <!-- Site masthead and primary navigation -->
+@@ -20,8 +21,10 @@
+   20   21  │      </div>
+   21   22  │      <nav aria-label="Primary">
+   22   23  │        <ul class="nav-list">
+   23   24  │          <li><a href="index.html">Journal</a></li>
+        25 +│          <li><a href="archive.html">Archive</a></li>
+        26 +│          <li><a href="feed.xml">Feed</a></li>
+   24   27  │        </ul>
+   25   28  │      </nav>
+   26   29  │    </div>
+   27   30  │  </header>
+@@ -34,8 +37,22 @@
+   34   37  │        <p class="lead">
+   35   38  │          Dispatch logs compiled from our hillside 14-inch refractor, recording lunar
+   36   39  │          occultations, deep-sky drift scans, and transient comet apparitions.
+   37   40  │        </p>
+        41 +│        <dl class="station-stats">
+        42 +│          <div>
+        43 +│            <dt>Elevation</dt>
+        44 +│            <dd>642 m</dd>
+        45 +│          </div>
+        46 +│          <div>
+        47 +│            <dt>Primary Optics</dt>
+        48 +│            <dd>356 mm f/11</dd>
+        49 +│          </div>
+        50 +│          <div>
+        51 +│            <dt>Median Seeing</dt>
+        52 +│            <dd>1.3&Prime;</dd>
+        53 +│          </div>
+        54 +│        </dl>
+   38   55  │      </div>
+   39   56  │      <figure class="hero-figure">
+   40   57  │        <img src="assets/hero-dome.jpg" alt="Hillside observatory dome silhouetted beneath the Milky Way and gold meridian lines" width="1280" height="720">
+   41   58  │        <figcaption>Plate I &mdash; East dome slit open toward Auriga during a calm January inversion.</figcaption>
+@@ -43,9 +60,12 @@
+   43   60  │    </section>
+   44   61  │
+   45   62  │    <!-- Featured observation entries -->
+   46   63  │    <section class="logs" aria-labelledby="logs-heading">
+        64 +│      <div class="section-heading">
+   47   65  │[+  ]      <h2 id="logs-heading">Recent Observation Logs</h2>
+        66 +│        <a class="section-link" href="archive.html">View full ephemeris archive</a>
+        67 +│      </div>
+   48   68  │
+   49   69  │      <div class="card-grid">
+   50   70  │        <article class="log-card">
+   51   71  │          <figure class="card-figure">
+@@ -82,10 +102,11 @@
+   82  102  │    </section>
+   83  103  │  </main>
+   84  104  │
+   85  105  │  <footer class="site-footer">
+   86  106 ~│    <div class="container[+ footer-inner]">
+   87  107  │      <p>&copy; 2027 Meridian Observatory &mdash; Maintained in plain HTML, CSS, and XML.</p>
+       108 +│      <p><a href="feed.xml">Atom Feed</a> &middot; <a href="sitemap.xml">Sitemap</a></p>
+   88  109  │    </div>
+   89  110  │  </footer>
+   90  111  │</body>
+   91  112  │</html>
+
+=== web/meridian/sitemap.xml ===
+@@ -2,9 +2,15 @@
+    2    2  │<!-- Meridian Observatory sitemap -->
+    3    3  │<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    4    4  │  <url>
+    5    5  │    <loc>https://meridian.example.org/index.html</loc>
+    6    6 ~│    <lastmod>[-2027-01-01][+2026-12-28]</lastmod>
+    7    7  │    <changefreq>weekly</changefreq>
+    8    8  │    <priority>1.0</priority>
+    9    9  │  </url>
+        10 +│  <url>
+        11 +│    <loc>https://meridian.example.org/archive.html</loc>
+        12 +│    <lastmod>2026-12-28</lastmod>
+        13 +│    <changefreq>weekly</changefreq>
+        14 +│    <priority>0.8</priority>
+        15 +│  </url>
+   10   16  │</urlset>
+
+=== web/meridian/styles.css ===
+@@ -1,9 +1,10 @@
+    1    1 ~│/* Meridian Observatory — Stage [-2 design tokens and CSS Grid][+3 responsive] layout[+, tables, and disclosure logs] */
+    2    2  │
+    3    3  │:root {
+    4    4  │  --surface-canvas: #f6f4ee;
+    5    5  │  --surface-card: #fffdf8;
+         6 +│  --surface-subtle: #ede9df;
+    6    7  │  --ink-primary: #182032;
+    7    8  │  --ink-secondary: #3a4559;
+    8    9  │  --ink-muted: #5e6a80;
+    9   10  │  --accent-navy: #1d3f66;
+@@ -40,10 +41,15 @@
+   40   41  │}
+   41   42  │
+   42   43  │a {
+   43   44  │  color: var(--accent-navy);
+        45 +│  text-underline-offset: 0.18em;
+   44   46  │}
+   45   47  │
+        48 +│a:hover {
+        49 +│  color: var(--accent-gold);
+        50 +│}
+        51 +│
+   46   52  │.container {
+   47   53  │  max-width: 1040px;
+   48   54  │  margin: 0 auto;
+   49   55  │  padding: 0 var(--space-md);
+@@ -102,16 +108,21 @@
+  102  108  │.nav-list a {
+  103  109  │  text-decoration: none;
+  104  110  │}
+  105  111  │
+  106      <│.hero {
+  107      <│  display: grid;
+  108      <│  gap: var(--space-lg);
+       112 +│.hero,
+       113 +│.page-intro {
+  109  114  │  padding: var(--space-xl) 0 var(--space-lg);
+  110  115  │  border-bottom: 1px solid var(--border-subtle);
+       116 +│}
+       117 +│
+       118 >│.hero {
+       119 >│  display: grid;
+       120 >│  gap: var(--space-lg);
+  111  121  │}
+  112  122  │
+  113  123 ~│.hero h1[- {][+,]
+       124 +│.page-intro h1 {
+  114  125  │  margin: 0.4rem 0 var(--space-sm);
+  115  126  │  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  116  127  │  line-height: 1.15;
+  117  128  │}
+@@ -132,8 +143,32 @@
+  132  143  │  font-size: clamp(1rem, 1.8vw, 1.18rem);
+  133  144  │  color: var(--ink-secondary);
+  134  145  │}
+  135  146  │
+       147 +│.station-stats {
+       148 +│  display: flex;
+       149 +│  flex-wrap: wrap;
+       150 +│  gap: var(--space-lg);
+       151 +│  margin: var(--space-md) 0 0;
+       152 +│  padding-top: var(--space-md);
+       153 +│  border-top: 1px solid var(--border-subtle);
+       154 +│  font-family: var(--font-sans);
+       155 +│}
+       156 +│
+       157 +│.station-stats dt {
+       158 +│  font-size: 0.72rem;
+       159 +│  text-transform: uppercase;
+       160 +│  letter-spacing: 0.08em;
+       161 +│  color: var(--ink-muted);
+       162 +│}
+       163 +│
+       164 +│.station-stats dd {
+       165 +│  margin: 0.15rem 0 0;
+       166 +│  font-size: 1.1rem;
+       167 +│  font-weight: 600;
+       168 +│  color: var(--ink-primary);
+       169 +│}
+       170 +│
+  136  171  │.hero-figure,
+  137  172  │.card-figure {
+  138  173  │  margin: 0;
+  139  174  │}
+@@ -150,15 +185,36 @@
+  150  185  │  font-size: 0.8rem;
+  151  186  │  color: var(--ink-muted);
+  152  187  │}
+  153  188  │
+  154  189 ~│.logs[- {][+,]
+       190 +│.archive-section {
+  155  191 ~│  padding: var(--space-lg) 0[- var(--space-xl)];
+  156  192  │}
+  157  193 ~│
+  158      -│.logs h2 {
+       194 +│.section-heading {
+       195 +│  display: flex;
+       196 +│  flex-wrap: wrap;
+       197 +│  align-items: baseline;
+       198 +│  justify-content: space-between;
+       199 +│  gap: var(--space-sm);
+       200 +│  margin-bottom: var(--space-md);
+       201 +│}
+       202 +│
+       203 +│.section-heading h2,
+       204 +│.archive-section h2 {
+  159  205 ~│  margin: 0 0 var(--space-[-md][+sm]);
+  160  206  │  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+       207 +│}
+       208 +│
+       209 +│.section-link {
+       210 +│  font-family: var(--font-sans);
+       211 +│  font-size: 0.9rem;
+       212 +│  text-decoration: none;
+       213 +│}
+       214 +│
+       215 +│.section-link::after {
+       216 +│  content: " \\2192";
+  161  217  │}
+  162  218  │
+  163  219  │.card-grid {
+  164  220  │  display: grid;
+@@ -201,11 +257,90 @@
+  201  257  │  font-weight: 600;
+  202  258  │  color: var(--accent-gold);
+  203  259  │}
+  204  260  │
+       261 +│.table-wrap {
+       262 +│  overflow-x: auto;
+       263 +│  border: 1px solid var(--border-subtle);
+       264 +│  border-radius: var(--radius-md);
+       265 +│  background-color: var(--surface-card);
+       266 +│}
+       267 +│
+       268 +│.data-table {
+       269 +│  width: 100%;
+       270 +│  border-collapse: collapse;
+       271 +│  font-family: var(--font-sans);
+       272 +│  font-size: 0.92rem;
+       273 +│}
+       274 +│
+       275 +│.data-table th,
+       276 +│.data-table td {
+       277 +│  padding: 0.85rem 1rem;
+       278 +│  text-align: left;
+       279 +│  border-bottom: 1px solid var(--border-subtle);
+       280 +│}
+       281 +│
+       282 +│.data-table thead th {
+       283 +│  background-color: var(--surface-subtle);
+       284 +│  font-size: 0.78rem;
+       285 +│  text-transform: uppercase;
+       286 +│  letter-spacing: 0.06em;
+       287 +│  color: var(--ink-secondary);
+       288 +│}
+       289 +│
+       290 +│.data-table tbody tr:last-child td {
+       291 +│  border-bottom: 0;
+       292 +│}
+       293 +│
+       294 +│details {
+       295 +│  margin-bottom: var(--space-sm);
+       296 +│  padding: var(--space-sm) var(--space-md);
+       297 +│  border: 1px solid var(--border-subtle);
+       298 +│  border-radius: var(--radius-md);
+       299 +│  background-color: var(--surface-card);
+       300 +│}
+       301 +│
+       302 +│summary {
+       303 +│  cursor: pointer;
+       304 +│  font-family: var(--font-sans);
+       305 +│  font-weight: 600;
+       306 +│  color: var(--ink-primary);
+       307 +│}
+       308 +│
+  205  309  │.site-footer {
+       310 +│  margin-top: var(--space-lg);
+  206  311  │  border-top: 1px solid var(--border-subtle);
+  207  312  │  padding: var(--space-md) 0;
+  208  313  │  font-family: var(--font-sans);
+  209  314  │  font-size: 0.85rem;
+  210  315  │  color: var(--ink-muted);
+  211  316  │}
+       317 +│
+       318 +│.footer-inner {
+       319 +│  display: flex;
+       320 +│  flex-wrap: wrap;
+       321 +│  justify-content: space-between;
+       322 +│  gap: var(--space-sm);
+       323 +│}
+       324 +│
+       325 +│@media (max-width: 768px) {
+       326 +│  .hero,
+       327 +│  .page-intro {
+       328 +│    padding: var(--space-lg) 0 var(--space-md);
+       329 +│  }
+       330 +│
+       331 +│  .header-inner {
+       332 +│    flex-direction: column;
+       333 +│    align-items: flex-start;
+       334 +│  }
+       335 +│
+       336 +│  .station-stats {
+       337 +│    gap: var(--space-md);
+       338 +│  }
+       339 +│}
+       340 +│
+       341 +│@media (min-width: 1080px) {
+       342 +│  .hero {
+       343 +│    grid-template-columns: 1fr 1.15fr;
+       344 +│    align-items: center;
+       345 +│  }
+       346 +│}
+
+=== web/meridian/archive.html ===
+@@ -1,0 +1,115 @@
+         1 +│<!DOCTYPE html>
+         2 +│<html lang="en">
+         3 +│<head>
+         4 +│  <meta charset="utf-8">
+         5 +│  <meta name="viewport" content="width=device-width, initial-scale=1">
+         6 +│  <title>Archive &mdash; Meridian Observatory</title>
+         7 +│  <meta name="description" content="Tabular ephemeris observations and instrument calibration notes.">
+         8 +│  <link rel="alternate" type="application/atom+xml" title="Meridian Observatory Feed" href="feed.xml">
+         9 +│  <link rel="stylesheet" href="styles.css">
+        10 +│</head>
+        11 +│<body>
+        12 +│  <header class="site-header">
+        13 +│    <div class="container header-inner">
+        14 +│      <div class="brand">
+        15 +│        <img class="brand-emblem" src="assets/emblem.svg" alt="Meridian Observatory dome emblem" width="44" height="44">
+        16 +│        <div>
+        17 +│          <a class="brand-name" href="index.html">Meridian Observatory</a>
+        18 +│          <p class="brand-tagline">47&deg;36&prime;N &middot; Seasonal Skywatching Almanac</p>
+        19 +│        </div>
+        20 +│      </div>
+        21 +│      <nav aria-label="Primary">
+        22 +│        <ul class="nav-list">
+        23 +│          <li><a href="index.html">Journal</a></li>
+        24 +│          <li><a href="archive.html">Archive</a></li>
+        25 +│          <li><a href="feed.xml">Feed</a></li>
+        26 +│        </ul>
+        27 +│      </nav>
+        28 +│    </div>
+        29 +│  </header>
+        30 +│
+        31 +│  <main id="content" class="container">
+        32 +│    <section class="page-intro">
+        33 +│      <p class="eyebrow">Observation Ledger</p>
+        34 +│      <h1>Winter Ephemeris Archive</h1>
+        35 +│      <p class="lead">
+        36 +│        Reduced transit measurements, atmospheric transparency ratings, and notes
+        37 +│        from seasonal dome maintenance.
+        38 +│      </p>
+        39 +│    </section>
+        40 +│
+        41 +│    <!--
+        42 +│      Transit timings are reported in UTC and rounded to the nearest minute.
+        43 +│      Seeing follows the standard Pickering scale (1 poor .. 10 excellent).
+        44 +│    -->
+        45 +│    <section class="archive-section" aria-labelledby="table-heading">
+        46 +│      <h2 id="table-heading">Recorded Transits</h2>
+        47 +│      <div class="table-wrap">
+        48 +│        <table class="data-table">
+        49 +│          <thead>
+        50 +│            <tr>
+        51 +│              <th scope="col">Log</th>
+        52 +│              <th scope="col">Target</th>
+        53 +│              <th scope="col">Date (UTC)</th>
+        54 +│              <th scope="col">Transit</th>
+        55 +│              <th scope="col">Seeing</th>
+        56 +│              <th scope="col">Notes</th>
+        57 +│            </tr>
+        58 +│          </thead>
+        59 +│          <tbody>
+        60 +│            <tr>
+        61 +│              <td>042</td>
+        62 +│              <td>Luna (Sinus Iridum)</td>
+        63 +│              <td>2026-12-28</td>
+        64 +│              <td>22:18</td>
+        65 +│              <td>1.2&Prime;</td>
+        66 +│              <td>Oblique terminator shadows crisp across Jura rim.</td>
+        67 +│            </tr>
+        68 +│            <tr>
+        69 +│              <td>041</td>
+        70 +│              <td>C/2026 R4 (Nord)</td>
+        71 +│              <td>2026-12-21</td>
+        72 +│              <td>04:06</td>
+        73 +│              <td>1.4&Prime;</td>
+        74 +│              <td>Ion tail 14&deg; divergent; slight dawn twilight interference.</td>
+        75 +│            </tr>
+        76 +│            <tr>
+        77 +│              <td>040</td>
+        78 +│              <td>NGC 891</td>
+        79 +│              <td>2026-12-14</td>
+        80 +│              <td>21:54</td>
+        81 +│              <td>1.1&Prime;</td>
+        82 +│              <td>Edge-on dust lane resolved cleanly at 180&times;.</td>
+        83 +│            </tr>
+        84 +│          </tbody>
+        85 +│        </table>
+        86 +│      </div>
+        87 +│    </section>
+        88 +│
+        89 +│    <section class="archive-section" aria-labelledby="notes-heading">
+        90 +│      <h2 id="notes-heading">Instrument Notes</h2>
+        91 +│      <details open>
+        92 +│        <summary>14-inch Refractor &mdash; Winter Collimation</summary>
+        93 +│        <p>
+        94 +│          Objective cell retained alignment within 0.2 mm after the December frost.
+        95 +│          No chromatic wedge observed on Sirius at elevation 28&deg;.
+        96 +│        </p>
+        97 +│      </details>
+        98 +│      <details>
+        99 +│        <summary>Meridian Transit Clock Drift</summary>
+       100 +│        <p>
+       101 +│          PPS reference remained within &plusmn;4 ms across the 18-day run; siderostat
+       102 +│          worm gear received light PTFE relubrication on 2026-12-10.
+       103 +│        </p>
+       104 +│      </details>
+       105 +│    </section>
+       106 +│  </main>
+       107 +│
+       108 +│  <footer class="site-footer">
+       109 +│    <div class="container footer-inner">
+       110 +│      <p>&copy; 2027 Meridian Observatory &mdash; Maintained in plain HTML, CSS, and XML.</p>
+       111 +│      <p><a href="feed.xml">Atom Feed</a> &middot; <a href="sitemap.xml">Sitemap</a></p>
+       112 +│    </div>
+       113 +│  </footer>
+       114 +│</body>
+       115 +│</html>
+
+=== web/meridian/feed.xml ===
+@@ -1,0 +1,29 @@
+         1 +│<?xml version="1.0" encoding="UTF-8"?>
+         2 +│<!-- Atom 1.0 syndication feed for Meridian Observatory -->
+         3 +│<feed xmlns="http://www.w3.org/2005/Atom">
+         4 +│  <title>Meridian Observatory</title>
+         5 +│  <subtitle>Field notes, transit timings, and seasonal observation logs.</subtitle>
+         6 +│  <id>https://meridian.example.org/feed.xml</id>
+         7 +│  <updated>2026-12-28T22:30:00Z</updated>
+         8 +│  <link rel="self" type="application/atom+xml" href="https://meridian.example.org/feed.xml"/>
+         9 +│  <link rel="alternate" type="text/html" href="https://meridian.example.org/index.html"/>
+        10 +│  <author>
+        11 +│    <name>Meridian Observatory Staff</name>
+        12 +│  </author>
+        13 +│
+        14 +│  <entry>
+        15 +│    <title>Log 042 — Waxing Gibbous Lunar Transit &amp; Terminator Relief</title>
+        16 +│    <id>urn:meridian:log:042</id>
+        17 +│    <updated>2026-12-28T22:30:00Z</updated>
+        18 +│    <link rel="alternate" type="text/html" href="https://meridian.example.org/index.html"/>
+        19 +│    <summary type="html"><![CDATA[<p>Oblique light along <strong>Sinus Iridum</strong> revealed crisp terrace walls along the Jura Mountains at 22:18 UTC.</p>]]></summary>
+        20 +│  </entry>
+        21 +│
+        22 +│  <entry>
+        23 +│    <title>Log 041 — Northern Comet Apparition &amp; Ion Tail Separation</title>
+        24 +│    <id>urn:meridian:log:041</id>
+        25 +│    <updated>2026-12-21T05:10:00Z</updated>
+        26 +│    <link rel="alternate" type="text/html" href="https://meridian.example.org/index.html"/>
+        27 +│    <summary type="html"><![CDATA[<p>A pale teal ion tail diverged 14&deg; from the cream dust fan above the northern horizon.</p>]]></summary>
+        28 +│  </entry>
+        29 +│</feed>
+
