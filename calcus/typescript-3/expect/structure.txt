@@ -1,0 +1,550 @@
+=== typescript/Makefile ===
+@@ -12,9 +12,9 @@
+   12   12  │unit:
+   13   13  │\t$(NODE) --test calcus.test.ts
+   14   14  │
+   15   15  │acceptance:
+   16   16 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-2][+3] -- $(SCRIPT)
+   17   17  │
+   18   18  │test: lint unit acceptance
+   19   19  │
+   20   20  │clean:
+
+=== typescript/README.md ===
+@@ -8,6 +8,7 @@
+    8    8  │```sh
+    9    9  │make test
+   10   10  │```
+   11   11  │
+   12   12 ~│Stage: **[-2][+3]** — [-Recursive-descent precedence (`+`, `-`, `*`, `/`, `%`),][+Explicit discriminated-union AST, right-associative]
+   13      -│parentheses, and 1-based UTF-8 byte-column diagnostics.
+        13 +│exponentiation (`^`), constants (`pi`, `e`, `tau`), and real math functions
+        14 +│with domain and arity validation.
+
+=== typescript/calcus.test.ts ===
+@@ -28,64 +28,75 @@
+   28   28  │  assert.equal(formatReal(1e12), "1e12");
+   29   29  │  assert.equal(formatReal(-2.5e-7), "-2.5e-7");
+   30   30  │  assert.equal(formatReal(1.5, 0), "2");
+   31   31  │  assert.throws(() => formatReal(Number.POSITIVE_INFINITY), CalcError);
+   32      -│  assert.throws(() => formatReal(Number.NaN), CalcError);
+   33   32  │});
+   34   33  │
+   35   34 ~│test("precedence[- and fmod][+, AST, and round half away from zero]", () => {
+   36   35  │  assert.equal(evaluate("\\t 1.0E+2 - .5 \\r\\n"), 99.5);
+   37   36  │  assert.equal(evaluate("--+3"), 3);
+   38   37  │  assert.equal(evaluate("-7 % 3"), -1);
+   39   38 ~│  assert.equal(evaluate("[-7 %][+2 ^] -3"), [-1][+0.125]);
+   40   39 ~│  assert.equal(evaluate("[-(((42)))"), 42][+0 ^ 3"), 0]);
+        40 +│  assert.equal(evaluate("(-2) ^ 3"), -8);
+        41 +│  assert.equal(evaluate("round(0.5)"), 1);
+        42 +│  assert.equal(evaluate("round(1.5)"), 2);
+        43 +│  assert.equal(evaluate("round(-0.5)"), -1);
+        44 +│  assert.equal(evaluate("round(-1.5)"), -2);
+   41   45 ~│  assert.equal(evaluate("[-10 / 2 * 3"), 15][+round(2.4)"), 2]);
+        46 +│  assert.equal(evaluate("round(-2.4)"), -2);
+   42   47  │});
+   43   48  │
+   44      -│test("span diagnostics and UTF-8 byte columns", () => {
+   45      -│  const cases: ReadonlyArray<readonly [string, number]> = [
+        49 +│test("domain, syntax, and arity errors", () => {
+        50 +│  for (const expr of [
+   46   51 ~│    [-[]""[-, 1]],
+   47   52 ~│    [-[]"   "[-, 4]],
+   48   53 ~│    [-[]"."[-, 1]],
+   49      -│    ["1e", 1],
+   50      -│    ["1e+", 1],
+        54 +│    "1e",
+        55 +│    "1e+",
+   51   56 ~│    [-[]"1 2"[-, 3]],
+   52   57 ~│    [-[]"1 + )"[-, 5]],
+   53   58 ~│    [-[]"(1 + 2"[-, 7]],
+   54   59 ~│    [-[]"1 + @"[-, 5]],
+   55   60 ~│    [-[]"1 +"[-, 4]],
+   56      -│    ["1 + é", 5],
+        61 +│    "1e309",
+        62 +│    "5 / 0",
+        63 +│    "5 % 0",
+        64 +│    "0 ^ -1",
+        65 +│    "(-2) ^ 0.5",
+        66 +│    "10 ^ 400",
+        67 +│    "sqrt(-1)",
+        68 +│    "ln(0)",
+        69 +│    "ln(-2)",
+        70 +│    "log10(0)",
+        71 +│    "log10(-5)",
+        72 +│    "exp(1000)",
+        73 +│    "sqrt()",
+        74 +│    "sqrt(1, 2)",
+        75 +│    "min(1)",
+        76 +│    "min(1, 2, 3)",
+        77 +│    "min(1, )",
+        78 +│    "min(1 2)",
+        79 +│    "unknown_const",
+        80 +│    "unknown_fn(1)",
+┌  57   81 ~│  ][-;][>) {]
+└  58      -│[-  for (const [expr, col] of cases][<) {]
+┌  59   82 ~│    assert.throws([>() => evaluate(expr),][+ ][>CalcError][+, ][>expr);]
+│  60      -│[-      ][<() => evaluate(expr),]
+│  61      -│      (err: unknown) =>
+│  62      -│[-        err instanceof ][<CalcError][- &&]
+│  63      -│        err.col === col &&
+│  64      -│        err.formatDiagnostic().includes(`col ${col}`),
+│  65      -│[-      ][<expr][-,]
+└  66      -│[-    ][<);]
+   67   83  │  }
+   68   84  │  assert.equal(new CalcError("boom").formatDiagnostic(), "error: boom");
+   69      -│
+   70   85  │  const lexer = new Lexer("éx");
+   71   86  │  assert.equal(lexer.advanceChar(), "é");
+   72   87  │  assert.equal(lexer.byteCol, 3);
+   73      -│
+   74      -│  assert.throws(() => evaluate("1e309"), CalcError);
+   75      -│  assert.throws(() => evaluate("5 / 0"), CalcError);
+   76      -│  assert.throws(() => evaluate("5 % 0"), CalcError);
+   77   88  │});
+   78   89  │
+   79   90  │test("cli edge cases", () => {
+   80   91  │  assert.deepEqual(capture(["-2.5", "+", "5"]), {
+   81   92  │    code: 0,
+   82   93  │    out: "2.5\\n",
+   83   94  │    err: "",
+   84   95  │  });
+   85      -│  assert.equal(capture(["--foo", "--", "1"]).code, 2);
+   86      -│  assert.equal(capture(["--bogus"]).code, 2);
+        96 +│  for (const argv of [["--foo", "--", "1"], ["--bogus"], ["--"]]) {
+   87   97 ~│[+  ]  assert.equal(capture([-["--"]][+argv]).code, 2);
+        98 +│  }
+   88   99  │  const errRes = capture(["1", "+", "*", "2"]);
+   89  100  │  assert.equal(errRes.code, 1);
+   90  101  │  assert.match(errRes.err, /^error\\[col 5\\]:/);
+   91  102  │});
+
+=== typescript/calcus.ts ===
+@@ -1,6 +1,6 @@
+    1    1  │#!/usr/bin/env node
+    2    2 ~│/** calcus - command-line arithmetic calculator (Stage [-2][+3]). */
+    3    3  │
+    4    4  │import { pathToFileURL } from "node:url";
+    5    5  │
+    6    6  │const ZERO_SNAP = 1e-12;
+@@ -23,15 +23,18 @@
+   23   23  │}
+   24   24  │
+   25   25  │export type TokenKind =
+   26   26  │  | "number"
+        27 +│  | "ident"
+   27   28  │  | "plus"
+   28   29  │  | "minus"
+   29   30  │  | "star"
+   30   31  │  | "slash"
+   31   32  │  | "percent"
+        33 +│  | "caret"
+   32   34  │  | "lparen"
+   33   35  │  | "rparen"
+        36 +│  | "comma"
+   34   37  │  | "eof";
+   35   38  │
+   36   39  │export interface Token {
+   37   40  │  readonly kind: TokenKind;
+@@ -44,16 +47,28 @@
+   44   47  │  "-": "minus",
+   45   48  │  "*": "star",
+   46   49  │  "/": "slash",
+   47   50  │  "%": "percent",
+        51 +│  "^": "caret",
+   48   52  │  "(": "lparen",
+   49   53  │  ")": "rparen",
+        54 +│  ",": "comma",
+   50   55  │};
+   51   56  │
+   52   57  │function isDigit(ch: string): boolean {
+   53   58  │  return ch >= "0" && ch <= "9";
+   54   59  │}
+   55   60  │
+        61 +│function isIdentStart(ch: string): boolean {
+        62 +│  return (
+        63 +│    (ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z") || ch === "_"
+        64 +│  );
+        65 +│}
+        66 +│
+        67 +│function isIdentCont(ch: string): boolean {
+        68 +│  return isIdentStart(ch) || isDigit(ch);
+        69 +│}
+        70 +│
+   56   71  │export class Lexer {
+   57   72  │  readonly #text: string;
+   58   73  │  #pos = 0;
+   59   74  │  #byteCol = 1;
+@@ -121,8 +136,16 @@
+  121  136  │    }
+  122  137  │    return { kind: "number", text: this.#text.slice(start, this.#pos), col };
+  123  138  │  }
+  124  139  │
+       140 +│  #scanIdent(col: number): Token {
+       141 +│    const start = this.#pos;
+       142 +│    while (this.#pos < this.#text.length && isIdentCont(this.#peek())) {
+       143 +│      this.advanceChar();
+       144 +│    }
+       145 +│    return { kind: "ident", text: this.#text.slice(start, this.#pos), col };
+       146 +│  }
+       147 +│
+  125  148  │  tokenize(): Token[] {
+  126  149  │    const tokens: Token[] = [];
+  127  150  │    while (true) {
+  128  151  │      this.#skipWs();
+@@ -133,8 +156,10 @@
+  133  156  │      const col = this.#byteCol;
+  134  157  │      const ch = this.#peek();
+  135  158  │      if (isDigit(ch) || ch === ".") {
+  136  159  │        tokens.push(this.#scanNumber(col));
+       160 +│      } else if (isIdentStart(ch)) {
+       161 +│        tokens.push(this.#scanIdent(col));
+  137  162  │      } else {
+  138  163  │        const kind = SINGLE_CHAR_TOKENS[ch];
+  139  164  │        if (kind === undefined) {
+  140  165  │          throw new CalcError(`unexpected character '${ch}'`, col);
+@@ -145,8 +170,44 @@
+  145  170  │    }
+  146  171  │  }
+  147  172  │}
+  148  173  │
+       174 +│export interface NumberLit {
+       175 +│  readonly kind: "number";
+       176 +│  readonly value: number;
+       177 +│  readonly col: number;
+       178 +│}
+       179 +│
+       180 +│export interface IdentRef {
+       181 +│  readonly kind: "ident";
+       182 +│  readonly name: string;
+       183 +│  readonly col: number;
+       184 +│}
+       185 +│
+       186 +│export interface UnaryOp {
+       187 +│  readonly kind: "unary";
+       188 +│  readonly op: "+" | "-";
+       189 +│  readonly operand: Expr;
+       190 +│  readonly col: number;
+       191 +│}
+       192 +│
+       193 +│export interface BinaryOp {
+       194 +│  readonly kind: "binary";
+       195 +│  readonly op: "+" | "-" | "*" | "/" | "%" | "^";
+       196 +│  readonly left: Expr;
+       197 +│  readonly right: Expr;
+       198 +│  readonly col: number;
+       199 +│}
+       200 +│
+       201 +│export interface CallExpr {
+       202 +│  readonly kind: "call";
+       203 +│  readonly name: string;
+       204 +│  readonly args: readonly Expr[];
+       205 +│  readonly col: number;
+       206 +│}
+       207 +│
+       208 +│export type Expr = NumberLit | IdentRef | UnaryOp | BinaryOp | CallExpr;
+       209 +│
+  149  210  │export function snapZero(x: number): number {
+  150  211  │  return Math.abs(x) < ZERO_SNAP ? 0 : x;
+  151  212  │}
+  152  213  │
+@@ -156,8 +217,28 @@
+  156  217  │  }
+  157  218  │  return value;
+  158  219  │}
+  159  220  │
+       221 +│function roundHalfAway(x: number): number {
+       222 +│  return x >= 0 ? Math.floor(x + 0.5) : Math.ceil(x - 0.5);
+       223 +│}
+       224 +│
+       225 +│function powReal(base: number, exp: number, col: number): number {
+       226 +│  if (base === 0) {
+       227 +│    if (exp === 0) {
+       228 +│      return 1;
+       229 +│    }
+       230 +│    if (exp < 0) {
+       231 +│      throw new CalcError("0 cannot be raised to a negative power", col);
+       232 +│    }
+       233 +│    return 0;
+       234 +│  }
+       235 +│  if (base < 0 && !Number.isInteger(exp)) {
+       236 +│    throw new CalcError("negative base with non-integer exponent", col);
+       237 +│  }
+       238 +│  return requireFinite(Math.pow(base, exp), col);
+       239 +│}
+       240 +│
+  160  241  │export function formatReal(
+  161  242  │  value: number,
+  162  243  │  precision: number = DEFAULT_PRECISION,
+  163  244  │): string {
+@@ -200,94 +281,255 @@
+  200  281  │    this.#pos += 1;
+  201  282  │    return tok;
+  202  283  │  }
+  203  284  │
+  204  285 ~│  parseAll(): [-number][+Expr] {
+  205  286  │    if (this.#peek().kind === "eof") {
+  206  287  │      throw new CalcError("empty expression", this.#peek().col);
+  207  288  │    }
+  208  289 ~│    const [-val][+expr] = this.#parseExpr();
+  209  290  │    const tok = this.#peek();
+  210  291  │    if (tok.kind !== "eof") {
+  211  292  │      throw new CalcError(`unexpected token '${tok.text}'`, tok.col);
+  212  293  │    }
+  213  294 ~│    return [-requireFinite(val)][+expr];
+  214  295  │  }
+  215  296  │
+  216  297 ~│  #parseExpr(): [-number][+Expr] {
+  217  298  │    let left = this.#parseTerm();
+  218  299  │    while (this.#peek().kind === "plus" || this.#peek().kind === "minus") {
+  219  300 ~│      const [-op][+tok] = this.#advance();
+       301 +│      const op = tok.kind === "plus" ? "+" : "-";
+  220  302  │      const right = this.#parseTerm();
+  221  303 ~│      left = [-op.][+{ ]kind[- ===][+:] "[-plus][+binary]"[- ? left + right :][+, op,] left[- -][+,] right[+, col: tok.col }];
+  222  304  │    }
+  223  305  │    return left;
+  224  306  │  }
+  225  307  │
+  226  308 ~│  #parseTerm(): [-number][+Expr] {
+  227  309  │    let left = this.#parseUnary();
+  228  310  │    while (
+  229  311  │      this.#peek().kind === "star" ||
+  230  312  │      this.#peek().kind === "slash" ||
+  231  313  │      this.#peek().kind === "percent"
+  232  314  │    ) {
+  233  315 ~│      const [-op][+tok] = this.#advance();
+       316 +│      const op = tok.kind === "star" ? "*" : tok.kind === "slash" ? "/" : "%";
+  234  317  │      const right = this.#parseUnary();
+  235      -│      if (op.kind === "star") {
+  236      -│        left *= right;
+  237      -│      } else if (op.kind === "slash") {
+  238      -│        if (right === 0) {
+  239      -│          throw new CalcError("division by zero", op.col);
+  240      -│        }
+  241      -│        left /= right;
+  242      -│      } else {
+  243      -│        if (right === 0) {
+  244      -│          throw new CalcError("modulo by zero", op.col);
+  245      -│        }
+  246      -│        left %= right;
+  247      -│      }
+       318 +│      left = { kind: "binary", op, left, right, col: tok.col };
+  248  319  │    }
+  249  320  │    return left;
+  250  321  │  }
+  251  322  │
+  252  323 ~│  #parseUnary(): [-number][+Expr] {
+  253  324  │    const tok = this.#peek();
+  254  325 ~│    if (tok.kind === "plus[+" || tok.kind === "minus]") {
+  255  326  │      this.#advance();
+       327 +│      const op = tok.kind === "plus" ? "+" : "-";
+       328 +│      return { kind: "unary", op, operand: this.#parseUnary(), col: tok.col };
+       329 +│    }
+  256  330 ~│[-  ]    return this.#parse[-Unary][+Power]();
+       331 +│  }
+       332 +│
+       333 +│  #parsePower(): Expr {
+       334 +│    const base = this.#parsePrimary();
+       335 +│    if (this.#peek().kind === "caret") {
+       336 +│      const tok = this.#advance();
+       337 +│      const exponent = this.#parseUnary();
+       338 +│      return { kind: "binary", op: "^", left: base, right: exponent, col: tok.col };
+  257  339  │    }
+       340 +│    return base;
+       341 +│  }
+       342 +│
+       343 +│  #parseCallArgs(): Expr[] {
+       344 +│    this.#advance(); // '('
+       345 +│    const args: Expr[] = [];
+  258  346 ~│    if ([-tok][+this.#peek()].kind === "[-minus][+rparen]") {
+  259  347  │      this.#advance();
+  260  348 ~│      return [--this.#parseUnary()][+args];
+  261  349  │    }
+       350 +│    while (true) {
+       351 +│      args.push(this.#parseExpr());
+       352 +│      const tok = this.#peek();
+       353 +│      if (tok.kind === "comma") {
+       354 +│        this.#advance();
+       355 +│        continue;
+       356 +│      }
+       357 +│      if (tok.kind === "rparen") {
+       358 +│        this.#advance();
+  262  359 ~│[+    ]    return [-this.#parsePrimary()][+args];
+       360 +│      }
+       361 +│      throw new CalcError("expected ',' or ')' in function call", tok.col);
+       362 +│    }
+  263  363  │  }
+  264  364  │
+  265  365 ~│  #parsePrimary(): [-number][+Expr] {
+  266  366  │    const tok = this.#peek();
+  267  367  │    if (tok.kind === "number") {
+  268  368  │      this.#advance();
+┌      369 +│[+      ][>return][+ {]
+│      370 +│        kind: "number",
+│ 269  371 ~│[+  ]      [<return][+value:] requireFinite(Number(tok.text), tok.col)[<;][+,]
+│      372 +│        col: tok.col,
+└      373 +│[+      }][>;]
+       374 +│    }
+       375 +│    if (tok.kind === "ident") {
+       376 +│      this.#advance();
+       377 +│      if (this.#peek().kind === "lparen") {
+       378 +│        return {
+       379 +│          kind: "call",
+       380 +│          name: tok.text,
+       381 +│          args: this.#parseCallArgs(),
+       382 +│          col: tok.col,
+       383 +│        };
+       384 +│      }
+       385 +│      return { kind: "ident", name: tok.text, col: tok.col };
+  270  386  │    }
+  271  387  │    if (tok.kind === "lparen") {
+  272  388  │      this.#advance();
+  273  389 ~│      const [-val][+expr] = this.#parseExpr();
+  274  390  │      const closing = this.#peek();
+  275  391  │      if (closing.kind !== "rparen") {
+  276  392  │        throw new CalcError("unmatched '('; expected ')'", closing.col);
+  277  393  │      }
+  278  394  │      this.#advance();
+  279  395 ~│      return [-val][+expr];
+  280  396  │    }
+  281  397  │    if (tok.kind === "eof") {
+  282  398  │      throw new CalcError("unexpected end of expression", tok.col);
+  283  399  │    }
+  284  400  │    throw new CalcError(`unexpected token '${tok.text}'`, tok.col);
+       401 +│  }
+       402 +│}
+       403 +│
+       404 +│const CONSTANTS: Readonly<Record<string, number>> = {
+       405 +│  pi: Math.PI,
+       406 +│  e: Math.E,
+       407 +│  tau: Math.PI * 2,
+       408 +│};
+       409 +│
+       410 +│function evalCall(expr: CallExpr): number {
+       411 +│  const { name, col } = expr;
+       412 +│  const args = expr.args.map((arg) => evalExpr(arg));
+       413 +│  switch (name) {
+       414 +│    case "sqrt":
+       415 +│    case "abs":
+       416 +│    case "floor":
+       417 +│    case "ceil":
+       418 +│    case "round":
+       419 +│    case "ln":
+       420 +│    case "log10":
+       421 +│    case "exp": {
+       422 +│      if (args.length !== 1) {
+       423 +│        throw new CalcError(
+       424 +│          `function '${name}' expects 1 argument, got ${args.length}`,
+       425 +│          col,
+       426 +│        );
+       427 +│      }
+       428 +│      const x = args[0] ?? 0;
+       429 +│      if (name === "sqrt") {
+       430 +│        if (x < 0) {
+       431 +│          throw new CalcError("sqrt domain error: negative input", col);
+       432 +│        }
+       433 +│        return Math.sqrt(x);
+       434 +│      }
+       435 +│      if (name === "abs") {
+       436 +│        return Math.abs(x);
+       437 +│      }
+       438 +│      if (name === "floor") {
+       439 +│        return Math.floor(x);
+       440 +│      }
+       441 +│      if (name === "ceil") {
+       442 +│        return Math.ceil(x);
+       443 +│      }
+       444 +│      if (name === "round") {
+       445 +│        return roundHalfAway(x);
+       446 +│      }
+       447 +│      if (name === "ln") {
+       448 +│        if (x <= 0) {
+       449 +│          throw new CalcError("ln domain error: input must be positive", col);
+       450 +│        }
+       451 +│        return Math.log(x);
+       452 +│      }
+       453 +│      if (name === "log10") {
+       454 +│        if (x <= 0) {
+       455 +│          throw new CalcError("log10 domain error: input must be positive", col);
+       456 +│        }
+       457 +│        return Math.log10(x);
+       458 +│      }
+       459 +│      return requireFinite(Math.exp(x), col);
+       460 +│    }
+       461 +│    case "min":
+       462 +│    case "max":
+       463 +│    case "pow": {
+       464 +│      if (args.length !== 2) {
+       465 +│        throw new CalcError(
+       466 +│          `function '${name}' expects 2 arguments, got ${args.length}`,
+       467 +│          col,
+       468 +│        );
+       469 +│      }
+       470 +│      const a = args[0] ?? 0;
+       471 +│      const b = args[1] ?? 0;
+       472 +│      if (name === "min") {
+       473 +│        return Math.min(a, b);
+       474 +│      }
+       475 +│      if (name === "max") {
+       476 +│        return Math.max(a, b);
+       477 +│      }
+       478 +│      return powReal(a, b, col);
+       479 +│    }
+       480 +│    default:
+       481 +│      throw new CalcError(`unknown function '${name}'`, col);
+       482 +│  }
+       483 +│}
+       484 +│
+       485 +│export function evalExpr(expr: Expr): number {
+       486 +│  switch (expr.kind) {
+       487 +│    case "number":
+       488 +│      return expr.value;
+       489 +│    case "ident": {
+       490 +│      const val = CONSTANTS[expr.name];
+       491 +│      if (val === undefined) {
+       492 +│        throw new CalcError(`unknown identifier '${expr.name}'`, expr.col);
+       493 +│      }
+       494 +│      return val;
+       495 +│    }
+       496 +│    case "unary": {
+       497 +│      const val = evalExpr(expr.operand);
+       498 +│      return expr.op === "+" ? val : -val;
+       499 +│    }
+       500 +│    case "binary": {
+       501 +│      const a = evalExpr(expr.left);
+       502 +│      const b = evalExpr(expr.right);
+       503 +│      switch (expr.op) {
+       504 +│        case "+":
+       505 +│          return requireFinite(a + b, expr.col);
+       506 +│        case "-":
+       507 +│          return requireFinite(a - b, expr.col);
+       508 +│        case "*":
+       509 +│          return requireFinite(a * b, expr.col);
+       510 +│        case "/":
+       511 +│          if (b === 0) {
+       512 +│            throw new CalcError("division by zero", expr.col);
+       513 +│          }
+       514 +│          return requireFinite(a / b, expr.col);
+       515 +│        case "%":
+       516 +│          if (b === 0) {
+       517 +│            throw new CalcError("modulo by zero", expr.col);
+       518 +│          }
+       519 +│          return requireFinite(a % b, expr.col);
+       520 +│        case "^":
+       521 +│          return powReal(a, b, expr.col);
+       522 +│      }
+       523 +│    }
+       524 +│    case "call":
+       525 +│      return evalCall(expr);
+  285  526  │  }
+  286  527  │}
+  287  528  │
+  288  529  │export function evaluate(expr: string): number {
+  289  530 ~│  [-return][+const ast =] new Parser(new Lexer(expr).tokenize()).parseAll();
+       531 +│  return requireFinite(evalExpr(ast));
+  290  532  │}
+  291  533  │
+  292  534  │class UsageError extends Error {}
+  293  535  │
+
