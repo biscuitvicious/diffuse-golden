@@ -5,7 +5,7 @@
 {"t":"row","k":"ctx","ol":321,"nl":321,"r":[[" ",["        "],["let ","kw"],["ot_chars "],["= ","op"],["content_char_len","fn"],["(","pnc"],["&","op"],["r"],[".","pnc"],["text"],[");","pnc"]]]}
 {"t":"row","k":"ctx","ol":322,"nl":322,"r":[[" ",["        "],["let mut ","kw"],["best_run_len "],["= ","op"],["0","num"],[";","pnc"]]]}
 {"t":"row","k":"add","nl":323,"r":[["+",["        "],["// One scratch DP buffer reused across every window of this del — the","com"]]]}
-{"t":"row","k":"add","nl":324,"r":[["+",["        "],["// 42k per-window ","com"],["`","dlm"],["vec"],["!","op"],["[]","pnc"],["`","dlm"],[" allocs (across the whole hunk) collapse to","com"]]]}
+{"t":"row","k":"add","nl":324,"r":[["+",["        "],["// 42k per-window ","com"],["`","dlm"],["vec!","fn"],["[]","pnc"],["`","dlm"],[" allocs (across the whole hunk) collapse to","com"]]]}
 {"t":"row","k":"add","nl":325,"r":[["+",["        "],["// a single grow-once buffer (move the data down the call chain,","com"]]]}
 {"t":"row","k":"add","nl":326,"r":[["+",["        "],["// don't reallocate per call).","com"]]]}
 {"t":"row","k":"add","nl":327,"r":[["+",["        "],["let mut ","kw"],["lcs_scratch"],[": ","pnc"],["Vec","ty"],["<","pnc"],["u32","ty"],["> ","pnc"],["= ","op"],["Vec","ty"],["::","pnc"],["new","fn"],["();","pnc"]]]}
@@ -90,7 +90,7 @@
 {"t":"row","k":"add","nl":252,"r":[["+",["        "],["return ","kw"],["0","num"],[";","pnc"]]]}
 {"t":"row","k":"add","nl":253,"r":[["+",["    "],["}","pnc"]]]}
 {"t":"row","k":"add","nl":254,"r":[["+",["    "],["// Reuse a single caller-supplied buffer across ALL window scans — the","com"]]]}
-{"t":"row","k":"add","nl":255,"r":[["+",["    "],["// 42k per-call ","com"],["`","dlm"],["vec"],["!","op"],["[(","pnc"],["n"],["+","op"],["1","num"],[")","pnc"],["*","op"],["(","pnc"],["m"],["+","op"],["1","num"],[")]","pnc"],["`","dlm"],[" allocs (132MB zeroed) were the","com"]]]}
+{"t":"row","k":"add","nl":255,"r":[["+",["    "],["// 42k per-call ","com"],["`","dlm"],["vec!","fn"],["[(","pnc"],["n"],["+","op"],["1","num"],[")","pnc"],["*","op"],["(","pnc"],["m"],["+","op"],["1","num"],[")]","pnc"],["`","dlm"],[" allocs (132MB zeroed) were the","com"]]]}
 {"t":"row","k":"add","nl":256,"r":[["+",["    "],["// scan's remaining cost. clear+resize reuses the backing allocation","com"]]]}
 {"t":"row","k":"add","nl":257,"r":[["+",["    "],["// when it's already big enough (no realloc after the first big window).","com"]]]}
 {"t":"row","k":"add","nl":258,"r":[["+",["    scratch"],[".","pnc"],["clear","fn"],["();","pnc"]]]}
@@ -428,7 +428,7 @@
 {"t":"row","k":"add","nl":528}
 {"t":"row","k":"ctx","ol":284,"nl":529,"r":[[" ",["pub fn ","kw"],["classify_tokens","fn"],["(","pnc"],["text"],[": ","pnc"],["&","op"],["str","ty"],[", ","pnc"],["profile"],[": ","pnc"],["Option","ty"],["<","pnc"],["&","op"],["LangProfile","ty"],[">) ","pnc"],["-> ","op"],["Vec","ty"],["<","pnc"],["ClassifiedToken","ty"],["> {","pnc"]]]}
 {"t":"row","k":"ctx","ol":285,"nl":530,"r":[[" ",["    "],["let ","kw"],["Some","ty"],["(","pnc"],["profile"],[") ","pnc"],["= ","op"],["profile "],["else ","kw"],["{","pnc"]]]}
-{"t":"row","k":"ctx","ol":286,"nl":531,"r":[[" ",["        "],["return ","kw"],["vec"],["!","op"],["[","pnc"],["ClassifiedToken ","ty"],["{","pnc"]]]}
+{"t":"row","k":"ctx","ol":286,"nl":531,"r":[[" ",["        "],["return ","kw"],["vec!","fn"],["[","pnc"],["ClassifiedToken ","ty"],["{","pnc"]]]}
 {"t":"row","k":"ctx","ol":287,"nl":532,"r":[[" ",["            color"],[": ","pnc"],["\"text\"","str"],[".","pnc"],["into","fn"],["(),","pnc"]]]}
 {"t":"hunk_header","oldStart":295,"oldCount":21,"newStart":540,"newCount":24,"rowCount":26}
 {"t":"row","k":"ctx","ol":295,"nl":540,"r":[[" ",["            sgr"],[": ","pnc"],["None","ty"],[",","pnc"]]]}
