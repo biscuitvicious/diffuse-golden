@@ -279,8 +279,13 @@
   205  317  │  readonly col: number;
   206  318  │}
   207  319  │
-┌ 208  320 ~│export type Expr =[- ][<NumberLit][- | IdentRef | UnaryOp | BinaryOp | CallExpr;]
-└      321 +│[+  | ][>NumberLit]
+┌ 208  320 ~│export type Expr =[- ][<NumberLit][- ][<| IdentRef][- ][<| UnaryOp][- ][<| BinaryOp][- ][<| CallExpr;]
+│      321 +│[+  | ][>NumberLit]
+│      322 +│  | ImagLit
+│      323 +│[+  ][>| IdentRef]
+│      324 +│[+  ][>| UnaryOp]
+│      325 +│[+  ][>| BinaryOp]
+└      326 +│[+  ][>| CallExpr;]
   209      -│
   210      -│export function snapZero(x: number): number {
   211      -│  return Math.abs(x) < ZERO_SNAP ? 0 : x;
@@ -292,11 +297,6 @@
   217      -│  }
   218      -│  return value;
   219      -│}
-       322 +│  | ImagLit
-       323 +│  | IdentRef
-       324 +│  | UnaryOp
-       325 +│  | BinaryOp
-       326 +│  | CallExpr;
   220  327  │
   221  328  │function roundHalfAway(x: number): number {
   222  329  │  return x >= 0 ? Math.floor(x + 0.5) : Math.ceil(x - 0.5);
