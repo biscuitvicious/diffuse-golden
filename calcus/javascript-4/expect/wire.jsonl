@@ -1,0 +1,748 @@
+{"t":"file_header","path":"javascript/Makefile","status":"modified","oldBytes":312,"newBytes":312,"newLineCount":21,"oldLineCount":21,"hunkCount":1}
+{"t":"hunk_header","oldStart":12,"oldCount":9,"newStart":12,"newCount":9,"rowCount":9}
+{"t":"row","k":"ctx","ol":12,"nl":12,"r":[[" ",["unit","fn"],[":","pnc"]]]}
+{"t":"row","k":"ctx","ol":13,"nl":13,"r":[[" ",["\t"],["$(","pnc"],["NODE","ty"],[") ","pnc"],["--","op"],["test calcus"],[".","pnc"],["test"],[".","pnc"],["js"]]]}
+{"t":"row","k":"ctx","ol":14,"nl":14}
+{"t":"row","k":"ctx","ol":15,"nl":15,"r":[[" ",["acceptance","fn"],[":","pnc"]]]}
+{"t":"row","k":"mod","ol":16,"nl":16,"r":[[" ",["\t"],["$(","pnc"],["PYTHON","ty"],[") ","pnc"],["../","op"],["harness"],["/","op"],["run_acceptance"],[".","pnc"],["py "],["--","op"],["stage "]],["-",["3"]],["+",["4","num"]],[" ",[" -- ","op"],["$(","pnc"],["SCRIPT","ty"],[")","pnc"]]]}
+{"t":"row","k":"ctx","ol":17,"nl":17}
+{"t":"row","k":"ctx","ol":18,"nl":18,"r":[[" ",["test","fn"],[": ","pnc"],["lint unit acceptance"]]]}
+{"t":"row","k":"ctx","ol":19,"nl":19}
+{"t":"row","k":"ctx","ol":20,"nl":20,"r":[[" ",["clean","fn"],[":","pnc"]]]}
+{"t":"file_footer","path":"javascript/Makefile","counts":{"adds":0,"dels":0,"mods":1,"movs":0}}
+{"t":"file_header","path":"javascript/README.md","status":"modified","oldBytes":436,"newBytes":455,"newLineCount":18,"oldLineCount":18,"hunkCount":1}
+{"t":"hunk_header","oldStart":4,"oldCount":11,"newStart":4,"newCount":11,"rowCount":14}
+{"t":"row","k":"ctx","ol":4,"nl":4,"r":[[" ",["standard library (no TypeScript build step, no third-party dependencies)."]]]}
+{"t":"row","k":"ctx","ol":5,"nl":5}
+{"t":"row","k":"ctx","ol":6,"nl":6,"r":[[" ",["##","dlm"],[" "],["Current stage","dlm",1]]]}
+{"t":"row","k":"ctx","ol":7,"nl":7}
+{"t":"row","k":"del","ol":8,"r":[["-",["Stage 3 — explicit frozen AST, right-associative exponentiation (`^`),"]]]}
+{"t":"row","k":"del","ol":9,"r":[["-",["constants (`pi`, `e`, `tau`), and real-valued built-in functions with arity"]]]}
+{"t":"row","k":"del","ol":10,"r":[["-",["and domain validation."]]]}
+{"t":"row","k":"add","nl":8,"r":[["+",["Stage 4 — "],["`","dlm"],["Complex","cde"],["`","dlm"],[" scalar type with ES2022 private "],["`","dlm"],["#re","cde"],["`","dlm"],["/"],["`","dlm"],["#im","cde"],["`","dlm"],[" fields,"]]]}
+{"t":"row","k":"add","nl":9,"r":[["+",["imaginary literals ("],["`","dlm"],["3i","cde"],["`","dlm"],[", "],["`","dlm"],["i","cde"],["`","dlm"],["), complex extensions for "],["`","dlm"],["sqrt","cde"],["`","dlm"],["/"],["`","dlm"],["exp","cde"],["`","dlm"],["/"],["`","dlm"],["ln","cde"],["`","dlm"],["/"]]]}
+{"t":"row","k":"add","nl":10,"r":[["+",["`","dlm"],["log10","cde"],["`","dlm"],["/"],["`","dlm"],["pow","cde"],["`","dlm"],[", and "],["`","dlm"],["conj","cde"],["`","dlm"],["/"],["`","dlm"],["re","cde"],["`","dlm"],["/"],["`","dlm"],["im","cde"],["`","dlm"],["/"],["`","dlm"],["arg","cde"],["`","dlm"],["."]]]}
+{"t":"row","k":"ctx","ol":11,"nl":11}
+{"t":"row","k":"ctx","ol":12,"nl":12,"r":[[" ",["##","dlm"],[" "],["Usage","dlm",1]]]}
+{"t":"row","k":"ctx","ol":13,"nl":13}
+{"t":"row","k":"ctx","ol":14,"nl":14,"r":[[" ",["```sh","fbd"]]]}
+{"t":"file_footer","path":"javascript/README.md","counts":{"adds":3,"dels":3,"mods":0,"movs":0},"fences":[{"start":15,"end":17,"lang":"sh"}]}
+{"t":"file_header","path":"javascript/calcus.js","status":"modified","oldBytes":16133,"newBytes":21393,"newLineCount":817,"oldLineCount":608,"hunkCount":14}
+{"t":"hunk_header","oldStart":1,"oldCount":11,"newStart":1,"newCount":11,"rowCount":14}
+{"t":"row","k":"ctx","ol":1,"nl":1,"r":[[" ",["#","pnc"],["!/","op"],["usr"],["/","op"],["bin"],["/","op"],["env node"]]]}
+{"t":"row","k":"ctx","ol":2,"nl":2,"r":[[" ",["/**","com"]]]}
+{"t":"row","k":"mod","ol":3,"nl":3,"r":[[" ",[" "],["* @file calcus — command-line ","com"]],["-",["arithmetic"]],["+",["scientific","com"]],[" ",[" expression calculator (Stage ","com"]],["-",["3"]],["+",["4","com"]],[" ",[").","com"]]]}
+{"t":"row","k":"ctx","ol":4,"nl":4,"r":[[" ",[" "],["*","com"]]]}
+{"t":"row","k":"del","ol":5,"r":[["-",[" * Introduces frozen AST node factories, right-associative exponentiation,"]]]}
+{"t":"row","k":"del","ol":6,"r":[["-",[" * mathematical constants (`pi`, `e`, `tau`), and a `Map`-backed built-in"]]]}
+{"t":"row","k":"del","ol":7,"r":[["-",[" * function dispatch table."]]]}
+{"t":"row","k":"add","nl":5,"r":[["+",[" "],["* Replaces scalar real evaluation with an immutable ","com"],["`","dlm"],["Complex","ty"],["`","dlm"],[" value class","com"]]]}
+{"t":"row","k":"add","nl":6,"r":[["+",[" "],["* backed by ES2022 private ","com"],["`","dlm"],["#","pnc"],["re"],["`","dlm"],["/","com"],["`","dlm"],["#","pnc"],["im"],["`","dlm"],[" fields, supporting imaginary literals","com"]]]}
+{"t":"row","k":"add","nl":7,"r":[["+",[" "],["* (","com"],["`","dlm"],["3","num"],["i"],["`","dlm"],[", ","com"],["`","dlm"],["i"],["`","dlm"],[") and principal-branch complex operations.","com"]]]}
+{"t":"row","k":"ctx","ol":8,"nl":8,"r":[[" ",[" "],["*/","com"]]]}
+{"t":"row","k":"ctx","ol":9,"nl":9}
+{"t":"row","k":"ctx","ol":10,"nl":10,"r":[[" ",["import ","kw"],["path "],["from ","kw"],["\"node:path\"","str"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":11,"nl":11,"r":[[" ",["import ","kw"],["{ ","pnc"],["fileURLToPath "],["} ","pnc"],["from ","kw"],["\"node:url\"","str"],[";","pnc"]]]}
+{"t":"hunk_header","oldStart":15,"oldCount":8,"newStart":15,"newCount":9,"rowCount":9}
+{"t":"row","k":"ctx","ol":15,"nl":15}
+{"t":"row","k":"ctx","ol":16,"nl":16,"r":[[" ",["/** Frozen token-kind enumeration for lexical analysis. */","com"]]]}
+{"t":"row","k":"ctx","ol":17,"nl":17,"r":[[" ",["export const ","kw"],["TokenKind ","ty"],["= ","op"],["Object","ty"],[".","pnc"],["freeze","fn"],["({","pnc"]]]}
+{"t":"row","k":"ctx","ol":18,"nl":18,"r":[[" ",["  "],["NUMBER","ty"],[": ","pnc"],["\"number\"","str"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":19,"r":[["+",["  "],["IMAG","ty"],[": ","pnc"],["\"imag\"","str"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":19,"nl":20,"r":[[" ",["  "],["IDENT","ty"],[": ","pnc"],["\"ident\"","str"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":20,"nl":21,"r":[[" ",["  "],["PLUS","ty"],[": ","pnc"],["\"plus\"","str"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":21,"nl":22,"r":[[" ",["  "],["MINUS","ty"],[": ","pnc"],["\"minus\"","str"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":22,"nl":23,"r":[[" ",["  "],["STAR","ty"],[": ","pnc"],["\"star\"","str"],[",","pnc"]]]}
+{"t":"hunk_header","oldStart":68,"oldCount":8,"newStart":69,"newCount":220,"rowCount":220}
+{"t":"row","k":"ctx","ol":68,"nl":69,"r":[[" ",["      "],[": ","pnc"],["`error: ${this.message}`","str"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":69,"nl":70,"r":[[" ",["  "],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":70,"nl":71,"r":[[" ",["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":71,"nl":72}
+{"t":"row","k":"add","nl":73,"r":[["+",["/**","com"]]]}
+{"t":"row","k":"add","nl":74,"r":[["+",[" "],["* Eliminates ","com"],["`","dlm"],["-","op"],["0","num"],["`","dlm"],[" and residual floating-point noise below ","com"],["`","dlm"],["ZERO_SNAP","ty"],["`","dlm"],[".","com"]]]}
+{"t":"row","k":"add","nl":75,"r":[["+",[" "],["*","com"]]]}
+{"t":"row","k":"add","nl":76,"r":[["+",[" "],["* @param {number} x","com"]]]}
+{"t":"row","k":"add","nl":77,"r":[["+",[" "],["* @returns {number}","com"]]]}
+{"t":"row","k":"add","nl":78,"r":[["+",[" "],["*/","com"]]]}
+{"t":"row","k":"add","nl":79,"r":[["+",["export function ","kw"],["snapZero","fn"],["(","pnc"],["x"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":80,"r":[["+",["  "],["return ","kw"],["Math","ty"],[".","pnc"],["abs","fn"],["(","pnc"],["x"],[") ","pnc"],["< ","op"],["ZERO_SNAP ","ty"],["? ","op"],["0","num"],[" "],[": ","pnc"],["x"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":81,"r":[["+",["}","pnc"]]]}
+{"t":"row","k":"add","nl":82}
+{"t":"row","k":"add","nl":83,"r":[["+",["/**","com"]]]}
+{"t":"row","k":"add","nl":84,"r":[["+",[" "],["* Ensures ","com"],["`","dlm"],["value"],["`","dlm"],[" is finite, otherwise throws a ","com"],["`","dlm"],["CalcError","ty"],["`","dlm"],[".","com"]]]}
+{"t":"row","k":"add","nl":85,"r":[["+",[" "],["*","com"]]]}
+{"t":"row","k":"add","nl":86,"r":[["+",[" "],["* @param {number} value","com"]]]}
+{"t":"row","k":"add","nl":87,"r":[["+",[" "],["* @param {number | null} [col=null]","com"]]]}
+{"t":"row","k":"add","nl":88,"r":[["+",[" "],["* @returns {number}","com"]]]}
+{"t":"row","k":"add","nl":89,"r":[["+",[" "],["*/","com"]]]}
+{"t":"row","k":"add","nl":90,"r":[["+",["export function ","kw"],["requireFinite","fn"],["(","pnc"],["value"],[", ","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":91,"r":[["+",["  "],["if ","kw"],["(","pnc"],["!","op"],["Number","ty"],[".","pnc"],["isFinite","fn"],["(","pnc"],["value"],[")) {","pnc"]]]}
+{"t":"row","k":"add","nl":92,"r":[["+",["    "],["throw new ","kw"],["CalcError","ty"],["(","pnc"],["\"non-finite result\"","str"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":93,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":94,"r":[["+",["  "],["return ","kw"],["value"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":95,"r":[["+",["}","pnc"]]]}
+{"t":"row","k":"add","nl":96}
+{"t":"row","k":"add","nl":97,"r":[["+",["/**","com"]]]}
+{"t":"row","k":"add","nl":98,"r":[["+",[" "],["* Rounds half away from zero (unlike ","com"],["`","dlm"],["Math","ty"],[".","pnc"],["round"],["`","dlm"],[", which rounds ","com"],["`","dlm"],["-","op"],["0.5","num"],["`","dlm"],[" to ","com"],["`","dlm"],["0","num"],["`","dlm"],[").","com"]]]}
+{"t":"row","k":"add","nl":99,"r":[["+",[" "],["*","com"]]]}
+{"t":"row","k":"add","nl":100,"r":[["+",[" "],["* @param {number} x","com"]]]}
+{"t":"row","k":"add","nl":101,"r":[["+",[" "],["* @returns {number}","com"]]]}
+{"t":"row","k":"add","nl":102,"r":[["+",[" "],["*/","com"]]]}
+{"t":"row","k":"add","nl":103,"r":[["+",["function ","kw"],["roundHalfAway","fn"],["(","pnc"],["x"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":104,"r":[["+",["  "],["return ","kw"],["x "],[">= ","op"],["0","num"],[" "],["? ","op"],["Math","ty"],[".","pnc"],["floor","fn"],["(","pnc"],["x "],["+ ","op"],["0.5","num"],[") : ","pnc"],["Math","ty"],[".","pnc"],["ceil","fn"],["(","pnc"],["x "],["- ","op"],["0.5","num"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":105,"r":[["+",["}","pnc"]]]}
+{"t":"row","k":"add","nl":106}
+{"t":"row","k":"add","nl":107,"r":[["+",["/**","com"]]]}
+{"t":"row","k":"add","nl":108,"r":[["+",[" "],["* Immutable complex number using ES2022 private fields.","com"]]]}
+{"t":"row","k":"add","nl":109,"r":[["+",[" "],["*/","com"]]]}
+{"t":"row","k":"add","nl":110,"r":[["+",["export class ","kw"],["Complex ","ty"],["{","pnc"]]]}
+{"t":"row","k":"add","nl":111,"r":[["+",["  "],["/** @type {number} */","com"]]]}
+{"t":"row","k":"add","nl":112,"r":[["+",["  "],["#","pnc"],["re"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":113,"r":[["+",["  "],["/** @type {number} */","com"]]]}
+{"t":"row","k":"add","nl":114,"r":[["+",["  "],["#","pnc"],["im"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":115}
+{"t":"row","k":"add","nl":116,"r":[["+",["  "],["/**","com"]]]}
+{"t":"row","k":"add","nl":117,"r":[["+",["   "],["* @param {number} re Real component.","com"]]]}
+{"t":"row","k":"add","nl":118,"r":[["+",["   "],["* @param {number} [im=0] Imaginary component.","com"]]]}
+{"t":"row","k":"add","nl":119,"r":[["+",["   "],["*/","com"]]]}
+{"t":"row","k":"add","nl":120,"r":[["+",["  "],["constructor","fn"],["(","pnc"],["re"],[", ","pnc"],["im "],["= ","op"],["0","num"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":121,"r":[["+",["    "],["this","kw"],[".#","pnc"],["re "],["= ","op"],["re"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":122,"r":[["+",["    "],["this","kw"],[".#","pnc"],["im "],["= ","op"],["im"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":123,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":124}
+{"t":"row","k":"add","nl":125,"r":[["+",["  "],["/** @param {number} re */","com"]]]}
+{"t":"row","k":"add","nl":126,"r":[["+",["  "],["static ","kw"],["real","fn"],["(","pnc"],["re"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":127,"r":[["+",["    "],["return new ","kw"],["Complex","ty"],["(","pnc"],["re"],[", ","pnc"],["0","num"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":128,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":129}
+{"t":"row","k":"add","nl":130,"r":[["+",["  "],["/** @param {number} im */","com"]]]}
+{"t":"row","k":"add","nl":131,"r":[["+",["  "],["static ","kw"],["imag","fn"],["(","pnc"],["im"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":132,"r":[["+",["    "],["return new ","kw"],["Complex","ty"],["(","pnc"],["0","num"],[", ","pnc"],["im"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":133,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":134}
+{"t":"row","k":"add","nl":135,"r":[["+",["  "],["/**","com"]]]}
+{"t":"row","k":"add","nl":136,"r":[["+",["   "],["* Constructs a finite complex number, throwing on NaN/Infinity.","com"]]]}
+{"t":"row","k":"add","nl":137,"r":[["+",["   "],["*","com"]]]}
+{"t":"row","k":"add","nl":138,"r":[["+",["   "],["* @param {number} re","com"]]]}
+{"t":"row","k":"add","nl":139,"r":[["+",["   "],["* @param {number} im","com"]]]}
+{"t":"row","k":"add","nl":140,"r":[["+",["   "],["* @param {number | null} [col=null]","com"]]]}
+{"t":"row","k":"add","nl":141,"r":[["+",["   "],["* @returns {Complex}","com"]]]}
+{"t":"row","k":"add","nl":142,"r":[["+",["   "],["*/","com"]]]}
+{"t":"row","k":"add","nl":143,"r":[["+",["  "],["static from","kw"],["(","pnc"],["re"],[", ","pnc"],["im"],[", ","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":144,"r":[["+",["    "],["const ","kw"],["r "],["= ","op"],["requireFinite","fn"],["(","pnc"],["re"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":145,"r":[["+",["    "],["const ","kw"],["i "],["= ","op"],["requireFinite","fn"],["(","pnc"],["im"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":146,"r":[["+",["    "],["return new ","kw"],["Complex","ty"],["(","pnc"],["r "],["=== ","op"],["0","num"],[" "],["? ","op"],["0","num"],[" "],[": ","pnc"],["r"],[", ","pnc"],["i "],["=== ","op"],["0","num"],[" "],["? ","op"],["0","num"],[" "],[": ","pnc"],["i"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":147,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":148}
+{"t":"row","k":"add","nl":149,"r":[["+",["  "],["/** @returns {number} */","com"]]]}
+{"t":"row","k":"add","nl":150,"r":[["+",["  "],["get ","kw"],["re","fn"],["() {","pnc"]]]}
+{"t":"row","k":"add","nl":151,"r":[["+",["    "],["return this","kw"],[".#","pnc"],["re"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":152,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":153}
+{"t":"row","k":"add","nl":154,"r":[["+",["  "],["/** @returns {number} */","com"]]]}
+{"t":"row","k":"add","nl":155,"r":[["+",["  "],["get ","kw"],["im","fn"],["() {","pnc"]]]}
+{"t":"row","k":"add","nl":156,"r":[["+",["    "],["return this","kw"],[".#","pnc"],["im"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":157,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":158}
+{"t":"row","k":"add","nl":159,"r":[["+",["  "],["/** @returns {boolean} */","com"]]]}
+{"t":"row","k":"add","nl":160,"r":[["+",["  "],["get ","kw"],["isReal","fn"],["() {","pnc"]]]}
+{"t":"row","k":"add","nl":161,"r":[["+",["    "],["return ","kw"],["Math","ty"],[".","pnc"],["abs","fn"],["(","pnc"],["this","kw"],[".#","pnc"],["im"],[") ","pnc"],["< ","op"],["ZERO_SNAP","ty"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":162,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":163}
+{"t":"row","k":"add","nl":164,"r":[["+",["  "],["/** @returns {number} */","com"]]]}
+{"t":"row","k":"add","nl":165,"r":[["+",["  "],["get ","kw"],["modulus","fn"],["() {","pnc"]]]}
+{"t":"row","k":"add","nl":166,"r":[["+",["    "],["return ","kw"],["Math","ty"],[".","pnc"],["hypot","fn"],["(","pnc"],["this","kw"],[".#","pnc"],["re"],[", ","pnc"],["this","kw"],[".#","pnc"],["im"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":167,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":168}
+{"t":"row","k":"add","nl":169,"r":[["+",["  "],["/**","com"]]]}
+{"t":"row","k":"add","nl":170,"r":[["+",["   "],["* Extracts the real component, throwing if the imaginary part is non-zero.","com"]]]}
+{"t":"row","k":"add","nl":171,"r":[["+",["   "],["*","com"]]]}
+{"t":"row","k":"add","nl":172,"r":[["+",["   "],["* @param {string} context","com"]]]}
+{"t":"row","k":"add","nl":173,"r":[["+",["   "],["* @param {number | null} [col=null]","com"]]]}
+{"t":"row","k":"add","nl":174,"r":[["+",["   "],["* @returns {number}","com"]]]}
+{"t":"row","k":"add","nl":175,"r":[["+",["   "],["*/","com"]]]}
+{"t":"row","k":"add","nl":176,"r":[["+",["  "],["requireReal","fn"],["(","pnc"],["context"],[", ","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":177,"r":[["+",["    "],["if ","kw"],["(","pnc"],["!","op"],["this","kw"],[".","pnc"],["isReal"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":178,"r":[["+",["      "],["throw new ","kw"],["CalcError","ty"],["(","pnc"],["`${context} requires a real value`","str"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":179,"r":[["+",["    "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":180,"r":[["+",["    "],["return this","kw"],[".#","pnc"],["re"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":181,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":182}
+{"t":"row","k":"add","nl":183,"r":[["+",["  "],["/** @param {Complex} rhs @param {number | null} [col=null] */","com"]]]}
+{"t":"row","k":"add","nl":184,"r":[["+",["  "],["add","fn"],["(","pnc"],["rhs"],[", ","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":185,"r":[["+",["    "],["return ","kw"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["this","kw"],[".#","pnc"],["re "],["+ ","op"],["rhs"],[".#","pnc"],["re"],[", ","pnc"],["this","kw"],[".#","pnc"],["im "],["+ ","op"],["rhs"],[".#","pnc"],["im"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":186,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":187}
+{"t":"row","k":"add","nl":188,"r":[["+",["  "],["/** @param {Complex} rhs @param {number | null} [col=null] */","com"]]]}
+{"t":"row","k":"add","nl":189,"r":[["+",["  "],["sub","fn"],["(","pnc"],["rhs"],[", ","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":190,"r":[["+",["    "],["return ","kw"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["this","kw"],[".#","pnc"],["re "],["- ","op"],["rhs"],[".#","pnc"],["re"],[", ","pnc"],["this","kw"],[".#","pnc"],["im "],["- ","op"],["rhs"],[".#","pnc"],["im"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":191,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":192}
+{"t":"row","k":"add","nl":193,"r":[["+",["  "],["/** @param {Complex} rhs @param {number | null} [col=null] */","com"]]]}
+{"t":"row","k":"add","nl":194,"r":[["+",["  "],["mul","fn"],["(","pnc"],["rhs"],[", ","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":195,"r":[["+",["    "],["return ","kw"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"]]]}
+{"t":"row","k":"add","nl":196,"r":[["+",["      "],["this","kw"],[".#","pnc"],["re "],["* ","op"],["rhs"],[".#","pnc"],["re "],["- ","op"],["this","kw"],[".#","pnc"],["im "],["* ","op"],["rhs"],[".#","pnc"],["im"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":197,"r":[["+",["      "],["this","kw"],[".#","pnc"],["re "],["* ","op"],["rhs"],[".#","pnc"],["im "],["+ ","op"],["this","kw"],[".#","pnc"],["im "],["* ","op"],["rhs"],[".#","pnc"],["re"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":198,"r":[["+",["      col"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":199,"r":[["+",["    "],[");","pnc"]]]}
+{"t":"row","k":"add","nl":200,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":201}
+{"t":"row","k":"add","nl":202,"r":[["+",["  "],["/** @param {Complex} rhs @param {number | null} [col=null] */","com"]]]}
+{"t":"row","k":"add","nl":203,"r":[["+",["  "],["div","fn"],["(","pnc"],["rhs"],[", ","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":204,"r":[["+",["    "],["const ","kw"],["denom "],["= ","op"],["rhs"],[".#","pnc"],["re "],["* ","op"],["rhs"],[".#","pnc"],["re "],["+ ","op"],["rhs"],[".#","pnc"],["im "],["* ","op"],["rhs"],[".#","pnc"],["im"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":205,"r":[["+",["    "],["if ","kw"],["(","pnc"],["denom "],["=== ","op"],["0","num"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":206,"r":[["+",["      "],["throw new ","kw"],["CalcError","ty"],["(","pnc"],["\"division by zero\"","str"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":207,"r":[["+",["    "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":208,"r":[["+",["    "],["return ","kw"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"]]]}
+{"t":"row","k":"add","nl":209,"r":[["+",["      "],["(","pnc"],["this","kw"],[".#","pnc"],["re "],["* ","op"],["rhs"],[".#","pnc"],["re "],["+ ","op"],["this","kw"],[".#","pnc"],["im "],["* ","op"],["rhs"],[".#","pnc"],["im"],[") ","pnc"],["/ ","op"],["denom"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":210,"r":[["+",["      "],["(","pnc"],["this","kw"],[".#","pnc"],["im "],["* ","op"],["rhs"],[".#","pnc"],["re "],["- ","op"],["this","kw"],[".#","pnc"],["re "],["* ","op"],["rhs"],[".#","pnc"],["im"],[") ","pnc"],["/ ","op"],["denom"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":211,"r":[["+",["      col"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":212,"r":[["+",["    "],[");","pnc"]]]}
+{"t":"row","k":"add","nl":213,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":214}
+{"t":"row","k":"add","nl":215,"r":[["+",["  "],["/** @param {number | null} [col=null] */","com"]]]}
+{"t":"row","k":"add","nl":216,"r":[["+",["  "],["neg","fn"],["(","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":217,"r":[["+",["    "],["return ","kw"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["-","op"],["this","kw"],[".#","pnc"],["re"],[", ","pnc"],["-","op"],["this","kw"],[".#","pnc"],["im"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":218,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":219}
+{"t":"row","k":"add","nl":220,"r":[["+",["  "],["/** @param {number | null} [col=null] */","com"]]]}
+{"t":"row","k":"add","nl":221,"r":[["+",["  "],["conj","fn"],["(","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":222,"r":[["+",["    "],["return ","kw"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["this","kw"],[".#","pnc"],["re"],[", ","pnc"],["-","op"],["this","kw"],[".#","pnc"],["im"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":223,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":224}
+{"t":"row","k":"add","nl":225,"r":[["+",["  "],["/** @param {number | null} [col=null] */","com"]]]}
+{"t":"row","k":"add","nl":226,"r":[["+",["  "],["arg","fn"],["(","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":227,"r":[["+",["    "],["return ","kw"],["requireFinite","fn"],["(","pnc"],["Math","ty"],[".","pnc"],["atan2","fn"],["(","pnc"],["this","kw"],[".#","pnc"],["im"],[", ","pnc"],["this","kw"],[".#","pnc"],["re"],["), ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":228,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":229}
+{"t":"row","k":"add","nl":230,"r":[["+",["  "],["/** @param {number | null} [col=null] */","com"]]]}
+{"t":"row","k":"add","nl":231,"r":[["+",["  "],["sqrt","fn"],["(","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":232,"r":[["+",["    "],["if ","kw"],["(","pnc"],["this","kw"],[".","pnc"],["isReal "],["&& ","op"],["this","kw"],[".#","pnc"],["re "],[">= ","op"],["0","num"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":233,"r":[["+",["      "],["return ","kw"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["Math","ty"],[".","pnc"],["sqrt","fn"],["(","pnc"],["this","kw"],[".#","pnc"],["re"],["), ","pnc"],["0","num"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":234,"r":[["+",["    "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":235,"r":[["+",["    "],["const ","kw"],["r "],["= ","op"],["this","kw"],[".","pnc"],["modulus"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":236,"r":[["+",["    "],["const ","kw"],["re "],["= ","op"],["Math","ty"],[".","pnc"],["sqrt","fn"],["(","pnc"],["Math","ty"],[".","pnc"],["max","fn"],["(","pnc"],["0","num"],[", (","pnc"],["r "],["+ ","op"],["this","kw"],[".#","pnc"],["re"],[") ","pnc"],["/ ","op"],["2","num"],["));","pnc"]]]}
+{"t":"row","k":"add","nl":237,"r":[["+",["    "],["const ","kw"],["imMag "],["= ","op"],["Math","ty"],[".","pnc"],["sqrt","fn"],["(","pnc"],["Math","ty"],[".","pnc"],["max","fn"],["(","pnc"],["0","num"],[", (","pnc"],["r "],["- ","op"],["this","kw"],[".#","pnc"],["re"],[") ","pnc"],["/ ","op"],["2","num"],["));","pnc"]]]}
+{"t":"row","k":"add","nl":238,"r":[["+",["    "],["return ","kw"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["re"],[", ","pnc"],["this","kw"],[".#","pnc"],["im "],["< ","op"],["0","num"],[" "],["? -","op"],["imMag "],[": ","pnc"],["imMag"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":239,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":240}
+{"t":"row","k":"add","nl":241,"r":[["+",["  "],["/** @param {number | null} [col=null] */","com"]]]}
+{"t":"row","k":"add","nl":242,"r":[["+",["  "],["exp","fn"],["(","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":243,"r":[["+",["    "],["const ","kw"],["mag "],["= ","op"],["Math","ty"],[".","pnc"],["exp","fn"],["(","pnc"],["this","kw"],[".#","pnc"],["re"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":244,"r":[["+",["    "],["return ","kw"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["mag "],["* ","op"],["Math","ty"],[".","pnc"],["cos","fn"],["(","pnc"],["this","kw"],[".#","pnc"],["im"],["), ","pnc"],["mag "],["* ","op"],["Math","ty"],[".","pnc"],["sin","fn"],["(","pnc"],["this","kw"],[".#","pnc"],["im"],["), ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":245,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":246}
+{"t":"row","k":"add","nl":247,"r":[["+",["  "],["/** @param {number | null} [col=null] */","com"]]]}
+{"t":"row","k":"add","nl":248,"r":[["+",["  "],["ln","fn"],["(","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":249,"r":[["+",["    "],["const ","kw"],["r "],["= ","op"],["this","kw"],[".","pnc"],["modulus"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":250,"r":[["+",["    "],["if ","kw"],["(","pnc"],["r "],["=== ","op"],["0","num"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":251,"r":[["+",["      "],["throw new ","kw"],["CalcError","ty"],["(","pnc"],["\"ln domain error (argument is 0)\"","str"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":252,"r":[["+",["    "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":253,"r":[["+",["    "],["return ","kw"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["Math","ty"],[".","pnc"],["log","fn"],["(","pnc"],["r"],["), ","pnc"],["Math","ty"],[".","pnc"],["atan2","fn"],["(","pnc"],["this","kw"],[".#","pnc"],["im"],[", ","pnc"],["this","kw"],[".#","pnc"],["re"],["), ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":254,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":255}
+{"t":"row","k":"add","nl":256,"r":[["+",["  "],["/** @param {number | null} [col=null] */","com"]]]}
+{"t":"row","k":"add","nl":257,"r":[["+",["  "],["log10","fn"],["(","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":258,"r":[["+",["    "],["if ","kw"],["(","pnc"],["this","kw"],[".","pnc"],["modulus "],["=== ","op"],["0","num"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":259,"r":[["+",["      "],["throw new ","kw"],["CalcError","ty"],["(","pnc"],["\"log10 domain error (argument is 0)\"","str"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":260,"r":[["+",["    "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":261,"r":[["+",["    "],["return this","kw"],[".","pnc"],["ln","fn"],["(","pnc"],["col"],[").","pnc"],["div","fn"],["(","pnc"],["Complex","ty"],[".","pnc"],["real","fn"],["(","pnc"],["Math","ty"],[".","pnc"],["LN10","ty"],["), ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":262,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":263}
+{"t":"row","k":"add","nl":264,"r":[["+",["  "],["/** @param {Complex} exp @param {number | null} [col=null] */","com"]]]}
+{"t":"row","k":"add","nl":265,"r":[["+",["  "],["pow","fn"],["(","pnc"],["exp"],[", ","pnc"],["col "],["= ","op"],["null","lit"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":266,"r":[["+",["    "],["if ","kw"],["(","pnc"],["this","kw"],[".","pnc"],["modulus "],["=== ","op"],["0","num"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":267,"r":[["+",["      "],["if ","kw"],["(","pnc"],["exp"],[".","pnc"],["isReal "],["&& ","op"],["exp"],[".#","pnc"],["re "],["=== ","op"],["0","num"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":268,"r":[["+",["        "],["return ","kw"],["Complex","ty"],[".","pnc"],["real","fn"],["(","pnc"],["1","num"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":269,"r":[["+",["      "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":270,"r":[["+",["      "],["if ","kw"],["(","pnc"],["exp"],[".#","pnc"],["re "],["< ","op"],["0","num"],[" "],["|| ","op"],["(","pnc"],["exp"],[".#","pnc"],["re "],["=== ","op"],["0","num"],[" "],["&& !","op"],["exp"],[".","pnc"],["isReal"],[")) {","pnc"]]]}
+{"t":"row","k":"add","nl":271,"r":[["+",["        "],["throw new ","kw"],["CalcError","ty"],["(","pnc"],["\"0 cannot be raised to this exponent\"","str"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":272,"r":[["+",["      "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":273,"r":[["+",["      "],["return ","kw"],["Complex","ty"],[".","pnc"],["real","fn"],["(","pnc"],["0","num"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":274,"r":[["+",["    "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":275,"r":[["+",["    "],["if ","kw"],["(","pnc"],["this","kw"],[".","pnc"],["isReal "],["&& ","op"],["exp"],[".","pnc"],["isReal "],["&& ","op"],["this","kw"],[".#","pnc"],["re "],["> ","op"],["0","num"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":276,"r":[["+",["      "],["return ","kw"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["this","kw"],[".#","pnc"],["re "],["** ","op"],["exp"],[".#","pnc"],["re"],[", ","pnc"],["0","num"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":277,"r":[["+",["    "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":278,"r":[["+",["    "],["if ","kw"],["(","pnc"],["this","kw"],[".","pnc"],["isReal "],["&& ","op"],["exp"],[".","pnc"],["isReal "],["&& ","op"],["Number","ty"],[".","pnc"],["isInteger","fn"],["(","pnc"],["exp"],[".#","pnc"],["re"],[")) {","pnc"]]]}
+{"t":"row","k":"add","nl":279,"r":[["+",["      "],["return ","kw"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["this","kw"],[".#","pnc"],["re "],["** ","op"],["exp"],[".#","pnc"],["re"],[", ","pnc"],["0","num"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":280,"r":[["+",["    "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":281,"r":[["+",["    "],["return this","kw"],[".","pnc"],["ln","fn"],["(","pnc"],["col"],[").","pnc"],["mul","fn"],["(","pnc"],["exp"],[", ","pnc"],["col"],[").","pnc"],["exp","fn"],["(","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":282,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":283,"r":[["+",["}","pnc"]]]}
+{"t":"row","k":"add","nl":284}
+{"t":"row","k":"ctx","ol":72,"nl":285,"r":[[" ",["const ","kw"],["WS_RE ","ty"],["= /","op"],["[ \\","pnc"],["t"],["\\","pnc"],["n"],["\\","pnc"],["r"],["]","pnc"],["+/","op"],["y"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":73,"nl":286,"r":[[" ",["const ","kw"],["NUMBER_RE ","ty"],["= /","op"],["(","pnc"],["?","op"],[":\\","pnc"],["d"],["+","op"],["(","pnc"],["?","op"],[":\\.\\","pnc"],["d"],["*","op"],[")","pnc"],["?|","op"],["\\.\\","pnc"],["d"],["+","op"],[")(","pnc"],["?","op"],[":[","pnc"],["eE"],["][","pnc"],["+-","op"],["]","pnc"],["?","op"],["\\","pnc"],["d"],["+","op"],[")","pnc"],["?/","op"],["y"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":74,"nl":287,"r":[[" ",["const ","kw"],["IDENT_RE ","ty"],["= /","op"],["[","pnc"],["A","ty"],["-","op"],["Za","ty"],["-","op"],["z_"],["][","pnc"],["A","ty"],["-","op"],["Za","ty"],["-","op"],["z0"],["-","op"],["9_","num"],["]","pnc"],["*/","op"],["y"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":75,"nl":288}
+{"t":"hunk_header","oldStart":104,"oldCount":14,"newStart":317,"newCount":23,"rowCount":23}
+{"t":"row","k":"ctx","ol":104,"nl":317}
+{"t":"row","k":"ctx","ol":105,"nl":318,"r":[[" ",["    "],["NUMBER_RE","ty"],[".","pnc"],["lastIndex "],["= ","op"],["index"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":106,"nl":319,"r":[[" ",["    "],["const ","kw"],["numMatch "],["= ","op"],["NUMBER_RE","ty"],[".","pnc"],["exec","fn"],["(","pnc"],["source"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":107,"nl":320,"r":[[" ",["    "],["if ","kw"],["(","pnc"],["numMatch"],[") {","pnc"]]]}
+{"t":"row","k":"mod","ol":108,"nl":321,"r":[[" ",["      "]],["-",["const"]],["+",["let","kw"]],[" ",[" text "],["=","op"],[" numMatch"],["[","pnc"],["0","num"],["];","pnc"]]]}
+{"t":"row","k":"ctx","ol":109,"nl":322,"r":[[" ",["      "],["const ","kw"],["value "],["= ","op"],["Number","ty"],["(","pnc"],["text"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":110,"nl":323,"r":[[" ",["      "],["if ","kw"],["(","pnc"],["!","op"],["Number","ty"],[".","pnc"],["isFinite","fn"],["(","pnc"],["value"],[")) {","pnc"]]]}
+{"t":"row","k":"ctx","ol":111,"nl":324,"r":[[" ",["        "],["throw new ","kw"],["CalcError","ty"],["(","pnc"],["\"number literal out of range\"","str"],[", ","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":112,"nl":325,"r":[[" ",["      "],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":113,"nl":326,"r":[[" ",["      index "],["= ","op"],["NUMBER_RE","ty"],[".","pnc"],["lastIndex"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":327,"r":[["+",["      "],["if ","kw"],["(","pnc"],["source"],["[","pnc"],["index"],["] ","pnc"],["=== ","op"],["\"i\"","str"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":328,"r":[["+",["        "],["const ","kw"],["next "],["= ","op"],["source"],["[","pnc"],["index "],["+ ","op"],["1","num"],["];","pnc"]]]}
+{"t":"row","k":"add","nl":329,"r":[["+",["        "],["if ","kw"],["(","pnc"],["next "],["=== ","op"],["undefined ","ty"],["|| !/","op"],["[","pnc"],["A","ty"],["-","op"],["Za","ty"],["-","op"],["z0"],["-","op"],["9_","num"],["]","pnc"],["/","op"],[".","pnc"],["test","fn"],["(","pnc"],["next"],[")) {","pnc"]]]}
+{"t":"row","k":"add","nl":330,"r":[["+",["          text "],["+= ","op"],["\"i\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":331,"r":[["+",["          index "],["+= ","op"],["1","num"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":332,"r":[["+",["          "],["yield ","kw"],["Object","ty"],[".","pnc"],["freeze","fn"],["({ ","pnc"],["kind"],[": ","pnc"],["TokenKind","ty"],[".","pnc"],["IMAG","ty"],[", ","pnc"],["text"],[", ","pnc"],["value"],[", ","pnc"],["col "],["});","pnc"]]]}
+{"t":"row","k":"add","nl":333,"r":[["+",["          "],["continue","kw"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":334,"r":[["+",["        "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":335,"r":[["+",["      "],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":114,"nl":336,"r":[[" ",["      "],["yield ","kw"],["Object","ty"],[".","pnc"],["freeze","fn"],["({ ","pnc"],["kind"],[": ","pnc"],["TokenKind","ty"],[".","pnc"],["NUMBER","ty"],[", ","pnc"],["text"],[", ","pnc"],["value"],[", ","pnc"],["col "],["});","pnc"]]]}
+{"t":"row","k":"ctx","ol":115,"nl":337,"r":[[" ",["      "],["continue","kw"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":116,"nl":338,"r":[[" ",["    "],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":117,"nl":339}
+{"t":"hunk_header","oldStart":146,"oldCount":66,"newStart":368,"newCount":8,"rowCount":66}
+{"t":"row","k":"ctx","ol":146,"nl":368,"r":[[" ",["    col"],[": ","pnc"],["byteColumn","fn"],["(","pnc"],["source"],[", ","pnc"],["source"],[".","pnc"],["length"],["),","pnc"]]]}
+{"t":"row","k":"ctx","ol":147,"nl":369,"r":[[" ",["  "],["});","pnc"]]]}
+{"t":"row","k":"ctx","ol":148,"nl":370,"r":[[" ",["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":149,"nl":371}
+{"t":"row","k":"del","ol":150,"r":[["-",["/**"]]]}
+{"t":"row","k":"del","ol":151,"r":[["-",[" * Eliminates `-0` and residual floating-point noise below `ZERO_SNAP`."]]]}
+{"t":"row","k":"del","ol":152,"r":[["-",[" *"]]]}
+{"t":"row","k":"del","ol":153,"r":[["-",[" * @param {number} x"]]]}
+{"t":"row","k":"del","ol":154,"r":[["-",[" * @returns {number}"]]]}
+{"t":"row","k":"del","ol":155,"r":[["-",[" */"]]]}
+{"t":"row","k":"del","ol":156,"r":[["-",["export function snapZero(x) {"]]]}
+{"t":"row","k":"del","ol":157,"r":[["-",["  return Math.abs(x) < ZERO_SNAP ? 0 : x;"]]]}
+{"t":"row","k":"del","ol":158,"r":[["-",["}"]]]}
+{"t":"row","k":"del","ol":159}
+{"t":"row","k":"del","ol":160,"r":[["-",["/**"]]]}
+{"t":"row","k":"del","ol":161,"r":[["-",[" * Ensures `value` is finite, otherwise throws a `CalcError`."]]]}
+{"t":"row","k":"del","ol":162,"r":[["-",[" *"]]]}
+{"t":"row","k":"del","ol":163,"r":[["-",[" * @param {number} value"]]]}
+{"t":"row","k":"del","ol":164,"r":[["-",[" * @param {number | null} [col=null]"]]]}
+{"t":"row","k":"del","ol":165,"r":[["-",[" * @returns {number}"]]]}
+{"t":"row","k":"del","ol":166,"r":[["-",[" */"]]]}
+{"t":"row","k":"del","ol":167,"r":[["-",["export function requireFinite(value, col = null) {"]]]}
+{"t":"row","k":"del","ol":168,"r":[["-",["  if (!Number.isFinite(value)) {"]]]}
+{"t":"row","k":"del","ol":169,"r":[["-",["    throw new CalcError(\"non-finite result\", col);"]]]}
+{"t":"row","k":"del","ol":170,"r":[["-",["  }"]]]}
+{"t":"row","k":"del","ol":171,"r":[["-",["  return value;"]]]}
+{"t":"row","k":"del","ol":172,"r":[["-",["}"]]]}
+{"t":"row","k":"del","ol":173}
+{"t":"row","k":"del","ol":174,"r":[["-",["/**"]]]}
+{"t":"row","k":"del","ol":175,"r":[["-",[" * Rounds half away from zero (unlike `Math.round`, which rounds `-0.5` to `0`)."]]]}
+{"t":"row","k":"del","ol":176,"r":[["-",[" *"]]]}
+{"t":"row","k":"del","ol":177,"r":[["-",[" * @param {number} x"]]]}
+{"t":"row","k":"del","ol":178,"r":[["-",[" * @returns {number}"]]]}
+{"t":"row","k":"del","ol":179,"r":[["-",[" */"]]]}
+{"t":"row","k":"del","ol":180,"r":[["-",["function roundHalfAway(x) {"]]]}
+{"t":"row","k":"del","ol":181,"r":[["-",["  return x >= 0 ? Math.floor(x + 0.5) : Math.ceil(x - 0.5);"]]]}
+{"t":"row","k":"del","ol":182,"r":[["-",["}"]]]}
+{"t":"row","k":"del","ol":183}
+{"t":"row","k":"del","ol":184,"r":[["-",["/**"]]]}
+{"t":"row","k":"del","ol":185,"r":[["-",[" * Raises real `base` to real `exp` with Stage 3 domain checks (`0^0 = 1`)."]]]}
+{"t":"row","k":"del","ol":186,"r":[["-",[" *"]]]}
+{"t":"row","k":"del","ol":187,"r":[["-",[" * @param {number} base"]]]}
+{"t":"row","k":"del","ol":188,"r":[["-",[" * @param {number} exp"]]]}
+{"t":"row","k":"del","ol":189,"r":[["-",[" * @param {number} col"]]]}
+{"t":"row","k":"del","ol":190,"r":[["-",[" * @returns {number}"]]]}
+{"t":"row","k":"del","ol":191,"r":[["-",[" */"]]]}
+{"t":"row","k":"del","ol":192,"r":[["-",["function powReal(base, exp, col) {"]]]}
+{"t":"row","k":"del","ol":193,"r":[["-",["  if (base === 0) {"]]]}
+{"t":"row","k":"del","ol":194,"r":[["-",["    if (exp === 0) {"]]]}
+{"t":"row","k":"del","ol":195,"r":[["-",["      return 1;"]]]}
+{"t":"row","k":"del","ol":196,"r":[["-",["    }"]]]}
+{"t":"row","k":"del","ol":197,"r":[["-",["    if (exp < 0) {"]]]}
+{"t":"row","k":"del","ol":198,"r":[["-",["      throw new CalcError(\"0 cannot be raised to a negative power\", col);"]]]}
+{"t":"row","k":"del","ol":199,"r":[["-",["    }"]]]}
+{"t":"row","k":"del","ol":200,"r":[["-",["    return 0;"]]]}
+{"t":"row","k":"del","ol":201,"r":[["-",["  }"]]]}
+{"t":"row","k":"del","ol":202,"r":[["-",["  if (base < 0 && !Number.isInteger(exp)) {"]]]}
+{"t":"row","k":"del","ol":203,"r":[["-",["    throw new CalcError(\"negative base with non-integer exponent\", col);"]]]}
+{"t":"row","k":"del","ol":204,"r":[["-",["  }"]]]}
+{"t":"row","k":"del","ol":205,"r":[["-",["  return requireFinite(base ** exp, col);"]]]}
+{"t":"row","k":"del","ol":206,"r":[["-",["}"]]]}
+{"t":"row","k":"del","ol":207}
+{"t":"row","k":"ctx","ol":208,"nl":372,"r":[[" ",["/**","com"]]]}
+{"t":"row","k":"ctx","ol":209,"nl":373,"r":[[" ",[" "],["* Strips trailing zeros and an optional trailing decimal point.","com"]]]}
+{"t":"row","k":"ctx","ol":210,"nl":374,"r":[[" ",[" "],["*","com"]]]}
+{"t":"row","k":"ctx","ol":211,"nl":375,"r":[[" ",[" "],["* @param {string} s","com"]]]}
+{"t":"hunk_header","oldStart":245,"oldCount":11,"newStart":409,"newCount":43,"rowCount":43}
+{"t":"row","k":"ctx","ol":245,"nl":409,"r":[[" ",["  "],["const ","kw"],["digits "],["= ","op"],["expStr"],[".","pnc"],["slice","fn"],["(","pnc"],["eIdx "],["+ ","op"],["2","num"],[").","pnc"],["replace","fn"],["(","pnc"],["/^","op"],["0","num"],["+/","op"],[", ","pnc"],["\"\"","str"],[") ","pnc"],["|| ","op"],["\"0\"","str"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":246,"nl":410,"r":[[" ",["  "],["return ","kw"],["`${mantissa}e${sign}${digits}`","str"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":247,"nl":411,"r":[[" ",["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":248,"nl":412}
+{"t":"row","k":"add","nl":413,"r":[["+",["/**","com"]]]}
+{"t":"row","k":"add","nl":414,"r":[["+",[" "],["* Formats a complex value according to calcus canonical rules.","com"]]]}
+{"t":"row","k":"add","nl":415,"r":[["+",[" "],["*","com"]]]}
+{"t":"row","k":"add","nl":416,"r":[["+",[" "],["* @param {Complex} value","com"]]]}
+{"t":"row","k":"add","nl":417,"r":[["+",[" "],["* @param {number} [precision=DEFAULT_PRECISION]","com"]]]}
+{"t":"row","k":"add","nl":418,"r":[["+",[" "],["* @returns {string}","com"]]]}
+{"t":"row","k":"add","nl":419,"r":[["+",[" "],["*/","com"]]]}
+{"t":"row","k":"add","nl":420,"r":[["+",["export function ","kw"],["formatComplex","fn"],["(","pnc"],["value"],[", ","pnc"],["precision "],["= ","op"],["DEFAULT_PRECISION","ty"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":421,"r":[["+",["  "],["const ","kw"],["re "],["= ","op"],["snapZero","fn"],["(","pnc"],["requireFinite","fn"],["(","pnc"],["value"],[".","pnc"],["re"],["));","pnc"]]]}
+{"t":"row","k":"add","nl":422,"r":[["+",["  "],["const ","kw"],["im "],["= ","op"],["snapZero","fn"],["(","pnc"],["requireFinite","fn"],["(","pnc"],["value"],[".","pnc"],["im"],["));","pnc"]]]}
+{"t":"row","k":"add","nl":423}
+{"t":"row","k":"add","nl":424,"r":[["+",["  "],["if ","kw"],["(","pnc"],["im "],["=== ","op"],["0","num"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":425,"r":[["+",["    "],["return ","kw"],["formatReal","fn"],["(","pnc"],["re"],[", ","pnc"],["precision"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":426,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":427,"r":[["+",["  "],["if ","kw"],["(","pnc"],["re "],["=== ","op"],["0","num"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":428,"r":[["+",["    "],["if ","kw"],["(","pnc"],["Math","ty"],[".","pnc"],["abs","fn"],["(","pnc"],["im "],["- ","op"],["1","num"],[") ","pnc"],["< ","op"],["ZERO_SNAP","ty"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":429,"r":[["+",["      "],["return ","kw"],["\"i\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":430,"r":[["+",["    "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":431,"r":[["+",["    "],["if ","kw"],["(","pnc"],["Math","ty"],[".","pnc"],["abs","fn"],["(","pnc"],["im "],["+ ","op"],["1","num"],[") ","pnc"],["< ","op"],["ZERO_SNAP","ty"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":432,"r":[["+",["      "],["return ","kw"],["\"-i\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":433,"r":[["+",["    "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":434,"r":[["+",["    "],["return ","kw"],["`${formatReal(im, precision)}i`","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":435,"r":[["+",["  "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":436}
+{"t":"row","k":"add","nl":437,"r":[["+",["  "],["const ","kw"],["sign "],["= ","op"],["im "],["> ","op"],["0","num"],[" "],["? ","op"],["\"+\"","str"],[" "],[": ","pnc"],["\"-\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":438,"r":[["+",["  "],["const ","kw"],["absIm "],["= ","op"],["Math","ty"],[".","pnc"],["abs","fn"],["(","pnc"],["im"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":439,"r":[["+",["  "],["const ","kw"],["mag "],["=","op"]]]}
+{"t":"row","k":"add","nl":440,"r":[["+",["    "],["Math","ty"],[".","pnc"],["abs","fn"],["(","pnc"],["absIm "],["- ","op"],["1","num"],[") ","pnc"],["< ","op"],["ZERO_SNAP ","ty"],["? ","op"],["\"i\"","str"],[" "],[": ","pnc"],["`${formatReal(absIm, precision)}i`","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":441,"r":[["+",["  "],["return ","kw"],["`${formatReal(re, precision)} ${sign} ${mag}`","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":442,"r":[["+",["}","pnc"]]]}
+{"t":"row","k":"add","nl":443}
+{"t":"row","k":"ctx","ol":249,"nl":444,"r":[[" ",["/** Frozen AST node constructors. */","com"]]]}
+{"t":"row","k":"ctx","ol":250,"nl":445,"r":[[" ",["export const ","kw"],["ast "],["= ","op"],["Object","ty"],[".","pnc"],["freeze","fn"],["({","pnc"]]]}
+{"t":"row","k":"ctx","ol":251,"nl":446,"r":[[" ",["  "],["number","ty"],[": (","pnc"],["value"],[", ","pnc"],["col"],[") ","pnc"],["=> ","op"],["Object","ty"],[".","pnc"],["freeze","fn"],["({ ","pnc"],["kind"],[": ","pnc"],["\"number\"","str"],[", ","pnc"],["value"],[", ","pnc"],["col "],["}),","pnc"]]]}
+{"t":"row","k":"add","nl":447,"r":[["+",["  imag"],[": (","pnc"],["value"],[", ","pnc"],["col"],[") ","pnc"],["=> ","op"],["Object","ty"],[".","pnc"],["freeze","fn"],["({ ","pnc"],["kind"],[": ","pnc"],["\"imag\"","str"],[", ","pnc"],["value"],[", ","pnc"],["col "],["}),","pnc"]]]}
+{"t":"row","k":"ctx","ol":252,"nl":448,"r":[[" ",["  ident"],[": (","pnc"],["name"],[", ","pnc"],["col"],[") ","pnc"],["=> ","op"],["Object","ty"],[".","pnc"],["freeze","fn"],["({ ","pnc"],["kind"],[": ","pnc"],["\"ident\"","str"],[", ","pnc"],["name"],[", ","pnc"],["col "],["}),","pnc"]]]}
+{"t":"row","k":"ctx","ol":253,"nl":449,"r":[[" ",["  unary"],[": (","pnc"],["op"],[", ","pnc"],["operand"],[", ","pnc"],["col"],[") ","pnc"],["=> ","op"],["Object","ty"],[".","pnc"],["freeze","fn"],["({ ","pnc"],["kind"],[": ","pnc"],["\"unary\"","str"],[", ","pnc"],["op"],[", ","pnc"],["operand"],[", ","pnc"],["col "],["}),","pnc"]]]}
+{"t":"row","k":"ctx","ol":254,"nl":450,"r":[[" ",["  binary"],[": (","pnc"],["op"],[", ","pnc"],["left"],[", ","pnc"],["right"],[", ","pnc"],["col"],[") ","pnc"],["=>","op"]]]}
+{"t":"row","k":"ctx","ol":255,"nl":451,"r":[[" ",["    "],["Object","ty"],[".","pnc"],["freeze","fn"],["({ ","pnc"],["kind"],[": ","pnc"],["\"binary\"","str"],[", ","pnc"],["op"],[", ","pnc"],["left"],[", ","pnc"],["right"],[", ","pnc"],["col "],["}),","pnc"]]]}
+{"t":"hunk_header","oldStart":258,"oldCount":66,"newStart":454,"newCount":76,"rowCount":109}
+{"t":"row","k":"ctx","ol":258,"nl":454,"r":[[" ",["});","pnc"]]]}
+{"t":"row","k":"ctx","ol":259,"nl":455}
+{"t":"row","k":"ctx","ol":260,"nl":456,"r":[[" ",["/** Built-in mathematical constants. */","com"]]]}
+{"t":"row","k":"ctx","ol":261,"nl":457,"r":[[" ",["export const ","kw"],["CONSTANTS ","ty"],["= ","op"],["new ","kw"],["Map","ty"],["([","pnc"]]]}
+{"t":"row","k":"del","ol":262,"r":[["-",["  [\"pi\", Math.PI],"]]]}
+{"t":"row","k":"del","ol":263,"r":[["-",["  [\"e\", Math.E],"]]]}
+{"t":"row","k":"del","ol":264,"r":[["-",["  [\"tau\", 2 * Math.PI],"]]]}
+{"t":"row","k":"add","nl":458,"r":[["+",["  "],["[","pnc"],["\"pi\"","str"],[", ","pnc"],["Complex","ty"],[".","pnc"],["real","fn"],["(","pnc"],["Math","ty"],[".","pnc"],["PI","ty"],[")],","pnc"]]]}
+{"t":"row","k":"add","nl":459,"r":[["+",["  "],["[","pnc"],["\"e\"","str"],[", ","pnc"],["Complex","ty"],[".","pnc"],["real","fn"],["(","pnc"],["Math","ty"],[".","pnc"],["E","ty"],[")],","pnc"]]]}
+{"t":"row","k":"add","nl":460,"r":[["+",["  "],["[","pnc"],["\"tau\"","str"],[", ","pnc"],["Complex","ty"],[".","pnc"],["real","fn"],["(","pnc"],["2","num"],[" "],["* ","op"],["Math","ty"],[".","pnc"],["PI","ty"],[")],","pnc"]]]}
+{"t":"row","k":"add","nl":461,"r":[["+",["  "],["[","pnc"],["\"i\"","str"],[", ","pnc"],["Complex","ty"],[".","pnc"],["imag","fn"],["(","pnc"],["1","num"],[")],","pnc"]]]}
+{"t":"row","k":"ctx","ol":265,"nl":462,"r":[[" ",["]);","pnc"]]]}
+{"t":"row","k":"ctx","ol":266,"nl":463}
+{"t":"row","k":"mod","ol":267,"nl":464,"r":[[" ",["/** Built-in real","com"]],["-",["-valued"]],["+",["/complex","com"]],[" ",[" function dispatch table. */","com"]]]}
+{"t":"row","k":"ctx","ol":268,"nl":465,"r":[[" ",["export const ","kw"],["BUILTINS ","ty"],["= ","op"],["new ","kw"],["Map","ty"],["([","pnc"]]]}
+{"t":"row","k":"add","nl":466,"r":[["+",["  "],["[","pnc"],["\"sqrt\"","str"],[", { ","pnc"],["arity"],[": ","pnc"],["1","num"],[", ","pnc"],["fn"],[": ([","pnc"],["z"],["], ","pnc"],["col"],[") ","pnc"],["=> ","op"],["z"],[".","pnc"],["sqrt","fn"],["(","pnc"],["col"],[") }],","pnc"]]]}
+{"t":"row","k":"add","nl":467,"r":[["+",["  "],["[","pnc"],["\"abs\"","str"],[", { ","pnc"],["arity"],[": ","pnc"],["1","num"],[", ","pnc"],["fn"],[": ([","pnc"],["z"],["], ","pnc"],["col"],[") ","pnc"],["=> ","op"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["z"],[".","pnc"],["modulus"],[", ","pnc"],["0","num"],[", ","pnc"],["col"],[") }],","pnc"]]]}
+{"t":"row","k":"ctx","ol":269,"nl":468,"r":[[" ",["  "],["[","pnc"]]]}
+{"t":"row","k":"del","ol":270,"r":[["-",["    \"sqrt\","]]]}
+{"t":"row","k":"add","nl":469,"r":[["+",["    "],["\"floor\"","str"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":271,"nl":470,"r":[[" ",["    "],["{","pnc"]]]}
+{"t":"row","k":"ctx","ol":272,"nl":471,"r":[[" ",["      arity"],[": ","pnc"],["1","num"],[",","pnc"]]]}
+{"t":"row","k":"del","ol":273,"r":[["-",["      fn: ([x], col) => {"]]]}
+{"t":"row","k":"del","ol":274,"r":[["-",["        if (x < 0) {"]]]}
+{"t":"row","k":"del","ol":275,"r":[["-",["          throw new CalcError(\"sqrt of negative number\", col);"]]]}
+{"t":"row","k":"del","ol":276,"r":[["-",["        }"]]]}
+{"t":"row","k":"del","ol":277,"r":[["-",["        return requireFinite(Math.sqrt(x), col);"]]]}
+{"t":"row","k":"del","ol":278,"r":[["-",["      },"]]]}
+{"t":"row","k":"del","ol":279,"r":[["-",["    },"]]]}
+{"t":"row","k":"del","ol":280,"r":[["-",["  ],"]]]}
+{"t":"row","k":"del","ol":281,"r":[["-",["  [\"abs\", { arity: 1, fn: ([x], col) => requireFinite(Math.abs(x), col) }],"]]]}
+{"t":"row","k":"del","ol":282,"r":[["-",["  [\"floor\", { arity: 1, fn: ([x], col) => requireFinite(Math.floor(x), col) }],"]]]}
+{"t":"row","k":"del","ol":283,"r":[["-",["  [\"ceil\", { arity: 1, fn: ([x], col) => requireFinite(Math.ceil(x), col) }],"]]]}
+{"t":"row","k":"del","ol":284,"r":[["-",["  [\"round\", { arity: 1, fn: ([x], col) => requireFinite(roundHalfAway(x), col) }],"]]]}
+{"t":"row","k":"del","ol":285,"r":[["-",["  ["]]]}
+{"t":"row","k":"del","ol":286,"r":[["-",["    \"ln\","]]]}
+{"t":"row","k":"del","ol":287,"r":[["-",["    {"]]]}
+{"t":"row","k":"del","ol":288,"r":[["-",["      arity: 1,"]]]}
+{"t":"row","k":"mod","ol":289,"nl":472,"r":[[" ",["      fn"],[": ([","pnc"]],["-",["x"]],["+",["z"]],[" ",["],","pnc"],[" col"],[") ","pnc"],["=> ","op"]],["-",["{"]],["+",["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["Math","ty"],[".","pnc"],["floor","fn"],["(","pnc"],["z"],[".","pnc"],["requireReal","fn"],["(","pnc"],["\"floor\"","str"],[",","pnc"],[" col"],[")), ","pnc"],["0","num"],[",","pnc"],[" col"],[")","pnc"]],[">",[",","pnc"]]],"g":{"id":1,"slot":0,"slots":6,"n":6,"m":1}}
+{"t":"row","k":"del","ol":290,"r":[["-",["        if (x <= 0) {"]]],"g":{"id":1,"slot":1,"slots":6,"n":6,"m":1}}
+{"t":"row","k":"del","ol":291,"r":[["-",["          throw new CalcError(\"ln domain error (expected > 0)\", col);"]]],"g":{"id":1,"slot":2,"slots":6,"n":6,"m":1}}
+{"t":"row","k":"del","ol":292,"r":[["-",["        }"]]],"g":{"id":1,"slot":3,"slots":6,"n":6,"m":1}}
+{"t":"row","k":"del","ol":293,"r":[["-",["        return requireFinite(Math.log(x), col);"]]],"g":{"id":1,"slot":4,"slots":6,"n":6,"m":1}}
+{"t":"row","k":"del","ol":294,"r":[["-",["      }"]],["<",[","]]],"g":{"id":1,"slot":5,"slots":6,"n":6,"m":1}}
+{"t":"row","k":"ctx","ol":295,"nl":473,"r":[[" ",["    "],["},","pnc"]]]}
+{"t":"row","k":"ctx","ol":296,"nl":474,"r":[[" ",["  "],["],","pnc"]]]}
+{"t":"row","k":"ctx","ol":297,"nl":475,"r":[[" ",["  "],["[","pnc"]]]}
+{"t":"row","k":"del","ol":298,"r":[["-",["    \"log10\","]]]}
+{"t":"row","k":"add","nl":476,"r":[["+",["    "],["\"ceil\"","str"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":299,"nl":477,"r":[[" ",["    "],["{","pnc"]]]}
+{"t":"row","k":"ctx","ol":300,"nl":478,"r":[[" ",["      arity"],[": ","pnc"],["1","num"],[",","pnc"]]]}
+{"t":"row","k":"mod","ol":301,"nl":479,"r":[[" ",["      fn"],[": ([","pnc"]],["-",["x"]],["+",["z"]],[" ",["],","pnc"],[" col"],[") ","pnc"],["=> ","op"]],["-",["{"]],["+",["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["Math","ty"],[".","pnc"],["ceil","fn"],["(","pnc"],["z"],[".","pnc"],["requireReal","fn"],["(","pnc"],["\"ceil\"","str"],[",","pnc"],[" col"],[")), ","pnc"],["0","num"],[",","pnc"],[" col"],["),","pnc"]]]}
+{"t":"row","k":"del","ol":302,"r":[["-",["        if (x <= 0) {"]]]}
+{"t":"row","k":"del","ol":303,"r":[["-",["          throw new CalcError(\"log10 domain error (expected > 0)\", col);"]]]}
+{"t":"row","k":"del","ol":304,"r":[["-",["        }"]]]}
+{"t":"row","k":"del","ol":305,"r":[["-",["        return requireFinite(Math.log10(x), col);"]]]}
+{"t":"row","k":"ctx","ol":306,"nl":480,"r":[["-",["  "]],[" ",["    },","pnc"]]]}
+{"t":"row","k":"add","nl":481,"r":[["+",["  "],["],","pnc"]]]}
+{"t":"row","k":"add","nl":482,"r":[["+",["  "],["[","pnc"]]]}
+{"t":"row","k":"add","nl":483,"r":[["+",["    "],["\"round\"","str"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":484,"r":[["+",["    "],["{","pnc"]]]}
+{"t":"row","k":"add","nl":485,"r":[["+",["      arity"],[": ","pnc"],["1","num"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":486,"r":[["+",["      fn"],[": ([","pnc"],["z"],["], ","pnc"],["col"],[") ","pnc"],["=>","op"]]]}
+{"t":"row","k":"add","nl":487,"r":[["+",["        "],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["roundHalfAway","fn"],["(","pnc"],["z"],[".","pnc"],["requireReal","fn"],["(","pnc"],["\"round\"","str"],[", ","pnc"],["col"],[")), ","pnc"],["0","num"],[", ","pnc"],["col"],["),","pnc"]]]}
+{"t":"row","k":"ctx","ol":307,"nl":488,"r":[[" ",["    "],["},","pnc"]]]}
+{"t":"row","k":"ctx","ol":308,"nl":489,"r":[[" ",["  "],["],","pnc"]]]}
+{"t":"row","k":"add","nl":490,"r":[["+",["  "],["[","pnc"],["\"ln\"","str"],[", { ","pnc"],["arity"],[": ","pnc"],["1","num"],[", ","pnc"],["fn"],[": ([","pnc"],["z"],["], ","pnc"],["col"],[") ","pnc"],["=> ","op"],["z"],[".","pnc"],["ln","fn"],["(","pnc"],["col"],[") }],","pnc"]]]}
+{"t":"row","k":"add","nl":491,"r":[["+",["  "],["[","pnc"],["\"log10\"","str"],[", { ","pnc"],["arity"],[": ","pnc"],["1","num"],[", ","pnc"],["fn"],[": ([","pnc"],["z"],["], ","pnc"],["col"],[") ","pnc"],["=> ","op"],["z"],[".","pnc"],["log10","fn"],["(","pnc"],["col"],[") }],","pnc"]]]}
+{"t":"row","k":"mod","ol":309,"nl":492,"r":[[" ",["  "],["[","pnc"],["\"exp\"","str"],[", {","pnc"],[" arity"],[": ","pnc"],["1","num"],[",","pnc"],[" fn"],[": ([","pnc"]],["-",["x"]],["+",["z"]],[" ",["],","pnc"],[" col"],[") ","pnc"],["=> ","op"]],["-",["requireFinite"]],["+",["z"],[".","pnc"],["exp","fn"]],[" ",["(","pnc"]],["-",["Math.exp(x), "]],[" ",["col"],[") }],","pnc"]]]}
+{"t":"row","k":"add","nl":493,"r":[["+",["  "],["[","pnc"],["\"conj\"","str"],[", { ","pnc"],["arity"],[": ","pnc"],["1","num"],[", ","pnc"],["fn"],[": ([","pnc"],["z"],["], ","pnc"],["col"],[") ","pnc"],["=> ","op"],["z"],[".","pnc"],["conj","fn"],["(","pnc"],["col"],[") }],","pnc"]]]}
+{"t":"row","k":"add","nl":494,"r":[["+",["  "],["[","pnc"],["\"re\"","str"],[", { ","pnc"],["arity"],[": ","pnc"],["1","num"],[", ","pnc"],["fn"],[": ([","pnc"],["z"],["], ","pnc"],["col"],[") ","pnc"],["=> ","op"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["z"],[".","pnc"],["re"],[", ","pnc"],["0","num"],[", ","pnc"],["col"],[") }],","pnc"]]]}
+{"t":"row","k":"add","nl":495,"r":[["+",["  "],["[","pnc"],["\"im\"","str"],[", { ","pnc"],["arity"],[": ","pnc"],["1","num"],[", ","pnc"],["fn"],[": ([","pnc"],["z"],["], ","pnc"],["col"],[") ","pnc"],["=> ","op"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["z"],[".","pnc"],["im"],[", ","pnc"],["0","num"],[", ","pnc"],["col"],[") }],","pnc"]]]}
+{"t":"row","k":"add","nl":496,"r":[["+",["  "],["[","pnc"],["\"arg\"","str"],[", { ","pnc"],["arity"],[": ","pnc"],["1","num"],[", ","pnc"],["fn"],[": ([","pnc"],["z"],["], ","pnc"],["col"],[") ","pnc"],["=> ","op"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["z"],[".","pnc"],["arg","fn"],["(","pnc"],["col"],["), ","pnc"],["0","num"],[", ","pnc"],["col"],[") }],","pnc"]]]}
+{"t":"row","k":"add","nl":497,"r":[["+",["  "]],[">",["[","pnc"]]],"g":{"id":2,"slot":0,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":498,"r":[["+",["    "]],[">",["\"min\"","str"],[",","pnc"]]],"g":{"id":2,"slot":1,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":499,"r":[["+",["    "]],[">",["{","pnc"]]],"g":{"id":2,"slot":2,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":500,"r":[["+",["      "]],[">",["arity"],[": ","pnc"],["2","num"],[",","pnc"]]],"g":{"id":2,"slot":3,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"mod","ol":310,"nl":501,"r":[["+",["    "]],[" ",["  "]],["<",["[\"min\","]],["-",[" "]],["<",["{"]],["-",[" "]],["<",["arity: 2,"]],["-",[" "]],[" ",["fn"],[": ([","pnc"],["a"],[",","pnc"],[" b"],["],","pnc"],[" col"],[") ","pnc"],["=>","op"]],["-",[" requireFinite("]],["<",["Math.min(a, b),"]],["-",[" "]],["<",["col)"]],["-",[" "]],["<",["}],"]]],"g":{"id":2,"slot":4,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":502,"r":[["+",["        "],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"]]],"g":{"id":2,"slot":5,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":503,"r":[["+",["          "]],[">",["Math","ty"],[".","pnc"],["min","fn"],["(","pnc"],["a"]],["+",[".","pnc"],["requireReal","fn"],["(","pnc"],["\"min\"","str"],[",","pnc"],[" col"],[")","pnc"]],[">",[",","pnc"],[" b"]],["+",[".","pnc"],["requireReal","fn"],["(","pnc"],["\"min\"","str"],[",","pnc"],[" col"],[")","pnc"]],[">",["),","pnc"]]],"g":{"id":2,"slot":6,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":504,"r":[["+",["          "],["0","num"],[",","pnc"]]],"g":{"id":2,"slot":7,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":505,"r":[["+",["          "]],[">",["col"]],["+",[",","pnc"]]],"g":{"id":2,"slot":8,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":506,"r":[["+",["        "]],[">",[")","pnc"]],["+",[",","pnc"]]],"g":{"id":2,"slot":9,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":507,"r":[["+",["    "]],[">",["}","pnc"]],["+",[",","pnc"]]],"g":{"id":2,"slot":10,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":508,"r":[["+",["  "]],[">",["],","pnc"]]],"g":{"id":2,"slot":11,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":509,"r":[["+",["  "]],[">",["[","pnc"]]],"g":{"id":3,"slot":0,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":510,"r":[["+",["    "]],[">",["\"max\"","str"],[",","pnc"]]],"g":{"id":3,"slot":1,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":511,"r":[["+",["    "]],[">",["{","pnc"]]],"g":{"id":3,"slot":2,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":512,"r":[["+",["      "]],[">",["arity"],[": ","pnc"],["2","num"],[",","pnc"]]],"g":{"id":3,"slot":3,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"mod","ol":311,"nl":513,"r":[["+",["    "]],[" ",["  "]],["<",["[\"max\","]],["-",[" "]],["<",["{"]],["-",[" "]],["<",["arity: 2,"]],["-",[" "]],[" ",["fn"],[": ([","pnc"],["a"],[",","pnc"],[" b"],["],","pnc"],[" col"],[") ","pnc"],["=>","op"]],["-",[" requireFinite("]],["<",["Math.max(a, b),"]],["-",[" "]],["<",["col)"]],["-",[" "]],["<",["}],"]]],"g":{"id":3,"slot":4,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":514,"r":[["+",["        "],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"]]],"g":{"id":3,"slot":5,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":515,"r":[["+",["          "]],[">",["Math","ty"],[".","pnc"],["max","fn"],["(","pnc"],["a"]],["+",[".","pnc"],["requireReal","fn"],["(","pnc"],["\"max\"","str"],[",","pnc"],[" col"],[")","pnc"]],[">",[",","pnc"],[" b"]],["+",[".","pnc"],["requireReal","fn"],["(","pnc"],["\"max\"","str"],[",","pnc"],[" col"],[")","pnc"]],[">",["),","pnc"]]],"g":{"id":3,"slot":6,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":516,"r":[["+",["          "],["0","num"],[",","pnc"]]],"g":{"id":3,"slot":7,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":517,"r":[["+",["          "]],[">",["col"]],["+",[",","pnc"]]],"g":{"id":3,"slot":8,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":518,"r":[["+",["        "]],[">",[")","pnc"]],["+",[",","pnc"]]],"g":{"id":3,"slot":9,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":519,"r":[["+",["    "]],[">",["}","pnc"]],["+",[",","pnc"]]],"g":{"id":3,"slot":10,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"add","nl":520,"r":[["+",["  "]],[">",["],","pnc"]]],"g":{"id":3,"slot":11,"slots":12,"n":1,"m":12}}
+{"t":"row","k":"mod","ol":312,"nl":521,"r":[[" ",["  "],["[","pnc"],["\"pow\"","str"],[", {","pnc"],[" arity"],[": ","pnc"],["2","num"],[",","pnc"],[" fn"],[": ([","pnc"],["a"],[",","pnc"],[" b"],["],","pnc"],[" col"],[") ","pnc"],["=> ","op"]],["+",["a"],[".","pnc"]],[" ",["pow","fn"]],["-",["Real"]],[" ",["(","pnc"]],["-",["a, "]],[" ",["b"],[",","pnc"],[" col"],[") }],","pnc"]]]}
+{"t":"row","k":"ctx","ol":313,"nl":522,"r":[[" ",["]);","pnc"]]]}
+{"t":"row","k":"ctx","ol":314,"nl":523}
+{"t":"row","k":"ctx","ol":315,"nl":524,"r":[[" ",["/**","com"]]]}
+{"t":"row","k":"ctx","ol":316,"nl":525,"r":[[" ",[" "],["* Recursive-descent AST parser with ES2022 private state.","com"]]]}
+{"t":"row","k":"del","ol":317,"r":[["-",[" *"]]]}
+{"t":"row","k":"del","ol":318,"r":[["-",[" * Precedence (lowest to highest): `+`/`-`, `*`/`/`/`%`, unary `+`/`-`,"]]]}
+{"t":"row","k":"del","ol":319,"r":[["-",[" * right-associative `^`, primary (number, constant, call, grouping)."]]]}
+{"t":"row","k":"ctx","ol":320,"nl":526,"r":[[" ",[" "],["*/","com"]]]}
+{"t":"row","k":"ctx","ol":321,"nl":527,"r":[[" ",["export class ","kw"],["Parser ","ty"],["{","pnc"]]]}
+{"t":"row","k":"ctx","ol":322,"nl":528,"r":[[" ",["  "],["/** @type {ReadonlyArray<{ kind: string, text: string, value: number, col: number }>} */","com"]]]}
+{"t":"row","k":"ctx","ol":323,"nl":529,"r":[[" ",["  "],["#","pnc"],["tokens"],[";","pnc"]]]}
+{"t":"hunk_header","oldStart":347,"oldCount":9,"newStart":553,"newCount":8,"rowCount":9}
+{"t":"row","k":"ctx","ol":347,"nl":553}
+{"t":"row","k":"ctx","ol":348,"nl":554,"r":[[" ",["  "],["/**","com"]]]}
+{"t":"row","k":"ctx","ol":349,"nl":555,"r":[[" ",["   "],["* @param {string} kind","com"]]]}
+{"t":"row","k":"ctx","ol":350,"nl":556,"r":[[" ",["   "],["* @param {string} message","com"]]]}
+{"t":"row","k":"del","ol":351,"r":[["-",["   * @returns {{ kind: string, text: string, value: number, col: number }}"]]]}
+{"t":"row","k":"ctx","ol":352,"nl":557,"r":[[" ",["   "],["*/","com"]]]}
+{"t":"row","k":"ctx","ol":353,"nl":558,"r":[[" ",["  "],["#","pnc"],["expect","fn"],["(","pnc"],["kind"],[", ","pnc"],["message"],[") {","pnc"]]]}
+{"t":"row","k":"ctx","ol":354,"nl":559,"r":[[" ",["    "],["const ","kw"],["tok "],["= ","op"],["this","kw"],[".#","pnc"],["peek","fn"],["();","pnc"]]]}
+{"t":"row","k":"ctx","ol":355,"nl":560,"r":[[" ",["    "],["if ","kw"],["(","pnc"],["tok"],[".","pnc"],["kind "],["!== ","op"],["kind"],[") {","pnc"]]]}
+{"t":"hunk_header","oldStart":426,"oldCount":8,"newStart":631,"newCount":12,"rowCount":12}
+{"t":"row","k":"ctx","ol":426,"nl":631,"r":[[" ",["    "],["if ","kw"],["(","pnc"],["tok"],[".","pnc"],["kind "],["=== ","op"],["TokenKind","ty"],[".","pnc"],["NUMBER","ty"],[") {","pnc"]]]}
+{"t":"row","k":"ctx","ol":427,"nl":632,"r":[[" ",["      "],["this","kw"],[".#","pnc"],["advance","fn"],["();","pnc"]]]}
+{"t":"row","k":"ctx","ol":428,"nl":633,"r":[[" ",["      "],["return ","kw"],["ast"],[".","pnc"],["number","ty"],["(","pnc"],["tok"],[".","pnc"],["value"],[", ","pnc"],["tok"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":429,"nl":634,"r":[[" ",["    "],["}","pnc"]]]}
+{"t":"row","k":"add","nl":635,"r":[["+",["    "],["if ","kw"],["(","pnc"],["tok"],[".","pnc"],["kind "],["=== ","op"],["TokenKind","ty"],[".","pnc"],["IMAG","ty"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":636,"r":[["+",["      "],["this","kw"],[".#","pnc"],["advance","fn"],["();","pnc"]]]}
+{"t":"row","k":"add","nl":637,"r":[["+",["      "],["return ","kw"],["ast"],[".","pnc"],["imag","fn"],["(","pnc"],["tok"],[".","pnc"],["value"],[", ","pnc"],["tok"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":638,"r":[["+",["    "],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":430,"nl":639,"r":[[" ",["    "],["if ","kw"],["(","pnc"],["tok"],[".","pnc"],["kind "],["=== ","op"],["TokenKind","ty"],[".","pnc"],["IDENT","ty"],[") {","pnc"]]]}
+{"t":"row","k":"ctx","ol":431,"nl":640,"r":[[" ",["      "],["this","kw"],[".#","pnc"],["advance","fn"],["();","pnc"]]]}
+{"t":"row","k":"ctx","ol":432,"nl":641,"r":[[" ",["      "],["if ","kw"],["(","pnc"],["this","kw"],[".#","pnc"],["peek","fn"],["().","pnc"],["kind "],["=== ","op"],["TokenKind","ty"],[".","pnc"],["LPAREN","ty"],[") {","pnc"]]]}
+{"t":"row","k":"ctx","ol":433,"nl":642,"r":[[" ",["        "],["return this","kw"],[".#","pnc"],["parseCall","fn"],["(","pnc"],["tok"],[");","pnc"]]]}
+{"t":"hunk_header","oldStart":446,"oldCount":10,"newStart":655,"newCount":8,"rowCount":10}
+{"t":"row","k":"ctx","ol":446,"nl":655,"r":[[" ",["    "],["throw new ","kw"],["CalcError","ty"],["(","pnc"],["\"expected expression\"","str"],[", ","pnc"],["tok"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":447,"nl":656,"r":[[" ",["  "],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":448,"nl":657}
+{"t":"row","k":"ctx","ol":449,"nl":658,"r":[[" ",["  "],["/**","com"]]]}
+{"t":"row","k":"del","ol":450,"r":[["-",["   * Parses a function call argument list after consuming its identifier."]]]}
+{"t":"row","k":"del","ol":451,"r":[["-",["   *"]]]}
+{"t":"row","k":"ctx","ol":452,"nl":659,"r":[[" ",["   "],["* @param {{ text: string, col: number }} ident","com"]]]}
+{"t":"row","k":"ctx","ol":453,"nl":660,"r":[[" ",["   "],["* @returns {Readonly<object>}","com"]]]}
+{"t":"row","k":"ctx","ol":454,"nl":661,"r":[[" ",["   "],["*/","com"]]]}
+{"t":"row","k":"ctx","ol":455,"nl":662,"r":[[" ",["  "],["#","pnc"],["parseCall","fn"],["(","pnc"],["ident"],[") {","pnc"]]]}
+{"t":"hunk_header","oldStart":467,"oldCount":49,"newStart":674,"newCount":51,"rowCount":54}
+{"t":"row","k":"ctx","ol":467,"nl":674,"r":[[" ",["  "],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":468,"nl":675,"r":[[" ",["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":469,"nl":676}
+{"t":"row","k":"ctx","ol":470,"nl":677,"r":[[" ",["/**","com"]]]}
+{"t":"row","k":"mod","ol":471,"nl":678,"r":[[" ",[" "],["* Evaluates a Stage ","com"]],["-",["3"]],["+",["4","com"]],[" ",[" AST node into a finite ","com"]],["-",["real number"]],["+",["`","dlm"],["Complex","ty"],["`","dlm"],[" value","com"]],[" ",[".","com"]]]}
+{"t":"row","k":"ctx","ol":472,"nl":679,"r":[[" ",[" "],["*","com"]]]}
+{"t":"row","k":"ctx","ol":473,"nl":680,"r":[[" ",[" "],["* @param {Readonly<object>} node","com"]]]}
+{"t":"row","k":"mod","ol":474,"nl":681,"r":[[" ",[" "],["* @returns {","com"]],["-",["number"]],["+",["Complex","com"]],[" ",["}","com"]]]}
+{"t":"row","k":"ctx","ol":475,"nl":682,"r":[[" ",[" "],["*/","com"]]]}
+{"t":"row","k":"ctx","ol":476,"nl":683,"r":[[" ",["export function ","kw"],["evaluate","fn"],["(","pnc"],["node"],[") {","pnc"]]]}
+{"t":"row","k":"ctx","ol":477,"nl":684,"r":[[" ",["  "],["switch ","kw"],["(","pnc"],["node"],[".","pnc"],["kind"],[") {","pnc"]]]}
+{"t":"row","k":"ctx","ol":478,"nl":685,"r":[[" ",["    "],["case ","kw"],["\"number\"","str"],[":","pnc"]]]}
+{"t":"row","k":"add","nl":686,"r":[["+",["      "],["return ","kw"],["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["node"],[".","pnc"],["value"],[", ","pnc"],["0","num"],[", ","pnc"],["node"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":687,"r":[["+",["    "],["case ","kw"],["\"imag\"","str"],[":","pnc"]]]}
+{"t":"row","k":"mod","ol":479,"nl":688,"r":[[" ",["      "],["return ","kw"]],["-",["requireFinite"]],["+",["Complex","ty"],[".","pnc"],["from","kw"]],[" ",["(","pnc"]],["+",["0","num"],[", ","pnc"]],[" ",["node"],[".","pnc"],["value"],[",","pnc"],[" node"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":480,"nl":689,"r":[[" ",["    "],["case ","kw"],["\"ident\"","str"],[": {","pnc"]]]}
+{"t":"row","k":"ctx","ol":481,"nl":690,"r":[[" ",["      "],["if ","kw"],["(","pnc"],["!","op"],["CONSTANTS","ty"],[".","pnc"],["has","fn"],["(","pnc"],["node"],[".","pnc"],["name"],[")) {","pnc"]]]}
+{"t":"row","k":"ctx","ol":482,"nl":691,"r":[[" ",["        "],["throw new ","kw"],["CalcError","ty"],["(","pnc"],["`unknown identifier '${node.name}'`","str"],[", ","pnc"],["node"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":483,"nl":692,"r":[[" ",["      "],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":484,"nl":693,"r":[[" ",["      "],["return ","kw"],["CONSTANTS","ty"],[".","pnc"],["get","kw"],["(","pnc"],["node"],[".","pnc"],["name"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":485,"nl":694,"r":[[" ",["    "],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":486,"nl":695,"r":[[" ",["    "],["case ","kw"],["\"unary\"","str"],[": {","pnc"]]]}
+{"t":"row","k":"ctx","ol":487,"nl":696,"r":[[" ",["      "],["const ","kw"],["value "],["= ","op"],["evaluate","fn"],["(","pnc"],["node"],[".","pnc"],["operand"],[");","pnc"]]]}
+{"t":"row","k":"mod","ol":488,"nl":697,"r":[[" ",["      "],["return ","kw"]],["-",["requireFinite("]],[" ",["node"],[".","pnc"],["op "],["=== ","op"],["\"-\"","str"],[" "],["? ","op"]],["-",["-value : "]],[" ",["value"]],["-",[", "]],["+",[".","pnc"],["neg","fn"],["(","pnc"]],[" ",["node"],[".","pnc"],["col"],[")","pnc"]],["+",[" :","pnc"],[" value"]],[" ",[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":489,"nl":698,"r":[[" ",["    "],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":490,"nl":699,"r":[[" ",["    "],["case ","kw"],["\"binary\"","str"],[": {","pnc"]]]}
+{"t":"row","k":"ctx","ol":491,"nl":700,"r":[[" ",["      "],["const ","kw"],["lhs "],["= ","op"],["evaluate","fn"],["(","pnc"],["node"],[".","pnc"],["left"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":492,"nl":701,"r":[[" ",["      "],["const ","kw"],["rhs "],["= ","op"],["evaluate","fn"],["(","pnc"],["node"],[".","pnc"],["right"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":493,"nl":702,"r":[[" ",["      "],["switch ","kw"],["(","pnc"],["node"],[".","pnc"],["op"],[") {","pnc"]]]}
+{"t":"row","k":"ctx","ol":494,"nl":703,"r":[[" ",["        "],["case ","kw"],["\"+\"","str"],[":","pnc"]]]}
+{"t":"row","k":"mod","ol":495,"nl":704,"r":[[" ",["          "],["return ","kw"]],["-",["requireFinite(lhs + "]],["+",["lhs"],[".","pnc"],["add","fn"],["(","pnc"]],[" ",["rhs"],[",","pnc"],[" node"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":496,"nl":705,"r":[[" ",["        "],["case ","kw"],["\"-\"","str"],[":","pnc"]]]}
+{"t":"row","k":"mod","ol":497,"nl":706,"r":[[" ",["          "],["return ","kw"]],["-",["requireFinite(lhs - "]],["+",["lhs"],[".","pnc"],["sub","fn"],["(","pnc"]],[" ",["rhs"],[",","pnc"],[" node"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":498,"nl":707,"r":[[" ",["        "],["case ","kw"],["\"*\"","str"],[":","pnc"]]]}
+{"t":"row","k":"mod","ol":499,"nl":708,"r":[[" ",["          "],["return ","kw"]],["-",["requireFinite(lhs * "]],["+",["lhs"],[".","pnc"],["mul","fn"],["(","pnc"]],[" ",["rhs"],[",","pnc"],[" node"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":500,"nl":709,"r":[[" ",["        "],["case ","kw"],["\"/\"","str"],[":","pnc"]]]}
+{"t":"row","k":"del","ol":501,"r":[["-",["          if (rhs === 0) {"]]]}
+{"t":"row","k":"del","ol":502,"r":[["-",["            throw new CalcError(\"division by zero\", node.col);"]]]}
+{"t":"row","k":"del","ol":503,"r":[["-",["          }"]]]}
+{"t":"row","k":"mod","ol":504,"nl":710,"r":[[" ",["          "],["return ","kw"]],["-",["requireFinite(lhs / "]],["+",["lhs"],[".","pnc"],["div","fn"],["(","pnc"]],[" ",["rhs"],[",","pnc"],[" node"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"mod","ol":505,"nl":711,"r":[[" ",["        "],["case ","kw"],["\"%\"","str"],[":","pnc"]],["+",[" {","pnc"]]]}
+{"t":"row","k":"add","nl":712,"r":[["+",["          "],["const ","kw"],["a "],["= ","op"],["lhs"],[".","pnc"],["requireReal","fn"],["(","pnc"],["\"modulo\"","str"],[", ","pnc"],["node"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":713,"r":[["+",["          "],["const ","kw"],["b "],["= ","op"],["rhs"],[".","pnc"],["requireReal","fn"],["(","pnc"],["\"modulo\"","str"],[", ","pnc"],["node"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"mod","ol":506,"nl":714,"r":[[" ",["          "],["if ","kw"],["(","pnc"]],["-",["rhs"]],["+",["b"]],[" ",[" === ","op"],["0","num"],[") {","pnc"]]]}
+{"t":"row","k":"ctx","ol":507,"nl":715,"r":[[" ",["            "],["throw new ","kw"],["CalcError","ty"],["(","pnc"],["\"modulo by zero\"","str"],[", ","pnc"],["node"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":508,"nl":716,"r":[[" ",["          "],["}","pnc"]]]}
+{"t":"row","k":"mod","ol":509,"nl":717,"r":[[" ",["          "],["return ","kw"]],["-",["requireFinite(lhs % rhs"]],["+",["Complex","ty"],[".","pnc"],["from","kw"],["(","pnc"],["a "],["%","op"],[" b"],[", ","pnc"],["0","num"]],[" ",[",","pnc"],[" node"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":718,"r":[["+",["        "],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":510,"nl":719,"r":[[" ",["        "],["case ","kw"],["\"^\"","str"],[":","pnc"]]]}
+{"t":"row","k":"mod","ol":511,"nl":720,"r":[[" ",["          "],["return ","kw"]],["-",["powReal("]],[" ",["lhs"]],["-",[", "]],["+",[".","pnc"],["pow","fn"],["(","pnc"]],[" ",["rhs"],[",","pnc"],[" node"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":512,"nl":721,"r":[[" ",["        "],["default","kw"],[":","pnc"]]]}
+{"t":"row","k":"ctx","ol":513,"nl":722,"r":[[" ",["          "],["throw new ","kw"],["CalcError","ty"],["(","pnc"],["`unsupported operator '${node.op}'`","str"],[", ","pnc"],["node"],[".","pnc"],["col"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":514,"nl":723,"r":[[" ",["      "],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":515,"nl":724,"r":[[" ",["    "],["}","pnc"]]]}
+{"t":"hunk_header","oldStart":532,"oldCount":12,"newStart":741,"newCount":12,"rowCount":12}
+{"t":"row","k":"ctx","ol":532,"nl":741,"r":[[" ",["  "],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":533,"nl":742,"r":[[" ",["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":534,"nl":743}
+{"t":"row","k":"ctx","ol":535,"nl":744,"r":[[" ",["/**","com"]]]}
+{"t":"row","k":"mod","ol":536,"nl":745,"r":[[" ",[" "],["* Parses and evaluates a Stage ","com"]],["-",["3"]],["+",["4","com"]],[" ",[" expression.","com"]]]}
+{"t":"row","k":"ctx","ol":537,"nl":746,"r":[[" ",[" "],["*","com"]]]}
+{"t":"row","k":"mod","ol":538,"nl":747,"r":[[" ",[" "],["* @param {string} source","com"]],["-",[" Input expression string."]]]}
+{"t":"row","k":"mod","ol":539,"nl":748,"r":[[" ",[" "],["* @returns {","com"]],["-",["number"]],["+",["Complex","com"]],[" ",["}","com"]]]}
+{"t":"row","k":"ctx","ol":540,"nl":749,"r":[[" ",[" "],["*/","com"]]]}
+{"t":"row","k":"ctx","ol":541,"nl":750,"r":[[" ",["export function ","kw"],["evalExpression","fn"],["(","pnc"],["source"],[") {","pnc"]]]}
+{"t":"row","k":"ctx","ol":542,"nl":751,"r":[[" ",["  "],["return ","kw"],["evaluate","fn"],["(","pnc"],["new ","kw"],["Parser","ty"],["(","pnc"],["tokenize","fn"],["(","pnc"],["source"],[")).","pnc"],["parse","fn"],["());","pnc"]]]}
+{"t":"row","k":"ctx","ol":543,"nl":752,"r":[[" ",["}","pnc"]]]}
+{"t":"hunk_header","oldStart":573,"oldCount":9,"newStart":782,"newCount":9,"rowCount":9}
+{"t":"row","k":"ctx","ol":573,"nl":782,"r":[[" ",[" "],["* CLI entry point.","com"]]]}
+{"t":"row","k":"ctx","ol":574,"nl":783,"r":[[" ",[" "],["*","com"]]]}
+{"t":"row","k":"ctx","ol":575,"nl":784,"r":[[" ",[" "],["* @param {string[]} [argv=process.argv.slice(2)]","com"]]]}
+{"t":"row","k":"ctx","ol":576,"nl":785,"r":[[" ",[" "],["* @param {{ stdout?: NodeJS.WritableStream, stderr?: NodeJS.WritableStream }} [io={}]","com"]]]}
+{"t":"row","k":"mod","ol":577,"nl":786,"r":[[" ",[" "],["* @returns {number}","com"]],["-",[" Exit status code (`0`, `1`, or `2`)."]]]}
+{"t":"row","k":"ctx","ol":578,"nl":787,"r":[[" ",[" "],["*/","com"]]]}
+{"t":"row","k":"ctx","ol":579,"nl":788,"r":[[" ",["export function ","kw"],["main","fn"],["(","pnc"],["argv "],["= ","op"],["process"],[".","pnc"],["argv"],[".","pnc"],["slice","fn"],["(","pnc"],["2","num"],["), ","pnc"],["io "],["= ","op"],["{}) {","pnc"]]]}
+{"t":"row","k":"ctx","ol":580,"nl":789,"r":[[" ",["  "],["const ","kw"],["stdout "],["= ","op"],["io"],[".","pnc"],["stdout "],["?? ","op"],["process"],[".","pnc"],["stdout"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":581,"nl":790,"r":[[" ",["  "],["const ","kw"],["stderr "],["= ","op"],["io"],[".","pnc"],["stderr "],["?? ","op"],["process"],[".","pnc"],["stderr"],[";","pnc"]]]}
+{"t":"hunk_header","oldStart":587,"oldCount":9,"newStart":796,"newCount":9,"rowCount":9}
+{"t":"row","k":"ctx","ol":587,"nl":796,"r":[[" ",["  "],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":588,"nl":797}
+{"t":"row","k":"ctx","ol":589,"nl":798,"r":[[" ",["  "],["try ","kw"],["{","pnc"]]]}
+{"t":"row","k":"ctx","ol":590,"nl":799,"r":[[" ",["    "],["const ","kw"],["value "],["= ","op"],["evalExpression","fn"],["(","pnc"],["parsed"],[".","pnc"],["expr"],[");","pnc"]]]}
+{"t":"row","k":"mod","ol":591,"nl":800,"r":[[" ",["    stdout"],[".","pnc"],["write","fn"],["(","pnc"],["`${format","str"]],["-",["Real"]],["+",["Complex","str"]],[" ",["(value)}\\n`","str"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":592,"nl":801,"r":[[" ",["    "],["return ","kw"],["0","num"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":593,"nl":802,"r":[[" ",["  "],["} ","pnc"],["catch ","kw"],["(","pnc"],["err"],[") {","pnc"]]]}
+{"t":"row","k":"ctx","ol":594,"nl":803,"r":[[" ",["    "],["if ","kw"],["(","pnc"],["err "],["instanceof ","kw"],["CalcError","ty"],[") {","pnc"]]]}
+{"t":"row","k":"ctx","ol":595,"nl":804,"r":[[" ",["      stderr"],[".","pnc"],["write","fn"],["(","pnc"],["`${err.format()}\\n`","str"],[");","pnc"]]]}
+{"t":"file_footer","path":"javascript/calcus.js","counts":{"adds":309,"dels":100,"mods":26,"movs":0}}
+{"t":"file_header","path":"javascript/calcus.test.js","status":"modified","oldBytes":3756,"newBytes":4174,"newLineCount":118,"oldLineCount":115,"hunkCount":4}
+{"t":"hunk_header","oldStart":1,"oldCount":17,"newStart":1,"newCount":19,"rowCount":19}
+{"t":"row","k":"ctx","ol":1,"nl":1,"r":[[" ",["/**","com"]]]}
+{"t":"row","k":"mod","ol":2,"nl":2,"r":[[" ",[" "],["* Complementary unit tests for calcus Stage ","com"]],["-",["3"]],["+",["4","com"]],[" ",[" (uncovered internal branches).","com"]]]}
+{"t":"row","k":"ctx","ol":3,"nl":3,"r":[[" ",[" "],["*/","com"]]]}
+{"t":"row","k":"ctx","ol":4,"nl":4}
+{"t":"row","k":"ctx","ol":5,"nl":5,"r":[[" ",["import ","kw"],["assert "],["from ","kw"],["\"node:assert/strict\"","str"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":6,"nl":6,"r":[[" ",["import ","kw"],["{ ","pnc"],["Writable ","ty"],["} ","pnc"],["from ","kw"],["\"node:stream\"","str"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":7,"nl":7,"r":[[" ",["import ","kw"],["{ ","pnc"],["describe"],[", ","pnc"],["it "],["} ","pnc"],["from ","kw"],["\"node:test\"","str"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":8,"nl":8}
+{"t":"row","k":"ctx","ol":9,"nl":9,"r":[[" ",["import ","kw"],["{","pnc"]]]}
+{"t":"row","k":"ctx","ol":10,"nl":10,"r":[[" ",["  "],["CalcError","ty"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":11,"r":[["+",["  "],["Complex","ty"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":11,"nl":12,"r":[[" ",["  byteColumn"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":12,"nl":13,"r":[[" ",["  evalExpression"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":13,"nl":14,"r":[[" ",["  evaluate"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":15,"r":[["+",["  formatComplex"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":14,"nl":16,"r":[[" ",["  formatReal"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":15,"nl":17,"r":[[" ",["  main"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":16,"nl":18,"r":[[" ",["  requireFinite"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":17,"nl":19,"r":[[" ",["  snapZero"],[",","pnc"]]]}
+{"t":"hunk_header","oldStart":44,"oldCount":43,"newStart":46,"newCount":44,"rowCount":55}
+{"t":"row","k":"ctx","ol":44,"nl":46,"r":[[" ",["    "],["},","pnc"]]]}
+{"t":"row","k":"ctx","ol":45,"nl":47,"r":[[" ",["  "],["};","pnc"]]]}
+{"t":"row","k":"ctx","ol":46,"nl":48,"r":[[" ",["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":47,"nl":49}
+{"t":"row","k":"mod","ol":48,"nl":50,"r":[[" ",["describe","fn"],["(","pnc"],["\"stage ","str"]],["-",["3 AST, power, constants, and builtins"]],["+",["4 complex numbers and formatting","str"]],[" ",["\"","str"],[", () ","pnc"],["=> ","op"],["{","pnc"]]]}
+{"t":"row","k":"mod","ol":49,"nl":51,"r":[[" ",["  "],["it","fn"],["(","pnc"],["\"computes ","str"]],["-",["UTF-8 byte columns"]],["+",["complex branch cuts, powers,","str"]],[" ",[" and ","str"]],["-",["lexical errors"]],["+",["formatting edge cases","str"]],[" ",["\"","str"],[", () ","pnc"],["=> ","op"],["{","pnc"]]]}
+{"t":"row","k":"mov","ol":50,"r":[["-",["    assert.equal(byteColumn(\"1 + é\", 4), 5);"]]],"ms":"src"}
+{"t":"row","k":"mov","ol":51,"r":[["-",["    assert.throws(() => [...tokenize(\"1e999\")], /out of range/);"]]],"ms":"src"}
+{"t":"row","k":"add","nl":52,"r":[["+",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["formatComplex","fn"],["(","pnc"],["Complex","ty"],[".","pnc"],["imag","fn"],["(","pnc"],["1","num"],[")), ","pnc"],["\"i\"","str"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":53,"r":[["+",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["formatComplex","fn"],["(","pnc"],["Complex","ty"],[".","pnc"],["imag","fn"],["(","pnc"],["-","op"],["1","num"],[")), ","pnc"],["\"-i\"","str"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":54,"r":[["+",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["formatComplex","fn"],["(","pnc"],["new ","kw"],["Complex","ty"],["(","pnc"],["1","num"],[", ","pnc"],["-","op"],["1","num"],[")), ","pnc"],["\"1 - i\"","str"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":55,"r":[["+",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["formatComplex","fn"],["(","pnc"],["new ","kw"],["Complex","ty"],["(","pnc"],["3","num"],[", ","pnc"],["4","num"],[")), ","pnc"],["\"3 + 4i\"","str"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":56,"r":[["+",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["formatComplex","fn"],["(","pnc"],["new ","kw"],["Complex","ty"],["(","pnc"],["0","num"],[", ","pnc"],["2.5","num"],[")), ","pnc"],["\"2.5i\"","str"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":57,"r":[["+",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["formatComplex","fn"],["(","pnc"],["new ","kw"],["Complex","ty"],["(","pnc"],["2","num"],[", ","pnc"],["1e-13","num"],[")), ","pnc"],["\"2\"","str"],[");","pnc"]]]}
+{"t":"row","k":"mod","ol":52,"nl":58,"r":[[" ",["    assert"],[".","pnc"]],["-",["throws"]],["+",["equal","fn"]],[" ",["(","pnc"]],["+",["formatComplex","fn"]],[" ",["(","pnc"]],["-",[") => "]],[" ",["evalExpression","fn"],["(","pnc"],["\"","str"]],["-",["1 + é"]],["+",["sqrt(-4)","str"]],[" ",["\"","str"]],["+",[")","pnc"]],[" ",["), ","pnc"]],["-",["(e) => {"]],["+",["\"2i\"","str"]],[">",[");","pnc"]]],"g":{"id":1,"slot":0,"slots":3,"n":3,"m":1}}
+{"t":"row","k":"del","ol":53,"r":[["-",["      return e instanceof CalcError && e.col === 5;"]]],"g":{"id":1,"slot":1,"slots":3,"n":3,"m":1}}
+{"t":"row","k":"del","ol":54,"r":[["-",["    }"]],["<",[");"]]],"g":{"id":1,"slot":2,"slots":3,"n":3,"m":1}}
+{"t":"row","k":"del","ol":55,"r":[["-",["  });"]]]}
+{"t":"row","k":"del","ol":56}
+{"t":"row","k":"del","ol":57,"r":[["-",["  it(\"evaluates unary vs power precedence and round half away from zero\", () => {"]]]}
+{"t":"row","k":"del","ol":58,"r":[["-",["    assert.equal(evalExpression(\"-2^2\"), -4);"]]]}
+{"t":"row","k":"mod","ol":59,"nl":59,"r":[[" ",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"]],["+",["formatComplex","fn"],["(","pnc"]],[" ",["evalExpression","fn"],["(","pnc"],["\"","str"]],["+",["sqrt","str"]],[" ",["(","str"]],["-",["-2)^2\"), 4"]],["+",["3 - 4i)\"","str"],[")), ","pnc"],["\"2 - i\"","str"]],[" ",[");","pnc"]]]}
+{"t":"row","k":"del","ol":60,"r":[["-",["    assert.equal(evalExpression(\"2^3^2\"), 512);"]]]}
+{"t":"row","k":"mod","ol":61,"nl":60,"r":[[" ",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"]],["+",["formatComplex","fn"],["(","pnc"]],[" ",["evalExpression","fn"],["(","pnc"],["\"0^0\"","str"]],["+",[")","pnc"]],[" ",["), ","pnc"]],["-",["1"]],["+",["\"1\"","str"]],[" ",[");","pnc"]]]}
+{"t":"row","k":"mod","ol":62,"nl":61,"r":[[" ",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"]],["+",["formatComplex","fn"],["(","pnc"]],[" ",["evalExpression","fn"],["(","pnc"],["\"0^","str"]],["-",["5"]],["+",["3","str"]],[" ",["\"","str"]],["+",[")","pnc"]],[" ",["), ","pnc"]],["-",["0"]],["+",["\"0\"","str"]],[" ",[");","pnc"]]]}
+{"t":"row","k":"mod","ol":63,"nl":62,"r":[[" ",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"]],["+",["formatComplex","fn"],["(","pnc"]],[" ",["evalExpression","fn"],["(","pnc"],["\"","str"]],["-",["round(-0.5)\"), -1"]],["+",["(-2)^3\"","str"],[")), ","pnc"],["\"-8\"","str"]],[" ",[");","pnc"]]]}
+{"t":"row","k":"mod","ol":64,"nl":63,"r":[[" ",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"]],["+",["formatComplex","fn"],["(","pnc"]],[" ",["evalExpression","fn"],["(","pnc"],["\"round(","str"]],["+",["-","str"]],[" ",["0.5)\"","str"]],["+",[")","pnc"]],[" ",["), ","pnc"]],["-",["1"]],["+",["\"-1\"","str"]],[" ",[");","pnc"]]]}
+{"t":"row","k":"del","ol":65,"r":[["-",["    assert.equal(evalExpression(\"pow(-2, 3)\"), -8);"]]]}
+{"t":"row","k":"ctx","ol":66,"nl":64,"r":[[" ",["  "],["});","pnc"]]]}
+{"t":"row","k":"ctx","ol":67,"nl":65}
+{"t":"row","k":"del","ol":68,"r":[["-",["  it(\"validates arity, domain, identifiers, and malformed AST nodes\", () => {"]]]}
+{"t":"row","k":"add","nl":66,"r":[["+",["  "],["it","fn"],["(","pnc"],["\"enforces real-only and domain constraints\"","str"],[", () ","pnc"],["=> ","op"],["{","pnc"]]]}
+{"t":"row","k":"mod","ol":69,"nl":67,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"","str"]],["-",["1 / 0\"), /division by zero"]],["+",["i % 2\"","str"],["), ","pnc"],["/","op"],["requires a real value"]],[" ",["/","op"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":68,"r":[["+",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"floor(i)\"","str"],["), ","pnc"],["/","op"],["requires a real value"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":69,"r":[["+",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"min(1, i)\"","str"],["), ","pnc"],["/","op"],["requires a real value"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":70,"nl":70,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"5 % 0\"","str"],["), ","pnc"],["/","op"],["modulo by zero"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"mod","ol":71,"nl":71,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"","str"]],["+",["1 / ","str"]],[" ",["0","str"]],["-",["^-2"]],[" ",["\"","str"],["), ","pnc"],["/","op"]],["-",["negative power"]],["+",["division by zero"]],[" ",["/","op"],[");","pnc"]]]}
+{"t":"row","k":"mod","ol":72,"nl":72,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"","str"]],["-",["(-2)^0.5\"), /non-integer"]],["+",["0^-1\"","str"],["), ","pnc"],["/","op"],["raised to "],["this","kw"]],[" ",[" exponent"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"mod","ol":73,"nl":73,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"","str"]],["-",["sqrt(-1)\"), /negative number"]],["+",["0^i\"","str"],["), ","pnc"],["/","op"],["raised to "],["this","kw"],[" exponent"]],[" ",["/","op"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":74,"nl":74,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"ln(0)\"","str"],["), ","pnc"],["/","op"],["ln domain error"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"mod","ol":75,"nl":75,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"log10(","str"]],["-",["-3"]],["+",["0","str"]],[" ",[")\"","str"],["), ","pnc"],["/","op"],["log10 domain error"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":76,"nl":76,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"foo\"","str"],["), ","pnc"],["/","op"],["unknown ","ty"],["identifier"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":77,"nl":77,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"bar(1)\"","str"],["), ","pnc"],["/","op"],["unknown ","ty"],["function","kw"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"mod","ol":78,"nl":78,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"","str"]],["-",["sqrt"]],["+",["conj","str"]],[" ",["()\"","str"],["), ","pnc"],["/","op"],["expects "],["1","num"],[" argument"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":79,"nl":79,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"()\"","str"],["), ","pnc"],["/","op"],["empty parentheses"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":80,"nl":80,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"min(1, 2\"","str"],["), ","pnc"],["/","op"],["expected "],["'\\)'","str"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":81,"nl":81,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"1 2\"","str"],["), ","pnc"],["/","op"],["unexpected token"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":82,"nl":82,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"+\"","str"],["), ","pnc"],["/","op"],["expected expression"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":83,"r":[["+",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evalExpression","fn"],["(","pnc"],["\"1 + é\"","str"],["), ","pnc"],["/","op"],["unexpected character"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"mov","nl":84,"r":[["+",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["[","pnc"],["...","op"],["tokenize","fn"],["(","pnc"],["\"1e999\"","str"],[")], ","pnc"],["/","op"],["out "],["of ","kw"],["range"],["/","op"],[");","pnc"]]],"ms":"tgt"}
+{"t":"row","k":"mov","nl":85,"r":[["+",["    assert"],[".","pnc"],["throws","fn"],["(() ","pnc"],["=> ","op"],["evaluate","fn"],["({ ","pnc"],["kind"],[": ","pnc"],["\"bogus\"","str"],[", ","pnc"],["col"],[": ","pnc"],["1","num"],[" "],["}), ","pnc"],["/","op"],["invalid "],["AST","ty"],["/","op"],[");","pnc"]]],"ms":"tgt"}
+{"t":"row","k":"ctx","ol":83,"nl":86,"r":[[" ",["    assert"],[".","pnc"],["throws","fn"],["(","pnc"]]]}
+{"t":"row","k":"ctx","ol":84,"nl":87,"r":[[" ",["      "],["() ","pnc"],["=>","op"]]]}
+{"t":"row","k":"ctx","ol":85,"nl":88,"r":[[" ",["        "],["evaluate","fn"],["({","pnc"]]]}
+{"t":"row","k":"ctx","ol":86,"nl":89,"r":[[" ",["          kind"],[": ","pnc"],["\"binary\"","str"],[",","pnc"]]]}
+{"t":"hunk_header","oldStart":90,"oldCount":12,"newStart":93,"newCount":12,"rowCount":13}
+{"t":"row","k":"ctx","ol":90,"nl":93,"r":[[" ",["          col"],[": ","pnc"],["2","num"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":91,"nl":94,"r":[[" ",["        "],["}),","pnc"]]]}
+{"t":"row","k":"ctx","ol":92,"nl":95,"r":[[" ",["      "],["/","op"],["unsupported operator"],["/","op"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":93,"nl":96,"r":[[" ",["    "],[");","pnc"]]]}
+{"t":"row","k":"mov","ol":94,"r":[["-",["    assert.throws(() => evaluate({ kind: \"bogus\", col: 1 }), /invalid AST/);"]]],"ms":"src"}
+{"t":"row","k":"ctx","ol":95,"nl":97,"r":[[" ",["  "],["});","pnc"]]]}
+{"t":"row","k":"ctx","ol":96,"nl":98}
+{"t":"row","k":"mod","ol":97,"nl":99,"r":[[" ",["  "],["it","fn"],["(","pnc"],["\"","str"]],["-",["formats numbers and "]],[" ",["handles ","str"]],["+",["real formatting helpers and ","str"]],[" ",["CLI exit codes\"","str"],[", () ","pnc"],["=> ","op"],["{","pnc"]]]}
+{"t":"row","k":"mov","nl":100,"r":[["+",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["byteColumn","fn"],["(","pnc"],["\"1 + é\"","str"],[", ","pnc"],["4","num"],["), ","pnc"],["5","num"],[");","pnc"]]],"ms":"tgt"}
+{"t":"row","k":"ctx","ol":98,"nl":101,"r":[[" ",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["Object","ty"],[".","pnc"],["is","fn"],["(","pnc"],["snapZero","fn"],["(","pnc"],["-","op"],["0","num"],["), ","pnc"],["0","num"],["), ","pnc"],["true","lit"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":99,"nl":102,"r":[[" ",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["formatReal","fn"],["(","pnc"],["1e12","num"],["), ","pnc"],["\"1e12\"","str"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":100,"nl":103,"r":[[" ",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["formatReal","fn"],["(","pnc"],["2.5e-7","num"],["), ","pnc"],["\"2.5e-7\"","str"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":101,"nl":104,"r":[[" ",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["formatReal","fn"],["(","pnc"],["-","op"],["0.000001","num"],[", ","pnc"],["2","num"],["), ","pnc"],["\"0\"","str"],[");","pnc"]]]}
+{"t":"hunk_header","oldStart":105,"oldCount":11,"newStart":108,"newCount":11,"rowCount":11}
+{"t":"row","k":"ctx","ol":105,"nl":108,"r":[[" ",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["main","fn"],["([], ","pnc"],["missing"],["), ","pnc"],["2","num"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":106,"nl":109,"r":[[" ",["    "],["const ","kw"],["unknown ","ty"],["= ","op"],["captureIo","fn"],["();","pnc"]]]}
+{"t":"row","k":"ctx","ol":107,"nl":110,"r":[[" ",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["main","fn"],["([","pnc"],["\"--bogus\"","str"],["], ","pnc"],["unknown","ty"],["), ","pnc"],["2","num"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":108,"nl":111,"r":[[" ",["    "],["const ","kw"],["ok "],["= ","op"],["captureIo","fn"],["();","pnc"]]]}
+{"t":"row","k":"mod","ol":109,"nl":112,"r":[[" ",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["main","fn"],["([","pnc"],["\"","str"]],["-",["tau\", \"/\", \"2"]],["+",["(1+i)*(1-i)","str"]],[" ",["\"","str"],["],","pnc"],[" ok"],["), ","pnc"],["0","num"],[");","pnc"]]]}
+{"t":"row","k":"mod","ol":110,"nl":113,"r":[[" ",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["ok"],[".","pnc"],["out"],[", ","pnc"],["\"","str"]],["-",["3.141592654"]],["+",["2","str"]],[" ",["\\n\"","str"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":111,"nl":114,"r":[[" ",["    "],["const ","kw"],["bad "],["= ","op"],["captureIo","fn"],["();","pnc"]]]}
+{"t":"row","k":"mod","ol":112,"nl":115,"r":[[" ",["    assert"],[".","pnc"],["equal","fn"],["(","pnc"],["main","fn"],["([","pnc"],["\"","str"]],["-",["sqrt(-1"]],["+",["ln(0","str"]],[" ",[")\"","str"],["],","pnc"],[" bad"],["), ","pnc"],["1","num"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":113,"nl":116,"r":[[" ",["    assert"],[".","pnc"],["match","fn"],["(","pnc"],["bad"],[".","pnc"],["err"],[", ","pnc"],["/","op"],["error"],["\\[","pnc"],["col "],["1","num"],["\\]","pnc"],["/","op"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":114,"nl":117,"r":[[" ",["  "],["});","pnc"]]]}
+{"t":"row","k":"ctx","ol":115,"nl":118,"r":[[" ",["});","pnc"]]]}
+{"t":"file_footer","path":"javascript/calcus.test.js","counts":{"adds":12,"dels":9,"mods":19,"movs":3}}

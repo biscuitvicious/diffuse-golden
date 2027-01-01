@@ -1,0 +1,748 @@
+=== javascript/Makefile ===
+@@ -12,9 +12,9 @@
+   12   12  │unit:
+   13   13  │\t$(NODE) --test calcus.test.js
+   14   14  │
+   15   15  │acceptance:
+   16   16 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-3][+4] -- $(SCRIPT)
+   17   17  │
+   18   18  │test: lint unit acceptance
+   19   19  │
+   20   20  │clean:
+
+=== javascript/README.md ===
+@@ -4,11 +4,11 @@
+    4    4  │standard library (no TypeScript build step, no third-party dependencies).
+    5    5  │
+    6    6  │## Current stage
+    7    7  │
+    8      -│Stage 3 — explicit frozen AST, right-associative exponentiation (`^`),
+    9      -│constants (`pi`, `e`, `tau`), and real-valued built-in functions with arity
+   10      -│and domain validation.
+         8 +│Stage 4 — `Complex` scalar type with ES2022 private `#re`/`#im` fields,
+         9 +│imaginary literals (`3i`, `i`), complex extensions for `sqrt`/`exp`/`ln`/
+        10 +│`log10`/`pow`, and `conj`/`re`/`im`/`arg`.
+   11   11  │
+   12   12  │## Usage
+   13   13  │
+   14   14  │```sh
+
+=== javascript/calcus.js ===
+@@ -1,11 +1,11 @@
+    1    1  │#!/usr/bin/env node
+    2    2  │/**
+    3    3 ~│ * @file calcus — command-line [-arithmetic][+scientific] expression calculator (Stage [-3][+4]).
+    4    4  │ *
+    5      -│ * Introduces frozen AST node factories, right-associative exponentiation,
+    6      -│ * mathematical constants (`pi`, `e`, `tau`), and a `Map`-backed built-in
+    7      -│ * function dispatch table.
+         5 +│ * Replaces scalar real evaluation with an immutable `Complex` value class
+         6 +│ * backed by ES2022 private `#re`/`#im` fields, supporting imaginary literals
+         7 +│ * (`3i`, `i`) and principal-branch complex operations.
+    8    8  │ */
+    9    9  │
+   10   10  │import path from "node:path";
+   11   11  │import { fileURLToPath } from "node:url";
+@@ -15,8 +15,9 @@
+   15   15  │
+   16   16  │/** Frozen token-kind enumeration for lexical analysis. */
+   17   17  │export const TokenKind = Object.freeze({
+   18   18  │  NUMBER: "number",
+        19 +│  IMAG: "imag",
+   19   20  │  IDENT: "ident",
+   20   21  │  PLUS: "plus",
+   21   22  │  MINUS: "minus",
+   22   23  │  STAR: "star",
+@@ -68,8 +69,220 @@
+   68   69  │      : `error: ${this.message}`;
+   69   70  │  }
+   70   71  │}
+   71   72  │
+        73 +│/**
+        74 +│ * Eliminates `-0` and residual floating-point noise below `ZERO_SNAP`.
+        75 +│ *
+        76 +│ * @param {number} x
+        77 +│ * @returns {number}
+        78 +│ */
+        79 +│export function snapZero(x) {
+        80 +│  return Math.abs(x) < ZERO_SNAP ? 0 : x;
+        81 +│}
+        82 +│
+        83 +│/**
+        84 +│ * Ensures `value` is finite, otherwise throws a `CalcError`.
+        85 +│ *
+        86 +│ * @param {number} value
+        87 +│ * @param {number | null} [col=null]
+        88 +│ * @returns {number}
+        89 +│ */
+        90 +│export function requireFinite(value, col = null) {
+        91 +│  if (!Number.isFinite(value)) {
+        92 +│    throw new CalcError("non-finite result", col);
+        93 +│  }
+        94 +│  return value;
+        95 +│}
+        96 +│
+        97 +│/**
+        98 +│ * Rounds half away from zero (unlike `Math.round`, which rounds `-0.5` to `0`).
+        99 +│ *
+       100 +│ * @param {number} x
+       101 +│ * @returns {number}
+       102 +│ */
+       103 +│function roundHalfAway(x) {
+       104 +│  return x >= 0 ? Math.floor(x + 0.5) : Math.ceil(x - 0.5);
+       105 +│}
+       106 +│
+       107 +│/**
+       108 +│ * Immutable complex number using ES2022 private fields.
+       109 +│ */
+       110 +│export class Complex {
+       111 +│  /** @type {number} */
+       112 +│  #re;
+       113 +│  /** @type {number} */
+       114 +│  #im;
+       115 +│
+       116 +│  /**
+       117 +│   * @param {number} re Real component.
+       118 +│   * @param {number} [im=0] Imaginary component.
+       119 +│   */
+       120 +│  constructor(re, im = 0) {
+       121 +│    this.#re = re;
+       122 +│    this.#im = im;
+       123 +│  }
+       124 +│
+       125 +│  /** @param {number} re */
+       126 +│  static real(re) {
+       127 +│    return new Complex(re, 0);
+       128 +│  }
+       129 +│
+       130 +│  /** @param {number} im */
+       131 +│  static imag(im) {
+       132 +│    return new Complex(0, im);
+       133 +│  }
+       134 +│
+       135 +│  /**
+       136 +│   * Constructs a finite complex number, throwing on NaN/Infinity.
+       137 +│   *
+       138 +│   * @param {number} re
+       139 +│   * @param {number} im
+       140 +│   * @param {number | null} [col=null]
+       141 +│   * @returns {Complex}
+       142 +│   */
+       143 +│  static from(re, im, col = null) {
+       144 +│    const r = requireFinite(re, col);
+       145 +│    const i = requireFinite(im, col);
+       146 +│    return new Complex(r === 0 ? 0 : r, i === 0 ? 0 : i);
+       147 +│  }
+       148 +│
+       149 +│  /** @returns {number} */
+       150 +│  get re() {
+       151 +│    return this.#re;
+       152 +│  }
+       153 +│
+       154 +│  /** @returns {number} */
+       155 +│  get im() {
+       156 +│    return this.#im;
+       157 +│  }
+       158 +│
+       159 +│  /** @returns {boolean} */
+       160 +│  get isReal() {
+       161 +│    return Math.abs(this.#im) < ZERO_SNAP;
+       162 +│  }
+       163 +│
+       164 +│  /** @returns {number} */
+       165 +│  get modulus() {
+       166 +│    return Math.hypot(this.#re, this.#im);
+       167 +│  }
+       168 +│
+       169 +│  /**
+       170 +│   * Extracts the real component, throwing if the imaginary part is non-zero.
+       171 +│   *
+       172 +│   * @param {string} context
+       173 +│   * @param {number | null} [col=null]
+       174 +│   * @returns {number}
+       175 +│   */
+       176 +│  requireReal(context, col = null) {
+       177 +│    if (!this.isReal) {
+       178 +│      throw new CalcError(`${context} requires a real value`, col);
+       179 +│    }
+       180 +│    return this.#re;
+       181 +│  }
+       182 +│
+       183 +│  /** @param {Complex} rhs @param {number | null} [col=null] */
+       184 +│  add(rhs, col = null) {
+       185 +│    return Complex.from(this.#re + rhs.#re, this.#im + rhs.#im, col);
+       186 +│  }
+       187 +│
+       188 +│  /** @param {Complex} rhs @param {number | null} [col=null] */
+       189 +│  sub(rhs, col = null) {
+       190 +│    return Complex.from(this.#re - rhs.#re, this.#im - rhs.#im, col);
+       191 +│  }
+       192 +│
+       193 +│  /** @param {Complex} rhs @param {number | null} [col=null] */
+       194 +│  mul(rhs, col = null) {
+       195 +│    return Complex.from(
+       196 +│      this.#re * rhs.#re - this.#im * rhs.#im,
+       197 +│      this.#re * rhs.#im + this.#im * rhs.#re,
+       198 +│      col,
+       199 +│    );
+       200 +│  }
+       201 +│
+       202 +│  /** @param {Complex} rhs @param {number | null} [col=null] */
+       203 +│  div(rhs, col = null) {
+       204 +│    const denom = rhs.#re * rhs.#re + rhs.#im * rhs.#im;
+       205 +│    if (denom === 0) {
+       206 +│      throw new CalcError("division by zero", col);
+       207 +│    }
+       208 +│    return Complex.from(
+       209 +│      (this.#re * rhs.#re + this.#im * rhs.#im) / denom,
+       210 +│      (this.#im * rhs.#re - this.#re * rhs.#im) / denom,
+       211 +│      col,
+       212 +│    );
+       213 +│  }
+       214 +│
+       215 +│  /** @param {number | null} [col=null] */
+       216 +│  neg(col = null) {
+       217 +│    return Complex.from(-this.#re, -this.#im, col);
+       218 +│  }
+       219 +│
+       220 +│  /** @param {number | null} [col=null] */
+       221 +│  conj(col = null) {
+       222 +│    return Complex.from(this.#re, -this.#im, col);
+       223 +│  }
+       224 +│
+       225 +│  /** @param {number | null} [col=null] */
+       226 +│  arg(col = null) {
+       227 +│    return requireFinite(Math.atan2(this.#im, this.#re), col);
+       228 +│  }
+       229 +│
+       230 +│  /** @param {number | null} [col=null] */
+       231 +│  sqrt(col = null) {
+       232 +│    if (this.isReal && this.#re >= 0) {
+       233 +│      return Complex.from(Math.sqrt(this.#re), 0, col);
+       234 +│    }
+       235 +│    const r = this.modulus;
+       236 +│    const re = Math.sqrt(Math.max(0, (r + this.#re) / 2));
+       237 +│    const imMag = Math.sqrt(Math.max(0, (r - this.#re) / 2));
+       238 +│    return Complex.from(re, this.#im < 0 ? -imMag : imMag, col);
+       239 +│  }
+       240 +│
+       241 +│  /** @param {number | null} [col=null] */
+       242 +│  exp(col = null) {
+       243 +│    const mag = Math.exp(this.#re);
+       244 +│    return Complex.from(mag * Math.cos(this.#im), mag * Math.sin(this.#im), col);
+       245 +│  }
+       246 +│
+       247 +│  /** @param {number | null} [col=null] */
+       248 +│  ln(col = null) {
+       249 +│    const r = this.modulus;
+       250 +│    if (r === 0) {
+       251 +│      throw new CalcError("ln domain error (argument is 0)", col);
+       252 +│    }
+       253 +│    return Complex.from(Math.log(r), Math.atan2(this.#im, this.#re), col);
+       254 +│  }
+       255 +│
+       256 +│  /** @param {number | null} [col=null] */
+       257 +│  log10(col = null) {
+       258 +│    if (this.modulus === 0) {
+       259 +│      throw new CalcError("log10 domain error (argument is 0)", col);
+       260 +│    }
+       261 +│    return this.ln(col).div(Complex.real(Math.LN10), col);
+       262 +│  }
+       263 +│
+       264 +│  /** @param {Complex} exp @param {number | null} [col=null] */
+       265 +│  pow(exp, col = null) {
+       266 +│    if (this.modulus === 0) {
+       267 +│      if (exp.isReal && exp.#re === 0) {
+       268 +│        return Complex.real(1);
+       269 +│      }
+       270 +│      if (exp.#re < 0 || (exp.#re === 0 && !exp.isReal)) {
+       271 +│        throw new CalcError("0 cannot be raised to this exponent", col);
+       272 +│      }
+       273 +│      return Complex.real(0);
+       274 +│    }
+       275 +│    if (this.isReal && exp.isReal && this.#re > 0) {
+       276 +│      return Complex.from(this.#re ** exp.#re, 0, col);
+       277 +│    }
+       278 +│    if (this.isReal && exp.isReal && Number.isInteger(exp.#re)) {
+       279 +│      return Complex.from(this.#re ** exp.#re, 0, col);
+       280 +│    }
+       281 +│    return this.ln(col).mul(exp, col).exp(col);
+       282 +│  }
+       283 +│}
+       284 +│
+   72  285  │const WS_RE = /[ \\t\\n\\r]+/y;
+   73  286  │const NUMBER_RE = /(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?/y;
+   74  287  │const IDENT_RE = /[A-Za-z_][A-Za-z0-9_]*/y;
+   75  288  │
+@@ -104,14 +317,23 @@
+  104  317  │
+  105  318  │    NUMBER_RE.lastIndex = index;
+  106  319  │    const numMatch = NUMBER_RE.exec(source);
+  107  320  │    if (numMatch) {
+  108  321 ~│      [-const][+let] text = numMatch[0];
+  109  322  │      const value = Number(text);
+  110  323  │      if (!Number.isFinite(value)) {
+  111  324  │        throw new CalcError("number literal out of range", col);
+  112  325  │      }
+  113  326  │      index = NUMBER_RE.lastIndex;
+       327 +│      if (source[index] === "i") {
+       328 +│        const next = source[index + 1];
+       329 +│        if (next === undefined || !/[A-Za-z0-9_]/.test(next)) {
+       330 +│          text += "i";
+       331 +│          index += 1;
+       332 +│          yield Object.freeze({ kind: TokenKind.IMAG, text, value, col });
+       333 +│          continue;
+       334 +│        }
+       335 +│      }
+  114  336  │      yield Object.freeze({ kind: TokenKind.NUMBER, text, value, col });
+  115  337  │      continue;
+  116  338  │    }
+  117  339  │
+@@ -146,66 +368,8 @@
+  146  368  │    col: byteColumn(source, source.length),
+  147  369  │  });
+  148  370  │}
+  149  371  │
+  150      -│/**
+  151      -│ * Eliminates `-0` and residual floating-point noise below `ZERO_SNAP`.
+  152      -│ *
+  153      -│ * @param {number} x
+  154      -│ * @returns {number}
+  155      -│ */
+  156      -│export function snapZero(x) {
+  157      -│  return Math.abs(x) < ZERO_SNAP ? 0 : x;
+  158      -│}
+  159      -│
+  160      -│/**
+  161      -│ * Ensures `value` is finite, otherwise throws a `CalcError`.
+  162      -│ *
+  163      -│ * @param {number} value
+  164      -│ * @param {number | null} [col=null]
+  165      -│ * @returns {number}
+  166      -│ */
+  167      -│export function requireFinite(value, col = null) {
+  168      -│  if (!Number.isFinite(value)) {
+  169      -│    throw new CalcError("non-finite result", col);
+  170      -│  }
+  171      -│  return value;
+  172      -│}
+  173      -│
+  174      -│/**
+  175      -│ * Rounds half away from zero (unlike `Math.round`, which rounds `-0.5` to `0`).
+  176      -│ *
+  177      -│ * @param {number} x
+  178      -│ * @returns {number}
+  179      -│ */
+  180      -│function roundHalfAway(x) {
+  181      -│  return x >= 0 ? Math.floor(x + 0.5) : Math.ceil(x - 0.5);
+  182      -│}
+  183      -│
+  184      -│/**
+  185      -│ * Raises real `base` to real `exp` with Stage 3 domain checks (`0^0 = 1`).
+  186      -│ *
+  187      -│ * @param {number} base
+  188      -│ * @param {number} exp
+  189      -│ * @param {number} col
+  190      -│ * @returns {number}
+  191      -│ */
+  192      -│function powReal(base, exp, col) {
+  193      -│  if (base === 0) {
+  194      -│    if (exp === 0) {
+  195      -│      return 1;
+  196      -│    }
+  197      -│    if (exp < 0) {
+  198      -│      throw new CalcError("0 cannot be raised to a negative power", col);
+  199      -│    }
+  200      -│    return 0;
+  201      -│  }
+  202      -│  if (base < 0 && !Number.isInteger(exp)) {
+  203      -│    throw new CalcError("negative base with non-integer exponent", col);
+  204      -│  }
+  205      -│  return requireFinite(base ** exp, col);
+  206      -│}
+  207      -│
+  208  372  │/**
+  209  373  │ * Strips trailing zeros and an optional trailing decimal point.
+  210  374  │ *
+  211  375  │ * @param {string} s
+@@ -245,11 +409,43 @@
+  245  409  │  const digits = expStr.slice(eIdx + 2).replace(/^0+/, "") || "0";
+  246  410  │  return `${mantissa}e${sign}${digits}`;
+  247  411  │}
+  248  412  │
+       413 +│/**
+       414 +│ * Formats a complex value according to calcus canonical rules.
+       415 +│ *
+       416 +│ * @param {Complex} value
+       417 +│ * @param {number} [precision=DEFAULT_PRECISION]
+       418 +│ * @returns {string}
+       419 +│ */
+       420 +│export function formatComplex(value, precision = DEFAULT_PRECISION) {
+       421 +│  const re = snapZero(requireFinite(value.re));
+       422 +│  const im = snapZero(requireFinite(value.im));
+       423 +│
+       424 +│  if (im === 0) {
+       425 +│    return formatReal(re, precision);
+       426 +│  }
+       427 +│  if (re === 0) {
+       428 +│    if (Math.abs(im - 1) < ZERO_SNAP) {
+       429 +│      return "i";
+       430 +│    }
+       431 +│    if (Math.abs(im + 1) < ZERO_SNAP) {
+       432 +│      return "-i";
+       433 +│    }
+       434 +│    return `${formatReal(im, precision)}i`;
+       435 +│  }
+       436 +│
+       437 +│  const sign = im > 0 ? "+" : "-";
+       438 +│  const absIm = Math.abs(im);
+       439 +│  const mag =
+       440 +│    Math.abs(absIm - 1) < ZERO_SNAP ? "i" : `${formatReal(absIm, precision)}i`;
+       441 +│  return `${formatReal(re, precision)} ${sign} ${mag}`;
+       442 +│}
+       443 +│
+  249  444  │/** Frozen AST node constructors. */
+  250  445  │export const ast = Object.freeze({
+  251  446  │  number: (value, col) => Object.freeze({ kind: "number", value, col }),
+       447 +│  imag: (value, col) => Object.freeze({ kind: "imag", value, col }),
+  252  448  │  ident: (name, col) => Object.freeze({ kind: "ident", name, col }),
+  253  449  │  unary: (op, operand, col) => Object.freeze({ kind: "unary", op, operand, col }),
+  254  450  │  binary: (op, left, right, col) =>
+  255  451  │    Object.freeze({ kind: "binary", op, left, right, col }),
+@@ -258,66 +454,76 @@
+  258  454  │});
+  259  455  │
+  260  456  │/** Built-in mathematical constants. */
+  261  457  │export const CONSTANTS = new Map([
+  262      -│  ["pi", Math.PI],
+  263      -│  ["e", Math.E],
+  264      -│  ["tau", 2 * Math.PI],
+       458 +│  ["pi", Complex.real(Math.PI)],
+       459 +│  ["e", Complex.real(Math.E)],
+       460 +│  ["tau", Complex.real(2 * Math.PI)],
+       461 +│  ["i", Complex.imag(1)],
+  265  462  │]);
+  266  463  │
+  267  464 ~│/** Built-in real[--valued][+/complex] function dispatch table. */
+  268  465  │export const BUILTINS = new Map([
+       466 +│  ["sqrt", { arity: 1, fn: ([z], col) => z.sqrt(col) }],
+       467 +│  ["abs", { arity: 1, fn: ([z], col) => Complex.from(z.modulus, 0, col) }],
+  269  468  │  [
+  270      -│    "sqrt",
+       469 +│    "floor",
+  271  470  │    {
+  272  471  │      arity: 1,
+  273      -│      fn: ([x], col) => {
+  274      -│        if (x < 0) {
+  275      -│          throw new CalcError("sqrt of negative number", col);
+  276      -│        }
+  277      -│        return requireFinite(Math.sqrt(x), col);
+  278      -│      },
+  279      -│    },
+  280      -│  ],
+  281      -│  ["abs", { arity: 1, fn: ([x], col) => requireFinite(Math.abs(x), col) }],
+  282      -│  ["floor", { arity: 1, fn: ([x], col) => requireFinite(Math.floor(x), col) }],
+  283      -│  ["ceil", { arity: 1, fn: ([x], col) => requireFinite(Math.ceil(x), col) }],
+  284      -│  ["round", { arity: 1, fn: ([x], col) => requireFinite(roundHalfAway(x), col) }],
+  285      -│  [
+  286      -│    "ln",
+  287      -│    {
+  288      -│      arity: 1,
+┌ 289  472 ~│      fn: ([[-x][+z]], col) => [-{][+Complex.from(Math.floor(z.requireReal("floor", col)), 0, col)][>,]
+│ 290      -│        if (x <= 0) {
+│ 291      -│          throw new CalcError("ln domain error (expected > 0)", col);
+│ 292      -│        }
+│ 293      -│        return requireFinite(Math.log(x), col);
+└ 294      -│[-      }][<,]
+  295  473  │    },
+  296  474  │  ],
+  297  475  │  [
+  298      -│    "log10",
+       476 +│    "ceil",
+  299  477  │    {
+  300  478  │      arity: 1,
+  301  479 ~│      fn: ([[-x][+z]], col) => [-{][+Complex.from(Math.ceil(z.requireReal("ceil", col)), 0, col),]
+  302      -│        if (x <= 0) {
+  303      -│          throw new CalcError("log10 domain error (expected > 0)", col);
+  304      -│        }
+  305      -│        return requireFinite(Math.log10(x), col);
+  306  480  │[-  ]    },
+       481 +│  ],
+       482 +│  [
+       483 +│    "round",
+       484 +│    {
+       485 +│      arity: 1,
+       486 +│      fn: ([z], col) =>
+       487 +│        Complex.from(roundHalfAway(z.requireReal("round", col)), 0, col),
+  307  488  │    },
+  308  489  │  ],
+       490 +│  ["ln", { arity: 1, fn: ([z], col) => z.ln(col) }],
+       491 +│  ["log10", { arity: 1, fn: ([z], col) => z.log10(col) }],
+  309  492 ~│  ["exp", { arity: 1, fn: ([[-x][+z]], col) => [-requireFinite][+z.exp]([-Math.exp(x), ]col) }],
+       493 +│  ["conj", { arity: 1, fn: ([z], col) => z.conj(col) }],
+       494 +│  ["re", { arity: 1, fn: ([z], col) => Complex.from(z.re, 0, col) }],
+       495 +│  ["im", { arity: 1, fn: ([z], col) => Complex.from(z.im, 0, col) }],
+       496 +│  ["arg", { arity: 1, fn: ([z], col) => Complex.from(z.arg(col), 0, col) }],
+┌      497 +│[+  ][>[]
+│      498 +│[+    ][>"min",]
+│      499 +│[+    ][>{]
+│      500 +│[+      ][>arity: 2,]
+│ 310  501 ~│[+    ]  [<["min",][- ][<{][- ][<arity: 2,][- ]fn: ([a, b], col) =>[- requireFinite(][<Math.min(a, b),][- ][<col)][- ][<}],]
+│      502 +│        Complex.from(
+│      503 +│[+          ][>Math.min(a][+.requireReal("min", col)][>, b][+.requireReal("min", col)][>),]
+│      504 +│          0,
+│      505 +│[+          ][>col][+,]
+│      506 +│[+        ][>)][+,]
+│      507 +│[+    ][>}][+,]
+└      508 +│[+  ][>],]
+┌      509 +│[+  ][>[]
+│      510 +│[+    ][>"max",]
+│      511 +│[+    ][>{]
+│      512 +│[+      ][>arity: 2,]
+│ 311  513 ~│[+    ]  [<["max",][- ][<{][- ][<arity: 2,][- ]fn: ([a, b], col) =>[- requireFinite(][<Math.max(a, b),][- ][<col)][- ][<}],]
+│      514 +│        Complex.from(
+│      515 +│[+          ][>Math.max(a][+.requireReal("max", col)][>, b][+.requireReal("max", col)][>),]
+│      516 +│          0,
+│      517 +│[+          ][>col][+,]
+│      518 +│[+        ][>)][+,]
+│      519 +│[+    ][>}][+,]
+└      520 +│[+  ][>],]
+  312  521 ~│  ["pow", { arity: 2, fn: ([a, b], col) => [+a.]pow[-Real]([-a, ]b, col) }],
+  313  522  │]);
+  314  523  │
+  315  524  │/**
+  316  525  │ * Recursive-descent AST parser with ES2022 private state.
+  317      -│ *
+  318      -│ * Precedence (lowest to highest): `+`/`-`, `*`/`/`/`%`, unary `+`/`-`,
+  319      -│ * right-associative `^`, primary (number, constant, call, grouping).
+  320  526  │ */
+  321  527  │export class Parser {
+  322  528  │  /** @type {ReadonlyArray<{ kind: string, text: string, value: number, col: number }>} */
+  323  529  │  #tokens;
+@@ -347,9 +553,8 @@
+  347  553  │
+  348  554  │  /**
+  349  555  │   * @param {string} kind
+  350  556  │   * @param {string} message
+  351      -│   * @returns {{ kind: string, text: string, value: number, col: number }}
+  352  557  │   */
+  353  558  │  #expect(kind, message) {
+  354  559  │    const tok = this.#peek();
+  355  560  │    if (tok.kind !== kind) {
+@@ -426,8 +631,12 @@
+  426  631  │    if (tok.kind === TokenKind.NUMBER) {
+  427  632  │      this.#advance();
+  428  633  │      return ast.number(tok.value, tok.col);
+  429  634  │    }
+       635 +│    if (tok.kind === TokenKind.IMAG) {
+       636 +│      this.#advance();
+       637 +│      return ast.imag(tok.value, tok.col);
+       638 +│    }
+  430  639  │    if (tok.kind === TokenKind.IDENT) {
+  431  640  │      this.#advance();
+  432  641  │      if (this.#peek().kind === TokenKind.LPAREN) {
+  433  642  │        return this.#parseCall(tok);
+@@ -446,10 +655,8 @@
+  446  655  │    throw new CalcError("expected expression", tok.col);
+  447  656  │  }
+  448  657  │
+  449  658  │  /**
+  450      -│   * Parses a function call argument list after consuming its identifier.
+  451      -│   *
+  452  659  │   * @param {{ text: string, col: number }} ident
+  453  660  │   * @returns {Readonly<object>}
+  454  661  │   */
+  455  662  │  #parseCall(ident) {
+@@ -467,49 +674,51 @@
+  467  674  │  }
+  468  675  │}
+  469  676  │
+  470  677  │/**
+  471  678 ~│ * Evaluates a Stage [-3][+4] AST node into a finite [-real number][+`Complex` value].
+  472  679  │ *
+  473  680  │ * @param {Readonly<object>} node
+  474  681 ~│ * @returns {[-number][+Complex]}
+  475  682  │ */
+  476  683  │export function evaluate(node) {
+  477  684  │  switch (node.kind) {
+  478  685  │    case "number":
+       686 +│      return Complex.from(node.value, 0, node.col);
+       687 +│    case "imag":
+  479  688 ~│      return [-requireFinite][+Complex.from]([+0, ]node.value, node.col);
+  480  689  │    case "ident": {
+  481  690  │      if (!CONSTANTS.has(node.name)) {
+  482  691  │        throw new CalcError(`unknown identifier '${node.name}'`, node.col);
+  483  692  │      }
+  484  693  │      return CONSTANTS.get(node.name);
+  485  694  │    }
+  486  695  │    case "unary": {
+  487  696  │      const value = evaluate(node.operand);
+  488  697 ~│      return [-requireFinite(]node.op === "-" ? [--value : ]value[-, ][+.neg(]node.col)[+ : value];
+  489  698  │    }
+  490  699  │    case "binary": {
+  491  700  │      const lhs = evaluate(node.left);
+  492  701  │      const rhs = evaluate(node.right);
+  493  702  │      switch (node.op) {
+  494  703  │        case "+":
+  495  704 ~│          return [-requireFinite(lhs + ][+lhs.add(]rhs, node.col);
+  496  705  │        case "-":
+  497  706 ~│          return [-requireFinite(lhs - ][+lhs.sub(]rhs, node.col);
+  498  707  │        case "*":
+  499  708 ~│          return [-requireFinite(lhs * ][+lhs.mul(]rhs, node.col);
+  500  709  │        case "/":
+  501      -│          if (rhs === 0) {
+  502      -│            throw new CalcError("division by zero", node.col);
+  503      -│          }
+  504  710 ~│          return [-requireFinite(lhs / ][+lhs.div(]rhs, node.col);
+  505  711 ~│        case "%":[+ {]
+       712 +│          const a = lhs.requireReal("modulo", node.col);
+       713 +│          const b = rhs.requireReal("modulo", node.col);
+  506  714 ~│          if ([-rhs][+b] === 0) {
+  507  715  │            throw new CalcError("modulo by zero", node.col);
+  508  716  │          }
+  509  717 ~│          return [-requireFinite(lhs % rhs][+Complex.from(a % b, 0], node.col);
+       718 +│        }
+  510  719  │        case "^":
+  511  720 ~│          return [-powReal(]lhs[-, ][+.pow(]rhs, node.col);
+  512  721  │        default:
+  513  722  │          throw new CalcError(`unsupported operator '${node.op}'`, node.col);
+  514  723  │      }
+  515  724  │    }
+@@ -532,12 +741,12 @@
+  532  741  │  }
+  533  742  │}
+  534  743  │
+  535  744  │/**
+  536  745 ~│ * Parses and evaluates a Stage [-3][+4] expression.
+  537  746  │ *
+  538  747 ~│ * @param {string} source[- Input expression string.]
+  539  748 ~│ * @returns {[-number][+Complex]}
+  540  749  │ */
+  541  750  │export function evalExpression(source) {
+  542  751  │  return evaluate(new Parser(tokenize(source)).parse());
+  543  752  │}
+@@ -573,9 +782,9 @@
+  573  782  │ * CLI entry point.
+  574  783  │ *
+  575  784  │ * @param {string[]} [argv=process.argv.slice(2)]
+  576  785  │ * @param {{ stdout?: NodeJS.WritableStream, stderr?: NodeJS.WritableStream }} [io={}]
+  577  786 ~│ * @returns {number}[- Exit status code (`0`, `1`, or `2`).]
+  578  787  │ */
+  579  788  │export function main(argv = process.argv.slice(2), io = {}) {
+  580  789  │  const stdout = io.stdout ?? process.stdout;
+  581  790  │  const stderr = io.stderr ?? process.stderr;
+@@ -587,9 +796,9 @@
+  587  796  │  }
+  588  797  │
+  589  798  │  try {
+  590  799  │    const value = evalExpression(parsed.expr);
+  591  800 ~│    stdout.write(`${format[-Real][+Complex](value)}\\n`);
+  592  801  │    return 0;
+  593  802  │  } catch (err) {
+  594  803  │    if (err instanceof CalcError) {
+  595  804  │      stderr.write(`${err.format()}\\n`);
+
+=== javascript/calcus.test.js ===
+@@ -1,17 +1,19 @@
+    1    1  │/**
+    2    2 ~│ * Complementary unit tests for calcus Stage [-3][+4] (uncovered internal branches).
+    3    3  │ */
+    4    4  │
+    5    5  │import assert from "node:assert/strict";
+    6    6  │import { Writable } from "node:stream";
+    7    7  │import { describe, it } from "node:test";
+    8    8  │
+    9    9  │import {
+   10   10  │  CalcError,
+        11 +│  Complex,
+   11   12  │  byteColumn,
+   12   13  │  evalExpression,
+   13   14  │  evaluate,
+        15 +│  formatComplex,
+   14   16  │  formatReal,
+   15   17  │  main,
+   16   18  │  requireFinite,
+   17   19  │  snapZero,
+@@ -44,43 +46,44 @@
+   44   46  │    },
+   45   47  │  };
+   46   48  │}
+   47   49  │
+   48   50 ~│describe("stage [-3 AST, power, constants, and builtins][+4 complex numbers and formatting]", () => {
+   49   51 ~│  it("computes [-UTF-8 byte columns][+complex branch cuts, powers,] and [-lexical errors][+formatting edge cases]", () => {
+   50      <│    assert.equal(byteColumn("1 + é", 4), 5);
+   51      <│    assert.throws(() => [...tokenize("1e999")], /out of range/);
+        52 +│    assert.equal(formatComplex(Complex.imag(1)), "i");
+        53 +│    assert.equal(formatComplex(Complex.imag(-1)), "-i");
+        54 +│    assert.equal(formatComplex(new Complex(1, -1)), "1 - i");
+        55 +│    assert.equal(formatComplex(new Complex(3, 4)), "3 + 4i");
+        56 +│    assert.equal(formatComplex(new Complex(0, 2.5)), "2.5i");
+        57 +│    assert.equal(formatComplex(new Complex(2, 1e-13)), "2");
+┌  52   58 ~│    assert.[-throws][+equal]([+formatComplex]([-) => ]evalExpression("[-1 + é][+sqrt(-4)]"[+)]), [-(e) => {][+"2i"][>);]
+│  53      -│      return e instanceof CalcError && e.col === 5;
+└  54      -│[-    }][<);]
+   55      -│  });
+   56      -│
+   57      -│  it("evaluates unary vs power precedence and round half away from zero", () => {
+   58      -│    assert.equal(evalExpression("-2^2"), -4);
+   59   59 ~│    assert.equal([+formatComplex(]evalExpression("[+sqrt]([--2)^2"), 4][+3 - 4i)")), "2 - i"]);
+   60      -│    assert.equal(evalExpression("2^3^2"), 512);
+   61   60 ~│    assert.equal([+formatComplex(]evalExpression("0^0"[+)]), [-1][+"1"]);
+   62   61 ~│    assert.equal([+formatComplex(]evalExpression("0^[-5][+3]"[+)]), [-0][+"0"]);
+   63   62 ~│    assert.equal([+formatComplex(]evalExpression("[-round(-0.5)"), -1][+(-2)^3")), "-8"]);
+   64   63 ~│    assert.equal([+formatComplex(]evalExpression("round([+-]0.5)"[+)]), [-1][+"-1"]);
+   65      -│    assert.equal(evalExpression("pow(-2, 3)"), -8);
+   66   64  │  });
+   67   65  │
+   68      -│  it("validates arity, domain, identifiers, and malformed AST nodes", () => {
+        66 +│  it("enforces real-only and domain constraints", () => {
+   69   67 ~│    assert.throws(() => evalExpression("[-1 / 0"), /division by zero][+i % 2"), /requires a real value]/);
+        68 +│    assert.throws(() => evalExpression("floor(i)"), /requires a real value/);
+        69 +│    assert.throws(() => evalExpression("min(1, i)"), /requires a real value/);
+   70   70  │    assert.throws(() => evalExpression("5 % 0"), /modulo by zero/);
+   71   71 ~│    assert.throws(() => evalExpression("[+1 / ]0[-^-2]"), /[-negative power][+division by zero]/);
+   72   72 ~│    assert.throws(() => evalExpression("[-(-2)^0.5"), /non-integer][+0^-1"), /raised to this] exponent/);
+   73   73 ~│    assert.throws(() => evalExpression("[-sqrt(-1)"), /negative number][+0^i"), /raised to this exponent]/);
+   74   74  │    assert.throws(() => evalExpression("ln(0)"), /ln domain error/);
+   75   75 ~│    assert.throws(() => evalExpression("log10([--3][+0])"), /log10 domain error/);
+   76   76  │    assert.throws(() => evalExpression("foo"), /unknown identifier/);
+   77   77  │    assert.throws(() => evalExpression("bar(1)"), /unknown function/);
+   78   78 ~│    assert.throws(() => evalExpression("[-sqrt][+conj]()"), /expects 1 argument/);
+   79   79  │    assert.throws(() => evalExpression("()"), /empty parentheses/);
+   80   80  │    assert.throws(() => evalExpression("min(1, 2"), /expected '\\)'/);
+   81   81  │    assert.throws(() => evalExpression("1 2"), /unexpected token/);
+   82   82  │    assert.throws(() => evalExpression("+"), /expected expression/);
+        83 +│    assert.throws(() => evalExpression("1 + é"), /unexpected character/);
+        84 >│    assert.throws(() => [...tokenize("1e999")], /out of range/);
+        85 >│    assert.throws(() => evaluate({ kind: "bogus", col: 1 }), /invalid AST/);
+   83   86  │    assert.throws(
+   84   87  │      () =>
+   85   88  │        evaluate({
+   86   89  │          kind: "binary",
+@@ -90,12 +93,12 @@
+   90   93  │          col: 2,
+   91   94  │        }),
+   92   95  │      /unsupported operator/,
+   93   96  │    );
+   94      <│    assert.throws(() => evaluate({ kind: "bogus", col: 1 }), /invalid AST/);
+   95   97  │  });
+   96   98  │
+   97   99 ~│  it("[-formats numbers and ]handles [+real formatting helpers and ]CLI exit codes", () => {
+       100 >│    assert.equal(byteColumn("1 + é", 4), 5);
+   98  101  │    assert.equal(Object.is(snapZero(-0), 0), true);
+   99  102  │    assert.equal(formatReal(1e12), "1e12");
+  100  103  │    assert.equal(formatReal(2.5e-7), "2.5e-7");
+  101  104  │    assert.equal(formatReal(-0.000001, 2), "0");
+@@ -105,11 +108,11 @@
+  105  108  │    assert.equal(main([], missing), 2);
+  106  109  │    const unknown = captureIo();
+  107  110  │    assert.equal(main(["--bogus"], unknown), 2);
+  108  111  │    const ok = captureIo();
+  109  112 ~│    assert.equal(main(["[-tau", "/", "2][+(1+i)*(1-i)]"], ok), 0);
+  110  113 ~│    assert.equal(ok.out, "[-3.141592654][+2]\\n");
+  111  114  │    const bad = captureIo();
+  112  115 ~│    assert.equal(main(["[-sqrt(-1][+ln(0])"], bad), 1);
+  113  116  │    assert.match(bad.err, /error\\[col 1\\]/);
+  114  117  │  });
+  115  118  │});
+
