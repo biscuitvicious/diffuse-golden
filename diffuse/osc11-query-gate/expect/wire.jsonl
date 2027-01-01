@@ -77,7 +77,7 @@
 {"t":"row","k":"ctx","ol":344,"nl":346,"r":[[" ",["'","pnc"],["default"],["'/'","chr"],["dark"],["' ","pnc"],["applies deep dark theme"],["; '","pnc"],["light"],["' ","pnc"],["applies high"],["-","op"],["contrast light theme"],[". \\","pnc"]]]}
 {"t":"row","k":"ctx","ol":345,"nl":347,"r":[[" ",["Overrides ","ty"],["the "],["DIFFUSE_THEME ","ty"],["environment variable"],[".","pnc"],["\"","str"]]]}
 {"t":"row","k":"ctx","ol":346,"nl":348,"r":[[" ",["    "],[")]","pnc"]]]}
-{"t":"row","k":"ctx","ol":347,"nl":349,"r":[[" ",["    theme"],[": ","pnc"],["Option","ty"],["<","op"],["String","ty"],[">","op"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":347,"nl":349,"r":[[" ",["    theme"],[": ","pnc"],["Option","ty"],["<","pnc"],["String","ty"],[">,","pnc"]]]}
 {"t":"hunk_header","oldStart":1290,"oldCount":16,"newStart":1292,"newCount":33,"rowCount":33}
 {"t":"row","k":"ctx","ol":1290,"nl":1292}
 {"t":"row","k":"ctx","ol":1291,"nl":1293,"r":[[" ",["/// Resolve the active [","com"],["`","dlm"],["DiffuseTheme","ty"],["`","dlm"],["] from the ","com"],["`","dlm"],["--","op"],["theme"],["`","dlm"],[" CLI flag,","com"]]]}
@@ -89,7 +89,7 @@
 {"t":"row","k":"add","nl":1299,"r":[["+",["/// OSC 11 background query. One-shot modes (","com"],["`","dlm"],["-","op"],["p"],["`","dlm"],[", pipes, redirects) always","com"]]]}
 {"t":"row","k":"add","nl":1300,"r":[["+",["/// resolve without touching the terminal, so no late query response can","com"]]]}
 {"t":"row","k":"add","nl":1301,"r":[["+",["/// leak into the shell as typed input.","com"]]]}
-{"t":"row","k":"mod","ol":1294,"nl":1302,"r":[[" ",["pub fn ","kw"],["resolve_theme","fn"],["(","pnc"],["cli_theme"],[": ","pnc"],["Option","ty"],["<&","op"],["str","ty"],[">","op"]],["+",[",","pnc"],[" interactive"],[": ","pnc"],["bool","ty"]],[" ",[") ","pnc"],["-> ","op"],["DiffuseTheme ","ty"],["{","pnc"]]]}
+{"t":"row","k":"mod","ol":1294,"nl":1302,"r":[[" ",["pub fn ","kw"],["resolve_theme","fn"],["(","pnc"],["cli_theme"],[": ","pnc"],["Option","ty"],["<","pnc"],["&","op"],["str","ty"],[">","pnc"]],["+",[",","pnc"],[" interactive"],[": ","pnc"],["bool","ty"]],[" ",[") ","pnc"],["-> ","op"],["DiffuseTheme ","ty"],["{","pnc"]]]}
 {"t":"row","k":"ctx","ol":1295,"nl":1303,"r":[[" ",["    "],["if let ","kw"],["Some","ty"],["(","pnc"],["name"],[") ","pnc"],["= ","op"],["cli_theme "],["{","pnc"]]]}
 {"t":"row","k":"add","nl":1304,"r":[["+",["        "],["if ","kw"],["name"],[".","pnc"],["trim","fn"],["().","pnc"],["eq_ignore_ascii_case","fn"],["(","pnc"],["\"auto\"","str"],[") {","pnc"]]]}
 {"t":"row","k":"add","nl":1305,"r":[["+",["            "],["return if ","kw"],["interactive "],["{","pnc"]]]}
@@ -332,7 +332,7 @@
 {"t":"row","k":"mod","ol":171,"nl":173,"r":[[" ",["/// ","com"]],["-",["4."]],["+",["modes. The","com"]],[" ",[" OSC 11 dynamic query ","com"]],["-",["sequence with non-blocking 30ms timeout"]],["+",["lives in","com"]]]}
 {"t":"row","k":"add","nl":174,"r":[["+",["/// [","com"],["`","dlm"],["detect_terminal_mode_interactive"],["`","dlm"],["] only.","com"]]]}
 {"t":"row","k":"ctx","ol":172,"nl":175,"r":[[" ",["#[","pnc"],["must_use","att"],["]","pnc"]]]}
-{"t":"row","k":"ctx","ol":173,"nl":176,"r":[[" ",["pub fn ","kw"],["detect_terminal_mode","fn"],["() ","pnc"],["-> ","op"],["Option","ty"],["<","op"],["TerminalMode","ty"],["> ","op"],["{","pnc"]]]}
+{"t":"row","k":"ctx","ol":173,"nl":176,"r":[[" ",["pub fn ","kw"],["detect_terminal_mode","fn"],["() ","pnc"],["-> ","op"],["Option","ty"],["<","pnc"],["TerminalMode","ty"],["> {","pnc"]]]}
 {"t":"row","k":"ctx","ol":174,"nl":177,"r":[[" ",["    "],["if let ","kw"],["Ok","ty"],["(","pnc"],["val"],[") ","pnc"],["= ","op"],["env"],["::","pnc"],["var","fn"],["(","pnc"],["\"DIFFUSE_THEME\"","str"],[") {","pnc"]]]}
 {"t":"row","k":"ctx","ol":175,"nl":178,"r":[[" ",["        "],["match ","kw"],["val"],[".","pnc"],["trim","fn"],["().","pnc"],["to_lowercase","fn"],["().","pnc"],["as_str","fn"],["() {","pnc"]]]}
 {"t":"hunk_header","oldStart":197,"oldCount":6,"newStart":200,"newCount":20,"rowCount":20}
@@ -353,7 +353,7 @@
 {"t":"row","k":"add","nl":214,"r":[["+",["/// the late reply then arrives as shell input — echoed garbage plus","com"]]]}
 {"t":"row","k":"add","nl":215,"r":[["+",["/// phantom typed text (","com"],["`","dlm"],["11","num"],[";","pnc"],["rgb"],[":","pnc"],["...","op"],["`","dlm"],[").","com"]]]}
 {"t":"row","k":"add","nl":216,"r":[["+",["#[","pnc"],["must_use","att"],["]","pnc"]]]}
-{"t":"row","k":"add","nl":217,"r":[["+",["pub fn ","kw"],["detect_terminal_mode_interactive","fn"],["() ","pnc"],["-> ","op"],["Option","ty"],["<","op"],["TerminalMode","ty"],["> ","op"],["{","pnc"]]]}
+{"t":"row","k":"add","nl":217,"r":[["+",["pub fn ","kw"],["detect_terminal_mode_interactive","fn"],["() ","pnc"],["-> ","op"],["Option","ty"],["<","pnc"],["TerminalMode","ty"],["> {","pnc"]]]}
 {"t":"row","k":"mod","ol":201,"nl":218,"r":[[" ",["    "]],["+",["detect_terminal_mode","fn"],["().","pnc"],["or_else","fn"],["(","pnc"]],[" ",["query_terminal_mode_osc11"]],["-",["("]],[" ",[")","pnc"]]]}
 {"t":"row","k":"ctx","ol":202,"nl":219,"r":[[" ",["}","pnc"]]]}
 {"t":"file_footer","path":"crates/diffuse-render/src/theme/detect.rs","counts":{"adds":17,"dels":0,"mods":2,"movs":0}}
@@ -368,7 +368,7 @@
 {"t":"row","k":"add","nl":7,"r":[["+",["/// Serializes the environment-touching tests below: process env is global,","com"]]]}
 {"t":"row","k":"add","nl":8,"r":[["+",["/// so parallel auto-detect tests would otherwise observe each other's","com"]]]}
 {"t":"row","k":"add","nl":9,"r":[["+",["/// ","com"],["`","dlm"],["DIFFUSE_THEME","ty"],["`","dlm"],["/","com"],["`","dlm"],["COLORFGBG","ty"],["`","dlm"],[" values.","com"]]]}
-{"t":"row","k":"add","nl":10,"r":[["+",["static ","kw"],["ENV_MUTEX","ty"],[": ","pnc"],["Mutex","ty"],["<","op"],["()","pnc"],["> = ","op"],["Mutex","ty"],["::","pnc"],["new","fn"],["(());","pnc"]]]}
+{"t":"row","k":"add","nl":10,"r":[["+",["static ","kw"],["ENV_MUTEX","ty"],[": ","pnc"],["Mutex","ty"],["<()> ","pnc"],["= ","op"],["Mutex","ty"],["::","pnc"],["new","fn"],["(());","pnc"]]]}
 {"t":"row","k":"ctx","ol":6,"nl":11}
 {"t":"row","k":"ctx","ol":7,"nl":12,"r":[[" ",["#[","pnc"],["test","att"],["]","pnc"]]]}
 {"t":"row","k":"ctx","ol":8,"nl":13,"r":[[" ",["fn ","kw"],["test_default_theme_token_colors","fn"],["() {","pnc"]]]}
