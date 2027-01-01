@@ -1,0 +1,457 @@
+=== perl/Makefile ===
+@@ -13,9 +13,9 @@
+   13   13  │unit:
+   14   14  │\t$(PERL) t/calcus.t
+   15   15  │
+   16   16  │acceptance:
+   17   17 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-2][+3] -- $(SCRIPT)
+   18   18  │
+   19   19  │test: lint unit acceptance
+   20   20  │
+   21   21  │clean:
+
+=== perl/README.md ===
+@@ -3,17 +3,17 @@
+    3    3  │Standard-library-only Perl 5.40 implementation of `calcus` following `../SPEC.md`.
+    4    4  │
+    5    5  │## Files
+    6    6  │
+    7    7 ~│- `calcus.pl` — Single-file Stage [-2][+3] implementation.
+    8    8  │- `t/calcus.t` — Zero-dependency TAP-compliant unit tests.
+    9    9  │- `Makefile` — Verification targets (`lint`, `unit`, `acceptance`, `test`).
+   10   10  │
+   11   11  │## Current stage
+   12   12  │
+   13      -│Stage 2 — `*`, `/`, `%` (`POSIX::fmod`), parenthesized grouping, recursive-descent
+   14      -│precedence layers (`Calcus::Parser`), and 1-based byte-column span diagnostics
+   15      -│(`Calcus::Error`).
+        13 +│Stage 3 — explicit AST (`Calcus::AST`), right-associative `^`, constants
+        14 +│(`pi`, `e`, `tau`), and real-valued built-in function dispatch table with arity
+        15 +│and domain validation.
+   16   16  │
+   17   17  │## Running tests
+   18   18  │
+   19   19  │```sh
+
+=== perl/calcus.pl ===
+@@ -1,17 +1,18 @@
+    1    1  │#!/usr/bin/env perl
+    2    2  │use v5.40;
+    3    3 ~│use POSIX qw([+ceil floor ]fmod[+ log10]);
+    4    4  │
+    5    5  │=head1 NAME
+    6    6  │
+    7    7 ~│calcus - command-line arithmetic expression calculator (Stage [-2][+3])
+    8    8  │
+    9    9  │=head1 DESCRIPTION
+   10   10  │
+┌  11   11 ~│Stage [-2][+3] implementation [-adding multiplication, division, floating-point modulo,][+refactoring evaluation around an ][>explicit ][+AST,]
+└  12      -│[-parenthesized grouping, ][<explicit ][-recursive-descent precedence layers, and]
+   13      -│1-based byte-column span diagnostics.
+        12 +│right-associative exponentiation (with unary below C<^>), mathematical
+        13 +│constants (C<pi>, C<e>, C<tau>), and real-valued built-in functions dispatched
+        14 +│via a table with arity and domain validation.
+   14   15  │
+   15   16  │=cut
+   16   17  │
+   17   18  │package Calcus::Error;
+@@ -29,17 +30,28 @@
+   29   30  │    }
+   30   31  │    return "error: $self->{message}";
+   31   32  │}
+   32   33  │
+        34 +│package Calcus::AST;
+        35 +│
+        36 +│sub number ($value, $col)      { return { kind => 'number', value => $value, col => $col }; }
+        37 +│sub ident ($name, $col)        { return { kind => 'ident', name => $name, col => $col }; }
+        38 +│sub unary ($op, $operand, $col){ return { kind => 'unary', op => $op, operand => $operand, col => $col }; }
+        39 +│sub binary ($op, $l, $r, $col) { return { kind => 'binary', op => $op, left => $l, right => $r, col => $col }; }
+        40 +│sub call ($name, $args, $col)  { return { kind => 'call', name => $name, args => $args, col => $col }; }
+        41 +│
+   33   42  │package Calcus::Parser;
+   34   43  │
+   35   44  │use constant {
+   36   45  │    TOK_NUMBER => 'number',
+        46 +│    TOK_IDENT  => 'ident',
+   37   47  │    TOK_PLUS   => 'plus',
+   38   48  │    TOK_MINUS  => 'minus',
+   39   49  │    TOK_STAR   => 'star',
+   40   50  │    TOK_SLASH  => 'slash',
+   41   51  │    TOK_MOD    => 'mod',
+        52 +│    TOK_CARET  => 'caret',
+        53 +│    TOK_COMMA  => 'comma',
+   42   54  │    TOK_LPAREN => 'lparen',
+   43   55  │    TOK_RPAREN => 'rparen',
+   44   56  │    TOK_EOF    => 'eof',
+   45   57  │};
+@@ -58,86 +70,97 @@
+   58   70  │    return $tok;
+   59   71  │}
+   60   72  │
+   61   73  │sub parse_expr ($self) {
+   62   74 ~│    my [-$acc = Calcus::require_finite(][+$left = ]$self->parse_term()[-)];
+   63   75  │    while (true) {
+   64   76  │        my $tok = $self->peek();
+   65   77 ~│        if ($tok->{kind} eq TOK_PLUS[+ || $tok->{kind} eq TOK_MINUS]) {
+   66   78  │            $self->advance();
+   67      -│            my $rhs = $self->parse_term();
+   68      -│            $acc = Calcus::require_finite($acc + $rhs, $tok->{col});
+   69      -│        } elsif ($tok->{kind} eq TOK_MINUS) {
+   70      -│            $self->advance();
+   71   79 ~│            my [-$rhs][+$right] = $self->parse_term();
+   72      -│            $acc = Calcus::require_finite($acc - $rhs, $tok->{col});
+        80 +│            $left = Calcus::AST::binary($tok->{text}, $left, $right, $tok->{col});
+   73   81  │        } else {
+   74   82  │            last;
+   75   83  │        }
+   76   84  │    }
+   77   85 ~│    return [-$acc][+$left];
+   78   86  │}
+   79   87  │
+   80   88  │sub parse_term ($self) {
+   81   89 ~│    my [-$acc = Calcus::require_finite(][+$left = ]$self->parse_unary()[-)];
+   82   90  │    while (true) {
+   83   91  │        my $tok = $self->peek();
+   84   92 ~│        if ($tok->{kind} eq TOK_STAR[+ || $tok->{kind} eq TOK_SLASH || $tok->{kind} eq TOK_MOD]) {
+   85   93  │            $self->advance();
+   86      -│            my $rhs = $self->parse_unary();
+   87      -│            $acc = Calcus::require_finite($acc * $rhs, $tok->{col});
+   88      -│        } elsif ($tok->{kind} eq TOK_SLASH) {
+   89      -│            $self->advance();
+   90      -│            my $rhs = $self->parse_unary();
+   91      -│            if ($rhs == 0.0) {
+   92      -│                die Calcus::Error->new('division by zero', $tok->{col});
+   93      -│            }
+   94      -│            $acc = Calcus::require_finite($acc / $rhs, $tok->{col});
+   95      -│        } elsif ($tok->{kind} eq TOK_MOD) {
+   96      -│            $self->advance();
+   97   94 ~│            my [-$rhs][+$right] = $self->parse_unary();
+   98      -│            if ($rhs == 0.0) {
+   99      -│                die Calcus::Error->new('modulo by zero', $tok->{col});
+  100      -│            }
+  101      -│            $acc = Calcus::require_finite(POSIX::fmod($acc, $rhs), $tok->{col});
+        95 +│            $left = Calcus::AST::binary($tok->{text}, $left, $right, $tok->{col});
+  102   96  │        } else {
+  103   97  │            last;
+  104   98  │        }
+  105   99  │    }
+  106  100 ~│    return [-$acc][+$left];
+  107  101  │}
+  108  102  │
+  109  103  │sub parse_unary ($self) {
+  110  104  │    my $tok = $self->peek();
+  111  105 ~│    if ($tok->{kind} eq TOK_PLUS[+ || $tok->{kind} eq TOK_MINUS]) {
+  112  106  │        $self->advance();
+       107 +│        my $operand = $self->parse_unary();
+       108 +│        return Calcus::AST::unary($tok->{text}, $operand, $tok->{col});
+       109 +│    }
+  113  110 ~│[-    ]    return $self->parse_[-unary][+power]();
+  114  111  │[-    ]}
+       112 +│
+       113 +│sub parse_power ($self) {
+       114 +│    my $base = $self->parse_primary();
+       115 +│    my $tok = $self->peek();
+  115  116 ~│    if ($tok->{kind} eq TOK_[-MINUS][+CARET]) {
+  116  117  │        $self->advance();
+  117  118 ~│        [-return -][+my $exp = ]$self->parse_unary();
+       119 +│        return Calcus::AST::binary('^', $base, $exp, $tok->{col});
+  118  120  │    }
+  119  121 ~│    return [-$self->parse_primary()][+$base];
+  120  122  │}
+  121  123  │
+  122  124  │sub parse_primary ($self) {
+  123  125  │    my $tok = $self->peek();
+  124  126  │    if ($tok->{kind} eq TOK_NUMBER) {
+  125  127  │        $self->advance();
+  126  128 ~│        return [+Calcus::AST::number(]$tok->{value}[+, $tok->{col})];
+       129 +│    }
+       130 +│    if ($tok->{kind} eq TOK_IDENT) {
+       131 +│        $self->advance();
+       132 +│        if ($self->peek()->{kind} eq TOK_LPAREN) {
+       133 +│            $self->advance();
+       134 +│            my @args;
+       135 +│            if ($self->peek()->{kind} ne TOK_RPAREN) {
+       136 +│                push @args, $self->parse_expr();
+       137 +│                while ($self->peek()->{kind} eq TOK_COMMA) {
+       138 +│                    $self->advance();
+       139 +│                    push @args, $self->parse_expr();
+       140 +│                }
+       141 +│            }
+       142 +│            my $close = $self->peek();
+       143 +│            if ($close->{kind} ne TOK_RPAREN) {
+       144 +│                die Calcus::Error->new("expected ')'", $close->{col});
+       145 +│            }
+       146 +│            $self->advance();
+       147 +│            return Calcus::AST::call($tok->{text}, \\@args, $tok->{col});
+       148 +│        }
+       149 +│        return Calcus::AST::ident($tok->{text}, $tok->{col});
+  127  150  │    }
+  128  151  │    if ($tok->{kind} eq TOK_LPAREN) {
+  129  152  │        $self->advance();
+  130  153  │        if ($self->peek()->{kind} eq TOK_RPAREN) {
+  131  154  │            die Calcus::Error->new('empty parentheses', $tok->{col});
+  132  155  │        }
+  133  156 ~│        my [-$val][+$node] = $self->parse_expr();
+  134  157  │        my $close = $self->peek();
+  135  158  │        if ($close->{kind} ne TOK_RPAREN) {
+  136  159  │            die Calcus::Error->new("expected ')'", $close->{col});
+  137  160  │        }
+  138  161  │        $self->advance();
+  139  162 ~│        return [-$val][+$node];
+  140  163  │    }
+  141  164  │    if ($tok->{kind} eq TOK_EOF) {
+  142  165  │        die Calcus::Error->new('expected expression', $tok->{col});
+  143  166  │    }
+@@ -150,20 +173,30 @@
+  150  173  │    ZERO_SNAP         => 1e-12,
+  151  174  │    DEFAULT_PRECISION => 9,
+  152  175  │    POS_INF           => 9**9**9,
+  153  176  │    NEG_INF           => -(9**9**9),
+       177 +│    PI                => 3.14159265358979323846,
+       178 +│    EULER             => 2.71828182845904523536,
+  154  179  │};
+  155  180  │
+  156  181  │my %SINGLE_CHAR = (
+  157  182  │    '+' => Calcus::Parser::TOK_PLUS,
+  158  183  │    '-' => Calcus::Parser::TOK_MINUS,
+  159  184  │    '*' => Calcus::Parser::TOK_STAR,
+  160  185  │    '/' => Calcus::Parser::TOK_SLASH,
+  161  186  │    '%' => Calcus::Parser::TOK_MOD,
+       187 +│    '^' => Calcus::Parser::TOK_CARET,
+       188 +│    ',' => Calcus::Parser::TOK_COMMA,
+  162  189  │    '(' => Calcus::Parser::TOK_LPAREN,
+  163  190  │    ')' => Calcus::Parser::TOK_RPAREN,
+  164  191  │);
+  165  192  │
+       193 +│my %CONSTANTS = (
+       194 +│    pi  => PI,
+       195 +│    e   => EULER,
+       196 +│    tau => 2.0 * PI,
+       197 +│);
+       198 +│
+  166  199  │sub is_finite ($x) {
+  167  200  │    return $x == $x && $x != POS_INF && $x != NEG_INF;
+  168  201  │}
+  169  202  │
+@@ -175,8 +208,84 @@
+  175  208  │    die Calcus::Error->new('non-finite result', $col) unless is_finite($x);
+  176  209  │    return $x;
+  177  210  │}
+  178  211  │
+       212 +│sub round_half_away ($x) {
+       213 +│    return $x >= 0.0 ? POSIX::floor($x + 0.5) : POSIX::ceil($x - 0.5);
+       214 +│}
+       215 +│
+       216 +│sub real_pow ($base, $exp, $col) {
+       217 +│    if ($base == 0.0 && $exp == 0.0) {
+       218 +│        return 1.0;
+       219 +│    }
+       220 +│    if ($base == 0.0 && $exp < 0.0) {
+       221 +│        die Calcus::Error->new('zero cannot be raised to a negative power', $col);
+       222 +│    }
+       223 +│    if ($base < 0.0 && $exp != POSIX::floor($exp)) {
+       224 +│        die Calcus::Error->new('negative base raised to non-integer exponent', $col);
+       225 +│    }
+       226 +│    return require_finite($base**$exp, $col);
+       227 +│}
+       228 +│
+       229 +│my %BUILTINS = (
+       230 +│    sqrt => {
+       231 +│        arity => 1,
+       232 +│        fn    => sub ($args, $col) {
+       233 +│            my ($x) = @$args;
+       234 +│            die Calcus::Error->new('sqrt domain error: negative number', $col) if $x < 0.0;
+       235 +│            return sqrt($x);
+       236 +│        },
+       237 +│    },
+       238 +│    abs => {
+       239 +│        arity => 1,
+       240 +│        fn    => sub ($args, $col) { return abs($args->[0]); },
+       241 +│    },
+       242 +│    floor => {
+       243 +│        arity => 1,
+       244 +│        fn    => sub ($args, $col) { return POSIX::floor($args->[0]); },
+       245 +│    },
+       246 +│    ceil => {
+       247 +│        arity => 1,
+       248 +│        fn    => sub ($args, $col) { return POSIX::ceil($args->[0]); },
+       249 +│    },
+       250 +│    round => {
+       251 +│        arity => 1,
+       252 +│        fn    => sub ($args, $col) { return round_half_away($args->[0]); },
+       253 +│    },
+       254 +│    ln => {
+       255 +│        arity => 1,
+       256 +│        fn    => sub ($args, $col) {
+       257 +│            my ($x) = @$args;
+       258 +│            die Calcus::Error->new('ln domain error: non-positive number', $col) if $x <= 0.0;
+       259 +│            return log($x);
+       260 +│        },
+       261 +│    },
+       262 +│    log10 => {
+       263 +│        arity => 1,
+       264 +│        fn    => sub ($args, $col) {
+       265 +│            my ($x) = @$args;
+       266 +│            die Calcus::Error->new('log10 domain error: non-positive number', $col) if $x <= 0.0;
+       267 +│            return POSIX::log10($x);
+       268 +│        },
+       269 +│    },
+       270 +│    exp => {
+       271 +│        arity => 1,
+       272 +│        fn    => sub ($args, $col) { return require_finite(exp($args->[0]), $col); },
+       273 +│    },
+       274 +│    min => {
+       275 +│        arity => 2,
+       276 +│        fn    => sub ($args, $col) { return $args->[0] < $args->[1] ? $args->[0] : $args->[1]; },
+       277 +│    },
+       278 +│    max => {
+       279 +│        arity => 2,
+       280 +│        fn    => sub ($args, $col) { return $args->[0] > $args->[1] ? $args->[0] : $args->[1]; },
+       281 +│    },
+       282 +│    pow => {
+       283 +│        arity => 2,
+       284 +│        fn    => sub ($args, $col) { return real_pow($args->[0], $args->[1], $col); },
+       285 +│    },
+       286 +│);
+       287 +│
+  179  288  │sub byte_column ($source, $char_pos) {
+  180  289  │    my $prefix = substr($source, 0, $char_pos);
+  181  290  │    utf8::encode($prefix) if utf8::is_utf8($prefix);
+  182  291  │    return length($prefix) + 1;
+@@ -227,8 +336,12 @@
+  227  336  │            die Calcus::Error->new('number literal out of range', $col) unless is_finite($val);
+  228  337  │            push @tokens, { kind => Calcus::Parser::TOK_NUMBER, text => $lexeme, value => $val, col => $col };
+  229  338  │            next;
+  230  339  │        }
+       340 +│        if ($source =~ /\\G([A-Za-z_][A-Za-z0-9_]*)/gc) {
+       341 +│            push @tokens, { kind => Calcus::Parser::TOK_IDENT, text => $1, value => 0.0, col => $col };
+       342 +│            next;
+       343 +│        }
+  231  344  │        my $ch = substr($source, $start, 1);
+  232  345  │        if (exists $SINGLE_CHAR{$ch}) {
+  233  346  │            pos($source) = $start + 1;
+  234  347  │            push @tokens, { kind => $SINGLE_CHAR{$ch}, text => $ch, value => 0.0, col => $col };
+@@ -245,17 +358,67 @@
+  245  358  │    };
+  246  359  │    return \\@tokens;
+  247  360  │}
+  248  361  │
+       362 +│sub eval_ast ($node) {
+       363 +│    my $kind = $node->{kind};
+       364 +│    if ($kind eq 'number') {
+       365 +│        return $node->{value};
+       366 +│    }
+       367 +│    if ($kind eq 'ident') {
+       368 +│        my $name = $node->{name};
+       369 +│        if (exists $CONSTANTS{$name}) {
+       370 +│            return $CONSTANTS{$name};
+       371 +│        }
+       372 +│        die Calcus::Error->new("unknown identifier '$name'", $node->{col});
+       373 +│    }
+       374 +│    if ($kind eq 'unary') {
+       375 +│        my $v = eval_ast($node->{operand});
+       376 +│        return $node->{op} eq '-' ? -$v : $v;
+       377 +│    }
+       378 +│    if ($kind eq 'binary') {
+       379 +│        my $l = eval_ast($node->{left});
+       380 +│        my $r = eval_ast($node->{right});
+       381 +│        my $op = $node->{op};
+       382 +│        return require_finite($l + $r, $node->{col}) if $op eq '+';
+       383 +│        return require_finite($l - $r, $node->{col}) if $op eq '-';
+       384 +│        return require_finite($l * $r, $node->{col}) if $op eq '*';
+       385 +│        if ($op eq '/') {
+       386 +│            die Calcus::Error->new('division by zero', $node->{col}) if $r == 0.0;
+       387 +│            return require_finite($l / $r, $node->{col});
+       388 +│        }
+       389 +│        if ($op eq '%') {
+       390 +│            die Calcus::Error->new('modulo by zero', $node->{col}) if $r == 0.0;
+       391 +│            return require_finite(POSIX::fmod($l, $r), $node->{col});
+       392 +│        }
+       393 +│        return real_pow($l, $r, $node->{col}) if $op eq '^';
+       394 +│        die Calcus::Error->new("unsupported operator '$op'", $node->{col});
+       395 +│    }
+       396 +│    if ($kind eq 'call') {
+       397 +│        my $name = $node->{name};
+       398 +│        my $entry = $BUILTINS{$name};
+       399 +│        die Calcus::Error->new("unknown function '$name'", $node->{col}) unless $entry;
+       400 +│        my $got = scalar $node->{args}->@*;
+       401 +│        my $want = $entry->{arity};
+       402 +│        if ($got != $want) {
+       403 +│            my $noun = $want == 1 ? 'argument' : 'arguments';
+       404 +│            die Calcus::Error->new("function '$name' expects $want $noun, got $got", $node->{col});
+       405 +│        }
+       406 +│        my @vals = map { eval_ast($_) } $node->{args}->@*;
+       407 +│        return require_finite($entry->{fn}->(\\@vals, $node->{col}), $node->{col});
+       408 +│    }
+       409 +│    die Calcus::Error->new("invalid AST node '$kind'", $node->{col});
+       410 +│}
+       411 +│
+  249  412  │sub eval_expression ($source) {
+  250  413  │    my $tokens = tokenize($source);
+  251  414  │    my $parser = Calcus::Parser->new($tokens);
+  252  415 ~│    my [-$value][+$ast  ]  = $parser->parse_expr();
+  253  416  │    my $end    = $parser->peek();
+  254  417  │    if ($end->{kind} ne Calcus::Parser::TOK_EOF) {
+  255  418  │        die Calcus::Error->new("unexpected token '$end->{text}'", $end->{col});
+  256  419  │    }
+  257  420 ~│    return require_finite([-$value][+eval_ast($ast)]);
+  258  421  │}
+  259  422  │
+  260  423  │sub main (@argv) {
+  261  424  │    my @parts;
+
+=== perl/t/calcus.t ===
+@@ -33,9 +33,9 @@
+   33   33  │        ok(false, "$name (did not die)");
+   34   34  │    } catch ($err) {
+   35   35  │        my $is_err = ref($err) eq 'Calcus::Error';
+   36   36  │        my $msg_ok = $is_err && $err->message() =~ $pattern;
+   37   37 ~│        my $col_ok = $is_err && [-(](defined($col) ? (defined($err->col()) && $err->col() == $col) : !defined($err->col()))[-)];
+   38   38  │        ok($msg_ok && $col_ok, $name);
+   39   39  │        say "#   got: $err" unless $msg_ok && $col_ok;
+   40   40  │    }
+   41   41  │}
+@@ -46,20 +46,39 @@
+   46   46  │is(Calcus::format_real(1e12), '1e12', 'scientific notation omits + sign');
+   47   47  │is(Calcus::format_real(2.5e-7), '2.5e-7', 'scientific notation strips leading zeros');
+   48   48  │is(Calcus::format_real(3.500, 3), '3.5', 'fixed notation strips trailing zeros');
+   49   49  │
+   50      -│# Span-bearing errors.
+        50 +│# Stage 3 AST & domain error coverage.
+   51   51  │throws_calc_error(sub { Calcus::tokenize('1e999') }, qr/out of range/, 1, 'overflow literal column');
+   52   52 ~│throws_calc_error(sub { Calcus::eval_expression('1 / 0') }, qr/division by zero/, 3, 'division by [-zero column'][+zero']);
+   53   53 ~│throws_calc_error(sub { Calcus::eval_expression('5 % 0') }, qr/modulo by zero/, 3, 'modulo by [-zero column'][+zero']);
+        54 +│throws_calc_error(sub { Calcus::eval_expression('0^-1') }, qr/negative power/, 2, 'zero to negative power');
+        55 +│throws_calc_error(sub { Calcus::eval_expression('(-2)^0.5') }, qr/non-integer exponent/, 5, 'neg base non-int exp');
+        56 +│throws_calc_error(sub { Calcus::eval_expression('sqrt(-1)') }, qr/negative number/, 1, 'sqrt negative');
+        57 +│throws_calc_error(sub { Calcus::eval_expression('ln(0)') }, qr/non-positive/, 1, 'ln zero');
+        58 +│throws_calc_error(sub { Calcus::eval_expression('log10(-2)') }, qr/non-positive/, 1, 'log10 negative');
+        59 +│throws_calc_error(sub { Calcus::eval_expression('foo') }, qr/unknown identifier/, 1, 'unknown ident');
+        60 +│throws_calc_error(sub { Calcus::eval_expression('bar(1)') }, qr/unknown function/, 1, 'unknown func');
+        61 +│throws_calc_error(sub { Calcus::eval_expression('sqrt()') }, qr/expects 1 argument, got 0/, 1, 'arity 1');
+        62 +│throws_calc_error(sub { Calcus::eval_expression('min(1)') }, qr/expects 2 arguments, got 1/, 1, 'arity 2');
+        63 +│throws_calc_error(sub { Calcus::eval_expression('min(1, 2') }, qr/expected '\\)'/, 9, 'missing call rparen');
+   54   64 ~│throws_calc_error(sub { Calcus::eval_expression('()') }, qr/empty parentheses/, 1, 'empty [-parens column'][+parens']);
+   55      -│throws_calc_error(sub { Calcus::eval_expression('(1 + 2') }, qr/expected '\\)'/, 7, 'missing rparen column');
+   56   65 ~│throws_calc_error(sub { Calcus::eval_expression('1 2') }, qr/unexpected token/, 3, 'trailing [-token column'][+token']);
+   57   66 ~│throws_calc_error(sub { Calcus::eval_expression('+') }, qr/expected expression/, 2, 'dangling [-unary plus column'][+unary']);
+   58   67 ~│throws_calc_error(sub { Calcus::eval_expression("1 + \\x{e9}") }, qr/unexpected character/, 5, 'non-ASCII byte [-column'][+col']);
+        68 +│throws_calc_error(sub { Calcus::eval_ast({ kind => 'bogus', col => 1 }) }, qr/invalid AST/, 1, 'invalid AST kind');
+        69 +│throws_calc_error(
+        70 +│    sub {
+        71 +│        Calcus::eval_ast(
+        72 +│            Calcus::AST::binary('&', Calcus::AST::number(1, 1), Calcus::AST::number(2, 3), 2)
+        73 +│        );
+        74 +│    },
+        75 +│    qr/unsupported operator/,
+        76 +│    2,
+        77 +│    'unsupported binary operator',
+        78 +│);
+   59   79  │
+   60   80  │# Non-located error formatting.
+┌  61      -│[-my $unlocated = ][<Calcus::Error->new('non-finite result')][-;]
+└  62   81 ~│is([-$unlocated][>Calcus::Error->new('non-finite result')]->format_message(), 'error: non-finite result', 'unlocated [-error omits [col]')][+error')];
+   63   82  │
+   64   83  │say "1..$count";
+   65   84  │exit($failed == 0 ? 0 : 1);
+

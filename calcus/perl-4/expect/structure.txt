@@ -1,0 +1,566 @@
+=== perl/Makefile ===
+@@ -13,9 +13,9 @@
+   13   13  │unit:
+   14   14  │\t$(PERL) t/calcus.t
+   15   15  │
+   16   16  │acceptance:
+   17   17 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-3][+4] -- $(SCRIPT)
+   18   18  │
+   19   19  │test: lint unit acceptance
+   20   20  │
+   21   21  │clean:
+
+=== perl/README.md ===
+@@ -3,17 +3,17 @@
+    3    3  │Standard-library-only Perl 5.40 implementation of `calcus` following `../SPEC.md`.
+    4    4  │
+    5    5  │## Files
+    6    6  │
+    7    7 ~│- `calcus.pl` — Single-file Stage [-3][+4] implementation.
+    8    8  │- `t/calcus.t` — Zero-dependency TAP-compliant unit tests.
+    9    9  │- `Makefile` — Verification targets (`lint`, `unit`, `acceptance`, `test`).
+   10   10  │
+   11   11  │## Current stage
+   12   12  │
+   13      -│Stage 3 — explicit AST (`Calcus::AST`), right-associative `^`, constants
+   14      -│(`pi`, `e`, `tau`), and real-valued built-in function dispatch table with arity
+   15      -│and domain validation.
+        13 +│Stage 4 — `Calcus::Complex` value type with `-0` normalization and Smith's
+        14 +│scaled division, imaginary literals (`3i`, `i`), complex `sqrt`/`abs`/`exp`/`ln`/
+        15 +│`log10`/`pow`, and `conj`/`re`/`im`/`arg`.
+   16   16  │
+   17   17  │## Running tests
+   18   18  │
+   19   19  │```sh
+
+=== perl/calcus.pl ===
+@@ -3,16 +3,16 @@
+    3    3  │use POSIX qw(ceil floor fmod log10);
+    4    4  │
+    5    5  │=head1 NAME
+    6    6  │
+    7    7 ~│calcus - command-line arithmetic [+and complex ]expression calculator (Stage [-3][+4])
+    8    8  │
+    9    9  │=head1 DESCRIPTION
+   10   10  │
+   11   11 ~│Stage [-3][+4] implementation [-refactoring evaluation around an explicit AST,][+promoting the evaluator scalar type to]
+   12      -│right-associative exponentiation (with unary below C<^>), mathematical
+   13      -│constants (C<pi>, C<e>, C<tau>), and real-valued built-in functions dispatched
+   14      -│via a table with arity and domain validation.
+        12 +│C<Calcus::Complex>, adding imaginary literals (C<3i>, C<i>), complex extensions
+        13 +│for C<sqrt>, C<abs>, C<exp>, C<ln>, C<log10>, and C<^>, plus C<conj>, C<re>,
+        14 +│C<im>, and C<arg>.
+   15   15  │
+   16   16  │=cut
+   17   17  │
+   18   18  │package Calcus::Error;
+@@ -30,20 +30,172 @@
+   30   30  │    }
+   31   31  │    return "error: $self->{message}";
+   32   32  │}
+   33   33  │
+        34 +│package Calcus::Complex;
+        35 +│
+        36 +│sub new ($class, $re, $im = 0.0) {
+        37 +│    my $nr = $re == 0.0 ? 0.0 : $re + 0.0;
+        38 +│    my $ni = $im == 0.0 ? 0.0 : $im + 0.0;
+        39 +│    return bless { re => $nr, im => $ni }, $class;
+        40 +│}
+        41 +│
+        42 +│sub real ($class, $x) { return $class->new($x, 0.0); }
+        43 +│sub imag ($class, $y) { return $class->new(0.0, $y); }
+        44 +│
+        45 +│sub re ($self) { return $self->{re}; }
+        46 +│sub im ($self) { return $self->{im}; }
+        47 +│
+        48 +│sub is_real ($self) {
+        49 +│    return abs($self->{im}) < Calcus::ZERO_SNAP();
+        50 +│}
+        51 +│
+        52 +│sub require_real ($self, $context, $col = undef) {
+        53 +│    if (!$self->is_real()) {
+        54 +│        die Calcus::Error->new("$context requires a real value", $col);
+        55 +│    }
+        56 +│    return $self->{re};
+        57 +│}
+        58 +│
+        59 +│sub modulus ($self) {
+        60 +│    my $ar = abs($self->{re});
+        61 +│    my $ai = abs($self->{im});
+        62 +│    if ($ar > $ai) {
+        63 +│        return 0.0 if $ar == 0.0;
+        64 +│        my $r = $ai / $ar;
+        65 +│        return $ar * sqrt(1.0 + $r * $r);
+        66 +│    }
+        67 +│    return 0.0 if $ai == 0.0;
+        68 +│    my $r = $ar / $ai;
+        69 +│    return $ai * sqrt(1.0 + $r * $r);
+        70 +│}
+        71 +│
+        72 +│sub arg ($self) {
+        73 +│    return atan2($self->{im}, $self->{re});
+        74 +│}
+        75 +│
+        76 +│sub conj ($self) {
+        77 +│    return Calcus::Complex->new($self->{re}, -$self->{im});
+        78 +│}
+        79 +│
+        80 +│sub neg ($self) {
+        81 +│    return Calcus::Complex->new(-$self->{re}, -$self->{im});
+        82 +│}
+        83 +│
+        84 +│sub add ($self, $rhs, $col = undef) {
+        85 +│    return Calcus::require_complex_finite(
+        86 +│        Calcus::Complex->new($self->{re} + $rhs->{re}, $self->{im} + $rhs->{im}),
+        87 +│        $col,
+        88 +│    );
+        89 +│}
+        90 +│
+        91 +│sub sub ($self, $rhs, $col = undef) {
+        92 +│    return Calcus::require_complex_finite(
+        93 +│        Calcus::Complex->new($self->{re} - $rhs->{re}, $self->{im} - $rhs->{im}),
+        94 +│        $col,
+        95 +│    );
+        96 +│}
+        97 +│
+        98 +│sub mul ($self, $rhs, $col = undef) {
+        99 +│    my $re = $self->{re} * $rhs->{re} - $self->{im} * $rhs->{im};
+       100 +│    my $im = $self->{re} * $rhs->{im} + $self->{im} * $rhs->{re};
+       101 +│    return Calcus::require_complex_finite(Calcus::Complex->new($re, $im), $col);
+       102 +│}
+       103 +│
+       104 +│sub div ($self, $rhs, $col = undef) {
+       105 +│    if ($rhs->{re} == 0.0 && $rhs->{im} == 0.0) {
+       106 +│        die Calcus::Error->new('division by zero', $col);
+       107 +│    }
+       108 +│    # Smith's scaled division avoids intermediate overflow/underflow.
+       109 +│    my ($a, $b, $c, $d) = ($self->{re}, $self->{im}, $rhs->{re}, $rhs->{im});
+       110 +│    my ($re, $im);
+       111 +│    if (abs($c) >= abs($d)) {
+       112 +│        my $r = $d / $c;
+       113 +│        my $denom = $c + $d * $r;
+       114 +│        $re = ($a + $b * $r) / $denom;
+       115 +│        $im = ($b - $a * $r) / $denom;
+       116 +│    } else {
+       117 +│        my $r = $c / $d;
+       118 +│        my $denom = $d + $c * $r;
+       119 +│        $re = ($a * $r + $b) / $denom;
+       120 +│        $im = ($b * $r - $a) / $denom;
+       121 +│    }
+       122 +│    return Calcus::require_complex_finite(Calcus::Complex->new($re, $im), $col);
+       123 +│}
+       124 +│
+       125 +│sub c_sqrt ($self, $col = undef) {
+       126 +│    my ($x, $y) = ($self->{re}, $self->{im});
+       127 +│    if ($x == 0.0 && $y == 0.0) {
+       128 +│        return Calcus::Complex->real(0.0);
+       129 +│    }
+       130 +│    my $m = $self->modulus();
+       131 +│    my $re = sqrt(0.5 * ($m + $x));
+       132 +│    my $im_mag = sqrt(0.5 * ($m - $x));
+       133 +│    my $im = $y < 0.0 ? -$im_mag : $im_mag;
+       134 +│    return Calcus::require_complex_finite(Calcus::Complex->new($re, $im), $col);
+       135 +│}
+       136 +│
+       137 +│sub c_exp ($self, $col = undef) {
+       138 +│    my $ea = exp($self->{re});
+       139 +│    return Calcus::require_complex_finite(
+       140 +│        Calcus::Complex->new($ea * cos($self->{im}), $ea * sin($self->{im})),
+       141 +│        $col,
+       142 +│    );
+       143 +│}
+       144 +│
+       145 +│sub c_ln ($self, $col = undef) {
+       146 +│    my $m = $self->modulus();
+       147 +│    if ($m == 0.0) {
+       148 +│        die Calcus::Error->new('ln domain error: zero', $col);
+       149 +│    }
+       150 +│    return Calcus::require_complex_finite(Calcus::Complex->new(log($m), $self->arg()), $col);
+       151 +│}
+       152 +│
+       153 +│sub c_log10 ($self, $col = undef) {
+       154 +│    my $m = $self->modulus();
+       155 +│    if ($m == 0.0) {
+       156 +│        die Calcus::Error->new('log10 domain error: zero', $col);
+       157 +│    }
+       158 +│    my $ln10 = log(10.0);
+       159 +│    return Calcus::require_complex_finite(
+       160 +│        Calcus::Complex->new(log($m) / $ln10, $self->arg() / $ln10),
+       161 +│        $col,
+       162 +│    );
+       163 +│}
+       164 +│
+       165 +│sub c_pow ($self, $exp, $col = undef) {
+       166 +│    if ($self->{re} == 0.0 && $self->{im} == 0.0) {
+       167 +│        if ($exp->{re} == 0.0 && $exp->{im} == 0.0) {
+       168 +│            return Calcus::Complex->real(1.0);
+       169 +│        }
+       170 +│        if ($exp->{re} < 0.0 || abs($exp->{im}) >= Calcus::ZERO_SNAP()) {
+       171 +│            die Calcus::Error->new('zero cannot be raised to this exponent', $col);
+       172 +│        }
+       173 +│        return Calcus::Complex->real(0.0);
+       174 +│    }
+       175 +│    if ($self->is_real() && $exp->is_real()) {
+       176 +│        my ($b, $e) = ($self->{re}, $exp->{re});
+       177 +│        if ($b > 0.0 || $e == POSIX::floor($e)) {
+       178 +│            return Calcus::Complex->real(Calcus::require_finite($b**$e, $col));
+       179 +│        }
+       180 +│    }
+       181 +│    return $self->c_ln($col)->mul($exp, $col)->c_exp($col);
+       182 +│}
+       183 +│
+   34  184  │package Calcus::AST;
+   35  185  │
+   36  186 ~│sub number ($value, $col)      [+ ]{ return { kind => 'number', value => $value, col => $col }; }
+       187 +│sub imag ($value, $col)         { return { kind => 'imag', value => $value, col => $col }; }
+   37  188 ~│sub ident ($name, $col)        [+ ]{ return { kind => 'ident', name => $name, col => $col }; }
+   38  189 ~│sub unary ($op, $operand, $col)[+ ]{ return { kind => 'unary', op => $op, operand => $operand, col => $col }; }
+   39  190 ~│sub binary ($op, $l, $r, $col) [+ ]{ return { kind => 'binary', op => $op, left => $l, right => $r, col => $col }; }
+   40  191 ~│sub call ($name, $args, $col)  [+ ]{ return { kind => 'call', name => $name, args => $args, col => $col }; }
+   41  192  │
+   42  193  │package Calcus::Parser;
+   43  194  │
+   44  195  │use constant {
+   45  196  │    TOK_NUMBER => 'number',
+       197 +│    TOK_IMAG   => 'imag',
+   46  198  │    TOK_IDENT  => 'ident',
+   47  199  │    TOK_PLUS   => 'plus',
+   48  200  │    TOK_MINUS  => 'minus',
+   49  201  │    TOK_STAR   => 'star',
+@@ -126,8 +278,12 @@
+  126  278  │    if ($tok->{kind} eq TOK_NUMBER) {
+  127  279  │        $self->advance();
+  128  280  │        return Calcus::AST::number($tok->{value}, $tok->{col});
+  129  281  │    }
+       282 +│    if ($tok->{kind} eq TOK_IMAG) {
+       283 +│        $self->advance();
+       284 +│        return Calcus::AST::imag($tok->{value}, $tok->{col});
+       285 +│    }
+  130  286  │    if ($tok->{kind} eq TOK_IDENT) {
+  131  287  │        $self->advance();
+  132  288  │        if ($self->peek()->{kind} eq TOK_LPAREN) {
+  133  289  │            $self->advance();
+@@ -190,11 +346,12 @@
+  190  346  │    ')' => Calcus::Parser::TOK_RPAREN,
+  191  347  │);
+  192  348  │
+  193  349  │my %CONSTANTS = (
+  194  350 ~│    pi  => [+Calcus::Complex->real(]PI[+)],
+  195  351 ~│    e   => [+Calcus::Complex->real(]EULER[+)],
+  196  352 ~│    tau => [+Calcus::Complex->real(]2.0 * PI[+)],
+       353 +│    i   => Calcus::Complex->imag(1.0),
+  197  354  │);
+  198  355  │
+  199  356  │sub is_finite ($x) {
+  200  357  │    return $x == $x && $x != POS_INF && $x != NEG_INF;
+@@ -208,81 +365,92 @@
+  208  365  │    die Calcus::Error->new('non-finite result', $col) unless is_finite($x);
+  209  366  │    return $x;
+  210  367  │}
+  211  368  │
+  212      <│sub round_half_away ($x) {
+  213      <│    return $x >= 0.0 ? POSIX::floor($x + 0.5) : POSIX::ceil($x - 0.5);
+  214      <│}
+  215      -│
+  216      -│sub real_pow ($base, $exp, $col) {
+  217      -│    if ($base == 0.0 && $exp == 0.0) {
+       369 +│sub require_complex_finite ($z, $col = undef) {
+       370 +│    require_finite($z->re(), $col);
+       371 +│    require_finite($z->im(), $col);
+  218  372 ~│[-    ]    return [-1.0][+$z];
+  219      -│    }
+  220      -│    if ($base == 0.0 && $exp < 0.0) {
+  221      -│        die Calcus::Error->new('zero cannot be raised to a negative power', $col);
+  222      -│    }
+  223      -│    if ($base < 0.0 && $exp != POSIX::floor($exp)) {
+  224      -│        die Calcus::Error->new('negative base raised to non-integer exponent', $col);
+  225  373  │[-    ]}
+  226      -│    return require_finite($base**$exp, $col);
+  227      -│}
+       374 +│
+       375 >│sub round_half_away ($x) {
+       376 >│    return $x >= 0.0 ? POSIX::floor($x + 0.5) : POSIX::ceil($x - 0.5);
+       377 >│}
+  228  378  │
+  229  379  │my %BUILTINS = (
+  230  380  │    sqrt => {
+  231  381  │        arity => 1,
+  232      -│        fn    => sub ($args, $col) {
+  233      -│            my ($x) = @$args;
+  234      -│            die Calcus::Error->new('sqrt domain error: negative number', $col) if $x < 0.0;
+  235      -│            return sqrt($x);
+  236      -│        },
+       382 +│        fn    => sub ($args, $col) { return $args->[0]->c_sqrt($col); },
+  237  383  │    },
+  238  384  │    abs => {
+  239  385  │        arity => 1,
+  240  386 ~│        fn    => sub ($args, $col) { return [-abs][+Calcus::Complex->real]($args->[0][+->modulus()]); },
+  241  387  │    },
+  242  388  │    floor => {
+  243  389  │        arity => 1,
+  244      -│        fn    => sub ($args, $col) { return POSIX::floor($args->[0]); },
+       390 +│        fn    => sub ($args, $col) {
+       391 +│            return Calcus::Complex->real(POSIX::floor($args->[0]->require_real('floor', $col)));
+       392 +│        },
+  245  393  │    },
+  246  394  │    ceil => {
+  247  395  │        arity => 1,
+  248      -│        fn    => sub ($args, $col) { return POSIX::ceil($args->[0]); },
+       396 +│        fn    => sub ($args, $col) {
+       397 +│            return Calcus::Complex->real(POSIX::ceil($args->[0]->require_real('ceil', $col)));
+       398 +│        },
+  249  399  │    },
+  250  400  │    round => {
+  251  401  │        arity => 1,
+  252      -│        fn    => sub ($args, $col) { return round_half_away($args->[0]); },
+       402 +│        fn    => sub ($args, $col) {
+       403 +│            return Calcus::Complex->real(round_half_away($args->[0]->require_real('round', $col)));
+       404 +│        },
+  253  405  │    },
+  254  406  │    ln => {
+  255  407  │        arity => 1,
+  256      -│        fn    => sub ($args, $col) {
+  257      -│            my ($x) = @$args;
+  258      -│            die Calcus::Error->new('ln domain error: non-positive number', $col) if $x <= 0.0;
+  259      -│            return log($x);
+  260      -│        },
+       408 +│        fn    => sub ($args, $col) { return $args->[0]->c_ln($col); },
+  261  409  │    },
+  262  410  │    log10 => {
+  263  411  │        arity => 1,
+  264      -│        fn    => sub ($args, $col) {
+  265      -│            my ($x) = @$args;
+  266      -│            die Calcus::Error->new('log10 domain error: non-positive number', $col) if $x <= 0.0;
+  267      -│            return POSIX::log10($x);
+  268      -│        },
+       412 +│        fn    => sub ($args, $col) { return $args->[0]->c_log10($col); },
+  269  413  │    },
+  270  414  │    exp => {
+  271  415  │        arity => 1,
+  272  416 ~│        fn    => sub ($args, $col) { return [-require_finite(exp($args->[0]), ][+$args->[0]->c_exp(]$col); },
+       417 +│    },
+       418 +│    conj => {
+       419 +│        arity => 1,
+       420 +│        fn    => sub ($args, $col) { return $args->[0]->conj(); },
+       421 +│    },
+       422 +│    re => {
+       423 +│        arity => 1,
+       424 +│        fn    => sub ($args, $col) { return Calcus::Complex->real($args->[0]->re()); },
+       425 +│    },
+       426 +│    im => {
+       427 +│        arity => 1,
+       428 +│        fn    => sub ($args, $col) { return Calcus::Complex->real($args->[0]->im()); },
+       429 +│    },
+       430 +│    arg => {
+       431 +│        arity => 1,
+       432 +│        fn    => sub ($args, $col) { return Calcus::Complex->real($args->[0]->arg()); },
+  273  433  │    },
+  274  434  │    min => {
+  275  435  │        arity => 2,
+  276      -│        fn    => sub ($args, $col) { return $args->[0] < $args->[1] ? $args->[0] : $args->[1]; },
+       436 +│        fn    => sub ($args, $col) {
+       437 +│            my $a = $args->[0]->require_real('min', $col);
+       438 +│            my $b = $args->[1]->require_real('min', $col);
+       439 +│            return Calcus::Complex->real($a < $b ? $a : $b);
+       440 +│        },
+  277  441  │    },
+  278  442  │    max => {
+  279  443  │        arity => 2,
+  280      -│        fn    => sub ($args, $col) { return $args->[0] > $args->[1] ? $args->[0] : $args->[1]; },
+       444 +│        fn    => sub ($args, $col) {
+       445 +│            my $a = $args->[0]->require_real('max', $col);
+       446 +│            my $b = $args->[1]->require_real('max', $col);
+       447 +│            return Calcus::Complex->real($a > $b ? $a : $b);
+       448 +│        },
+  281  449  │    },
+  282  450  │    pow => {
+  283  451  │        arity => 2,
+  284  452 ~│        fn    => sub ($args, $col) { return [-real_pow($args->[0], ][+$args->[0]->c_pow(]$args->[1], $col); },
+  285  453  │    },
+  286  454  │);
+  287  455  │
+  288  456  │sub byte_column ($source, $char_pos) {
+@@ -318,8 +486,25 @@
+  318  486  │    $digits = '0' if $digits eq '';
+  319  487  │    return "${mantissa}e${sign}${digits}";
+  320  488  │}
+  321  489  │
+       490 +│sub format_complex ($z, $precision = DEFAULT_PRECISION) {
+       491 +│    my $re = snap_zero($z->re());
+       492 +│    my $im = snap_zero($z->im());
+       493 +│    return format_real($re, $precision) if $im == 0.0;
+       494 +│
+       495 +│    if ($re == 0.0) {
+       496 +│        return 'i'  if abs($im - 1.0) < ZERO_SNAP;
+       497 +│        return '-i' if abs($im + 1.0) < ZERO_SNAP;
+       498 +│        return format_real($im, $precision) . 'i';
+       499 +│    }
+       500 +│
+       501 +│    my $sign = $im > 0.0 ? '+' : '-';
+       502 +│    my $aim = abs($im);
+       503 +│    my $mag = abs($aim - 1.0) < ZERO_SNAP ? 'i' : format_real($aim, $precision) . 'i';
+       504 +│    return format_real($re, $precision) . " $sign $mag";
+       505 +│}
+       506 +│
+  322  507  │sub tokenize ($source) {
+  323  508  │    my @tokens;
+  324  509  │    pos($source) = 0;
+  325  510  │    my $len = length($source);
+@@ -329,13 +514,19 @@
+  329  514  │            next;
+  330  515  │        }
+  331  516  │        my $start = pos($source);
+  332  517  │        my $col = byte_column($source, $start);
+  333  518 ~│        if ($source =~ /\\G((?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?)[-/][+(i(?![A-Za-z0-9_]))?/]gc) {
+  334  519 ~│            my [+(]$lexeme[+, $imag_suffix)] = [+(]$1[+, $2)];
+  335  520  │            my $val = 0.0 + $lexeme;
+  336  521  │            die Calcus::Error->new('number literal out of range', $col) unless is_finite($val);
+       522 +│            my $kind = defined($imag_suffix) ? Calcus::Parser::TOK_IMAG : Calcus::Parser::TOK_NUMBER;
+┌ 337  523 ~│            push @tokens, {[- ][<kind][- => Calcus::Parser::TOK_NUMBER, ][<text][- => ][<$lexeme,][- ][<value => $val,][- ][<col][- ][<=> $col][- ][<};]
+│      524 +│[+                ][>kind][+  => $kind,]
+│      525 +│[+                ][>text][+  => defined($imag_suffix) ? "${lexeme}i" : ][>$lexeme,]
+│      526 +│[+                ][>value => $val,]
+│      527 +│[+                ][>col][+   ][>=> $col][+,]
+└      528 +│[+            ][>};]
+  338  529  │            next;
+  339  530  │        }
+  340  531  │        if ($source =~ /\\G([A-Za-z_][A-Za-z0-9_]*)/gc) {
+  341  532  │            push @tokens, { kind => Calcus::Parser::TOK_IDENT, text => $1, value => 0.0, col => $col };
+@@ -361,37 +552,37 @@
+  361  552  │
+  362  553  │sub eval_ast ($node) {
+  363  554  │    my $kind = $node->{kind};
+  364  555  │    if ($kind eq 'number') {
+       556 +│        return Calcus::Complex->real($node->{value});
+       557 +│    }
+       558 +│    if ($kind eq 'imag') {
+  365  559 ~│        return [+Calcus::Complex->imag(]$node->{value}[+)];
+  366  560  │    }
+  367  561  │    if ($kind eq 'ident') {
+  368  562  │        my $name = $node->{name};
+┌ 369      -│        if (exists $CONSTANTS{$name}) {
+│ 370  563 ~│[-    ]        return $CONSTANTS{$name}[-;][+ if exists $CONSTANTS{$name][>}][+;]
+└ 371      -│[-        ][<}]
+  372  564  │        die Calcus::Error->new("unknown identifier '$name'", $node->{col});
+  373  565  │    }
+  374  566  │    if ($kind eq 'unary') {
+  375  567  │        my $v = eval_ast($node->{operand});
+  376  568 ~│        return $node->{op} eq '-' ? [--$v][+$v->neg()] : $v;
+  377  569  │    }
+  378  570  │    if ($kind eq 'binary') {
+  379  571  │        my $l = eval_ast($node->{left});
+  380  572  │        my $r = eval_ast($node->{right});
+  381  573  │        my $op = $node->{op};
+  382  574 ~│        return [-require_finite($l + ][+$l->add(]$r, $node->{col}) if $op eq '+';
+  383  575 ~│        return [-require_finite($l - ][+$l->sub(]$r, $node->{col}) if $op eq '-';
+  384  576 ~│        return [-require_finite($l * ][+$l->mul(]$r, $node->{col}) if $op eq '*';
+  385      -│        if ($op eq '/') {
+  386      -│            die Calcus::Error->new('division by zero', $node->{col}) if $r == 0.0;
+  387      -│            return require_finite($l / $r, $node->{col});
+  388      -│        }
+       577 +│        return $l->div($r, $node->{col}) if $op eq '/';
+  389  578  │        if ($op eq '%') {
+       579 +│            my $a = $l->require_real('%', $node->{col});
+       580 +│            my $b = $r->require_real('%', $node->{col});
+  390  581 ~│            die Calcus::Error->new('modulo by zero', $node->{col}) if [-$r][+$b] == 0.0;
+  391  582 ~│            return [+Calcus::Complex->real(]require_finite(POSIX::fmod([-$l, $r][+$a, $b]), $node->{col}[+)]);
+  392  583  │        }
+  393  584 ~│        return [-real_pow($l, ][+$l->c_pow(]$r, $node->{col}) if $op eq '^';
+  394  585  │        die Calcus::Error->new("unsupported operator '$op'", $node->{col});
+  395  586  │    }
+  396  587  │    if ($kind eq 'call') {
+  397  588  │        my $name = $node->{name};
+@@ -403,9 +594,9 @@
+  403  594  │            my $noun = $want == 1 ? 'argument' : 'arguments';
+  404  595  │            die Calcus::Error->new("function '$name' expects $want $noun, got $got", $node->{col});
+  405  596  │        }
+  406  597  │        my @vals = map { eval_ast($_) } $node->{args}->@*;
+  407  598 ~│        return require[+_complex]_finite($entry->{fn}->(\\@vals, $node->{col}), $node->{col});
+  408  599  │    }
+  409  600  │    die Calcus::Error->new("invalid AST node '$kind'", $node->{col});
+  410  601  │}
+  411  602  │
+@@ -416,9 +607,9 @@
+  416  607  │    my $end    = $parser->peek();
+  417  608  │    if ($end->{kind} ne Calcus::Parser::TOK_EOF) {
+  418  609  │        die Calcus::Error->new("unexpected token '$end->{text}'", $end->{col});
+  419  610  │    }
+  420  611 ~│    return require[+_complex]_finite(eval_ast($ast));
+  421  612  │}
+  422  613  │
+  423  614  │sub main (@argv) {
+  424  615  │    my @parts;
+@@ -443,9 +634,9 @@
+  443  634  │
+  444  635  │    my $expr = join(' ', @parts);
+  445  636  │    try {
+  446  637  │        my $value = eval_expression($expr);
+  447  638 ~│        say format_[-real][+complex]($value);
+  448  639  │        return 0;
+  449  640  │    } catch ($err) {
+  450  641  │        if (ref($err) eq 'Calcus::Error') {
+  451  642  │            say STDERR $err->format_message();
+
+=== perl/t/calcus.t ===
+@@ -39,46 +39,58 @@
+   39   39  │        say "#   got: $err" unless $msg_ok && $col_ok;
+   40   40  │    }
+   41   41  │}
+   42   42  │
+   43   43 ~│# [-Canonical][+Real & complex] formatting[- edge cases].
+   44   44  │is(Calcus::format_real(-0.0), '0', 'negative zero formats as 0');
+   45   45  │is(Calcus::format_real(5e-13), '0', 'below ZERO_SNAP snaps to 0');
+   46   46  │is(Calcus::format_real(1e12), '1e12', 'scientific notation omits + sign');
+   47   47  │is(Calcus::format_real(2.5e-7), '2.5e-7', 'scientific notation strips leading zeros');
+   48   48  │is(Calcus::format_real(3.500, 3), '3.5', 'fixed notation strips trailing zeros');
+        49 +│is(Calcus::format_complex(Calcus::Complex->new(0, 1)), 'i', 'unit imag formats as i');
+        50 +│is(Calcus::format_complex(Calcus::Complex->new(0, -1)), '-i', 'neg unit imag formats as -i');
+        51 +│is(Calcus::format_complex(Calcus::Complex->new(2, -1)), '2 - i', '2 - i formats cleanly');
+        52 +│is(Calcus::format_complex(Calcus::Complex->new(0, 3)), '3i', 'pure imag 3i');
+   49   53  │
+   50      -│# Stage 3 AST & domain error coverage.
+        54 +│# Complex edge branches (Smith scaling, -0 normalization on arg).
+        55 +│my $scaled = Calcus::Complex->new(1, 2)->div(Calcus::Complex->new(1, 3), 1);
+        56 +│is(Calcus::format_complex($scaled, 4), '0.7 - 0.1i', 'Smith division |d| > |c|');
+        57 +│is(Calcus::format_real(Calcus::Complex->new(-1, -0.0)->arg(), 4), '3.1416', 'arg(-1) is +pi');
+        58 +│is(Calcus::Complex->new(0, 0)->modulus(), '0', 'modulus of zero is 0');
+        59 +│is(Calcus::format_complex(Calcus::Complex->new(0, 0)->c_sqrt()), '0', 'sqrt(0) is 0');
+        60 +│
+        61 +│# Error paths.
+   51   62 ~│throws_calc_error(sub { Calcus::tokenize('1e999') }, qr/out of range/, 1, 'overflow [-literal column'][+literal']);
+   52   63 ~│throws_calc_error(sub { Calcus::eval_expression('1 / 0') }, qr/division by zero/, 3, [-'division][+'div] by zero');
+   53   64 ~│throws_calc_error(sub { Calcus::eval_expression('5 % 0') }, qr/modulo by zero/, 3, [-'modulo][+'mod] by zero');
+   54   65 ~│throws_calc_error(sub { Calcus::eval_expression([-'0^-1') }, qr/negative power/, 2, 'zero to negative power');][+'i % 2') }, qr/requires a real value/, 3, 'complex modulo');]
+        66 +│throws_calc_error(sub { Calcus::eval_expression('floor(i)') }, qr/requires a real value/, 1, 'complex floor');
+        67 +│throws_calc_error(sub { Calcus::eval_expression('min(1, i)') }, qr/requires a real value/, 1, 'complex min');
+   55   68 ~│throws_calc_error(sub { Calcus::eval_expression('[-(-2)^0.5') }, qr/non-integer][+0^-1') }, qr/raised to this] exponent/, [-5, 'neg base non-int exp'][+2, '0^-1']);
+   56   69 ~│throws_calc_error(sub { Calcus::eval_expression([-'sqrt(-1)]'[-) }, qr/negative number/, 1, 'sqrt negative');][+0^i') }, qr/raised to this exponent/, 2, '0^i');]
+   57   70 ~│throws_calc_error(sub { Calcus::eval_expression('ln(0)') }, qr/[-non-positive/, 1, 'ln zero'][+ln domain error/, 1, 'ln(0])[-;][+');]
+   58   71 ~│throws_calc_error(sub { Calcus::eval_expression('log10([--2)') }, qr/non-positive][+0)') }, qr/log10 domain error]/, 1, 'log10[- negative'][+(0])[-;][+');]
+   59   72  │throws_calc_error(sub { Calcus::eval_expression('foo') }, qr/unknown identifier/, 1, 'unknown ident');
+   60   73  │throws_calc_error(sub { Calcus::eval_expression('bar(1)') }, qr/unknown function/, 1, 'unknown func');
+   61   74 ~│throws_calc_error(sub { Calcus::eval_expression([-'sqrt][+'conj]()') }, qr/expects 1 argument[-, got 0]/, 1, 'arity 1');
+   62   75 ~│throws_calc_error(sub { Calcus::eval_expression('min(1)') }, qr/expects 2 arguments[-, got 1]/, 1, 'arity 2');
+   63   76 ~│throws_calc_error(sub { Calcus::eval_expression('min(1, 2') }, qr/expected '\\)'/, 9, 'missing [-call ]rparen');
+   64   77  │throws_calc_error(sub { Calcus::eval_expression('()') }, qr/empty parentheses/, 1, 'empty parens');
+   65   78  │throws_calc_error(sub { Calcus::eval_expression('1 2') }, qr/unexpected token/, 3, 'trailing token');
+   66   79  │throws_calc_error(sub { Calcus::eval_expression('+') }, qr/expected expression/, 2, 'dangling unary');
+   67   80 ~│throws_calc_error(sub { Calcus::eval_expression("1 + \\x{e9}") }, qr/unexpected character/, 5, 'non-ASCII [-byte ]col');
+   68   81 ~│throws_calc_error(sub { Calcus::eval_ast({ kind => 'bogus', col => 1 }) }, qr/invalid AST/, 1, [-'invalid AST kind'][+'bad AST']);
+   69   82  │throws_calc_error(
+   70   83  │    sub {
+   71   84  │        Calcus::eval_ast(
+   72   85  │            Calcus::AST::binary('&', Calcus::AST::number(1, 1), Calcus::AST::number(2, 3), 2)
+   73   86  │        );
+   74   87  │    },
+   75   88  │    qr/unsupported operator/,
+   76   89  │    2,
+   77   90 ~│    'unsupported [-binary ]operator',
+   78   91  │);
+   79   92  │
+   80      -│# Non-located error formatting.
+   81   93  │is(Calcus::Error->new('non-finite result')->format_message(), 'error: non-finite result', 'unlocated error');
+   82   94  │
+   83   95  │say "1..$count";
+   84   96  │exit($failed == 0 ? 0 : 1);
+
