@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solstice &mdash; Solar Clock &amp; Daylight Calculator</title>
+  <style>
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      background-color: #f8f5ef;
+      color: #1e293b;
+      margin: 0;
+      padding: 2rem 1.25rem;
+      line-height: 1.5;
+    }
+
+    .shell {
+      max-width: 56rem;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.5rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .daylight-track {
+      height: 0.75rem;
+      background-color: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .daylight-fill {
+      height: 100%;
+      width: var(--pct, 50%);
+      background-color: #f59e0b;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 0.5rem 0.6rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+  </style>
+  <style>.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; }</style>
+</head>
+<body>
+  <div class="shell">
+    <header style="display: flex; align-items: center; gap: 1rem;">
+      <img src="assets/dial.svg" alt="Solstice solar elevation dial" width="64" height="64" style="flex-shrink: 0;">
+      <div>
+        <h1 style="margin: 0; font-size: 1.75rem; color: #0f172a;">Solstice</h1>
+        <p style="margin: 0.25rem 0 0; color: #475569;">Solar clock &amp; daylight calculator</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="card" aria-labelledby="readout-title">
+        <h2 id="readout-title" style="margin: 0 0 0.75rem; font-size: 1.2rem;">Current Daylight Readout</h2>
+        <p id="summary" style="margin: 0 0 0.75rem; color: #334155;">Loading station data&hellip;</p>
+        <div class="daylight-track" aria-hidden="true">
+          <div id="daylight-bar" class="daylight-fill" style="--pct: 54%; background-color: #f59e0b;"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="stations-title">
+        <h2 id="stations-title" style="margin: 0 0 0.75rem; font-size: 1.2rem;">Observatory Stations</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Station</th>
+              <th scope="col">Latitude</th>
+              <th scope="col">Daylight (h)</th>
+            </tr>
+          </thead>
+          <tbody id="station-rows"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer style="margin-top: 1.5rem; font-size: 0.9rem; color: #64748b;">
+      <p style="margin: 0;">Offline solar reference &middot; Solstice Stage 1</p>
+    </footer>
+  </div>
+
+  <script type="application/json" id="station-catalog">
+    [
+      { "id": "meridian", "name": "Meridian", "lat": 51.48, "tz": "UTC" },
+      { "id": "lapalma", "name": "La Palma", "lat": 28.76, "tz": "WET" },
+      { "id": "sutherland", "name": "Sutherland", "lat": -32.38, "tz": "SAST" }
+    ]
+  </script>
+
+  <script>
+    const catalogEl = document.getElementById("station-catalog");
+    const stations = JSON.parse(catalogEl.textContent);
+
+    function dayOfYear(date) {
+      const start = new Date(date.getFullYear(), 0, 0);
+      return Math.floor((date - start) / 86400000);
+    }
+
+    function daylightHours(latDeg, doy) {
+      const decl = 23.44 * Math.sin(((2 * Math.PI) / 365) * (doy - 81));
+      const latRad = (latDeg * Math.PI) / 180;
+      const declRad = (decl * Math.PI) / 180;
+      const cosH = Math.max(-1, Math.min(1, -Math.tan(latRad) * Math.tan(declRad)));
+      return (2 * Math.acos(cosH) * 12) / Math.PI;
+    }
+
+    function render() {
+      const doy = dayOfYear(new Date());
+      const rows = document.getElementById("station-rows");
+      rows.innerHTML = "";
+      stations.forEach((st) => {
+        const hrs = daylightHours(st.lat, doy);
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + st.name + "</td><td>" + st.lat.toFixed(2) + "&deg;</td><td>" + hrs.toFixed(2) + " h</td>";
+        rows.appendChild(tr);
+      });
+      const first = stations[0];
+      const hrs = daylightHours(first.lat, doy);
+      const pct = Math.round((hrs / 24) * 100);
+      document.getElementById("summary").textContent = first.name + ": " + hrs.toFixed(2) + " hours of daylight today.";
+      document.getElementById("daylight-bar").style.setProperty("--pct", pct + "%");
+    }
+
+    render();
+  </script>
+</body>
+</html>

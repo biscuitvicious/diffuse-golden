@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solstice &mdash; Solar Clock &amp; Daylight Calculator</title>
+  <style>
+    /*
+     * Solstice Stage 3 styles: semantic theme tokens, dark/dusk themes,
+     * OKLCH support probe, pulse animation, and reduced-motion guard.
+     */
+    :root {
+      --sun-gold: #f59e0b;
+      --sun-amber: #b45309;
+      --horizon-ink: #1e293b;
+      --muted-ink: #475569;
+      --canvas: #f8f5ef;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --elevation-deg: 38;
+    }
+
+    [data-theme="dark"] {
+      --sun-gold: #fbbf24;
+      --sun-amber: #f59e0b;
+      --horizon-ink: #f1f5f9;
+      --muted-ink: #94a3b8;
+      --canvas: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+    }
+
+    [data-theme="dusk"] {
+      --sun-gold: #fb923c;
+      --sun-amber: #ea580c;
+      --horizon-ink: #fef3c7;
+      --muted-ink: #d6bcfa;
+      --canvas: #1f1635;
+      --surface: #2d1f4e;
+      --border: #4c3575;
+    }
+
+    @supports (color: oklch(0% 0 0)) {
+      [data-theme="dusk"] {
+        --sun-gold: oklch(76% 0.16 55);
+      }
+    }
+
+    @keyframes sun-pulse {
+      0%,
+      100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.72;
+      }
+    }
+
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      background-color: var(--canvas);
+      color: var(--horizon-ink);
+      margin: 0;
+      padding: 2rem 1.25rem;
+      line-height: 1.5;
+    }
+
+    .shell {
+      max-width: 60rem;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .theme-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      vertical-align: middle;
+      margin-right: 0.25rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .grid .card {
+      margin-bottom: 0;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .controls label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.9rem;
+      color: var(--muted-ink);
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+      padding: 0.4rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 0.35rem;
+      background-color: var(--surface);
+      color: var(--horizon-ink);
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--sun-amber);
+      outline-offset: 2px;
+    }
+
+    .daylight-track {
+      height: 0.75rem;
+      background-color: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .daylight-fill {
+      height: 100%;
+      width: var(--pct, 50%);
+      background-color: var(--sun-gold);
+    }
+
+    .sun-live {
+      animation: sun-pulse 4s ease-in-out infinite;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 0.5rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sun-live {
+        animation: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 1rem 0.75rem;
+      }
+    }
+
+    @media print {
+      body {
+        background-color: #ffffff;
+        color: #000000;
+        padding: 0;
+      }
+      .card {
+        border: 1px solid #94a3b8;
+        break-inside: avoid;
+      }
+      tr.is-focused {
+        background-color: transparent;
+      }
+    }
+
+    tr.is-focused {
+      background-color: #fef3c7;
+      color: #0f172a;
+    }
+
+    .export-box {
+      display: block;
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 0.35rem;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      color: var(--muted-ink);
+    }
+  </style>
+  <style>.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; }</style>
+  <style media="print">.no-print { display: none !important; }</style>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Solstice Solar Clock",
+      "applicationCategory": "UtilityApplication",
+      "operatingSystem": "Any",
+      "description": "Offline solar elevation and daylight duration calculator."
+    }
+  </script>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "solstice/telemetry": "./js/telemetry.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <img src="assets/dial.svg" alt="Solstice solar elevation dial" width="64" height="64" style="flex-shrink: 0;">
+        <div>
+          <h1 style="margin: 0; font-size: 1.75rem;">Solstice</h1>
+          <p style="margin: 0.25rem 0 0; color: var(--muted-ink);">Interactive solar clock &amp; daylight calculator</p>
+        </div>
+      </div>
+      <div class="theme-bar" role="group" aria-label="Color theme">
+        <button type="button" onclick="setTheme('light')">
+          <span class="swatch" style="--swatch: #f8f5ef; background-color: var(--swatch); border: 1px solid #94a3b8;"></span>Light
+        </button>
+        <button type="button" onclick="setTheme('dark')">
+          <span class="swatch" style="--swatch: #1e293b; background-color: var(--swatch); border: 1px solid #475569;"></span>Dark
+        </button>
+        <button type="button" onclick="setTheme('dusk')">
+          <span class="swatch" style="--swatch: #2d1f4e; background-color: var(--swatch); border: 1px solid #fb923c;"></span>Dusk
+        </button>
+        <img src="assets/compass.svg" alt="Azimuth compass rose" width="48" height="48" style="flex-shrink: 0; margin-left: 0.5rem;">
+      </div>
+    </header>
+
+    <main>
+      <section class="card no-print" aria-labelledby="controls-title">
+        <h2 id="controls-title" style="margin: 0 0 0.75rem; font-size: 1.2rem;">Observer Controls</h2>
+        <form class="controls" onsubmit="return applyCustomCoordinate(event)">
+          <label>
+            Station
+            <select id="station-select" onchange="selectStation(this.value)"></select>
+          </label>
+          <label>
+            Latitude (&deg;)
+            <input id="lat-range" type="range" min="-66" max="66" step="0.5" value="51.48" oninput="updateLatitude(this.value)" onkeydown="handleDialKey(event)">
+          </label>
+          <label>
+            Custom coord
+            <input id="coord-input" type="text" placeholder="51.48 N" style="width: 8rem;">
+          </label>
+          <button type="submit" style="background-color: var(--sun-gold); color: #0f172a; border-color: var(--sun-amber);">Apply</button>
+          <button type="button" onclick="resetToNow()">Today</button>
+        </form>
+        <p id="coord-status" style="margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--muted-ink);"></p>
+      </section>
+
+      <div class="grid">
+        <section class="card" aria-labelledby="readout-title">
+          <h2 id="readout-title" style="margin: 0 0 0.75rem; font-size: 1.2rem;">Current Daylight Readout</h2>
+          <p id="summary" style="margin: 0 0 0.75rem;">Loading station data&hellip;</p>
+          <div class="daylight-track" aria-hidden="true">
+            <div id="daylight-bar" class="daylight-fill" style="--pct: 54%; background-color: var(--sun-gold);"></div>
+          </div>
+          <p id="metrics" style="margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--muted-ink);"></p>
+          <p id="telemetry" style="margin: 0.35rem 0 0; font-size: 0.8rem; color: var(--muted-ink); font-family: ui-monospace, monospace;"></p>
+        </section>
+
+        <section class="card" aria-labelledby="arc-title">
+          <h2 id="arc-title" style="margin: 0 0 0.5rem; font-size: 1.2rem;">Solar Arc</h2>
+          <svg id="sun-arc" viewBox="0 0 240 110" width="100%" height="110" role="img" aria-label="Solar path arc above horizon">
+            <line x1="16" y1="88" x2="224" y2="88" style="stroke: #64748b; stroke-width: 1.5; stroke-dasharray: 4 3;" />
+            <path d="M 28 88 A 92 72 0 0 1 212 88" fill="none" style="stroke: var(--border); stroke-width: 4;" />
+            <path id="sun-progress" d="M 28 88 A 92 72 0 0 1 212 88" fill="none" style="stroke: var(--sun-gold); stroke-width: 4; stroke-dasharray: 280; stroke-dashoffset: 96;" />
+            <circle id="sun-marker" class="sun-live" cx="152" cy="28" r="8" style="fill: var(--sun-gold); stroke: var(--sun-amber); stroke-width: 2;" />
+          </svg>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="twilight-title">
+        <h2 id="twilight-title" style="margin: 0 0 0.5rem; font-size: 1.2rem;">Twilight Phase Bands</h2>
+        <img src="assets/twilight-band.svg" alt="Solar twilight phase band diagram" style="width: 100%; height: auto; display: block; border-radius: 0.35rem;">
+      </section>
+
+      <section class="card" aria-labelledby="stations-title">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <h2 id="stations-title" style="margin: 0; font-size: 1.2rem;">Observatory Stations</h2>
+          <div class="controls no-print">
+            <label>
+              Filter
+              <input id="station-filter" type="search" placeholder="Search name&hellip;" oninput="filterStations(this.value)" onfocus="this.select()" style="width: 11rem;">
+            </label>
+            <label>
+              Hemisphere
+              <select id="hemisphere-filter" onchange="filterHemisphere(this.value)">
+                <option value="all">All</option>
+                <option value="north">North</option>
+                <option value="south">South</option>
+              </select>
+            </label>
+            <button type="button" onclick="exportCatalog('json')">JSON</button>
+            <button type="button" onclick="exportCatalog('csv')">CSV</button>
+            <button type="button" onclick="copySummary(this)">Copy Summary</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Station</th>
+              <th scope="col">Latitude</th>
+              <th scope="col">Zone</th>
+              <th scope="col">Noon Elevation</th>
+              <th scope="col">Daylight (h)</th>
+            </tr>
+          </thead>
+          <tbody id="station-rows"></tbody>
+        </table>
+        <output id="export-preview" class="export-box" aria-live="polite">Select JSON or CSV to preview the filtered station catalog.</output>
+      </section>
+    </main>
+
+    <footer style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--muted-ink);">
+      <p style="margin: 0;">Offline solar reference &middot; Solstice Stage 4</p>
+    </footer>
+  </div>
+
+  <script>window.SOLSTICE_BUILD = "stage-4";</script>
+
+  <script type="text/plain" id="ephemeris-note">
+    Note: Declination uses the sinusoidal approximation 23.44 * sin(2*pi/365 * (doy - 81)).
+    Civil twilight ends at -6 deg, nautical at -12 deg, astronomical at -18 deg.
+  </script>
+
+  <script type="application/json" id="station-catalog">
+    [
+      { "id": "meridian", "name": "Meridian", "lat": 51.48, "tz": "UTC" },
+      { "id": "lapalma", "name": "La Palma", "lat": 28.76, "tz": "WET" },
+      { "id": "maunakea", "name": "Maunakea", "lat": 19.82, "tz": "HST" },
+      { "id": "paranal", "name": "Paranal", "lat": -24.63, "tz": "CLT" },
+      { "id": "siding", "name": "Siding Spring", "lat": -31.27, "tz": "AEST" },
+      { "id": "sutherland", "name": "Sutherland", "lat": -32.38, "tz": "SAST" }
+    ]
+  </script>
+
+  <script>
+    const catalogEl = document.getElementById("station-catalog");
+    const stations = JSON.parse(catalogEl.textContent);
+    const COORD_PATTERN = /^([+-]?\d+(?:\.\d+)?)\s*([NS])?$/i;
+
+    let activeLat = stations[0].lat;
+    let activeLabel = stations[0].name;
+    let activeDate = new Date();
+    let searchQuery = "";
+    let hemisphere = "all";
+
+    function setTheme(name) {
+      document.documentElement.setAttribute("data-theme", name);
+    }
+
+    /**
+     * Compute the 1-indexed day of the year for a calendar date.
+     * @param {Date} date
+     * @returns {number}
+     */
+    function dayOfYear(date) {
+      const start = new Date(date.getFullYear(), 0, 0);
+      return Math.floor((date - start) / 86400000);
+    }
+
+    /**
+     * Estimate solar declination in degrees for a day of year.
+     * @param {number} doy
+     * @returns {number}
+     */
+    function solarDeclination(doy) {
+      return 23.44 * Math.sin(((2 * Math.PI) / 365) * (doy - 81));
+    }
+
+    /**
+     * Compute total daylight duration in hours at a latitude.
+     * @param {number} latDeg
+     * @param {number} doy
+     * @returns {number}
+     */
+    function daylightHours(latDeg, doy) {
+      const decl = solarDeclination(doy);
+      const latRad = (latDeg * Math.PI) / 180;
+      const declRad = (decl * Math.PI) / 180;
+      const cosH = Math.max(-1, Math.min(1, -Math.tan(latRad) * Math.tan(declRad)));
+      return (2 * Math.acos(cosH) * 12) / Math.PI;
+    }
+
+    /**
+     * Compute solar noon elevation angle in degrees.
+     * @param {number} latDeg
+     * @param {number} doy
+     * @returns {number}
+     */
+    function noonElevation(latDeg, doy) {
+      const decl = solarDeclination(doy);
+      return Math.max(0, 90 - Math.abs(latDeg - decl));
+    }
+
+    function updateArc(elevationDeg, fraction) {
+      const progress = document.getElementById("sun-progress");
+      const marker = document.getElementById("sun-marker");
+      const offset = Math.round(280 * (1 - fraction));
+      progress.style.strokeDashoffset = String(offset);
+      const angle = Math.PI * (1 - fraction);
+      const cx = 120 + 92 * Math.cos(angle);
+      const cy = 88 - 72 * Math.sin(angle);
+      marker.setAttribute("cx", cx.toFixed(1));
+      marker.setAttribute("cy", cy.toFixed(1));
+      document.documentElement.style.setProperty("--elevation-deg", elevationDeg.toFixed(1));
+    }
+
+    function populateSelect() {
+      const sel = document.getElementById("station-select");
+      sel.innerHTML = "";
+      stations.forEach((st) => {
+        const opt = document.createElement("option");
+        opt.value = st.id;
+        opt.textContent = st.name + " (" + st.tz + ")";
+        sel.appendChild(opt);
+      });
+    }
+
+    function selectStation(id) {
+      const st = stations.find((item) => item.id === id);
+      if (!st) return;
+      activeLat = st.lat;
+      activeLabel = st.name;
+      document.getElementById("lat-range").value = String(st.lat);
+      render();
+    }
+
+    function updateLatitude(rawVal) {
+      activeLat = Math.max(-66, Math.min(66, Number(rawVal)));
+      activeLabel = "Custom (" + activeLat.toFixed(1) + "\u00b0)";
+      render();
+    }
+
+    function handleDialKey(event) {
+      if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+        updateLatitude(Math.min(66, activeLat + 1));
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+        updateLatitude(Math.max(-66, activeLat - 1));
+      }
+    }
+
+    function applyCustomCoordinate(event) {
+      event.preventDefault();
+      const raw = document.getElementById("coord-input").value.trim();
+      const status = document.getElementById("coord-status");
+      const match = COORD_PATTERN.exec(raw);
+      if (!match) {
+        status.textContent = "Enter a latitude like 51.48 N or -32.38.";
+        return false;
+      }
+      let deg = parseFloat(match[1]);
+      if (match[2] && match[2].toUpperCase() === "S") {
+        deg = -Math.abs(deg);
+      }
+      if (deg < -66 || deg > 66) {
+        status.textContent = "Latitude must be between -66 and 66 degrees.";
+        return false;
+      }
+      activeLat = deg;
+      activeLabel = "Custom (" + deg.toFixed(2) + "\u00b0)";
+      document.getElementById("lat-range").value = String(deg);
+      status.textContent = "Applied latitude " + deg.toFixed(2) + "\u00b0.";
+      render();
+      return false;
+    }
+
+    function resetToNow() {
+      activeDate = new Date();
+      selectStation(stations[0].id);
+      document.getElementById("station-select").value = stations[0].id;
+      document.getElementById("coord-status").textContent = "Reset to today.";
+    }
+
+    function visibleStations() {
+      const q = searchQuery.trim().toLowerCase();
+      return stations.filter((st) => {
+        if (hemisphere === "north" && st.lat < 0) return false;
+        if (hemisphere === "south" && st.lat >= 0) return false;
+        return !q || st.name.toLowerCase().includes(q) || st.tz.toLowerCase().includes(q);
+      });
+    }
+
+    function filterStations(query) {
+      searchQuery = query;
+      render();
+    }
+
+    function filterHemisphere(choice) {
+      hemisphere = choice;
+      render();
+    }
+
+    function highlightStationRow(btn) {
+      document.querySelectorAll("#station-rows tr").forEach((row) => row.classList.remove("is-focused"));
+      const row = btn.closest("tr");
+      if (row) row.classList.add("is-focused");
+    }
+
+    /**
+     * Export the currently filtered station catalog to JSON or CSV preview.
+     * @param {"json" | "csv"} format
+     * @returns {string}
+     */
+    function exportCatalog(format) {
+      const doy = dayOfYear(activeDate);
+      const list = visibleStations().map((st) => ({
+        id: st.id,
+        name: st.name,
+        lat: st.lat,
+        tz: st.tz,
+        noonDeg: Number(noonElevation(st.lat, doy).toFixed(1)),
+        daylightHours: Number(daylightHours(st.lat, doy).toFixed(2)),
+      }));
+      const out =
+        format === "csv"
+          ? [
+              "id,name,lat,tz,noonDeg,daylightHours",
+              ...list.map((r) => [r.id, r.name, r.lat, r.tz, r.noonDeg, r.daylightHours].join(",")),
+            ].join("\n")
+          : JSON.stringify(list, null, 2);
+      document.getElementById("export-preview").textContent = out;
+      return out;
+    }
+
+    function copySummary(btn) {
+      const text = document.getElementById("summary").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      btn.textContent = "Copied";
+      setTimeout(() => {
+        btn.textContent = "Copy Summary";
+      }, 1500);
+    }
+
+    function render() {
+      const doy = dayOfYear(activeDate);
+      const rows = document.getElementById("station-rows");
+      rows.innerHTML = "";
+      visibleStations().forEach((st) => {
+        const hrs = daylightHours(st.lat, doy);
+        const elev = noonElevation(st.lat, doy);
+        const tr = document.createElement("tr");
+        const safeId = st.id.replace(/[^a-z0-9_-]/gi, "");
+        tr.innerHTML =
+          `<td><button type="button" onfocus="highlightStationRow(this)" onclick="selectStation('${safeId}')" style="border: none; background: transparent; padding: 0; text-decoration: underline;">${st.name}</button></td>` +
+          `<td>${st.lat.toFixed(2)}&deg;</td>` +
+          `<td>${st.tz}</td>` +
+          `<td>${elev.toFixed(1)}&deg;</td>` +
+          `<td>${hrs.toFixed(2)} h</td>`;
+        rows.appendChild(tr);
+      });
+      const hrs = daylightHours(activeLat, doy);
+      const elev = noonElevation(activeLat, doy);
+      const pct = Math.round((hrs / 24) * 100);
+      document.getElementById("summary").textContent =
+        activeLabel + ": " + hrs.toFixed(2) + " hours of daylight today.";
+      document.getElementById("metrics").textContent =
+        "Noon elevation: " + elev.toFixed(1) + "\u00b0 \u00b7 Day fraction: " + pct + "%";
+      document.getElementById("daylight-bar").style.setProperty("--pct", pct + "%");
+      updateArc(elev, Math.min(1, Math.max(0.05, elev / 90)));
+    }
+
+    populateSelect();
+    render();
+  </script>
+
+  <script type="module">
+    export const formatTelemetry = (station, build) =>
+      `telemetry: ${station.id} (${station.tz}) \u00b7 build=${build}`;
+
+    const el = document.getElementById("telemetry");
+    const first = JSON.parse(document.getElementById("station-catalog").textContent)[0];
+    if (el && first) {
+      el.textContent = formatTelemetry(first, window.SOLSTICE_BUILD ?? "dev");
+    }
+  </script>
+</body>
+</html>
