@@ -1348,10 +1348,8 @@
   515  512  │            {
   516  513 ~│                let ([-spans][+s], runs) =
   517  514  │                    word_spans_and_runs_with_profile(&old_line.text, &new_line.text, profile);
-  518      -│                new_line.spans = spans;
-  519      -│                new_line.cached_runs = runs;
-       515 +│                *spans = s;
-       516 +│                *cached_runs = runs;
+  518  515 ~│                [-new_line.][+*]spans = [-spans][+s];
+  519  516 ~│                [-new_line.][+*]cached_runs = runs;
   520  517  │            }
   521  518  │        }
   522  519  │    };
