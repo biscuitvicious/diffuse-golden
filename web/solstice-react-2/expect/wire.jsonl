@@ -1,0 +1,330 @@
+{"t":"file_header","path":"web/solstice/react/Makefile","status":"modified","oldBytes":137,"newBytes":137,"newLineCount":10,"oldLineCount":10,"hunkCount":1}
+{"t":"hunk_header","oldStart":1,"oldCount":5,"newStart":1,"newCount":5,"rowCount":5}
+{"t":"row","k":"mod","ol":1,"nl":1,"r":[[" ",["STAGE ","ty"],["= ","op"]],["-",["1"]],["+",["2","num"]]]}
+{"t":"row","k":"ctx","ol":2,"nl":2,"r":[[" ",["PYTHON ","ty"],["?= ","op"],["python3"]]]}
+{"t":"row","k":"ctx","ol":3,"nl":3}
+{"t":"row","k":"ctx","ol":4,"nl":4,"r":[[" ",[".PHONY","att"],[": ","pnc"],["verify clean"]]]}
+{"t":"row","k":"ctx","ol":5,"nl":5}
+{"t":"file_footer","path":"web/solstice/react/Makefile","counts":{"adds":0,"dels":0,"mods":1,"movs":0}}
+{"t":"file_header","path":"web/solstice/react/README.md","status":"modified","oldBytes":794,"newBytes":962,"newLineCount":17,"oldLineCount":16,"hunkCount":1}
+{"t":"hunk_header","oldStart":4,"oldCount":13,"newStart":4,"newCount":14,"rowCount":15}
+{"t":"row","k":"ctx","ol":4,"nl":4}
+{"t":"row","k":"ctx","ol":5,"nl":5,"r":[[" ",["##","dlm"],[" "],["Files","dlm",1]]]}
+{"t":"row","k":"ctx","ol":6,"nl":6}
+{"t":"row","k":"ctx","ol":7,"nl":7,"r":[[" ",["- `","dlm"],["package.json","cde"],["`","dlm"],[", "],["`","dlm"],["tsconfig.json","cde"],["`","dlm"],[" — React 19 and strict TypeScript JSX configuration."]]]}
+{"t":"row","k":"mod","ol":8,"nl":8,"r":[[" ",["- `","dlm"],["src/types.ts","cde"],["`","dlm"],[" — Observatory station catalog"]],["-",[" and solar elevation helpers"]],["+",[", twilight phase helper, and telemetry formatting"]],[" ",["."]]]}
+{"t":"row","k":"mod","ol":9,"nl":9,"r":[[" ",["- `","dlm"],["src/components/SolarDial.tsx","cde"],["`","dlm"],[" — SVG solar elevation dial "]],["<",["component."]],["+",["and compound "],["`","dlm"],["SolarDial.Legend","cde"],["`","dlm"],["."]]],"g":{"id":1,"slot":0,"slots":2,"n":1,"m":2}}
+{"t":"row","k":"add","nl":10,"r":[["+",["- `","dlm"],["src/components/DataTable.tsx","cde"],["`","dlm"],[" — Generic "],["`","dlm"],["DataTable<T extends { id: string }>","cde"],["`","dlm"],[" "]],[">",["component."]]],"g":{"id":1,"slot":1,"slots":2,"n":1,"m":2}}
+{"t":"row","k":"mod","ol":10,"nl":11,"r":[[" ",["- `","dlm"],["src/components/StatusBadge.jsx","cde"],["`","dlm"],[" — Plain JSX status badge "]],["-",["with spread props and inline styles"]],["+",["and "],["`","dlm"],["StatusBadge.Group","cde"],["`","dlm"]],[" ",["."]]]}
+{"t":"row","k":"mod","ol":11,"nl":12,"r":[[" ",["- `","dlm"],["src/App.tsx","cde"],["`","dlm"],[" — Root application shell"]],["+",[" with station filter and fragment layout"]],[" ",["."]]]}
+{"t":"row","k":"ctx","ol":12,"nl":13,"r":[[" ",["- `","dlm"],["Makefile","cde"],["`","dlm"],[" — Verification ("],["`","dlm"],["make verify","cde"],["`","dlm"],[")."]]]}
+{"t":"row","k":"ctx","ol":13,"nl":14}
+{"t":"row","k":"ctx","ol":14,"nl":15,"r":[[" ",["##","dlm"],[" "],["Current stage","dlm",1]]]}
+{"t":"row","k":"ctx","ol":15,"nl":16}
+{"t":"row","k":"del","ol":16,"r":[["-",["Stage 1 — baseline solar clock dial with `SolarDial.tsx`, `StatusBadge.jsx`, and `App.tsx`."]]]}
+{"t":"row","k":"add","nl":17,"r":[["+",["Stage 2 — interactive station filter, generic "],["`","dlm"],["DataTable","cde"],["`","dlm"],[", fragments, and compound components."]]]}
+{"t":"file_footer","path":"web/solstice/react/README.md","counts":{"adds":2,"dels":1,"mods":4,"movs":0}}
+{"t":"file_header","path":"web/solstice/react/src/App.tsx","status":"modified","oldBytes":1341,"newBytes":2671,"newLineCount":81,"oldLineCount":43,"hunkCount":1}
+{"t":"hunk_header","oldStart":1,"oldCount":43,"newStart":1,"newCount":81,"rowCount":92}
+{"t":"row","k":"ctx","ol":1,"nl":1,"r":[[" ",["import ","kw"],["{ ","pnc"],["useState "],["} ","pnc"],["from ","kw"],["\"react\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":2,"r":[["+",["import ","kw"],["{ ","pnc"],["DataTable","ty"],[", ","pnc"],["pickField "],["} ","pnc"],["from ","kw"],["\"./components/DataTable\"","str"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":2,"nl":3,"r":[[" ",["import ","kw"],["{ ","pnc"],["SolarDial ","ty"],["} ","pnc"],["from ","kw"],["\"./components/SolarDial\"","str"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":3,"nl":4,"r":[[" ",["import ","kw"],["{ ","pnc"],["StatusBadge ","ty"],["} ","pnc"],["from ","kw"],["\"./components/StatusBadge\"","str"],[";","pnc"]]]}
+{"t":"row","k":"mod","ol":4,"nl":5,"r":[[" ",["import ","kw"],["{","pnc"]],["-",[" "]],["<",["STATIONS,"]],["-",[" "]],["<",["computeElevation,"]],["-",[" "]],["<",["formatCoord"]],["-",[" "]],["<",["} from \"./types\";"]]],"g":{"id":1,"slot":0,"slots":7,"n":1,"m":7}}
+{"t":"row","k":"add","nl":6,"r":[["+",["  "]],[">",["STATIONS","ty"],[",","pnc"]]],"g":{"id":1,"slot":1,"slots":7,"n":1,"m":7}}
+{"t":"row","k":"add","nl":7,"r":[["+",["  "]],[">",["computeElevation"],[",","pnc"]]],"g":{"id":1,"slot":2,"slots":7,"n":1,"m":7}}
+{"t":"row","k":"add","nl":8,"r":[["+",["  "]],[">",["formatCoord"]],["+",[",","pnc"]]],"g":{"id":1,"slot":3,"slots":7,"n":1,"m":7}}
+{"t":"row","k":"add","nl":9,"r":[["+",["  formatTelemetry"],[",","pnc"]]],"g":{"id":1,"slot":4,"slots":7,"n":1,"m":7}}
+{"t":"row","k":"add","nl":10,"r":[["+",["  twilightPhase"],[",","pnc"]]],"g":{"id":1,"slot":5,"slots":7,"n":1,"m":7}}
+{"t":"row","k":"add","nl":11,"r":[[">",["} ","pnc"],["from ","kw"],["\"./types\"","str"],[";","pnc"]]],"g":{"id":1,"slot":6,"slots":7,"n":1,"m":7}}
+{"t":"row","k":"add","nl":12,"r":[["+",["import type ","kw"],["{ ","pnc"],["Station ","ty"],["} ","pnc"],["from ","kw"],["\"./types\"","str"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":5,"nl":13}
+{"t":"row","k":"ctx","ol":6,"nl":14,"r":[[" ",["export function ","kw"],["App","ty"],["() {","pnc"]]]}
+{"t":"row","k":"ctx","ol":7,"nl":15,"r":[[" ",["  "],["const ","kw"],["[","pnc"],["selectedId"],[", ","pnc"],["setSelectedId"],["] ","pnc"],["= ","op"],["useState","fn"],["<","pnc"],["string","ty"],[">(","pnc"],["\"meridian\"","str"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":16,"r":[["+",["  "],["const ","kw"],["[","pnc"],["query"],[", ","pnc"],["setQuery"],["] ","pnc"],["= ","op"],["useState","fn"],["<","pnc"],["string","ty"],[">(","pnc"],["\"\"","str"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":17}
+{"t":"row","k":"add","nl":18,"r":[["+",["  "],["const ","kw"],["filtered "],["= ","op"],["STATIONS","ty"],[".","pnc"],["filter","fn"],["((","pnc"],["item"],[") ","pnc"],["=>","op"]]]}
+{"t":"row","k":"add","nl":19,"r":[["+",["    item"],[".","pnc"],["name"],[".","pnc"],["toLowerCase","fn"],["().","pnc"],["includes","fn"],["(","pnc"],["query"],[".","pnc"],["trim","fn"],["().","pnc"],["toLowerCase","fn"],["()),","pnc"]]]}
+{"t":"row","k":"add","nl":20,"r":[["+",["  "],[");","pnc"]]]}
+{"t":"row","k":"mod","ol":8,"nl":21,"r":[[" ",["  "],["const ","kw"]],["-",["station"]],["+",["active"]],[" ",[" = ","op"],["STATIONS","ty"],[".","pnc"],["find","fn"],["((","pnc"],["item"],[") ","pnc"],["=>","op"],[" item"],[".","pnc"],["id "],["===","op"],[" selectedId"],[") ","pnc"],["?? ","op"],["STATIONS","ty"],["[","pnc"],["0","num"],["];","pnc"]]]}
+{"t":"row","k":"mod","ol":9,"nl":22,"r":[[" ",["  "],["const","kw"],[" reading "],["= ","op"],["computeElevation","fn"],["(","pnc"]],["-",["station"]],["+",["active"]],[" ",[", ","pnc"],["12","num"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":23,"r":[["+",["  "],["const ","kw"],["phase "],["= ","op"],["twilightPhase","fn"],["(","pnc"],["reading"],[".","pnc"],["elevation"],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":10,"nl":24}
+{"t":"row","k":"ctx","ol":11,"nl":25,"r":[[" ",["  "],["return ","kw"],["(","pnc"]]]}
+{"t":"row","k":"add","nl":26,"r":[["+",["    "],["<>","pnc"]]]}
+{"t":"row","k":"ctx","ol":12,"nl":27,"r":[["+",["  "]],[" ",["    <","pnc"],["main ","kw"],["className","att"],["=","op"],["\"solstice-app\"","str"],[">","pnc"]]]}
+{"t":"row","k":"ctx","ol":13,"nl":28,"r":[["+",["  "]],[" ",["      <","pnc"],["header ","kw"],["className","att"],["=","op"],["\"solstice-header\"","str"],[">","pnc"]]]}
+{"t":"row","k":"ctx","ol":14,"nl":29,"r":[["+",["  "]],[" ",["        <","pnc"],["h1","kw"],[">","pnc"],["Solstice Solar Clock"],["</","pnc"],["h1","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":30,"r":[["+",["          "],["<","pnc"],["StatusBadge.Group ","kw"],["label","att"],["=","op"],["\"Solar phase badges\"","str"],[">","pnc"]]]}
+{"t":"row","k":"ctx","ol":15,"nl":31,"r":[["+",["    "]],[" ",["        <","pnc"],["StatusBadge","kw"]]]}
+{"t":"row","k":"ctx","ol":16,"nl":32,"r":[["+",["    "]],[" ",["          "],["label","att"],["=","op"],["{","pnc"],["reading"],[".","pnc"],["daylight "],["? ","op"],["\"Daylight\"","str"],[" "],[": ","pnc"],["\"Night\"","str"],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":17,"nl":33,"r":[["+",["    "]],[" ",["          "],["active","att"],["=","op"],["{","pnc"],["reading"],[".","pnc"],["daylight"],["}","pnc"]]]}
+{"t":"row","k":"add","nl":34,"r":[["+",["              "],["variant","att"],["=","op"],["{","pnc"],["reading"],[".","pnc"],["daylight "],["? ","op"],["\"day\"","str"],[" "],[": ","pnc"],["phase "],["=== ","op"],["\"night\"","str"],[" "],["? ","op"],["\"night\"","str"],[" "],[": ","pnc"],["\"twilight\"","str"],["}","pnc"]]]}
+{"t":"row","k":"mod","ol":18,"nl":35,"r":[["+",["    "]],[" ",["          "],["data-station","att"],["=","op"],["{","pnc"]],["-",["station"]],["+",["active"]],[" ",[".","pnc"],["id"],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":19,"nl":36,"r":[["+",["    "]],[" ",["        />","pnc"]]]}
+{"t":"row","k":"add","nl":37,"r":[["+",["          "],["</","pnc"],["StatusBadge.Group","kw"],[">","pnc"]]]}
+{"t":"row","k":"ctx","ol":20,"nl":38,"r":[["+",["  "]],[" ",["      </","pnc"],["header","kw"],[">","pnc"]]]}
+{"t":"row","k":"ctx","ol":21,"nl":39,"r":[["+",["  "]],[" ",["      <","pnc"],["section ","kw"],["className","att"],["=","op"],["\"dial-panel\"","str"],[">","pnc"]]]}
+{"t":"row","k":"ctx","ol":22,"nl":40,"r":[["+",["  "]],[" ",["        <","pnc"],["SolarDial","kw"]]]}
+{"t":"row","k":"mod","ol":23,"nl":41,"r":[["+",["  "]],[" ",["          "],["station","att"],["=","op"],["{","pnc"]],["-",["station"]],["+",["active"]],[" ",["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":24,"nl":42,"r":[["+",["  "]],[" ",["          "],["reading","att"],["=","op"],["{","pnc"],["reading"],["}","pnc"]]]}
+{"t":"row","k":"add","nl":43,"r":[["+",["            "],["onSelect","att"],["=","op"],["{","pnc"],["setSelectedId"],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":25,"nl":44,"r":[["+",["  "]],[" ",["        />","pnc"]]]}
+{"t":"row","k":"add","nl":45,"r":[["+",["          "],["{","pnc"],["active "],["&& ","op"],["<","pnc"],["SolarDial.Legend ","kw"],["station","att"],["=","op"],["{","pnc"],["active"],["} ","pnc"],["reading","att"],["=","op"],["{","pnc"],["reading"],["} />}","pnc"]]]}
+{"t":"row","k":"mod","ol":26,"nl":46,"r":[["+",["  "]],[" ",["        <","pnc"],["p ","kw"],["className","att"],["=","op"],["\"","str"]],["-",["coords"]],["+",["telemetry","str"]],[" ",["\"","str"],[">","pnc"]],["+",["{","pnc"],["formatTelemetry","fn"],["(","pnc"],["active"],[",","pnc"],[" reading"],[")}</","pnc"],["p","kw"],[">","pnc"]]]}
+{"t":"row","k":"del","ol":27,"r":[["-",["          {`${formatCoord(station.lat, \"N\", \"S\")} / ${formatCoord(station.lon, \"E\", \"W\")}`}"]]]}
+{"t":"row","k":"del","ol":28,"r":[["-",["        </p>"]]]}
+{"t":"row","k":"del","ol":29,"r":[["-",["        <nav aria-label=\"Observatory selector\">"]]]}
+{"t":"row","k":"del","ol":30,"r":[["-",["          {STATIONS.map((item) => ("]]]}
+{"t":"row","k":"del","ol":31,"r":[["-",["            <button"]]]}
+{"t":"row","k":"del","ol":32,"r":[["-",["              key={item.id}"]]]}
+{"t":"row","k":"add","nl":47,"r":[["+",["        "],["</","pnc"],["section","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":48,"r":[["+",["        "],["<","pnc"],["section ","kw"],["className","att"],["=","op"],["\"catalog-panel\"","str"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":49,"r":[["+",["          "],["<","pnc"],["label ","kw"],["className","att"],["=","op"],["\"filter-field\"","str"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":50,"r":[["+",["            Filter stations"]]]}
+{"t":"row","k":"add","nl":51,"r":[["+",["            "],["<","pnc"],["input","kw"]]]}
+{"t":"row","k":"mod","ol":33,"nl":52,"r":[[" ",["              "],["type","att"],["=","op"],["\"","str"]],["-",["button"]],["+",["search","str"]],[" ",["\"","str"]]]}
+{"t":"row","k":"add","nl":53,"r":[["+",["              "],["value","att"],["=","op"],["{","pnc"],["query"],["}","pnc"]]]}
+{"t":"row","k":"add","nl":54,"r":[["+",["              "],["placeholder","att"],["=","op"],["\"Search observatories...\"","str"]]]}
+{"t":"row","k":"add","nl":55,"r":[["+",["              "],["onChange","att"],["=","op"],["{(","pnc"],["event"],[") ","pnc"],["=> ","op"],["setQuery","fn"],["(","pnc"],["event"],[".","pnc"],["target"],[".","pnc"],["value"],[")}","pnc"]]]}
+{"t":"row","k":"add","nl":56,"r":[["+",["            "],["/>","pnc"]]]}
+{"t":"row","k":"add","nl":57,"r":[["+",["          "],["</","pnc"],["label","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":58,"r":[["+",["          "],["<","pnc"],["DataTable","kw"],["<","pnc"],["Station","ty"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":59,"r":[["+",["            "],["rows","att"],["=","op"],["{","pnc"],["filtered"],["}","pnc"]]]}
+{"t":"row","k":"add","nl":60,"r":[["+",["            "],["selectedId","att"],["=","op"],["{","pnc"],["active"],[".","pnc"],["id"],["}","pnc"]]]}
+{"t":"row","k":"mod","ol":34,"nl":61,"r":[["-",["  "]],[" ",["            "]],["-",["onClick={() => "]],["+",["onSelect","att"],["=","op"],["{","pnc"]],[" ",["setSelectedId"]],["-",["(item.id)"]],[" ",["}","pnc"]]]}
+{"t":"row","k":"del","ol":35,"r":[["-",["            >"]]]}
+{"t":"row","k":"del","ol":36,"r":[["-",["              {item.name}"]]]}
+{"t":"row","k":"del","ol":37,"r":[["-",["            </button>"]]]}
+{"t":"row","k":"del","ol":38,"r":[["-",["          ))}"]]]}
+{"t":"row","k":"del","ol":39,"r":[["-",["        </nav>"]]]}
+{"t":"row","k":"add","nl":62,"r":[["+",["            "],["columns","att"],["=","op"],["{[","pnc"]]]}
+{"t":"row","k":"add","nl":63,"r":[["+",["              "],["{ ","pnc"],["key"],[": ","pnc"],["\"name\"","str"],[", ","pnc"],["label"],[": ","pnc"],["\"Station\"","str"],[" "],["},","pnc"]]]}
+{"t":"row","k":"add","nl":64,"r":[["+",["              "],["{","pnc"]]]}
+{"t":"row","k":"add","nl":65,"r":[["+",["                key"],[": ","pnc"],["\"lat\"","str"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":66,"r":[["+",["                label"],[": ","pnc"],["\"Latitude\"","str"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":67,"r":[["+",["                render"],[": (","pnc"],["row"],[") ","pnc"],["=> ","op"],["formatCoord","fn"],["(","pnc"],["pickField","fn"],["(","pnc"],["row"],[", ","pnc"],["\"lat\"","str"],["), ","pnc"],["\"N\"","str"],[", ","pnc"],["\"S\"","str"],["),","pnc"]]]}
+{"t":"row","k":"add","nl":68,"r":[["+",["              "],["},","pnc"]]]}
+{"t":"row","k":"add","nl":69,"r":[["+",["              "],["{","pnc"]]]}
+{"t":"row","k":"add","nl":70,"r":[["+",["                key"],[": ","pnc"],["\"lon\"","str"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":71,"r":[["+",["                label"],[": ","pnc"],["\"Longitude\"","str"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":72,"r":[["+",["                render"],[": (","pnc"],["row"],[") ","pnc"],["=> ","op"],["formatCoord","fn"],["(","pnc"],["pickField","fn"],["(","pnc"],["row"],[", ","pnc"],["\"lon\"","str"],["), ","pnc"],["\"E\"","str"],[", ","pnc"],["\"W\"","str"],["),","pnc"]]]}
+{"t":"row","k":"add","nl":73,"r":[["+",["              "],["},","pnc"]]]}
+{"t":"row","k":"add","nl":74,"r":[["+",["              "],["{ ","pnc"],["key"],[": ","pnc"],["\"tz\"","str"],[", ","pnc"],["label"],[": ","pnc"],["\"Zone\"","str"],[" "],["},","pnc"]]]}
+{"t":"row","k":"add","nl":75,"r":[["+",["            "],["]}","pnc"]]]}
+{"t":"row","k":"add","nl":76,"r":[["+",["          "],["/>","pnc"]]]}
+{"t":"row","k":"ctx","ol":40,"nl":77,"r":[["+",["  "]],[" ",["      </","pnc"],["section","kw"],[">","pnc"]]]}
+{"t":"row","k":"ctx","ol":41,"nl":78,"r":[["+",["  "]],[" ",["    </","pnc"],["main","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":79,"r":[["+",["    "],["</>","pnc"]]]}
+{"t":"row","k":"ctx","ol":42,"nl":80,"r":[[" ",["  "],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":43,"nl":81,"r":[[" ",["}","pnc"]]]}
+{"t":"file_footer","path":"web/solstice/react/src/App.tsx","counts":{"adds":49,"dels":11,"mods":8,"movs":0}}
+{"t":"file_header","path":"web/solstice/react/src/components/DataTable.tsx","status":"added","newBytes":1447,"newLineCount":58,"oldLineCount":0,"hunkCount":1}
+{"t":"hunk_header","oldStart":0,"oldCount":0,"newStart":1,"newCount":58,"rowCount":58}
+{"t":"row","k":"add","nl":1,"r":[["+",["import type ","kw"],["{ ","pnc"],["ReactNode ","ty"],["} ","pnc"],["from ","kw"],["\"react\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":2,"r":[["+",["import type ","kw"],["{ ","pnc"],["Station ","ty"],["} ","pnc"],["from ","kw"],["\"../types\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":3}
+{"t":"row","k":"add","nl":4,"r":[["+",["export interface ","kw"],["Column","ty"],["<","pnc"],["T","ty"],["> {","pnc"]]]}
+{"t":"row","k":"add","nl":5,"r":[["+",["  key"],[": ","pnc"],["keyof ","kw"],["T","ty"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":6,"r":[["+",["  label"],[": ","pnc"],["string","ty"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":7,"r":[["+",["  render"],["?","op"],[": (","pnc"],["row"],[": ","pnc"],["T","ty"],[") ","pnc"],["=> ","op"],["ReactNode","ty"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":8,"r":[["+",["}","pnc"]]]}
+{"t":"row","k":"add","nl":9}
+{"t":"row","k":"add","nl":10,"r":[["+",["export interface ","kw"],["DataTableProps","ty"],["<","pnc"],["T ","ty"],["extends ","kw"],["{ ","pnc"],["id"],[": ","pnc"],["string ","ty"],["}> {","pnc"]]]}
+{"t":"row","k":"add","nl":11,"r":[["+",["  rows"],[": ","pnc"],["T","ty"],["[];","pnc"]]]}
+{"t":"row","k":"add","nl":12,"r":[["+",["  columns"],[": ","pnc"],["Column","ty"],["<","pnc"],["T","ty"],[">[];","pnc"]]]}
+{"t":"row","k":"add","nl":13,"r":[["+",["  selectedId"],["?","op"],[": ","pnc"],["string","ty"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":14,"r":[["+",["  onSelect"],["?","op"],[": (","pnc"],["id"],[": ","pnc"],["string","ty"],[") ","pnc"],["=> ","op"],["void","ty"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":15,"r":[["+",["}","pnc"]]]}
+{"t":"row","k":"add","nl":16}
+{"t":"row","k":"add","nl":17,"r":[["+",["export const ","kw"],["pickField "],["= <","op"],["K ","ty"],["extends keyof ","kw"],["Station","ty"],[">","op"],["(","pnc"],["row"],[": ","pnc"],["Station","ty"],[", ","pnc"],["key"],[": ","pnc"],["K","ty"],[") ","pnc"],["=> ","op"],["row"],["[","pnc"],["key"],["];","pnc"]]]}
+{"t":"row","k":"add","nl":18}
+{"t":"row","k":"add","nl":19,"r":[["+",["export function ","kw"],["DataTable","ty"],["<","pnc"],["T ","ty"],["extends ","kw"],["{ ","pnc"],["id"],[": ","pnc"],["string ","ty"],["}>({","pnc"]]]}
+{"t":"row","k":"add","nl":20,"r":[["+",["  rows"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":21,"r":[["+",["  columns"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":22,"r":[["+",["  selectedId"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":23,"r":[["+",["  onSelect"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":24,"r":[["+",["}: ","pnc"],["DataTableProps","ty"],["<","pnc"],["T","ty"],[">) {","pnc"]]]}
+{"t":"row","k":"add","nl":25,"r":[["+",["  "],["return ","kw"],["(","pnc"]]]}
+{"t":"row","k":"add","nl":26,"r":[["+",["    "],["<>","pnc"]]]}
+{"t":"row","k":"add","nl":27,"r":[["+",["      "],["<","pnc"],["table ","kw"],["className","att"],["=","op"],["\"station-table\"","str"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":28,"r":[["+",["        "],["<","pnc"],["thead","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":29,"r":[["+",["          "],["<","pnc"],["tr","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":30,"r":[["+",["            "],["{","pnc"],["columns"],[".","pnc"],["map","fn"],["((","pnc"],["col"],[") ","pnc"],["=> ","op"],["(","pnc"]]]}
+{"t":"row","k":"add","nl":31,"r":[["+",["              "],["<","pnc"],["th ","kw"],["key","att"],["=","op"],["{","pnc"],["String","ty"],["(","pnc"],["col"],[".","pnc"],["key"],[")} ","pnc"],["scope","att"],["=","op"],["\"col\"","str"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":32,"r":[["+",["                "],["{","pnc"],["col"],[".","pnc"],["label"],["}","pnc"]]]}
+{"t":"row","k":"add","nl":33,"r":[["+",["              "],["</","pnc"],["th","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":34,"r":[["+",["            "],["))}","pnc"]]]}
+{"t":"row","k":"add","nl":35,"r":[["+",["          "],["</","pnc"],["tr","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":36,"r":[["+",["        "],["</","pnc"],["thead","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":37,"r":[["+",["        "],["<","pnc"],["tbody","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":38,"r":[["+",["          "],["{","pnc"],["rows"],[".","pnc"],["map","fn"],["((","pnc"],["row"],[") ","pnc"],["=> ","op"],["(","pnc"]]]}
+{"t":"row","k":"add","nl":39,"r":[["+",["            "],["<","pnc"],["tr","kw"]]]}
+{"t":"row","k":"add","nl":40,"r":[["+",["              "],["key","att"],["=","op"],["{","pnc"],["row"],[".","pnc"],["id"],["}","pnc"]]]}
+{"t":"row","k":"add","nl":41,"r":[["+",["              "],["className","att"],["=","op"],["{","pnc"],["row"],[".","pnc"],["id "],["=== ","op"],["selectedId "],["? ","op"],["\"row-selected\"","str"],[" "],[": ","pnc"],["undefined","ty"],["}","pnc"]]]}
+{"t":"row","k":"add","nl":42,"r":[["+",["              "],["onClick","att"],["=","op"],["{() ","pnc"],["=> ","op"],["onSelect"],["?","op"],[".(","pnc"],["row"],[".","pnc"],["id"],[")}","pnc"]]]}
+{"t":"row","k":"add","nl":43,"r":[["+",["            "],[">","pnc"]]]}
+{"t":"row","k":"add","nl":44,"r":[["+",["              "],["{","pnc"],["columns"],[".","pnc"],["map","fn"],["((","pnc"],["col"],[") ","pnc"],["=> ","op"],["(","pnc"]]]}
+{"t":"row","k":"add","nl":45,"r":[["+",["                "],["<","pnc"],["td ","kw"],["key","att"],["=","op"],["{","pnc"],["String","ty"],["(","pnc"],["col"],[".","pnc"],["key"],[")}>","pnc"]]]}
+{"t":"row","k":"add","nl":46,"r":[["+",["                  "],["{","pnc"],["col"],[".","pnc"],["render "],["? ","op"],["col"],[".","pnc"],["render","fn"],["(","pnc"],["row"],[") : ","pnc"],["String","ty"],["(","pnc"],["row"],["[","pnc"],["col"],[".","pnc"],["key"],["])}","pnc"]]]}
+{"t":"row","k":"add","nl":47,"r":[["+",["                "],["</","pnc"],["td","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":48,"r":[["+",["              "],["))}","pnc"]]]}
+{"t":"row","k":"add","nl":49,"r":[["+",["            "],["</","pnc"],["tr","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":50,"r":[["+",["          "],["))}","pnc"]]]}
+{"t":"row","k":"add","nl":51,"r":[["+",["        "],["</","pnc"],["tbody","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":52,"r":[["+",["      "],["</","pnc"],["table","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":53,"r":[["+",["      "],["<","pnc"],["p ","kw"],["className","att"],["=","op"],["\"table-summary\"","str"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":54,"r":[["+",["        "],["{","pnc"],["`Showing ","str"],["${","pnc"],["rows"],[".","pnc"],["length"],["}","pnc"],[" station","str"],["${","pnc"],["rows"],[".","pnc"],["length "],["=== ","op"],["1","num"],[" "],["? ","op"],["\"\"","str"],[" "],[": ","pnc"],["\"s\"","str"],["}","pnc"],["`","str"],["}","pnc"]]]}
+{"t":"row","k":"add","nl":55,"r":[["+",["      "],["</","pnc"],["p","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":56,"r":[["+",["    "],["</>","pnc"]]]}
+{"t":"row","k":"add","nl":57,"r":[["+",["  "],[");","pnc"]]]}
+{"t":"row","k":"add","nl":58,"r":[["+",["}","pnc"]]]}
+{"t":"file_footer","path":"web/solstice/react/src/components/DataTable.tsx","counts":{"adds":58,"dels":0,"mods":0,"movs":0}}
+{"t":"file_header","path":"web/solstice/react/src/components/SolarDial.tsx","status":"modified","oldBytes":1494,"newBytes":2249,"newLineCount":83,"oldLineCount":54,"hunkCount":4}
+{"t":"hunk_header","oldStart":1,"oldCount":5,"newStart":1,"newCount":7,"rowCount":7}
+{"t":"row","k":"ctx","ol":1,"nl":1,"r":[[" ",["import ","kw"],["{ ","pnc"],["useMemo "],["} ","pnc"],["from ","kw"],["\"react\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":2,"r":[["+",["import type ","kw"],["{ ","pnc"],["CSSProperties ","ty"],["} ","pnc"],["from ","kw"],["\"react\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":3,"r":[["+",["import ","kw"],["{ ","pnc"],["twilightPhase "],["} ","pnc"],["from ","kw"],["\"../types\"","str"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":2,"nl":4,"r":[[" ",["import type ","kw"],["{ ","pnc"],["SolarReading","ty"],[", ","pnc"],["Station ","ty"],["} ","pnc"],["from ","kw"],["\"../types\"","str"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":3,"nl":5}
+{"t":"row","k":"ctx","ol":4,"nl":6,"r":[[" ",["interface ","kw"],["DialArc ","ty"],["{","pnc"]]]}
+{"t":"row","k":"ctx","ol":5,"nl":7,"r":[[" ",["  x"],[": ","pnc"],["number","ty"],[";","pnc"]]]}
+{"t":"hunk_header","oldStart":9,"oldCount":11,"newStart":11,"newCount":31,"rowCount":31}
+{"t":"row","k":"ctx","ol":9,"nl":11}
+{"t":"row","k":"ctx","ol":10,"nl":12,"r":[[" ",["export interface ","kw"],["SolarDialProps ","ty"],["{","pnc"]]]}
+{"t":"row","k":"ctx","ol":11,"nl":13,"r":[[" ",["  station"],[": ","pnc"],["Station","ty"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":12,"nl":14,"r":[[" ",["  reading"],[": ","pnc"],["SolarReading","ty"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":15,"r":[["+",["  onSelect"],["?","op"],[": (","pnc"],["id"],[": ","pnc"],["string","ty"],[") ","pnc"],["=> ","op"],["void","ty"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":16,"r":[["+",["}","pnc"]]]}
+{"t":"row","k":"add","nl":17}
+{"t":"row","k":"add","nl":18,"r":[["+",["export interface ","kw"],["LegendProps ","ty"],["{","pnc"]]]}
+{"t":"row","k":"add","nl":19,"r":[["+",["  station"],[": ","pnc"],["Station","ty"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":20,"r":[["+",["  reading"],[": ","pnc"],["SolarReading","ty"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":21,"r":[["+",["}","pnc"]]]}
+{"t":"row","k":"add","nl":22}
+{"t":"row","k":"add","nl":23,"r":[["+",["function ","kw"],["DialLegend","ty"],["({ ","pnc"],["station"],[", ","pnc"],["reading "],["}: ","pnc"],["LegendProps","ty"],[") {","pnc"]]]}
+{"t":"row","k":"add","nl":24,"r":[["+",["  "],["const ","kw"],["phase "],["= ","op"],["twilightPhase","fn"],["(","pnc"],["reading"],[".","pnc"],["elevation"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":25,"r":[["+",["  "],["return ","kw"],["(","pnc"]]]}
+{"t":"row","k":"add","nl":26,"r":[["+",["    "],["<","pnc"],["dl ","kw"],["className","att"],["=","op"],["\"dial-legend\"","str"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":27,"r":[["+",["      "],["<","pnc"],["dt","kw"],[">","pnc"],["Station"],["</","pnc"],["dt","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":28,"r":[["+",["      "],["<","pnc"],["dd","kw"],[">{","pnc"],["station"],[".","pnc"],["name"],["}</","pnc"],["dd","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":29,"r":[["+",["      "],["<","pnc"],["dt","kw"],[">","pnc"],["Phase"],["</","pnc"],["dt","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":30,"r":[["+",["      "],["<","pnc"],["dd","kw"],[">{","pnc"],["phase"],["}</","pnc"],["dd","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":31,"r":[["+",["      "],["<","pnc"],["dt","kw"],[">","pnc"],["Elevation"],["</","pnc"],["dt","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":32,"r":[["+",["      "],["<","pnc"],["dd","kw"],[">{","pnc"],["`","str"],["${","pnc"],["reading"],[".","pnc"],["elevation"],[".","pnc"],["toFixed","fn"],["(","pnc"],["1","num"],[")}","pnc"],["°`","str"],["}</","pnc"],["dd","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":33,"r":[["+",["    "],["</","pnc"],["dl","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":34,"r":[["+",["  "],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":13,"nl":35,"r":[[" ",["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":14,"nl":36}
+{"t":"row","k":"mod","ol":15,"nl":37,"r":[[" ",["export function ","kw"],["SolarDial","ty"],["({","pnc"],[" station"],[",","pnc"],[" reading"]],["+",[",","pnc"],[" onSelect"]],[" ",[" }: ","pnc"],["SolarDialProps","ty"],[") {","pnc"]]]}
+{"t":"row","k":"ctx","ol":16,"nl":38,"r":[[" ",["  "],["const ","kw"],["arc "],["= ","op"],["useMemo","fn"],["<","pnc"],["DialArc","ty"],[">(() ","pnc"],["=> ","op"],["{","pnc"]]]}
+{"t":"row","k":"ctx","ol":17,"nl":39,"r":[[" ",["    "],["const ","kw"],["clamped "],["= ","op"],["Math","ty"],[".","pnc"],["max","fn"],["(","pnc"],["-","op"],["90","num"],[", ","pnc"],["Math","ty"],[".","pnc"],["min","fn"],["(","pnc"],["90","num"],[", ","pnc"],["reading"],[".","pnc"],["elevation"],["));","pnc"]]]}
+{"t":"row","k":"ctx","ol":18,"nl":40,"r":[[" ",["    "],["const ","kw"],["angle "],["= ","op"],["(","pnc"],["clamped "],["* ","op"],["Math","ty"],[".","pnc"],["PI","ty"],[") ","pnc"],["/ ","op"],["180","num"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":19,"nl":41,"r":[[" ",["    "],["return ","kw"],["{","pnc"]]]}
+{"t":"hunk_header","oldStart":23,"oldCount":11,"newStart":45,"newCount":16,"rowCount":16}
+{"t":"row","k":"ctx","ol":23,"nl":45,"r":[[" ",["    "],["};","pnc"]]]}
+{"t":"row","k":"ctx","ol":24,"nl":46,"r":[[" ",["  "],["}, [","pnc"],["reading"],[".","pnc"],["elevation"],["]);","pnc"]]]}
+{"t":"row","k":"ctx","ol":25,"nl":47}
+{"t":"row","k":"ctx","ol":26,"nl":48,"r":[[" ",["  "],["const ","kw"],["dialClass "],["= ","op"],["`dial-shell ","str"],["${","pnc"],["reading"],[".","pnc"],["daylight "],["? ","op"],["\"is-day\"","str"],[" "],[": ","pnc"],["\"is-night\"","str"],["}","pnc"],["`","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":49,"r":[["+",["  "],["const ","kw"],["dialStyle "],["= ","op"],["{ ","pnc"],["\"--elev\"","str"],[": ","pnc"],["`","str"],["${","pnc"],["reading"],[".","pnc"],["elevation"],[".","pnc"],["toFixed","fn"],["(","pnc"],["1","num"],[")}","pnc"],["deg`","str"],[" "],["} ","pnc"],["as ","kw"],["CSSProperties","ty"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":27,"nl":50}
+{"t":"row","k":"ctx","ol":28,"nl":51,"r":[[" ",["  "],["return ","kw"],["(","pnc"]]]}
+{"t":"row","k":"mod","ol":29,"nl":52,"r":[[" ",["    "],["<","pnc"],["figure","kw"]],["-",[" "]],["<",["className={dialClass}"]],["-",[">"]]],"g":{"id":1,"slot":0,"slots":2,"n":1,"m":2}}
+{"t":"row","k":"add","nl":53,"r":[["+",["      "]],[">",["className","att"],["=","op"],["{","pnc"],["dialClass"],["}","pnc"]]],"g":{"id":1,"slot":1,"slots":2,"n":1,"m":2}}
+{"t":"row","k":"add","nl":54,"r":[["+",["      "],["style","att"],["=","op"],["{","pnc"],["dialStyle"],["}","pnc"]]]}
+{"t":"row","k":"add","nl":55,"r":[["+",["      "],["onClick","att"],["=","op"],["{() ","pnc"],["=> ","op"],["onSelect"],["?","op"],[".(","pnc"],["station"],[".","pnc"],["id"],[")}","pnc"]]]}
+{"t":"row","k":"add","nl":56,"r":[["+",["    "],[">","pnc"]]]}
+{"t":"row","k":"ctx","ol":30,"nl":57,"r":[[" ",["      "],["{","pnc"],["/* Solar elevation arc rendered relative to local horizon */","com"],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":31,"nl":58,"r":[[" ",["      "],["<","pnc"],["svg","kw"]]]}
+{"t":"row","k":"ctx","ol":32,"nl":59,"r":[[" ",["        "],["viewBox","att"],["=","op"],["\"0 0 120 80\"","str"]]]}
+{"t":"row","k":"ctx","ol":33,"nl":60,"r":[[" ",["        "],["width","att"],["=","op"],["\"240\"","str"]]]}
+{"t":"hunk_header","oldStart":51,"oldCount":4,"newStart":78,"newCount":6,"rowCount":6}
+{"t":"row","k":"ctx","ol":51,"nl":78,"r":[[" ",["      "],["</","pnc"],["figcaption","kw"],[">","pnc"]]]}
+{"t":"row","k":"ctx","ol":52,"nl":79,"r":[[" ",["    "],["</","pnc"],["figure","kw"],[">","pnc"]]]}
+{"t":"row","k":"ctx","ol":53,"nl":80,"r":[[" ",["  "],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":54,"nl":81,"r":[[" ",["}","pnc"]]]}
+{"t":"row","k":"add","nl":82}
+{"t":"row","k":"add","nl":83,"r":[["+",["SolarDial","ty"],[".","pnc"],["Legend ","ty"],["= ","op"],["DialLegend","ty"],[";","pnc"]]]}
+{"t":"file_footer","path":"web/solstice/react/src/components/SolarDial.tsx","counts":{"adds":29,"dels":0,"mods":2,"movs":0}}
+{"t":"file_header","path":"web/solstice/react/src/components/StatusBadge.jsx","status":"modified","oldBytes":485,"newBytes":1005,"newLineCount":42,"oldLineCount":20,"hunkCount":2}
+{"t":"hunk_header","oldStart":1,"oldCount":10,"newStart":1,"newCount":30,"rowCount":30}
+{"t":"row","k":"add","nl":1,"r":[["+",["const ","kw"],["VARIANT_TONES ","ty"],["= ","op"],["{","pnc"]]]}
+{"t":"row","k":"add","nl":2,"r":[["+",["  day"],[": ","pnc"],["\"#0f766e\"","str"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":3,"r":[["+",["  twilight"],[": ","pnc"],["\"#b45309\"","str"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":4,"r":[["+",["  night"],[": ","pnc"],["\"#475569\"","str"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":5,"r":[["+",["};","pnc"]]]}
+{"t":"row","k":"add","nl":6}
+{"t":"row","k":"add","nl":7,"r":[["+",["function ","kw"],["BadgeGroup","ty"],["({ ","pnc"],["children"],[", ","pnc"],["label "],["= ","op"],["\"Status indicators\"","str"],[" "],["}) {","pnc"]]]}
+{"t":"row","k":"add","nl":8,"r":[["+",["  "],["return ","kw"],["(","pnc"]]]}
+{"t":"row","k":"add","nl":9,"r":[["+",["    "],["<","pnc"],["div","kw"]]]}
+{"t":"row","k":"add","nl":10,"r":[["+",["      "],["className","att"],["=","op"],["\"status-badge-group\"","str"]]]}
+{"t":"row","k":"add","nl":11,"r":[["+",["      "],["role","att"],["=","op"],["\"group\"","str"]]]}
+{"t":"row","k":"add","nl":12,"r":[["+",["      "],["aria-label","att"],["=","op"],["{","pnc"],["label"],["}","pnc"]]]}
+{"t":"row","k":"add","nl":13,"r":[["+",["      "],["style","att"],["=","op"],["{{ ","pnc"],["display"],[": ","pnc"],["\"inline-flex\"","str"],[", ","pnc"],["gap"],[": ","pnc"],["\"0.4rem\"","str"],[", ","pnc"],["flexWrap"],[": ","pnc"],["\"wrap\"","str"],[" "],["}}","pnc"]]]}
+{"t":"row","k":"add","nl":14,"r":[["+",["    "],[">","pnc"]]]}
+{"t":"row","k":"add","nl":15,"r":[["+",["      "],["{","pnc"],["children"],["}","pnc"]]]}
+{"t":"row","k":"add","nl":16,"r":[["+",["    "],["</","pnc"],["div","kw"],[">","pnc"]]]}
+{"t":"row","k":"add","nl":17,"r":[["+",["  "],[");","pnc"]]]}
+{"t":"row","k":"add","nl":18,"r":[["+",["}","pnc"]]]}
+{"t":"row","k":"add","nl":19}
+{"t":"row","k":"mod","ol":1,"nl":20,"r":[[" ",["export function ","kw"],["StatusBadge","ty"],["({","pnc"],[" label"],[",","pnc"],[" active "],["= ","op"],["false","lit"],[", ","pnc"]],["+",["variant "],["= ","op"],["\"night\"","str"],[", ","pnc"]],[" ",["...","op"],["rest "],["}) {","pnc"]]]}
+{"t":"row","k":"mod","ol":2,"nl":21,"r":[[" ",["  "],["const","kw"],[" tone "],["=","op"],[" active "],["? ","op"]],["-",["\"#0f766e\""]],["+",["VARIANT_TONES","ty"],[".","pnc"],["day"]],[" ",[" : ","pnc"]],["-",["\"#475569\""]],["+",["(","pnc"],["VARIANT_TONES","ty"],["[","pnc"],["variant"],["] ","pnc"],["?? ","op"],["VARIANT_TONES","ty"],[".","pnc"],["night"],[")","pnc"]],[" ",[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":3,"nl":22}
+{"t":"row","k":"ctx","ol":4,"nl":23,"r":[[" ",["  "],["return ","kw"],["(","pnc"]]]}
+{"t":"row","k":"ctx","ol":5,"nl":24,"r":[[" ",["    "],["<","pnc"],["span","kw"]]]}
+{"t":"row","k":"ctx","ol":6,"nl":25,"r":[[" ",["      "],["{","pnc"],["...","op"],["rest"],["}","pnc"]]]}
+{"t":"row","k":"add","nl":26,"r":[["+",["      "],["aria-label","att"],["=","op"],["{","pnc"],["`Status: ","str"],["${","pnc"],["label"],["}","pnc"],[" (","str"],["${","pnc"],["variant"],["}","pnc"],[")`","str"],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":7,"nl":27,"r":[[" ",["      "],["className","att"],["=","op"],["{","pnc"],["`status-badge ","str"],["${","pnc"],["active "],["? ","op"],["\"badge-active\"","str"],[" "],[": ","pnc"],["\"badge-idle\"","str"],["}","pnc"],["`","str"],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":8,"nl":28,"r":[[" ",["      "],["style","att"],["=","op"],["{{","pnc"]]]}
+{"t":"row","k":"ctx","ol":9,"nl":29,"r":[[" ",["        display"],[": ","pnc"],["\"inline-flex\"","str"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":10,"nl":30,"r":[[" ",["        alignItems"],[": ","pnc"],["\"center\"","str"],[",","pnc"]]]}
+{"t":"hunk_header","oldStart":17,"oldCount":4,"newStart":37,"newCount":6,"rowCount":6}
+{"t":"row","k":"ctx","ol":17,"nl":37,"r":[[" ",["      "],["{","pnc"],["`State: ","str"],["${","pnc"],["label"],["}","pnc"],["`","str"],["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":18,"nl":38,"r":[[" ",["    "],["</","pnc"],["span","kw"],[">","pnc"]]]}
+{"t":"row","k":"ctx","ol":19,"nl":39,"r":[[" ",["  "],[");","pnc"]]]}
+{"t":"row","k":"ctx","ol":20,"nl":40,"r":[[" ",["}","pnc"]]]}
+{"t":"row","k":"add","nl":41}
+{"t":"row","k":"add","nl":42,"r":[["+",["StatusBadge","ty"],[".","pnc"],["Group ","ty"],["= ","op"],["BadgeGroup","ty"],[";","pnc"]]]}
+{"t":"file_footer","path":"web/solstice/react/src/components/StatusBadge.jsx","counts":{"adds":22,"dels":0,"mods":2,"movs":0}}
+{"t":"file_header","path":"web/solstice/react/src/types.ts","status":"modified","oldBytes":1166,"newBytes":2062,"newLineCount":56,"oldLineCount":38,"hunkCount":2}
+{"t":"hunk_header","oldStart":11,"oldCount":12,"newStart":11,"newCount":17,"rowCount":17}
+{"t":"row","k":"ctx","ol":11,"nl":11,"r":[[" ",["  azimuth"],[": ","pnc"],["number","ty"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":12,"nl":12,"r":[[" ",["  daylight"],[": ","pnc"],["boolean","ty"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":13,"nl":13,"r":[[" ",["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":14,"nl":14}
+{"t":"row","k":"add","nl":15,"r":[["+",["export type ","kw"],["TwilightPhase ","ty"],["= ","op"],["\"daylight\"","str"],[" "],["| ","op"],["\"civil\"","str"],[" "],["| ","op"],["\"nautical\"","str"],[" "],["| ","op"],["\"astronomical\"","str"],[" "],["| ","op"],["\"night\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":16}
+{"t":"row","k":"ctx","ol":15,"nl":17,"r":[[" ",["export const ","kw"],["STATIONS","ty"],[": ","pnc"],["Station","ty"],["[] ","pnc"],["= ","op"],["[","pnc"]]]}
+{"t":"row","k":"ctx","ol":16,"nl":18,"r":[[" ",["  "],["{ ","pnc"],["id"],[": ","pnc"],["\"meridian\"","str"],[", ","pnc"],["name"],[": ","pnc"],["\"Meridian Dome\"","str"],[", ","pnc"],["lat"],[": ","pnc"],["-","op"],["32.38","num"],[", ","pnc"],["lon"],[": ","pnc"],["20.81","num"],[", ","pnc"],["tz"],[": ","pnc"],["\"UTC+2\"","str"],[" "],["},","pnc"]]]}
+{"t":"row","k":"ctx","ol":17,"nl":19,"r":[[" ",["  "],["{ ","pnc"],["id"],[": ","pnc"],["\"mauna\"","str"],[", ","pnc"],["name"],[": ","pnc"],["\"Mauna Summit\"","str"],[", ","pnc"],["lat"],[": ","pnc"],["19.82","num"],[", ","pnc"],["lon"],[": ","pnc"],["-","op"],["155.47","num"],[", ","pnc"],["tz"],[": ","pnc"],["\"UTC-10\"","str"],[" "],["},","pnc"]]]}
+{"t":"row","k":"ctx","ol":18,"nl":20,"r":[[" ",["  "],["{ ","pnc"],["id"],[": ","pnc"],["\"paranal\"","str"],[", ","pnc"],["name"],[": ","pnc"],["\"Cerro Paranal\"","str"],[", ","pnc"],["lat"],[": ","pnc"],["-","op"],["24.63","num"],[", ","pnc"],["lon"],[": ","pnc"],["-","op"],["70.4","num"],[", ","pnc"],["tz"],[": ","pnc"],["\"UTC-4\"","str"],[" "],["},","pnc"]]]}
+{"t":"row","k":"add","nl":21,"r":[["+",["  "],["{ ","pnc"],["id"],[": ","pnc"],["\"roque\"","str"],[", ","pnc"],["name"],[": ","pnc"],["\"Roque de los Muchachos\"","str"],[", ","pnc"],["lat"],[": ","pnc"],["28.76","num"],[", ","pnc"],["lon"],[": ","pnc"],["-","op"],["17.89","num"],[", ","pnc"],["tz"],[": ","pnc"],["\"UTC+0\"","str"],[" "],["},","pnc"]]]}
+{"t":"row","k":"add","nl":22,"r":[["+",["  "],["{ ","pnc"],["id"],[": ","pnc"],["\"kitt\"","str"],[", ","pnc"],["name"],[": ","pnc"],["\"Kitt Peak\"","str"],[", ","pnc"],["lat"],[": ","pnc"],["31.96","num"],[", ","pnc"],["lon"],[": ","pnc"],["-","op"],["111.6","num"],[", ","pnc"],["tz"],[": ","pnc"],["\"UTC-7\"","str"],[" "],["},","pnc"]]]}
+{"t":"row","k":"add","nl":23,"r":[["+",["  "],["{ ","pnc"],["id"],[": ","pnc"],["\"siding\"","str"],[", ","pnc"],["name"],[": ","pnc"],["\"Siding Spring\"","str"],[", ","pnc"],["lat"],[": ","pnc"],["-","op"],["31.27","num"],[", ","pnc"],["lon"],[": ","pnc"],["149.06","num"],[", ","pnc"],["tz"],[": ","pnc"],["\"UTC+10\"","str"],[" "],["},","pnc"]]]}
+{"t":"row","k":"ctx","ol":19,"nl":24,"r":[[" ",["];","pnc"]]]}
+{"t":"row","k":"ctx","ol":20,"nl":25}
+{"t":"row","k":"ctx","ol":21,"nl":26,"r":[[" ",["export function ","kw"],["computeElevation","fn"],["(","pnc"],["station"],[": ","pnc"],["Station","ty"],[", ","pnc"],["utcHour"],[": ","pnc"],["number","ty"],["): ","pnc"],["SolarReading ","ty"],["{","pnc"]]]}
+{"t":"row","k":"ctx","ol":22,"nl":27,"r":[[" ",["  "],["const ","kw"],["hourAngle "],["= ","op"],["((","pnc"],["utcHour "],["+ ","op"],["station"],[".","pnc"],["lon "],["/ ","op"],["15","num"],[") ","pnc"],["% ","op"],["24","num"],[" "],["- ","op"],["12","num"],[") ","pnc"],["* ","op"],["15","num"],[";","pnc"]]]}
+{"t":"hunk_header","oldStart":31,"oldCount":8,"newStart":36,"newCount":21,"rowCount":21}
+{"t":"row","k":"ctx","ol":31,"nl":36,"r":[[" ",["    daylight"],[": ","pnc"],["elevation "],["> ","op"],["0","num"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":32,"nl":37,"r":[[" ",["  "],["};","pnc"]]]}
+{"t":"row","k":"ctx","ol":33,"nl":38,"r":[[" ",["}","pnc"]]]}
+{"t":"row","k":"ctx","ol":34,"nl":39}
+{"t":"row","k":"add","nl":40,"r":[["+",["export function ","kw"],["twilightPhase","fn"],["(","pnc"],["elevation"],[": ","pnc"],["number","ty"],["): ","pnc"],["TwilightPhase ","ty"],["{","pnc"]]]}
+{"t":"row","k":"add","nl":41,"r":[["+",["  "],["if ","kw"],["(","pnc"],["elevation "],[">= ","op"],["0","num"],[") ","pnc"],["return ","kw"],["\"daylight\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":42,"r":[["+",["  "],["if ","kw"],["(","pnc"],["elevation "],[">= -","op"],["6","num"],[" "],["&& ","op"],["elevation "],["< ","op"],["0","num"],[") ","pnc"],["return ","kw"],["\"civil\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":43,"r":[["+",["  "],["if ","kw"],["(","pnc"],["elevation "],[">= -","op"],["12","num"],[" "],["&& ","op"],["elevation "],["< -","op"],["6","num"],[") ","pnc"],["return ","kw"],["\"nautical\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":44,"r":[["+",["  "],["if ","kw"],["(","pnc"],["elevation "],[">= -","op"],["18","num"],[" "],["&& ","op"],["elevation "],["< -","op"],["12","num"],[") ","pnc"],["return ","kw"],["\"astronomical\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":45,"r":[["+",["  "],["return ","kw"],["\"night\"","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":46,"r":[["+",["}","pnc"]]]}
+{"t":"row","k":"add","nl":47}
+{"t":"row","k":"ctx","ol":35,"nl":48,"r":[[" ",["export function ","kw"],["formatCoord","fn"],["(","pnc"],["value"],[": ","pnc"],["number","ty"],[", ","pnc"],["pos"],[": ","pnc"],["string","ty"],[", ","pnc"],["neg"],[": ","pnc"],["string","ty"],["): ","pnc"],["string ","ty"],["{","pnc"]]]}
+{"t":"row","k":"ctx","ol":36,"nl":49,"r":[[" ",["  "],["const ","kw"],["hemi "],["= ","op"],["value "],[">= ","op"],["0","num"],[" "],["? ","op"],["pos "],[": ","pnc"],["neg"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":37,"nl":50,"r":[[" ",["  "],["return ","kw"],["`","str"],["${","pnc"],["Math","ty"],[".","pnc"],["abs","fn"],["(","pnc"],["value"],[").","pnc"],["toFixed","fn"],["(","pnc"],["2","num"],[")}","pnc"],["° ","str"],["${","pnc"],["hemi"],["}","pnc"],["`","str"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":38,"nl":51,"r":[[" ",["}","pnc"]]]}
+{"t":"row","k":"add","nl":52}
+{"t":"row","k":"add","nl":53,"r":[["+",["export function ","kw"],["formatTelemetry","fn"],["(","pnc"],["station"],[": ","pnc"],["Station","ty"],[", ","pnc"],["reading"],[": ","pnc"],["SolarReading","ty"],["): ","pnc"],["string ","ty"],["{","pnc"]]]}
+{"t":"row","k":"add","nl":54,"r":[["+",["  "],["const ","kw"],["phase "],["= ","op"],["twilightPhase","fn"],["(","pnc"],["reading"],[".","pnc"],["elevation"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":55,"r":[["+",["  "],["return ","kw"],["`","str"],["${","pnc"],["station"],[".","pnc"],["id"],["}","pnc"],[": alt=","str"],["${","pnc"],["reading"],[".","pnc"],["elevation"],[".","pnc"],["toFixed","fn"],["(","pnc"],["1","num"],[")}","pnc"],["° az=","str"],["${","pnc"],["reading"],[".","pnc"],["azimuth"],[".","pnc"],["toFixed","fn"],["(","pnc"],["0","num"],[")}","pnc"],["° (","str"],["${","pnc"],["phase"],["}","pnc"],[")`","str"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":56,"r":[["+",["}","pnc"]]]}
+{"t":"file_footer","path":"web/solstice/react/src/types.ts","counts":{"adds":18,"dels":0,"mods":0,"movs":0}}

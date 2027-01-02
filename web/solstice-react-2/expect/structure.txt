@@ -1,0 +1,330 @@
+=== web/solstice/react/Makefile ===
+@@ -1,5 +1,5 @@
+    1    1 ~│STAGE = [-1][+2]
+    2    2  │PYTHON ?= python3
+    3    3  │
+    4    4  │.PHONY: verify clean
+    5    5  │
+
+=== web/solstice/react/README.md ===
+@@ -4,13 +4,14 @@
+    4    4  │
+    5    5  │## Files
+    6    6  │
+    7    7  │- `package.json`, `tsconfig.json` — React 19 and strict TypeScript JSX configuration.
+    8    8 ~│- `src/types.ts` — Observatory station catalog[- and solar elevation helpers][+, twilight phase helper, and telemetry formatting].
+┌   9    9 ~│- `src/components/SolarDial.tsx` — SVG solar elevation dial [<component.][+and compound `SolarDial.Legend`.]
+└       10 +│[+- `src/components/DataTable.tsx` — Generic `DataTable<T extends { id: string }>` ][>component.]
+   10   11 ~│- `src/components/StatusBadge.jsx` — Plain JSX status badge [-with spread props and inline styles][+and `StatusBadge.Group`].
+   11   12 ~│- `src/App.tsx` — Root application shell[+ with station filter and fragment layout].
+   12   13  │- `Makefile` — Verification (`make verify`).
+   13   14  │
+   14   15  │## Current stage
+   15   16  │
+   16      -│Stage 1 — baseline solar clock dial with `SolarDial.tsx`, `StatusBadge.jsx`, and `App.tsx`.
+        17 +│Stage 2 — interactive station filter, generic `DataTable`, fragments, and compound components.
+
+=== web/solstice/react/src/App.tsx ===
+@@ -1,43 +1,81 @@
+    1    1  │import { useState } from "react";
+         2 +│import { DataTable, pickField } from "./components/DataTable";
+    2    3  │import { SolarDial } from "./components/SolarDial";
+    3    4  │import { StatusBadge } from "./components/StatusBadge";
+┌   4    5 ~│import {[- ][<STATIONS,][- ][<computeElevation,][- ][<formatCoord][- ][<} from "./types";]
+│        6 +│[+  ][>STATIONS,]
+│        7 +│[+  ][>computeElevation,]
+│        8 +│[+  ][>formatCoord][+,]
+│        9 +│  formatTelemetry,
+│       10 +│  twilightPhase,
+└       11 +│[>} from "./types";]
+        12 +│import type { Station } from "./types";
+    5   13  │
+    6   14  │export function App() {
+    7   15  │  const [selectedId, setSelectedId] = useState<string>("meridian");
+        16 +│  const [query, setQuery] = useState<string>("");
+        17 +│
+        18 +│  const filtered = STATIONS.filter((item) =>
+        19 +│    item.name.toLowerCase().includes(query.trim().toLowerCase()),
+        20 +│  );
+    8   21 ~│  const [-station][+active] = STATIONS.find((item) => item.id === selectedId) ?? STATIONS[0];
+    9   22 ~│  const reading = computeElevation([-station][+active], 12);
+        23 +│  const phase = twilightPhase(reading.elevation);
+   10   24  │
+   11   25  │  return (
+        26 +│    <>
+   12   27  │[+  ]    <main className="solstice-app">
+   13   28  │[+  ]      <header className="solstice-header">
+   14   29  │[+  ]        <h1>Solstice Solar Clock</h1>
+        30 +│          <StatusBadge.Group label="Solar phase badges">
+   15   31  │[+    ]        <StatusBadge
+   16   32  │[+    ]          label={reading.daylight ? "Daylight" : "Night"}
+   17   33  │[+    ]          active={reading.daylight}
+        34 +│              variant={reading.daylight ? "day" : phase === "night" ? "night" : "twilight"}
+   18   35 ~│[+    ]          data-station={[-station][+active].id}
+   19   36  │[+    ]        />
+        37 +│          </StatusBadge.Group>
+   20   38  │[+  ]      </header>
+   21   39  │[+  ]      <section className="dial-panel">
+   22   40  │[+  ]        <SolarDial
+   23   41 ~│[+  ]          station={[-station][+active]}
+   24   42  │[+  ]          reading={reading}
+        43 +│            onSelect={setSelectedId}
+   25   44  │[+  ]        />
+        45 +│          {active && <SolarDial.Legend station={active} reading={reading} />}
+   26   46 ~│[+  ]        <p className="[-coords][+telemetry]">[+{formatTelemetry(active, reading)}</p>]
+   27      -│          {`${formatCoord(station.lat, "N", "S")} / ${formatCoord(station.lon, "E", "W")}`}
+   28      -│        </p>
+   29      -│        <nav aria-label="Observatory selector">
+   30      -│          {STATIONS.map((item) => (
+   31      -│            <button
+   32      -│              key={item.id}
+        47 +│        </section>
+        48 +│        <section className="catalog-panel">
+        49 +│          <label className="filter-field">
+        50 +│            Filter stations
+        51 +│            <input
+   33   52 ~│              type="[-button][+search]"
+        53 +│              value={query}
+        54 +│              placeholder="Search observatories..."
+        55 +│              onChange={(event) => setQuery(event.target.value)}
+        56 +│            />
+        57 +│          </label>
+        58 +│          <DataTable<Station>
+        59 +│            rows={filtered}
+        60 +│            selectedId={active.id}
+   34   61 ~│[-  ]            [-onClick={() => ][+onSelect={]setSelectedId[-(item.id)]}
+   35      -│            >
+   36      -│              {item.name}
+   37      -│            </button>
+   38      -│          ))}
+   39      -│        </nav>
+        62 +│            columns={[
+        63 +│              { key: "name", label: "Station" },
+        64 +│              {
+        65 +│                key: "lat",
+        66 +│                label: "Latitude",
+        67 +│                render: (row) => formatCoord(pickField(row, "lat"), "N", "S"),
+        68 +│              },
+        69 +│              {
+        70 +│                key: "lon",
+        71 +│                label: "Longitude",
+        72 +│                render: (row) => formatCoord(pickField(row, "lon"), "E", "W"),
+        73 +│              },
+        74 +│              { key: "tz", label: "Zone" },
+        75 +│            ]}
+        76 +│          />
+   40   77  │[+  ]      </section>
+   41   78  │[+  ]    </main>
+        79 +│    </>
+   42   80  │  );
+   43   81  │}
+
+=== web/solstice/react/src/components/DataTable.tsx ===
+@@ -0,0 +1,58 @@
+         1 +│import type { ReactNode } from "react";
+         2 +│import type { Station } from "../types";
+         3 +│
+         4 +│export interface Column<T> {
+         5 +│  key: keyof T;
+         6 +│  label: string;
+         7 +│  render?: (row: T) => ReactNode;
+         8 +│}
+         9 +│
+        10 +│export interface DataTableProps<T extends { id: string }> {
+        11 +│  rows: T[];
+        12 +│  columns: Column<T>[];
+        13 +│  selectedId?: string;
+        14 +│  onSelect?: (id: string) => void;
+        15 +│}
+        16 +│
+        17 +│export const pickField = <K extends keyof Station>(row: Station, key: K) => row[key];
+        18 +│
+        19 +│export function DataTable<T extends { id: string }>({
+        20 +│  rows,
+        21 +│  columns,
+        22 +│  selectedId,
+        23 +│  onSelect,
+        24 +│}: DataTableProps<T>) {
+        25 +│  return (
+        26 +│    <>
+        27 +│      <table className="station-table">
+        28 +│        <thead>
+        29 +│          <tr>
+        30 +│            {columns.map((col) => (
+        31 +│              <th key={String(col.key)} scope="col">
+        32 +│                {col.label}
+        33 +│              </th>
+        34 +│            ))}
+        35 +│          </tr>
+        36 +│        </thead>
+        37 +│        <tbody>
+        38 +│          {rows.map((row) => (
+        39 +│            <tr
+        40 +│              key={row.id}
+        41 +│              className={row.id === selectedId ? "row-selected" : undefined}
+        42 +│              onClick={() => onSelect?.(row.id)}
+        43 +│            >
+        44 +│              {columns.map((col) => (
+        45 +│                <td key={String(col.key)}>
+        46 +│                  {col.render ? col.render(row) : String(row[col.key])}
+        47 +│                </td>
+        48 +│              ))}
+        49 +│            </tr>
+        50 +│          ))}
+        51 +│        </tbody>
+        52 +│      </table>
+        53 +│      <p className="table-summary">
+        54 +│        {`Showing ${rows.length} station${rows.length === 1 ? "" : "s"}`}
+        55 +│      </p>
+        56 +│    </>
+        57 +│  );
+        58 +│}
+
+=== web/solstice/react/src/components/SolarDial.tsx ===
+@@ -1,5 +1,7 @@
+    1    1  │import { useMemo } from "react";
+         2 +│import type { CSSProperties } from "react";
+         3 +│import { twilightPhase } from "../types";
+    2    4  │import type { SolarReading, Station } from "../types";
+    3    5  │
+    4    6  │interface DialArc {
+    5    7  │  x: number;
+@@ -9,11 +11,31 @@
+    9   11  │
+   10   12  │export interface SolarDialProps {
+   11   13  │  station: Station;
+   12   14  │  reading: SolarReading;
+        15 +│  onSelect?: (id: string) => void;
+        16 +│}
+        17 +│
+        18 +│export interface LegendProps {
+        19 +│  station: Station;
+        20 +│  reading: SolarReading;
+        21 +│}
+        22 +│
+        23 +│function DialLegend({ station, reading }: LegendProps) {
+        24 +│  const phase = twilightPhase(reading.elevation);
+        25 +│  return (
+        26 +│    <dl className="dial-legend">
+        27 +│      <dt>Station</dt>
+        28 +│      <dd>{station.name}</dd>
+        29 +│      <dt>Phase</dt>
+        30 +│      <dd>{phase}</dd>
+        31 +│      <dt>Elevation</dt>
+        32 +│      <dd>{`${reading.elevation.toFixed(1)}°`}</dd>
+        33 +│    </dl>
+        34 +│  );
+   13   35  │}
+   14   36  │
+   15   37 ~│export function SolarDial({ station, reading[+, onSelect] }: SolarDialProps) {
+   16   38  │  const arc = useMemo<DialArc>(() => {
+   17   39  │    const clamped = Math.max(-90, Math.min(90, reading.elevation));
+   18   40  │    const angle = (clamped * Math.PI) / 180;
+   19   41  │    return {
+@@ -23,11 +45,16 @@
+   23   45  │    };
+   24   46  │  }, [reading.elevation]);
+   25   47  │
+   26   48  │  const dialClass = `dial-shell ${reading.daylight ? "is-day" : "is-night"}`;
+        49 +│  const dialStyle = { "--elev": `${reading.elevation.toFixed(1)}deg` } as CSSProperties;
+   27   50  │
+   28   51  │  return (
+┌  29   52 ~│    <figure[- ][<className={dialClass}][->]
+└       53 +│[+      ][>className={dialClass}]
+        54 +│      style={dialStyle}
+        55 +│      onClick={() => onSelect?.(station.id)}
+        56 +│    >
+   30   57  │      {/* Solar elevation arc rendered relative to local horizon */}
+   31   58  │      <svg
+   32   59  │        viewBox="0 0 120 80"
+   33   60  │        width="240"
+@@ -51,4 +78,6 @@
+   51   78  │      </figcaption>
+   52   79  │    </figure>
+   53   80  │  );
+   54   81  │}
+        82 +│
+        83 +│SolarDial.Legend = DialLegend;
+
+=== web/solstice/react/src/components/StatusBadge.jsx ===
+@@ -1,10 +1,30 @@
+         1 +│const VARIANT_TONES = {
+         2 +│  day: "#0f766e",
+         3 +│  twilight: "#b45309",
+         4 +│  night: "#475569",
+         5 +│};
+         6 +│
+         7 +│function BadgeGroup({ children, label = "Status indicators" }) {
+         8 +│  return (
+         9 +│    <div
+        10 +│      className="status-badge-group"
+        11 +│      role="group"
+        12 +│      aria-label={label}
+        13 +│      style={{ display: "inline-flex", gap: "0.4rem", flexWrap: "wrap" }}
+        14 +│    >
+        15 +│      {children}
+        16 +│    </div>
+        17 +│  );
+        18 +│}
+        19 +│
+    1   20 ~│export function StatusBadge({ label, active = false, [+variant = "night", ]...rest }) {
+    2   21 ~│  const tone = active ? [-"#0f766e"][+VARIANT_TONES.day] : [-"#475569"][+(VARIANT_TONES[variant] ?? VARIANT_TONES.night)];
+    3   22  │
+    4   23  │  return (
+    5   24  │    <span
+    6   25  │      {...rest}
+        26 +│      aria-label={`Status: ${label} (${variant})`}
+    7   27  │      className={`status-badge ${active ? "badge-active" : "badge-idle"}`}
+    8   28  │      style={{
+    9   29  │        display: "inline-flex",
+   10   30  │        alignItems: "center",
+@@ -17,4 +37,6 @@
+   17   37  │      {`State: ${label}`}
+   18   38  │    </span>
+   19   39  │  );
+   20   40  │}
+        41 +│
+        42 +│StatusBadge.Group = BadgeGroup;
+
+=== web/solstice/react/src/types.ts ===
+@@ -11,12 +11,17 @@
+   11   11  │  azimuth: number;
+   12   12  │  daylight: boolean;
+   13   13  │}
+   14   14  │
+        15 +│export type TwilightPhase = "daylight" | "civil" | "nautical" | "astronomical" | "night";
+        16 +│
+   15   17  │export const STATIONS: Station[] = [
+   16   18  │  { id: "meridian", name: "Meridian Dome", lat: -32.38, lon: 20.81, tz: "UTC+2" },
+   17   19  │  { id: "mauna", name: "Mauna Summit", lat: 19.82, lon: -155.47, tz: "UTC-10" },
+   18   20  │  { id: "paranal", name: "Cerro Paranal", lat: -24.63, lon: -70.4, tz: "UTC-4" },
+        21 +│  { id: "roque", name: "Roque de los Muchachos", lat: 28.76, lon: -17.89, tz: "UTC+0" },
+        22 +│  { id: "kitt", name: "Kitt Peak", lat: 31.96, lon: -111.6, tz: "UTC-7" },
+        23 +│  { id: "siding", name: "Siding Spring", lat: -31.27, lon: 149.06, tz: "UTC+10" },
+   19   24  │];
+   20   25  │
+   21   26  │export function computeElevation(station: Station, utcHour: number): SolarReading {
+   22   27  │  const hourAngle = ((utcHour + station.lon / 15) % 24 - 12) * 15;
+@@ -31,8 +36,21 @@
+   31   36  │    daylight: elevation > 0,
+   32   37  │  };
+   33   38  │}
+   34   39  │
+        40 +│export function twilightPhase(elevation: number): TwilightPhase {
+        41 +│  if (elevation >= 0) return "daylight";
+        42 +│  if (elevation >= -6 && elevation < 0) return "civil";
+        43 +│  if (elevation >= -12 && elevation < -6) return "nautical";
+        44 +│  if (elevation >= -18 && elevation < -12) return "astronomical";
+        45 +│  return "night";
+        46 +│}
+        47 +│
+   35   48  │export function formatCoord(value: number, pos: string, neg: string): string {
+   36   49  │  const hemi = value >= 0 ? pos : neg;
+   37   50  │  return `${Math.abs(value).toFixed(2)}° ${hemi}`;
+   38   51  │}
+        52 +│
+        53 +│export function formatTelemetry(station: Station, reading: SolarReading): string {
+        54 +│  const phase = twilightPhase(reading.elevation);
+        55 +│  return `${station.id}: alt=${reading.elevation.toFixed(1)}° az=${reading.azimuth.toFixed(0)}° (${phase})`;
+        56 +│}
+
