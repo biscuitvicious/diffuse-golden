@@ -1,0 +1,2062 @@
+=== README.md ===
+@@ -5,9 +5,9 @@
+    5    5  │## Subprojects
+    6    6  │
+    7    7  │| Directory | Domain | Stack |
+    8    8  │| :--- | :--- | :--- |
+    9    9 ~│| `calcus/` | Command-line arithmetic expression calculator | C11, C++20, Go, Python 3.12, TypeScript, JavaScript, Perl v5.40[+, PHP 8.3] |
+   10   10  │| `web/meridian/` | **Meridian Observatory** static skywatching almanac | HTML5, CSS3, XML (SVG, Atom 1.0, Sitemap) |
+   11   11  │| `web/solstice/html/` | **Solstice** single-page solar clock & daylight calculator | HTML5 with inline CSS, JS, JSON, ES module, event handlers, and SVG assets |
+   12   12  │| `web/solstice/astro/` | **Solar Dial Islands** multi-framework clock dial | Astro, Vue 3, Svelte 5, Markdown (YAML/TOML frontmatter), YAML |
+   13   13  │| `web/solstice/scss/` | **Solstice Stylesheets** preprocessor showcase | SCSS, Less, HTML5 |
+
+=== calcus/php/Makefile ===
+@@ -7,15 +7,15 @@
+    7    7  │all: lint
+    8    8  │
+    9    9  │lint:
+   10   10  │\t$(PHP) -l calcus.php
+   11   11 ~│\tfor f in [+src/*.php ]tests/*.php; do $(PHP) -l "$$f" || exit 1; done
+   12   12  │
+   13   13  │unit:
+   14   14  │\t$(PHP) tests/calcus_test.php
+   15   15  │
+   16   16  │acceptance:
+   17   17 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-4][+5] -- $(SCRIPT)
+   18   18  │
+   19   19  │test: lint unit acceptance
+   20   20  │
+   21   21  │clean:
+
+=== calcus/php/README.md ===
+@@ -1,12 +1,20 @@
+    1    1  │# calcus (PHP)
+    2    2  │
+    3    3  │Pure PHP 8.3+ implementation of `calcus` using only the PHP standard library.
+    4    4  │
+         5 +│## Layout
+         6 +│
+         7 +│- `calcus.php`: CLI entry point
+         8 +│- `src/`: namespaced modules (`CalcException`, `Complex`, `Token`, `Lexer`, `Ast`, `Parser`, `Evaluator`, `Formatter`, `Cli`)
+         9 +│- `tests/calcus_test.php`: complementary unit tests
+        10 +│
+    5   11  │## Usage
+    6   12  │
+    7   13  │```sh
+    8   14  │./calcus.php "1 + 2"
+        15 +│./calcus.php --deg "sin(30)"
+        16 +│./calcus.php --json --precision 4 "3 + 4i"
+    9   17  │./calcus.php -- -5 + 8
+   10   18  │```
+   11   19  │
+   12   20  │## Verification
+
+=== calcus/php/calcus.php ===
+@@ -2,762 +2,15 @@
+    2    2  │<?php
+    3    3  │
+    4    4  │declare(strict_types=1);
+    5    5  │
+    6      -│const ZERO_EPSILON = 1e-12;
+    7      -│const DEFAULT_PRECISION = 9;
+    8      -│
+    9      -│enum TokenKind
+   10      -│{
+   11      -│    case Number;
+   12      -│    case Imaginary;
+   13      -│    case Ident;
+   14      -│    case Plus;
+   15      -│    case Minus;
+   16      -│    case Star;
+   17      -│    case Slash;
+   18      -│    case Percent;
+   19      -│    case Caret;
+   20      -│    case LParen;
+   21      -│    case RParen;
+   22      -│    case Comma;
+   23      -│    case Eof;
+   24      -│}
+   25      -│
+   26      -│final readonly class Token
+   27      -│{
+   28      -│    public function __construct(
+   29      -│        public TokenKind $kind,
+   30      -│        public int $col,
+   31      -│        public string $lexeme = '',
+   32      -│        public float $value = 0.0,
+   33      -│    ) {}
+   34      -│}
+   35      -│
+   36      -│final class CalcException extends RuntimeException
+   37      -│{
+   38      -│    public function __construct(
+   39      -│        string $message,
+   40      -│        public readonly ?int $col = null,
+   41      -│    ) {
+   42      -│        parent::__construct($message);
+   43      -│    }
+   44      -│
+   45      -│    public function format(): string
+   46      -│    {
+   47      -│        if ($this->col !== null) {
+   48      -│            return "error[col {$this->col}]: {$this->getMessage()}";
+   49      -│        }
+   50      -│        return "error: {$this->getMessage()}";
+   51      -│    }
+   52      -│}
+   53      -│
+   54      -│/**
+   55      -│ * Normalize IEEE-754 negative zero to positive zero for branch-cut stability.
+   56      -│ */
+   57      -│function normalizeZero(float $value): float
+   58      -│{
+   59      -│    return $value == 0.0 ? 0.0 : $value;
+   60      -│}
+   61      -│
+   62      -│/**
+   63      -│ * Immutable IEEE-754 binary64 complex number value.
+   64      -│ */
+   65      -│final readonly class Complex
+   66      -│{
+   67      -│    public function __construct(
+   68      -│        public float $re,
+   69      -│        public float $im = 0.0,
+   70      -│    ) {}
+   71      -│
+   72      -│    public static function real(float $re): self
+   73      -│    {
+   74      -│        return new self(normalizeZero($re), 0.0);
+   75      -│    }
+   76      -│
+   77      -│    public static function imag(float $im): self
+   78      -│    {
+   79      -│        return new self(0.0, normalizeZero($im));
+   80      -│    }
+   81      -│
+   82      -│    public function add(self $other): self
+   83      -│    {
+   84      -│        return new self($this->re + $other->re, $this->im + $other->im);
+   85      -│    }
+   86      -│
+   87      -│    public function sub(self $other): self
+   88      -│    {
+   89      -│        return new self($this->re - $other->re, $this->im - $other->im);
+   90      -│    }
+   91      -│
+   92      -│    public function neg(): self
+   93      -│    {
+   94      -│        return new self(-$this->re, -$this->im);
+   95      -│    }
+   96      -│
+   97      -│    public function mul(self $other): self
+   98      -│    {
+   99      -│        return new self(
+  100      -│            $this->re * $other->re - $this->im * $other->im,
+  101      -│            $this->re * $other->im + $this->im * $other->re,
+  102      -│        );
+  103      -│    }
+  104      -│
+  105      -│    /**
+  106      -│     * Overflow-safe complex division using Smith's scaling formula.
+  107      -│     */
+  108      -│    public function div(self $other, int $col): self
+  109      -│    {
+  110      -│        if ($other->re === 0.0 && $other->im === 0.0) {
+  111      -│            throw new CalcException('division by zero', $col);
+  112      -│        }
+  113      -│
+  114      -│        $a = $this->re;
+  115      -│        $b = $this->im;
+  116      -│        $c = $other->re;
+  117      -│        $d = $other->im;
+  118      -│
+  119      -│        if (abs($c) >= abs($d)) {
+  120      -│            $r = $d / $c;
+  121      -│            $den = $c + $d * $r;
+  122      -│            return new self(($a + $b * $r) / $den, ($b - $a * $r) / $den);
+  123      -│        }
+  124      -│
+  125      -│        $r = $c / $d;
+  126      -│        $den = $d + $c * $r;
+  127      -│        return new self(($a * $r + $b) / $den, ($b * $r - $a) / $den);
+  128      -│    }
+  129      -│
+  130      -│    public function conj(): self
+  131      -│    {
+  132      -│        return new self($this->re, -$this->im);
+  133      -│    }
+  134      -│
+  135      -│    public function modulus(): float
+  136      -│    {
+  137      -│        return hypot($this->re, $this->im);
+  138      -│    }
+  139      -│
+  140      -│    public function arg(): float
+  141      -│    {
+  142      -│        return atan2(normalizeZero($this->im), normalizeZero($this->re));
+  143      -│    }
+  144      -│
+  145      -│    public function isFinite(): bool
+  146      -│    {
+  147      -│        return is_finite($this->re) && is_finite($this->im);
+  148      -│    }
+  149      -│
+  150      -│    public function isReal(): bool
+  151      -│    {
+  152      -│        return abs($this->im) < ZERO_EPSILON;
+  153      -│    }
+  154      -│
+  155      -│    public function requireReal(string $context, int $col): float
+  156      -│    {
+  157      -│        if (!$this->isReal()) {
+  158      -│            throw new CalcException("{$context} requires real operand(s)", $col);
+  159      -│        }
+  160      -│        return normalizeZero($this->re);
+  161      -│    }
+  162      -│
+  163      -│    public function sqrt(): self
+  164      -│    {
+  165      -│        $re = normalizeZero($this->re);
+  166      -│        $im = normalizeZero($this->im);
+  167      -│
+  168      -│        if ($re === 0.0 && $im === 0.0) {
+  169      -│            return self::real(0.0);
+  170      -│        }
+  171      -│
+  172      -│        $r = hypot($re, $im);
+  173      -│        if ($re >= 0.0) {
+  174      -│            $u = sqrt(($r + $re) * 0.5);
+  175      -│            $v = $im / (2.0 * $u);
+  176      -│            return new self($u, normalizeZero($v));
+  177      -│        }
+  178      -│
+  179      -│        $v = sqrt(($r - $re) * 0.5);
+  180      -│        if ($im < 0.0) {
+  181      -│            $v = -$v;
+  182      -│        }
+  183      -│        $u = $im / (2.0 * $v);
+  184      -│        return new self(abs($u), $v);
+  185      -│    }
+  186      -│
+  187      -│    public function exp(): self
+  188      -│    {
+  189      -│        $scale = exp($this->re);
+  190      -│        return new self($scale * cos($this->im), $scale * sin($this->im));
+  191      -│    }
+  192      -│
+  193      -│    public function ln(int $col): self
+  194      -│    {
+  195      -│        $re = normalizeZero($this->re);
+  196      -│        $im = normalizeZero($this->im);
+  197      -│        $r = hypot($re, $im);
+  198      -│        if ($r === 0.0) {
+  199      -│            throw new CalcException('ln domain error: logarithm of zero', $col);
+  200      -│        }
+  201      -│        return new self(log($r), atan2($im, $re));
+  202      -│    }
+  203      -│
+  204      -│    public function log10(int $col): self
+  205      -│    {
+  206      -│        $ln = $this->ln($col);
+  207      -│        $scale = 1.0 / M_LN10;
+  208      -│        return new self($ln->re * $scale, $ln->im * $scale);
+  209      -│    }
+  210      -│
+  211      -│    public function pow(self $exp, int $col): self
+  212      -│    {
+  213      -│        $baseZero = $this->re === 0.0 && $this->im === 0.0;
+  214      -│        $expZero = $exp->re === 0.0 && $exp->im === 0.0;
+  215      -│
+  216      -│        if ($baseZero) {
+  217      -│            if ($expZero) {
+  218      -│                return self::real(1.0);
+  219      -│            }
+  220      -│            if ($exp->re < 0.0 || ($exp->re === 0.0 && $exp->im !== 0.0)) {
+  221      -│                throw new CalcException('pow domain error: zero raised to non-positive or imaginary power', $col);
+  222      -│            }
+  223      -│            return self::real(0.0);
+  224      -│        }
+  225      -│
+  226      -│        if ($this->isReal() && $exp->isReal()) {
+  227      -│            $b = normalizeZero($this->re);
+  228      -│            $e = normalizeZero($exp->re);
+  229      -│            if ($b > 0.0 || floor($e) === $e) {
+  230      -│                return self::real($b ** $e);
+  231      -│            }
+  232      -│        }
+  233      -│
+  234      -│        return $this->ln($col)->mul($exp)->exp();
+  235      -│    }
+  236      -│}
+  237      -│
+  238      -│interface ExprNode
+  239      -│{
+  240      -│}
+  241      -│
+  242      -│final readonly class NumberNode implements ExprNode
+  243      -│{
+  244      -│    public function __construct(public Complex $value) {}
+  245      -│}
+  246      -│
+  247      -│final readonly class ConstNode implements ExprNode
+  248      -│{
+  249      -│    public function __construct(
+  250      -│        public string $name,
+  251      -│        public int $col,
+  252      -│    ) {}
+  253      -│}
+  254      -│
+  255      -│final readonly class UnaryNode implements ExprNode
+  256      -│{
+  257      -│    public function __construct(
+  258      -│        public string $op,
+  259      -│        public ExprNode $operand,
+  260      -│        public int $col,
+  261      -│    ) {}
+  262      -│}
+  263      -│
+  264      -│final readonly class BinaryNode implements ExprNode
+  265      -│{
+  266      -│    public function __construct(
+  267      -│        public string $op,
+  268      -│        public ExprNode $left,
+  269      -│        public ExprNode $right,
+  270      -│        public int $col,
+  271      -│    ) {}
+  272      -│}
+  273      -│
+  274      -│final readonly class CallNode implements ExprNode
+  275      -│{
+  276      -│    /**
+  277      -│     * @param list<ExprNode> $args
+  278      -│     */
+  279      -│    public function __construct(
+  280      -│        public string $name,
+  281      -│        public array $args,
+  282      -│        public int $col,
+  283      -│    ) {}
+  284      -│}
+  285      -│
+  286      -│/**
+  287      -│ * Tokenize a Stage 4 expression with imaginary literals and 1-based byte columns.
+  288      -│ *
+  289      -│ * @param string $input Raw expression string.
+  290      -│ * @return list<Token>
+  291      -│ */
+  292      -│function tokenize(string $input): array
+  293      -│{
+  294      -│    $tokens = [];
+  295      -│    $len = strlen($input);
+  296      -│    $i = 0;
+  297      -│
+  298      -│    while ($i < $len) {
+  299      -│        $ch = $input[$i];
+  300      -│        $col = $i + 1;
+  301      -│
+  302      -│        if ($ch === ' ' || $ch === "\\t" || $ch === "\\n" || $ch === "\\r") {
+  303      -│            $i++;
+  304      -│            continue;
+  305      -│        }
+  306      -│
+  307      -│        $single = match ($ch) {
+  308      -│            '+' => TokenKind::Plus,
+  309      -│            '-' => TokenKind::Minus,
+  310      -│            '*' => TokenKind::Star,
+  311      -│            '/' => TokenKind::Slash,
+  312      -│            '%' => TokenKind::Percent,
+  313      -│            '^' => TokenKind::Caret,
+  314      -│            '(' => TokenKind::LParen,
+  315      -│            ')' => TokenKind::RParen,
+  316      -│            ',' => TokenKind::Comma,
+  317      -│            default => null,
+  318      -│        };
+  319      -│
+  320      -│        if ($single !== null) {
+  321      -│            $tokens[] = new Token($single, $col, $ch);
+  322      -│            $i++;
+  323      -│            continue;
+  324      -│        }
+  325      -│
+  326      -│        if (ctype_digit($ch) || $ch === '.') {
+  327      -│            if (preg_match('/\\G(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?/', $input, $m, 0, $i) === 1) {
+  328      -│                $raw = $m[0];
+  329      -│                $end = $i + strlen($raw);
+  330      -│                $isImag = $end < $len
+  331      -│                    && $input[$end] === 'i'
+  332      -│                    && ($end + 1 >= $len || !(ctype_alnum($input[$end + 1]) || $input[$end + 1] === '_'));
+  333      -│
+  334      -│                if ($isImag) {
+  335      -│                    $tokens[] = new Token(TokenKind::Imaginary, $col, $raw . 'i', (float) $raw);
+  336      -│                    $i = $end + 1;
+  337      -│                } else {
+  338      -│                    $tokens[] = new Token(TokenKind::Number, $col, $raw, (float) $raw);
+  339      -│                    $i = $end;
+  340      -│                }
+  341      -│                continue;
+  342      -│            }
+  343      -│            throw new CalcException("invalid number literal near '$ch'", $col);
+  344      -│        }
+  345      -│
+  346      -│        if (ctype_alpha($ch) || $ch === '_') {
+  347      -│            if (preg_match('/\\G[A-Za-z_][A-Za-z0-9_]*/', $input, $m, 0, $i) === 1) {
+  348      -│                $ident = $m[0];
+  349      -│                $tokens[] = new Token(TokenKind::Ident, $col, $ident);
+  350      -│                $i += strlen($ident);
+  351      -│                continue;
+  352      -│            }
+  353      -│        }
+  354      -│
+  355      -│        throw new CalcException("unexpected character '$ch'", $col);
+  356      -│    }
+  357      -│
+  358      -│    $tokens[] = new Token(TokenKind::Eof, $len + 1);
+  359      -│    return $tokens;
+  360      -│}
+  361      -│
+  362      -│final class Parser
+  363      -│{
+  364      -│    /**
+  365      -│     * @param list<Token> $tokens
+  366      -│     */
+  367      -│    public function __construct(
+  368      -│        private readonly array $tokens,
+  369      -│        private int $pos = 0,
+  370      -│    ) {}
+  371      -│
+  372      -│    public function parse(): ExprNode
+  373      -│    {
+  374      -│        $node = $this->parseExpr();
+  375      -│        $tok = $this->peek();
+  376      -│        if ($tok->kind !== TokenKind::Eof) {
+  377      -│            throw new CalcException('unexpected trailing token', $tok->col);
+  378      -│        }
+  379      -│        return $node;
+  380      -│    }
+  381      -│
+  382      -│    private function peek(): Token
+  383      -│    {
+  384      -│        return $this->tokens[$this->pos];
+  385      -│    }
+  386      -│
+  387      -│    private function advance(): Token
+  388      -│    {
+  389      -│        return $this->tokens[$this->pos++];
+  390      -│    }
+  391      -│
+  392      -│    private function parseExpr(): ExprNode
+  393      -│    {
+  394      -│        $left = $this->parseTerm();
+  395      -│
+  396      -│        while (true) {
+  397      -│            $tok = $this->peek();
+  398      -│            if ($tok->kind === TokenKind::Plus || $tok->kind === TokenKind::Minus) {
+  399      -│                $this->advance();
+  400      -│                $right = $this->parseTerm();
+  401      -│                $left = new BinaryNode($tok->lexeme, $left, $right, $tok->col);
+  402      -│            } else {
+  403      -│                break;
+  404      -│            }
+  405      -│        }
+  406      -│
+  407      -│        return $left;
+  408      -│    }
+  409      -│
+  410      -│    private function parseTerm(): ExprNode
+  411      -│    {
+  412      -│        $left = $this->parseUnary();
+  413      -│
+  414      -│        while (true) {
+  415      -│            $tok = $this->peek();
+  416      -│            if (
+  417      -│                $tok->kind === TokenKind::Star
+  418      -│                || $tok->kind === TokenKind::Slash
+  419      -│                || $tok->kind === TokenKind::Percent
+  420      -│            ) {
+  421      -│                $this->advance();
+  422      -│                $right = $this->parseUnary();
+  423      -│                $left = new BinaryNode($tok->lexeme, $left, $right, $tok->col);
+  424      -│            } else {
+  425      -│                break;
+  426      -│            }
+  427      -│        }
+  428      -│
+  429      -│        return $left;
+  430      -│    }
+  431      -│
+  432      -│    private function parseUnary(): ExprNode
+  433      -│    {
+  434      -│        $tok = $this->peek();
+  435      -│        if ($tok->kind === TokenKind::Plus || $tok->kind === TokenKind::Minus) {
+  436      -│            $this->advance();
+  437      -│            return new UnaryNode($tok->lexeme, $this->parseUnary(), $tok->col);
+  438      -│        }
+  439      -│        return $this->parsePower();
+  440      -│    }
+  441      -│
+  442      -│    private function parsePower(): ExprNode
+  443      -│    {
+  444      -│        $base = $this->parsePrimary();
+  445      -│        $tok = $this->peek();
+  446      -│        if ($tok->kind === TokenKind::Caret) {
+  447      -│            $this->advance();
+  448      -│            // Right-associative and allows signed exponents such as `10 ^ -7`.
+  449      -│            $exp = $this->parseUnary();
+  450      -│            return new BinaryNode('^', $base, $exp, $tok->col);
+  451      -│        }
+  452      -│        return $base;
+  453      -│    }
+  454      -│
+  455      -│    private function parsePrimary(): ExprNode
+  456      -│    {
+  457      -│        $tok = $this->peek();
+  458      -│
+  459      -│        if ($tok->kind === TokenKind::Number) {
+  460      -│            $this->advance();
+  461      -│            return new NumberNode(Complex::real($tok->value));
+  462      -│        }
+  463      -│
+  464      -│        if ($tok->kind === TokenKind::Imaginary) {
+  465      -│            $this->advance();
+  466      -│            return new NumberNode(Complex::imag($tok->value));
+  467      -│        }
+  468      -│
+  469      -│        if ($tok->kind === TokenKind::Ident) {
+  470      -│            $this->advance();
+  471      -│            if ($this->peek()->kind === TokenKind::LParen) {
+  472      -│                return $this->parseCall($tok);
+  473      -│            }
+  474      -│            return new ConstNode($tok->lexeme, $tok->col);
+  475      -│        }
+  476      -│
+  477      -│        if ($tok->kind === TokenKind::LParen) {
+  478      -│            $open = $this->advance();
+  479      -│            $inner = $this->parseExpr();
+  480      -│            if ($this->peek()->kind !== TokenKind::RParen) {
+  481      -│                throw new CalcException("expected closing ')'", $open->col);
+  482      -│            }
+  483      -│            $this->advance();
+  484      -│            return $inner;
+  485      -│        }
+  486      -│
+  487      -│        if ($tok->kind === TokenKind::Eof) {
+  488      -│            throw new CalcException('unexpected end of expression', $tok->col);
+  489      -│        }
+  490      -│
+  491      -│        throw new CalcException('unexpected token', $tok->col);
+  492      -│    }
+  493      -│
+  494      -│    private function parseCall(Token $ident): CallNode
+  495      -│    {
+  496      -│        $open = $this->advance();
+  497      -│        $args = [];
+  498      -│
+  499      -│        if ($this->peek()->kind !== TokenKind::RParen) {
+  500      -│            $args[] = $this->parseExpr();
+  501      -│            while ($this->peek()->kind === TokenKind::Comma) {
+  502      -│                $this->advance();
+  503      -│                $args[] = $this->parseExpr();
+  504      -│            }
+  505      -│        }
+  506      -│
+  507      -│        if ($this->peek()->kind !== TokenKind::RParen) {
+  508      -│            throw new CalcException("expected closing ')'", $open->col);
+  509      -│        }
+  510      -│        $this->advance();
+  511      -│
+  512      -│        return new CallNode($ident->lexeme, $args, $ident->col);
+  513      -│    }
+  514      -│}
+  515      -│
+  516      -│final class Evaluator
+  517      -│{
+  518      -│    public function eval(ExprNode $node): Complex
+  519      -│    {
+  520      -│        return match (true) {
+  521      -│            $node instanceof NumberNode => $node->value,
+  522      -│            $node instanceof ConstNode => $this->evalConst($node),
+  523      -│            $node instanceof UnaryNode => $node->op === '-' ? $this->eval($node->operand)->neg() : $this->eval($node->operand),
+  524      -│            $node instanceof BinaryNode => $this->evalBinary($node),
+  525      -│            $node instanceof CallNode => $this->evalCall($node),
+  526      -│            default => throw new CalcException('unsupported AST node'),
+  527      -│        };
+  528      -│    }
+  529      -│
+  530      -│    private function evalConst(ConstNode $node): Complex
+  531      -│    {
+  532      -│        return match ($node->name) {
+  533      -│            'pi' => Complex::real(M_PI),
+  534      -│            'e' => Complex::real(M_E),
+  535      -│            'tau' => Complex::real(M_PI * 2.0),
+  536      -│            'i' => Complex::imag(1.0),
+  537      -│            default => throw new CalcException("unknown identifier '{$node->name}'", $node->col),
+  538      -│        };
+  539      -│    }
+  540      -│
+  541      -│    private function evalBinary(BinaryNode $node): Complex
+  542      -│    {
+  543      -│        $left = $this->eval($node->left);
+  544      -│        $right = $this->eval($node->right);
+  545      -│
+  546      -│        return match ($node->op) {
+  547      -│            '+' => $left->add($right),
+  548      -│            '-' => $left->sub($right),
+  549      -│            '*' => $left->mul($right),
+  550      -│            '/' => $left->div($right, $node->col),
+  551      -│            '%' => $this->realModulo($left, $right, $node->col),
+  552      -│            '^' => $left->pow($right, $node->col),
+  553      -│            default => throw new CalcException("unknown operator '{$node->op}'", $node->col),
+  554      -│        };
+  555      -│    }
+  556      -│
+  557      -│    private function realModulo(Complex $left, Complex $right, int $col): Complex
+  558      -│    {
+  559      -│        $l = $left->requireReal("operator '%'", $col);
+  560      -│        $r = $right->requireReal("operator '%'", $col);
+  561      -│        if ($r === 0.0) {
+  562      -│            throw new CalcException('modulo by zero', $col);
+  563      -│        }
+  564      -│        return Complex::real(fmod($l, $r));
+  565      -│    }
+  566      -│
+  567      -│    private function evalCall(CallNode $node): Complex
+  568      -│    {
+  569      -│        $args = array_map(fn (ExprNode $arg): Complex => $this->eval($arg), $node->args);
+  570      -│        $count = count($args);
+  571      -│
+  572      -│        return match ($node->name) {
+  573      -│            'sqrt' => $this->unary($node, $args, static fn (Complex $z): Complex => $z->sqrt()),
+  574      -│            'abs' => $this->unary($node, $args, static fn (Complex $z): Complex => Complex::real($z->modulus())),
+  575      -│            'conj' => $this->unary($node, $args, static fn (Complex $z): Complex => $z->conj()),
+  576      -│            're' => $this->unary($node, $args, static fn (Complex $z): Complex => Complex::real($z->re)),
+  577      -│            'im' => $this->unary($node, $args, static fn (Complex $z): Complex => Complex::real($z->im)),
+  578      -│            'arg' => $this->unary($node, $args, static fn (Complex $z): Complex => Complex::real($z->arg())),
+  579      -│            'exp' => $this->unary($node, $args, static fn (Complex $z): Complex => $z->exp()),
+  580      -│            'ln' => $this->unary($node, $args, static fn (Complex $z): Complex => $z->ln($node->col)),
+  581      -│            'log10' => $this->unary($node, $args, static fn (Complex $z): Complex => $z->log10($node->col)),
+  582      -│            'floor' => $this->unary($node, $args, static fn (Complex $z): Complex => Complex::real(floor($z->requireReal('floor', $node->col)))),
+  583      -│            'ceil' => $this->unary($node, $args, static fn (Complex $z): Complex => Complex::real(ceil($z->requireReal('ceil', $node->col)))),
+  584      -│            'round' => $this->unary($node, $args, static fn (Complex $z): Complex => Complex::real(round($z->requireReal('round', $node->col), 0, PHP_ROUND_HALF_UP))),
+  585      -│            'min' => $this->binary($node, $args, static fn (Complex $a, Complex $b): Complex => Complex::real(min($a->requireReal('min', $node->col), $b->requireReal('min', $node->col)))),
+  586      -│            'max' => $this->binary($node, $args, static fn (Complex $a, Complex $b): Complex => Complex::real(max($a->requireReal('max', $node->col), $b->requireReal('max', $node->col)))),
+  587      -│            'pow' => $this->binary($node, $args, static fn (Complex $a, Complex $b): Complex => $a->pow($b, $node->col)),
+  588      -│            default => throw new CalcException("unknown function '{$node->name}' (called with {$count} arg(s))", $node->col),
+  589      -│        };
+  590      -│    }
+  591      -│
+  592      -│    /**
+  593      -│     * @param list<Complex> $args
+  594      -│     * @param callable(Complex): Complex $fn
+  595      -│     */
+  596      -│    private function unary(CallNode $node, array $args, callable $fn): Complex
+  597      -│    {
+  598      -│        if (count($args) !== 1) {
+  599      -│            throw new CalcException("function '{$node->name}' expects 1 argument", $node->col);
+  600      -│        }
+  601      -│        return $fn($args[0]);
+  602      -│    }
+  603      -│
+  604      -│    /**
+  605      -│     * @param list<Complex> $args
+  606      -│     * @param callable(Complex, Complex): Complex $fn
+  607      -│     */
+  608      -│    private function binary(CallNode $node, array $args, callable $fn): Complex
+  609      -│    {
+  610      -│        if (count($args) !== 2) {
+  611      -│            throw new CalcException("function '{$node->name}' expects 2 arguments", $node->col);
+  612      -│        }
+  613      -│        return $fn($args[0], $args[1]);
+  614      -│    }
+  615      -│}
+  616      -│
+  617      -│/**
+  618      -│ * Evaluate a Stage 4 expression to a finite complex value.
+  619      -│ */
+  620      -│function evaluate(string $input): Complex
+  621      -│{
+  622      -│    $tokens = tokenize($input);
+  623      -│    $ast = (new Parser($tokens))->parse();
+  624      -│    $result = (new Evaluator())->eval($ast);
+  625      -│
+  626      -│    if (!$result->isFinite()) {
+  627      -│        throw new CalcException('result is not finite');
+  628      -│    }
+  629      -│
+  630      -│    return $result;
+  631      -│}
+  632      -│
+  633      -│/**
+  634      -│ * Snap near-zero values to exact `+0.0` to eliminate `-0` and residual noise.
+  635      -│ */
+  636      -│function snapZero(float $value): float
+  637      -│{
+  638      -│    return abs($value) < ZERO_EPSILON ? 0.0 : $value;
+  639      -│}
+  640      -│
+  641      -│/**
+  642      -│ * Strip trailing zeros and any trailing decimal point from a fractional string.
+  643      -│ */
+  644      -│function trimFraction(string $text): string
+  645      -│{
+  646      -│    if (!str_contains($text, '.')) {
+  647      -│        return $text;
+  648      -│    }
+  649      -│
+  650      -│    $trimmed = rtrim($text, '0');
+  651      -│    return rtrim($trimmed, '.');
+  652      -│}
+  653      -│
+  654      -│/**
+  655      -│ * Format a finite real value in canonical `calcus` representation.
+  656      -│ */
+  657      -│function formatReal(float $value, int $precision = DEFAULT_PRECISION): string
+  658      -│{
+  659      -│    if (!is_finite($value)) {
+  660      -│        throw new CalcException('result is not finite');
+  661      -│    }
+  662      -│
+  663      -│    $snapped = snapZero($value);
+  664      -│    if ($snapped === 0.0) {
+  665      -│        return '0';
+  666      -│    }
+  667      -│
+  668      -│    $abs = abs($snapped);
+  669      -│    if ($abs >= 1e-6 && $abs < 1e12) {
+  670      -│        $out = trimFraction(sprintf("%.{$precision}f", $snapped));
+  671      -│        return ($out === '-0' || $out === '') ? '0' : $out;
+  672      -│    }
+  673      -│
+  674      -│    $sci = sprintf("%.{$precision}e", $snapped);
+  675      -│    [$mantissa, $exponent] = explode('e', strtolower($sci), 2);
+  676      -│    $mantissa = trimFraction($mantissa);
+  677      -│
+  678      -│    $expSign = '';
+  679      -│    if (str_starts_with($exponent, '-')) {
+  680      -│        $expSign = '-';
+  681      -│        $exponent = substr($exponent, 1);
+  682      -│    } elseif (str_starts_with($exponent, '+')) {
+  683      -│        $exponent = substr($exponent, 1);
+  684      -│    }
+  685      -│
+  686      -│    $exponent = ltrim($exponent, '0');
+  687      -│    if ($exponent === '') {
+  688      -│        $exponent = '0';
+  689      -│    }
+  690      -│
+  691      -│    return "{$mantissa}e{$expSign}{$exponent}";
+  692      -│}
+  693      -│
+  694      -│/**
+  695      -│ * Format a finite complex value in canonical `calcus` representation.
+  696      -│ */
+  697      -│function formatComplex(Complex $value, int $precision = DEFAULT_PRECISION): string
+  698      -│{
+  699      -│    if (!$value->isFinite()) {
+  700      -│        throw new CalcException('result is not finite');
+  701      -│    }
+  702      -│
+  703      -│    $re = snapZero($value->re);
+  704      -│    $im = snapZero($value->im);
+  705      -│
+  706      -│    if ($im === 0.0) {
+  707      -│        return formatReal($re, $precision);
+  708      -│    }
+  709      -│
+  710      -│    if ($re === 0.0) {
+  711      -│        if (abs($im - 1.0) < ZERO_EPSILON) {
+  712      -│            return 'i';
+  713      -│        }
+  714      -│        if (abs($im + 1.0) < ZERO_EPSILON) {
+  715      -│            return '-i';
+  716      -│        }
+  717      -│        return formatReal($im, $precision) . 'i';
+  718      -│    }
+  719      -│
+  720      -│    $sign = $im > 0.0 ? '+' : '-';
+  721      -│    $absIm = abs($im);
+  722      -│    $mag = abs($absIm - 1.0) < ZERO_EPSILON ? 'i' : formatReal($absIm, $precision) . 'i';
+  723      -│    return formatReal($re, $precision) . " {$sign} {$mag}";
+  724      -│}
+  725      -│
+  726      -│/**
+  727      -│ * Execute the CLI with the provided argv slice (excluding program name).
+  728      -│ *
+  729      -│ * @param list<string> $argv
+  730      -│ */
+  731      -│function main(array $argv): int
+  732      -│{
+  733      -│    $exprParts = [];
+  734      -│    $endOfOptions = false;
+  735      -│
+  736      -│    foreach ($argv as $arg) {
+  737      -│        if (!$endOfOptions && $arg === '--') {
+  738      -│            $endOfOptions = true;
+  739      -│            continue;
+  740      -│        }
+  741      -│        $exprParts[] = $arg;
+  742      -│    }
+  743      -│
+  744      -│    if ($exprParts === []) {
+  745      -│        fwrite(STDERR, "usage: calcus [--] <EXPR>...\\n");
+  746      -│        return 2;
+  747      -│    }
+  748      -│
+  749      -│    $expr = implode(' ', $exprParts);
+  750      -│
+  751      -│    try {
+  752      -│        $value = evaluate($expr);
+  753      -│        fwrite(STDOUT, formatComplex($value) . "\\n");
+  754      -│        return 0;
+  755      -│    } catch (CalcException $e) {
+  756      -│        fwrite(STDERR, $e->format() . "\\n");
+  757      -│        return 1;
+  758      -│    }
+  759      -│}
+         6 +│require_once __DIR__ . '/src/CalcException.php';
+         7 +│require_once __DIR__ . '/src/Complex.php';
+         8 +│require_once __DIR__ . '/src/Token.php';
+         9 +│require_once __DIR__ . '/src/Lexer.php';
+        10 +│require_once __DIR__ . '/src/Ast.php';
+        11 +│require_once __DIR__ . '/src/Parser.php';
+        12 +│require_once __DIR__ . '/src/Evaluator.php';
+        13 +│require_once __DIR__ . '/src/Formatter.php';
+        14 +│require_once __DIR__ . '/src/Cli.php';
+  760   15  │
+  761      -│if (PHP_SAPI === 'cli' && isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) {
+  762   16 ~│[-    ]exit([-main][+\\Calcus\\Cli::run](array_slice($argv, 1)));
+  763      -│}
+
+=== calcus/php/tests/calcus_test.php ===
+@@ -1,9 +1,23 @@
+    1    1  │<?php
+    2    2  │
+    3    3  │declare(strict_types=1);
+    4    4  │
+         5 +│require_once __DIR__ . '/../src/CalcException.php';
+         6 +│require_once __DIR__ . '/../src/Complex.php';
+         7 +│require_once __DIR__ . '/../src/Token.php';
+         8 +│require_once __DIR__ . '/../src/Lexer.php';
+         9 +│require_once __DIR__ . '/../src/Ast.php';
+        10 +│require_once __DIR__ . '/../src/Parser.php';
+        11 +│require_once __DIR__ . '/../src/Evaluator.php';
+        12 +│require_once __DIR__ . '/../src/Formatter.php';
+    5   13 ~│require_once __DIR__ . '/../[-calcus][+src/Cli].php';
+        14 +│
+        15 +│use Calcus\\CalcException;
+        16 +│use Calcus\\Cli;
+        17 +│use Calcus\\Complex;
+        18 +│use Calcus\\Evaluator;
+        19 +│use Calcus\\Formatter;
+    6   20  │
+    7   21  │$passed = 0;
+    8   22  │
+    9   23  │/**
+@@ -40,68 +54,100 @@
+   40   54  │    exit(1);
+   41   55  │}
+   42   56  │
+   43   57  │// Real formatting edge cases.
+   44   58 ~│assertSameValue('0', [+Formatter::]formatReal(0.0), 'exact zero');
+   45   59 ~│assertSameValue('0', [+Formatter::]formatReal(-0.0), 'negative zero');
+   46   60 ~│assertSameValue('0', [+Formatter::]formatReal(5e-13), 'snap small positive');
+   47   61 ~│assertSameValue('0', [+Formatter::]formatReal(-5e-13), 'snap small negative');
+   48   62 ~│assertSameValue('0', [+Formatter::]formatReal(-1e-6, 4), 'fixed rounding to -0');
+   49   63 ~│assertSameValue('1e12', [+Formatter::]formatReal(1e12), 'scientific large boundary');
+   50   64 ~│assertSameValue('2.5e-7', [+Formatter::]formatReal(2.5e-7), 'scientific small');
+   51   65 ~│assertSameValue('10000000000', [+Formatter::]formatReal(1e10, 0), 'trimFraction without dot');
+   52   66 ~│assertSameValue('1e12', [+Formatter::]formatReal(1e12, 0), 'scientific without dot');
+   53   67 ~│assertCalcError(fn () => [+Formatter::]formatReal(INF), 'error: result is not finite', 'format INF');
+   54   68 ~│assertCalcError(fn () => [+Formatter::]formatReal(NAN), 'error: result is not finite', 'format NAN');
+   55   69 ~│assertCalcError(fn () => [+Formatter::]formatComplex(new Complex(1.0, INF)), 'error: result is not finite', 'format complex INF');
+        70 +│
+        71 +│// RFC 8259 JSON escaping.
+        72 +│assertSameValue(
+        73 +│    '{"expr":"\\"1\\"\\\\\\\\\\\\b\\\\f\\\\n\\\\r\\\\t\\\\u0001","real":1,"imag":0,"formatted":"1"}',
+        74 +│    Formatter::formatJson("\\"1\\"\\\\\\x08\\f\\n\\r\\t\\x01", Complex::real(1.0)),
+        75 +│    'json control escapes',
+        76 +│);
+   56   77  │
+   57   78  │// Complex formatting & arithmetic branches.
+   58   79 ~│assertSameValue('i', [+Formatter::]formatComplex(Complex::imag(1.0)), 'unit imaginary');
+   59   80 ~│assertSameValue('-i', [+Formatter::]formatComplex(Complex::imag(-1.0)), 'neg unit imaginary');
+   60   81 ~│assertSameValue('2.5i', [+Formatter::]formatComplex(Complex::imag(2.5)), 'scaled imaginary');
+   61   82 ~│assertSameValue('1 + i', [+Formatter::]formatComplex(new Complex(1.0, 1.0)), 'mixed +i');
+   62   83 ~│assertSameValue('1 - 3i', [+Formatter::]formatComplex(new Complex(1.0, -3.0)), 'mixed -3i');
+   63   84 ~│assertSameValue('0.2 + 0.4i', [+Formatter::]formatComplex([+Evaluator::]evaluate('1 / (1 - 2i)')), 'smith division |c| < |d|');
+   64   85 ~│assertSameValue('0.3 - 0.1i', [+Formatter::]formatComplex([+Evaluator::]evaluate('1 / (3 + i)')), 'smith division |c| >= |d|');
+   65   86 ~│assertSameValue('0', [+Formatter::]formatComplex([+Evaluator::]evaluate('sqrt(0)')), 'sqrt(0)');
+   66      -│assertSameValue('-i', formatComplex(evaluate('sqrt(-1 - 0i) * -1')), 'sqrt negative real');
+   67   87 ~│assertSameValue('1 - 2i', [+Formatter::]formatComplex([+Evaluator::]evaluate('sqrt(-3 - 4i)')), 'sqrt lower half-plane');
+   68   88 ~│assertSameValue('2i', [+Formatter::]formatComplex([+Evaluator::]evaluate('sqrt(-4)')), 'sqrt(-4)');
+   69   89 ~│assertSameValue('0', [+Formatter::]formatComplex([+Evaluator::]evaluate('0 ^ 3')), '0^positive');
+   70   90 ~│assertSameValue('0.207879576', [+Formatter::]formatComplex([+Evaluator::]evaluate('i ^ i')), 'i^i');
+   71   91 ~│assertSameValue('0', [+Formatter::]formatComplex([+Evaluator::]evaluate('log10(1)')), 'log10(1)');
+   72   92 ~│assertSameValue('1', [+Formatter::]formatComplex([+Evaluator::]evaluate('exp(0)')), 'exp(0)');
+   73   93 ~│assertSameValue('1.5', [+Formatter::]formatComplex([+Evaluator::]evaluate('7.5 % 3')), 'floating point modulo');
+   74   94 ~│assertSameValue('-2', [+Formatter::]formatComplex([+Evaluator::]evaluate('--2 - +4')), 'stacked unary signs');
+   75   95 ~│assertSameValue('1.5', [+Formatter::]formatComplex([+Evaluator::]evaluate('1e0 + .5')), 'exponent and leading dot');
+   76   96 ~│assertSameValue('3.5', [+Formatter::]formatComplex([+Evaluator::]evaluate(" \\t 1.25\\r\\n + 2.25 ")), 'whitespace characters');
+   77   97 ~│assertSameValue('1', [+Formatter::]formatComplex([+Evaluator::]evaluate('im(1 + 2.5e0i) - 1.5')), 'scientific imag literal');
+        98 +│
+        99 +│// Real and complex trig / hyperbolic branches.
+       100 +│assertSameValue('1.570796327 - 1.316957897i', Formatter::formatComplex(Evaluator::evaluate('asin(2)')), 'complex asin');
+       101 +│assertSameValue('1.316957897i', Formatter::formatComplex(Evaluator::evaluate('acos(2)')), 'complex acos');
+       102 +│assertSameValue('1.017221968 + 0.402359478i', Formatter::formatComplex(Evaluator::evaluate('atan(1 + i)')), 'complex atan');
+       103 +│assertSameValue('1.175201194i', Formatter::formatComplex(Evaluator::evaluate('sin(i)')), 'complex sin');
+       104 +│assertSameValue('1.543080635', Formatter::formatComplex(Evaluator::evaluate('cos(i)')), 'complex cos');
+       105 +│assertSameValue('0.761594156i', Formatter::formatComplex(Evaluator::evaluate('tan(i)')), 'complex tan');
+       106 +│assertSameValue('0.841470985i', Formatter::formatComplex(Evaluator::evaluate('sinh(i)')), 'complex sinh');
+       107 +│assertSameValue('0.540302306', Formatter::formatComplex(Evaluator::evaluate('cosh(i)')), 'complex cosh');
+       108 +│assertSameValue('1.557407725i', Formatter::formatComplex(Evaluator::evaluate('tanh(i)')), 'complex tanh');
+       109 +│assertSameValue('0.761594156', Formatter::formatComplex(Evaluator::evaluate('tanh(1)')), 'real tanh');
+       110 +│assertSameValue('0.785398163', Formatter::formatComplex(Evaluator::evaluate('atan(1)')), 'real atan');
+       111 +│assertSameValue('0', Formatter::formatComplex(Evaluator::evaluate('acos(1)')), 'real acos');
+       112 +│assertSameValue('1.175201194i', Formatter::formatComplex(Evaluator::evaluate('sin(i)', true)), 'deg mode leaves complex unchanged');
+       113 +│assertSameValue('180', Formatter::formatComplex(Evaluator::evaluate('arg(-1)', true)), 'deg mode scales arg');
+       114 +│assertSameValue('90', Formatter::formatComplex(Evaluator::evaluate('acos(0)', true)), 'deg mode scales acos');
+       115 +│assertSameValue('1.316957897i', Formatter::formatComplex(Evaluator::evaluate('acos(2)', true)), 'deg mode leaves complex acos unchanged');
+   78  116  │
+   79  117  │// Error branches.
+   80  118 ~│assertCalcError(fn () => [+Evaluator::]evaluate('.'), 'error[col 1]: invalid number literal', 'lone dot');
+   81  119 ~│assertCalcError(fn () => [+Evaluator::]evaluate('1 @'), 'error[col 3]: unexpected character', 'bad char span');
+   82  120 ~│assertCalcError(fn () => [+Evaluator::]evaluate('1 2'), 'error[col 3]: unexpected trailing token', 'trailing number');
+   83  121 ~│assertCalcError(fn () => [+Evaluator::]evaluate('(1 + 2'), "error[col 1]: expected closing ')'", 'unclosed paren');
+   84  122 ~│assertCalcError(fn () => [+Evaluator::]evaluate('sqrt(1'), "error[col 5]: expected closing ')'", 'unclosed call');
+   85  123 ~│assertCalcError(fn () => [+Evaluator::]evaluate('1 + * 2'), 'error[col 5]: unexpected token', 'unexpected op span');
+   86  124 ~│assertCalcError(fn () => [+Evaluator::]evaluate(''), 'error[col 1]: unexpected end of expression', 'empty expression');
+   87  125 ~│assertCalcError(fn () => [+Evaluator::]evaluate('10 / 0'), 'error[col 4]: division by zero', 'div zero span');
+   88  126 ~│assertCalcError(fn () => [+Evaluator::]evaluate('10 % 0'), 'error[col 4]: modulo by zero', 'mod zero span');
+   89  127 ~│assertCalcError(fn () => [+Evaluator::]evaluate('foo'), "error[col 1]: unknown identifier 'foo'", 'unknown constant');
+   90  128 ~│assertCalcError(fn () => [+Evaluator::]evaluate('sqrt(1, 2)'), "function 'sqrt' expects 1 argument", 'unary arity');
+   91  129 ~│assertCalcError(fn () => [+Evaluator::]evaluate('min(1)'), "function 'min' expects 2 arguments", 'binary arity');
+   92  130 ~│assertCalcError(fn () => [+Evaluator::]evaluate('ln(0)'), 'logarithm of zero', 'ln(0)');
+   93  131 ~│assertCalcError(fn () => [+Evaluator::]evaluate('log10(0)'), 'logarithm of zero', 'log10(0)');
+   94  132 ~│assertCalcError(fn () => [+Evaluator::]evaluate('0 ^ -1'), 'zero raised to non-positive', '0^-1');
+   95  133 ~│assertCalcError(fn () => [+Evaluator::]evaluate('0 ^ i'), 'zero raised to non-positive or imaginary', '0^i');
+   96  134 ~│assertCalcError(fn () => [+Evaluator::]evaluate('ceil(i)'), 'ceil requires real operand', 'ceil(i)');
+   97  135 ~│assertCalcError(fn () => [+Evaluator::]evaluate('round(i)'), 'round requires real operand', 'round(i)');
+   98  136 ~│assertCalcError(fn () => [+Evaluator::]evaluate('min(i, 1)'), 'min requires real operand', 'min(i,1)');
+   99  137 ~│assertCalcError(fn () => [+Evaluator::]evaluate('max(1, i)'), 'max requires real operand', 'max(1,i)');
+       138 +│assertCalcError(fn () => Evaluator::evaluate('atan(i)'), 'logarithm of zero', 'atan(i) pole');
+  100  139 ~│assertCalcError(fn () => [+Evaluator::]evaluate('1e309 + 1e309'), 'error: result is not finite', 'overflow');
+  101  140  │
+  102  141  │// CLI direct invocation.
+  103  142 ~│assertSameValue(2, [-main][+Cli::run]([]), 'missing arg exits 2');
+       143 +│assertSameValue(2, Cli::run(['--precision']), 'missing precision value exits 2');
+       144 +│assertSameValue(2, Cli::run(['--precision', 'abc', '1']), 'non-numeric precision exits 2');
+       145 +│assertSameValue(2, Cli::run(['--bogus', '1']), 'unknown flag exits 2');
+  104  146 ~│assertSameValue(1, [-main][+Cli::run](['1 + @']), 'invalid char exits 1');
+       147 +│assertSameValue(0, Cli::run(['-2', '+', '5']), 'leading negative number without --');
+  105  148 ~│assertSameValue(0, [-main][+Cli::run](['--', '-2 + 5']), 'double dash exits 0');
+       149 +│assertSameValue(0, Cli::run(['-h']), 'short help exits 0');
+       150 +│assertSameValue(0, Cli::run(['-V']), 'short version exits 0');
+       151 +│assertSameValue(0, Cli::run(['--json', '--precision', '2', '3 + 4i']), 'json with precision exits 0');
+  106  152  │
+  107  153  │echo "ok ({$passed} assertions)\\n";
+
+=== calcus/php/src/Ast.php ===
+@@ -1,0 +1,53 @@
+         1 +│<?php
+         2 +│
+         3 +│declare(strict_types=1);
+         4 +│
+         5 +│namespace Calcus;
+         6 +│
+         7 +│interface ExprNode
+         8 +│{
+         9 +│}
+        10 +│
+        11 +│final readonly class NumberNode implements ExprNode
+        12 +│{
+        13 +│    public function __construct(public Complex $value) {}
+        14 +│}
+        15 +│
+        16 +│final readonly class ConstNode implements ExprNode
+        17 +│{
+        18 +│    public function __construct(
+        19 +│        public string $name,
+        20 +│        public int $col,
+        21 +│    ) {}
+        22 +│}
+        23 +│
+        24 +│final readonly class UnaryNode implements ExprNode
+        25 +│{
+        26 +│    public function __construct(
+        27 +│        public string $op,
+        28 +│        public ExprNode $operand,
+        29 +│        public int $col,
+        30 +│    ) {}
+        31 +│}
+        32 +│
+        33 +│final readonly class BinaryNode implements ExprNode
+        34 +│{
+        35 +│    public function __construct(
+        36 +│        public string $op,
+        37 +│        public ExprNode $left,
+        38 +│        public ExprNode $right,
+        39 +│        public int $col,
+        40 +│    ) {}
+        41 +│}
+        42 +│
+        43 +│final readonly class CallNode implements ExprNode
+        44 +│{
+        45 +│    /**
+        46 +│     * @param list<ExprNode> $args
+        47 +│     */
+        48 +│    public function __construct(
+        49 +│        public string $name,
+        50 +│        public array $args,
+        51 +│        public int $col,
+        52 +│    ) {}
+        53 +│}
+
+=== calcus/php/src/CalcException.php ===
+@@ -1,0 +1,28 @@
+         1 +│<?php
+         2 +│
+         3 +│declare(strict_types=1);
+         4 +│
+         5 +│namespace Calcus;
+         6 +│
+         7 +│use RuntimeException;
+         8 +│
+         9 +│/**
+        10 +│ * Exception raised for lexical, syntax, arity, domain, or arithmetic errors.
+        11 +│ */
+        12 +│final class CalcException extends RuntimeException
+        13 +│{
+        14 +│    public function __construct(
+        15 +│        string $message,
+        16 +│        public readonly ?int $col = null,
+        17 +│    ) {
+        18 +│        parent::__construct($message);
+        19 +│    }
+        20 +│
+        21 +│    public function format(): string
+        22 +│    {
+        23 +│        if ($this->col !== null) {
+        24 +│            return "error[col {$this->col}]: {$this->getMessage()}";
+        25 +│        }
+        26 +│        return "error: {$this->getMessage()}";
+        27 +│    }
+        28 +│}
+
+=== calcus/php/src/Cli.php ===
+@@ -1,0 +1,117 @@
+         1 +│<?php
+         2 +│
+         3 +│declare(strict_types=1);
+         4 +│
+         5 +│namespace Calcus;
+         6 +│
+         7 +│/**
+         8 +│ * Command-line option parsing and dispatch for `calcus`.
+         9 +│ */
+        10 +│final class Cli
+        11 +│{
+        12 +│    public const VERSION = '1.0.0';
+        13 +│
+        14 +│    /**
+        15 +│     * Execute the CLI with the provided argv slice (excluding program name).
+        16 +│     *
+        17 +│     * @param list<string> $argv
+        18 +│     */
+        19 +│    public static function run(array $argv): int
+        20 +│    {
+        21 +│        $deg = false;
+        22 +│        $json = false;
+        23 +│        $precision = Formatter::DEFAULT_PRECISION;
+        24 +│        $exprParts = [];
+        25 +│        $endOfOptions = false;
+        26 +│        $count = count($argv);
+        27 +│
+        28 +│        for ($i = 0; $i < $count; $i++) {
+        29 +│            $arg = $argv[$i];
+        30 +│
+        31 +│            if (!$endOfOptions && $arg === '--') {
+        32 +│                $endOfOptions = true;
+        33 +│                continue;
+        34 +│            }
+        35 +│
+        36 +│            if (!$endOfOptions && str_starts_with($arg, '-') && $arg !== '-' && !preg_match('/^-(?:[0-9]|\\.)/', $arg)) {
+        37 +│                if ($arg === '--help' || $arg === '-h') {
+        38 +│                    fwrite(STDOUT, self::usage());
+        39 +│                    return 0;
+        40 +│                }
+        41 +│                if ($arg === '--version' || $arg === '-V') {
+        42 +│                    fwrite(STDOUT, 'calcus ' . self::VERSION . "\\n");
+        43 +│                    return 0;
+        44 +│                }
+        45 +│                if ($arg === '--deg') {
+        46 +│                    $deg = true;
+        47 +│                    continue;
+        48 +│                }
+        49 +│                if ($arg === '--json') {
+        50 +│                    $json = true;
+        51 +│                    continue;
+        52 +│                }
+        53 +│                if ($arg === '--precision') {
+        54 +│                    if ($i + 1 >= $count) {
+        55 +│                        fwrite(STDERR, "error: --precision requires an integer in 0..=15\\n");
+        56 +│                        return 2;
+        57 +│                    }
+        58 +│                    $parsed = self::parsePrecision($argv[++$i]);
+        59 +│                    if ($parsed === null) {
+        60 +│                        fwrite(STDERR, "error: invalid precision value (expected integer in 0..=15)\\n");
+        61 +│                        return 2;
+        62 +│                    }
+        63 +│                    $precision = $parsed;
+        64 +│                    continue;
+        65 +│                }
+        66 +│
+        67 +│                fwrite(STDERR, "error: unknown option '{$arg}'\\n");
+        68 +│                return 2;
+        69 +│            }
+        70 +│
+        71 +│            $exprParts[] = $arg;
+        72 +│        }
+        73 +│
+        74 +│        if ($exprParts === []) {
+        75 +│            fwrite(STDERR, self::usage());
+        76 +│            return 2;
+        77 +│        }
+        78 +│
+        79 +│        $expr = implode(' ', $exprParts);
+        80 +│
+        81 +│        try {
+        82 +│            $value = Evaluator::evaluate($expr, $deg);
+        83 +│            $out = $json
+        84 +│                ? Formatter::formatJson($expr, $value, $precision)
+        85 +│                : Formatter::formatComplex($value, $precision);
+        86 +│            fwrite(STDOUT, $out . "\\n");
+        87 +│            return 0;
+        88 +│        } catch (CalcException $e) {
+        89 +│            fwrite(STDERR, $e->format() . "\\n");
+        90 +│            return 1;
+        91 +│        }
+        92 +│    }
+        93 +│
+        94 +│    private static function parsePrecision(string $raw): ?int
+        95 +│    {
+        96 +│        if (preg_match('/^[0-9]+$/', $raw) !== 1) {
+        97 +│            return null;
+        98 +│        }
+        99 +│        $n = (int) $raw;
+       100 +│        return ($n >= 0 && $n <= 15) ? $n : null;
+       101 +│    }
+       102 +│
+       103 +│    private static function usage(): string
+       104 +│    {
+       105 +│        return <<<'USAGE'
+       106 +│usage: calcus [OPTIONS] [--] <EXPR>...
+       107 +│
+       108 +│options:
+       109 +│  --deg              Use degrees for real trig inputs and inverse trig outputs
+       110 +│  --precision <N>    Decimal precision in 0..=15 (default: 9)
+       111 +│  --json             Emit a single-line JSON result object
+       112 +│  --help, -h         Print this help message and exit
+       113 +│  --version, -V      Print version information and exit
+       114 +│
+       115 +│USAGE;
+       116 +│    }
+       117 +│}
+
+=== calcus/php/src/Complex.php ===
+@@ -1,0 +1,282 @@
+         1 +│<?php
+         2 +│
+         3 +│declare(strict_types=1);
+         4 +│
+         5 +│namespace Calcus;
+         6 +│
+         7 +│const ZERO_EPSILON = 1e-12;
+         8 +│
+         9 +│/**
+        10 +│ * Normalize IEEE-754 negative zero to positive zero for branch-cut stability.
+        11 +│ */
+        12 +│function normalizeZero(float $value): float
+        13 +│{
+        14 +│    return $value == 0.0 ? 0.0 : $value;
+        15 +│}
+        16 +│
+        17 +│/**
+        18 +│ * Immutable IEEE-754 binary64 complex number value with principal branch ops.
+        19 +│ */
+        20 +│final readonly class Complex
+        21 +│{
+        22 +│    public function __construct(
+        23 +│        public float $re,
+        24 +│        public float $im = 0.0,
+        25 +│    ) {}
+        26 +│
+        27 +│    public static function real(float $re): self
+        28 +│    {
+        29 +│        return new self(normalizeZero($re), 0.0);
+        30 +│    }
+        31 +│
+        32 +│    public static function imag(float $im): self
+        33 +│    {
+        34 +│        return new self(0.0, normalizeZero($im));
+        35 +│    }
+        36 +│
+        37 +│    public function add(self $other): self
+        38 +│    {
+        39 +│        return new self($this->re + $other->re, $this->im + $other->im);
+        40 +│    }
+        41 +│
+        42 +│    public function sub(self $other): self
+        43 +│    {
+        44 +│        return new self($this->re - $other->re, $this->im - $other->im);
+        45 +│    }
+        46 +│
+        47 +│    public function neg(): self
+        48 +│    {
+        49 +│        return new self(-$this->re, -$this->im);
+        50 +│    }
+        51 +│
+        52 +│    public function mul(self $other): self
+        53 +│    {
+        54 +│        return new self(
+        55 +│            $this->re * $other->re - $this->im * $other->im,
+        56 +│            $this->re * $other->im + $this->im * $other->re,
+        57 +│        );
+        58 +│    }
+        59 +│
+        60 +│    /**
+        61 +│     * Overflow-safe complex division using Smith's scaling formula.
+        62 +│     */
+        63 +│    public function div(self $other, int $col): self
+        64 +│    {
+        65 +│        if ($other->re === 0.0 && $other->im === 0.0) {
+        66 +│            throw new CalcException('division by zero', $col);
+        67 +│        }
+        68 +│
+        69 +│        $a = $this->re;
+        70 +│        $b = $this->im;
+        71 +│        $c = $other->re;
+        72 +│        $d = $other->im;
+        73 +│
+        74 +│        if (abs($c) >= abs($d)) {
+        75 +│            $r = $d / $c;
+        76 +│            $den = $c + $d * $r;
+        77 +│            return new self(($a + $b * $r) / $den, ($b - $a * $r) / $den);
+        78 +│        }
+        79 +│
+        80 +│        $r = $c / $d;
+        81 +│        $den = $d + $c * $r;
+        82 +│        return new self(($a * $r + $b) / $den, ($b * $r - $a) / $den);
+        83 +│    }
+        84 +│
+        85 +│    public function conj(): self
+        86 +│    {
+        87 +│        return new self($this->re, -$this->im);
+        88 +│    }
+        89 +│
+        90 +│    public function modulus(): float
+        91 +│    {
+        92 +│        return hypot($this->re, $this->im);
+        93 +│    }
+        94 +│
+        95 +│    public function arg(): float
+        96 +│    {
+        97 +│        return atan2(normalizeZero($this->im), normalizeZero($this->re));
+        98 +│    }
+        99 +│
+       100 +│    public function isFinite(): bool
+       101 +│    {
+       102 +│        return is_finite($this->re) && is_finite($this->im);
+       103 +│    }
+       104 +│
+       105 +│    public function isReal(): bool
+       106 +│    {
+       107 +│        return abs($this->im) < ZERO_EPSILON;
+       108 +│    }
+       109 +│
+       110 +│    public function requireReal(string $context, int $col): float
+       111 +│    {
+       112 +│        if (!$this->isReal()) {
+       113 +│            throw new CalcException("{$context} requires real operand(s)", $col);
+       114 +│        }
+       115 +│        return normalizeZero($this->re);
+       116 +│    }
+       117 +│
+       118 +│    public function sqrt(): self
+       119 +│    {
+       120 +│        $re = normalizeZero($this->re);
+       121 +│        $im = normalizeZero($this->im);
+       122 +│
+       123 +│        if ($re === 0.0 && $im === 0.0) {
+       124 +│            return self::real(0.0);
+       125 +│        }
+       126 +│
+       127 +│        $r = hypot($re, $im);
+       128 +│        if ($re >= 0.0) {
+       129 +│            $u = sqrt(($r + $re) * 0.5);
+       130 +│            $v = $im / (2.0 * $u);
+       131 +│            return new self($u, normalizeZero($v));
+       132 +│        }
+       133 +│
+       134 +│        $v = sqrt(($r - $re) * 0.5);
+       135 +│        if ($im < 0.0) {
+       136 +│            $v = -$v;
+       137 +│        }
+       138 +│        $u = $im / (2.0 * $v);
+       139 +│        return new self(abs($u), $v);
+       140 +│    }
+       141 +│
+       142 +│    public function exp(): self
+       143 +│    {
+       144 +│        $scale = exp($this->re);
+       145 +│        return new self($scale * cos($this->im), $scale * sin($this->im));
+       146 +│    }
+       147 +│
+       148 +│    public function ln(int $col): self
+       149 +│    {
+       150 +│        $re = normalizeZero($this->re);
+       151 +│        $im = normalizeZero($this->im);
+       152 +│        $r = hypot($re, $im);
+       153 +│        if ($r === 0.0) {
+       154 +│            throw new CalcException('ln domain error: logarithm of zero', $col);
+       155 +│        }
+       156 +│        return new self(log($r), atan2($im, $re));
+       157 +│    }
+       158 +│
+       159 +│    public function log10(int $col): self
+       160 +│    {
+       161 +│        $ln = $this->ln($col);
+       162 +│        $scale = 1.0 / M_LN10;
+       163 +│        return new self($ln->re * $scale, $ln->im * $scale);
+       164 +│    }
+       165 +│
+       166 +│    public function pow(self $exp, int $col): self
+       167 +│    {
+       168 +│        $baseZero = $this->re === 0.0 && $this->im === 0.0;
+       169 +│        $expZero = $exp->re === 0.0 && $exp->im === 0.0;
+       170 +│
+       171 +│        if ($baseZero) {
+       172 +│            if ($expZero) {
+       173 +│                return self::real(1.0);
+       174 +│            }
+       175 +│            if ($exp->re < 0.0 || ($exp->re === 0.0 && $exp->im !== 0.0)) {
+       176 +│                throw new CalcException('pow domain error: zero raised to non-positive or imaginary power', $col);
+       177 +│            }
+       178 +│            return self::real(0.0);
+       179 +│        }
+       180 +│
+       181 +│        if ($this->isReal() && $exp->isReal()) {
+       182 +│            $b = normalizeZero($this->re);
+       183 +│            $e = normalizeZero($exp->re);
+       184 +│            if ($b > 0.0 || floor($e) === $e) {
+       185 +│                return self::real($b ** $e);
+       186 +│            }
+       187 +│        }
+       188 +│
+       189 +│        return $this->ln($col)->mul($exp)->exp();
+       190 +│    }
+       191 +│
+       192 +│    public function sin(): self
+       193 +│    {
+       194 +│        if ($this->isReal()) {
+       195 +│            return self::real(sin($this->re));
+       196 +│        }
+       197 +│        return new self(
+       198 +│            sin($this->re) * cosh($this->im),
+       199 +│            cos($this->re) * sinh($this->im),
+       200 +│        );
+       201 +│    }
+       202 +│
+       203 +│    public function cos(): self
+       204 +│    {
+       205 +│        if ($this->isReal()) {
+       206 +│            return self::real(cos($this->re));
+       207 +│        }
+       208 +│        return new self(
+       209 +│            cos($this->re) * cosh($this->im),
+       210 +│            -sin($this->re) * sinh($this->im),
+       211 +│        );
+       212 +│    }
+       213 +│
+       214 +│    public function tan(int $col): self
+       215 +│    {
+       216 +│        if ($this->isReal()) {
+       217 +│            return self::real(tan($this->re));
+       218 +│        }
+       219 +│        return $this->sin()->div($this->cos(), $col);
+       220 +│    }
+       221 +│
+       222 +│    public function sinh(): self
+       223 +│    {
+       224 +│        if ($this->isReal()) {
+       225 +│            return self::real(sinh($this->re));
+       226 +│        }
+       227 +│        return new self(
+       228 +│            sinh($this->re) * cos($this->im),
+       229 +│            cosh($this->re) * sin($this->im),
+       230 +│        );
+       231 +│    }
+       232 +│
+       233 +│    public function cosh(): self
+       234 +│    {
+       235 +│        if ($this->isReal()) {
+       236 +│            return self::real(cosh($this->re));
+       237 +│        }
+       238 +│        return new self(
+       239 +│            cosh($this->re) * cos($this->im),
+       240 +│            sinh($this->re) * sin($this->im),
+       241 +│        );
+       242 +│    }
+       243 +│
+       244 +│    public function tanh(int $col): self
+       245 +│    {
+       246 +│        if ($this->isReal()) {
+       247 +│            return self::real(tanh($this->re));
+       248 +│        }
+       249 +│        return $this->sinh()->div($this->cosh(), $col);
+       250 +│    }
+       251 +│
+       252 +│    public function asin(int $col): self
+       253 +│    {
+       254 +│        if ($this->isReal() && abs($this->re) <= 1.0) {
+       255 +│            return self::real(asin($this->re));
+       256 +│        }
+       257 +│        // asin(z) = -i * ln(i*z + sqrt(1 - z^2))
+       258 +│        $i = self::imag(1.0);
+       259 +│        $inner = $i->mul($this)->add(self::real(1.0)->sub($this->mul($this))->sqrt());
+       260 +│        return self::imag(-1.0)->mul($inner->ln($col));
+       261 +│    }
+       262 +│
+       263 +│    public function acos(int $col): self
+       264 +│    {
+       265 +│        if ($this->isReal() && abs($this->re) <= 1.0) {
+       266 +│            return self::real(acos($this->re));
+       267 +│        }
+       268 +│        return self::real(M_PI_2)->sub($this->asin($col));
+       269 +│    }
+       270 +│
+       271 +│    public function atan(int $col): self
+       272 +│    {
+       273 +│        if ($this->isReal()) {
+       274 +│            return self::real(atan($this->re));
+       275 +│        }
+       276 +│        // atan(z) = (i/2) * (ln(1 - i*z) - ln(1 + i*z))
+       277 +│        $iz = self::imag(1.0)->mul($this);
+       278 +│        $one = self::real(1.0);
+       279 +│        $diff = $one->sub($iz)->ln($col)->sub($one->add($iz)->ln($col));
+       280 +│        return self::imag(0.5)->mul($diff);
+       281 +│    }
+       282 +│}
+
+=== calcus/php/src/Evaluator.php ===
+@@ -1,0 +1,172 @@
+         1 +│<?php
+         2 +│
+         3 +│declare(strict_types=1);
+         4 +│
+         5 +│namespace Calcus;
+         6 +│
+         7 +│/**
+         8 +│ * Tree-walking evaluator supporting complex arithmetic and a builtin dispatch table.
+         9 +│ */
+        10 +│final class Evaluator
+        11 +│{
+        12 +│    private const DEG_TO_RAD = M_PI / 180.0;
+        13 +│    private const RAD_TO_DEG = 180.0 / M_PI;
+        14 +│
+        15 +│    /** @var array<string, callable(list<Complex>, int): Complex> */
+        16 +│    private readonly array $builtins;
+        17 +│
+        18 +│    public function __construct(
+        19 +│        private readonly bool $deg = false,
+        20 +│    ) {
+        21 +│        $this->builtins = [
+        22 +│            'sqrt' => $this->fnUnary(static fn (Complex $z): Complex => $z->sqrt()),
+        23 +│            'abs' => $this->fnUnary(static fn (Complex $z): Complex => Complex::real($z->modulus())),
+        24 +│            'conj' => $this->fnUnary(static fn (Complex $z): Complex => $z->conj()),
+        25 +│            're' => $this->fnUnary(static fn (Complex $z): Complex => Complex::real($z->re)),
+        26 +│            'im' => $this->fnUnary(static fn (Complex $z): Complex => Complex::real($z->im)),
+        27 +│            'arg' => $this->fnUnary(fn (Complex $z): Complex => Complex::real($this->scaleAngleOut($z->arg()))),
+        28 +│            'exp' => $this->fnUnary(static fn (Complex $z): Complex => $z->exp()),
+        29 +│            'ln' => $this->fnUnary(static fn (Complex $z, int $col): Complex => $z->ln($col)),
+        30 +│            'log10' => $this->fnUnary(static fn (Complex $z, int $col): Complex => $z->log10($col)),
+        31 +│            'floor' => $this->fnUnary(static fn (Complex $z, int $col): Complex => Complex::real(floor($z->requireReal('floor', $col)))),
+        32 +│            'ceil' => $this->fnUnary(static fn (Complex $z, int $col): Complex => Complex::real(ceil($z->requireReal('ceil', $col)))),
+        33 +│            'round' => $this->fnUnary(static fn (Complex $z, int $col): Complex => Complex::real(round($z->requireReal('round', $col), 0, PHP_ROUND_HALF_UP))),
+        34 +│            'sin' => $this->fnUnary(fn (Complex $z): Complex => $this->scaleAngleIn($z)->sin()),
+        35 +│            'cos' => $this->fnUnary(fn (Complex $z): Complex => $this->scaleAngleIn($z)->cos()),
+        36 +│            'tan' => $this->fnUnary(fn (Complex $z, int $col): Complex => $this->scaleAngleIn($z)->tan($col)),
+        37 +│            'asin' => $this->fnUnary(fn (Complex $z, int $col): Complex => $this->scaleComplexAngleOut($z->asin($col))),
+        38 +│            'acos' => $this->fnUnary(fn (Complex $z, int $col): Complex => $this->scaleComplexAngleOut($z->acos($col))),
+        39 +│            'atan' => $this->fnUnary(fn (Complex $z, int $col): Complex => $this->scaleComplexAngleOut($z->atan($col))),
+        40 +│            'sinh' => $this->fnUnary(static fn (Complex $z): Complex => $z->sinh()),
+        41 +│            'cosh' => $this->fnUnary(static fn (Complex $z): Complex => $z->cosh()),
+        42 +│            'tanh' => $this->fnUnary(static fn (Complex $z, int $col): Complex => $z->tanh($col)),
+        43 +│            'min' => $this->fnBinary(static fn (Complex $a, Complex $b, int $col): Complex => Complex::real(min($a->requireReal('min', $col), $b->requireReal('min', $col)))),
+        44 +│            'max' => $this->fnBinary(static fn (Complex $a, Complex $b, int $col): Complex => Complex::real(max($a->requireReal('max', $col), $b->requireReal('max', $col)))),
+        45 +│            'pow' => $this->fnBinary(static fn (Complex $a, Complex $b, int $col): Complex => $a->pow($b, $col)),
+        46 +│            'atan2' => $this->fnBinary(fn (Complex $y, Complex $x, int $col): Complex => Complex::real(
+        47 +│                $this->scaleAngleOut(atan2($y->requireReal('atan2', $col), $x->requireReal('atan2', $col)))
+        48 +│            )),
+        49 +│        ];
+        50 +│    }
+        51 +│
+        52 +│    public static function evaluate(string $input, bool $deg = false): Complex
+        53 +│    {
+        54 +│        $tokens = Lexer::tokenize($input);
+        55 +│        $ast = (new Parser($tokens))->parse();
+        56 +│        $result = (new self($deg))->eval($ast);
+        57 +│
+        58 +│        if (!$result->isFinite()) {
+        59 +│            throw new CalcException('result is not finite');
+        60 +│        }
+        61 +│
+        62 +│        return $result;
+        63 +│    }
+        64 +│
+        65 +│    public function eval(ExprNode $node): Complex
+        66 +│    {
+        67 +│        return match (true) {
+        68 +│            $node instanceof NumberNode => $node->value,
+        69 +│            $node instanceof ConstNode => $this->evalConst($node),
+        70 +│            $node instanceof UnaryNode => $node->op === '-' ? $this->eval($node->operand)->neg() : $this->eval($node->operand),
+        71 +│            $node instanceof BinaryNode => $this->evalBinary($node),
+        72 +│            $node instanceof CallNode => $this->evalCall($node),
+        73 +│            default => throw new CalcException('unsupported AST node'),
+        74 +│        };
+        75 +│    }
+        76 +│
+        77 +│    private function evalConst(ConstNode $node): Complex
+        78 +│    {
+        79 +│        return match ($node->name) {
+        80 +│            'pi' => Complex::real(M_PI),
+        81 +│            'e' => Complex::real(M_E),
+        82 +│            'tau' => Complex::real(M_PI * 2.0),
+        83 +│            'i' => Complex::imag(1.0),
+        84 +│            default => throw new CalcException("unknown identifier '{$node->name}'", $node->col),
+        85 +│        };
+        86 +│    }
+        87 +│
+        88 +│    private function evalBinary(BinaryNode $node): Complex
+        89 +│    {
+        90 +│        $left = $this->eval($node->left);
+        91 +│        $right = $this->eval($node->right);
+        92 +│
+        93 +│        return match ($node->op) {
+        94 +│            '+' => $left->add($right),
+        95 +│            '-' => $left->sub($right),
+        96 +│            '*' => $left->mul($right),
+        97 +│            '/' => $left->div($right, $node->col),
+        98 +│            '%' => $this->realModulo($left, $right, $node->col),
+        99 +│            '^' => $left->pow($right, $node->col),
+       100 +│            default => throw new CalcException("unknown operator '{$node->op}'", $node->col),
+       101 +│        };
+       102 +│    }
+       103 +│
+       104 +│    private function realModulo(Complex $left, Complex $right, int $col): Complex
+       105 +│    {
+       106 +│        $l = $left->requireReal("operator '%'", $col);
+       107 +│        $r = $right->requireReal("operator '%'", $col);
+       108 +│        if ($r === 0.0) {
+       109 +│            throw new CalcException('modulo by zero', $col);
+       110 +│        }
+       111 +│        return Complex::real(fmod($l, $r));
+       112 +│    }
+       113 +│
+       114 +│    private function evalCall(CallNode $node): Complex
+       115 +│    {
+       116 +│        $args = array_map(fn (ExprNode $arg): Complex => $this->eval($arg), $node->args);
+       117 +│        if (!array_key_exists($node->name, $this->builtins)) {
+       118 +│            $count = count($args);
+       119 +│            throw new CalcException("unknown function '{$node->name}' (called with {$count} arg(s))", $node->col);
+       120 +│        }
+       121 +│        return ($this->builtins[$node->name])($args, $node->col, $node->name);
+       122 +│    }
+       123 +│
+       124 +│    /**
+       125 +│     * @param callable(Complex, int): Complex $fn
+       126 +│     * @return callable(list<Complex>, int, string): Complex
+       127 +│     */
+       128 +│    private function fnUnary(callable $fn): callable
+       129 +│    {
+       130 +│        return static function (array $args, int $col, string $name) use ($fn): Complex {
+       131 +│            if (count($args) !== 1) {
+       132 +│                throw new CalcException("function '{$name}' expects 1 argument", $col);
+       133 +│            }
+       134 +│            return $fn($args[0], $col);
+       135 +│        };
+       136 +│    }
+       137 +│
+       138 +│    /**
+       139 +│     * @param callable(Complex, Complex, int): Complex $fn
+       140 +│     * @return callable(list<Complex>, int, string): Complex
+       141 +│     */
+       142 +│    private function fnBinary(callable $fn): callable
+       143 +│    {
+       144 +│        return static function (array $args, int $col, string $name) use ($fn): Complex {
+       145 +│            if (count($args) !== 2) {
+       146 +│                throw new CalcException("function '{$name}' expects 2 arguments", $col);
+       147 +│            }
+       148 +│            return $fn($args[0], $args[1], $col);
+       149 +│        };
+       150 +│    }
+       151 +│
+       152 +│    private function scaleAngleIn(Complex $angle): Complex
+       153 +│    {
+       154 +│        if ($this->deg && $angle->isReal()) {
+       155 +│            return Complex::real($angle->re * self::DEG_TO_RAD);
+       156 +│        }
+       157 +│        return $angle;
+       158 +│    }
+       159 +│
+       160 +│    private function scaleAngleOut(float $radians): float
+       161 +│    {
+       162 +│        return $this->deg ? $radians * self::RAD_TO_DEG : $radians;
+       163 +│    }
+       164 +│
+       165 +│    private function scaleComplexAngleOut(Complex $radians): Complex
+       166 +│    {
+       167 +│        if ($this->deg && $radians->isReal()) {
+       168 +│            return Complex::real($radians->re * self::RAD_TO_DEG);
+       169 +│        }
+       170 +│        return $radians;
+       171 +│    }
+       172 +│}
+
+=== calcus/php/src/Formatter.php ===
+@@ -1,0 +1,149 @@
+         1 +│<?php
+         2 +│
+         3 +│declare(strict_types=1);
+         4 +│
+         5 +│namespace Calcus;
+         6 +│
+         7 +│/**
+         8 +│ * Canonical real, complex, and RFC 8259 JSON formatting routines.
+         9 +│ */
+        10 +│final class Formatter
+        11 +│{
+        12 +│    public const DEFAULT_PRECISION = 9;
+        13 +│
+        14 +│    /**
+        15 +│     * Snap near-zero values to exact `+0.0` to eliminate `-0` and residual noise.
+        16 +│     */
+        17 +│    public static function snapZero(float $value): float
+        18 +│    {
+        19 +│        return abs($value) < ZERO_EPSILON ? 0.0 : $value;
+        20 +│    }
+        21 +│
+        22 +│    /**
+        23 +│     * Strip trailing zeros and any trailing decimal point from a fractional string.
+        24 +│     */
+        25 +│    private static function trimFraction(string $text): string
+        26 +│    {
+        27 +│        if (!str_contains($text, '.')) {
+        28 +│            return $text;
+        29 +│        }
+        30 +│        return rtrim(rtrim($text, '0'), '.');
+        31 +│    }
+        32 +│
+        33 +│    /**
+        34 +│     * Format a finite real value in canonical `calcus` representation.
+        35 +│     */
+        36 +│    public static function formatReal(float $value, int $precision = self::DEFAULT_PRECISION): string
+        37 +│    {
+        38 +│        if (!is_finite($value)) {
+        39 +│            throw new CalcException('result is not finite');
+        40 +│        }
+        41 +│
+        42 +│        $snapped = self::snapZero($value);
+        43 +│        if ($snapped === 0.0) {
+        44 +│            return '0';
+        45 +│        }
+        46 +│
+        47 +│        $abs = abs($snapped);
+        48 +│        if ($abs >= 1e-6 && $abs < 1e12) {
+        49 +│            $out = self::trimFraction(sprintf("%.{$precision}f", $snapped));
+        50 +│            return ($out === '-0' || $out === '') ? '0' : $out;
+        51 +│        }
+        52 +│
+        53 +│        $sci = sprintf("%.{$precision}e", $snapped);
+        54 +│        [$mantissa, $exponent] = explode('e', strtolower($sci), 2);
+        55 +│        $mantissa = self::trimFraction($mantissa);
+        56 +│
+        57 +│        $expSign = '';
+        58 +│        if (str_starts_with($exponent, '-')) {
+        59 +│            $expSign = '-';
+        60 +│            $exponent = substr($exponent, 1);
+        61 +│        } elseif (str_starts_with($exponent, '+')) {
+        62 +│            $exponent = substr($exponent, 1);
+        63 +│        }
+        64 +│
+        65 +│        $exponent = ltrim($exponent, '0');
+        66 +│        if ($exponent === '') {
+        67 +│            $exponent = '0';
+        68 +│        }
+        69 +│
+        70 +│        return "{$mantissa}e{$expSign}{$exponent}";
+        71 +│    }
+        72 +│
+        73 +│    /**
+        74 +│     * Format a finite complex value in canonical `calcus` representation.
+        75 +│     */
+        76 +│    public static function formatComplex(Complex $value, int $precision = self::DEFAULT_PRECISION): string
+        77 +│    {
+        78 +│        if (!$value->isFinite()) {
+        79 +│            throw new CalcException('result is not finite');
+        80 +│        }
+        81 +│
+        82 +│        $re = self::snapZero($value->re);
+        83 +│        $im = self::snapZero($value->im);
+        84 +│
+        85 +│        if ($im === 0.0) {
+        86 +│            return self::formatReal($re, $precision);
+        87 +│        }
+        88 +│
+        89 +│        if ($re === 0.0) {
+        90 +│            if (abs($im - 1.0) < ZERO_EPSILON) {
+        91 +│                return 'i';
+        92 +│            }
+        93 +│            if (abs($im + 1.0) < ZERO_EPSILON) {
+        94 +│                return '-i';
+        95 +│            }
+        96 +│            return self::formatReal($im, $precision) . 'i';
+        97 +│        }
+        98 +│
+        99 +│        $sign = $im > 0.0 ? '+' : '-';
+       100 +│        $absIm = abs($im);
+       101 +│        $mag = abs($absIm - 1.0) < ZERO_EPSILON ? 'i' : self::formatReal($absIm, $precision) . 'i';
+       102 +│        return self::formatReal($re, $precision) . " {$sign} {$mag}";
+       103 +│    }
+       104 +│
+       105 +│    /**
+       106 +│     * Escape a string per RFC 8259 JSON string rules.
+       107 +│     */
+       108 +│    public static function escapeJsonString(string $text): string
+       109 +│    {
+       110 +│        $out = '';
+       111 +│        $len = strlen($text);
+       112 +│
+       113 +│        for ($i = 0; $i < $len; $i++) {
+       114 +│            $ch = $text[$i];
+       115 +│            $ord = ord($ch);
+       116 +│
+       117 +│            $out .= match ($ch) {
+       118 +│                '"' => '\\\\"',
+       119 +│                '\\\\' => '\\\\\\\\',
+       120 +│                "\\x08" => '\\\\b',
+       121 +│                "\\f" => '\\\\f',
+       122 +│                "\\n" => '\\\\n',
+       123 +│                "\\r" => '\\\\r',
+       124 +│                "\\t" => '\\\\t',
+       125 +│                default => $ord < 0x20 ? sprintf('\\\\u%04x', $ord) : $ch,
+       126 +│            };
+       127 +│        }
+       128 +│
+       129 +│        return $out;
+       130 +│    }
+       131 +│
+       132 +│    /**
+       133 +│     * Format an evaluation result as a single-line RFC 8259 JSON object.
+       134 +│     */
+       135 +│    public static function formatJson(string $expr, Complex $value, int $precision = self::DEFAULT_PRECISION): string
+       136 +│    {
+       137 +│        $real = self::formatReal($value->re, $precision);
+       138 +│        $imag = self::formatReal($value->im, $precision);
+       139 +│        $formatted = self::formatComplex($value, $precision);
+       140 +│
+       141 +│        return sprintf(
+       142 +│            '{"expr":"%s","real":%s,"imag":%s,"formatted":"%s"}',
+       143 +│            self::escapeJsonString($expr),
+       144 +│            $real,
+       145 +│            $imag,
+       146 +│            self::escapeJsonString($formatted),
+       147 +│        );
+       148 +│    }
+       149 +│}
+
+=== calcus/php/src/Lexer.php ===
+@@ -1,0 +1,85 @@
+         1 +│<?php
+         2 +│
+         3 +│declare(strict_types=1);
+         4 +│
+         5 +│namespace Calcus;
+         6 +│
+         7 +│/**
+         8 +│ * Tokenize an expression into tokens carrying 1-based byte-column spans.
+         9 +│ */
+        10 +│final class Lexer
+        11 +│{
+        12 +│    /**
+        13 +│     * @param string $input Raw expression string.
+        14 +│     * @return list<Token>
+        15 +│     */
+        16 +│    public static function tokenize(string $input): array
+        17 +│    {
+        18 +│        $tokens = [];
+        19 +│        $len = strlen($input);
+        20 +│        $i = 0;
+        21 +│
+        22 +│        while ($i < $len) {
+        23 +│            $ch = $input[$i];
+        24 +│            $col = $i + 1;
+        25 +│
+        26 +│            if ($ch === ' ' || $ch === "\\t" || $ch === "\\n" || $ch === "\\r") {
+        27 +│                $i++;
+        28 +│                continue;
+        29 +│            }
+        30 +│
+        31 +│            $single = match ($ch) {
+        32 +│                '+' => TokenKind::Plus,
+        33 +│                '-' => TokenKind::Minus,
+        34 +│                '*' => TokenKind::Star,
+        35 +│                '/' => TokenKind::Slash,
+        36 +│                '%' => TokenKind::Percent,
+        37 +│                '^' => TokenKind::Caret,
+        38 +│                '(' => TokenKind::LParen,
+        39 +│                ')' => TokenKind::RParen,
+        40 +│                ',' => TokenKind::Comma,
+        41 +│                default => null,
+        42 +│            };
+        43 +│
+        44 +│            if ($single !== null) {
+        45 +│                $tokens[] = new Token($single, $col, $ch);
+        46 +│                $i++;
+        47 +│                continue;
+        48 +│            }
+        49 +│
+        50 +│            if (ctype_digit($ch) || $ch === '.') {
+        51 +│                if (preg_match('/\\G(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?/', $input, $m, 0, $i) === 1) {
+        52 +│                    $raw = $m[0];
+        53 +│                    $end = $i + strlen($raw);
+        54 +│                    $isImag = $end < $len
+        55 +│                        && $input[$end] === 'i'
+        56 +│                        && ($end + 1 >= $len || !(ctype_alnum($input[$end + 1]) || $input[$end + 1] === '_'));
+        57 +│
+        58 +│                    if ($isImag) {
+        59 +│                        $tokens[] = new Token(TokenKind::Imaginary, $col, $raw . 'i', (float) $raw);
+        60 +│                        $i = $end + 1;
+        61 +│                    } else {
+        62 +│                        $tokens[] = new Token(TokenKind::Number, $col, $raw, (float) $raw);
+        63 +│                        $i = $end;
+        64 +│                    }
+        65 +│                    continue;
+        66 +│                }
+        67 +│                throw new CalcException("invalid number literal near '$ch'", $col);
+        68 +│            }
+        69 +│
+        70 +│            if (ctype_alpha($ch) || $ch === '_') {
+        71 +│                if (preg_match('/\\G[A-Za-z_][A-Za-z0-9_]*/', $input, $m, 0, $i) === 1) {
+        72 +│                    $ident = $m[0];
+        73 +│                    $tokens[] = new Token(TokenKind::Ident, $col, $ident);
+        74 +│                    $i += strlen($ident);
+        75 +│                    continue;
+        76 +│                }
+        77 +│            }
+        78 +│
+        79 +│            throw new CalcException("unexpected character '$ch'", $col);
+        80 +│        }
+        81 +│
+        82 +│        $tokens[] = new Token(TokenKind::Eof, $len + 1);
+        83 +│        return $tokens;
+        84 +│    }
+        85 +│}
+
+=== calcus/php/src/Parser.php ===
+@@ -1,0 +1,162 @@
+         1 +│<?php
+         2 +│
+         3 +│declare(strict_types=1);
+         4 +│
+         5 +│namespace Calcus;
+         6 +│
+         7 +│/**
+         8 +│ * Recursive-descent parser building an explicit AST with right-associative `^`.
+         9 +│ */
+        10 +│final class Parser
+        11 +│{
+        12 +│    /**
+        13 +│     * @param list<Token> $tokens
+        14 +│     */
+        15 +│    public function __construct(
+        16 +│        private readonly array $tokens,
+        17 +│        private int $pos = 0,
+        18 +│    ) {}
+        19 +│
+        20 +│    public function parse(): ExprNode
+        21 +│    {
+        22 +│        $node = $this->parseExpr();
+        23 +│        $tok = $this->peek();
+        24 +│        if ($tok->kind !== TokenKind::Eof) {
+        25 +│            throw new CalcException('unexpected trailing token', $tok->col);
+        26 +│        }
+        27 +│        return $node;
+        28 +│    }
+        29 +│
+        30 +│    private function peek(): Token
+        31 +│    {
+        32 +│        return $this->tokens[$this->pos];
+        33 +│    }
+        34 +│
+        35 +│    private function advance(): Token
+        36 +│    {
+        37 +│        return $this->tokens[$this->pos++];
+        38 +│    }
+        39 +│
+        40 +│    private function parseExpr(): ExprNode
+        41 +│    {
+        42 +│        $left = $this->parseTerm();
+        43 +│
+        44 +│        while (true) {
+        45 +│            $tok = $this->peek();
+        46 +│            if ($tok->kind === TokenKind::Plus || $tok->kind === TokenKind::Minus) {
+        47 +│                $this->advance();
+        48 +│                $right = $this->parseTerm();
+        49 +│                $left = new BinaryNode($tok->lexeme, $left, $right, $tok->col);
+        50 +│            } else {
+        51 +│                break;
+        52 +│            }
+        53 +│        }
+        54 +│
+        55 +│        return $left;
+        56 +│    }
+        57 +│
+        58 +│    private function parseTerm(): ExprNode
+        59 +│    {
+        60 +│        $left = $this->parseUnary();
+        61 +│
+        62 +│        while (true) {
+        63 +│            $tok = $this->peek();
+        64 +│            if (
+        65 +│                $tok->kind === TokenKind::Star
+        66 +│                || $tok->kind === TokenKind::Slash
+        67 +│                || $tok->kind === TokenKind::Percent
+        68 +│            ) {
+        69 +│                $this->advance();
+        70 +│                $right = $this->parseUnary();
+        71 +│                $left = new BinaryNode($tok->lexeme, $left, $right, $tok->col);
+        72 +│            } else {
+        73 +│                break;
+        74 +│            }
+        75 +│        }
+        76 +│
+        77 +│        return $left;
+        78 +│    }
+        79 +│
+        80 +│    private function parseUnary(): ExprNode
+        81 +│    {
+        82 +│        $tok = $this->peek();
+        83 +│        if ($tok->kind === TokenKind::Plus || $tok->kind === TokenKind::Minus) {
+        84 +│            $this->advance();
+        85 +│            return new UnaryNode($tok->lexeme, $this->parseUnary(), $tok->col);
+        86 +│        }
+        87 +│        return $this->parsePower();
+        88 +│    }
+        89 +│
+        90 +│    private function parsePower(): ExprNode
+        91 +│    {
+        92 +│        $base = $this->parsePrimary();
+        93 +│        $tok = $this->peek();
+        94 +│        if ($tok->kind === TokenKind::Caret) {
+        95 +│            $this->advance();
+        96 +│            // Right-associative and allows signed exponents such as `10 ^ -7`.
+        97 +│            $exp = $this->parseUnary();
+        98 +│            return new BinaryNode('^', $base, $exp, $tok->col);
+        99 +│        }
+       100 +│        return $base;
+       101 +│    }
+       102 +│
+       103 +│    private function parsePrimary(): ExprNode
+       104 +│    {
+       105 +│        $tok = $this->peek();
+       106 +│
+       107 +│        if ($tok->kind === TokenKind::Number) {
+       108 +│            $this->advance();
+       109 +│            return new NumberNode(Complex::real($tok->value));
+       110 +│        }
+       111 +│
+       112 +│        if ($tok->kind === TokenKind::Imaginary) {
+       113 +│            $this->advance();
+       114 +│            return new NumberNode(Complex::imag($tok->value));
+       115 +│        }
+       116 +│
+       117 +│        if ($tok->kind === TokenKind::Ident) {
+       118 +│            $this->advance();
+       119 +│            if ($this->peek()->kind === TokenKind::LParen) {
+       120 +│                return $this->parseCall($tok);
+       121 +│            }
+       122 +│            return new ConstNode($tok->lexeme, $tok->col);
+       123 +│        }
+       124 +│
+       125 +│        if ($tok->kind === TokenKind::LParen) {
+       126 +│            $open = $this->advance();
+       127 +│            $inner = $this->parseExpr();
+       128 +│            if ($this->peek()->kind !== TokenKind::RParen) {
+       129 +│                throw new CalcException("expected closing ')'", $open->col);
+       130 +│            }
+       131 +│            $this->advance();
+       132 +│            return $inner;
+       133 +│        }
+       134 +│
+       135 +│        if ($tok->kind === TokenKind::Eof) {
+       136 +│            throw new CalcException('unexpected end of expression', $tok->col);
+       137 +│        }
+       138 +│
+       139 +│        throw new CalcException('unexpected token', $tok->col);
+       140 +│    }
+       141 +│
+       142 +│    private function parseCall(Token $ident): CallNode
+       143 +│    {
+       144 +│        $open = $this->advance();
+       145 +│        $args = [];
+       146 +│
+       147 +│        if ($this->peek()->kind !== TokenKind::RParen) {
+       148 +│            $args[] = $this->parseExpr();
+       149 +│            while ($this->peek()->kind === TokenKind::Comma) {
+       150 +│                $this->advance();
+       151 +│                $args[] = $this->parseExpr();
+       152 +│            }
+       153 +│        }
+       154 +│
+       155 +│        if ($this->peek()->kind !== TokenKind::RParen) {
+       156 +│            throw new CalcException("expected closing ')'", $open->col);
+       157 +│        }
+       158 +│        $this->advance();
+       159 +│
+       160 +│        return new CallNode($ident->lexeme, $args, $ident->col);
+       161 +│    }
+       162 +│}
+
+=== calcus/php/src/Token.php ===
+@@ -1,0 +1,32 @@
+         1 +│<?php
+         2 +│
+         3 +│declare(strict_types=1);
+         4 +│
+         5 +│namespace Calcus;
+         6 +│
+         7 +│enum TokenKind
+         8 +│{
+         9 +│    case Number;
+        10 +│    case Imaginary;
+        11 +│    case Ident;
+        12 +│    case Plus;
+        13 +│    case Minus;
+        14 +│    case Star;
+        15 +│    case Slash;
+        16 +│    case Percent;
+        17 +│    case Caret;
+        18 +│    case LParen;
+        19 +│    case RParen;
+        20 +│    case Comma;
+        21 +│    case Eof;
+        22 +│}
+        23 +│
+        24 +│final readonly class Token
+        25 +│{
+        26 +│    public function __construct(
+        27 +│        public TokenKind $kind,
+        28 +│        public int $col,
+        29 +│        public string $lexeme = '',
+        30 +│        public float $value = 0.0,
+        31 +│    ) {}
+        32 +│}
+

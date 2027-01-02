@@ -1,0 +1,344 @@
+=== calcus/php/Makefile ===
+@@ -13,9 +13,9 @@
+   13   13  │unit:
+   14   14  │\t$(PHP) tests/calcus_test.php
+   15   15  │
+   16   16  │acceptance:
+   17   17 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-1][+2] -- $(SCRIPT)
+   18   18  │
+   19   19  │test: lint unit acceptance
+   20   20  │
+   21   21  │clean:
+
+=== calcus/php/calcus.php ===
+@@ -10,25 +10,45 @@
+   10   10  │{
+   11   11  │    case Number;
+   12   12  │    case Plus;
+   13   13  │    case Minus;
+        14 +│    case Star;
+        15 +│    case Slash;
+        16 +│    case Percent;
+        17 +│    case LParen;
+        18 +│    case RParen;
+   14   19  │    case Eof;
+   15   20  │}
+   16   21  │
+   17   22  │final readonly class Token
+   18   23  │{
+   19   24  │    public function __construct(
+   20   25  │        public TokenKind $kind,
+        26 +│        public int $col,
+   21   27  │        public float $value = 0.0,
+   22   28  │    ) {}
+   23   29  │}
+   24   30  │
+   25   31  │final class CalcException extends RuntimeException
+   26   32  │{
+        33 +│    public function __construct(
+        34 +│        string $message,
+        35 +│        public readonly ?int $col = null,
+        36 +│    ) {
+        37 +│        parent::__construct($message);
+        38 +│    }
+        39 +│
+        40 +│    public function format(): string
+        41 +│    {
+        42 +│        if ($this->col !== null) {
+        43 +│            return "error[col {$this->col}]: {$this->getMessage()}";
+        44 +│        }
+        45 +│        return "error: {$this->getMessage()}";
+        46 +│    }
+   27   47  │}
+   28   48  │
+   29   49  │/**
+   30   50 ~│ * Tokenize a Stage [-1][+2] arithmetic expression [-containing numbers, `+`, and `-`][+with 1-based byte-column spans].
+   31   51  │ *
+   32   52  │ * @param string $input Raw expression string.
+   33   53  │ * @return list<Token>
+   34   54  │ */
+@@ -39,99 +59,180 @@
+   39   59  │    $i = 0;
+   40   60  │
+   41   61  │    while ($i < $len) {
+   42   62  │        $ch = $input[$i];
+        63 +│        $col = $i + 1;
+   43   64  │
+   44   65  │        if ($ch === ' ' || $ch === "\\t" || $ch === "\\n" || $ch === "\\r") {
+   45   66  │            $i++;
+   46   67  │            continue;
+   47   68  │        }
+   48   69  │
+   49      -│        if ($ch === '+') {
+        70 +│        $single = match ($ch) {
+   50   71 ~│            [-$tokens[] = new Token(][+'+' => ]TokenKind::Plus[-);][+,]
+   51      -│            $i++;
+   52      -│            continue;
+        72 +│            '-' => TokenKind::Minus,
+        73 +│            '*' => TokenKind::Star,
+        74 +│            '/' => TokenKind::Slash,
+        75 +│            '%' => TokenKind::Percent,
+        76 +│            '(' => TokenKind::LParen,
+        77 +│            ')' => TokenKind::RParen,
+        78 +│            default => null,
+   53   79 ~│        }[+;]
+   54   80  │
+   55      -│        if ($ch === '-') {
+        81 +│        if ($single !== null) {
+   56   82 ~│            $tokens[] = new Token([-TokenKind::Minus][+$single, $col]);
+   57   83  │            $i++;
+   58   84  │            continue;
+   59   85  │        }
+   60   86  │
+   61   87  │        if (ctype_digit($ch) || $ch === '.') {
+   62   88  │            if (preg_match('/\\G(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?/', $input, $m, 0, $i) === 1) {
+   63   89  │                $raw = $m[0];
+   64   90 ~│                $tokens[] = new Token(TokenKind::Number, [+$col, ](float) $raw);
+   65   91  │                $i += strlen($raw);
+   66   92  │                continue;
+   67   93  │            }
+   68   94 ~│            throw new CalcException("invalid number literal near '$ch'"[+, $col]);
+   69   95  │        }
+   70   96  │
+   71   97 ~│        throw new CalcException("unexpected character '$ch'"[+, $col]);
+   72   98  │    }
+   73   99  │
+   74  100 ~│    $tokens[] = new Token(TokenKind::Eof[+, $len + 1]);
+   75  101  │    return $tokens;
+   76  102  │}
+   77  103  │
+       104 +│final class Parser
+       105 +│{
+   78  106  │[+    ]/**
+   79      -│ * Parse a unary-signed primary number literal.
+   80      -│ *
+   81  107  │[+    ] * @param list<Token> $tokens
+   82  108  │[+    ] */
+       109 +│    public function __construct(
+       110 +│        private readonly array $tokens,
+       111 +│        private int $pos = 0,
+       112 +│    ) {}
+       113 +│
+   83  114 ~│[+    public ]function parse[-SignedNumber(array $tokens, int &$pos)][+()]: float
+   84  115  │[+    ]{
+   85      -│    $sign = 1.0;
+       116 +│        $value = $this->parseExpr();
+       117 +│        $tok = $this->peek();
+       118 +│        if ($tok->kind !== TokenKind::Eof) {
+       119 +│            throw new CalcException('unexpected trailing token', $tok->col);
+       120 +│        }
+       121 +│        return $value;
+       122 +│    }
+       123 +│
+       124 +│    private function peek(): Token
+       125 +│    {
+       126 +│        return $this->tokens[$this->pos];
+       127 +│    }
+       128 +│
+       129 +│    private function advance(): Token
+       130 +│    {
+       131 +│        return $this->tokens[$this->pos++];
+       132 +│    }
+       133 +│
+       134 +│    private function parseExpr(): float
+       135 +│    {
+       136 +│        $left = $this->parseTerm();
+   86  137  │
+   87  138  │[+    ]    while (true) {
+   88  139 ~│[+    ]        $kind = [-$tokens[$pos]][+$this->peek()]->kind;
+   89  140  │[+    ]        if ($kind === TokenKind::Plus) {
+   90      -│            $pos++;
+       141 +│                $this->advance();
+       142 +│                $left += $this->parseTerm();
+   91  143  │[+    ]        } elseif ($kind === TokenKind::Minus) {
+   92      -│            $sign = -$sign;
+   93      -│            $pos++;
+       144 +│                $this->advance();
+       145 +│                $left -= $this->parseTerm();
+   94  146  │[+    ]        } else {
+   95  147  │[+    ]            break;
+       148 +│            }
+   96  149  │        }
+       150 +│
+       151 +│        return $left;
+   97  152  │    }
+       153 +│
+       154 +│    private function parseTerm(): float
+       155 +│    {
+       156 +│        $left = $this->parseUnary();
+   98  157  │
+       158 +│        while (true) {
+   99  159 ~│[+        ]    $tok = [-$tokens[$pos]][+$this->peek()];
+  100  160 ~│[+        ]    if ($tok->kind [-!==][+===] TokenKind::[-Number][+Star]) {
+       161 +│                $this->advance();
+       162 +│                $left *= $this->parseUnary();
+       163 +│            } elseif ($tok->kind === TokenKind::Slash) {
+       164 +│                $this->advance();
+       165 +│                $right = $this->parseUnary();
+       166 +│                if ($right === 0.0) {
+       167 +│                    throw new CalcException('division by zero', $tok->col);
+       168 +│                }
+       169 +│                $left /= $right;
+       170 +│            } elseif ($tok->kind === TokenKind::Percent) {
+       171 +│                $this->advance();
+       172 +│                $right = $this->parseUnary();
+       173 +│                if ($right === 0.0) {
+  101  174 ~│[+            ]        throw new CalcException([-'expected number'][+'modulo by zero', $tok->col]);
+       175 +│                }
+       176 +│                $left = fmod($left, $right);
+       177 +│            } else {
+       178 +│                break;
+       179 +│            }
+       180 +│        }
+       181 +│
+       182 +│        return $left;
+  102  183  │    }
+  103  184  │
+  104      -│    $pos++;
+       185 +│    private function parseUnary(): float
+       186 +│    {
+       187 +│        $tok = $this->peek();
+       188 +│        if ($tok->kind === TokenKind::Plus) {
+       189 +│            $this->advance();
+       190 +│            return $this->parseUnary();
+       191 +│        }
+       192 +│        if ($tok->kind === TokenKind::Minus) {
+       193 +│            $this->advance();
+       194 +│            return -$this->parseUnary();
+       195 +│        }
+       196 +│        return $this->parsePrimary();
+       197 +│    }
+       198 +│
+       199 +│    private function parsePrimary(): float
+       200 +│    {
+       201 +│        $tok = $this->peek();
+       202 +│
+       203 +│        if ($tok->kind === TokenKind::Number) {
+       204 +│            $this->advance();
+  105  205 ~│[+        ]    return [-$sign * ]$tok->value;
+       206 +│        }
+       207 +│
+       208 +│        if ($tok->kind === TokenKind::LParen) {
+       209 +│            $open = $this->advance();
+       210 +│            $value = $this->parseExpr();
+       211 +│            $close = $this->peek();
+       212 +│            if ($close->kind !== TokenKind::RParen) {
+       213 +│                throw new CalcException("expected closing ')'", $open->col);
+       214 +│            }
+       215 +│            $this->advance();
+       216 +│            return $value;
+       217 +│        }
+       218 +│
+       219 +│        if ($tok->kind === TokenKind::Eof) {
+       220 +│            throw new CalcException('unexpected end of expression', $tok->col);
+       221 +│        }
+       222 +│
+       223 +│        throw new CalcException('unexpected token', $tok->col);
+       224 +│    }
+  106  225  │}
+  107  226  │
+  108  227  │/**
+  109  228 ~│ * Evaluate a Stage [-1][+2 arithmetic] expression [-(binary `+` and `-`, unary `+` and `-`)][+with full operator precedence].
+  110  229  │ */
+  111  230  │function evaluate(string $input): float
+  112  231  │{
+  113  232  │    $tokens = tokenize($input);
+  114      -│    $pos = 0;
+  115      -│
+       233 +│    $parser = new Parser($tokens);
+  116  234 ~│    $result = [+$parser->]parse[-SignedNumber($tokens, $pos)][+()];
+  117      -│
+  118      -│    while (true) {
+  119      -│        $kind = $tokens[$pos]->kind;
+  120      -│        if ($kind === TokenKind::Plus) {
+  121      -│            $pos++;
+  122      -│            $result += parseSignedNumber($tokens, $pos);
+  123      -│        } elseif ($kind === TokenKind::Minus) {
+  124      -│            $pos++;
+  125      -│            $result -= parseSignedNumber($tokens, $pos);
+  126      -│        } else {
+  127      -│            break;
+  128      -│        }
+  129      -│    }
+  130      -│
+  131      -│    if ($tokens[$pos]->kind !== TokenKind::Eof) {
+  132      -│        throw new CalcException('unexpected trailing token');
+  133      -│    }
+  134  235  │
+  135  236  │    if (!is_finite($result)) {
+  136  237  │        throw new CalcException('result is not finite');
+  137  238  │    }
+@@ -229,9 +330,9 @@
+  229  330  │        $value = evaluate($expr);
+  230  331  │        fwrite(STDOUT, formatReal($value) . "\\n");
+  231  332  │        return 0;
+  232  333  │    } catch (CalcException $e) {
+  233  334 ~│        fwrite(STDERR, [-'error: ' . $e->getMessage() . "\\n")][+$e->format() . "\\n")];
+  234  335  │        return 1;
+  235  336  │    }
+  236  337  │}
+  237  338  │
+
+=== calcus/php/tests/calcus_test.php ===
+@@ -19,18 +19,19 @@
+   19   19  │    $passed++;
+   20   20  │}
+   21   21  │
+   22   22  │/**
+   23   23 ~│ * Assert that a callable throws CalcException [-containing][+with] the expected [-substring][+formatted diagnostic].
+   24   24  │ */
+   25   25  │function assertCalcError(callable $fn, string $needle, string $label): void
+   26   26  │{
+   27   27  │    global $passed;
+   28   28  │    try {
+   29   29  │        $fn();
+   30   30  │    } catch (CalcException $e) {
+        31 +│        $formatted = $e->format();
+   31   32 ~│        if (!str_contains([-$e->getMessage()][+$formatted], $needle)) {
+   32   33 ~│            fwrite(STDERR, "FAIL: {$label}: expected error containing '{$needle}', got '{[-$e->getMessage()][+$formatted]}'\\n");
+   33   34  │            exit(1);
+   34   35  │        }
+   35   36  │        $passed++;
+   36   37  │        return;
+@@ -38,9 +39,9 @@
+   38   39  │    fwrite(STDERR, "FAIL: {$label}: expected CalcException containing '{$needle}'\\n");
+   39   40  │    exit(1);
+   40   41  │}
+   41   42  │
+   42   43 ~│// Formatting edge cases[- not covered by Stage 1 black-box vectors].
+   43   44  │assertSameValue('0', formatReal(0.0), 'exact zero');
+   44   45  │assertSameValue('0', formatReal(-0.0), 'negative zero');
+   45   46  │assertSameValue('0', formatReal(5e-13), 'snap small positive');
+   46   47  │assertSameValue('0', formatReal(-5e-13), 'snap small negative');
+@@ -48,19 +49,29 @@
+   48   49  │assertSameValue('1e12', formatReal(1e12), 'scientific large boundary');
+   49   50  │assertSameValue('2.5e-7', formatReal(2.5e-7), 'scientific small');
+   50   51  │assertSameValue('10000000000', formatReal(1e10, 0), 'trimFraction without dot');
+   51   52  │assertSameValue('1e12', formatReal(1e12, 0), 'scientific without dot');
+   52   53 ~│assertCalcError(fn () => formatReal(INF), [-'not][+'error: result is not] finite', 'format INF');
+   53   54 ~│assertCalcError(fn () => formatReal(NAN), [-'not][+'error: result is not] finite', 'format NAN');
+   54   55  │
+   55      -│// Lexer and parser branches.
+        56 +│// Precedence, unary nesting, modulo, and parentheses.
+   56   57  │assertSameValue(3.5, evaluate(" \\t 1.25\\r\\n + 2.25 "), 'whitespace characters');
+   57   58  │assertSameValue(1.5, evaluate('1e0 + .5'), 'exponent and leading dot');
+   58   59  │assertSameValue(-2.0, evaluate('--2 - +4'), 'stacked unary signs');
+        60 +│assertSameValue(-6.0, evaluate('2 * -3'), 'unary inside term');
+        61 +│assertSameValue(1.5, evaluate('7.5 % 3'), 'floating point modulo');
+        62 +│assertSameValue(14.0, evaluate('2 + 3 * (1 + 3)'), 'nested precedence');
+        63 +│
+        64 +│// Span-bearing error branches.
+   59   65 ~│assertCalcError(fn () => evaluate('.'), [-'invalid][+'error[col 1]: invalid] number literal', 'lone dot');
+        66 +│assertCalcError(fn () => evaluate('1 @'), 'error[col 3]: unexpected character', 'bad char span');
+   60   67 ~│assertCalcError(fn () => evaluate('1 2'), [-'unexpected][+'error[col 3]: unexpected] trailing token', 'trailing number');
+        68 +│assertCalcError(fn () => evaluate('(1 + 2'), "error[col 1]: expected closing ')'", 'unclosed paren');
+   61   69 ~│assertCalcError(fn () => evaluate('1[-e309] + [-1e309'), 'not finite', 'overflow'][+* 2'), 'error[col 5]: unexpected token', 'unexpected op span']);
+   62   70 ~│assertCalcError(fn () => evaluate(''), [-'expected number'][+'error[col 1]: unexpected end of expression'], 'empty expression');
+        71 +│assertCalcError(fn () => evaluate('10 / 0'), 'error[col 4]: division by zero', 'div zero span');
+        72 +│assertCalcError(fn () => evaluate('10 % 0'), 'error[col 4]: modulo by zero', 'mod zero span');
+        73 +│assertCalcError(fn () => evaluate('1e309 + 1e309'), 'error: result is not finite', 'overflow');
+   63   74  │
+   64   75  │// CLI direct invocation.
+   65   76  │assertSameValue(2, main([]), 'missing arg exits 2');
+   66   77  │assertSameValue(1, main(['1 + @']), 'invalid char exits 1');
+

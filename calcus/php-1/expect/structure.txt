@@ -1,0 +1,359 @@
+=== calcus/php/Makefile ===
+@@ -1,0 +1,22 @@
+         1 +│PHP    ?= php
+         2 +│PYTHON ?= python3
+         3 +│SCRIPT := ./calcus.php
+         4 +│
+         5 +│.PHONY: all lint unit acceptance test clean
+         6 +│
+         7 +│all: lint
+         8 +│
+         9 +│lint:
+        10 +│\t$(PHP) -l calcus.php
+        11 +│\tfor f in tests/*.php; do $(PHP) -l "$$f" || exit 1; done
+        12 +│
+        13 +│unit:
+        14 +│\t$(PHP) tests/calcus_test.php
+        15 +│
+        16 +│acceptance:
+        17 +│\t$(PYTHON) ../harness/run_acceptance.py --stage 1 -- $(SCRIPT)
+        18 +│
+        19 +│test: lint unit acceptance
+        20 +│
+        21 +│clean:
+        22 +│\t@:
+
+=== calcus/php/README.md ===
+@@ -1,0 +1,16 @@
+         1 +│# calcus (PHP)
+         2 +│
+         3 +│Pure PHP 8.3+ implementation of `calcus` using only the PHP standard library.
+         4 +│
+         5 +│## Usage
+         6 +│
+         7 +│```sh
+         8 +│./calcus.php "1 + 2"
+         9 +│./calcus.php -- -5 + 8
+        10 +│```
+        11 +│
+        12 +│## Verification
+        13 +│
+        14 +│```sh
+        15 +│make test
+        16 +│```
+
+=== calcus/php/calcus.php ===
+@@ -1,0 +1,240 @@
+         1 +│#!/usr/bin/env php
+         2 +│<?php
+         3 +│
+         4 +│declare(strict_types=1);
+         5 +│
+         6 +│const ZERO_EPSILON = 1e-12;
+         7 +│const DEFAULT_PRECISION = 9;
+         8 +│
+         9 +│enum TokenKind
+        10 +│{
+        11 +│    case Number;
+        12 +│    case Plus;
+        13 +│    case Minus;
+        14 +│    case Eof;
+        15 +│}
+        16 +│
+        17 +│final readonly class Token
+        18 +│{
+        19 +│    public function __construct(
+        20 +│        public TokenKind $kind,
+        21 +│        public float $value = 0.0,
+        22 +│    ) {}
+        23 +│}
+        24 +│
+        25 +│final class CalcException extends RuntimeException
+        26 +│{
+        27 +│}
+        28 +│
+        29 +│/**
+        30 +│ * Tokenize a Stage 1 arithmetic expression containing numbers, `+`, and `-`.
+        31 +│ *
+        32 +│ * @param string $input Raw expression string.
+        33 +│ * @return list<Token>
+        34 +│ */
+        35 +│function tokenize(string $input): array
+        36 +│{
+        37 +│    $tokens = [];
+        38 +│    $len = strlen($input);
+        39 +│    $i = 0;
+        40 +│
+        41 +│    while ($i < $len) {
+        42 +│        $ch = $input[$i];
+        43 +│
+        44 +│        if ($ch === ' ' || $ch === "\\t" || $ch === "\\n" || $ch === "\\r") {
+        45 +│            $i++;
+        46 +│            continue;
+        47 +│        }
+        48 +│
+        49 +│        if ($ch === '+') {
+        50 +│            $tokens[] = new Token(TokenKind::Plus);
+        51 +│            $i++;
+        52 +│            continue;
+        53 +│        }
+        54 +│
+        55 +│        if ($ch === '-') {
+        56 +│            $tokens[] = new Token(TokenKind::Minus);
+        57 +│            $i++;
+        58 +│            continue;
+        59 +│        }
+        60 +│
+        61 +│        if (ctype_digit($ch) || $ch === '.') {
+        62 +│            if (preg_match('/\\G(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?/', $input, $m, 0, $i) === 1) {
+        63 +│                $raw = $m[0];
+        64 +│                $tokens[] = new Token(TokenKind::Number, (float) $raw);
+        65 +│                $i += strlen($raw);
+        66 +│                continue;
+        67 +│            }
+        68 +│            throw new CalcException("invalid number literal near '$ch'");
+        69 +│        }
+        70 +│
+        71 +│        throw new CalcException("unexpected character '$ch'");
+        72 +│    }
+        73 +│
+        74 +│    $tokens[] = new Token(TokenKind::Eof);
+        75 +│    return $tokens;
+        76 +│}
+        77 +│
+        78 +│/**
+        79 +│ * Parse a unary-signed primary number literal.
+        80 +│ *
+        81 +│ * @param list<Token> $tokens
+        82 +│ */
+        83 +│function parseSignedNumber(array $tokens, int &$pos): float
+        84 +│{
+        85 +│    $sign = 1.0;
+        86 +│
+        87 +│    while (true) {
+        88 +│        $kind = $tokens[$pos]->kind;
+        89 +│        if ($kind === TokenKind::Plus) {
+        90 +│            $pos++;
+        91 +│        } elseif ($kind === TokenKind::Minus) {
+        92 +│            $sign = -$sign;
+        93 +│            $pos++;
+        94 +│        } else {
+        95 +│            break;
+        96 +│        }
+        97 +│    }
+        98 +│
+        99 +│    $tok = $tokens[$pos];
+       100 +│    if ($tok->kind !== TokenKind::Number) {
+       101 +│        throw new CalcException('expected number');
+       102 +│    }
+       103 +│
+       104 +│    $pos++;
+       105 +│    return $sign * $tok->value;
+       106 +│}
+       107 +│
+       108 +│/**
+       109 +│ * Evaluate a Stage 1 expression (binary `+` and `-`, unary `+` and `-`).
+       110 +│ */
+       111 +│function evaluate(string $input): float
+       112 +│{
+       113 +│    $tokens = tokenize($input);
+       114 +│    $pos = 0;
+       115 +│
+       116 +│    $result = parseSignedNumber($tokens, $pos);
+       117 +│
+       118 +│    while (true) {
+       119 +│        $kind = $tokens[$pos]->kind;
+       120 +│        if ($kind === TokenKind::Plus) {
+       121 +│            $pos++;
+       122 +│            $result += parseSignedNumber($tokens, $pos);
+       123 +│        } elseif ($kind === TokenKind::Minus) {
+       124 +│            $pos++;
+       125 +│            $result -= parseSignedNumber($tokens, $pos);
+       126 +│        } else {
+       127 +│            break;
+       128 +│        }
+       129 +│    }
+       130 +│
+       131 +│    if ($tokens[$pos]->kind !== TokenKind::Eof) {
+       132 +│        throw new CalcException('unexpected trailing token');
+       133 +│    }
+       134 +│
+       135 +│    if (!is_finite($result)) {
+       136 +│        throw new CalcException('result is not finite');
+       137 +│    }
+       138 +│
+       139 +│    return $result;
+       140 +│}
+       141 +│
+       142 +│/**
+       143 +│ * Snap near-zero values to exact `+0.0` to eliminate `-0` and residual noise.
+       144 +│ */
+       145 +│function snapZero(float $value): float
+       146 +│{
+       147 +│    return abs($value) < ZERO_EPSILON ? 0.0 : $value;
+       148 +│}
+       149 +│
+       150 +│/**
+       151 +│ * Strip trailing zeros and any trailing decimal point from a fractional string.
+       152 +│ */
+       153 +│function trimFraction(string $text): string
+       154 +│{
+       155 +│    if (!str_contains($text, '.')) {
+       156 +│        return $text;
+       157 +│    }
+       158 +│
+       159 +│    $trimmed = rtrim($text, '0');
+       160 +│    return rtrim($trimmed, '.');
+       161 +│}
+       162 +│
+       163 +│/**
+       164 +│ * Format a finite real value in canonical `calcus` representation.
+       165 +│ */
+       166 +│function formatReal(float $value, int $precision = DEFAULT_PRECISION): string
+       167 +│{
+       168 +│    if (!is_finite($value)) {
+       169 +│        throw new CalcException('result is not finite');
+       170 +│    }
+       171 +│
+       172 +│    $snapped = snapZero($value);
+       173 +│    if ($snapped === 0.0) {
+       174 +│        return '0';
+       175 +│    }
+       176 +│
+       177 +│    $abs = abs($snapped);
+       178 +│    if ($abs >= 1e-6 && $abs < 1e12) {
+       179 +│        $out = trimFraction(sprintf("%.{$precision}f", $snapped));
+       180 +│        return ($out === '-0' || $out === '') ? '0' : $out;
+       181 +│    }
+       182 +│
+       183 +│    $sci = sprintf("%.{$precision}e", $snapped);
+       184 +│    [$mantissa, $exponent] = explode('e', strtolower($sci), 2);
+       185 +│    $mantissa = trimFraction($mantissa);
+       186 +│
+       187 +│    $expSign = '';
+       188 +│    if (str_starts_with($exponent, '-')) {
+       189 +│        $expSign = '-';
+       190 +│        $exponent = substr($exponent, 1);
+       191 +│    } elseif (str_starts_with($exponent, '+')) {
+       192 +│        $exponent = substr($exponent, 1);
+       193 +│    }
+       194 +│
+       195 +│    $exponent = ltrim($exponent, '0');
+       196 +│    if ($exponent === '') {
+       197 +│        $exponent = '0';
+       198 +│    }
+       199 +│
+       200 +│    return "{$mantissa}e{$expSign}{$exponent}";
+       201 +│}
+       202 +│
+       203 +│/**
+       204 +│ * Execute the CLI with the provided argv slice (excluding program name).
+       205 +│ *
+       206 +│ * @param list<string> $argv
+       207 +│ */
+       208 +│function main(array $argv): int
+       209 +│{
+       210 +│    $exprParts = [];
+       211 +│    $endOfOptions = false;
+       212 +│
+       213 +│    foreach ($argv as $arg) {
+       214 +│        if (!$endOfOptions && $arg === '--') {
+       215 +│            $endOfOptions = true;
+       216 +│            continue;
+       217 +│        }
+       218 +│        $exprParts[] = $arg;
+       219 +│    }
+       220 +│
+       221 +│    if ($exprParts === []) {
+       222 +│        fwrite(STDERR, "usage: calcus [--] <EXPR>...\\n");
+       223 +│        return 2;
+       224 +│    }
+       225 +│
+       226 +│    $expr = implode(' ', $exprParts);
+       227 +│
+       228 +│    try {
+       229 +│        $value = evaluate($expr);
+       230 +│        fwrite(STDOUT, formatReal($value) . "\\n");
+       231 +│        return 0;
+       232 +│    } catch (CalcException $e) {
+       233 +│        fwrite(STDERR, 'error: ' . $e->getMessage() . "\\n");
+       234 +│        return 1;
+       235 +│    }
+       236 +│}
+       237 +│
+       238 +│if (PHP_SAPI === 'cli' && isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) {
+       239 +│    exit(main(array_slice($argv, 1)));
+       240 +│}
+
+=== calcus/php/tests/calcus_test.php ===
+@@ -1,0 +1,69 @@
+         1 +│<?php
+         2 +│
+         3 +│declare(strict_types=1);
+         4 +│
+         5 +│require_once __DIR__ . '/../calcus.php';
+         6 +│
+         7 +│$passed = 0;
+         8 +│
+         9 +│/**
+        10 +│ * Assert strict equality and count assertions.
+        11 +│ */
+        12 +│function assertSameValue(mixed $expected, mixed $actual, string $label): void
+        13 +│{
+        14 +│    global $passed;
+        15 +│    if ($expected !== $actual) {
+        16 +│        fwrite(STDERR, "FAIL: {$label}: expected " . var_export($expected, true) . ', got ' . var_export($actual, true) . "\\n");
+        17 +│        exit(1);
+        18 +│    }
+        19 +│    $passed++;
+        20 +│}
+        21 +│
+        22 +│/**
+        23 +│ * Assert that a callable throws CalcException containing the expected substring.
+        24 +│ */
+        25 +│function assertCalcError(callable $fn, string $needle, string $label): void
+        26 +│{
+        27 +│    global $passed;
+        28 +│    try {
+        29 +│        $fn();
+        30 +│    } catch (CalcException $e) {
+        31 +│        if (!str_contains($e->getMessage(), $needle)) {
+        32 +│            fwrite(STDERR, "FAIL: {$label}: expected error containing '{$needle}', got '{$e->getMessage()}'\\n");
+        33 +│            exit(1);
+        34 +│        }
+        35 +│        $passed++;
+        36 +│        return;
+        37 +│    }
+        38 +│    fwrite(STDERR, "FAIL: {$label}: expected CalcException containing '{$needle}'\\n");
+        39 +│    exit(1);
+        40 +│}
+        41 +│
+        42 +│// Formatting edge cases not covered by Stage 1 black-box vectors.
+        43 +│assertSameValue('0', formatReal(0.0), 'exact zero');
+        44 +│assertSameValue('0', formatReal(-0.0), 'negative zero');
+        45 +│assertSameValue('0', formatReal(5e-13), 'snap small positive');
+        46 +│assertSameValue('0', formatReal(-5e-13), 'snap small negative');
+        47 +│assertSameValue('0', formatReal(-1e-6, 4), 'fixed rounding to -0');
+        48 +│assertSameValue('1e12', formatReal(1e12), 'scientific large boundary');
+        49 +│assertSameValue('2.5e-7', formatReal(2.5e-7), 'scientific small');
+        50 +│assertSameValue('10000000000', formatReal(1e10, 0), 'trimFraction without dot');
+        51 +│assertSameValue('1e12', formatReal(1e12, 0), 'scientific without dot');
+        52 +│assertCalcError(fn () => formatReal(INF), 'not finite', 'format INF');
+        53 +│assertCalcError(fn () => formatReal(NAN), 'not finite', 'format NAN');
+        54 +│
+        55 +│// Lexer and parser branches.
+        56 +│assertSameValue(3.5, evaluate(" \\t 1.25\\r\\n + 2.25 "), 'whitespace characters');
+        57 +│assertSameValue(1.5, evaluate('1e0 + .5'), 'exponent and leading dot');
+        58 +│assertSameValue(-2.0, evaluate('--2 - +4'), 'stacked unary signs');
+        59 +│assertCalcError(fn () => evaluate('.'), 'invalid number literal', 'lone dot');
+        60 +│assertCalcError(fn () => evaluate('1 2'), 'unexpected trailing token', 'trailing number');
+        61 +│assertCalcError(fn () => evaluate('1e309 + 1e309'), 'not finite', 'overflow');
+        62 +│assertCalcError(fn () => evaluate(''), 'expected number', 'empty expression');
+        63 +│
+        64 +│// CLI direct invocation.
+        65 +│assertSameValue(2, main([]), 'missing arg exits 2');
+        66 +│assertSameValue(1, main(['1 + @']), 'invalid char exits 1');
+        67 +│assertSameValue(0, main(['--', '-2 + 5']), 'double dash exits 0');
+        68 +│
+        69 +│echo "ok ({$passed} assertions)\\n";
+
