@@ -203,25 +203,23 @@
   278  393  │    }
   279  394  │}
   280  395  │
-  281      -│private fun requireFinite(v: Double, col: Int): Double {
+  281  396 ~│private [-fun requireFinite(v: Double, col: Int): Double {][+val REAL_UNARY_OPS: Map<String, (Double) -> Double> = mapOf(]
   282      -│    if (!v.isFinite()) throw CalcException("non-finite result", col)
   283      -│    return v
   284      -│}
-       396 +│private val REAL_UNARY_OPS: Map<String, (Double) -> Double> = mapOf(
        397 +│    "floor" to ::floor,
        398 +│    "ceil" to ::ceil,
        399 +│    "round" to ::roundHalfAway,
        400 +│)
   285  401  │
-  286      -│private fun evalPower(l: Double, r: Double, col: Int): Double {
-  287      -│    if (l == 0.0 && r < 0.0) throw CalcException("zero raised to a negative power", col)
-  288      -│    if (l < 0.0 && r != floor(r)) throw CalcException("negative base with non-integer exponent", col)
-  289      -│    return l.pow(r)
-  290      -│}
-       402 +│private val REAL_BINARY_OPS: Map<String, (Double, Double) -> Double> = mapOf(
-       403 +│    "min" to ::min,
-       404 +│    "max" to ::max,
-       405 +│)
+┌ 286  402 ~│private [-fun evalPower][+val REAL_BINARY_OPS: Map<String, ]([-l: ]Double, [-r: ]Double[-, col: Int])[-:][+ ->] Double[- {][+> = mapOf(]
+│ 287      -│    if (l == 0.0 && r < 0.0) throw CalcException("zero raised to a negative power", col)
+│ 288      -│    if (l < 0.0 && r != floor(r)) throw CalcException("negative base with non-integer exponent", col)
+│ 289      -│[-    return l.pow(r][<)]
+│ 290      -│}
+│      403 +│    "min" to ::min,
+│      404 +│    "max" to ::max,
+└      405 +│[>)]
   291  406  │
   292  407 ~│private fun evalExpr(expr: Expr): [-Double][+Complex] = when (expr) {
   293  408 ~│    is Expr.[-NumberLit][+Literal] -> expr.value
