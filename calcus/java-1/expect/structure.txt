@@ -1,0 +1,378 @@
+=== calcus/java/.gitignore ===
+@@ -1,0 +1,2 @@
+         1 +│build/
+         2 +│.gradle/
+
+=== calcus/java/Makefile ===
+@@ -1,0 +1,21 @@
+         1 +│GRADLE ?= gradle
+         2 +│PYTHON ?= python3
+         3 +│SCRIPT := ./calcus
+         4 +│
+         5 +│.PHONY: all build unit acceptance test clean
+         6 +│
+         7 +│all: build
+         8 +│
+         9 +│build:
+        10 +│\t$(GRADLE) --offline classes testClasses
+        11 +│
+        12 +│unit:
+        13 +│\t$(GRADLE) --offline unitTest
+        14 +│
+        15 +│acceptance: build
+        16 +│\t$(PYTHON) ../harness/run_acceptance.py --stage 1 -- $(SCRIPT)
+        17 +│
+        18 +│test: unit acceptance
+        19 +│
+        20 +│clean:
+        21 +│\t$(GRADLE) --offline clean
+
+=== calcus/java/README.md ===
+@@ -1,0 +1,16 @@
+         1 +│# calcus (Java)
+         2 +│
+         3 +│Pure Java 25 LTS implementation of `calcus` built with Gradle Kotlin DSL and zero external runtime dependencies.
+         4 +│
+         5 +│## Usage
+         6 +│
+         7 +│```sh
+         8 +│./calcus "1 + 2"
+         9 +│./calcus -- -5 + 8
+        10 +│```
+        11 +│
+        12 +│## Verification
+        13 +│
+        14 +│```sh
+        15 +│make test
+        16 +│```
+
+=== calcus/java/build.gradle.kts ===
+@@ -1,0 +1,33 @@
+         1 +│plugins {
+         2 +│    java
+         3 +│    application
+         4 +│}
+         5 +│
+         6 +│group = "calcus"
+         7 +│version = "1.0.0"
+         8 +│
+         9 +│java {
+        10 +│    toolchain {
+        11 +│        languageVersion.set(JavaLanguageVersion.of(25))
+        12 +│    }
+        13 +│}
+        14 +│
+        15 +│application {
+        16 +│    mainClass.set("calcus.Main")
+        17 +│}
+        18 +│
+        19 +│tasks.withType<JavaCompile>().configureEach {
+        20 +│    options.encoding = "UTF-8"
+        21 +│    options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
+        22 +│}
+        23 +│
+        24 +│val unitTest = tasks.register<JavaExec>("unitTest") {
+        25 +│    group = "verification"
+        26 +│    description = "Runs the zero-dependency calcus unit test suite."
+        27 +│    classpath = sourceSets["test"].runtimeClasspath
+        28 +│    mainClass.set("calcus.CalcusTest")
+        29 +│}
+        30 +│
+        31 +│tasks.named("check") {
+        32 +│    dependsOn(unitTest)
+        33 +│}
+
+=== calcus/java/calcus ===
+@@ -1,0 +1,4 @@
+         1 +│#!/usr/bin/env sh
+         2 +│set -eu
+         3 +│DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+         4 +│exec java -cp "$DIR/build/classes/java/main" calcus.Main "$@"
+
+=== calcus/java/settings.gradle.kts ===
+@@ -1,0 +1,1 @@
+         1 +│rootProject.name = "calcus-java"
+
+=== calcus/java/src/main/java/calcus/Main.java ===
+@@ -1,0 +1,221 @@
+         1 +│package calcus;
+         2 +│
+         3 +│import java.util.ArrayList;
+         4 +│import java.util.List;
+         5 +│import java.util.Locale;
+         6 +│
+         7 +│/**
+         8 +│ * Stage 1 command-line calculator supporting addition, subtraction, unary signs,
+         9 +│ * and canonical real formatting.
+        10 +│ */
+        11 +│public final class Main {
+        12 +│    private static final double ZERO_EPSILON = 1e-12;
+        13 +│    private static final int DEFAULT_PRECISION = 9;
+        14 +│
+        15 +│    private Main() {}
+        16 +│
+        17 +│    enum TokenKind {
+        18 +│        NUMBER,
+        19 +│        PLUS,
+        20 +│        MINUS,
+        21 +│        EOF
+        22 +│    }
+        23 +│
+        24 +│    record Token(TokenKind kind, double value) {}
+        25 +│
+        26 +│    static final class CalcException extends RuntimeException {
+        27 +│        private static final long serialVersionUID = 1L;
+        28 +│
+        29 +│        CalcException(String message) {
+        30 +│            super(message);
+        31 +│        }
+        32 +│    }
+        33 +│
+        34 +│    static List<Token> tokenize(String input) {
+        35 +│        List<Token> tokens = new ArrayList<>();
+        36 +│        int n = input.length();
+        37 +│        int i = 0;
+        38 +│
+        39 +│        while (i < n) {
+        40 +│            char ch = input.charAt(i);
+        41 +│            if (ch == ' ' || ch == '\\t' || ch == '\\n' || ch == '\\r') {
+        42 +│                i++;
+        43 +│                continue;
+        44 +│            }
+        45 +│            if (ch == '+') {
+        46 +│                tokens.add(new Token(TokenKind.PLUS, 0.0));
+        47 +│                i++;
+        48 +│                continue;
+        49 +│            }
+        50 +│            if (ch == '-') {
+        51 +│                tokens.add(new Token(TokenKind.MINUS, 0.0));
+        52 +│                i++;
+        53 +│                continue;
+        54 +│            }
+        55 +│            if (Character.isDigit(ch) || ch == '.') {
+        56 +│                int start = i;
+        57 +│                while (i < n && Character.isDigit(input.charAt(i))) {
+        58 +│                    i++;
+        59 +│                }
+        60 +│                if (i < n && input.charAt(i) == '.') {
+        61 +│                    i++;
+        62 +│                    while (i < n && Character.isDigit(input.charAt(i))) {
+        63 +│                        i++;
+        64 +│                    }
+        65 +│                }
+        66 +│                int mantissaEnd = i;
+        67 +│                if (mantissaEnd == start || (mantissaEnd == start + 1 && ch == '.')) {
+        68 +│                    throw new CalcException("invalid number literal near '" + ch + "'");
+        69 +│                }
+        70 +│                if (i < n && (input.charAt(i) == 'e' || input.charAt(i) == 'E')) {
+        71 +│                    int expStart = i++;
+        72 +│                    if (i < n && (input.charAt(i) == '+' || input.charAt(i) == '-')) {
+        73 +│                        i++;
+        74 +│                    }
+        75 +│                    int digitsStart = i;
+        76 +│                    while (i < n && Character.isDigit(input.charAt(i))) {
+        77 +│                        i++;
+        78 +│                    }
+        79 +│                    if (i == digitsStart) {
+        80 +│                        i = expStart;
+        81 +│                    }
+        82 +│                }
+        83 +│                String raw = input.substring(start, i);
+        84 +│                tokens.add(new Token(TokenKind.NUMBER, Double.parseDouble(raw)));
+        85 +│                continue;
+        86 +│            }
+        87 +│            throw new CalcException("unexpected character '" + ch + "'");
+        88 +│        }
+        89 +│
+        90 +│        tokens.add(new Token(TokenKind.EOF, 0.0));
+        91 +│        return tokens;
+        92 +│    }
+        93 +│
+        94 +│    static double evaluate(String input) {
+        95 +│        List<Token> tokens = tokenize(input);
+        96 +│        int[] pos = {0};
+        97 +│        double result = parseSignedNumber(tokens, pos);
+        98 +│
+        99 +│        while (true) {
+       100 +│            TokenKind kind = tokens.get(pos[0]).kind();
+       101 +│            if (kind == TokenKind.PLUS) {
+       102 +│                pos[0]++;
+       103 +│                result += parseSignedNumber(tokens, pos);
+       104 +│            } else if (kind == TokenKind.MINUS) {
+       105 +│                pos[0]++;
+       106 +│                result -= parseSignedNumber(tokens, pos);
+       107 +│            } else {
+       108 +│                break;
+       109 +│            }
+       110 +│        }
+       111 +│
+       112 +│        if (tokens.get(pos[0]).kind() != TokenKind.EOF) {
+       113 +│            throw new CalcException("unexpected trailing token");
+       114 +│        }
+       115 +│        if (!Double.isFinite(result)) {
+       116 +│            throw new CalcException("result is not finite");
+       117 +│        }
+       118 +│        return result;
+       119 +│    }
+       120 +│
+       121 +│    private static double parseSignedNumber(List<Token> tokens, int[] pos) {
+       122 +│        double sign = 1.0;
+       123 +│        while (true) {
+       124 +│            TokenKind kind = tokens.get(pos[0]).kind();
+       125 +│            if (kind == TokenKind.PLUS) {
+       126 +│                pos[0]++;
+       127 +│            } else if (kind == TokenKind.MINUS) {
+       128 +│                sign = -sign;
+       129 +│                pos[0]++;
+       130 +│            } else {
+       131 +│                break;
+       132 +│            }
+       133 +│        }
+       134 +│        Token tok = tokens.get(pos[0]);
+       135 +│        if (tok.kind() != TokenKind.NUMBER) {
+       136 +│            throw new CalcException("expected number");
+       137 +│        }
+       138 +│        pos[0]++;
+       139 +│        return sign * tok.value();
+       140 +│    }
+       141 +│
+       142 +│    static double snapZero(double value) {
+       143 +│        return Math.abs(value) < ZERO_EPSILON ? 0.0 : value;
+       144 +│    }
+       145 +│
+       146 +│    private static String trimFraction(String text) {
+       147 +│        int dot = text.indexOf('.');
+       148 +│        if (dot < 0) {
+       149 +│            return text;
+       150 +│        }
+       151 +│        int end = text.length();
+       152 +│        while (end > dot + 1 && text.charAt(end - 1) == '0') {
+       153 +│            end--;
+       154 +│        }
+       155 +│        if (end == dot + 1) {
+       156 +│            end = dot;
+       157 +│        }
+       158 +│        return text.substring(0, end);
+       159 +│    }
+       160 +│
+       161 +│    static String formatReal(double value, int precision) {
+       162 +│        if (!Double.isFinite(value)) {
+       163 +│            throw new CalcException("result is not finite");
+       164 +│        }
+       165 +│        double snapped = snapZero(value);
+       166 +│        if (snapped == 0.0) {
+       167 +│            return "0";
+       168 +│        }
+       169 +│        double abs = Math.abs(snapped);
+       170 +│        if (abs >= 1e-6 && abs < 1e12) {
+       171 +│            String out = trimFraction(String.format(Locale.ROOT, "%." + precision + "f", snapped));
+       172 +│            return (out.equals("-0") || out.isEmpty()) ? "0" : out;
+       173 +│        }
+       174 +│        String sci = String.format(Locale.ROOT, "%." + precision + "e", snapped);
+       175 +│        int eIdx = sci.indexOf('e');
+       176 +│        String mantissa = trimFraction(sci.substring(0, eIdx));
+       177 +│        String exp = sci.substring(eIdx + 1);
+       178 +│        String sign = "";
+       179 +│        if (exp.startsWith("-")) {
+       180 +│            sign = "-";
+       181 +│            exp = exp.substring(1);
+       182 +│        } else if (exp.startsWith("+")) {
+       183 +│            exp = exp.substring(1);
+       184 +│        }
+       185 +│        int nz = 0;
+       186 +│        while (nz < exp.length() && exp.charAt(nz) == '0') {
+       187 +│            nz++;
+       188 +│        }
+       189 +│        exp = nz == exp.length() ? "0" : exp.substring(nz);
+       190 +│        return mantissa + "e" + sign + exp;
+       191 +│    }
+       192 +│
+       193 +│    static int run(String[] args) {
+       194 +│        List<String> exprParts = new ArrayList<>();
+       195 +│        boolean endOfOptions = false;
+       196 +│        for (String arg : args) {
+       197 +│            if (!endOfOptions && arg.equals("--")) {
+       198 +│                endOfOptions = true;
+       199 +│                continue;
+       200 +│            }
+       201 +│            exprParts.add(arg);
+       202 +│        }
+       203 +│        if (exprParts.isEmpty()) {
+       204 +│            System.err.println("usage: calcus [--] <EXPR>...");
+       205 +│            return 2;
+       206 +│        }
+       207 +│        String expr = String.join(" ", exprParts);
+       208 +│        try {
+       209 +│            double value = evaluate(expr);
+       210 +│            System.out.println(formatReal(value, DEFAULT_PRECISION));
+       211 +│            return 0;
+       212 +│        } catch (CalcException e) {
+       213 +│            System.err.println("error: " + e.getMessage());
+       214 +│            return 1;
+       215 +│        }
+       216 +│    }
+       217 +│
+       218 +│    public static void main(String[] args) {
+       219 +│        System.exit(run(args));
+       220 +│    }
+       221 +│}
+
+=== calcus/java/src/test/java/calcus/CalcusTest.java ===
+@@ -1,0 +1,56 @@
+         1 +│package calcus;
+         2 +│
+         3 +│/**
+         4 +│ * Complementary unit tests for Stage 1 calcus (Java).
+         5 +│ */
+         6 +│public final class CalcusTest {
+         7 +│    private static int passed = 0;
+         8 +│
+         9 +│    private static void assertEq(Object expected, Object actual, String label) {
+        10 +│        if (!expected.equals(actual)) {
+        11 +│            throw new AssertionError(label + ": expected " + expected + ", got " + actual);
+        12 +│        }
+        13 +│        passed++;
+        14 +│    }
+        15 +│
+        16 +│    private static void assertErr(Runnable fn, String needle, String label) {
+        17 +│        try {
+        18 +│            fn.run();
+        19 +│        } catch (Main.CalcException e) {
+        20 +│            if (!e.getMessage().contains(needle)) {
+        21 +│                throw new AssertionError(
+        22 +│                    label + ": expected error containing '" + needle + "', got '" + e.getMessage() + "'"
+        23 +│                );
+        24 +│            }
+        25 +│            passed++;
+        26 +│            return;
+        27 +│        }
+        28 +│        throw new AssertionError(label + ": expected CalcException containing '" + needle + "'");
+        29 +│    }
+        30 +│
+        31 +│    public static void main(String[] args) {
+        32 +│        assertEq("0", Main.formatReal(0.0, 9), "exact zero");
+        33 +│        assertEq("0", Main.formatReal(-0.0, 9), "negative zero");
+        34 +│        assertEq("0", Main.formatReal(5e-13, 9), "snap small positive");
+        35 +│        assertEq("0", Main.formatReal(-1e-6, 4), "fixed rounding to -0");
+        36 +│        assertEq("1e12", Main.formatReal(1e12, 9), "scientific large");
+        37 +│        assertEq("2.5e-7", Main.formatReal(2.5e-7, 9), "scientific small");
+        38 +│        assertEq("10000000000", Main.formatReal(1e10, 0), "no decimal point");
+        39 +│        assertErr(() -> Main.formatReal(Double.POSITIVE_INFINITY, 9), "not finite", "format INF");
+        40 +│        assertErr(() -> Main.formatReal(Double.NaN, 9), "not finite", "format NaN");
+        41 +│
+        42 +│        assertEq(3.5, Main.evaluate(" \\t 1.25\\r\\n + 2.25 "), "whitespace");
+        43 +│        assertEq(1.5, Main.evaluate("1e0 + .5"), "exponent and leading dot");
+        44 +│        assertEq(-2.0, Main.evaluate("--2 - +4"), "stacked unary signs");
+        45 +│        assertErr(() -> Main.evaluate("."), "invalid number literal", "lone dot");
+        46 +│        assertErr(() -> Main.evaluate("1 2"), "unexpected trailing token", "trailing number");
+        47 +│        assertErr(() -> Main.evaluate("1e309 + 1e309"), "not finite", "overflow");
+        48 +│        assertErr(() -> Main.evaluate(""), "expected number", "empty expression");
+        49 +│
+        50 +│        assertEq(2, Main.run(new String[0]), "missing arg exits 2");
+        51 +│        assertEq(1, Main.run(new String[] {"1 + @"}), "invalid char exits 1");
+        52 +│        assertEq(0, Main.run(new String[] {"--", "-2 + 5"}), "double dash exits 0");
+        53 +│
+        54 +│        System.out.println("ok (" + passed + " assertions)");
+        55 +│    }
+        56 +│}
+
