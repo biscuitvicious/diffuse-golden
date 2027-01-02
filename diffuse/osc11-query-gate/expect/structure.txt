@@ -203,8 +203,8 @@
   136  142 ~│    let auto_theme = super::resolve_theme(Some("auto")[+, false]);
   137  143  │    assert!(auto_theme == DiffuseTheme::DEFAULT || auto_theme == DiffuseTheme::LIGHT);
   138  144 ~│    assert_eq!(super::resolve_theme(None[+, false]), DiffuseTheme::from_env());
-       145 +│}
-       146 +│
+  139  145  │}
+  140  146  │
        147 +│/// One-shot (non-interactive) resolution must stay on the environment-only
        148 +│/// pipeline even for explicit `auto`: no OSC 11 query may be issued, so no
        149 +│/// late terminal response can leak into the shell as typed input. (The
@@ -237,8 +237,8 @@
        176 +│        assert_eq!(super::resolve_theme(None, true), DiffuseTheme::LIGHT);
        177 +│        env::remove_var("DIFFUSE_THEME");
        178 +│    }
-  139  179  │}
-  140  180  │
+       179 +│}
+       180 +│
   141  181  │#[test]
   142  182  │fn test_resolve_theme_falls_back_on_unknown_name() {
   143  183  │    let _guard = ENV_MUTEX.lock().unwrap();

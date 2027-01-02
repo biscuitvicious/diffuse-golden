@@ -343,7 +343,7 @@
   387  388  │    colorize: bool,
 
 === crates/diffuse/tests/cli.rs ===
-@@ -743,14 +743,87 @@
+@@ -743,16 +743,89 @@
   743  743  │    assert!(
   744  744  │        stdout.contains("@@ -1,2 +1,2 @@"),
   745  745  │        "raw output must contain hunk header, got: {stdout}"
@@ -358,8 +358,8 @@
   750  753  │        "change type symbols must be colorized, got: {stdout}"
   751  754  │    );
   752  755  │    assert!(!stdout.trim_start().starts_with('{'), "must not be JSON");
-       756 +│}
-       757 +│
+  753  756  │}
+  754  757  │
        758 +│/// Scan `output` for a gutter line whose change symbol (`+`/`-`) renders
        759 +│/// while 256-palette foreground `fg` is live. Tracks a tiny subset of SGR
        760 +│/// (38;5;N, 39/0 resets) — enough to assert visual semantics without
@@ -428,10 +428,12 @@
        823 +│        i += c.len_utf8();
        824 +│    }
        825 +│    out
-  753  826  │}
-  754  827  │
+       826 +│}
+       827 +│
   755  828  │/// `diffuse parse --raw` on a git repo emits raw ANSI diff.
   756  829  │#[test]
+  757  830  │fn test_cli_parse_raw_subcommand() {
+  758  831  │    let repo_dir = setup_repo();
 
 === crates/diffuse-render/src/ansi/tests.rs ===
 @@ -119,4 +119,147 @@

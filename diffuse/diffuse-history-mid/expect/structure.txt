@@ -591,8 +591,8 @@
        454 +│ "tempfile",
        455 +│ "tracing",
        456 +│ "tracing-subscriber",
-       457 +│]
-       458 +│
+  118  457  │]
+  119  458  │
        459 +│[[package]]
        460 +│name = "diffuse-core"
        461 +│version = "0.1.0"
@@ -1602,8 +1602,8 @@
       1465 +│dependencies = [
       1466 +│ "hash32",
       1467 +│ "stable_deref_trait",
-  118 1468  │]
-  119 1469  │
+      1468 +│]
+      1469 +│
   120 1470  │[[package]]
   121 1471  │name = "heck"
   122 1472  │version = "0.5.0"
@@ -3244,8 +3244,8 @@
    74  107 ~│    (cd extension/pi && npm test[+ --ignore-scripts])
        108 +│    t_end=$(date +%s%N)
    75  109 ~│    echo "-----{ EXTENSION: ALL CLEAR [+($(time_diff_sec "$t_start" "$t_end")s) ]}-----"
-       110 +│fi
-       111 +│
+   76  110  │fi
+   77  111  │
        112 +│# 6. Automatic Release Install & Extension Sync
        113 +│if [ "$no_install" != true ]; then
        114 +│    echo
@@ -3261,8 +3261,8 @@
        124 +│    fi
        125 +│    t_end=$(date +%s%N)
        126 +│    echo "-----{ INSTALL: ALL CLEAR ($(time_diff_sec "$t_start" "$t_end")s) }-----"
-   76  127  │fi
-   77  128  │
+       127 +│fi
+       128 +│
        129 +│total_end=$(date +%s%N)
    78  130  │echo
    79  131 ~│echo "-----{ DONE: ALL CHECKS PASSED CLEANLY! [+($(time_diff_sec "$total_start" "$total_end")s) ]}-----"
@@ -4863,8 +4863,8 @@
 └      459 +│[+    }][>;]
   433  460  │    let _ = sign;
   434  461 ~│    Some(unquote_git_path([+&]stripped))
-       462 +│}
-       463 +│
+  435  462  │}
+  436  463  │
        464 +│fn parse_hunk_header(line: &str) -> Option<(u32, u32, u32, u32, &str)> {
        465 +│    let rest = line.strip_prefix("@@ -")?;
        466 +│    let space = rest.find(' ')?;
@@ -4894,8 +4894,8 @@
        490 +│    };
        491 +│
        492 +│    Some((old_start, old_count, new_start, new_count, section))
-  435  493  │}
-  436  494  │
+       493 +│}
+       494 +│
   437  495  │/// Parse a `git diff` into files, hunks, and rows. The `git diff -U0`
   438  496  │/// flavor: hunks carry only add/del rows; the context is synthesized later.
        497 +│#[tracing::instrument(level = "trace", ret, skip(raw), fields(diff_len = raw.len()))]

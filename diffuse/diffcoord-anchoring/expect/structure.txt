@@ -555,8 +555,8 @@
   441  537  │        let val = if val == 0 { 1 } else { val };
   442  538  │        // SAFETY: val is guaranteed non-zero.
   443  539  │        Ok(Self(unsafe { NonZero::new_unchecked(val) }))
-       540 +│    }
-       541 +│
+  444  540  │    }
+  445  541  │
        542 +│    /// Complete structural content hash over a value's derived [`Hash`]
        543 +│    /// stream.
        544 +│    ///
@@ -580,8 +580,8 @@
        562 +│    /// of the row slice. `None` when there are no rows.
        563 +│    pub fn of_rows(rows: &[crate::wire::OutputRow]) -> Option<Self> {
        564 +│        (!rows.is_empty()).then(|| Self::of_hashable(&rows))
-  444  565  │    }
-  445  566  │
+       565 +│    }
+       566 +│
   446  567  │    /// The raw non-zero integer representation.
   447  568  │    pub const fn get(self) -> u32 {
   448  569  │        self.0.get()
@@ -1825,8 +1825,8 @@
   258  200  │        let lines = render_output_note_callout(&out_note, false, true, &theme, 80);
   259  201  │        assert_eq!(lines.len(), 1);
   260  202  │        assert!(strip_ansi(&lines[0]).contains("▌███ 💬 test note content"));
-       203 +│    }
-       204 +│
+  261  203  │    }
+  262  204  │
        205 +│    #[test]
        206 +│    fn test_render_note_callout_prepends_source_rows() {
        207 +│        let theme = DiffuseTheme::DEFAULT;
@@ -1866,8 +1866,8 @@
        241 +│            note_plain.contains("💬 note"),
        242 +│            "callout box follows beneath the original source lines: {note_plain:?}"
        243 +│        );
-  261  244  │    }
-  262  245  │
+       244 +│    }
+       245 +│
   263  246  │    #[test]
   264  247  │    fn test_render_note_callout_multiline_pads_last_line_to_width() {
   265  248  │        let theme = DiffuseTheme::DEFAULT;
@@ -3064,8 +3064,8 @@
   409  570  │                status: status_val,
   410      -│                source_lines: source_lines_val,
        571 +│                original_source_rows: provisional_rows,
-       572 +│            };
-       573 +│
+  411  572  │            };
+  412  573  │
        574 +│            // The pipeline runs with the provisional note registered so gap
        575 +│            // synthesis includes its span; afterwards the note is finalized
        576 +│            // from the produced rows. The provisional note lives only in a
@@ -3141,8 +3141,8 @@
        646 +│                content_hash: LineHash::of_rows(&window),
        647 +│                status: status_val,
        648 +│                original_source_rows: window,
-  411  649  │            };
-  412  650  │
+       649 +│            };
+       650 +│
        651 +│            // 6. Persist and output.
   413  652 ~│            add_note(&mut db, &notes_key, [+final_]note.clone());
   414  653  │            save_notes(&notes_path, &db)?;

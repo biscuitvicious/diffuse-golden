@@ -195,8 +195,8 @@
    11   13  │  station: Station;
    12   14  │  reading: SolarReading;
         15 +│  onSelect?: (id: string) => void;
-        16 +│}
-        17 +│
+   13   16  │}
+   14   17  │
         18 +│export interface LegendProps {
         19 +│  station: Station;
         20 +│  reading: SolarReading;
@@ -214,8 +214,8 @@
         32 +│      <dd>{`${reading.elevation.toFixed(1)}°`}</dd>
         33 +│    </dl>
         34 +│  );
-   13   35  │}
-   14   36  │
+        35 +│}
+        36 +│
    15   37 ~│export function SolarDial({ station, reading[+, onSelect] }: SolarDialProps) {
    16   38  │  const arc = useMemo<DialArc>(() => {
    17   39  │    const clamped = Math.max(-90, Math.min(90, reading.elevation));

@@ -23,7 +23,7 @@
         14 +│Stage 3 — Apollo Federation v2 subgraph (`@link`, composite `@key`, `@shareable`, `@tag`, `@override`, `@inaccessible`, `@requires`, `@provides`, `@interfaceObject`, `@composeDirective`), composed fragments, schema introspection, and multi-alias batch mutations.
 
 === data/graphql/operations.gql ===
-@@ -1,14 +1,66 @@
+@@ -1,16 +1,68 @@
     1      -│# Stage 2 operations: unions, inline fragments, @defer/@stream, and subscriptions.
          1 +│# Stage 3 operations: composed fragments, federation audit, introspection, and batch mutations.
     2    2  │
@@ -76,8 +76,8 @@
         49 >│[-    ]    acknowledged
         50 +│    escalated
         51 +│  }
-        52 +│}
-        53 +│
+   11   52  │}
+   12   53  │
         54 +│fragment FederationEntityAudit on Station {
         55 +│  ...StationCore
         56 +│  primaryInstrument {
@@ -87,10 +87,12 @@
         60 +│    firmwareVersion
         61 +│    calibrationDue
         62 +│  }
-   11   63  │}
-   12   64  │
+        63 +│}
+        64 +│
    13   65  │query StationOverview(
    14   66  │  $region: RegionCode!
+   15   67  │  $limit: Int = 25
+   16   68  │  $after: String
 @@ -53,33 +105,9 @@
    53  105  │        }
    54  106  │      }

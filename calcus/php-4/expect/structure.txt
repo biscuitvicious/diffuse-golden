@@ -325,8 +325,8 @@
   360  552 ~│            '^' => [-$this->realPow(]$left[-, ][+->pow(]$right, $node->col),
   361  553  │            default => throw new CalcException("unknown operator '{$node->op}'", $node->col),
   362  554  │        };
-       555 +│    }
-       556 +│
+  363  555  │    }
+  364  556  │
        557 +│    private function realModulo(Complex $left, Complex $right, int $col): Complex
        558 +│    {
        559 +│        $l = $left->requireReal("operator '%'", $col);
@@ -335,8 +335,8 @@
        562 +│            throw new CalcException('modulo by zero', $col);
        563 +│        }
        564 +│        return Complex::real(fmod($l, $r));
-  363  565  │    }
-  364  566  │
+       565 +│    }
+       566 +│
   365  567 ~│    private function evalCall(CallNode $node): [-float][+Complex]
   366  568  │    {
   367  569 ~│        $args = array_map(fn (ExprNode $arg): [-float][+Complex] => $this->eval($arg), $node->args);

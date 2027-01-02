@@ -47,7 +47,7 @@
    43   44  │
    44   45  │struct IdentExpr {
    45   46  │    std::string name;
-@@ -62,13 +63,33 @@
+@@ -62,15 +63,35 @@
    62   63  │};
    63   64  │
    64   65  │struct Expr {
@@ -57,8 +57,8 @@
    68   69  │
    69   70  │[[nodiscard]] double snap_zero(double value) noexcept {
    70   71  │    return std::fabs(value) < kZeroSnapEps ? 0.0 : value;
-        72 +│}
-        73 +│
+   71   72  │}
+   72   73  │
         74 +│// Normalize signed -0.0 to +0.0 so principal branch cuts (arg, ln) on the
         75 +│// negative real axis yield +pi rather than -pi.
         76 +│[[nodiscard]] Complex normalize_zero(Complex z) noexcept {
@@ -77,10 +77,12 @@
         89 +│
         90 +│[[nodiscard]] bool is_real(Complex z) noexcept {
         91 +│    return std::fabs(z.imag()) < kZeroSnapEps;
-   71   92  │}
-   72   93  │
+        92 +│}
+        93 +│
    73   94  │[[nodiscard]] bool is_ascii_space(char ch) noexcept {
    74   95  │    return ch == ' ' || ch == '\\t' || ch == '\\n' || ch == '\\r';
+   75   96  │}
+   76   97  │
 @@ -85,32 +106,109 @@
    85  106  │[[nodiscard]] bool is_ident_char(char ch) noexcept {
    86  107  │    return is_ident_start(ch) || is_ascii_digit(ch);
@@ -271,8 +273,8 @@
   436  543  │        return std::nullopt;
   437  544  │    }
   438  545  │    return it->second;
-       546 +│}
-       547 +│
+  439  546  │}
+  440  547  │
        548 +│[[nodiscard]] Result<double> require_real(Complex z, std::string_view context,
        549 +│                                          std::size_t col) {
        550 +│    if (!is_real(z)) {
@@ -280,8 +282,8 @@
        552 +│            std::string(context) + " requires real arguments", col);
        553 +│    }
        554 +│    return Result<double>::ok(z.real());
-  439  555  │}
-  440  556  │
+       555 +│}
+       556 +│
   441  557 ~│[[nodiscard]] Result<[-double][+Complex]> eval_call(const CallExpr& call, std::size_t col,
   442  558 ~│[+ ]                                       const std::vector<[-double][+Complex]>& args) {
   443  559  │    const std::string_view name = call.callee;
@@ -361,7 +363,7 @@
   511  617 ~│            return Result<[-double][+Complex]>::err(err->message, err->col);
   512  618  │        }
   513  619 ~│        return Result<[-double][+Complex]>::ok(std::[-exp][+conj](args[0]));
-       620 +│    }
+  514  620  │    }
        621 +│    if (name == "re") {
        622 +│        if (auto err = check_arity(1)) {
        623 +│            return Result<Complex>::err(err->message, err->col);
@@ -373,7 +375,7 @@
        629 +│            return Result<Complex>::err(err->message, err->col);
        630 +│        }
        631 +│        return Result<Complex>::ok(Complex{args[0].imag(), 0.0});
-  514  632  │    }
+       632 +│    }
   515  633 ~│    if (name == "[-min][+arg]") {
   516  634 ~│        if (auto err = check_arity([-2][+1])) {
   517  635 ~│            return Result<[-double][+Complex]>::err(err->message, err->col);

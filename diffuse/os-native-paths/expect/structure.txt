@@ -2617,8 +2617,8 @@
     8   15  │    is_exclude: bool,
     9   16  │    force_root_glob: bool,
    10   17 ~│    inner: &'a [-str][+OsStr],
-        18 +│}
-        19 +│
+   11   18  │}
+   12   19  │
         20 +│#[inline]
         21 +│fn bytes_contain_glob(bytes: &[u8]) -> bool {
         22 +│    bytes.iter().any(|&b| matches!(b, b'*' | b'?' | b'['))
@@ -2627,8 +2627,8 @@
         25 +│#[inline]
         26 +│fn byte_is_separator(b: u8) -> bool {
         27 +│    b.is_ascii() && std::path::is_separator(char::from(b))
-   11   28  │}
-   12   29  │
+        28 +│}
+        29 +│
    13   30  │/// Parse git-style pathspec prefixes (`:!pat`, `^pat`, `:(exclude)pat`,
    14   31  │/// `:(glob)pat`, `:(exclude,glob)pat`, `:(glob,exclude)pat`).
    15   32 ~│fn parse_pathspec(raw: &[-str][+OsStr]) -> ParsedPathspec<'_> {
@@ -2816,8 +2816,8 @@
   171  200 ~│pub fn pathspec_matches_single(path: [-&str][+impl AsRef<Path>], pattern: [-&str][+impl AsRef<OsStr>]) -> bool {
   172  201 ~│    let parsed = parse_pathspec(pattern[+.as_ref()]);
   173  202 ~│    pathspec_matches_parsed(path[+.as_ref()], parsed.inner, parsed.force_root_glob)
-       203 +│}
-       204 +│
+  174  203  │}
+  175  204  │
        205 +│fn clean_components(path: &Path) -> Vec<&OsStr> {
        206 +│    path.components()
        207 +│        .filter_map(|comp| match comp {
@@ -2828,8 +2828,8 @@
        212 +│            Component::Normal(part) => Some(part),
        213 +│        })
        214 +│        .collect()
-  174  215  │}
-  175  216  │
+       215 +│}
+       216 +│
   176  217 ~│fn pathspec_matches_parsed(path: &[-str][+Path], raw_pattern: &[-str][+OsStr], force_root_glob: bool) -> bool {
   177      -│    let file_clean = pathspec_clean(path);
   178  218  │    let pat_clean = pathspec_clean(raw_pattern);
@@ -3547,15 +3547,15 @@
    77   82  │struct DirNode {
    78   83 ~│    dirs: BTreeMap<[+Os]String, DirNode>,
    79   84 ~│    files: Vec<([+Os]String, usize)>,
-        85 +│}
-        86 +│
+   80   85  │}
+   81   86  │
         87 +│fn path_tree_components(path: &Path) -> impl Iterator<Item = &std::ffi::OsStr> {
         88 +│    path.components().filter_map(|c| match c {
         89 +│        Component::RootDir | Component::CurDir => None,
         90 +│        other => Some(other.as_os_str()),
         91 +│    })
-   80   92  │}
-   81   93  │
+        92 +│}
+        93 +│
    82   94  │/// Compare two file paths in files-first tree order so that sorting files by
    83   95  │/// this comparator matches the exact top-to-bottom DFS order of
    84   96  │/// [`build_file_tree`]: at each directory level, direct leaf files sort
@@ -11626,8 +11626,8 @@
   469  498 ~│                OsString::from([+format!(]"./crates/tui[-/][+{MAIN_SEPARATOR_STR}]"[+)]),
   470  499 ~│                OsString::from([+format!(]"./crates/core[-/][+{MAIN_SEPARATOR_STR}]"[+)]),
   471  500  │            ]
-       501 +│        );
-       502 +│
+  472  501  │        );
+  473  502  │
        503 +│        // Redundant separators in the user's typed prefix (`crates//t`) are
        504 +│        // preserved verbatim so shells never drop the completion.
        505 +│        assert_eq!(
@@ -11639,8 +11639,8 @@
        511 +│                &empty
        512 +│            )),
        513 +│            vec![OsString::from(format!("crates//tui{MAIN_SEPARATOR_STR}"))]
-  472  514  │        );
-  473  515  │
+       514 +│        );
+       515 +│
   474  516  │        // Subdirectory CWD with already-entered file skipped and prefix match.
   475  517  │        let mut already = HashSet::new();
   476  518 ~│        already.insert([-BString][+PathBuf]::from("alpha.rs"));
@@ -11939,8 +11939,8 @@
    24   25  │    diff: String,
    25   26 ~│    new_content: HashMap<[-String][+PathBuf], String>,
    26   27 ~│    old_content: HashMap<[-String][+PathBuf], String>,
-        28 +│}
-        29 +│
+   27   28  │}
+   28   29  │
         30 +│fn looks_like_line_span_bytes(bytes: &[u8]) -> bool {
         31 +│    if let Some(dash) = bytes.iter().position(|&b| b == b'-') {
         32 +│        let a = &bytes[..dash];
@@ -11995,8 +11995,8 @@
         81 +│        return (head, Some(range));
         82 +│    }
         83 +│    (raw_path.to_path_buf(), None)
-   27   84  │}
-   28   85  │
+        84 +│}
+        85 +│
    29   86  │/// Load an explicit `--diff` file with its `--old-dir` / `--new-dir`
    30   87  │/// snapshots for `file_path`. Snapshot files absent from the given dirs stay
    31   88  │/// absent (exactly like a file missing from a git diff); the raw diff file

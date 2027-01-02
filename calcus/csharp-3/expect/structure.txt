@@ -68,11 +68,11 @@
    67   85  │                    if (IsAsciiDigit(b) || b == (byte)'.')
    68   86  │                    {
    69   87  │                        tokens.Add(ReadNumber());
-        88 +│                    }
+   70   88  │                    }
         89 +│                    else if (IsIdentStart(b))
         90 +│                    {
         91 +│                        tokens.Add(ReadIdent());
-   70   92  │                    }
+        92 +│                    }
    71   93  │                    else
    72   94  │                    {
    73   95  │                        throw new CalcException($"unexpected character '{DescribeByte(b)}'", _pos + 1);
@@ -97,8 +97,8 @@
   134  156  │            throw new CalcException("number literal out of range", start + 1);
   135  157  │        }
   136  158 ~│        return new Token(TokenKind.Number, value, [+"", ]start + 1);
-       159 +│    }
-       160 +│
+  137  159  │    }
+  138  160  │
        161 +│    private Token ReadIdent()
        162 +│    {
        163 +│        int start = _pos;
@@ -108,8 +108,8 @@
        167 +│        }
        168 +│        string name = Encoding.UTF8.GetString(_bytes, start, _pos - start);
        169 +│        return new Token(TokenKind.Ident, 0.0, name, start + 1);
-  137  170  │    }
-  138  171  │
+       170 +│    }
+       171 +│
        172 +│    [MethodImpl(MethodImplOptions.AggressiveInlining)]
   139  173  │    private static bool IsAsciiDigit(byte b) => b is >= (byte)'0' and <= (byte)'9';
        174 +│
@@ -189,8 +189,8 @@
   209  234  │        Token op = Advance();
   210      -│        double val = ParseUnary();
   211  235 ~│        return [-RequireFinite][+new Expr.UnaryExpr]([-negate ? -val : val][+op.Kind, ParseUnary()], op.Col);
-       236 +│    }
-       237 +│
+  212  236  │    }
+  213  237  │
        238 +│    private Expr ParsePower()
        239 +│    {
        240 +│        Expr baseExpr = ParsePrimary();
@@ -200,8 +200,8 @@
        244 +│            return new Expr.BinaryExpr(TokenKind.Caret, baseExpr, ParseUnary(), op.Col);
        245 +│        }
        246 +│        return baseExpr;
-  212  247  │    }
-  213  248  │
+       247 +│    }
+       248 +│
   214  249 ~│    private [-double][+Expr] ParsePrimary()
   215  250  │    {
   216  251  │        Token tok = Peek();
@@ -315,7 +315,7 @@
        358 +│        if (l == 0.0 && r < 0.0)
   265  359  │        {
   266  360 ~│            throw new CalcException("[-non-finite result", 1][+zero raised to a negative power", col]);
-       361 +│        }
+  267  361  │        }
        362 +│        if (l < 0.0 && r != Math.Floor(r))
        363 +│        {
        364 +│            throw new CalcException("negative base with non-integer exponent", col);
@@ -355,7 +355,7 @@
        398 +│        if (call.Args.Count != expected)
        399 +│        {
        400 +│            throw new CalcException($"{call.Name}() expects {expected} argument(s), got {call.Args.Count}", call.Col);
-  267  401  │        }
+       401 +│        }
   268  402 ~│        return [-value][+true];
   269  403  │    }
        404 +│

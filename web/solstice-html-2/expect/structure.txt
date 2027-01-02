@@ -23,7 +23,7 @@
         14 +│Stage 2 — interactive solar math, DOM event handlers (`onchange`, `oninput`, `onclick`, `onsubmit`, `onkeydown`), inline SVG arc, and compass asset.
 
 === web/solstice/html/index.html ===
-@@ -4,34 +4,102 @@
+@@ -4,36 +4,104 @@
     4    4  │  <meta charset="utf-8">
     5    5  │  <meta name="viewport" content="width=device-width, initial-scale=1">
     6    6  │  <title>Solstice &mdash; Solar Clock &amp; Daylight Calculator</title>
@@ -66,23 +66,23 @@
         43 +│      justify-content: space-between;
         44 +│      gap: 1rem;
         45 +│      flex-wrap: wrap;
-        46 +│    }
-        47 +│
+   26   46  │    }
+   27   47  │
         48 +│    .grid {
         49 +│      display: grid;
         50 +│      grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
         51 +│      gap: 1rem;
         52 +│      margin-bottom: 1rem;
-   26   53  │    }
-   27   54  │
+        53 +│    }
+        54 +│
    28   55  │    .card {
    29   56 ~│      background-color: [-#ffffff][+var(--surface)];
    30   57 ~│      border: 1px solid [-#e2e8f0][+var(--border)];
    31   58  │      border-radius: 0.5rem;
    32   59  │      padding: 1.25rem;
    33   60  │      margin-bottom: 1rem;
-        61 +│    }
-        62 +│
+   34   61  │    }
+   35   62  │
         63 +│    .grid .card {
         64 +│      margin-bottom: 0;
         65 +│    }
@@ -122,10 +122,12 @@
         99 +│    select:focus-visible {
        100 +│      outline: 2px solid var(--sun-amber);
        101 +│      outline-offset: 2px;
-   34  102  │    }
-   35  103  │
+       102 +│    }
+       103 +│
    36  104  │    .daylight-track {
    37  105  │      height: 0.75rem;
+   38  106  │      background-color: #e2e8f0;
+   39  107  │      border-radius: 999px;
 @@ -42,9 +110,9 @@
    42  110  │
    43  111  │    .daylight-fill {
@@ -288,8 +290,8 @@
        272 +│    function noonElevation(latDeg, doy) {
        273 +│      const decl = solarDeclination(doy);
        274 +│      return Math.max(0, 90 - Math.abs(latDeg - decl));
-       275 +│    }
-       276 +│
+  125  275  │    }
+  126  276  │
        277 +│    function updateArc(elevationDeg, fraction) {
        278 +│      const progress = document.getElementById("sun-progress");
        279 +│      const marker = document.getElementById("sun-marker");
@@ -367,8 +369,8 @@
        351 +│      selectStation(stations[0].id);
        352 +│      document.getElementById("station-select").value = stations[0].id;
        353 +│      document.getElementById("coord-status").textContent = "Reset to today.";
-  125  354  │    }
-  126  355  │
+       354 +│    }
+       355 +│
   127  356  │    function render() {
   128  357 ~│      const doy = dayOfYear([-new ][+active]Date[-()]);
   129  358  │      const rows = document.getElementById("station-rows");

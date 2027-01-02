@@ -164,7 +164,7 @@
   124  126  │    if ($tok->{kind} eq TOK_NUMBER) {
   125  127  │        $self->advance();
   126  128 ~│        return [+Calcus::AST::number(]$tok->{value}[+, $tok->{col})];
-       129 +│    }
+  127  129  │    }
        130 +│    if ($tok->{kind} eq TOK_IDENT) {
        131 +│        $self->advance();
        132 +│        if ($self->peek()->{kind} eq TOK_LPAREN) {
@@ -185,7 +185,7 @@
        147 +│            return Calcus::AST::call($tok->{text}, \\@args, $tok->{col});
        148 +│        }
        149 +│        return Calcus::AST::ident($tok->{text}, $tok->{col});
-  127  150  │    }
+       150 +│    }
   128  151  │    if ($tok->{kind} eq TOK_LPAREN) {
   129  152  │        $self->advance();
   130  153  │        if ($self->peek()->{kind} eq TOK_RPAREN) {

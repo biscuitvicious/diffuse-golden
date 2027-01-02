@@ -651,7 +651,7 @@
    42   53  │    pub kind: RunKind,
    43   54  │    pub text: &'a str,
    44   55  │}
-@@ -51,28 +62,38 @@
+@@ -51,30 +62,40 @@
    51   62  │        }
    52   63  │    }
    53   64  │}
@@ -678,8 +678,8 @@
    72   83  │        }
    73   84  │    }
    74   85  │    s
-        86 +│}
-        87 +│
+   75   86  │}
+   76   87  │
         88 +│#[inline]
         89 +│pub fn old_text_from_runs(runs: &[Run]) -> String {
         90 +│    project_old_runs(runs)
@@ -688,10 +688,12 @@
         93 +│#[inline]
         94 +│pub fn new_text_from_runs(runs: &[Run]) -> String {
         95 +│    project_new_runs(runs)
-   75   96  │}
-   76   97  │
+        96 +│}
+        97 +│
    77   98  │/// True when a mod row renders as wholesale replacement.
    78   99  │pub fn is_wholesale_mod(r: &Row) -> bool {
+   79  100  │    is_wholesale_replacement(r)
+   80  101  │}
 @@ -88,11 +109,9 @@
    88  109  │    let del_chars: usize = spans.del.iter().map(|(s, e)| e.saturating_sub(*s)).sum();
    89  110  │    let add_chars: usize = spans.add.iter().map(|(s, e)| e.saturating_sub(*s)).sum();
@@ -1657,8 +1659,8 @@
        748 +│    pub runs: Vec<OutputRun>,
        749 +│    pub wholesale: bool,
        750 +│    pub group: Option<RowGroup>,
-       751 +│}
-       752 +│
+  736  751  │}
+  737  752  │
        753 +│impl Serialize for OutputRow {
        754 +│    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
        755 +│    where
@@ -1734,8 +1736,8 @@
        825 +│
        826 +│        deserializer.deserialize_seq(OutputRowVisitor)
        827 +│    }
-  736  828  │}
-  737  829  │
+       828 +│}
+       829 +│
   738  830  │impl From<&OutputRow> for Row {
   739  831  │    fn from(r: &OutputRow) -> Self {
   740  832  │        match r.kind {
@@ -1810,7 +1812,7 @@
   812  897  │            wholesale: self.wholesale,
   813  898  │            group: self.group,
   814  899  │        }
-@@ -817,36 +902,269 @@
+@@ -817,38 +902,271 @@
   817  902  │    #[inline]
   818  903  │    pub fn reconstruct(&self) -> Row {
   819  904  │        self.into()
@@ -1861,8 +1863,8 @@
        949 +│    pub fn spans(&self) -> Spans {
        950 +│        derive_spans_from_runs(&self.runs)
        951 +│    }
-       952 +│}
-       953 +│
+  821  952  │}
+  822  953  │
        954 +│/// Derives [`Spans`] change intervals from a slice of [`OutputRun`]s.
        955 +│pub fn derive_spans_from_runs(runs: &[OutputRun]) -> Spans {
        956 +│    let mut add = Vec::new();
@@ -1908,8 +1910,8 @@
        996 +│        del: merge_spans(del),
        997 +│        add: merge_spans(add),
        998 +│    }
-  821  999  │}
-  822 1000  │
+       999 +│}
+      1000 +│
   823 1001  │use std::borrow::Cow;
   824 1002  │
   825 1003  │/// A classified token run in an [`OutputRow`]: kind, optional theme color key,
@@ -1938,8 +1940,8 @@
   835      -│    #[serde(default, skip_serializing_if = "Option::is_none")]
   836 1024  │    pub sgr: Option<u32>,
   837 1025  │    pub text: Cow<'static, str>,
-      1026 +│}
-      1027 +│
+  838 1026  │}
+  839 1027  │
       1028 +│impl Serialize for OutputRun {
       1029 +│    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
       1030 +│    where
@@ -2029,8 +2031,8 @@
       1114 +│
       1115 +│        deserializer.deserialize_any(OutputRunVisitor)
       1116 +│    }
-  838 1117  │}
-  839 1118  │
+      1117 +│}
+      1118 +│
   840 1119  │impl OutputRun {
       1120 +│    #[inline]
       1121 +│    pub fn new(kind: RunKind, text: impl Into<Cow<'static, str>>) -> Self {
@@ -2055,8 +2057,8 @@
   846 1140  │            text: self.text.clone(),
   847 1141  │        }
   848 1142  │    }
-      1143 +│}
-      1144 +│
+  849 1143  │}
+  850 1144  │
       1145 +│/// Project the forward/new text from an iterator of [`OutputRun`]s (Ctx + Add,
       1146 +│/// non-Del).
       1147 +│pub fn runs_new_text<'a, I>(runs: I) -> String
@@ -2079,10 +2081,12 @@
       1164 +│        .filter(|r| r.kind != RunKind::Add)
       1165 +│        .map(|r| r.text.as_ref())
       1166 +│        .collect()
-  849 1167  │}
-  850 1168  │
+      1167 +│}
+      1168 +│
   851 1169  │/// A review note attached to a file location.
   852 1170  │#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+  853 1171  │#[serde(rename_all = "camelCase")]
+  854 1172  │pub struct OutputNote {
 
 === crates/diffuse-core/tests/big_hunk_perf.rs ===
 @@ -1,18 +1,22 @@

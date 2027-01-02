@@ -95,8 +95,8 @@
   103  139  │            throw CalcException("number literal out of range", start + 1)
   104  140  │        }
   105  141 ~│        return Token(TokenKind.NUMBER, [+value = ]value, [+col = ]start + 1)
-       142 +│    }
-       143 +│
+  106  142  │    }
+  107  143  │
        144 +│    private fun readIdent(): Token {
        145 +│        val start = pos
        146 +│        while (pos < bytes.size && bytes[pos].isIdentPart()) {
@@ -104,8 +104,8 @@
        148 +│        }
        149 +│        val name = String(bytes, start, pos - start, Charsets.UTF_8)
        150 +│        return Token(TokenKind.IDENT, text = name, col = start + 1)
-  106  151  │    }
-  107  152  │
+       151 +│    }
+       152 +│
   108  153  │    private fun Byte.isAsciiDigit(): Boolean = this in '0'.code.toByte()..'9'.code.toByte()
        154 +│    private fun Byte.isIdentStart(): Boolean =
        155 +│        this in 'A'.code.toByte()..'Z'.code.toByte() ||
@@ -178,8 +178,8 @@
   170      -│            v
   171  203  │        }
   172  204 ~│        else -> parse[-Primary][+Power]()
-       205 +│    }
-       206 +│
+  173  205  │    }
+  174  206  │
        207 +│    private fun parsePower(): Expr {
        208 +│        val base = parsePrimary()
        209 +│        if (peek().kind == TokenKind.CARET) {
@@ -188,8 +188,8 @@
        212 +│            return Expr.BinaryOp(TokenKind.CARET, base, exponent, op.col)
        213 +│        }
        214 +│        return base
-  173  215  │    }
-  174  216  │
+       215 +│    }
+       216 +│
   175  217 ~│    private fun parsePrimary(): [-Double][+Expr] {
   176  218  │        val tok = peek()
   177  219  │        return when (tok.kind) {

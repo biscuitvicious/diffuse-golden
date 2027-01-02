@@ -339,14 +339,14 @@
   322  426  │    if (tok.kind === TokenKind.NUMBER) {
   323  427  │      this.#advance();
   324  428 ~│      return [-requireFinite][+ast.number](tok.value, tok.col);
-       429 +│    }
+  325  429  │    }
        430 +│    if (tok.kind === TokenKind.IDENT) {
        431 +│      this.#advance();
        432 +│      if (this.#peek().kind === TokenKind.LPAREN) {
        433 +│        return this.#parseCall(tok);
        434 +│      }
        435 +│      return ast.ident(tok.text, tok.col);
-  325  436  │    }
+       436 +│    }
   326  437  │    if (tok.kind === TokenKind.LPAREN) {
   327  438  │      this.#advance();
   328  439  │      if (this.#peek().kind === TokenKind.RPAREN) {

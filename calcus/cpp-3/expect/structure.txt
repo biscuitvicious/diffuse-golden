@@ -136,7 +136,7 @@
    42  114  │public:
    43  115  │    explicit Lexer(std::string_view input) : input_(input) {}
    44  116  │
-@@ -47,40 +119,52 @@
+@@ -47,41 +119,53 @@
    47  119  │            ++pos_;
    48  120  │        }
    49  121  │        const std::size_t col = pos_ + 1;
@@ -182,13 +182,14 @@
    80  161  │
    81  162  │        if (is_ascii_digit(ch) || ch == '.') {
    82  163  │            return scan_number(col);
-       164 +│        }
+   83  164  │        }
        165 +│        if (is_ident_start(ch)) {
        166 +│            return scan_ident(col);
-   83  167  │        }
+       167 +│        }
    84  168  │        return Result<Token>::err(
    85  169  │            std::string("unexpected character '") + ch + "'", col);
    86  170  │    }
+   87  171  │
 @@ -126,160 +210,404 @@
   126  210  │        const double value = std::strtod(raw.c_str(), &end_ptr);
   127  211  │        if (end_ptr != raw.c_str() + raw.size() || !std::isfinite(value)) {
@@ -335,8 +336,8 @@
 └      326 +│[+                Expr{col, UnaryExpr{op, std::move(][>operand.value()][+)}})][>);]
   247  327  │        }
   248  328 ~│        return parse_[-primary][+power]();
-       329 +│    }
-       330 +│
+  249  329  │    }
+  250  330  │
        331 +│    [[nodiscard]] Result<ExprPtr> parse_power() {
        332 +│        auto base = parse_primary();
        333 +│        if (!base.is_ok()) {
@@ -357,8 +358,8 @@
        348 +│                                     std::move(exp.value())}}));
        349 +│        }
        350 +│        return base;
-  249  351  │    }
-  250  352  │
+       351 +│    }
+       352 +│
   251  353 ~│    [[nodiscard]] Result<[-double][+ExprPtr]> parse_primary() {
   252  354  │        if (current_.kind == TokenKind::Number) {
   253  355  │            const double val = current_.number;
@@ -374,7 +375,7 @@
        365 +│            const std::size_t col = current_.col;
        366 +│            if (auto err = advance()) {
   255  367 ~│                return Result<[-double][+ExprPtr]>::err(err->message, err->col);
-       368 +│            }
+  256  368  │            }
        369 +│            if (current_.kind == TokenKind::LParen) {
        370 +│                if (auto err = advance()) {
        371 +│                    return Result<ExprPtr>::err(err->message, err->col);
@@ -406,7 +407,7 @@
        397 +│                }
        398 +│                return Result<ExprPtr>::ok(std::make_unique<Expr>(
        399 +│                    Expr{col, CallExpr{std::move(name), std::move(args)}}));
-  256  400  │            }
+       400 +│            }
 ┌ 257  401 ~│            return Result<[-double][+ExprPtr]>::ok([-val][<);]
 └      402 +│[+                std::make_unique<Expr>(Expr{col, IdentExpr{std::move(name)}})][>);]
   258  403  │        }

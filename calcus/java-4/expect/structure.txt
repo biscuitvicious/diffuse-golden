@@ -323,7 +323,7 @@
   344  481  │            case "exp" -> {
   345  482  │                requireArity(call, args, 1);
   346  483 ~│                yield [-Math.exp(]args.get(0)[-)][+.exp()];
-       484 +│            }
+  347  484  │            }
        485 +│            case "ln" -> {
        486 +│                requireArity(call, args, 1);
        487 +│                yield args.get(0).ln(call.col());
@@ -344,7 +344,7 @@
        502 +│                requireArity(call, args, 1);
        503 +│                double x = args.get(0).requireReal("round", call.col());
        504 +│                yield Complex.real(Math.copySign(Math.floor(Math.abs(x) + 0.5), x));
-  347  505  │            }
+       505 +│            }
   348  506  │            case "min" -> {
   349  507  │                requireArity(call, args, 2);
 ┌ 350  508 ~│                yield [+Complex.real(]Math.min([<args.get(0)][-, ][<args.get(1));]

@@ -32,7 +32,7 @@
    29   34  │}
    30   35  │
    31   36  │data class Token(val kind: TokenKind, val value: Double = 0.0, val col: Int)
-@@ -40,22 +45,26 @@
+@@ -40,24 +45,28 @@
    40   45  │            val b = bytes[pos]
    41   46  │            when {
    42   47  │                b == ' '.code.toByte() || b == '\\t'.code.toByte() ||
@@ -56,15 +56,17 @@
    55   59  │        }
    56   60  │        tokens.add(Token(TokenKind.EOF, col = bytes.size + 1))
    57   61  │        return tokens
-        62 +│    }
-        63 +│
+   58   62  │    }
+   59   63  │
         64 +│    private fun emit(tokens: MutableList<Token>, kind: TokenKind) {
         65 +│        tokens.add(Token(kind, col = pos + 1))
         66 +│        pos++
-   58   67  │    }
-   59   68  │
+        67 +│    }
+        68 +│
    60   69  │    private fun readNumber(): Token {
    61   70  │        val start = pos
+   62   71  │        var sawDigit = false
+   63   72  │        while (pos < bytes.size && bytes[pos].isAsciiDigit()) {
 @@ -116,16 +125,36 @@
   116  125  │        return value
   117  126  │    }
@@ -133,12 +135,12 @@
   144  190 ~│[+    ]        TokenKind.EOF -> throw CalcException("expected expression", [-peek()][+tok].col)
        191 +│            else -> throw CalcException("expected expression", tok.col)
        192 +│        }
-       193 +│    }
-       194 +│
+  145  193  │    }
+  146  194  │
        195 +│    private fun requireFinite(v: Double, col: Int) {
        196 +│        if (!v.isFinite()) throw CalcException("non-finite result", col)
-  145  197  │    }
-  146  198  │
+       197 +│    }
+       198 +│
   147  199  │    private fun peek(): Token = tokens[idx]
   148  200  │    private fun advance(): Token = tokens[idx++]
        201 +│
