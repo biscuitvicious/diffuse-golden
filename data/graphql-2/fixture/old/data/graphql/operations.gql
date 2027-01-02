@@ -1,0 +1,58 @@
+# Stage 1 operations for the Observatory Federation Graph.
+
+fragment StationCore on Station {
+  id
+  code
+  displayName
+  type
+  region
+  elevationMeters
+  active
+}
+
+query StationOverview(
+  $region: RegionCode!
+  $limit: Int = 25
+  $after: String
+  $maxSeeing: Float = 1.5
+) {
+  primaryStations: stations(region: $region, activeOnly: true) {
+    ...StationCore
+    coordinates
+    observations(
+      first: $limit
+      after: $after
+      filter: { skyCondition: CLEAR, maxSeeingArcsec: $maxSeeing }
+      direction: DESC
+    ) {
+      totalCount
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      edges {
+        cursor
+        node {
+          id
+          observedAt
+          seeingArcsec
+          cloudCoverPct
+          skyCondition
+          notes
+        }
+      }
+    }
+  }
+}
+
+mutation RecordObservation($input: RecordObservationInput!) {
+  recorded: recordObservation(input: $input) {
+    id
+    observedAt
+    seeingArcsec
+    skyCondition
+    station {
+      ...StationCore
+    }
+  }
+}

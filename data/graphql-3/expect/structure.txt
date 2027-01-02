@@ -1,0 +1,271 @@
+=== data/graphql/Makefile ===
+@@ -1,5 +1,5 @@
+    1    1 ~│STAGE = [-2][+3]
+    2    2  │PYTHON ?= python3
+    3    3  │
+    4    4  │.PHONY: verify clean
+    5    5  │
+
+=== data/graphql/README.md ===
+@@ -3,11 +3,12 @@
+    3    3  │Progressive GraphQL benchmark exercising SDL schemas, multi-line block-string descriptions, interfaces, unions, repeatable directives, `@oneOf` inputs, `@defer`/`@stream`, Apollo Federation v2 directives, and introspection/batch operations.
+    4    4  │
+    5    5  │## Files
+    6    6  │
+    7    7 ~│- `schema.graphql` — Core GraphQL SDL schema, scalars, interfaces, [-enums][+unions, directives], and root types.
+         8 +│- `federation.graphql` — Apollo Federation v2 subgraph directives, entity keys, and `@interfaceObject` extensions.
+    8    9 ~│- `operations.gql` — [-Queries,][+Composed] fragments, [-variables][+`@defer`/`@stream`, introspection, subscriptions], and [+batch ]mutations.
+    9   10  │- `Makefile` — Verification (`make verify`).
+   10   11  │
+   11   12  │## Current stage
+   12   13  │
+   13      -│Stage 2 — union telemetry streams, `Calibrated` interface, repeatable `@rateLimit`/`@auth` directives, `@oneOf` lookup input, `@defer`/`@stream`, inline fragments, and `Subscription` root type.
+        14 +│Stage 3 — Apollo Federation v2 subgraph (`@link`, composite `@key`, `@shareable`, `@tag`, `@override`, `@inaccessible`, `@requires`, `@provides`, `@interfaceObject`, `@composeDirective`), composed fragments, schema introspection, and multi-alias batch mutations.
+
+=== data/graphql/operations.gql ===
+@@ -1,14 +1,66 @@
+    1      -│# Stage 2 operations: unions, inline fragments, @defer/@stream, and subscriptions.
+         1 +│# Stage 3 operations: composed fragments, federation audit, introspection, and batch mutations.
+    2    2  │
+    3    3  │fragment StationCore on Station {
+    4    4  │  id
+    5    5  │  code
+    6    6  │  displayName
+    7    7  │  type
+    8    8  │  region
+    9    9  │  elevationMeters
+        10 +│  effectiveAltitudeM
+        11 +│  siteSummary
+   10   12  │  active
+        13 +│}
+        14 +│
+        15 +│fragment CalibratedMetrics on Calibrated {
+        16 +│  calibrationVersion
+        17 >│[-      ]  zeroPointOffset
+        18 >│[-      ]}
+        19 +│
+        20 +│fragment TelemetryEnvelope on TelemetryEvent {
+        21 +│  __typename
+        22 >│[-    ]  ... on OpticalReading {
+        23 >│[-    ]    id
+        24 +│    observedAt
+        25 >│[-    ]    seeingArcsec
+        26 >│[-    ]    exposureMs
+        27 >│[-    ]    bandpassNm
+        28 +│    ...CalibratedMetrics
+        29 +│  }
+        30 >│[-    ]  ... on RadioBurst {
+        31 >│[-    ]    id
+        32 +│    observedAt
+        33 >│[-    ]    frequencyMhz
+        34 >│[-    ]    fluxDensityJy
+        35 >│[-    ]    snr
+        36 >│[-    ]  }
+        37 >│[-    ]  ... on CalibrationDrift {
+        38 >│[-    ]    id
+        39 +│    observedAt
+        40 >│[-    ]    axis
+        41 >│[-    ]    arcsecDrift
+        42 >│[-    ]    severity
+        43 >│[-    ]  }
+        44 >│[-    ]  ... on DomeAlert {
+        45 >│[-    ]    id
+        46 +│    observedAt
+        47 >│[-    ]    code
+        48 >│[-    ]    message
+        49 >│[-    ]    acknowledged
+        50 +│    escalated
+        51 +│  }
+        52 +│}
+        53 +│
+        54 +│fragment FederationEntityAudit on Station {
+        55 +│  ...StationCore
+        56 +│  primaryInstrument {
+        57 +│    id
+        58 +│    serialNumber
+        59 +│    model
+        60 +│    firmwareVersion
+        61 +│    calibrationDue
+        62 +│  }
+   11   63  │}
+   12   64  │
+   13   65  │query StationOverview(
+   14   66  │  $region: RegionCode!
+@@ -53,33 +105,9 @@
+   53  105  │        }
+   54  106  │      }
+   55  107  │    }
+   56  108  │    events: recentEvents(limit: 10, on: true) @stream(initialCount: 3, label: "recentAlerts") {
+   57      <│[-    ]  ... on OpticalReading {
+   58      <│[-    ]    id
+   59      <│[-    ]    seeingArcsec
+   60      <│[-    ]    exposureMs
+   61      <│[-    ]    bandpassNm
+   62      <│[-      ]  zeroPointOffset
+   63      <│[-      ]}
+   64      <│[-    ]  ... on RadioBurst {
+   65      <│[-    ]    id
+   66      <│[-    ]    frequencyMhz
+   67      <│[-    ]    fluxDensityJy
+   68      <│[-    ]    snr
+   69      <│[-    ]  }
+   70      <│[-    ]  ... on CalibrationDrift {
+   71      <│[-    ]    id
+   72      <│[-    ]    axis
+   73      <│[-    ]    arcsecDrift
+   74      <│[-    ]    severity
+   75      <│[-    ]  }
+   76      <│[-    ]  ... on DomeAlert {
+   77      <│[-    ]    id
+   78      <│[-    ]    code
+   79      <│[-    ]    message
+   80      <│[-    ]    acknowledged
+   81      -│      }
+       109 +│      ...TelemetryEnvelope
+   82  110  │    }
+   83  111  │  }
+   84  112  │}
+   85  113  │
+@@ -155,7 +183,64 @@
+  155  183  │      arcsecDrift
+  156  184  │    }
+  157  185  │  }
+  158  186  │  allStations: stations(region: null, activeOnly: true) {
+       187 +│    ...FederationEntityAudit
+       188 +│  }
+       189 +│}
+       190 +│
+       191 +│# Full schema introspection query targeting TelemetryEvent and directives.
+       192 +│query TelemetryIntrospection {
+       193 +│  __schema {
+       194 +│    queryType {
+       195 +│      name
+       196 +│    }
+       197 +│    mutationType {
+       198 +│      name
+       199 +│    }
+       200 +│    subscriptionType {
+       201 +│      name
+       202 +│    }
+       203 +│    directives {
+       204 +│      name
+       205 +│      locations
+       206 +│      isRepeatable
+       207 +│    }
+       208 +│  }
+       209 +│  eventType: __type(name: "TelemetryEvent") {
+       210 +│    kind
+       211 +│    name
+       212 +│    possibleTypes {
+       213 +│      name
+       214 +│      description
+       215 +│    }
+       216 +│  }
+       217 +│  lookupInput: __type(name: "StationLookupInput") {
+       218 +│    name
+       219 +│    inputFields {
+       220 +│      name
+       221 +│      type {
+       222 +│        kind
+       223 +│        name
+       224 +│      }
+       225 +│    }
+       226 +│  }
+       227 +│}
+       228 +│
+       229 +│# Multi-alias batch mutation recording observations for two domes atomically.
+       230 +│mutation BatchRecordObservations(
+       231 +│  $north: RecordObservationInput!
+       232 +│  $south: RecordObservationInput!
+       233 +│) {
+       234 +│  northDome: recordObservation(input: $north) {
+  159  235  │    id
+       236 +│    seeingArcsec
+       237 +│    skyCondition
+       238 +│    ...CalibratedMetrics
+  160  239  │  }
+       240 +│  southDome: recordObservation(input: $south) {
+       241 +│    id
+       242 +│    seeingArcsec
+       243 +│    skyCondition
+       244 +│    ...CalibratedMetrics
+       245 +│  }
+  161  246  │}
+
+=== data/graphql/schema.graphql ===
+@@ -85,8 +85,12 @@
+   85   85  │  region: RegionCode!
+   86   86  │  coordinates: Coordinates!
+   87   87  │  elevationMeters: Int!
+   88   88  │  active: Boolean!
+        89 +│  internalRackId: String
+        90 +│  effectiveAltitudeM: Int!
+        91 +│  siteSummary: String!
+        92 +│  primaryInstrument: Instrument
+   89   93  │  legacyAlias: String @deprecated(reason: "Use code instead")
+   90   94  │  createdAt: DateTime!
+   91   95  │  updatedAt: DateTime!
+   92   96  │  observations(
+
+=== data/graphql/federation.graphql ===
+@@ -1,0 +1,59 @@
+         1 +│"""
+         2 +│**Apollo Federation v2.9** subgraph overlay for the Observatory Federation Graph.
+         3 +│
+         4 +│Demonstrates `@link` imports, composite `@key` entities on `Station`,
+         5 +│`@shareable`/`@override`/`@tag`, `@inaccessible`, `@requires`/`@provides`,
+         6 +│`@interfaceObject`, and `@composeDirective` per [Federation v2](https://specs.apollo.dev/federation/v2.9).
+         7 +│
+         8 +│- Escaped \\""" delimiters remain inside the description block.
+         9 +│"""
+        10 +│
+        11 +│extend schema
+        12 +│  @link(
+        13 +│    url: "https://specs.apollo.dev/federation/v2.9"
+        14 +│    import: [
+        15 +│      "@key"
+        16 +│      "@shareable"
+        17 +│      "@tag"
+        18 +│      "@override"
+        19 +│      "@inaccessible"
+        20 +│      "@requires"
+        21 +│      "@provides"
+        22 +│      "@interfaceObject"
+        23 +│      "@composeDirective"
+        24 +│    ]
+        25 +│  )
+        26 +│  @composeDirective(name: "@rateLimit")
+        27 +│
+        28 +│extend type Station
+        29 +│  @key(fields: "id")
+        30 +│  @key(fields: "code region")
+        31 +│  @tag(name: "public") {
+        32 +│  id: ID! @shareable
+        33 +│  code: String! @shareable
+        34 +│  region: RegionCode! @shareable
+        35 +│  internalRackId: String @inaccessible
+        36 +│  effectiveAltitudeM: Int! @override(from: "legacy-sites")
+        37 +│  siteSummary: String! @requires(fields: "code elevationMeters region")
+        38 +│  primaryInstrument: Instrument @provides(fields: "serialNumber model")
+        39 +│}
+        40 +│
+        41 +│extend type Observation @key(fields: "id") {
+        42 +│  id: ID! @shareable
+        43 +│  instrument: Instrument
+        44 +│  airmassIndex: Float @requires(fields: "seeingArcsec cloudCoverPct")
+        45 +│}
+        46 +│
+        47 +│"""Shared interface object owned by the hardware inventory subgraph."""
+        48 +│type Instrument @key(fields: "id") @interfaceObject {
+        49 +│  id: ID!
+        50 +│  serialNumber: String! @shareable
+        51 +│  model: String! @shareable
+        52 +│  firmwareVersion: String
+        53 +│  calibrationDue: DateTime @tag(name: "ops")
+        54 +│}
+        55 +│
+        56 +│extend type DomeAlert @key(fields: "id", resolvable: false) {
+        57 +│  id: ID!
+        58 +│  escalated: Boolean! @tag(name: "internal")
+        59 +│}
+

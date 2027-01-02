@@ -1,0 +1,59 @@
+"""
+**Apollo Federation v2.9** subgraph overlay for the Observatory Federation Graph.
+
+Demonstrates `@link` imports, composite `@key` entities on `Station`,
+`@shareable`/`@override`/`@tag`, `@inaccessible`, `@requires`/`@provides`,
+`@interfaceObject`, and `@composeDirective` per [Federation v2](https://specs.apollo.dev/federation/v2.9).
+
+- Escaped \""" delimiters remain inside the description block.
+"""
+
+extend schema
+  @link(
+    url: "https://specs.apollo.dev/federation/v2.9"
+    import: [
+      "@key"
+      "@shareable"
+      "@tag"
+      "@override"
+      "@inaccessible"
+      "@requires"
+      "@provides"
+      "@interfaceObject"
+      "@composeDirective"
+    ]
+  )
+  @composeDirective(name: "@rateLimit")
+
+extend type Station
+  @key(fields: "id")
+  @key(fields: "code region")
+  @tag(name: "public") {
+  id: ID! @shareable
+  code: String! @shareable
+  region: RegionCode! @shareable
+  internalRackId: String @inaccessible
+  effectiveAltitudeM: Int! @override(from: "legacy-sites")
+  siteSummary: String! @requires(fields: "code elevationMeters region")
+  primaryInstrument: Instrument @provides(fields: "serialNumber model")
+}
+
+extend type Observation @key(fields: "id") {
+  id: ID! @shareable
+  instrument: Instrument
+  airmassIndex: Float @requires(fields: "seeingArcsec cloudCoverPct")
+}
+
+"""Shared interface object owned by the hardware inventory subgraph."""
+type Instrument @key(fields: "id") @interfaceObject {
+  id: ID!
+  serialNumber: String! @shareable
+  model: String! @shareable
+  firmwareVersion: String
+  calibrationDue: DateTime @tag(name: "ops")
+}
+
+extend type DomeAlert @key(fields: "id", resolvable: false) {
+  id: ID!
+  escalated: Boolean! @tag(name: "internal")
+}

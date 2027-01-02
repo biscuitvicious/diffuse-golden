@@ -1,0 +1,161 @@
+# Stage 2 operations: unions, inline fragments, @defer/@stream, and subscriptions.
+
+fragment StationCore on Station {
+  id
+  code
+  displayName
+  type
+  region
+  elevationMeters
+  active
+}
+
+query StationOverview(
+  $region: RegionCode!
+  $limit: Int = 25
+  $after: String
+  $maxSeeing: Float = 1.5
+  $enableDefer: Boolean = true
+  $withNotes: Boolean = false
+  $skipLegacy: Boolean = true
+) {
+  lookup: findStation(by: { code: "sutherland-01" }) {
+    ...StationCore
+    legacyAlias @skip(if: $skipLegacy)
+  }
+  primaryStations: stations(region: $region, activeOnly: true) {
+    ...StationCore
+    coordinates
+    ... @defer(label: "spectralBands", if: $enableDefer) {
+      observations(
+        first: $limit
+        after: $after
+        filter: { skyCondition: CLEAR, maxSeeingArcsec: $maxSeeing }
+        direction: DESC
+      ) {
+        totalCount
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+        edges {
+          cursor
+          node {
+            id
+            observedAt
+            seeingArcsec
+            cloudCoverPct
+            skyCondition
+            calibrationVersion
+            zeroPointOffset
+            notes @include(if: $withNotes)
+          }
+        }
+      }
+    }
+    events: recentEvents(limit: 10, on: true) @stream(initialCount: 3, label: "recentAlerts") {
+      ... on OpticalReading {
+        id
+        seeingArcsec
+        exposureMs
+        bandpassNm
+        zeroPointOffset
+      }
+      ... on RadioBurst {
+        id
+        frequencyMhz
+        fluxDensityJy
+        snr
+      }
+      ... on CalibrationDrift {
+        id
+        axis
+        arcsecDrift
+        severity
+      }
+      ... on DomeAlert {
+        id
+        code
+        message
+        acknowledged
+      }
+    }
+  }
+}
+
+mutation RecordObservation($input: RecordObservationInput!) {
+  recorded: recordObservation(input: $input) {
+    id
+    observedAt
+    seeingArcsec
+    skyCondition
+    station {
+      ...StationCore
+    }
+  }
+}
+
+mutation RecordCalibrationSnapshot {
+  snapshot: recordObservation(
+    input: {
+      stationId: "st-sutherland-01"
+      observedAt: "2027-01-02T03:14:15Z"
+      seeingArcsec: 0.82
+      cloudCoverPct: 0.0
+      skyCondition: CLEAR
+      notes: """
+      Automated zenith check at latitude -32.3801 with drift tolerance 1.25e-3.
+      # Keep raw azimuth marker in note text; do not parse as comment.
+      """
+    }
+  ) {
+    id
+    seeingArcsec
+    zeroPointOffset
+    notes
+  }
+}
+
+subscription LiveTelemetry($region: RegionCode!, $includeAlerts: Boolean = true) {
+  liveTelemetry(region: $region, includeAlerts: $includeAlerts) {
+    __typename
+    ... on OpticalReading {
+      id
+      observedAt
+      seeingArcsec
+      calibrationVersion
+    }
+    ... on RadioBurst {
+      id
+      frequencyMhz
+      snr
+    }
+    ... on CalibrationDrift {
+      id
+      axis
+      arcsecDrift
+    }
+    ... on DomeAlert {
+      id
+      code
+      acknowledged
+    }
+  }
+}
+
+# Literal smoke query exercising signed/scientific numbers, booleans, and null.
+query CalibrationProbe {
+  probe: findStation(by: { coordinates: [-32.3801, 20.8106] }) {
+    id
+    active
+    legacyAlias
+  }
+  driftEvents: recentEvents(stationId: "st-01", limit: 5, on: false) {
+    ... on CalibrationDrift {
+      arcsecDrift
+    }
+  }
+  allStations: stations(region: null, activeOnly: true) {
+    id
+  }
+}

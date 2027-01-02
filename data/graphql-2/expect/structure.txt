@@ -1,0 +1,316 @@
+=== data/graphql/Makefile ===
+@@ -1,5 +1,5 @@
+    1    1 ~│STAGE = [-1][+2]
+    2    2  │PYTHON ?= python3
+    3    3  │
+    4    4  │.PHONY: verify clean
+    5    5  │
+
+=== data/graphql/README.md ===
+@@ -9,5 +9,5 @@
+    9    9  │- `Makefile` — Verification (`make verify`).
+   10   10  │
+   11   11  │## Current stage
+   12   12  │
+   13      -│Stage 1 — core observatory SDL schema, multi-interface types, custom scalars, enums, context-sensitive field names, and baseline query/mutation operations.
+        13 +│Stage 2 — union telemetry streams, `Calibrated` interface, repeatable `@rateLimit`/`@auth` directives, `@oneOf` lookup input, `@defer`/`@stream`, inline fragments, and `Subscription` root type.
+
+=== data/graphql/operations.gql ===
+@@ -1,5 +1,5 @@
+    1      -│# Stage 1 operations for the Observatory Federation Graph.
+         1 +│# Stage 2 operations: unions, inline fragments, @defer/@stream, and subscriptions.
+    2    2  │
+    3    3  │fragment StationCore on Station {
+    4    4  │  id
+    5    5  │  code
+@@ -14,34 +14,72 @@
+   14   14  │  $region: RegionCode!
+   15   15  │  $limit: Int = 25
+   16   16  │  $after: String
+   17   17  │  $maxSeeing: Float = 1.5
+        18 +│  $enableDefer: Boolean = true
+        19 +│  $withNotes: Boolean = false
+        20 +│  $skipLegacy: Boolean = true
+   18   21  │) {
+        22 +│  lookup: findStation(by: { code: "sutherland-01" }) {
+        23 +│    ...StationCore
+        24 +│    legacyAlias @skip(if: $skipLegacy)
+        25 +│  }
+   19   26  │  primaryStations: stations(region: $region, activeOnly: true) {
+   20   27  │    ...StationCore
+   21   28  │    coordinates
+        29 +│    ... @defer(label: "spectralBands", if: $enableDefer) {
+   22   30  │[+  ]    observations(
+   23   31  │[+  ]      first: $limit
+   24   32  │[+  ]      after: $after
+   25   33  │[+  ]      filter: { skyCondition: CLEAR, maxSeeingArcsec: $maxSeeing }
+   26   34  │[+  ]      direction: DESC
+   27   35  │[+  ]    ) {
+   28   36  │[+  ]      totalCount
+   29   37  │[+  ]      pageInfo {
+   30   38  │[+  ]        hasNextPage
+   31   39  │[+  ]        endCursor
+   32   40  │[+  ]      }
+   33   41  │[+  ]      edges {
+   34   42  │[+  ]        cursor
+   35   43  │[+  ]        node {
+   36   44  │[+  ]          id
+   37   45  │[+  ]          observedAt
+   38   46  │[+  ]          seeingArcsec
+   39   47  │[+  ]          cloudCoverPct
+   40   48  │[+  ]          skyCondition
+   41      <│[-      ]    notes
+        49 +│            calibrationVersion
+        50 +│            zeroPointOffset
+        51 +│            notes @include(if: $withNotes)
+        52 +│          }
+   42   53  │        }
+        54 +│      }
+        55 +│    }
+        56 +│    events: recentEvents(limit: 10, on: true) @stream(initialCount: 3, label: "recentAlerts") {
+        57 +│      ... on OpticalReading {
+        58 +│        id
+        59 +│        seeingArcsec
+        60 +│        exposureMs
+        61 +│        bandpassNm
+        62 +│        zeroPointOffset
+   43   63  │      }
+        64 +│      ... on RadioBurst {
+        65 +│        id
+        66 +│        frequencyMhz
+        67 +│        fluxDensityJy
+        68 +│        snr
+        69 +│      }
+        70 +│      ... on CalibrationDrift {
+        71 +│        id
+        72 +│        axis
+        73 +│        arcsecDrift
+        74 +│        severity
+        75 +│      }
+        76 +│      ... on DomeAlert {
+        77 +│        id
+        78 +│        code
+        79 +│        message
+        80 +│        acknowledged
+        81 +│      }
+   44   82  │    }
+   45   83  │  }
+   46   84  │}
+   47   85  │
+@@ -55,4 +93,69 @@
+   55   93  │      ...StationCore
+   56   94  │    }
+   57   95  │  }
+   58   96  │}
+        97 +│
+        98 +│mutation RecordCalibrationSnapshot {
+        99 +│  snapshot: recordObservation(
+       100 +│    input: {
+       101 +│      stationId: "st-sutherland-01"
+       102 +│      observedAt: "2027-01-02T03:14:15Z"
+       103 +│      seeingArcsec: 0.82
+       104 +│      cloudCoverPct: 0.0
+       105 +│      skyCondition: CLEAR
+       106 +│      notes: """
+       107 +│      Automated zenith check at latitude -32.3801 with drift tolerance 1.25e-3.
+       108 +│      # Keep raw azimuth marker in note text; do not parse as comment.
+       109 +│      """
+       110 +│    }
+       111 +│  ) {
+       112 +│    id
+       113 +│    seeingArcsec
+       114 +│    zeroPointOffset
+       115 >│[-      ]    notes
+       116 +│  }
+       117 +│}
+       118 +│
+       119 +│subscription LiveTelemetry($region: RegionCode!, $includeAlerts: Boolean = true) {
+       120 +│  liveTelemetry(region: $region, includeAlerts: $includeAlerts) {
+       121 +│    __typename
+       122 +│    ... on OpticalReading {
+       123 +│      id
+       124 +│      observedAt
+       125 +│      seeingArcsec
+       126 +│      calibrationVersion
+       127 +│    }
+       128 +│    ... on RadioBurst {
+       129 +│      id
+       130 +│      frequencyMhz
+       131 +│      snr
+       132 +│    }
+       133 +│    ... on CalibrationDrift {
+       134 +│      id
+       135 +│      axis
+       136 +│      arcsecDrift
+       137 +│    }
+       138 +│    ... on DomeAlert {
+       139 +│      id
+       140 +│      code
+       141 +│      acknowledged
+       142 +│    }
+       143 +│  }
+       144 +│}
+       145 +│
+       146 +│# Literal smoke query exercising signed/scientific numbers, booleans, and null.
+       147 +│query CalibrationProbe {
+       148 +│  probe: findStation(by: { coordinates: [-32.3801, 20.8106] }) {
+       149 +│    id
+       150 +│    active
+       151 +│    legacyAlias
+       152 +│  }
+       153 +│  driftEvents: recentEvents(stationId: "st-01", limit: 5, on: false) {
+       154 +│    ... on CalibrationDrift {
+       155 +│      arcsecDrift
+       156 +│    }
+       157 +│  }
+       158 +│  allStations: stations(region: null, activeOnly: true) {
+       159 +│    id
+       160 +│  }
+       161 +│}
+
+=== data/graphql/schema.graphql ===
+@@ -23,8 +23,27 @@
+   23   23  │  createdAt: DateTime!
+   24   24  │  updatedAt: DateTime!
+   25   25  │}
+   26   26  │
+        27 +│"""Entity carrying instrument calibration metadata."""
+        28 +│interface Calibrated {
+        29 +│  calibrationVersion: String!
+        30 +│  zeroPointOffset: Float!
+        31 +│}
+        32 +│
+        33 +│"""Custom rate-limit directive repeatable on objects and fields."""
+        34 +│directive @rateLimit(
+        35 +│  maxCalls: Int!
+        36 +│  windowSeconds: Int! = 60
+        37 +│  scope: String = "station"
+        38 +│) repeatable on FIELD_DEFINITION | OBJECT
+        39 +│
+        40 +│"""Role-based access guard for sensitive observatory fields."""
+        41 +│directive @auth(
+        42 +│  requires: String! = "OBSERVER"
+        43 +│  allowAnonymous: Boolean = false
+        44 +│) on FIELD_DEFINITION | INTERFACE | OBJECT
+        45 +│
+   27   46  │enum RegionCode {
+   28   47  │  NORTH
+   29   48  │  SOUTH
+   30   49  │  EQUATORIAL
+@@ -77,20 +96,75 @@
+   77   96  │    direction: SortDirection = DESC
+   78   97  │  ): ObservationConnection!
+   79   98  │}
+   80   99  │
+   81  100 ~│type Observation implements Node & Timestamped [+& Calibrated ]{
+   82  101  │  id: ID!
+   83  102  │  station: Station!
+   84  103  │  observedAt: DateTime!
+   85  104  │  seeingArcsec: Float!
+   86  105  │  cloudCoverPct: Float!
+   87  106  │  skyCondition: SkyCondition!
+       107 +│  calibrationVersion: String!
+       108 +│  zeroPointOffset: Float!
+   88  109  │  metadata: JsonObject
+   89  110  │  notes: String
+   90  111  │  createdAt: DateTime!
+   91  112  │  updatedAt: DateTime!
+       113 +│}
+       114 +│
+       115 +│type OpticalReading implements Node & Timestamped & Calibrated {
+       116 +│  id: ID!
+       117 +│  station: Station!
+       118 +│  observedAt: DateTime!
+       119 +│  seeingArcsec: Float!
+       120 +│  exposureMs: Int!
+       121 +│  bandpassNm: Float!
+       122 +│  calibrationVersion: String!
+       123 +│  zeroPointOffset: Float!
+       124 +│  createdAt: DateTime!
+       125 +│  updatedAt: DateTime!
+       126 +│}
+       127 +│
+       128 +│type RadioBurst implements Node & Timestamped {
+       129 +│  id: ID!
+       130 +│  station: Station!
+       131 +│  observedAt: DateTime!
+       132 +│  frequencyMhz: Float!
+       133 +│  fluxDensityJy: Float!
+       134 +│  snr: Float!
+       135 +│  createdAt: DateTime!
+       136 +│  updatedAt: DateTime!
+       137 +│}
+       138 +│
+       139 +│type CalibrationDrift implements Node & Timestamped {
+       140 +│  id: ID!
+       141 +│  station: Station!
+       142 +│  observedAt: DateTime!
+       143 +│  axis: String!
+       144 +│  arcsecDrift: Float!
+       145 +│  severity: String!
+       146 +│  createdAt: DateTime!
+       147 +│  updatedAt: DateTime!
+       148 +│}
+       149 +│
+       150 +│type DomeAlert implements Node & Timestamped {
+       151 +│  id: ID!
+       152 +│  station: Station!
+       153 +│  observedAt: DateTime!
+       154 +│  code: String!
+       155 +│  message: String!
+       156 +│  acknowledged: Boolean!
+       157 +│  createdAt: DateTime!
+       158 +│  updatedAt: DateTime!
+   92  159  │}
+       160 +│
+       161 +│"""Polymorphic live telemetry event emitted across all stations."""
+       162 +│union TelemetryEvent =
+       163 +│  | OpticalReading
+       164 +│  | RadioBurst
+       165 +│  | CalibrationDrift
+       166 +│  | DomeAlert
+   93  167  │
+   94  168  │type ObservationEdge {
+   95  169  │  cursor: String!
+   96  170  │  node: Observation!
+@@ -117,18 +191,39 @@
+  117  191  │  skyCondition: SkyCondition = CLEAR
+  118  192  │  notes: String
+  119  193  │}
+  120  194  │
+       195 +│"""Mutually exclusive lookup key for locating a single station."""
+       196 +│input StationLookupInput @oneOf {
+       197 +│  id: ID
+       198 +│  code: String
+       199 +│  coordinates: Coordinates
+       200 +│}
+       201 +│
+  121  202  │type Query {
+  122  203  │  node(id: ID!): Node
+  123  204  │  stations(region: RegionCode, activeOnly: Boolean = true): [Station!]!
+  124  205  │  station(code: String!): Station
+  125  206  │}
+  126  207  │
+       208 +│extend type Query @rateLimit(maxCalls: 120, windowSeconds: 60) {
+       209 +│  findStation(by: StationLookupInput!): Station
+       210 +│  recentEvents(
+       211 +│    stationId: ID!
+       212 +│    limit: Int = 20
+       213 +│    on: Boolean = true
+       214 +│  ): [TelemetryEvent!]! @auth(requires: "OPERATOR")
+       215 +│}
+       216 +│
+  127  217  │type Mutation {
+  128  218  │  recordObservation(input: RecordObservationInput!): Observation!
+  129  219  │}
+  130  220  │
+       221 +│type Subscription {
+       222 +│  liveTelemetry(region: RegionCode!, includeAlerts: Boolean = true): TelemetryEvent!
+       223 +│}
+       224 +│
+  131  225  │schema {
+  132  226  │  query: Query
+  133  227  │  mutation: Mutation
+       228 +│  subscription: Subscription
+  134  229  │}
+

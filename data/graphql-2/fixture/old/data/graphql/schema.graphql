@@ -1,0 +1,134 @@
+"""
+Observatory Federation Graph — Stage 1 core SDL schema.
+Tracks ground stations, optical observations, and pagination edges.
+Note: # hash markers and escaped \""" delimiters inside block strings stay string text.
+"""
+
+"""ISO-8601 UTC timestamp string."""
+scalar DateTime @specifiedBy(url: "https://scalars.graphql.org/andimarek/date-time")
+
+"""Geographic WGS-84 coordinate pair [latitude, longitude]."""
+scalar Coordinates
+
+"""Arbitrary JSON telemetry metadata object."""
+scalar JsonObject @specifiedBy(url: "https://ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf")
+
+"""Globally addressable graph entity."""
+interface Node {
+  id: ID!
+}
+
+"""Entity carrying creation and last-update timestamps."""
+interface Timestamped {
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+enum RegionCode {
+  NORTH
+  SOUTH
+  EQUATORIAL
+  POLAR @deprecated(reason: "Merged into NORTH and SOUTH zones")
+}
+
+enum StationKind {
+  OPTICAL
+  RADIO
+  INFRARED
+  HYBRID
+}
+
+enum SkyCondition {
+  CLEAR
+  LIGHT_CIRRUS
+  CLOUDY
+  FOG
+}
+
+enum SortDirection {
+  ASC
+  DESC
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
+"""Physical observatory dome or remote relay station."""
+type Station implements Node & Timestamped {
+  id: ID!
+  code: String!
+  displayName: String!
+  type: StationKind!
+  region: RegionCode!
+  coordinates: Coordinates!
+  elevationMeters: Int!
+  active: Boolean!
+  legacyAlias: String @deprecated(reason: "Use code instead")
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  observations(
+    first: Int = 25
+    after: String
+    filter: ObservationFilter
+    direction: SortDirection = DESC
+  ): ObservationConnection!
+}
+
+type Observation implements Node & Timestamped {
+  id: ID!
+  station: Station!
+  observedAt: DateTime!
+  seeingArcsec: Float!
+  cloudCoverPct: Float!
+  skyCondition: SkyCondition!
+  metadata: JsonObject
+  notes: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type ObservationEdge {
+  cursor: String!
+  node: Observation!
+}
+
+type ObservationConnection {
+  edges: [ObservationEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input ObservationFilter {
+  skyCondition: SkyCondition
+  maxSeeingArcsec: Float
+  since: DateTime
+  until: DateTime
+}
+
+input RecordObservationInput {
+  stationId: ID!
+  observedAt: DateTime!
+  seeingArcsec: Float!
+  cloudCoverPct: Float!
+  skyCondition: SkyCondition = CLEAR
+  notes: String
+}
+
+type Query {
+  node(id: ID!): Node
+  stations(region: RegionCode, activeOnly: Boolean = true): [Station!]!
+  station(code: String!): Station
+}
+
+type Mutation {
+  recordObservation(input: RecordObservationInput!): Observation!
+}
+
+schema {
+  query: Query
+  mutation: Mutation
+}

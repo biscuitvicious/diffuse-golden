@@ -1,0 +1,233 @@
+"""
+Observatory Federation Graph — Stage 1 core SDL schema.
+Tracks ground stations, optical observations, and pagination edges.
+Note: # hash markers and escaped \""" delimiters inside block strings stay string text.
+"""
+
+"""ISO-8601 UTC timestamp string."""
+scalar DateTime @specifiedBy(url: "https://scalars.graphql.org/andimarek/date-time")
+
+"""Geographic WGS-84 coordinate pair [latitude, longitude]."""
+scalar Coordinates
+
+"""Arbitrary JSON telemetry metadata object."""
+scalar JsonObject @specifiedBy(url: "https://ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf")
+
+"""Globally addressable graph entity."""
+interface Node {
+  id: ID!
+}
+
+"""Entity carrying creation and last-update timestamps."""
+interface Timestamped {
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""Entity carrying instrument calibration metadata."""
+interface Calibrated {
+  calibrationVersion: String!
+  zeroPointOffset: Float!
+}
+
+"""Custom rate-limit directive repeatable on objects and fields."""
+directive @rateLimit(
+  maxCalls: Int!
+  windowSeconds: Int! = 60
+  scope: String = "station"
+) repeatable on FIELD_DEFINITION | OBJECT
+
+"""Role-based access guard for sensitive observatory fields."""
+directive @auth(
+  requires: String! = "OBSERVER"
+  allowAnonymous: Boolean = false
+) on FIELD_DEFINITION | INTERFACE | OBJECT
+
+enum RegionCode {
+  NORTH
+  SOUTH
+  EQUATORIAL
+  POLAR @deprecated(reason: "Merged into NORTH and SOUTH zones")
+}
+
+enum StationKind {
+  OPTICAL
+  RADIO
+  INFRARED
+  HYBRID
+}
+
+enum SkyCondition {
+  CLEAR
+  LIGHT_CIRRUS
+  CLOUDY
+  FOG
+}
+
+enum SortDirection {
+  ASC
+  DESC
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
+"""Physical observatory dome or remote relay station."""
+type Station implements Node & Timestamped {
+  id: ID!
+  code: String!
+  displayName: String!
+  type: StationKind!
+  region: RegionCode!
+  coordinates: Coordinates!
+  elevationMeters: Int!
+  active: Boolean!
+  internalRackId: String
+  effectiveAltitudeM: Int!
+  siteSummary: String!
+  primaryInstrument: Instrument
+  legacyAlias: String @deprecated(reason: "Use code instead")
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  observations(
+    first: Int = 25
+    after: String
+    filter: ObservationFilter
+    direction: SortDirection = DESC
+  ): ObservationConnection!
+}
+
+type Observation implements Node & Timestamped & Calibrated {
+  id: ID!
+  station: Station!
+  observedAt: DateTime!
+  seeingArcsec: Float!
+  cloudCoverPct: Float!
+  skyCondition: SkyCondition!
+  calibrationVersion: String!
+  zeroPointOffset: Float!
+  metadata: JsonObject
+  notes: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type OpticalReading implements Node & Timestamped & Calibrated {
+  id: ID!
+  station: Station!
+  observedAt: DateTime!
+  seeingArcsec: Float!
+  exposureMs: Int!
+  bandpassNm: Float!
+  calibrationVersion: String!
+  zeroPointOffset: Float!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type RadioBurst implements Node & Timestamped {
+  id: ID!
+  station: Station!
+  observedAt: DateTime!
+  frequencyMhz: Float!
+  fluxDensityJy: Float!
+  snr: Float!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type CalibrationDrift implements Node & Timestamped {
+  id: ID!
+  station: Station!
+  observedAt: DateTime!
+  axis: String!
+  arcsecDrift: Float!
+  severity: String!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type DomeAlert implements Node & Timestamped {
+  id: ID!
+  station: Station!
+  observedAt: DateTime!
+  code: String!
+  message: String!
+  acknowledged: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""Polymorphic live telemetry event emitted across all stations."""
+union TelemetryEvent =
+  | OpticalReading
+  | RadioBurst
+  | CalibrationDrift
+  | DomeAlert
+
+type ObservationEdge {
+  cursor: String!
+  node: Observation!
+}
+
+type ObservationConnection {
+  edges: [ObservationEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input ObservationFilter {
+  skyCondition: SkyCondition
+  maxSeeingArcsec: Float
+  since: DateTime
+  until: DateTime
+}
+
+input RecordObservationInput {
+  stationId: ID!
+  observedAt: DateTime!
+  seeingArcsec: Float!
+  cloudCoverPct: Float!
+  skyCondition: SkyCondition = CLEAR
+  notes: String
+}
+
+"""Mutually exclusive lookup key for locating a single station."""
+input StationLookupInput @oneOf {
+  id: ID
+  code: String
+  coordinates: Coordinates
+}
+
+type Query {
+  node(id: ID!): Node
+  stations(region: RegionCode, activeOnly: Boolean = true): [Station!]!
+  station(code: String!): Station
+}
+
+extend type Query @rateLimit(maxCalls: 120, windowSeconds: 60) {
+  findStation(by: StationLookupInput!): Station
+  recentEvents(
+    stationId: ID!
+    limit: Int = 20
+    on: Boolean = true
+  ): [TelemetryEvent!]! @auth(requires: "OPERATOR")
+}
+
+type Mutation {
+  recordObservation(input: RecordObservationInput!): Observation!
+}
+
+type Subscription {
+  liveTelemetry(region: RegionCode!, includeAlerts: Boolean = true): TelemetryEvent!
+}
+
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
