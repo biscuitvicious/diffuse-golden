@@ -406,7 +406,7 @@
    34   34  │    } catch ($err) {
    35   35  │        my $is_err = ref($err) eq 'Calcus::Error';
    36   36  │        my $msg_ok = $is_err && $err->message() =~ $pattern;
-   37   37 ~│        my $col_ok = $is_err && [-(](defined($col) ? (defined($err->col()) && $err->col() == $col) : !defined($err->col()))[-)];
+   37   37 ~│        my $col_ok = $is_err && ([-(]defined($col) ? (defined($err->col()) && $err->col() == $col) : !defined($err->col())[-)]);
    38   38  │        ok($msg_ok && $col_ok, $name);
    39   39  │        say "#   got: $err" unless $msg_ok && $col_ok;
    40   40  │    }

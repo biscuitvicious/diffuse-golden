@@ -5511,12 +5511,12 @@
   464  463  │        let (path, old_path, req_old, req_new) =
   465  464  │            (&freq.display, &freq.old_path, &freq.req_old, &freq.req_new);
   466  465  │        let old_lines: Option<Vec<&str>> = old_snap
-  467  466 ~│            .get[+(Path::new](old_path.as_str())[+)]
-  468  467 ~│            .or_else(|| old_snap.get[+(Path::new](path.as_str())[+)])
+  467  466 ~│            .get([+Path::new(]old_path.as_str()[+)])
+  468  467 ~│            .or_else(|| old_snap.get([+Path::new(]path.as_str()[+)]))
   469  468  │            .map(|c| c.lines().collect());
   470  469  │        let new_lines: Option<Vec<&str>> = new_snap
-  471  470 ~│            .get[+(Path::new](path.as_str())[+)]
-  472  471 ~│            .or_else(|| new_snap.get[+(Path::new](old_path.as_str())[+)])
+  471  470 ~│            .get([+Path::new(]path.as_str()[+)])
+  472  471 ~│            .or_else(|| new_snap.get([+Path::new(]old_path.as_str()[+)]))
   473  472  │            .map(|c| c.lines().collect());
   474  473  │        // Record an old-side line, firing on contradictory duplicates
   475  474  │        // (same number, different text — overlapping hunks may repeat a
@@ -9047,7 +9047,7 @@
   195  209  │        let head_commit = repo.raw().head_commit().ok();
   196  210  │        let head_tree = head_commit.as_ref().and_then(|c| c.tree().ok());
   197  211  │        head_tree.as_ref().and_then(|t| {
-  198  212 ~│            t.lookup_entry_by_path[-(Path::new](file_path)[-)]
+  198  212 ~│            t.lookup_entry_by_path([-Path::new(]file_path[-)])
   199  213  │                .ok()
   200  214  │                .flatten()
   201  215  │                .and_then(|e| {
