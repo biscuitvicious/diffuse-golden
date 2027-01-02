@@ -1,0 +1,412 @@
+=== calcus/java/Makefile ===
+@@ -12,9 +12,9 @@
+   12   12  │unit:
+   13   13  │\t$(GRADLE) --offline unitTest
+   14   14  │
+   15   15  │acceptance: build
+   16   16 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-2][+3] -- $(SCRIPT)
+   17   17  │
+   18   18  │test: unit acceptance
+   19   19  │
+   20   20  │clean:
+
+=== calcus/java/src/main/java/calcus/Main.java ===
+@@ -4,10 +4,10 @@
+    4    4  │import java.util.List;
+    5    5  │import java.util.Locale;
+    6    6  │
+    7    7  │/**
+    8    8 ~│ * Stage [-2][+3] command-line calculator [-with recursive-descent precedence][+introducing an explicit sealed AST],
+    9      -│ * parentheses, modulo, and 1-based byte-column diagnostics.
+         9 +│ * right-associative exponentiation, mathematical constants, and real builtins.
+   10   10  │ */
+   11   11  │public final class Main {
+   12   12  │    private static final double ZERO_EPSILON = 1e-12;
+   13   13  │    private static final int DEFAULT_PRECISION = 9;
+@@ -15,19 +15,34 @@
+   15   15  │    private Main() {}
+   16   16  │
+   17   17  │    enum TokenKind {
+   18   18  │        NUMBER,
+        19 +│        IDENT,
+   19   20  │        PLUS,
+   20   21  │        MINUS,
+   21   22  │        STAR,
+   22   23  │        SLASH,
+   23   24  │        PERCENT,
+        25 +│        CARET,
+   24   26  │        LPAREN,
+   25   27  │        RPAREN,
+        28 +│        COMMA,
+   26   29  │        EOF
+   27   30  │    }
+   28   31  │
+   29   32 ~│    record Token(TokenKind kind, int col, [+String lexeme, ]double value) {}
+        33 +│
+        34 +│    sealed interface Expr permits NumberExpr, ConstExpr, UnaryExpr, BinaryExpr, CallExpr {}
+        35 +│
+        36 +│    record NumberExpr(double value) implements Expr {}
+        37 +│
+        38 +│    record ConstExpr(String name, int col) implements Expr {}
+        39 +│
+        40 +│    record UnaryExpr(char op, Expr operand, int col) implements Expr {}
+        41 +│
+        42 +│    record BinaryExpr(char op, Expr left, Expr right, int col) implements Expr {}
+        43 +│
+        44 +│    record CallExpr(String name, List<Expr> args, int col) implements Expr {}
+   30   45  │
+   31   46  │    static final class CalcException extends RuntimeException {
+   32   47  │        private static final long serialVersionUID = 1L;
+   33   48  │        private final Integer col;
+@@ -65,14 +80,16 @@
+   65   80  │                case '-' -> TokenKind.MINUS;
+   66   81  │                case '*' -> TokenKind.STAR;
+   67   82  │                case '/' -> TokenKind.SLASH;
+   68   83  │                case '%' -> TokenKind.PERCENT;
+        84 +│                case '^' -> TokenKind.CARET;
+   69   85  │                case '(' -> TokenKind.LPAREN;
+   70   86  │                case ')' -> TokenKind.RPAREN;
+        87 +│                case ',' -> TokenKind.COMMA;
+   71   88  │                default -> null;
+   72   89  │            };
+   73   90  │            if (single != null) {
+   74   91 ~│                tokens.add(new Token(single, col, [+String.valueOf(ch), ]0.0));
+   75   92  │                i++;
+   76   93  │                continue;
+   77   94  │            }
+   78   95  │            if (Character.isDigit(ch) || ch == '.') {
+@@ -103,15 +120,24 @@
+  103  120  │                        i = expStart;
+  104  121  │                    }
+  105  122  │                }
+  106  123  │                String raw = input.substring(start, i);
+  107  124 ~│                tokens.add(new Token(TokenKind.NUMBER, col, [+raw, ]Double.parseDouble(raw)));
+       125 +│                continue;
+       126 +│            }
+       127 +│            if (Character.isLetter(ch) || ch == '_') {
+       128 +│                int start = i++;
+       129 +│                while (i < n && (Character.isLetterOrDigit(input.charAt(i)) || input.charAt(i) == '_')) {
+       130 +│                    i++;
+       131 +│                }
+       132 +│                String ident = input.substring(start, i);
+       133 +│                tokens.add(new Token(TokenKind.IDENT, col, ident, 0.0));
+  108  134  │                continue;
+  109  135  │            }
+  110  136  │            throw new CalcException("unexpected character '" + ch + "'", col);
+  111  137  │        }
+  112  138  │
+  113  139 ~│        tokens.add(new Token(TokenKind.EOF, n + 1, [+"", ]0.0));
+  114  140  │        return tokens;
+  115  141  │    }
+  116  142  │
+  117  143  │    private static final class Parser {
+@@ -129,99 +155,241 @@
+  129  155  │        private Token advance() {
+  130  156  │            return tokens.get(pos++);
+  131  157  │        }
+  132  158  │
+  133  159 ~│        [-double][+Expr] parse() {
+  134  160 ~│            [-double value][+Expr node] = parseExpr();
+  135  161  │            Token tok = peek();
+  136  162  │            if (tok.kind() != TokenKind.EOF) {
+  137  163  │                throw new CalcException("unexpected trailing token", tok.col());
+  138  164  │            }
+  139  165 ~│            return [-value][+node];
+  140  166  │        }
+  141  167  │
+  142  168 ~│        private [-double][+Expr] parseExpr() {
+  143  169 ~│            [-double][+Expr] left = parseTerm();
+  144  170 ~│            while ([-true][+peek().kind() == TokenKind.PLUS || peek().kind() == TokenKind.MINUS]) {
+  145      -│                TokenKind kind = peek().kind();
+  146      -│                if (kind == TokenKind.PLUS) {
+  147      -│                    advance();
+  148      -│                    left += parseTerm();
+  149      -│                } else if (kind == TokenKind.MINUS) {
+  150  171 ~│[-    ]                [+Token op = ]advance();
+  151  172 ~│[-    ]                left [--=][+= new BinaryExpr(op.lexeme().charAt(0), left,] parseTerm()[+, op.col())];
+  152      -│                } else {
+  153      -│                    break;
+  154      -│                }
+  155  173  │            }
+  156  174  │            return left;
+  157  175  │        }
+  158  176  │
+  159  177 ~│        private [-double][+Expr] parseTerm() {
+  160  178 ~│            [-double][+Expr] left = parseUnary();
+┌ 161  179 ~│            while ([-true) {][>peek().kind() == TokenKind.STAR]
+│ 162      -│[-                Token tok = ][<peek()][-;]
+│ 163      -│[-                if (tok][<.kind() == TokenKind.STAR][-) {]
+│ 164      -│                    advance();
+│ 165      -│                    left *= parseUnary();
+│ 166  180 ~│                [-} else if (tok][+|| peek()].kind() == TokenKind.SLASH[-) {]
+│ 167      -│                    advance();
+│ 168      -│                    double right = parseUnary();
+│ 169      -│                    if (right == 0.0) {
+│ 170      -│                        throw new CalcException("division by zero", tok.col());
+│ 171      -│                    }
+│ 172      -│                    left /= right;
+│ 173  181 ~│                [-} else if ][+|| peek]([-tok][+)].kind() == TokenKind.PERCENT) {
+│ 174  182 ~│[-    ]                [+Token op = ]advance();
+│ 175      -│                    double right = parseUnary();
+│ 176      -│                    if (right == 0.0) {
+│ 177      -│                        throw new CalcException("modulo by zero", tok.col());
+│ 178      -│                    }
+│ 179      -│                    left %= right;
+│ 180      -│                } else {
+│ 181      -│                    break;
+└ 182      -│                }
+       183 +│                left = new BinaryExpr(op.lexeme().charAt(0), left, parseUnary(), op.col());
+  183  184  │            }
+  184  185  │            return left;
+  185  186  │        }
+  186  187  │
+  187  188 ~│        private [-double][+Expr] parseUnary() {
+┌ 188      -│[-            Token tok = ][<peek()][-;]
+└ 189  189 ~│            if ([-tok][>peek()].kind() == TokenKind.PLUS[+ || peek().kind() == TokenKind.MINUS]) {
+  190  190 ~│                [+Token op = ]advance();
+       191 +│                return new UnaryExpr(op.lexeme().charAt(0), parseUnary(), op.col());
+       192 +│            }
+  191  193 ~│[-    ]            return parse[-Unary][+Power]();
+  192  194  │[-    ]        }
+       195 +│
+       196 +│        private Expr parsePower() {
+       197 +│            Expr base = parsePrimary();
+  193  198 ~│            if ([-tok][+peek()].kind() == TokenKind.[-MINUS][+CARET]) {
+  194  199 ~│                [+Token op = ]advance();
+       200 +│                // Right-associative and allows signed exponents such as `10 ^ -7`.
+  195  201 ~│                return [--][+new BinaryExpr('^', base, ]parseUnary()[+, op.col())];
+  196  202  │            }
+  197  203 ~│            return [-parsePrimary()][+base];
+  198  204  │        }
+  199  205  │
+  200  206 ~│        private [-double][+Expr] parsePrimary() {
+  201  207  │            Token tok = peek();
+  202  208  │            if (tok.kind() == TokenKind.NUMBER) {
+  203  209  │                advance();
+  204  210 ~│                return [+new NumberExpr(]tok.value()[+)];
+       211 +│            }
+       212 +│            if (tok.kind() == TokenKind.IDENT) {
+       213 +│                advance();
+       214 +│                if (peek().kind() == TokenKind.LPAREN) {
+       215 +│                    return parseCall(tok);
+       216 +│                }
+       217 +│                return new ConstExpr(tok.lexeme(), tok.col());
+  205  218  │            }
+  206  219  │            if (tok.kind() == TokenKind.LPAREN) {
+  207  220  │                Token open = advance();
+  208  221 ~│                [-double value][+Expr inner] = parseExpr();
+  209  222  │                if (peek().kind() != TokenKind.RPAREN) {
+  210  223  │                    throw new CalcException("expected closing ')'", open.col());
+  211  224  │                }
+  212  225  │                advance();
+  213  226 ~│                return [-value][+inner];
+  214  227  │            }
+  215  228  │            if (tok.kind() == TokenKind.EOF) {
+  216  229  │                throw new CalcException("unexpected end of expression", tok.col());
+  217  230  │            }
+  218  231  │            throw new CalcException("unexpected token", tok.col());
+       232 +│        }
+       233 +│
+       234 +│        private CallExpr parseCall(Token ident) {
+       235 +│            Token open = advance();
+       236 +│            List<Expr> args = new ArrayList<>();
+       237 +│            if (peek().kind() != TokenKind.RPAREN) {
+       238 +│                args.add(parseExpr());
+       239 +│                while (peek().kind() == TokenKind.COMMA) {
+       240 +│                    advance();
+       241 +│                    args.add(parseExpr());
+       242 +│                }
+       243 +│            }
+       244 +│            if (peek().kind() != TokenKind.RPAREN) {
+       245 +│                throw new CalcException("expected closing ')'", open.col());
+       246 +│            }
+       247 +│            advance();
+       248 +│            return new CallExpr(ident.lexeme(), args, ident.col());
+       249 +│        }
+       250 +│    }
+       251 +│
+       252 +│    /**
+       253 +│     * Evaluate an AST node to a real IEEE-754 value.
+       254 +│     *
+       255 +│     * @param node Parsed expression node.
+       256 +│     * @return Real evaluation result.
+       257 +│     */
+       258 +│    static double evalNode(Expr node) {
+       259 +│        return switch (node) {
+       260 +│            case NumberExpr n -> n.value();
+       261 +│            case ConstExpr c -> switch (c.name()) {
+       262 +│                case "pi" -> Math.PI;
+       263 +│                case "e" -> Math.E;
+       264 +│                case "tau" -> Math.PI * 2.0;
+       265 +│                default -> throw new CalcException("unknown identifier '" + c.name() + "'", c.col());
+       266 +│            };
+       267 +│            case UnaryExpr u -> u.op() == '-' ? -evalNode(u.operand()) : evalNode(u.operand());
+       268 +│            case BinaryExpr b -> evalBinary(b);
+       269 +│            case CallExpr call -> evalCall(call);
+       270 +│        };
+       271 +│    }
+       272 +│
+       273 +│    private static double evalBinary(BinaryExpr b) {
+       274 +│        double left = evalNode(b.left());
+       275 +│        double right = evalNode(b.right());
+       276 +│        return switch (b.op()) {
+       277 +│            case '+' -> left + right;
+       278 +│            case '-' -> left - right;
+       279 +│            case '*' -> left * right;
+       280 +│            case '/' -> {
+       281 +│                if (right == 0.0) {
+       282 +│                    throw new CalcException("division by zero", b.col());
+       283 +│                }
+       284 +│                yield left / right;
+       285 +│            }
+       286 +│            case '%' -> {
+       287 +│                if (right == 0.0) {
+       288 +│                    throw new CalcException("modulo by zero", b.col());
+       289 +│                }
+       290 +│                yield left % right;
+       291 +│            }
+       292 +│            case '^' -> realPow(left, right, b.col());
+       293 +│            default -> throw new CalcException("unknown operator '" + b.op() + "'", b.col());
+       294 +│        };
+       295 +│    }
+       296 +│
+       297 +│    private static double evalCall(CallExpr call) {
+       298 +│        List<Double> args = new ArrayList<>(call.args().size());
+       299 +│        for (Expr arg : call.args()) {
+       300 +│            args.add(evalNode(arg));
+       301 +│        }
+       302 +│        return switch (call.name()) {
+       303 +│            case "sqrt" -> {
+       304 +│                requireArity(call, args, 1);
+       305 +│                double x = args.get(0);
+       306 +│                if (x < 0.0) {
+       307 +│                    throw new CalcException("sqrt domain error: negative input", call.col());
+       308 +│                }
+       309 +│                yield Math.sqrt(x);
+       310 +│            }
+       311 +│            case "abs" -> {
+       312 +│                requireArity(call, args, 1);
+       313 +│                yield Math.abs(args.get(0));
+       314 +│            }
+       315 +│            case "floor" -> {
+       316 +│                requireArity(call, args, 1);
+       317 +│                yield Math.floor(args.get(0));
+       318 +│            }
+       319 +│            case "ceil" -> {
+       320 +│                requireArity(call, args, 1);
+       321 +│                yield Math.ceil(args.get(0));
+       322 +│            }
+       323 +│            case "round" -> {
+       324 +│                requireArity(call, args, 1);
+       325 +│                double x = args.get(0);
+       326 +│                yield Math.copySign(Math.floor(Math.abs(x) + 0.5), x);
+       327 +│            }
+       328 +│            case "ln" -> {
+       329 +│                requireArity(call, args, 1);
+       330 +│                double x = args.get(0);
+       331 +│                if (x <= 0.0) {
+       332 +│                    throw new CalcException("ln domain error: input must be positive", call.col());
+       333 +│                }
+       334 +│                yield Math.log(x);
+       335 +│            }
+       336 +│            case "log10" -> {
+       337 +│                requireArity(call, args, 1);
+       338 +│                double x = args.get(0);
+       339 +│                if (x <= 0.0) {
+       340 +│                    throw new CalcException("log10 domain error: input must be positive", call.col());
+       341 +│                }
+       342 +│                yield Math.log10(x);
+       343 +│            }
+       344 +│            case "exp" -> {
+       345 +│                requireArity(call, args, 1);
+       346 +│                yield Math.exp(args.get(0));
+       347 +│            }
+       348 +│            case "min" -> {
+       349 +│                requireArity(call, args, 2);
+       350 +│                yield Math.min(args.get(0), args.get(1));
+       351 +│            }
+       352 +│            case "max" -> {
+       353 +│                requireArity(call, args, 2);
+       354 +│                yield Math.max(args.get(0), args.get(1));
+       355 +│            }
+       356 +│            case "pow" -> {
+       357 +│                requireArity(call, args, 2);
+       358 +│                yield realPow(args.get(0), args.get(1), call.col());
+       359 +│            }
+       360 +│            default -> throw new CalcException(
+       361 +│                "unknown function '" + call.name() + "' (called with " + args.size() + " arg(s))",
+       362 +│                call.col()
+       363 +│            );
+       364 +│        };
+       365 +│    }
+       366 +│
+       367 +│    private static void requireArity(CallExpr call, List<Double> args, int expected) {
+       368 +│        if (args.size() != expected) {
+       369 +│            throw new CalcException(
+       370 +│                "function '" + call.name() + "' expects " + expected + " argument(s)",
+       371 +│                call.col()
+       372 +│            );
+       373 +│        }
+       374 +│    }
+       375 +│
+       376 +│    private static double realPow(double base, double exp, int col) {
+       377 +│        if (base == 0.0 && exp == 0.0) {
+       378 +│            return 1.0;
+       379 +│        }
+       380 +│        if (base == 0.0 && exp < 0.0) {
+       381 +│            throw new CalcException("pow domain error: zero to negative power", col);
+       382 +│        }
+       383 +│        if (base < 0.0 && Math.floor(exp) != exp) {
+       384 +│            throw new CalcException("pow domain error: negative base with non-integer exponent", col);
+  219  385  │        }
+       386 +│        return Math.pow(base, exp);
+  220  387  │    }
+  221  388  │
+  222  389  │    static double evaluate(String input) {
+┌ 223  390 ~│        [<double result][+Expr ast] = new Parser(tokenize(input)).parse();
+└      391 +│[+        ][>double result][+ = evalNode(ast);]
+  224  392  │        if (!Double.isFinite(result)) {
+  225  393  │            throw new CalcException("result is not finite");
+  226  394  │        }
+  227  395  │        return result;
+
+=== calcus/java/src/test/java/calcus/CalcusTest.java ===
+@@ -1,8 +1,8 @@
+    1    1  │package calcus;
+    2    2  │
+    3    3  │/**
+    4    4 ~│ * Complementary unit tests for Stage [-2][+3] calcus (Java).
+    5    5  │ */
+    6    6  │public final class CalcusTest {
+    7    7  │    private static int passed = 0;
+    8    8  │
+@@ -43,18 +43,28 @@
+   43   43  │        assertEq(3.5, Main.evaluate(" \\t 1.25\\r\\n + 2.25 "), "whitespace");
+   44   44  │        assertEq(1.5, Main.evaluate("1e0 + .5"), "exponent and leading dot");
+   45   45  │        assertEq(-2.0, Main.evaluate("--2 - +4"), "stacked unary signs");
+   46   46  │        assertEq(1.5, Main.evaluate("7.5 % 3"), "float modulo");
+        47 +│        assertEq(0.125, Main.evaluate("2 ^ -3"), "signed exponent");
+   47   48 ~│        assertEq([-14][+-8].0, Main.evaluate("[-2 + 3 * (1 + 3)"), "nested parens][+(-2) ^ 3"), "negative base integer exp]");
+        49 +│        assertEq(0.0, Main.evaluate("log10(1)"), "log10(1)");
+        50 +│        assertEq(1.0, Main.evaluate("exp(0)"), "exp(0)");
+   48   51  │
+   49   52  │        assertErr(() -> Main.evaluate("."), "error[col 1]: invalid number literal", "lone dot");
+   50   53  │        assertErr(() -> Main.evaluate("1 @"), "error[col 3]: unexpected character", "bad char span");
+   51   54  │        assertErr(() -> Main.evaluate("1 2"), "error[col 3]: unexpected trailing token", "trailing number");
+   52   55  │        assertErr(() -> Main.evaluate("(1 + 2"), "error[col 1]: expected closing ')'", "unclosed paren");
+        56 +│        assertErr(() -> Main.evaluate("sqrt(1"), "error[col 5]: expected closing ')'", "unclosed call");
+   53   57  │        assertErr(() -> Main.evaluate("1 + * 2"), "error[col 5]: unexpected token", "unexpected op span");
+   54   58  │        assertErr(() -> Main.evaluate(""), "error[col 1]: unexpected end of expression", "empty expression");
+   55   59  │        assertErr(() -> Main.evaluate("10 / 0"), "error[col 4]: division by zero", "div zero span");
+   56   60  │        assertErr(() -> Main.evaluate("10 % 0"), "error[col 4]: modulo by zero", "mod zero span");
+        61 +│        assertErr(() -> Main.evaluate("foo"), "error[col 1]: unknown identifier 'foo'", "unknown constant");
+        62 +│        assertErr(() -> Main.evaluate("sqrt()"), "expects 1 argument", "zero-arg call");
+        63 +│        assertErr(() -> Main.evaluate("sqrt(1, 2)"), "expects 1 argument", "unary arity");
+        64 +│        assertErr(() -> Main.evaluate("log10(0)"), "log10 domain error", "log10 zero");
+        65 +│        assertErr(() -> Main.evaluate("0 ^ -1"), "zero to negative power", "zero neg pow");
+        66 +│        assertErr(() -> Main.evaluate("(-2) ^ 0.5"), "negative base with non-integer exponent", "neg frac pow");
+   57   67  │        assertErr(() -> Main.evaluate("1e309 + 1e309"), "error: result is not finite", "overflow");
+   58   68  │
+   59   69  │        assertEq(2, Main.run(new String[0]), "missing arg exits 2");
+   60   70  │        assertEq(1, Main.run(new String[] {"1 + @"}), "invalid char exits 1");
+

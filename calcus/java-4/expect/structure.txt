@@ -1,0 +1,505 @@
+=== calcus/java/Makefile ===
+@@ -12,9 +12,9 @@
+   12   12  │unit:
+   13   13  │\t$(GRADLE) --offline unitTest
+   14   14  │
+   15   15  │acceptance: build
+   16   16 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-3][+4] -- $(SCRIPT)
+   17   17  │
+   18   18  │test: unit acceptance
+   19   19  │
+   20   20  │clean:
+
+=== calcus/java/src/main/java/calcus/Main.java ===
+@@ -4,19 +4,21 @@
+    4    4  │import java.util.List;
+    5    5  │import java.util.Locale;
+    6    6  │
+    7    7  │/**
+    8    8 ~│ * Stage [-3][+4] command-line calculator [-introducing an explicit sealed AST,][+replacing scalar doubles with an immutable]
+    9      -│ * right-associative exponentiation, mathematical constants, and real builtins.
+         9 +│ * {@link Complex} value model supporting imaginary literals and branch cuts.
+   10   10  │ */
+   11   11  │public final class Main {
+   12   12  │    private static final double ZERO_EPSILON = 1e-12;
+   13   13  │    private static final int DEFAULT_PRECISION = 9;
+        14 +│    private static final double LN_10 = Math.log(10.0);
+   14   15  │
+   15   16  │    private Main() {}
+   16   17  │
+   17   18  │    enum TokenKind {
+   18   19  │        NUMBER,
+        20 +│        IMAGINARY,
+   19   21  │        IDENT,
+   20   22  │        PLUS,
+   21   23  │        MINUS,
+   22   24  │        STAR,
+@@ -30,11 +32,153 @@
+   30   32  │    }
+   31   33  │
+   32   34  │    record Token(TokenKind kind, int col, String lexeme, double value) {}
+   33   35  │
+        36 +│    private static double normalizeZero(double value) {
+        37 +│        return value == 0.0 ? 0.0 : value;
+        38 +│    }
+        39 +│
+        40 +│    /**
+        41 +│     * Immutable IEEE-754 binary64 complex number with principal branch ops.
+        42 +│     */
+        43 +│    record Complex(double re, double im) {
+        44 +│        static Complex real(double re) {
+        45 +│            return new Complex(normalizeZero(re), 0.0);
+        46 +│        }
+        47 +│
+        48 +│        static Complex imag(double im) {
+        49 +│            return new Complex(0.0, normalizeZero(im));
+        50 +│        }
+        51 +│
+        52 +│        Complex add(Complex other) {
+        53 +│            return new Complex(re + other.re, im + other.im);
+        54 +│        }
+        55 +│
+        56 +│        Complex sub(Complex other) {
+        57 +│            return new Complex(re - other.re, im - other.im);
+        58 +│        }
+        59 +│
+        60 +│        Complex neg() {
+        61 +│            return new Complex(-re, -im);
+        62 +│        }
+        63 +│
+        64 +│        Complex mul(Complex other) {
+        65 +│            return new Complex(re * other.re - im * other.im, re * other.im + im * other.re);
+        66 +│        }
+        67 +│
+        68 +│        /** Overflow-safe complex division using Smith's scaling formula. */
+        69 +│        Complex div(Complex other, int col) {
+        70 +│            if (other.re == 0.0 && other.im == 0.0) {
+        71 +│                throw new CalcException("division by zero", col);
+        72 +│            }
+        73 +│            double a = re;
+        74 +│            double b = im;
+        75 +│            double c = other.re;
+        76 +│            double d = other.im;
+        77 +│            if (Math.abs(c) >= Math.abs(d)) {
+        78 +│                double r = d / c;
+        79 +│                double den = c + d * r;
+        80 +│                return new Complex((a + b * r) / den, (b - a * r) / den);
+        81 +│            }
+        82 +│            double r = c / d;
+        83 +│            double den = d + c * r;
+        84 +│            return new Complex((a * r + b) / den, (b * r - a) / den);
+        85 +│        }
+        86 +│
+        87 +│        Complex conj() {
+        88 +│            return new Complex(re, -im);
+        89 +│        }
+        90 +│
+        91 +│        double modulus() {
+        92 +│            return Math.hypot(re, im);
+        93 +│        }
+        94 +│
+        95 +│        double arg() {
+        96 +│            return Math.atan2(normalizeZero(im), normalizeZero(re));
+        97 +│        }
+        98 +│
+        99 +│        boolean isFinite() {
+       100 +│            return Double.isFinite(re) && Double.isFinite(im);
+       101 +│        }
+       102 +│
+       103 +│        boolean isReal() {
+       104 +│            return Math.abs(im) < ZERO_EPSILON;
+       105 +│        }
+       106 +│
+       107 +│        double requireReal(String context, int col) {
+       108 +│            if (!isReal()) {
+       109 +│                throw new CalcException(context + " requires real operand(s)", col);
+       110 +│            }
+       111 +│            return normalizeZero(re);
+       112 +│        }
+       113 +│
+       114 +│        Complex sqrt() {
+       115 +│            double r0 = normalizeZero(re);
+       116 +│            double i0 = normalizeZero(im);
+       117 +│            if (r0 == 0.0 && i0 == 0.0) {
+       118 +│                return real(0.0);
+       119 +│            }
+       120 +│            double r = Math.hypot(r0, i0);
+       121 +│            if (r0 >= 0.0) {
+       122 +│                double u = Math.sqrt((r + r0) * 0.5);
+       123 +│                return new Complex(u, normalizeZero(i0 / (2.0 * u)));
+       124 +│            }
+       125 +│            double v = Math.sqrt((r - r0) * 0.5);
+       126 +│            if (i0 < 0.0) {
+       127 +│                v = -v;
+       128 +│            }
+       129 +│            return new Complex(Math.abs(i0 / (2.0 * v)), v);
+       130 +│        }
+       131 +│
+       132 +│        Complex exp() {
+       133 +│            double scale = Math.exp(re);
+       134 +│            return new Complex(scale * Math.cos(im), scale * Math.sin(im));
+       135 +│        }
+       136 +│
+       137 +│        Complex ln(int col) {
+       138 +│            double r0 = normalizeZero(re);
+       139 +│            double i0 = normalizeZero(im);
+       140 +│            double r = Math.hypot(r0, i0);
+       141 +│            if (r == 0.0) {
+       142 +│                throw new CalcException("ln domain error: logarithm of zero", col);
+       143 +│            }
+       144 +│            return new Complex(Math.log(r), Math.atan2(i0, r0));
+       145 +│        }
+       146 +│
+       147 +│        Complex log10(int col) {
+       148 +│            Complex l = ln(col);
+       149 +│            return new Complex(l.re / LN_10, l.im / LN_10);
+       150 +│        }
+       151 +│
+       152 +│        Complex pow(Complex exp, int col) {
+       153 +│            boolean baseZero = re == 0.0 && im == 0.0;
+       154 +│            boolean expZero = exp.re == 0.0 && exp.im == 0.0;
+       155 +│            if (baseZero) {
+       156 +│                if (expZero) {
+       157 +│                    return real(1.0);
+       158 +│                }
+       159 +│                if (exp.re < 0.0 || (exp.re == 0.0 && exp.im != 0.0)) {
+       160 +│                    throw new CalcException(
+       161 +│                        "pow domain error: zero raised to non-positive or imaginary power",
+       162 +│                        col
+       163 +│                    );
+       164 +│                }
+       165 +│                return real(0.0);
+       166 +│            }
+       167 +│            if (isReal() && exp.isReal()) {
+       168 +│                double b = normalizeZero(re);
+       169 +│                double e = normalizeZero(exp.re);
+       170 +│                if (b > 0.0 || Math.floor(e) == e) {
+       171 +│                    return real(Math.pow(b, e));
+       172 +│                }
+       173 +│            }
+       174 +│            return ln(col).mul(exp).exp();
+       175 +│        }
+       176 +│    }
+       177 +│
+   34  178  │    sealed interface Expr permits NumberExpr, ConstExpr, UnaryExpr, BinaryExpr, CallExpr {}
+   35  179  │
+   36  180 ~│    record NumberExpr([-double][+Complex] value) implements Expr {}
+   37  181  │
+   38  182  │    record ConstExpr(String name, int col) implements Expr {}
+   39  183  │
+   40  184  │    record UnaryExpr(char op, Expr operand, int col) implements Expr {}
+@@ -120,9 +264,17 @@
+  120  264  │                        i = expStart;
+  121  265  │                    }
+  122  266  │                }
+  123  267  │                String raw = input.substring(start, i);
+       268 +│                boolean isImag = i < n
+       269 +│                    && input.charAt(i) == 'i'
+       270 +│                    && (i + 1 >= n || !(Character.isLetterOrDigit(input.charAt(i + 1)) || input.charAt(i + 1) == '_'));
+       271 +│                if (isImag) {
+       272 +│                    tokens.add(new Token(TokenKind.IMAGINARY, col, raw + "i", Double.parseDouble(raw)));
+       273 +│                    i++;
+       274 +│                } else {
+  124  275  │[+    ]                tokens.add(new Token(TokenKind.NUMBER, col, raw, Double.parseDouble(raw)));
+       276 +│                }
+  125  277  │                continue;
+  126  278  │            }
+  127  279  │            if (Character.isLetter(ch) || ch == '_') {
+  128  280  │                int start = i++;
+@@ -206,10 +358,14 @@
+  206  358  │        private Expr parsePrimary() {
+  207  359  │            Token tok = peek();
+  208  360  │            if (tok.kind() == TokenKind.NUMBER) {
+  209  361  │                advance();
+  210  362 ~│                return new NumberExpr[+(Complex.real](tok.value())[+)];
+  211  363  │            }
+       364 +│            if (tok.kind() == TokenKind.IMAGINARY) {
+       365 +│                advance();
+       366 +│                return new NumberExpr(Complex.imag(tok.value()));
+       367 +│            }
+  212  368  │            if (tok.kind() == TokenKind.IDENT) {
+  213  369  │                advance();
+  214  370  │                if (peek().kind() == TokenKind.LPAREN) {
+  215  371  │                    return parseCall(tok);
+@@ -249,148 +405,143 @@
+  249  405  │        }
+  250  406  │    }
+  251  407  │
+  252  408  │    /**
+  253  409 ~│     * Evaluate an AST node to a [-real][+complex] IEEE-754 value.
+  254  410  │     *
+  255  411  │     * @param node Parsed expression node.
+  256  412 ~│     * @return [-Real][+Complex] evaluation result.
+  257  413  │     */
+  258  414 ~│    static [-double][+Complex] evalNode(Expr node) {
+  259  415  │        return switch (node) {
+  260  416  │            case NumberExpr n -> n.value();
+  261  417  │            case ConstExpr c -> switch (c.name()) {
+  262  418 ~│                case "pi" -> [+Complex.real(]Math.PI[+)];
+  263  419 ~│                case "e" -> [+Complex.real(]Math.E[+)];
+  264  420 ~│                case "tau" -> [+Complex.real(]Math.PI * 2.0[+)];
+       421 +│                case "i" -> Complex.imag(1.0);
+  265  422  │                default -> throw new CalcException("unknown identifier '" + c.name() + "'", c.col());
+  266  423  │            };
+  267  424 ~│            case UnaryExpr u -> u.op() == '-' ? [--]evalNode(u.operand())[+.neg()] : evalNode(u.operand());
+  268  425  │            case BinaryExpr b -> evalBinary(b);
+  269  426  │            case CallExpr call -> evalCall(call);
+  270  427  │        };
+  271  428  │    }
+  272  429  │
+  273  430 ~│    private static [-double][+Complex] evalBinary(BinaryExpr b) {
+  274  431 ~│        [-double][+Complex] left = evalNode(b.left());
+  275  432 ~│        [-double][+Complex] right = evalNode(b.right());
+  276  433  │        return switch (b.op()) {
+  277  434 ~│            case '+' -> left[- + ][+.add(]right[+)];
+  278  435 ~│            case '-' -> left[- - ][+.sub(]right[+)];
+  279  436 ~│            case '*' -> left[- * ][+.mul(]right[+)];
+┌ 280  437 ~│            case '/' -> [-{][>left][+.div][>(right, b.col());]
+│ 281      -│[-                if ][<(right][- == 0.0) {]
+│ 282      -│[-                    throw new CalcException("division by zero"][<, b.col());]
+│ 283      -│                }
+│ 284      -│[-                yield ][<left][- / right;]
+└ 285      -│            }
+  286  438  │            case '%' -> {
+       439 +│                double l = left.requireReal("operator '%'", b.col());
+       440 +│                double r = right.requireReal("operator '%'", b.col());
+  287  441 ~│                if ([-right][+r] == 0.0) {
+  288  442  │                    throw new CalcException("modulo by zero", b.col());
+  289  443  │                }
+  290  444 ~│                yield [-left % right][+Complex.real(l % r)];
+  291  445  │            }
+  292  446 ~│            case '^' -> [-realPow(]left[-, ][+.pow(]right, b.col());
+  293  447  │            default -> throw new CalcException("unknown operator '" + b.op() + "'", b.col());
+  294  448  │        };
+  295  449  │    }
+  296  450  │
+  297  451 ~│    private static [-double][+Complex] evalCall(CallExpr call) {
+  298  452 ~│        List<[-Double][+Complex]> args = new ArrayList<>(call.args().size());
+  299  453  │        for (Expr arg : call.args()) {
+  300  454  │            args.add(evalNode(arg));
+  301  455  │        }
+  302  456  │        return switch (call.name()) {
+  303  457  │            case "sqrt" -> {
+  304  458  │                requireArity(call, args, 1);
+  305      -│                double x = args.get(0);
+  306      -│                if (x < 0.0) {
+  307      -│                    throw new CalcException("sqrt domain error: negative input", call.col());
+  308      -│                }
+  309  459 ~│                yield [-Math][+args.get(0)].sqrt([-x]);
+  310  460  │            }
+  311  461  │            case "abs" -> {
+  312  462  │                requireArity(call, args, 1);
+  313  463 ~│                yield [-Math.abs][+Complex.real](args.get(0[+).modulus(]));
+  314  464  │            }
+  315  465 ~│            case "[-floor][+conj]" -> {
+  316  466  │                requireArity(call, args, 1);
+  317  467 ~│                yield [-Math.floor(]args.get(0)[+.conj(]);
+  318  468  │            }
+  319  469 ~│            case "[-ceil][+re]" -> {
+  320  470  │                requireArity(call, args, 1);
+  321  471 ~│                yield [-Math.ceil][+Complex.real](args.get(0[+).re(]));
+  322  472  │            }
+  323  473 ~│            case "[-round][+im]" -> {
+  324  474  │                requireArity(call, args, 1);
+  325  475 ~│                [-double x = ][+yield Complex.real(]args.get(0)[+.im())];
+  326      -│                yield Math.copySign(Math.floor(Math.abs(x) + 0.5), x);
+  327  476  │            }
+  328  477 ~│            case "[-ln][+arg]" -> {
+  329  478  │                requireArity(call, args, 1);
+  330      -│                double x = args.get(0);
+  331      -│                if (x <= 0.0) {
+  332      -│                    throw new CalcException("ln domain error: input must be positive", call.col());
+  333      -│                }
+  334      -│                yield Math.log(x);
+  335      -│            }
+  336      -│            case "log10" -> {
+  337      -│                requireArity(call, args, 1);
+  338  479 ~│                [-double x = ][+yield Complex.real(]args.get(0)[+.arg())];
+  339      -│                if (x <= 0.0) {
+  340      -│                    throw new CalcException("log10 domain error: input must be positive", call.col());
+  341      -│                }
+  342      -│                yield Math.log10(x);
+  343  480  │            }
+  344  481  │            case "exp" -> {
+  345  482  │                requireArity(call, args, 1);
+  346  483 ~│                yield [-Math.exp(]args.get(0)[+.exp(]);
+       484 +│            }
+       485 +│            case "ln" -> {
+       486 +│                requireArity(call, args, 1);
+       487 +│                yield args.get(0).ln(call.col());
+       488 +│            }
+       489 +│            case "log10" -> {
+       490 +│                requireArity(call, args, 1);
+       491 +│                yield args.get(0).log10(call.col());
+       492 +│            }
+       493 +│            case "floor" -> {
+       494 +│                requireArity(call, args, 1);
+       495 +│                yield Complex.real(Math.floor(args.get(0).requireReal("floor", call.col())));
+       496 +│            }
+       497 +│            case "ceil" -> {
+       498 +│                requireArity(call, args, 1);
+       499 +│                yield Complex.real(Math.ceil(args.get(0).requireReal("ceil", call.col())));
+       500 +│            }
+       501 +│            case "round" -> {
+       502 +│                requireArity(call, args, 1);
+       503 +│                double x = args.get(0).requireReal("round", call.col());
+       504 +│                yield Complex.real(Math.copySign(Math.floor(Math.abs(x) + 0.5), x));
+  347  505  │            }
+  348  506  │            case "min" -> {
+  349  507  │                requireArity(call, args, 2);
+┌ 350  508 ~│                yield [+Complex.real(]Math.min([<args.get(0)][-, ][<args.get(1));]
+│      509 +│[+                    ][>args.get(0)][+.requireReal("min", call.col()),]
+│      510 +│[+                    ][>args.get(1][+).requireReal("min", call.col())]
+└      511 +│[+                ][>));]
+  351  512  │            }
+  352  513  │            case "max" -> {
+  353  514  │                requireArity(call, args, 2);
+┌ 354  515 ~│                yield [+Complex.real(]Math.max([<args.get(0)][-, ][<args.get(1));]
+│      516 +│[+                    ][>args.get(0)][+.requireReal("max", call.col()),]
+│      517 +│[+                    ][>args.get(1][+).requireReal("max", call.col())]
+└      518 +│[+                ][>));]
+  355  519  │            }
+  356  520  │            case "pow" -> {
+  357  521  │                requireArity(call, args, 2);
+  358  522 ~│                yield [-realPow(]args.get(0)[-, ][+.pow(]args.get(1), call.col());
+  359  523  │            }
+  360  524  │            default -> throw new CalcException(
+  361  525  │                "unknown function '" + call.name() + "' (called with " + args.size() + " arg(s))",
+  362  526  │                call.col()
+  363  527  │            );
+  364  528  │        };
+  365  529  │    }
+  366  530  │
+  367  531 ~│    private static void requireArity(CallExpr call, List<[-Double][+Complex]> args, int expected) {
+  368  532  │        if (args.size() != expected) {
+  369  533  │            throw new CalcException(
+  370  534  │                "function '" + call.name() + "' expects " + expected + " argument(s)",
+  371  535  │                call.col()
+  372  536  │            );
+  373      -│        }
+  374      -│    }
+  375      -│
+  376      -│    private static double realPow(double base, double exp, int col) {
+  377      -│        if (base == 0.0 && exp == 0.0) {
+  378      -│            return 1.0;
+  379      -│        }
+  380      -│        if (base == 0.0 && exp < 0.0) {
+  381      -│            throw new CalcException("pow domain error: zero to negative power", col);
+  382      -│        }
+  383      -│        if (base < 0.0 && Math.floor(exp) != exp) {
+  384      -│            throw new CalcException("pow domain error: negative base with non-integer exponent", col);
+  385  537  │        }
+  386      -│        return Math.pow(base, exp);
+  387  538  │    }
+  388  539  │
+  389  540 ~│    static [-double][+Complex] evaluate(String input) {
+  390  541  │        Expr ast = new Parser(tokenize(input)).parse();
+  391  542 ~│        [-double][+Complex] result = evalNode(ast);
+  392  543 ~│        if (![-Double.isFinite(]result[+.isFinite(])) {
+  393  544  │            throw new CalcException("result is not finite");
+  394  545  │        }
+  395  546  │        return result;
+  396  547  │    }
+@@ -445,8 +596,32 @@
+  445  596  │        exp = nz == exp.length() ? "0" : exp.substring(nz);
+  446  597  │        return mantissa + "e" + sign + exp;
+  447  598  │    }
+  448  599  │
+       600 +│    static String formatComplex(Complex value, int precision) {
+       601 +│        if (!value.isFinite()) {
+       602 +│            throw new CalcException("result is not finite");
+       603 +│        }
+       604 +│        double re = snapZero(value.re());
+       605 +│        double im = snapZero(value.im());
+       606 +│        if (im == 0.0) {
+       607 +│            return formatReal(re, precision);
+       608 +│        }
+       609 +│        if (re == 0.0) {
+       610 +│            if (Math.abs(im - 1.0) < ZERO_EPSILON) {
+       611 +│                return "i";
+       612 +│            }
+       613 +│            if (Math.abs(im + 1.0) < ZERO_EPSILON) {
+       614 +│                return "-i";
+       615 +│            }
+       616 +│            return formatReal(im, precision) + "i";
+       617 +│        }
+       618 +│        String sign = im > 0.0 ? "+" : "-";
+       619 +│        double absIm = Math.abs(im);
+       620 +│        String mag = Math.abs(absIm - 1.0) < ZERO_EPSILON ? "i" : formatReal(absIm, precision) + "i";
+       621 +│        return formatReal(re, precision) + " " + sign + " " + mag;
+       622 +│    }
+       623 +│
+  449  624  │    static int run(String[] args) {
+  450  625  │        List<String> exprParts = new ArrayList<>();
+  451  626  │        boolean endOfOptions = false;
+  452  627  │        for (String arg : args) {
+@@ -461,10 +636,10 @@
+  461  636  │            return 2;
+  462  637  │        }
+  463  638  │        String expr = String.join(" ", exprParts);
+  464  639  │        try {
+  465  640 ~│            [-double][+Complex] value = evaluate(expr);
+  466  641 ~│            System.out.println(format[-Real][+Complex](value, DEFAULT_PRECISION));
+  467  642  │            return 0;
+  468  643  │        } catch (CalcException e) {
+  469  644  │            System.err.println(e.format());
+  470  645  │            return 1;
+
+=== calcus/java/src/test/java/calcus/CalcusTest.java ===
+@@ -1,8 +1,8 @@
+    1    1  │package calcus;
+    2    2  │
+    3    3  │/**
+    4    4 ~│ * Complementary unit tests for Stage [-3][+4] calcus (Java).
+    5    5  │ */
+    6    6  │public final class CalcusTest {
+    7    7  │    private static int passed = 0;
+    8    8  │
+@@ -38,17 +38,26 @@
+   38   38  │        assertEq("2.5e-7", Main.formatReal(2.5e-7, 9), "scientific small");
+   39   39  │        assertEq("10000000000", Main.formatReal(1e10, 0), "no decimal point");
+   40   40  │        assertErr(() -> Main.formatReal(Double.POSITIVE_INFINITY, 9), "error: result is not finite", "format INF");
+   41   41  │        assertErr(() -> Main.formatReal(Double.NaN, 9), "error: result is not finite", "format NaN");
+        42 +│        assertErr(() -> Main.formatComplex(new Main.Complex(1.0, Double.POSITIVE_INFINITY), 9), "error: result is not finite", "format complex INF");
+   42   43  │
+        44 +│        assertEq("i", Main.formatComplex(Main.Complex.imag(1.0), 9), "unit imag");
+        45 +│        assertEq("-i", Main.formatComplex(Main.Complex.imag(-1.0), 9), "neg unit imag");
+        46 +│        assertEq("2.5i", Main.formatComplex(Main.Complex.imag(2.5), 9), "scaled imag");
+        47 +│        assertEq("1 + i", Main.formatComplex(new Main.Complex(1.0, 1.0), 9), "mixed +i");
+        48 +│        assertEq("1 - 3i", Main.formatComplex(new Main.Complex(1.0, -3.0), 9), "mixed -3i");
+   43   49 ~│        assertEq([-3.5, ][+"0.2 + 0.4i", Main.formatComplex(]Main.evaluate("[- \\t 1.25\\r\\n + 2.25 "), "whitespace][+1 / (1 - 2i)"), 9), "smith div |c|<|d|]");
+   44   50 ~│        assertEq([-1.5, ][+"0.3 - 0.1i", Main.formatComplex(]Main.evaluate("[-1e0 + .5"), "exponent and leading dot][+1 / (3 + i)"), 9), "smith div |c|>=|d|]");
+   45   51 ~│        assertEq([--2.0, ][+"0", Main.formatComplex(]Main.evaluate("[---2 - +4"), "stacked unary signs][+sqrt(0)"), 9), "sqrt(0)]");
+        52 +│        assertEq("1 - 2i", Main.formatComplex(Main.evaluate("sqrt(-3 - 4i)"), 9), "sqrt lower half-plane");
+   46   53 ~│        assertEq([-1.5, ][+"2i", Main.formatComplex(]Main.evaluate("[-7.5 % 3"), "float modulo][+sqrt(-4)"), 9), "sqrt(-4)]");
+   47   54 ~│        assertEq([-0.125, ][+"0", Main.formatComplex(]Main.evaluate("[-2 ^ -3"), "signed exponent][+0 ^ 3"), 9), "0^3]");
+   48   55 ~│        assertEq([--8.0, ][+"0.207879576", Main.formatComplex(]Main.evaluate("[-(-2) ^ 3"), "negative base integer exp][+i ^ i"), 9), "i^i]");
+   49   56 ~│        assertEq([-0.0][+"0"], Main.[+formatComplex(Main.]evaluate("log10(1)"[+), 9]), "log10(1)");
+   50   57 ~│        assertEq([-1.0][+"1"], Main.[+formatComplex(Main.]evaluate("exp(0)"[+), 9]), "exp(0)");
+        58 +│        assertEq("1.5", Main.formatComplex(Main.evaluate("7.5 % 3"), 9), "float modulo");
+        59 +│        assertEq("1", Main.formatComplex(Main.evaluate("im(1 + 2.5e0i) - 1.5"), 9), "scientific imag literal");
+   51   60  │
+   52   61  │        assertErr(() -> Main.evaluate("."), "error[col 1]: invalid number literal", "lone dot");
+   53   62  │        assertErr(() -> Main.evaluate("1 @"), "error[col 3]: unexpected character", "bad char span");
+   54   63  │        assertErr(() -> Main.evaluate("1 2"), "error[col 3]: unexpected trailing token", "trailing number");
+@@ -58,13 +67,18 @@
+   58   67  │        assertErr(() -> Main.evaluate(""), "error[col 1]: unexpected end of expression", "empty expression");
+   59   68  │        assertErr(() -> Main.evaluate("10 / 0"), "error[col 4]: division by zero", "div zero span");
+   60   69  │        assertErr(() -> Main.evaluate("10 % 0"), "error[col 4]: modulo by zero", "mod zero span");
+   61   70  │        assertErr(() -> Main.evaluate("foo"), "error[col 1]: unknown identifier 'foo'", "unknown constant");
+   62      -│        assertErr(() -> Main.evaluate("sqrt()"), "expects 1 argument", "zero-arg call");
+   63   71  │        assertErr(() -> Main.evaluate("sqrt(1, 2)"), "expects 1 argument", "unary arity");
+        72 +│        assertErr(() -> Main.evaluate("min(1)"), "expects 2 argument", "binary arity");
+        73 +│        assertErr(() -> Main.evaluate("ln(0)"), "logarithm of zero", "ln(0)");
+   64   74 ~│        assertErr(() -> Main.evaluate("log10(0)"), "[-log10 domain error", "log10 zero][+logarithm of zero", "log10(0)]");
+   65   75 ~│        assertErr(() -> Main.evaluate("0 ^ -1"), "zero [-to negative power", "zero neg pow][+raised to non-positive", "0^-1]");
+        76 +│        assertErr(() -> Main.evaluate("0 ^ i"), "zero raised to non-positive or imaginary", "0^i");
+        77 +│        assertErr(() -> Main.evaluate("ceil(i)"), "ceil requires real operand", "ceil(i)");
+        78 +│        assertErr(() -> Main.evaluate("round(i)"), "round requires real operand", "round(i)");
+        79 +│        assertErr(() -> Main.evaluate("min(i, 1)"), "min requires real operand", "min(i,1)");
+   66   80 ~│        assertErr(() -> Main.evaluate("[+max]([--2) ^ 0.5"), "negative base with non-integer exponent", "neg frac pow][+1, i)"), "max requires real operand", "max(1,i)]");
+   67   81  │        assertErr(() -> Main.evaluate("1e309 + 1e309"), "error: result is not finite", "overflow");
+   68   82  │
+   69   83  │        assertEq(2, Main.run(new String[0]), "missing arg exits 2");
+   70   84  │        assertEq(1, Main.run(new String[] {"1 + @"}), "invalid char exits 1");
+

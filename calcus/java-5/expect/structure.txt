@@ -1,0 +1,1755 @@
+=== README.md ===
+@@ -5,9 +5,9 @@
+    5    5  │## Subprojects
+    6    6  │
+    7    7  │| Directory | Domain | Stack |
+    8    8  │| :--- | :--- | :--- |
+    9    9 ~│| `calcus/` | Command-line arithmetic expression calculator | C11, C++20, Go, Python 3.12, TypeScript, JavaScript, Perl v5.40, PHP 8.3[+, Java 25] |
+   10   10  │| `web/meridian/` | **Meridian Observatory** static skywatching almanac | HTML5, CSS3, XML (SVG, Atom 1.0, Sitemap) |
+   11   11  │| `web/solstice/html/` | **Solstice** single-page solar clock & daylight calculator | HTML5 with inline CSS, JS, JSON, ES module, event handlers, and SVG assets |
+   12   12  │| `web/solstice/astro/` | **Solar Dial Islands** multi-framework clock dial | Astro, Vue 3, Svelte 5, Markdown (YAML/TOML frontmatter), YAML |
+   13   13  │| `web/solstice/scss/` | **Solstice Stylesheets** preprocessor showcase | SCSS, Less, HTML5 |
+
+=== calcus/java/Makefile ===
+@@ -12,9 +12,9 @@
+   12   12  │unit:
+   13   13  │\t$(GRADLE) --offline unitTest
+   14   14  │
+   15   15  │acceptance: build
+   16   16 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-4][+5] -- $(SCRIPT)
+   17   17  │
+   18   18  │test: unit acceptance
+   19   19  │
+   20   20  │clean:
+
+=== calcus/java/README.md ===
+@@ -1,12 +1,20 @@
+    1    1  │# calcus (Java)
+    2    2  │
+    3    3  │Pure Java 25 LTS implementation of `calcus` built with Gradle Kotlin DSL and zero external runtime dependencies.
+    4    4  │
+         5 +│## Layout
+         6 +│
+         7 +│- `calcus`: POSIX launcher invoking `java -cp build/classes/java/main calcus.Main`
+         8 +│- `src/main/java/calcus/`: `CalcException`, `Complex`, `TokenKind`, `Token`, `Lexer`, `Expr`, `Parser`, `Evaluator`, `Formatter`, `Cli`, `Main`
+         9 +│- `src/test/java/calcus/CalcusTest.java`: complementary unit tests
+        10 +│
+    5   11  │## Usage
+    6   12  │
+    7   13  │```sh
+    8   14  │./calcus "1 + 2"
+        15 +│./calcus --deg "sin(30)"
+        16 +│./calcus --json --precision 4 "3 + 4i"
+    9   17  │./calcus -- -5 + 8
+   10   18  │```
+   11   19  │
+   12   20  │## Verification
+
+=== calcus/java/src/main/java/calcus/Main.java ===
+@@ -1,652 +1,12 @@
+    1    1  │package calcus;
+    2    2  │
+    3      -│import java.util.ArrayList;
+    4      -│import java.util.List;
+    5      -│import java.util.Locale;
+    6      -│
+    7    3  │/**
+    8      -│ * Stage 4 command-line calculator replacing scalar doubles with an immutable
+    9      -│ * {@link Complex} value model supporting imaginary literals and branch cuts.
+         4 +│ * Thin CLI entry point delegating to {@link Cli}.
+   10    5  │ */
+   11    6  │public final class Main {
+   12      -│    private static final double ZERO_EPSILON = 1e-12;
+   13      -│    private static final int DEFAULT_PRECISION = 9;
+   14      -│    private static final double LN_10 = Math.log(10.0);
+   15      -│
+   16    7  │    private Main() {}
+   17      -│
+   18      -│    enum TokenKind {
+   19      -│        NUMBER,
+   20      -│        IMAGINARY,
+   21      -│        IDENT,
+   22      -│        PLUS,
+   23      -│        MINUS,
+   24      -│        STAR,
+   25      -│        SLASH,
+   26      -│        PERCENT,
+   27      -│        CARET,
+   28      -│        LPAREN,
+   29      -│        RPAREN,
+   30      -│        COMMA,
+   31      -│        EOF
+   32      -│    }
+   33      -│
+   34      -│    record Token(TokenKind kind, int col, String lexeme, double value) {}
+   35      -│
+   36      -│    private static double normalizeZero(double value) {
+   37      -│        return value == 0.0 ? 0.0 : value;
+   38      -│    }
+   39      -│
+   40      -│    /**
+   41      -│     * Immutable IEEE-754 binary64 complex number with principal branch ops.
+   42      -│     */
+   43      -│    record Complex(double re, double im) {
+   44      -│        static Complex real(double re) {
+   45      -│            return new Complex(normalizeZero(re), 0.0);
+   46      -│        }
+   47      -│
+   48      -│        static Complex imag(double im) {
+   49      -│            return new Complex(0.0, normalizeZero(im));
+   50      -│        }
+   51      -│
+   52      -│        Complex add(Complex other) {
+   53      -│            return new Complex(re + other.re, im + other.im);
+   54      -│        }
+   55      -│
+   56      -│        Complex sub(Complex other) {
+   57      -│            return new Complex(re - other.re, im - other.im);
+   58      -│        }
+   59      -│
+   60      -│        Complex neg() {
+   61      -│            return new Complex(-re, -im);
+   62      -│        }
+   63      -│
+   64      -│        Complex mul(Complex other) {
+   65      -│            return new Complex(re * other.re - im * other.im, re * other.im + im * other.re);
+   66      -│        }
+   67      -│
+   68      -│        /** Overflow-safe complex division using Smith's scaling formula. */
+   69      -│        Complex div(Complex other, int col) {
+   70      -│            if (other.re == 0.0 && other.im == 0.0) {
+   71      -│                throw new CalcException("division by zero", col);
+   72      -│            }
+   73      -│            double a = re;
+   74      -│            double b = im;
+   75      -│            double c = other.re;
+   76      -│            double d = other.im;
+   77      -│            if (Math.abs(c) >= Math.abs(d)) {
+   78      -│                double r = d / c;
+   79      -│                double den = c + d * r;
+   80      -│                return new Complex((a + b * r) / den, (b - a * r) / den);
+   81      -│            }
+   82      -│            double r = c / d;
+   83      -│            double den = d + c * r;
+   84      -│            return new Complex((a * r + b) / den, (b * r - a) / den);
+   85      -│        }
+   86      -│
+   87      -│        Complex conj() {
+   88      -│            return new Complex(re, -im);
+   89      -│        }
+   90      -│
+   91      -│        double modulus() {
+   92      -│            return Math.hypot(re, im);
+   93      -│        }
+   94      -│
+   95      -│        double arg() {
+   96      -│            return Math.atan2(normalizeZero(im), normalizeZero(re));
+   97      -│        }
+   98      -│
+   99      -│        boolean isFinite() {
+  100      -│            return Double.isFinite(re) && Double.isFinite(im);
+  101      -│        }
+  102      -│
+  103      -│        boolean isReal() {
+  104      -│            return Math.abs(im) < ZERO_EPSILON;
+  105      -│        }
+  106      -│
+  107      -│        double requireReal(String context, int col) {
+  108      -│            if (!isReal()) {
+  109      -│                throw new CalcException(context + " requires real operand(s)", col);
+  110      -│            }
+  111      -│            return normalizeZero(re);
+  112      -│        }
+  113      -│
+  114      -│        Complex sqrt() {
+  115      -│            double r0 = normalizeZero(re);
+  116      -│            double i0 = normalizeZero(im);
+  117      -│            if (r0 == 0.0 && i0 == 0.0) {
+  118      -│                return real(0.0);
+  119      -│            }
+  120      -│            double r = Math.hypot(r0, i0);
+  121      -│            if (r0 >= 0.0) {
+  122      -│                double u = Math.sqrt((r + r0) * 0.5);
+  123      -│                return new Complex(u, normalizeZero(i0 / (2.0 * u)));
+  124      -│            }
+  125      -│            double v = Math.sqrt((r - r0) * 0.5);
+  126      -│            if (i0 < 0.0) {
+  127      -│                v = -v;
+  128      -│            }
+  129      -│            return new Complex(Math.abs(i0 / (2.0 * v)), v);
+  130      -│        }
+  131      -│
+  132      -│        Complex exp() {
+  133      -│            double scale = Math.exp(re);
+  134      -│            return new Complex(scale * Math.cos(im), scale * Math.sin(im));
+  135      -│        }
+  136      -│
+  137      -│        Complex ln(int col) {
+  138      -│            double r0 = normalizeZero(re);
+  139      -│            double i0 = normalizeZero(im);
+  140      -│            double r = Math.hypot(r0, i0);
+  141      -│            if (r == 0.0) {
+  142      -│                throw new CalcException("ln domain error: logarithm of zero", col);
+  143      -│            }
+  144      -│            return new Complex(Math.log(r), Math.atan2(i0, r0));
+  145      -│        }
+  146      -│
+  147      -│        Complex log10(int col) {
+  148      -│            Complex l = ln(col);
+  149      -│            return new Complex(l.re / LN_10, l.im / LN_10);
+  150      -│        }
+  151      -│
+  152      -│        Complex pow(Complex exp, int col) {
+  153      -│            boolean baseZero = re == 0.0 && im == 0.0;
+  154      -│            boolean expZero = exp.re == 0.0 && exp.im == 0.0;
+  155      -│            if (baseZero) {
+  156      -│                if (expZero) {
+  157      -│                    return real(1.0);
+  158      -│                }
+  159      -│                if (exp.re < 0.0 || (exp.re == 0.0 && exp.im != 0.0)) {
+  160      -│                    throw new CalcException(
+  161      -│                        "pow domain error: zero raised to non-positive or imaginary power",
+  162      -│                        col
+  163      -│                    );
+  164      -│                }
+  165      -│                return real(0.0);
+  166      -│            }
+  167      -│            if (isReal() && exp.isReal()) {
+  168      -│                double b = normalizeZero(re);
+  169      -│                double e = normalizeZero(exp.re);
+  170      -│                if (b > 0.0 || Math.floor(e) == e) {
+  171      -│                    return real(Math.pow(b, e));
+  172      -│                }
+  173      -│            }
+  174      -│            return ln(col).mul(exp).exp();
+  175      -│        }
+  176      -│    }
+  177      -│
+  178      -│    sealed interface Expr permits NumberExpr, ConstExpr, UnaryExpr, BinaryExpr, CallExpr {}
+  179      -│
+  180      -│    record NumberExpr(Complex value) implements Expr {}
+  181      -│
+  182      -│    record ConstExpr(String name, int col) implements Expr {}
+  183      -│
+  184      -│    record UnaryExpr(char op, Expr operand, int col) implements Expr {}
+  185      -│
+  186      -│    record BinaryExpr(char op, Expr left, Expr right, int col) implements Expr {}
+  187      -│
+  188      -│    record CallExpr(String name, List<Expr> args, int col) implements Expr {}
+  189      -│
+  190      -│    static final class CalcException extends RuntimeException {
+  191      -│        private static final long serialVersionUID = 1L;
+  192      -│        private final Integer col;
+  193      -│
+  194      -│        CalcException(String message) {
+  195      -│            this(message, null);
+  196      -│        }
+  197      -│
+  198      -│        CalcException(String message, Integer col) {
+  199      -│            super(message);
+  200      -│            this.col = col;
+  201      -│        }
+  202      -│
+  203      -│        String format() {
+  204      -│            return col != null
+  205      -│                ? "error[col " + col + "]: " + getMessage()
+  206      -│                : "error: " + getMessage();
+  207      -│        }
+  208      -│    }
+  209      -│
+  210      -│    static List<Token> tokenize(String input) {
+  211      -│        List<Token> tokens = new ArrayList<>();
+  212      -│        int n = input.length();
+  213      -│        int i = 0;
+  214      -│
+  215      -│        while (i < n) {
+  216      -│            char ch = input.charAt(i);
+  217      -│            int col = i + 1;
+  218      -│            if (ch == ' ' || ch == '\\t' || ch == '\\n' || ch == '\\r') {
+  219      -│                i++;
+  220      -│                continue;
+  221      -│            }
+  222      -│            TokenKind single = switch (ch) {
+  223      -│                case '+' -> TokenKind.PLUS;
+  224      -│                case '-' -> TokenKind.MINUS;
+  225      -│                case '*' -> TokenKind.STAR;
+  226      -│                case '/' -> TokenKind.SLASH;
+  227      -│                case '%' -> TokenKind.PERCENT;
+  228      -│                case '^' -> TokenKind.CARET;
+  229      -│                case '(' -> TokenKind.LPAREN;
+  230      -│                case ')' -> TokenKind.RPAREN;
+  231      -│                case ',' -> TokenKind.COMMA;
+  232      -│                default -> null;
+  233      -│            };
+  234      -│            if (single != null) {
+  235      -│                tokens.add(new Token(single, col, String.valueOf(ch), 0.0));
+  236      -│                i++;
+  237      -│                continue;
+  238      -│            }
+  239      -│            if (Character.isDigit(ch) || ch == '.') {
+  240      -│                int start = i;
+  241      -│                while (i < n && Character.isDigit(input.charAt(i))) {
+  242      -│                    i++;
+  243      -│                }
+  244      -│                if (i < n && input.charAt(i) == '.') {
+  245      -│                    i++;
+  246      -│                    while (i < n && Character.isDigit(input.charAt(i))) {
+  247      -│                        i++;
+  248      -│                    }
+  249      -│                }
+  250      -│                int mantissaEnd = i;
+  251      -│                if (mantissaEnd == start || (mantissaEnd == start + 1 && ch == '.')) {
+  252      -│                    throw new CalcException("invalid number literal near '" + ch + "'", col);
+  253      -│                }
+  254      -│                if (i < n && (input.charAt(i) == 'e' || input.charAt(i) == 'E')) {
+  255      -│                    int expStart = i++;
+  256      -│                    if (i < n && (input.charAt(i) == '+' || input.charAt(i) == '-')) {
+  257      -│                        i++;
+  258      -│                    }
+  259      -│                    int digitsStart = i;
+  260      -│                    while (i < n && Character.isDigit(input.charAt(i))) {
+  261      -│                        i++;
+  262      -│                    }
+  263      -│                    if (i == digitsStart) {
+  264      -│                        i = expStart;
+  265      -│                    }
+  266      -│                }
+  267      -│                String raw = input.substring(start, i);
+  268      -│                boolean isImag = i < n
+  269      -│                    && input.charAt(i) == 'i'
+  270      -│                    && (i + 1 >= n || !(Character.isLetterOrDigit(input.charAt(i + 1)) || input.charAt(i + 1) == '_'));
+  271      -│                if (isImag) {
+  272      -│                    tokens.add(new Token(TokenKind.IMAGINARY, col, raw + "i", Double.parseDouble(raw)));
+  273      -│                    i++;
+  274      -│                } else {
+  275      -│                    tokens.add(new Token(TokenKind.NUMBER, col, raw, Double.parseDouble(raw)));
+  276      -│                }
+  277      -│                continue;
+  278      -│            }
+  279      -│            if (Character.isLetter(ch) || ch == '_') {
+  280      -│                int start = i++;
+  281      -│                while (i < n && (Character.isLetterOrDigit(input.charAt(i)) || input.charAt(i) == '_')) {
+  282      -│                    i++;
+  283      -│                }
+  284      -│                String ident = input.substring(start, i);
+  285      -│                tokens.add(new Token(TokenKind.IDENT, col, ident, 0.0));
+  286      -│                continue;
+  287      -│            }
+  288      -│            throw new CalcException("unexpected character '" + ch + "'", col);
+  289      -│        }
+  290      -│
+  291      -│        tokens.add(new Token(TokenKind.EOF, n + 1, "", 0.0));
+  292      -│        return tokens;
+  293      -│    }
+  294      -│
+  295      -│    private static final class Parser {
+  296      -│        private final List<Token> tokens;
+  297      -│        private int pos = 0;
+  298      -│
+  299      -│        Parser(List<Token> tokens) {
+  300      -│            this.tokens = tokens;
+  301      -│        }
+  302      -│
+  303      -│        private Token peek() {
+  304      -│            return tokens.get(pos);
+  305      -│        }
+  306      -│
+  307      -│        private Token advance() {
+  308      -│            return tokens.get(pos++);
+  309      -│        }
+  310      -│
+  311      -│        Expr parse() {
+  312      -│            Expr node = parseExpr();
+  313      -│            Token tok = peek();
+  314      -│            if (tok.kind() != TokenKind.EOF) {
+  315      -│                throw new CalcException("unexpected trailing token", tok.col());
+  316      -│            }
+  317      -│            return node;
+  318      -│        }
+  319      -│
+  320      -│        private Expr parseExpr() {
+  321      -│            Expr left = parseTerm();
+  322      -│            while (peek().kind() == TokenKind.PLUS || peek().kind() == TokenKind.MINUS) {
+  323      -│                Token op = advance();
+  324      -│                left = new BinaryExpr(op.lexeme().charAt(0), left, parseTerm(), op.col());
+  325      -│            }
+  326      -│            return left;
+  327      -│        }
+  328      -│
+  329      -│        private Expr parseTerm() {
+  330      -│            Expr left = parseUnary();
+  331      -│            while (peek().kind() == TokenKind.STAR
+  332      -│                || peek().kind() == TokenKind.SLASH
+  333      -│                || peek().kind() == TokenKind.PERCENT) {
+  334      -│                Token op = advance();
+  335      -│                left = new BinaryExpr(op.lexeme().charAt(0), left, parseUnary(), op.col());
+  336      -│            }
+  337      -│            return left;
+  338      -│        }
+  339      -│
+  340      -│        private Expr parseUnary() {
+  341      -│            if (peek().kind() == TokenKind.PLUS || peek().kind() == TokenKind.MINUS) {
+  342      -│                Token op = advance();
+  343      -│                return new UnaryExpr(op.lexeme().charAt(0), parseUnary(), op.col());
+  344      -│            }
+  345      -│            return parsePower();
+  346      -│        }
+  347      -│
+  348      -│        private Expr parsePower() {
+  349      -│            Expr base = parsePrimary();
+  350      -│            if (peek().kind() == TokenKind.CARET) {
+  351      -│                Token op = advance();
+  352      -│                // Right-associative and allows signed exponents such as `10 ^ -7`.
+  353      -│                return new BinaryExpr('^', base, parseUnary(), op.col());
+  354      -│            }
+  355      -│            return base;
+  356      -│        }
+  357      -│
+  358      -│        private Expr parsePrimary() {
+  359      -│            Token tok = peek();
+  360      -│            if (tok.kind() == TokenKind.NUMBER) {
+  361      -│                advance();
+  362      -│                return new NumberExpr(Complex.real(tok.value()));
+  363      -│            }
+  364      -│            if (tok.kind() == TokenKind.IMAGINARY) {
+  365      -│                advance();
+  366      -│                return new NumberExpr(Complex.imag(tok.value()));
+  367      -│            }
+  368      -│            if (tok.kind() == TokenKind.IDENT) {
+  369      -│                advance();
+  370      -│                if (peek().kind() == TokenKind.LPAREN) {
+  371      -│                    return parseCall(tok);
+  372      -│                }
+  373      -│                return new ConstExpr(tok.lexeme(), tok.col());
+  374      -│            }
+  375      -│            if (tok.kind() == TokenKind.LPAREN) {
+  376      -│                Token open = advance();
+  377      -│                Expr inner = parseExpr();
+  378      -│                if (peek().kind() != TokenKind.RPAREN) {
+  379      -│                    throw new CalcException("expected closing ')'", open.col());
+  380      -│                }
+  381      -│                advance();
+  382      -│                return inner;
+  383      -│            }
+  384      -│            if (tok.kind() == TokenKind.EOF) {
+  385      -│                throw new CalcException("unexpected end of expression", tok.col());
+  386      -│            }
+  387      -│            throw new CalcException("unexpected token", tok.col());
+  388      -│        }
+  389      -│
+  390      -│        private CallExpr parseCall(Token ident) {
+  391      -│            Token open = advance();
+  392      -│            List<Expr> args = new ArrayList<>();
+  393      -│            if (peek().kind() != TokenKind.RPAREN) {
+  394      -│                args.add(parseExpr());
+  395      -│                while (peek().kind() == TokenKind.COMMA) {
+  396      -│                    advance();
+  397      -│                    args.add(parseExpr());
+  398      -│                }
+  399      -│            }
+  400      -│            if (peek().kind() != TokenKind.RPAREN) {
+  401      -│                throw new CalcException("expected closing ')'", open.col());
+  402      -│            }
+  403      -│            advance();
+  404      -│            return new CallExpr(ident.lexeme(), args, ident.col());
+  405      -│        }
+  406      -│    }
+  407      -│
+  408      -│    /**
+  409      -│     * Evaluate an AST node to a complex IEEE-754 value.
+  410      -│     *
+  411      -│     * @param node Parsed expression node.
+  412      -│     * @return Complex evaluation result.
+  413      -│     */
+  414      -│    static Complex evalNode(Expr node) {
+  415      -│        return switch (node) {
+  416      -│            case NumberExpr n -> n.value();
+  417      -│            case ConstExpr c -> switch (c.name()) {
+  418      -│                case "pi" -> Complex.real(Math.PI);
+  419      -│                case "e" -> Complex.real(Math.E);
+  420      -│                case "tau" -> Complex.real(Math.PI * 2.0);
+  421      -│                case "i" -> Complex.imag(1.0);
+  422      -│                default -> throw new CalcException("unknown identifier '" + c.name() + "'", c.col());
+  423      -│            };
+  424      -│            case UnaryExpr u -> u.op() == '-' ? evalNode(u.operand()).neg() : evalNode(u.operand());
+  425      -│            case BinaryExpr b -> evalBinary(b);
+  426      -│            case CallExpr call -> evalCall(call);
+  427      -│        };
+  428      -│    }
+  429      -│
+  430      -│    private static Complex evalBinary(BinaryExpr b) {
+  431      -│        Complex left = evalNode(b.left());
+  432      -│        Complex right = evalNode(b.right());
+  433      -│        return switch (b.op()) {
+  434      -│            case '+' -> left.add(right);
+  435      -│            case '-' -> left.sub(right);
+  436      -│            case '*' -> left.mul(right);
+  437      -│            case '/' -> left.div(right, b.col());
+  438      -│            case '%' -> {
+  439      -│                double l = left.requireReal("operator '%'", b.col());
+  440      -│                double r = right.requireReal("operator '%'", b.col());
+  441      -│                if (r == 0.0) {
+  442      -│                    throw new CalcException("modulo by zero", b.col());
+  443      -│                }
+  444      -│                yield Complex.real(l % r);
+  445      -│            }
+  446      -│            case '^' -> left.pow(right, b.col());
+  447      -│            default -> throw new CalcException("unknown operator '" + b.op() + "'", b.col());
+  448      -│        };
+  449      -│    }
+  450      -│
+  451      -│    private static Complex evalCall(CallExpr call) {
+  452      -│        List<Complex> args = new ArrayList<>(call.args().size());
+  453      -│        for (Expr arg : call.args()) {
+  454      -│            args.add(evalNode(arg));
+  455      -│        }
+  456      -│        return switch (call.name()) {
+  457      -│            case "sqrt" -> {
+  458      -│                requireArity(call, args, 1);
+  459      -│                yield args.get(0).sqrt();
+  460      -│            }
+  461      -│            case "abs" -> {
+  462      -│                requireArity(call, args, 1);
+  463      -│                yield Complex.real(args.get(0).modulus());
+  464      -│            }
+  465      -│            case "conj" -> {
+  466      -│                requireArity(call, args, 1);
+  467      -│                yield args.get(0).conj();
+  468      -│            }
+  469      -│            case "re" -> {
+  470      -│                requireArity(call, args, 1);
+  471      -│                yield Complex.real(args.get(0).re());
+  472      -│            }
+  473      -│            case "im" -> {
+  474      -│                requireArity(call, args, 1);
+  475      -│                yield Complex.real(args.get(0).im());
+  476      -│            }
+  477      -│            case "arg" -> {
+  478      -│                requireArity(call, args, 1);
+  479      -│                yield Complex.real(args.get(0).arg());
+  480      -│            }
+  481      -│            case "exp" -> {
+  482      -│                requireArity(call, args, 1);
+  483      -│                yield args.get(0).exp();
+  484      -│            }
+  485      -│            case "ln" -> {
+  486      -│                requireArity(call, args, 1);
+  487      -│                yield args.get(0).ln(call.col());
+  488      -│            }
+  489      -│            case "log10" -> {
+  490      -│                requireArity(call, args, 1);
+  491      -│                yield args.get(0).log10(call.col());
+  492      -│            }
+  493      -│            case "floor" -> {
+  494      -│                requireArity(call, args, 1);
+  495      -│                yield Complex.real(Math.floor(args.get(0).requireReal("floor", call.col())));
+  496      -│            }
+  497      -│            case "ceil" -> {
+  498      -│                requireArity(call, args, 1);
+  499      -│                yield Complex.real(Math.ceil(args.get(0).requireReal("ceil", call.col())));
+  500      -│            }
+  501      -│            case "round" -> {
+  502      -│                requireArity(call, args, 1);
+  503      -│                double x = args.get(0).requireReal("round", call.col());
+  504      -│                yield Complex.real(Math.copySign(Math.floor(Math.abs(x) + 0.5), x));
+  505      -│            }
+  506      -│            case "min" -> {
+  507      -│                requireArity(call, args, 2);
+  508      -│                yield Complex.real(Math.min(
+  509      -│                    args.get(0).requireReal("min", call.col()),
+  510      -│                    args.get(1).requireReal("min", call.col())
+  511      -│                ));
+  512      -│            }
+  513      -│            case "max" -> {
+  514      -│                requireArity(call, args, 2);
+  515      -│                yield Complex.real(Math.max(
+  516      -│                    args.get(0).requireReal("max", call.col()),
+  517      -│                    args.get(1).requireReal("max", call.col())
+  518      -│                ));
+  519      -│            }
+  520      -│            case "pow" -> {
+  521      -│                requireArity(call, args, 2);
+  522      -│                yield args.get(0).pow(args.get(1), call.col());
+  523      -│            }
+  524      -│            default -> throw new CalcException(
+  525      -│                "unknown function '" + call.name() + "' (called with " + args.size() + " arg(s))",
+  526      -│                call.col()
+  527      -│            );
+  528      -│        };
+  529      -│    }
+  530      -│
+  531      -│    private static void requireArity(CallExpr call, List<Complex> args, int expected) {
+  532      -│        if (args.size() != expected) {
+  533      -│            throw new CalcException(
+  534      -│                "function '" + call.name() + "' expects " + expected + " argument(s)",
+  535      -│                call.col()
+  536      -│            );
+  537      -│        }
+  538      -│    }
+  539      -│
+  540      -│    static Complex evaluate(String input) {
+  541      -│        Expr ast = new Parser(tokenize(input)).parse();
+  542      -│        Complex result = evalNode(ast);
+  543      -│        if (!result.isFinite()) {
+  544      -│            throw new CalcException("result is not finite");
+  545      -│        }
+  546      -│        return result;
+  547      -│    }
+  548      -│
+  549      -│    static double snapZero(double value) {
+  550      -│        return Math.abs(value) < ZERO_EPSILON ? 0.0 : value;
+  551      -│    }
+  552      -│
+  553      -│    private static String trimFraction(String text) {
+  554      -│        int dot = text.indexOf('.');
+  555      -│        if (dot < 0) {
+  556      -│            return text;
+  557      -│        }
+  558      -│        int end = text.length();
+  559      -│        while (end > dot + 1 && text.charAt(end - 1) == '0') {
+  560      -│            end--;
+  561      -│        }
+  562      -│        if (end == dot + 1) {
+  563      -│            end = dot;
+  564      -│        }
+  565      -│        return text.substring(0, end);
+  566      -│    }
+  567      -│
+  568      -│    static String formatReal(double value, int precision) {
+  569      -│        if (!Double.isFinite(value)) {
+  570      -│            throw new CalcException("result is not finite");
+  571      -│        }
+  572      -│        double snapped = snapZero(value);
+  573      -│        if (snapped == 0.0) {
+  574      -│            return "0";
+  575      -│        }
+  576      -│        double abs = Math.abs(snapped);
+  577      -│        if (abs >= 1e-6 && abs < 1e12) {
+  578      -│            String out = trimFraction(String.format(Locale.ROOT, "%." + precision + "f", snapped));
+  579      -│            return (out.equals("-0") || out.isEmpty()) ? "0" : out;
+  580      -│        }
+  581      -│        String sci = String.format(Locale.ROOT, "%." + precision + "e", snapped);
+  582      -│        int eIdx = sci.indexOf('e');
+  583      -│        String mantissa = trimFraction(sci.substring(0, eIdx));
+  584      -│        String exp = sci.substring(eIdx + 1);
+  585      -│        String sign = "";
+  586      -│        if (exp.startsWith("-")) {
+  587      -│            sign = "-";
+  588      -│            exp = exp.substring(1);
+  589      -│        } else if (exp.startsWith("+")) {
+  590      -│            exp = exp.substring(1);
+  591      -│        }
+  592      -│        int nz = 0;
+  593      -│        while (nz < exp.length() && exp.charAt(nz) == '0') {
+  594      -│            nz++;
+  595      -│        }
+  596      -│        exp = nz == exp.length() ? "0" : exp.substring(nz);
+  597      -│        return mantissa + "e" + sign + exp;
+  598      -│    }
+  599      -│
+  600      -│    static String formatComplex(Complex value, int precision) {
+  601      -│        if (!value.isFinite()) {
+  602      -│            throw new CalcException("result is not finite");
+  603      -│        }
+  604      -│        double re = snapZero(value.re());
+  605      -│        double im = snapZero(value.im());
+  606      -│        if (im == 0.0) {
+  607      -│            return formatReal(re, precision);
+  608      -│        }
+  609      -│        if (re == 0.0) {
+  610      -│            if (Math.abs(im - 1.0) < ZERO_EPSILON) {
+  611      -│                return "i";
+  612      -│            }
+  613      -│            if (Math.abs(im + 1.0) < ZERO_EPSILON) {
+  614      -│                return "-i";
+  615      -│            }
+  616      -│            return formatReal(im, precision) + "i";
+  617      -│        }
+  618      -│        String sign = im > 0.0 ? "+" : "-";
+  619      -│        double absIm = Math.abs(im);
+  620      -│        String mag = Math.abs(absIm - 1.0) < ZERO_EPSILON ? "i" : formatReal(absIm, precision) + "i";
+  621      -│        return formatReal(re, precision) + " " + sign + " " + mag;
+  622      -│    }
+  623      -│
+  624      -│    static int run(String[] args) {
+  625      -│        List<String> exprParts = new ArrayList<>();
+  626      -│        boolean endOfOptions = false;
+  627      -│        for (String arg : args) {
+  628      -│            if (!endOfOptions && arg.equals("--")) {
+  629      -│                endOfOptions = true;
+  630      -│                continue;
+  631      -│            }
+  632      -│            exprParts.add(arg);
+  633      -│        }
+  634      -│        if (exprParts.isEmpty()) {
+  635      -│            System.err.println("usage: calcus [--] <EXPR>...");
+  636      -│            return 2;
+  637      -│        }
+  638      -│        String expr = String.join(" ", exprParts);
+  639      -│        try {
+  640      -│            Complex value = evaluate(expr);
+  641      -│            System.out.println(formatComplex(value, DEFAULT_PRECISION));
+  642      -│            return 0;
+  643      -│        } catch (CalcException e) {
+  644      -│            System.err.println(e.format());
+  645      -│            return 1;
+  646      -│        }
+  647      -│    }
+  648    8  │
+  649    9  │    public static void main(String[] args) {
+  650   10 ~│        System.exit([+Cli.]run(args));
+  651   11  │    }
+  652   12  │}
+
+=== calcus/java/src/test/java/calcus/CalcusTest.java ===
+@@ -1,8 +1,8 @@
+    1    1  │package calcus;
+    2    2  │
+    3    3  │/**
+    4    4 ~│ * Complementary unit tests for Stage [-4][+5] calcus (Java).
+    5    5  │ */
+    6    6  │public final class CalcusTest {
+    7    7  │    private static int passed = 0;
+    8    8  │
+@@ -15,9 +15,9 @@
+   15   15  │
+   16   16  │    private static void assertErr(Runnable fn, String needle, String label) {
+   17   17  │        try {
+   18   18  │            fn.run();
+   19   19 ~│        } catch ([-Main.]CalcException e) {
+   20   20  │            String formatted = e.format();
+   21   21  │            if (!formatted.contains(needle)) {
+   22   22  │                throw new AssertionError(
+   23   23  │                    label + ": expected error containing '" + needle + "', got '" + formatted + "'"
+@@ -29,61 +29,92 @@
+   29   29  │        throw new AssertionError(label + ": expected CalcException containing '" + needle + "'");
+   30   30  │    }
+   31   31  │
+   32   32  │    public static void main(String[] args) {
+   33   33 ~│        assertEq("0", [-Main][+Formatter].formatReal(0.0, 9), "exact zero");
+   34   34 ~│        assertEq("0", [-Main][+Formatter].formatReal(-0.0, 9), "negative zero");
+   35   35 ~│        assertEq("0", [-Main][+Formatter].formatReal(5e-13, 9), "snap small positive");
+   36   36 ~│        assertEq("0", [-Main][+Formatter].formatReal(-1e-6, 4), "fixed rounding to -0");
+   37   37 ~│        assertEq("1e12", [-Main][+Formatter].formatReal(1e12, 9), "scientific large");
+   38   38 ~│        assertEq("2.5e-7", [-Main][+Formatter].formatReal(2.5e-7, 9), "scientific small");
+   39   39 ~│        assertEq("10000000000", [-Main][+Formatter].formatReal(1e10, 0), "no decimal point");
+   40   40 ~│        assertErr(() -> [-Main][+Formatter].formatReal(Double.POSITIVE_INFINITY, 9), "error: result is not finite", "format INF");
+   41   41 ~│        assertErr(() -> [-Main][+Formatter].formatReal(Double.NaN, 9), "error: result is not finite", "format NaN");
+   42   42 ~│        assertErr(() -> [-Main][+Formatter].formatComplex(new [-Main.]Complex(1.0, Double.POSITIVE_INFINITY), 9), "error: result is not finite", "format complex INF");
+        43 +│
+        44 +│        assertEq(
+        45 +│            "{\\"expr\\":\\"\\\\\\"1\\\\\\"\\\\\\\\\\\\b\\\\f\\\\n\\\\r\\\\t\\\\u0001\\",\\"real\\":1,\\"imag\\":0,\\"formatted\\":\\"1\\"}",
+        46 +│            Formatter.formatJson("\\"1\\"\\\\\\b\\f\\n\\r\\t\\u0001", Complex.real(1.0), 9),
+        47 +│            "json control escapes"
+        48 +│        );
+   43   49  │
+   44   50 ~│        assertEq("i", [-Main][+Formatter].formatComplex([-Main.]Complex.imag(1.0), 9), "unit imag");
+   45   51 ~│        assertEq("-i", [-Main][+Formatter].formatComplex([-Main.]Complex.imag(-1.0), 9), "neg unit imag");
+   46   52 ~│        assertEq("2.5i", [-Main][+Formatter].formatComplex([-Main.]Complex.imag(2.5), 9), "scaled imag");
+   47   53 ~│        assertEq("1 + i", [-Main][+Formatter].formatComplex(new [-Main.]Complex(1.0, 1.0), 9), "mixed +i");
+   48   54 ~│        assertEq("1 - 3i", [-Main][+Formatter].formatComplex(new [-Main.]Complex(1.0, -3.0), 9), "mixed -3i");
+   49   55 ~│        assertEq("0.2 + 0.4i", [-Main][+Formatter].formatComplex([-Main][+Evaluator].evaluate("1 / (1 - 2i)"[+, false]), 9), "smith div |c|<|d|");
+   50   56 ~│        assertEq("0.3 - 0.1i", [-Main][+Formatter].formatComplex([-Main][+Evaluator].evaluate("1 / (3 + i)"[+, false]), 9), "smith div |c|>=|d|");
+   51   57 ~│        assertEq("0", [-Main][+Formatter].formatComplex([-Main][+Evaluator].evaluate("sqrt(0)"[+, false]), 9), "sqrt(0)");
+   52   58 ~│        assertEq("1 - 2i", [-Main][+Formatter].formatComplex([-Main][+Evaluator].evaluate("sqrt(-3 - 4i)"[+, false]), 9), "sqrt lower half-plane");
+   53   59 ~│        assertEq("2i", [-Main][+Formatter].formatComplex([-Main][+Evaluator].evaluate("sqrt(-4)"[+, false]), 9), "sqrt(-4)");
+   54   60 ~│        assertEq("0", [-Main][+Formatter].formatComplex([-Main][+Evaluator].evaluate("0 ^ 3"[+, false]), 9), "0^3");
+   55   61 ~│        assertEq("0.207879576", [-Main][+Formatter].formatComplex([-Main][+Evaluator].evaluate("i ^ i"[+, false]), 9), "i^i");
+   56   62 ~│        assertEq("0", [-Main][+Formatter].formatComplex([-Main][+Evaluator].evaluate("log10(1)"[+, false]), 9), "log10(1)");
+   57   63 ~│        assertEq("1", [-Main][+Formatter].formatComplex([-Main][+Evaluator].evaluate("exp(0)"[+, false]), 9), "exp(0)");
+   58   64 ~│        assertEq("1.5", [-Main][+Formatter].formatComplex([-Main][+Evaluator].evaluate("7.5 % 3"[+, false]), 9), "float modulo");
+   59   65 ~│        assertEq("1", [-Main][+Formatter].formatComplex([-Main][+Evaluator].evaluate("im(1 + 2.5e0i) - 1.5"[+, false]), 9), "scientific imag literal");
+        66 +│
+        67 +│        assertEq("1.570796327 - 1.316957897i", Formatter.formatComplex(Evaluator.evaluate("asin(2)", false), 9), "complex asin");
+        68 +│        assertEq("1.316957897i", Formatter.formatComplex(Evaluator.evaluate("acos(2)", false), 9), "complex acos");
+        69 +│        assertEq("1.017221968 + 0.402359478i", Formatter.formatComplex(Evaluator.evaluate("atan(1 + i)", false), 9), "complex atan");
+        70 +│        assertEq("1.175201194i", Formatter.formatComplex(Evaluator.evaluate("sin(i)", false), 9), "complex sin");
+        71 +│        assertEq("1.543080635", Formatter.formatComplex(Evaluator.evaluate("cos(i)", false), 9), "complex cos");
+        72 +│        assertEq("0.761594156i", Formatter.formatComplex(Evaluator.evaluate("tan(i)", false), 9), "complex tan");
+        73 +│        assertEq("0.841470985i", Formatter.formatComplex(Evaluator.evaluate("sinh(i)", false), 9), "complex sinh");
+        74 +│        assertEq("0.540302306", Formatter.formatComplex(Evaluator.evaluate("cosh(i)", false), 9), "complex cosh");
+        75 +│        assertEq("1.557407725i", Formatter.formatComplex(Evaluator.evaluate("tanh(i)", false), 9), "complex tanh");
+        76 +│        assertEq("0.761594156", Formatter.formatComplex(Evaluator.evaluate("tanh(1)", false), 9), "real tanh");
+        77 +│        assertEq("0.785398163", Formatter.formatComplex(Evaluator.evaluate("atan(1)", false), 9), "real atan");
+        78 +│        assertEq("0", Formatter.formatComplex(Evaluator.evaluate("acos(1)", false), 9), "real acos");
+        79 +│        assertEq("1.175201194i", Formatter.formatComplex(Evaluator.evaluate("sin(i)", true), 9), "deg leaves complex sin unchanged");
+        80 +│        assertEq("180", Formatter.formatComplex(Evaluator.evaluate("arg(-1)", true), 9), "deg scales arg");
+        81 +│        assertEq("90", Formatter.formatComplex(Evaluator.evaluate("acos(0)", true), 9), "deg scales acos");
+        82 +│        assertEq("1.316957897i", Formatter.formatComplex(Evaluator.evaluate("acos(2)", true), 9), "deg leaves complex acos unchanged");
+   60   83  │
+   61   84 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("."[+, false]), "error[col 1]: invalid number literal", "lone dot");
+   62   85 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("1 @"[+, false]), "error[col 3]: unexpected character", "bad char span");
+   63   86 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("1 2"[+, false]), "error[col 3]: unexpected trailing token", "trailing number");
+   64   87 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("(1 + 2"[+, false]), "error[col 1]: expected closing ')'", "unclosed paren");
+   65   88 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("sqrt(1"[+, false]), "error[col 5]: expected closing ')'", "unclosed call");
+   66   89 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("1 + * 2"[+, false]), "error[col 5]: unexpected token", "unexpected op span");
+   67   90 ~│        assertErr(() -> [-Main][+Evaluator].evaluate(""[+, false]), "error[col 1]: unexpected end of expression", "empty expression");
+   68   91 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("10 / 0"[+, false]), "error[col 4]: division by zero", "div zero span");
+   69   92 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("10 % 0"[+, false]), "error[col 4]: modulo by zero", "mod zero span");
+   70   93 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("foo"[+, false]), "error[col 1]: unknown identifier 'foo'", "unknown constant");
+   71   94 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("sqrt(1, 2)"[+, false]), "expects 1 argument", "unary arity");
+   72   95 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("min(1)"[+, false]), "expects 2 [-argument][+arguments]", "binary arity");
+   73   96 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("ln(0)"[+, false]), "logarithm of zero", "ln(0)");
+   74   97 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("log10(0)"[+, false]), "logarithm of zero", "log10(0)");
+   75   98 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("0 ^ -1"[+, false]), "zero raised to non-positive", "0^-1");
+   76   99 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("0 ^ i"[+, false]), "zero raised to non-positive or imaginary", "0^i");
+   77  100 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("ceil(i)"[+, false]), "ceil requires real operand", "ceil(i)");
+   78  101 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("round(i)"[+, false]), "round requires real operand", "round(i)");
+   79  102 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("min(i, 1)"[+, false]), "min requires real operand", "min(i,1)");
+   80  103 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("max(1, i)"[+, false]), "max requires real operand", "max(1,i)");
+       104 +│        assertErr(() -> Evaluator.evaluate("atan(i)", false), "logarithm of zero", "atan(i) pole");
+   81  105 ~│        assertErr(() -> [-Main][+Evaluator].evaluate("1e309 + 1e309"[+, false]), "error: result is not finite", "overflow");
+   82  106  │
+   83  107 ~│        assertEq(2, [-Main][+Cli].run(new String[0]), "missing arg exits 2");
+       108 +│        assertEq(2, Cli.run(new String[] {"--precision"}), "missing precision exits 2");
+       109 +│        assertEq(2, Cli.run(new String[] {"--precision", "abc", "1"}), "non-numeric precision exits 2");
+       110 +│        assertEq(2, Cli.run(new String[] {"--bogus", "1"}), "unknown flag exits 2");
+   84  111 ~│        assertEq(1, [-Main][+Cli].run(new String[] {"1 + @"}), "invalid char exits 1");
+       112 +│        assertEq(0, Cli.run(new String[] {"-2", "+", "5"}), "leading negative without --");
+   85  113 ~│        assertEq(0, [-Main][+Cli].run(new String[] {"--", "-2 + 5"}), "double dash exits 0");
+       114 +│        assertEq(0, Cli.run(new String[] {"-h"}), "short help exits 0");
+       115 +│        assertEq(0, Cli.run(new String[] {"-V"}), "short version exits 0");
+       116 +│        assertEq(0, Cli.run(new String[] {"--json", "--precision", "2", "3 + 4i"}), "json with precision exits 0");
+   86  117  │
+   87  118  │        System.out.println("ok (" + passed + " assertions)");
+   88  119  │    }
+   89  120  │}
+
+=== calcus/java/src/main/java/calcus/CalcException.java ===
+@@ -1,0 +1,29 @@
+         1 +│package calcus;
+         2 +│
+         3 +│/**
+         4 +│ * Exception raised for lexical, syntax, arity, domain, or arithmetic errors.
+         5 +│ */
+         6 +│public final class CalcException extends RuntimeException {
+         7 +│    private static final long serialVersionUID = 1L;
+         8 +│    private final Integer col;
+         9 +│
+        10 +│    public CalcException(String message) {
+        11 +│        this(message, null);
+        12 +│    }
+        13 +│
+        14 +│    public CalcException(String message, Integer col) {
+        15 +│        super(message);
+        16 +│        this.col = col;
+        17 +│    }
+        18 +│
+        19 +│    /**
+        20 +│     * Format this exception using canonical `calcus` diagnostic syntax.
+        21 +│     *
+        22 +│     * @return Formatted diagnostic line without trailing newline.
+        23 +│     */
+        24 +│    public String format() {
+        25 +│        return col != null
+        26 +│            ? "error[col " + col + "]: " + getMessage()
+        27 +│            : "error: " + getMessage();
+        28 +│    }
+        29 +│}
+
+=== calcus/java/src/main/java/calcus/Cli.java ===
+@@ -1,0 +1,117 @@
+         1 +│package calcus;
+         2 +│
+         3 +│import java.util.ArrayList;
+         4 +│import java.util.List;
+         5 +│
+         6 +│/**
+         7 +│ * Command-line option parsing and dispatch for `calcus`.
+         8 +│ */
+         9 +│public final class Cli {
+        10 +│    public static final String VERSION = "1.0.0";
+        11 +│
+        12 +│    private static final String USAGE = """
+        13 +│        usage: calcus [OPTIONS] [--] <EXPR>...
+        14 +│
+        15 +│        options:
+        16 +│          --deg              Use degrees for real trig inputs and inverse trig outputs
+        17 +│          --precision <N>    Decimal precision in 0..=15 (default: 9)
+        18 +│          --json             Emit a single-line JSON result object
+        19 +│          --help, -h         Print this help message and exit
+        20 +│          --version, -V      Print version information and exit
+        21 +│        """;
+        22 +│
+        23 +│    private Cli() {}
+        24 +│
+        25 +│    public static int run(String[] args) {
+        26 +│        boolean deg = false;
+        27 +│        boolean json = false;
+        28 +│        int precision = Formatter.DEFAULT_PRECISION;
+        29 +│        boolean endOfOptions = false;
+        30 +│        List<String> exprParts = new ArrayList<>();
+        31 +│
+        32 +│        for (int i = 0; i < args.length; i++) {
+        33 +│            String arg = args[i];
+        34 +│            if (!endOfOptions && arg.equals("--")) {
+        35 +│                endOfOptions = true;
+        36 +│                continue;
+        37 +│            }
+        38 +│            if (!endOfOptions && isFlag(arg)) {
+        39 +│                if (arg.equals("--help") || arg.equals("-h")) {
+        40 +│                    System.out.print(USAGE);
+        41 +│                    return 0;
+        42 +│                }
+        43 +│                if (arg.equals("--version") || arg.equals("-V")) {
+        44 +│                    System.out.println("calcus " + VERSION);
+        45 +│                    return 0;
+        46 +│                }
+        47 +│                if (arg.equals("--deg")) {
+        48 +│                    deg = true;
+        49 +│                    continue;
+        50 +│                }
+        51 +│                if (arg.equals("--json")) {
+        52 +│                    json = true;
+        53 +│                    continue;
+        54 +│                }
+        55 +│                if (arg.equals("--precision")) {
+        56 +│                    if (i + 1 >= args.length) {
+        57 +│                        System.err.println("error: --precision requires an integer in 0..=15");
+        58 +│                        return 2;
+        59 +│                    }
+        60 +│                    Integer parsed = parsePrecision(args[++i]);
+        61 +│                    if (parsed == null) {
+        62 +│                        System.err.println("error: invalid precision value (expected integer in 0..=15)");
+        63 +│                        return 2;
+        64 +│                    }
+        65 +│                    precision = parsed;
+        66 +│                    continue;
+        67 +│                }
+        68 +│                System.err.println("error: unknown option '" + arg + "'");
+        69 +│                return 2;
+        70 +│            }
+        71 +│            exprParts.add(arg);
+        72 +│        }
+        73 +│
+        74 +│        if (exprParts.isEmpty()) {
+        75 +│            System.err.print(USAGE);
+        76 +│            return 2;
+        77 +│        }
+        78 +│
+        79 +│        String expr = String.join(" ", exprParts);
+        80 +│        try {
+        81 +│            Complex value = Evaluator.evaluate(expr, deg);
+        82 +│            String out = json
+        83 +│                ? Formatter.formatJson(expr, value, precision)
+        84 +│                : Formatter.formatComplex(value, precision);
+        85 +│            System.out.println(out);
+        86 +│            return 0;
+        87 +│        } catch (CalcException e) {
+        88 +│            System.err.println(e.format());
+        89 +│            return 1;
+        90 +│        }
+        91 +│    }
+        92 +│
+        93 +│    private static boolean isFlag(String arg) {
+        94 +│        if (!arg.startsWith("-") || arg.equals("-")) {
+        95 +│            return false;
+        96 +│        }
+        97 +│        char second = arg.charAt(1);
+        98 +│        return !Character.isDigit(second) && second != '.';
+        99 +│    }
+       100 +│
+       101 +│    private static Integer parsePrecision(String raw) {
+       102 +│        if (raw.isEmpty()) {
+       103 +│            return null;
+       104 +│        }
+       105 +│        for (int i = 0; i < raw.length(); i++) {
+       106 +│            if (!Character.isDigit(raw.charAt(i))) {
+       107 +│                return null;
+       108 +│            }
+       109 +│        }
+       110 +│        try {
+       111 +│            int n = Integer.parseInt(raw);
+       112 +│            return (n >= 0 && n <= 15) ? n : null;
+       113 +│        } catch (NumberFormatException e) {
+       114 +│            return null;
+       115 +│        }
+       116 +│    }
+       117 +│}
+
+=== calcus/java/src/main/java/calcus/Complex.java ===
+@@ -1,0 +1,211 @@
+         1 +│package calcus;
+         2 +│
+         3 +│/**
+         4 +│ * Immutable IEEE-754 binary64 complex number value with principal branch ops.
+         5 +│ *
+         6 +│ * @param re Real component.
+         7 +│ * @param im Imaginary component.
+         8 +│ */
+         9 +│public record Complex(double re, double im) {
+        10 +│    public static final double ZERO_EPSILON = 1e-12;
+        11 +│    private static final double LN_10 = Math.log(10.0);
+        12 +│
+        13 +│    public static double normalizeZero(double value) {
+        14 +│        return value == 0.0 ? 0.0 : value;
+        15 +│    }
+        16 +│
+        17 +│    public static Complex real(double re) {
+        18 +│        return new Complex(normalizeZero(re), 0.0);
+        19 +│    }
+        20 +│
+        21 +│    public static Complex imag(double im) {
+        22 +│        return new Complex(0.0, normalizeZero(im));
+        23 +│    }
+        24 +│
+        25 +│    public Complex add(Complex other) {
+        26 +│        return new Complex(re + other.re, im + other.im);
+        27 +│    }
+        28 +│
+        29 +│    public Complex sub(Complex other) {
+        30 +│        return new Complex(re - other.re, im - other.im);
+        31 +│    }
+        32 +│
+        33 +│    public Complex neg() {
+        34 +│        return new Complex(-re, -im);
+        35 +│    }
+        36 +│
+        37 +│    public Complex mul(Complex other) {
+        38 +│        return new Complex(re * other.re - im * other.im, re * other.im + im * other.re);
+        39 +│    }
+        40 +│
+        41 +│    /** Overflow-safe complex division using Smith's scaling formula. */
+        42 +│    public Complex div(Complex other, int col) {
+        43 +│        if (other.re == 0.0 && other.im == 0.0) {
+        44 +│            throw new CalcException("division by zero", col);
+        45 +│        }
+        46 +│        double a = re;
+        47 +│        double b = im;
+        48 +│        double c = other.re;
+        49 +│        double d = other.im;
+        50 +│        if (Math.abs(c) >= Math.abs(d)) {
+        51 +│            double r = d / c;
+        52 +│            double den = c + d * r;
+        53 +│            return new Complex((a + b * r) / den, (b - a * r) / den);
+        54 +│        }
+        55 +│        double r = c / d;
+        56 +│        double den = d + c * r;
+        57 +│        return new Complex((a * r + b) / den, (b * r - a) / den);
+        58 +│    }
+        59 +│
+        60 +│    public Complex conj() {
+        61 +│        return new Complex(re, -im);
+        62 +│    }
+        63 +│
+        64 +│    public double modulus() {
+        65 +│        return Math.hypot(re, im);
+        66 +│    }
+        67 +│
+        68 +│    public double arg() {
+        69 +│        return Math.atan2(normalizeZero(im), normalizeZero(re));
+        70 +│    }
+        71 +│
+        72 +│    public boolean isFinite() {
+        73 +│        return Double.isFinite(re) && Double.isFinite(im);
+        74 +│    }
+        75 +│
+        76 +│    public boolean isReal() {
+        77 +│        return Math.abs(im) < ZERO_EPSILON;
+        78 +│    }
+        79 +│
+        80 +│    public double requireReal(String context, int col) {
+        81 +│        if (!isReal()) {
+        82 +│            throw new CalcException(context + " requires real operand(s)", col);
+        83 +│        }
+        84 +│        return normalizeZero(re);
+        85 +│    }
+        86 +│
+        87 +│    public Complex sqrt() {
+        88 +│        double r0 = normalizeZero(re);
+        89 +│        double i0 = normalizeZero(im);
+        90 +│        if (r0 == 0.0 && i0 == 0.0) {
+        91 +│            return real(0.0);
+        92 +│        }
+        93 +│        double r = Math.hypot(r0, i0);
+        94 +│        if (r0 >= 0.0) {
+        95 +│            double u = Math.sqrt((r + r0) * 0.5);
+        96 +│            return new Complex(u, normalizeZero(i0 / (2.0 * u)));
+        97 +│        }
+        98 +│        double v = Math.sqrt((r - r0) * 0.5);
+        99 +│        if (i0 < 0.0) {
+       100 +│            v = -v;
+       101 +│        }
+       102 +│        return new Complex(Math.abs(i0 / (2.0 * v)), v);
+       103 +│    }
+       104 +│
+       105 +│    public Complex exp() {
+       106 +│        double scale = Math.exp(re);
+       107 +│        return new Complex(scale * Math.cos(im), scale * Math.sin(im));
+       108 +│    }
+       109 +│
+       110 +│    public Complex ln(int col) {
+       111 +│        double r0 = normalizeZero(re);
+       112 +│        double i0 = normalizeZero(im);
+       113 +│        double r = Math.hypot(r0, i0);
+       114 +│        if (r == 0.0) {
+       115 +│            throw new CalcException("ln domain error: logarithm of zero", col);
+       116 +│        }
+       117 +│        return new Complex(Math.log(r), Math.atan2(i0, r0));
+       118 +│    }
+       119 +│
+       120 +│    public Complex log10(int col) {
+       121 +│        Complex l = ln(col);
+       122 +│        return new Complex(l.re / LN_10, l.im / LN_10);
+       123 +│    }
+       124 +│
+       125 +│    public Complex pow(Complex exp, int col) {
+       126 +│        boolean baseZero = re == 0.0 && im == 0.0;
+       127 +│        boolean expZero = exp.re == 0.0 && exp.im == 0.0;
+       128 +│        if (baseZero) {
+       129 +│            if (expZero) {
+       130 +│                return real(1.0);
+       131 +│            }
+       132 +│            if (exp.re < 0.0 || (exp.re == 0.0 && exp.im != 0.0)) {
+       133 +│                throw new CalcException(
+       134 +│                    "pow domain error: zero raised to non-positive or imaginary power",
+       135 +│                    col
+       136 +│                );
+       137 +│            }
+       138 +│            return real(0.0);
+       139 +│        }
+       140 +│        if (isReal() && exp.isReal()) {
+       141 +│            double b = normalizeZero(re);
+       142 +│            double e = normalizeZero(exp.re);
+       143 +│            if (b > 0.0 || Math.floor(e) == e) {
+       144 +│                return real(Math.pow(b, e));
+       145 +│            }
+       146 +│        }
+       147 +│        return ln(col).mul(exp).exp();
+       148 +│    }
+       149 +│
+       150 +│    public Complex sin() {
+       151 +│        if (isReal()) {
+       152 +│            return real(Math.sin(re));
+       153 +│        }
+       154 +│        return new Complex(Math.sin(re) * Math.cosh(im), Math.cos(re) * Math.sinh(im));
+       155 +│    }
+       156 +│
+       157 +│    public Complex cos() {
+       158 +│        if (isReal()) {
+       159 +│            return real(Math.cos(re));
+       160 +│        }
+       161 +│        return new Complex(Math.cos(re) * Math.cosh(im), -Math.sin(re) * Math.sinh(im));
+       162 +│    }
+       163 +│
+       164 +│    public Complex tan(int col) {
+       165 +│        return isReal() ? real(Math.tan(re)) : sin().div(cos(), col);
+       166 +│    }
+       167 +│
+       168 +│    public Complex sinh() {
+       169 +│        if (isReal()) {
+       170 +│            return real(Math.sinh(re));
+       171 +│        }
+       172 +│        return new Complex(Math.sinh(re) * Math.cos(im), Math.cosh(re) * Math.sin(im));
+       173 +│    }
+       174 +│
+       175 +│    public Complex cosh() {
+       176 +│        if (isReal()) {
+       177 +│            return real(Math.cosh(re));
+       178 +│        }
+       179 +│        return new Complex(Math.cosh(re) * Math.cos(im), Math.sinh(re) * Math.sin(im));
+       180 +│    }
+       181 +│
+       182 +│    public Complex tanh(int col) {
+       183 +│        return isReal() ? real(Math.tanh(re)) : sinh().div(cosh(), col);
+       184 +│    }
+       185 +│
+       186 +│    public Complex asin(int col) {
+       187 +│        if (isReal() && Math.abs(re) <= 1.0) {
+       188 +│            return real(Math.asin(re));
+       189 +│        }
+       190 +│        // asin(z) = -i * ln(i*z + sqrt(1 - z^2))
+       191 +│        Complex inner = imag(1.0).mul(this).add(real(1.0).sub(mul(this)).sqrt());
+       192 +│        return imag(-1.0).mul(inner.ln(col));
+       193 +│    }
+       194 +│
+       195 +│    public Complex acos(int col) {
+       196 +│        if (isReal() && Math.abs(re) <= 1.0) {
+       197 +│            return real(Math.acos(re));
+       198 +│        }
+       199 +│        return real(Math.PI * 0.5).sub(asin(col));
+       200 +│    }
+       201 +│
+       202 +│    public Complex atan(int col) {
+       203 +│        if (isReal()) {
+       204 +│            return real(Math.atan(re));
+       205 +│        }
+       206 +│        // atan(z) = (i/2) * (ln(1 - i*z) - ln(1 + i*z))
+       207 +│        Complex iz = imag(1.0).mul(this);
+       208 +│        Complex one = real(1.0);
+       209 +│        return imag(0.5).mul(one.sub(iz).ln(col).sub(one.add(iz).ln(col)));
+       210 +│    }
+       211 +│}
+
+=== calcus/java/src/main/java/calcus/Evaluator.java ===
+@@ -1,0 +1,162 @@
+         1 +│package calcus;
+         2 +│
+         3 +│import java.util.ArrayList;
+         4 +│import java.util.List;
+         5 +│import java.util.Map;
+         6 +│
+         7 +│/**
+         8 +│ * Tree-walking evaluator with complex arithmetic and a builtin dispatch table.
+         9 +│ */
+        10 +│public final class Evaluator {
+        11 +│    private static final double DEG_TO_RAD = Math.PI / 180.0;
+        12 +│    private static final double RAD_TO_DEG = 180.0 / Math.PI;
+        13 +│
+        14 +│    @FunctionalInterface
+        15 +│    private interface Builtin {
+        16 +│        Complex invoke(String name, List<Complex> args, int col);
+        17 +│    }
+        18 +│
+        19 +│    @FunctionalInterface
+        20 +│    private interface UnaryOp {
+        21 +│        Complex apply(Complex z, int col);
+        22 +│    }
+        23 +│
+        24 +│    @FunctionalInterface
+        25 +│    private interface BinaryOp {
+        26 +│        Complex apply(Complex a, Complex b, int col);
+        27 +│    }
+        28 +│
+        29 +│    private final boolean deg;
+        30 +│    private final Map<String, Builtin> builtins;
+        31 +│
+        32 +│    public Evaluator(boolean deg) {
+        33 +│        this.deg = deg;
+        34 +│        this.builtins = Map.ofEntries(
+        35 +│            Map.entry("sqrt", unary((z, col) -> z.sqrt())),
+        36 +│            Map.entry("abs", unary((z, col) -> Complex.real(z.modulus()))),
+        37 +│            Map.entry("conj", unary((z, col) -> z.conj())),
+        38 +│            Map.entry("re", unary((z, col) -> Complex.real(z.re()))),
+        39 +│            Map.entry("im", unary((z, col) -> Complex.real(z.im()))),
+        40 +│            Map.entry("arg", unary((z, col) -> Complex.real(scaleAngleOut(z.arg())))),
+        41 +│            Map.entry("exp", unary((z, col) -> z.exp())),
+        42 +│            Map.entry("ln", unary(Complex::ln)),
+        43 +│            Map.entry("log10", unary(Complex::log10)),
+        44 +│            Map.entry("floor", unary((z, col) -> Complex.real(Math.floor(z.requireReal("floor", col))))),
+        45 +│            Map.entry("ceil", unary((z, col) -> Complex.real(Math.ceil(z.requireReal("ceil", col))))),
+        46 +│            Map.entry("round", unary((z, col) -> {
+        47 +│                double x = z.requireReal("round", col);
+        48 +│                return Complex.real(Math.copySign(Math.floor(Math.abs(x) + 0.5), x));
+        49 +│            })),
+        50 +│            Map.entry("sin", unary((z, col) -> scaleAngleIn(z).sin())),
+        51 +│            Map.entry("cos", unary((z, col) -> scaleAngleIn(z).cos())),
+        52 +│            Map.entry("tan", unary((z, col) -> scaleAngleIn(z).tan(col))),
+        53 +│            Map.entry("asin", unary((z, col) -> scaleComplexAngleOut(z.asin(col)))),
+        54 +│            Map.entry("acos", unary((z, col) -> scaleComplexAngleOut(z.acos(col)))),
+        55 +│            Map.entry("atan", unary((z, col) -> scaleComplexAngleOut(z.atan(col)))),
+        56 +│            Map.entry("sinh", unary((z, col) -> z.sinh())),
+        57 +│            Map.entry("cosh", unary((z, col) -> z.cosh())),
+        58 +│            Map.entry("tanh", unary(Complex::tanh)),
+        59 +│            Map.entry("min", binary((a, b, col) -> Complex.real(Math.min(
+        60 +│                a.requireReal("min", col), b.requireReal("min", col)
+        61 +│            )))),
+        62 +│            Map.entry("max", binary((a, b, col) -> Complex.real(Math.max(
+        63 +│                a.requireReal("max", col), b.requireReal("max", col)
+        64 +│            )))),
+        65 +│            Map.entry("pow", binary(Complex::pow)),
+        66 +│            Map.entry("atan2", binary((y, x, col) -> Complex.real(
+        67 +│                scaleAngleOut(Math.atan2(y.requireReal("atan2", col), x.requireReal("atan2", col)))
+        68 +│            )))
+        69 +│        );
+        70 +│    }
+        71 +│
+        72 +│    public static Complex evaluate(String input, boolean deg) {
+        73 +│        Expr ast = new Parser(Lexer.tokenize(input)).parse();
+        74 +│        Complex result = new Evaluator(deg).eval(ast);
+        75 +│        if (!result.isFinite()) {
+        76 +│            throw new CalcException("result is not finite");
+        77 +│        }
+        78 +│        return result;
+        79 +│    }
+        80 +│
+        81 +│    public Complex eval(Expr node) {
+        82 +│        return switch (node) {
+        83 +│            case Expr.NumberExpr n -> n.value();
+        84 +│            case Expr.ConstExpr c -> switch (c.name()) {
+        85 +│                case "pi" -> Complex.real(Math.PI);
+        86 +│                case "e" -> Complex.real(Math.E);
+        87 +│                case "tau" -> Complex.real(Math.PI * 2.0);
+        88 +│                case "i" -> Complex.imag(1.0);
+        89 +│                default -> throw new CalcException("unknown identifier '" + c.name() + "'", c.col());
+        90 +│            };
+        91 +│            case Expr.UnaryExpr u -> u.op() == '-' ? eval(u.operand()).neg() : eval(u.operand());
+        92 +│            case Expr.BinaryExpr b -> evalBinary(b);
+        93 +│            case Expr.CallExpr call -> evalCall(call);
+        94 +│        };
+        95 +│    }
+        96 +│
+        97 +│    private Complex evalBinary(Expr.BinaryExpr b) {
+        98 +│        Complex left = eval(b.left());
+        99 +│        Complex right = eval(b.right());
+       100 +│        return switch (b.op()) {
+       101 +│            case '+' -> left.add(right);
+       102 +│            case '-' -> left.sub(right);
+       103 +│            case '*' -> left.mul(right);
+       104 +│            case '/' -> left.div(right, b.col());
+       105 +│            case '%' -> {
+       106 +│                double l = left.requireReal("operator '%'", b.col());
+       107 +│                double r = right.requireReal("operator '%'", b.col());
+       108 +│                if (r == 0.0) {
+       109 +│                    throw new CalcException("modulo by zero", b.col());
+       110 +│                }
+       111 +│                yield Complex.real(l % r);
+       112 +│            }
+       113 +│            case '^' -> left.pow(right, b.col());
+       114 +│            default -> throw new CalcException("unknown operator '" + b.op() + "'", b.col());
+       115 +│        };
+       116 +│    }
+       117 +│
+       118 +│    private Complex evalCall(Expr.CallExpr call) {
+       119 +│        List<Complex> args = new ArrayList<>(call.args().size());
+       120 +│        for (Expr arg : call.args()) {
+       121 +│            args.add(eval(arg));
+       122 +│        }
+       123 +│        Builtin fn = builtins.get(call.name());
+       124 +│        if (fn == null) {
+       125 +│            throw new CalcException(
+       126 +│                "unknown function '" + call.name() + "' (called with " + args.size() + " arg(s))",
+       127 +│                call.col()
+       128 +│            );
+       129 +│        }
+       130 +│        return fn.invoke(call.name(), args, call.col());
+       131 +│    }
+       132 +│
+       133 +│    private static Builtin unary(UnaryOp op) {
+       134 +│        return (name, args, col) -> {
+       135 +│            if (args.size() != 1) {
+       136 +│                throw new CalcException("function '" + name + "' expects 1 argument", col);
+       137 +│            }
+       138 +│            return op.apply(args.get(0), col);
+       139 +│        };
+       140 +│    }
+       141 +│
+       142 +│    private static Builtin binary(BinaryOp op) {
+       143 +│        return (name, args, col) -> {
+       144 +│            if (args.size() != 2) {
+       145 +│                throw new CalcException("function '" + name + "' expects 2 arguments", col);
+       146 +│            }
+       147 +│            return op.apply(args.get(0), args.get(1), col);
+       148 +│        };
+       149 +│    }
+       150 +│
+       151 +│    private Complex scaleAngleIn(Complex angle) {
+       152 +│        return (deg && angle.isReal()) ? Complex.real(angle.re() * DEG_TO_RAD) : angle;
+       153 +│    }
+       154 +│
+       155 +│    private double scaleAngleOut(double radians) {
+       156 +│        return deg ? radians * RAD_TO_DEG : radians;
+       157 +│    }
+       158 +│
+       159 +│    private Complex scaleComplexAngleOut(Complex radians) {
+       160 +│        return (deg && radians.isReal()) ? Complex.real(radians.re() * RAD_TO_DEG) : radians;
+       161 +│    }
+       162 +│}
+
+=== calcus/java/src/main/java/calcus/Expr.java ===
+@@ -1,0 +1,24 @@
+         1 +│package calcus;
+         2 +│
+         3 +│import java.util.List;
+         4 +│
+         5 +│/**
+         6 +│ * Sealed AST hierarchy representing parsed `calcus` expressions.
+         7 +│ */
+         8 +│public sealed interface Expr permits
+         9 +│    Expr.NumberExpr,
+        10 +│    Expr.ConstExpr,
+        11 +│    Expr.UnaryExpr,
+        12 +│    Expr.BinaryExpr,
+        13 +│    Expr.CallExpr {
+        14 +│
+        15 +│    record NumberExpr(Complex value) implements Expr {}
+        16 +│
+        17 +│    record ConstExpr(String name, int col) implements Expr {}
+        18 +│
+        19 +│    record UnaryExpr(char op, Expr operand, int col) implements Expr {}
+        20 +│
+        21 +│    record BinaryExpr(char op, Expr left, Expr right, int col) implements Expr {}
+        22 +│
+        23 +│    record CallExpr(String name, List<Expr> args, int col) implements Expr {}
+        24 +│}
+
+=== calcus/java/src/main/java/calcus/Formatter.java ===
+@@ -1,0 +1,119 @@
+         1 +│package calcus;
+         2 +│
+         3 +│import java.util.Locale;
+         4 +│
+         5 +│/**
+         6 +│ * Canonical real, complex, and RFC 8259 JSON formatting routines.
+         7 +│ */
+         8 +│public final class Formatter {
+         9 +│    public static final int DEFAULT_PRECISION = 9;
+        10 +│
+        11 +│    private Formatter() {}
+        12 +│
+        13 +│    public static double snapZero(double value) {
+        14 +│        return Math.abs(value) < Complex.ZERO_EPSILON ? 0.0 : value;
+        15 +│    }
+        16 +│
+        17 +│    private static String trimFraction(String text) {
+        18 +│        int dot = text.indexOf('.');
+        19 +│        if (dot < 0) {
+        20 +│            return text;
+        21 +│        }
+        22 +│        int end = text.length();
+        23 +│        while (end > dot + 1 && text.charAt(end - 1) == '0') {
+        24 +│            end--;
+        25 +│        }
+        26 +│        if (end == dot + 1) {
+        27 +│            end = dot;
+        28 +│        }
+        29 +│        return text.substring(0, end);
+        30 +│    }
+        31 +│
+        32 +│    public static String formatReal(double value, int precision) {
+        33 +│        if (!Double.isFinite(value)) {
+        34 +│            throw new CalcException("result is not finite");
+        35 +│        }
+        36 +│        double snapped = snapZero(value);
+        37 +│        if (snapped == 0.0) {
+        38 +│            return "0";
+        39 +│        }
+        40 +│        double abs = Math.abs(snapped);
+        41 +│        if (abs >= 1e-6 && abs < 1e12) {
+        42 +│            String out = trimFraction(String.format(Locale.ROOT, "%." + precision + "f", snapped));
+        43 +│            return (out.equals("-0") || out.isEmpty()) ? "0" : out;
+        44 +│        }
+        45 +│        String sci = String.format(Locale.ROOT, "%." + precision + "e", snapped);
+        46 +│        int eIdx = sci.indexOf('e');
+        47 +│        String mantissa = trimFraction(sci.substring(0, eIdx));
+        48 +│        String exp = sci.substring(eIdx + 1);
+        49 +│        String sign = "";
+        50 +│        if (exp.startsWith("-")) {
+        51 +│            sign = "-";
+        52 +│            exp = exp.substring(1);
+        53 +│        } else if (exp.startsWith("+")) {
+        54 +│            exp = exp.substring(1);
+        55 +│        }
+        56 +│        int nz = 0;
+        57 +│        while (nz < exp.length() && exp.charAt(nz) == '0') {
+        58 +│            nz++;
+        59 +│        }
+        60 +│        exp = nz == exp.length() ? "0" : exp.substring(nz);
+        61 +│        return mantissa + "e" + sign + exp;
+        62 +│    }
+        63 +│
+        64 +│    public static String formatComplex(Complex value, int precision) {
+        65 +│        if (!value.isFinite()) {
+        66 +│            throw new CalcException("result is not finite");
+        67 +│        }
+        68 +│        double re = snapZero(value.re());
+        69 +│        double im = snapZero(value.im());
+        70 +│        if (im == 0.0) {
+        71 +│            return formatReal(re, precision);
+        72 +│        }
+        73 +│        if (re == 0.0) {
+        74 +│            if (Math.abs(im - 1.0) < Complex.ZERO_EPSILON) {
+        75 +│                return "i";
+        76 +│            }
+        77 +│            if (Math.abs(im + 1.0) < Complex.ZERO_EPSILON) {
+        78 +│                return "-i";
+        79 +│            }
+        80 +│            return formatReal(im, precision) + "i";
+        81 +│        }
+        82 +│        String sign = im > 0.0 ? "+" : "-";
+        83 +│        double absIm = Math.abs(im);
+        84 +│        String mag = Math.abs(absIm - 1.0) < Complex.ZERO_EPSILON ? "i" : formatReal(absIm, precision) + "i";
+        85 +│        return formatReal(re, precision) + " " + sign + " " + mag;
+        86 +│    }
+        87 +│
+        88 +│    public static String escapeJson(String text) {
+        89 +│        StringBuilder sb = new StringBuilder(text.length());
+        90 +│        for (int i = 0; i < text.length(); i++) {
+        91 +│            char ch = text.charAt(i);
+        92 +│            switch (ch) {
+        93 +│                case '"' -> sb.append("\\\\\\"");
+        94 +│                case '\\\\' -> sb.append("\\\\\\\\");
+        95 +│                case '\\b' -> sb.append("\\\\b");
+        96 +│                case '\\f' -> sb.append("\\\\f");
+        97 +│                case '\\n' -> sb.append("\\\\n");
+        98 +│                case '\\r' -> sb.append("\\\\r");
+        99 +│                case '\\t' -> sb.append("\\\\t");
+       100 +│                default -> {
+       101 +│                    if (ch < 0x20) {
+       102 +│                        sb.append(String.format(Locale.ROOT, "\\\\u%04x", (int) ch));
+       103 +│                    } else {
+       104 +│                        sb.append(ch);
+       105 +│                    }
+       106 +│                }
+       107 +│            }
+       108 +│        }
+       109 +│        return sb.toString();
+       110 +│    }
+       111 +│
+       112 +│    public static String formatJson(String expr, Complex value, int precision) {
+       113 +│        return "{\\"expr\\":\\"" + escapeJson(expr)
+       114 +│            + "\\",\\"real\\":" + formatReal(value.re(), precision)
+       115 +│            + ",\\"imag\\":" + formatReal(value.im(), precision)
+       116 +│            + ",\\"formatted\\":\\"" + escapeJson(formatComplex(value, precision))
+       117 +│            + "\\"}";
+       118 +│    }
+       119 +│}
+
+=== calcus/java/src/main/java/calcus/Lexer.java ===
+@@ -1,0 +1,95 @@
+         1 +│package calcus;
+         2 +│
+         3 +│import java.util.ArrayList;
+         4 +│import java.util.List;
+         5 +│
+         6 +│/**
+         7 +│ * Tokenizer producing {@link Token} instances with 1-based column spans.
+         8 +│ */
+         9 +│public final class Lexer {
+        10 +│    private Lexer() {}
+        11 +│
+        12 +│    public static List<Token> tokenize(String input) {
+        13 +│        List<Token> tokens = new ArrayList<>();
+        14 +│        int n = input.length();
+        15 +│        int i = 0;
+        16 +│
+        17 +│        while (i < n) {
+        18 +│            char ch = input.charAt(i);
+        19 +│            int col = i + 1;
+        20 +│            if (ch == ' ' || ch == '\\t' || ch == '\\n' || ch == '\\r') {
+        21 +│                i++;
+        22 +│                continue;
+        23 +│            }
+        24 +│            TokenKind single = switch (ch) {
+        25 +│                case '+' -> TokenKind.PLUS;
+        26 +│                case '-' -> TokenKind.MINUS;
+        27 +│                case '*' -> TokenKind.STAR;
+        28 +│                case '/' -> TokenKind.SLASH;
+        29 +│                case '%' -> TokenKind.PERCENT;
+        30 +│                case '^' -> TokenKind.CARET;
+        31 +│                case '(' -> TokenKind.LPAREN;
+        32 +│                case ')' -> TokenKind.RPAREN;
+        33 +│                case ',' -> TokenKind.COMMA;
+        34 +│                default -> null;
+        35 +│            };
+        36 +│            if (single != null) {
+        37 +│                tokens.add(new Token(single, col, String.valueOf(ch), 0.0));
+        38 +│                i++;
+        39 +│                continue;
+        40 +│            }
+        41 +│            if (Character.isDigit(ch) || ch == '.') {
+        42 +│                int start = i;
+        43 +│                while (i < n && Character.isDigit(input.charAt(i))) {
+        44 +│                    i++;
+        45 +│                }
+        46 +│                if (i < n && input.charAt(i) == '.') {
+        47 +│                    i++;
+        48 +│                    while (i < n && Character.isDigit(input.charAt(i))) {
+        49 +│                        i++;
+        50 +│                    }
+        51 +│                }
+        52 +│                int mantissaEnd = i;
+        53 +│                if (mantissaEnd == start || (mantissaEnd == start + 1 && ch == '.')) {
+        54 +│                    throw new CalcException("invalid number literal near '" + ch + "'", col);
+        55 +│                }
+        56 +│                if (i < n && (input.charAt(i) == 'e' || input.charAt(i) == 'E')) {
+        57 +│                    int expStart = i++;
+        58 +│                    if (i < n && (input.charAt(i) == '+' || input.charAt(i) == '-')) {
+        59 +│                        i++;
+        60 +│                    }
+        61 +│                    int digitsStart = i;
+        62 +│                    while (i < n && Character.isDigit(input.charAt(i))) {
+        63 +│                        i++;
+        64 +│                    }
+        65 +│                    if (i == digitsStart) {
+        66 +│                        i = expStart;
+        67 +│                    }
+        68 +│                }
+        69 +│                String raw = input.substring(start, i);
+        70 +│                boolean isImag = i < n
+        71 +│                    && input.charAt(i) == 'i'
+        72 +│                    && (i + 1 >= n || !(Character.isLetterOrDigit(input.charAt(i + 1)) || input.charAt(i + 1) == '_'));
+        73 +│                if (isImag) {
+        74 +│                    tokens.add(new Token(TokenKind.IMAGINARY, col, raw + "i", Double.parseDouble(raw)));
+        75 +│                    i++;
+        76 +│                } else {
+        77 +│                    tokens.add(new Token(TokenKind.NUMBER, col, raw, Double.parseDouble(raw)));
+        78 +│                }
+        79 +│                continue;
+        80 +│            }
+        81 +│            if (Character.isLetter(ch) || ch == '_') {
+        82 +│                int start = i++;
+        83 +│                while (i < n && (Character.isLetterOrDigit(input.charAt(i)) || input.charAt(i) == '_')) {
+        84 +│                    i++;
+        85 +│                }
+        86 +│                tokens.add(new Token(TokenKind.IDENT, col, input.substring(start, i), 0.0));
+        87 +│                continue;
+        88 +│            }
+        89 +│            throw new CalcException("unexpected character '" + ch + "'", col);
+        90 +│        }
+        91 +│
+        92 +│        tokens.add(new Token(TokenKind.EOF, n + 1, "", 0.0));
+        93 +│        return tokens;
+        94 +│    }
+        95 +│}
+
+=== calcus/java/src/main/java/calcus/Parser.java ===
+@@ -1,0 +1,120 @@
+         1 +│package calcus;
+         2 +│
+         3 +│import java.util.ArrayList;
+         4 +│import java.util.List;
+         5 +│
+         6 +│/**
+         7 +│ * Recursive-descent parser building an {@link Expr} AST with right-associative `^`.
+         8 +│ */
+         9 +│public final class Parser {
+        10 +│    private final List<Token> tokens;
+        11 +│    private int pos = 0;
+        12 +│
+        13 +│    public Parser(List<Token> tokens) {
+        14 +│        this.tokens = tokens;
+        15 +│    }
+        16 +│
+        17 +│    private Token peek() {
+        18 +│        return tokens.get(pos);
+        19 +│    }
+        20 +│
+        21 +│    private Token advance() {
+        22 +│        return tokens.get(pos++);
+        23 +│    }
+        24 +│
+        25 +│    public Expr parse() {
+        26 +│        Expr node = parseExpr();
+        27 +│        Token tok = peek();
+        28 +│        if (tok.kind() != TokenKind.EOF) {
+        29 +│            throw new CalcException("unexpected trailing token", tok.col());
+        30 +│        }
+        31 +│        return node;
+        32 +│    }
+        33 +│
+        34 +│    private Expr parseExpr() {
+        35 +│        Expr left = parseTerm();
+        36 +│        while (peek().kind() == TokenKind.PLUS || peek().kind() == TokenKind.MINUS) {
+        37 +│            Token op = advance();
+        38 +│            left = new Expr.BinaryExpr(op.lexeme().charAt(0), left, parseTerm(), op.col());
+        39 +│        }
+        40 +│        return left;
+        41 +│    }
+        42 +│
+        43 +│    private Expr parseTerm() {
+        44 +│        Expr left = parseUnary();
+        45 +│        while (peek().kind() == TokenKind.STAR
+        46 +│            || peek().kind() == TokenKind.SLASH
+        47 +│            || peek().kind() == TokenKind.PERCENT) {
+        48 +│            Token op = advance();
+        49 +│            left = new Expr.BinaryExpr(op.lexeme().charAt(0), left, parseUnary(), op.col());
+        50 +│        }
+        51 +│        return left;
+        52 +│    }
+        53 +│
+        54 +│    private Expr parseUnary() {
+        55 +│        if (peek().kind() == TokenKind.PLUS || peek().kind() == TokenKind.MINUS) {
+        56 +│            Token op = advance();
+        57 +│            return new Expr.UnaryExpr(op.lexeme().charAt(0), parseUnary(), op.col());
+        58 +│        }
+        59 +│        return parsePower();
+        60 +│    }
+        61 +│
+        62 +│    private Expr parsePower() {
+        63 +│        Expr base = parsePrimary();
+        64 +│        if (peek().kind() == TokenKind.CARET) {
+        65 +│            Token op = advance();
+        66 +│            // Right-associative and allows signed exponents such as `10 ^ -7`.
+        67 +│            return new Expr.BinaryExpr('^', base, parseUnary(), op.col());
+        68 +│        }
+        69 +│        return base;
+        70 +│    }
+        71 +│
+        72 +│    private Expr parsePrimary() {
+        73 +│        Token tok = peek();
+        74 +│        if (tok.kind() == TokenKind.NUMBER) {
+        75 +│            advance();
+        76 +│            return new Expr.NumberExpr(Complex.real(tok.value()));
+        77 +│        }
+        78 +│        if (tok.kind() == TokenKind.IMAGINARY) {
+        79 +│            advance();
+        80 +│            return new Expr.NumberExpr(Complex.imag(tok.value()));
+        81 +│        }
+        82 +│        if (tok.kind() == TokenKind.IDENT) {
+        83 +│            advance();
+        84 +│            if (peek().kind() == TokenKind.LPAREN) {
+        85 +│                return parseCall(tok);
+        86 +│            }
+        87 +│            return new Expr.ConstExpr(tok.lexeme(), tok.col());
+        88 +│        }
+        89 +│        if (tok.kind() == TokenKind.LPAREN) {
+        90 +│            Token open = advance();
+        91 +│            Expr inner = parseExpr();
+        92 +│            if (peek().kind() != TokenKind.RPAREN) {
+        93 +│                throw new CalcException("expected closing ')'", open.col());
+        94 +│            }
+        95 +│            advance();
+        96 +│            return inner;
+        97 +│        }
+        98 +│        if (tok.kind() == TokenKind.EOF) {
+        99 +│            throw new CalcException("unexpected end of expression", tok.col());
+       100 +│        }
+       101 +│        throw new CalcException("unexpected token", tok.col());
+       102 +│    }
+       103 +│
+       104 +│    private Expr.CallExpr parseCall(Token ident) {
+       105 +│        Token open = advance();
+       106 +│        List<Expr> args = new ArrayList<>();
+       107 +│        if (peek().kind() != TokenKind.RPAREN) {
+       108 +│            args.add(parseExpr());
+       109 +│            while (peek().kind() == TokenKind.COMMA) {
+       110 +│                advance();
+       111 +│                args.add(parseExpr());
+       112 +│            }
+       113 +│        }
+       114 +│        if (peek().kind() != TokenKind.RPAREN) {
+       115 +│            throw new CalcException("expected closing ')'", open.col());
+       116 +│        }
+       117 +│        advance();
+       118 +│        return new Expr.CallExpr(ident.lexeme(), args, ident.col());
+       119 +│    }
+       120 +│}
+
+=== calcus/java/src/main/java/calcus/Token.java ===
+@@ -1,0 +1,11 @@
+         1 +│package calcus;
+         2 +│
+         3 +│/**
+         4 +│ * Immutable lexical token with a 1-based byte-column span start.
+         5 +│ *
+         6 +│ * @param kind Token kind.
+         7 +│ * @param col 1-based starting column.
+         8 +│ * @param lexeme Original lexeme text.
+         9 +│ * @param value Parsed numeric value for number/imaginary tokens.
+        10 +│ */
+        11 +│public record Token(TokenKind kind, int col, String lexeme, double value) {}
+
+=== calcus/java/src/main/java/calcus/TokenKind.java ===
+@@ -1,0 +1,20 @@
+         1 +│package calcus;
+         2 +│
+         3 +│/**
+         4 +│ * Lexical token kinds produced by {@link Lexer}.
+         5 +│ */
+         6 +│public enum TokenKind {
+         7 +│    NUMBER,
+         8 +│    IMAGINARY,
+         9 +│    IDENT,
+        10 +│    PLUS,
+        11 +│    MINUS,
+        12 +│    STAR,
+        13 +│    SLASH,
+        14 +│    PERCENT,
+        15 +│    CARET,
+        16 +│    LPAREN,
+        17 +│    RPAREN,
+        18 +│    COMMA,
+        19 +│    EOF
+        20 +│}
+
