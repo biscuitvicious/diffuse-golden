@@ -1,0 +1,151 @@
+=== web/solstice/php/Makefile ===
+@@ -1,5 +1,5 @@
+    1    1 ~│STAGE = [-2][+3]
+    2    2  │PYTHON ?= python3
+    3    3  │
+    4    4  │.PHONY: verify clean
+    5    5  │
+
+=== web/solstice/php/README.md ===
+@@ -5,10 +5,11 @@
+    5    5  │## Files
+    6    6  │
+    7    7  │- `src/Station.php` — Backed `Region` enum, `Route` attribute, and `readonly class Station` value model.
+    8    8  │- `src/SolarCalculator.php` — Arrow functions, union types, spaceship `<=>`, `??=`, and heredoc/nowdoc helpers.
+         9 +│- `src/TelemetryExporter.php` — Interface, trait, generator (`yield`), exception handling, and numeric literals.
+    9   10 ~│- `templates/dashboard.phtml` — Hybrid HTML5/CSS[+/JS]/PHP observatory dashboard with region filter form.
+   10   11  │- `Makefile` — Verification (`make verify`).
+   11   12  │
+   12   13  │## Current stage
+   13   14  │
+   14      -│Stage 2 — PHP 8 attributes (`#[Attribute]`, `#[Route(...)]`, `#[Override]`), `#` line comments, arrow functions, union types, named arguments, `<=>`, `??=`, heredoc/nowdoc, and inline `<?= ... ?>` inside `<option>` attributes.
+        15 +│Stage 3 — `TelemetryFormat` interface, `LogsTelemetry` trait, `yield` generator, `try`/`catch`/`finally`, `self::`/`static::`, `__DIR__`/`__CLASS__`, numeric literals (`0x1F`, `0b1010`, `1_000`, `1.5e-3`), and hybrid `<style>` + `<script>` + PHP dashboard view.
+
+=== web/solstice/php/src/SolarCalculator.php ===
+@@ -78,5 +78,10 @@
+   78   78  │        return <<<'TXT'
+   79   79  │Solstice elevation estimates include nominal atmospheric refraction.
+   80   80  │TXT;
+   81   81  │    }
+        82 +│
+        83 +│    public function withinTolerance(float $delta): bool
+        84 +│    {
+        85 +│        return abs($delta) <= TelemetryExporter::DRIFT_TOLERANCE;
+        86 +│    }
+   82   87  │}
+
+=== web/solstice/php/src/Station.php ===
+@@ -57,5 +57,10 @@
+   57   57  │        return <<<INFO
+   58   58  │Station {$this->code}: {$this->name} [{$status}] at {$this->elevationMeters} m
+   59   59  │INFO;
+   60   60  │    }
+        61 +│
+        62 +│    public function hasFlag(int $mask = TelemetryExporter::FLAG_MASK): bool
+        63 +│    {
+        64 +│        return ($this->elevationMeters & $mask) !== 0;
+        65 +│    }
+   61   66  │}
+
+=== web/solstice/php/templates/dashboard.phtml ===
+@@ -76,6 +76,12 @@
+   76   76  │      <?php endforeach; ?>
+   77   77  │      </tbody>
+   78   78  │    </table>
+   79   79  │  </main>
+        80 +│  <script>
+        81 +│    const regionSelect = document.getElementById('region');
+        82 +│    if (regionSelect) {
+        83 +│      regionSelect.addEventListener('change', () => regionSelect.form?.submit());
+        84 +│    }
+        85 +│  </script>
+   80   86  │</body>
+   81   87  │</html>
+
+=== web/solstice/php/src/TelemetryExporter.php ===
+@@ -1,0 +1,84 @@
+         1 +│<?php
+         2 +│
+         3 +│declare(strict_types=1);
+         4 +│
+         5 +│namespace Solstice\\Observatory;
+         6 +│
+         7 +│use Generator;
+         8 +│use RuntimeException;
+         9 +│
+        10 +│interface TelemetryFormat
+        11 +│{
+        12 +│    public function formatStation(Station $station): string;
+        13 +│}
+        14 +│
+        15 +│trait LogsTelemetry
+        16 +│{
+        17 +│    /** @var list<string> */
+        18 +│    private array $logEntries = [];
+        19 +│
+        20 +│    protected function recordLog(string $message): void
+        21 +│    {
+        22 +│        $this->logEntries[] = sprintf('[%s] %s', __CLASS__, $message);
+        23 +│    }
+        24 +│
+        25 +│    /** @return list<string> */
+        26 +│    public function logs(): array
+        27 +│    {
+        28 +│        return $this->logEntries;
+        29 +│    }
+        30 +│}
+        31 +│
+        32 +│final class TelemetryExporter implements TelemetryFormat
+        33 +│{
+        34 +│    use LogsTelemetry;
+        35 +│
+        36 +│    public const int MAX_BATCH = 1_000;
+        37 +│    public const int FLAG_MASK = 0x1F;
+        38 +│    public const int MODE_BITS = 0b1010;
+        39 +│    public const float DRIFT_TOLERANCE = 1.5e-3;
+        40 +│
+        41 +│    public static function outputDirectory(): string
+        42 +│    {
+        43 +│        return __DIR__ . '/../var/exports';
+        44 +│    }
+        45 +│
+        46 +│    public static function makeDefault(): static
+        47 +│    {
+        48 +│        return new static();
+        49 +│    }
+        50 +│
+        51 +│    public function formatStation(Station $station): string
+        52 +│    {
+        53 +│        if ($station->code === '') {
+        54 +│            throw new RuntimeException('Station code must not be empty');
+        55 +│        }
+        56 +│        $escaped = addslashes($station->name);
+        57 +│        return sprintf("%s\\t%s\\t%d", $station->code, $escaped, $station->elevationMeters);
+        58 +│    }
+        59 +│
+        60 +│    /**
+        61 +│     * Stream formatted lines for a batch of stations.
+        62 +│     *
+        63 +│     * @param list<Station> $stations
+        64 +│     * @return Generator<int, string>
+        65 +│     */
+        66 +│    public function exportLines(array $stations): Generator
+        67 +│    {
+        68 +│        if (count($stations) > self::MAX_BATCH) {
+        69 +│            throw new RuntimeException('Batch exceeds MAX_BATCH');
+        70 +│        }
+        71 +│        try {
+        72 +│            foreach ($stations as $station) {
+        73 +│                $line = $this->formatStation($station);
+        74 +│                $this->recordLog("exported \\"{$station->code}\\"");
+        75 +│                yield $line;
+        76 +│            }
+        77 +│        } catch (RuntimeException $err) {
+        78 +│            $this->recordLog('export failed: ' . $err->getMessage());
+        79 +│            throw $err;
+        80 +│        } finally {
+        81 +│            $this->recordLog('batch finalized in ' . static::outputDirectory());
+        82 +│        }
+        83 +│    }
+        84 +│}
+
