@@ -1,0 +1,368 @@
+=== calcus/kotlin/.gitignore ===
+@@ -1,0 +1,3 @@
+         1 +│build/
+         2 +│.gradle/
+         3 +│.kotlin/
+
+=== calcus/kotlin/Makefile ===
+@@ -1,0 +1,21 @@
+         1 +│GRADLE ?= gradle
+         2 +│PYTHON ?= python3
+         3 +│SCRIPT := ./calcus
+         4 +│
+         5 +│.PHONY: all build unit acceptance test clean
+         6 +│
+         7 +│all: build
+         8 +│
+         9 +│build:
+        10 +│\t$(GRADLE) installDist testClasses
+        11 +│
+        12 +│unit:
+        13 +│\t$(GRADLE) unitTest
+        14 +│
+        15 +│acceptance: build
+        16 +│\t$(PYTHON) ../harness/run_acceptance.py --stage 1 -- $(SCRIPT)
+        17 +│
+        18 +│test: unit acceptance
+        19 +│
+        20 +│clean:
+        21 +│\t$(GRADLE) clean
+
+=== calcus/kotlin/README.md ===
+@@ -1,0 +1,16 @@
+         1 +│# calcus (Kotlin)
+         2 +│
+         3 +│Zero-dependency Kotlin implementation of the `calcus` expression calculator built with Gradle Kotlin DSL.
+         4 +│
+         5 +│## Requirements
+         6 +│
+         7 +│- OpenJDK 25+
+         8 +│- Gradle 9.9+
+         9 +│
+        10 +│## Usage
+        11 +│
+        12 +│```sh
+        13 +│make build
+        14 +│./calcus "1 + 2"
+        15 +│make test
+        16 +│```
+
+=== calcus/kotlin/build.gradle.kts ===
+@@ -1,0 +1,33 @@
+         1 +│plugins {
+         2 +│    kotlin("jvm") version "2.4.21"
+         3 +│    application
+         4 +│}
+         5 +│
+         6 +│group = "calcus"
+         7 +│version = "1.0.0"
+         8 +│
+         9 +│repositories {
+        10 +│    mavenCentral()
+        11 +│}
+        12 +│
+        13 +│kotlin {
+        14 +│    jvmToolchain(25)
+        15 +│    compilerOptions {
+        16 +│        allWarningsAsErrors.set(true)
+        17 +│    }
+        18 +│}
+        19 +│
+        20 +│application {
+        21 +│    mainClass.set("calcus.Main")
+        22 +│}
+        23 +│
+        24 +│val unitTest = tasks.register<JavaExec>("unitTest") {
+        25 +│    group = "verification"
+        26 +│    description = "Runs the zero-dependency calcus unit test suite."
+        27 +│    classpath = sourceSets["test"].runtimeClasspath
+        28 +│    mainClass.set("calcus.CalcusTest")
+        29 +│}
+        30 +│
+        31 +│tasks.named("check") {
+        32 +│    dependsOn(unitTest)
+        33 +│}
+
+=== calcus/kotlin/calcus ===
+@@ -1,0 +1,4 @@
+         1 +│#!/usr/bin/env sh
+         2 +│set -eu
+         3 +│DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+         4 +│exec "$DIR/build/install/calcus/bin/calcus" "$@"
+
+=== calcus/kotlin/settings.gradle.kts ===
+@@ -1,0 +1,1 @@
+         1 +│rootProject.name = "calcus"
+
+=== calcus/kotlin/src/main/kotlin/calcus/Main.kt ===
+@@ -1,0 +1,209 @@
+         1 +│@file:JvmName("Main")
+         2 +│
+         3 +│package calcus
+         4 +│
+         5 +│import java.math.BigDecimal
+         6 +│import java.math.RoundingMode
+         7 +│import java.util.Locale
+         8 +│import kotlin.math.abs
+         9 +│import kotlin.system.exitProcess
+        10 +│
+        11 +│private const val ZERO_SNAP: Double = 1e-12
+        12 +│private const val FIXED_MIN: Double = 1e-6
+        13 +│private const val FIXED_MAX: Double = 1e12
+        14 +│private const val DEFAULT_PRECISION: Int = 9
+        15 +│
+        16 +│/**
+        17 +│ * Exception carrying an optional 1-based byte column for syntax, lexical, or runtime diagnostics.
+        18 +│ */
+        19 +│class CalcException(message: String, val col: Int? = null) : RuntimeException(message) {
+        20 +│    /** Formats this error according to the calcus CLI diagnostic contract. */
+        21 +│    fun format(): String = col?.let { "error[col $it]: $message" } ?: "error: $message"
+        22 +│}
+        23 +│
+        24 +│enum class TokenKind {
+        25 +│    NUMBER,
+        26 +│    PLUS,
+        27 +│    MINUS,
+        28 +│    EOF,
+        29 +│}
+        30 +│
+        31 +│data class Token(val kind: TokenKind, val value: Double = 0.0, val col: Int)
+        32 +│
+        33 +│private class Lexer(private val input: String) {
+        34 +│    private val bytes = input.toByteArray(Charsets.UTF_8)
+        35 +│    private var pos = 0
+        36 +│
+        37 +│    fun tokenize(): List<Token> {
+        38 +│        val tokens = mutableListOf<Token>()
+        39 +│        while (pos < bytes.size) {
+        40 +│            val b = bytes[pos]
+        41 +│            when {
+        42 +│                b == ' '.code.toByte() || b == '\\t'.code.toByte() ||
+        43 +│                    b == '\\n'.code.toByte() || b == '\\r'.code.toByte() -> pos++
+        44 +│                b == '+'.code.toByte() -> {
+        45 +│                    tokens.add(Token(TokenKind.PLUS, col = pos + 1))
+        46 +│                    pos++
+        47 +│                }
+        48 +│                b == '-'.code.toByte() -> {
+        49 +│                    tokens.add(Token(TokenKind.MINUS, col = pos + 1))
+        50 +│                    pos++
+        51 +│                }
+        52 +│                b.isAsciiDigit() || b == '.'.code.toByte() -> tokens.add(readNumber())
+        53 +│                else -> throw CalcException("unexpected character '${describeByte(b)}'", pos + 1)
+        54 +│            }
+        55 +│        }
+        56 +│        tokens.add(Token(TokenKind.EOF, col = bytes.size + 1))
+        57 +│        return tokens
+        58 +│    }
+        59 +│
+        60 +│    private fun readNumber(): Token {
+        61 +│        val start = pos
+        62 +│        var sawDigit = false
+        63 +│        while (pos < bytes.size && bytes[pos].isAsciiDigit()) {
+        64 +│            sawDigit = true
+        65 +│            pos++
+        66 +│        }
+        67 +│        if (pos < bytes.size && bytes[pos] == '.'.code.toByte()) {
+        68 +│            pos++
+        69 +│            while (pos < bytes.size && bytes[pos].isAsciiDigit()) {
+        70 +│                sawDigit = true
+        71 +│                pos++
+        72 +│            }
+        73 +│        }
+        74 +│        if (!sawDigit) {
+        75 +│            throw CalcException("invalid number literal", start + 1)
+        76 +│        }
+        77 +│        if (pos < bytes.size && (bytes[pos] == 'e'.code.toByte() || bytes[pos] == 'E'.code.toByte())) {
+        78 +│            val expStart = pos
+        79 +│            pos++
+        80 +│            if (pos < bytes.size && (bytes[pos] == '+'.code.toByte() || bytes[pos] == '-'.code.toByte())) {
+        81 +│                pos++
+        82 +│            }
+        83 +│            val digitsStart = pos
+        84 +│            while (pos < bytes.size && bytes[pos].isAsciiDigit()) {
+        85 +│                pos++
+        86 +│            }
+        87 +│            if (pos == digitsStart) {
+        88 +│                throw CalcException("invalid exponent in number literal", expStart + 1)
+        89 +│            }
+        90 +│        }
+        91 +│        val raw = String(bytes, start, pos - start, Charsets.UTF_8)
+        92 +│        val value = raw.toDoubleOrNull() ?: throw CalcException("invalid number literal", start + 1)
+        93 +│        if (!value.isFinite()) {
+        94 +│            throw CalcException("number literal out of range", start + 1)
+        95 +│        }
+        96 +│        return Token(TokenKind.NUMBER, value, start + 1)
+        97 +│    }
+        98 +│
+        99 +│    private fun Byte.isAsciiDigit(): Boolean = this in '0'.code.toByte()..'9'.code.toByte()
+       100 +│
+       101 +│    private fun describeByte(b: Byte): String = when (val v = b.toInt() and 0xFF) {
+       102 +│        in 0x20..0x7E -> v.toChar().toString()
+       103 +│        else -> String.format(Locale.ROOT, "0x%02x", v)
+       104 +│    }
+       105 +│}
+       106 +│
+       107 +│private class Parser(private val tokens: List<Token>) {
+       108 +│    private var idx = 0
+       109 +│
+       110 +│    fun parseExpression(): Double {
+       111 +│        val value = parseExpr()
+       112 +│        val tok = peek()
+       113 +│        if (tok.kind != TokenKind.EOF) {
+       114 +│            throw CalcException("unexpected trailing token", tok.col)
+       115 +│        }
+       116 +│        return value
+       117 +│    }
+       118 +│
+       119 +│    private fun parseExpr(): Double {
+       120 +│        var acc = parseUnary()
+       121 +│        while (peek().kind == TokenKind.PLUS || peek().kind == TokenKind.MINUS) {
+       122 +│            val op = advance()
+       123 +│            val rhs = parseUnary()
+       124 +│            acc = if (op.kind == TokenKind.PLUS) acc + rhs else acc - rhs
+       125 +│            if (!acc.isFinite()) {
+       126 +│                throw CalcException("non-finite result", op.col)
+       127 +│            }
+       128 +│        }
+       129 +│        return acc
+       130 +│    }
+       131 +│
+       132 +│    private fun parseUnary(): Double = when (peek().kind) {
+       133 +│        TokenKind.PLUS -> {
+       134 +│            advance()
+       135 +│            parseUnary()
+       136 +│        }
+       137 +│        TokenKind.MINUS -> {
+       138 +│            val op = advance()
+       139 +│            val v = -parseUnary()
+       140 +│            if (!v.isFinite()) throw CalcException("non-finite result", op.col)
+       141 +│            v
+       142 +│        }
+       143 +│        TokenKind.NUMBER -> advance().value
+       144 +│        TokenKind.EOF -> throw CalcException("expected expression", peek().col)
+       145 +│    }
+       146 +│
+       147 +│    private fun peek(): Token = tokens[idx]
+       148 +│    private fun advance(): Token = tokens[idx++]
+       149 +│}
+       150 +│
+       151 +│/**
+       152 +│ * Evaluates a Stage 1 arithmetic expression string.
+       153 +│ *
+       154 +│ * @param expr Expression source text.
+       155 +│ * @return Finite double result.
+       156 +│ * @throws CalcException On lexical, syntax, or arithmetic error.
+       157 +│ */
+       158 +│fun evaluate(expr: String): Double {
+       159 +│    val result = Parser(Lexer(expr).tokenize()).parseExpression()
+       160 +│    if (!result.isFinite()) {
+       161 +│        throw CalcException("non-finite result")
+       162 +│    }
+       163 +│    return result
+       164 +│}
+       165 +│
+       166 +│fun snapZero(x: Double): Double = if (abs(x) < ZERO_SNAP) 0.0 else x
+       167 +│
+       168 +│fun formatReal(raw: Double, precision: Int = DEFAULT_PRECISION): String {
+       169 +│    if (!raw.isFinite()) {
+       170 +│        throw CalcException("non-finite result")
+       171 +│    }
+       172 +│    val x = snapZero(raw)
+       173 +│    if (x == 0.0) {
+       174 +│        return "0"
+       175 +│    }
+       176 +│    val mag = abs(x)
+       177 +│    return if (mag >= FIXED_MIN && mag < FIXED_MAX) {
+       178 +│        val bd = BigDecimal.valueOf(x).setScale(precision, RoundingMode.HALF_UP).stripTrailingZeros()
+       179 +│        val s = bd.toPlainString()
+       180 +│        if (s == "-0") "0" else s
+       181 +│    } else {
+       182 +│        val formatted = String.format(Locale.ROOT, "%.${precision}e", x)
+       183 +│        val eIdx = formatted.indexOf('e')
+       184 +│        var mantissa = formatted.substring(0, eIdx)
+       185 +│        if ('.' in mantissa) {
+       186 +│            mantissa = mantissa.trimEnd('0').trimEnd('.')
+       187 +│        }
+       188 +│        val expRaw = formatted.substring(eIdx + 1)
+       189 +│        val expSign = if (expRaw.startsWith("-")) "-" else ""
+       190 +│        val expDigits = expRaw.removePrefix("+").removePrefix("-").trimStart('0').ifEmpty { "0" }
+       191 +│        val result = "${mantissa}e$expSign$expDigits"
+       192 +│        if (result == "-0e0") "0" else result
+       193 +│    }
+       194 +│}
+       195 +│
+       196 +│fun main(args: Array<String>) {
+       197 +│    val exprArgs = if (args.firstOrNull() == "--") args.drop(1) else args.toList()
+       198 +│    if (exprArgs.isEmpty()) {
+       199 +│        System.err.println("usage: calcus [--] <EXPR>...")
+       200 +│        exitProcess(2)
+       201 +│    }
+       202 +│    val expr = exprArgs.joinToString(" ")
+       203 +│    try {
+       204 +│        println(formatReal(evaluate(expr)))
+       205 +│    } catch (e: CalcException) {
+       206 +│        System.err.println(e.format())
+       207 +│        exitProcess(1)
+       208 +│    }
+       209 +│}
+
+=== calcus/kotlin/src/test/kotlin/calcus/CalcusTest.kt ===
+@@ -1,0 +1,57 @@
+         1 +│@file:JvmName("CalcusTest")
+         2 +│
+         3 +│package calcus
+         4 +│
+         5 +│import kotlin.math.abs
+         6 +│
+         7 +│private var passed = 0
+         8 +│
+         9 +│private fun assertEq(expected: String, actual: String, label: String) {
+        10 +│    if (expected != actual) {
+        11 +│        throw AssertionError("$label: expected <$expected>, got <$actual>")
+        12 +│    }
+        13 +│    passed++
+        14 +│}
+        15 +│
+        16 +│private fun assertClose(expected: Double, actual: Double, label: String) {
+        17 +│    if (abs(expected - actual) > 1e-12) {
+        18 +│        throw AssertionError("$label: expected $expected, got $actual")
+        19 +│    }
+        20 +│    passed++
+        21 +│}
+        22 +│
+        23 +│private fun assertFails(expr: String, expectedSubstr: String, label: String) {
+        24 +│    try {
+        25 +│        val v = evaluate(expr)
+        26 +│        throw AssertionError("$label: expected failure for '$expr', got $v")
+        27 +│    } catch (e: CalcException) {
+        28 +│        val msg = e.format()
+        29 +│        if (!msg.contains(expectedSubstr)) {
+        30 +│            throw AssertionError("$label: expected '$expectedSubstr' in '$msg'")
+        31 +│        }
+        32 +│        passed++
+        33 +│    }
+        34 +│}
+        35 +│
+        36 +│fun main() {
+        37 +│    assertClose(3.0, evaluate("1 + 2"), "basic add")
+        38 +│    assertClose(1.5, evaluate("3.5 - 2.0"), "decimal sub")
+        39 +│    assertClose(3.0, evaluate("--3"), "double unary minus")
+        40 +│    assertClose(5.0, evaluate("+2 + +3"), "unary plus")
+        41 +│    assertClose(1.0, evaluate(".5 + .5"), "leading dot")
+        42 +│    assertClose(150.0, evaluate("1e2 + 5E1"), "scientific add")
+        43 +│    assertClose(0.0, snapZero(-1e-13), "zero snap")
+        44 +│    assertEq("0", formatReal(-0.0), "negative zero")
+        45 +│    assertEq("1e12", formatReal(1e12), "sci positive exp")
+        46 +│    assertEq("2.5e-7", formatReal(2.5e-7), "sci negative exp")
+        47 +│    assertEq("1.2346", formatReal(1.23456, 4), "fixed precision")
+        48 +│    assertEq("-0.000001", formatReal(-1e-6, 6), "fixed min boundary")
+        49 +│    assertFails("", "col 1", "empty")
+        50 +│    assertFails(".", "col 1", "bare dot")
+        51 +│    assertFails("1e", "col 2", "missing exponent")
+        52 +│    assertFails("1e+", "col 2", "missing signed exponent")
+        53 +│    assertFails("1 @ 2", "col 3", "unexpected char")
+        54 +│    assertFails("1 2", "col 3", "trailing token")
+        55 +│    assertFails("1e400", "out of range", "overflow literal")
+        56 +│    println("calcus kotlin unit tests: $passed passed")
+        57 +│}
+

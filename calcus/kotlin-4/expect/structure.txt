@@ -1,0 +1,481 @@
+=== calcus/kotlin/Makefile ===
+@@ -12,9 +12,9 @@
+   12   12  │unit:
+   13   13  │\t$(GRADLE) --offline unitTest
+   14   14  │
+   15   15  │acceptance: build
+   16   16 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-3][+4] -- $(SCRIPT)
+   17   17  │
+   18   18  │test: unit acceptance
+   19   19  │
+   20   20  │clean:
+
+=== calcus/kotlin/src/main/kotlin/calcus/Main.kt ===
+@@ -7,23 +7,27 @@
+    7    7  │import java.util.Locale
+    8    8  │import kotlin.math.E
+    9    9  │import kotlin.math.PI
+   10   10  │import kotlin.math.abs
+        11 +│import kotlin.math.atan2
+   11   12  │import kotlin.math.ceil
+        13 +│import kotlin.math.cos
+   12   14  │import kotlin.math.exp
+   13   15  │import kotlin.math.floor
+        16 +│import kotlin.math.hypot
+   14   17  │import kotlin.math.ln
+   15      -│import kotlin.math.log10
+   16   18  │import kotlin.math.max
+   17   19  │import kotlin.math.min
+   18   20  │import kotlin.math.pow
+        21 +│import kotlin.math.sin
+   19   22  │import kotlin.math.sqrt
+   20   23  │import kotlin.system.exitProcess
+   21   24  │
+   22   25  │private const val ZERO_SNAP: Double = 1e-12
+   23   26  │private const val FIXED_MIN: Double = 1e-6
+   24   27  │private const val FIXED_MAX: Double = 1e12
+   25   28  │private const val DEFAULT_PRECISION: Int = 9
+        29 +│private val LN_10: Double = ln(10.0)
+   26   30  │
+   27   31  │/**
+   28   32  │ * Exception carrying an optional 1-based byte column for syntax, lexical, or runtime diagnostics.
+   29   33  │ */
+@@ -31,10 +35,111 @@
+   31   35  │    /** Formats this error according to the calcus CLI diagnostic contract. */
+   32   36  │    fun format(): String = col?.let { "error[col $it]: $message" } ?: "error: $message"
+   33   37  │}
+   34   38  │
+        39 +│/**
+        40 +│ * Immutable complex number value with operator overloads and Smith division for numerical stability.
+        41 +│ */
+        42 +│data class Complex(val re: Double, val im: Double = 0.0) {
+        43 +│    val isFinite: Boolean get() = re.isFinite() && im.isFinite()
+        44 +│    val isReal: Boolean get() = abs(im) < ZERO_SNAP
+        45 +│    val isZero: Boolean get() = re == 0.0 && im == 0.0
+        46 +│
+        47 +│    operator fun unaryPlus(): Complex = this
+        48 +│    operator fun unaryMinus(): Complex = Complex(-re, -im)
+        49 +│    operator fun plus(other: Complex): Complex = Complex(re + other.re, im + other.im)
+        50 +│    operator fun minus(other: Complex): Complex = Complex(re - other.re, im - other.im)
+        51 +│    operator fun times(other: Complex): Complex = Complex(
+        52 +│        re * other.re - im * other.im,
+        53 +│        re * other.im + im * other.re,
+        54 +│    )
+        55 +│
+        56 +│    operator fun div(other: Complex): Complex {
+        57 +│        val c = other.re
+        58 +│        val d = other.im
+        59 +│        if (abs(c) >= abs(d)) {
+        60 +│            val r = d / c
+        61 +│            val denom = c + d * r
+        62 +│            return Complex((re + im * r) / denom, (im - re * r) / denom)
+        63 +│        }
+        64 +│        val r = c / d
+        65 +│        val denom = d + c * r
+        66 +│        return Complex((re * r + im) / denom, (im * r - re) / denom)
+        67 +│    }
+        68 +│
+        69 +│    fun conj(): Complex = Complex(re, -im)
+        70 +│    fun absVal(): Double = hypot(re, im)
+        71 +│    fun arg(): Double = atan2(if (im == 0.0) 0.0 else im, if (re == 0.0) 0.0 else re)
+        72 +│
+        73 +│    fun requireReal(name: String, col: Int): Double {
+        74 +│        if (abs(im) >= ZERO_SNAP) {
+        75 +│            throw CalcException("$name requires real input", col)
+        76 +│        }
+        77 +│        return re
+        78 +│    }
+        79 +│
+        80 +│    fun requireFinite(col: Int): Complex {
+        81 +│        if (!isFinite) throw CalcException("non-finite result", col)
+        82 +│        return this
+        83 +│    }
+        84 +│
+        85 +│    companion object {
+        86 +│        val ZERO = Complex(0.0, 0.0)
+        87 +│        val ONE = Complex(1.0, 0.0)
+        88 +│        val I = Complex(0.0, 1.0)
+        89 +│
+        90 +│        fun real(value: Double): Complex = Complex(value, 0.0)
+        91 +│        fun imag(value: Double): Complex = Complex(0.0, value)
+        92 +│    }
+        93 +│}
+        94 +│
+        95 +│private fun Double.toComplex(): Complex = Complex.real(this)
+        96 +│
+        97 +│private fun Complex.sqrtPrincipal(): Complex {
+        98 +│    if (im == 0.0 && re >= 0.0) {
+        99 +│        return Complex.real(sqrt(re))
+       100 +│    }
+       101 +│    val mag = absVal()
+       102 +│    val u = sqrt(max(0.0, (mag + re) / 2.0))
+       103 +│    val vMag = sqrt(max(0.0, (mag - re) / 2.0))
+       104 +│    val v = if (im < 0.0) -vMag else vMag
+       105 +│    return Complex(u, v)
+       106 +│}
+       107 +│
+       108 +│private fun Complex.expPrincipal(): Complex {
+       109 +│    val mag = exp(re)
+       110 +│    return Complex(mag * cos(im), mag * sin(im))
+       111 +│}
+       112 +│
+       113 +│private fun Complex.lnPrincipal(col: Int): Complex {
+       114 +│    if (isZero) throw CalcException("ln domain error: zero input", col)
+       115 +│    return Complex(ln(absVal()), arg())
+       116 +│}
+       117 +│
+       118 +│private fun Complex.log10Principal(col: Int): Complex {
+       119 +│    if (isZero) throw CalcException("log10 domain error: zero input", col)
+       120 +│    return lnPrincipal(col) / Complex.real(LN_10)
+       121 +│}
+       122 +│
+       123 +│private fun Complex.powPrincipal(exponent: Complex, col: Int): Complex {
+       124 +│    if (isZero) {
+       125 +│        if (exponent.isZero) return Complex.ONE
+       126 +│        if (exponent.isReal && exponent.re > 0.0) return Complex.ZERO
+       127 +│        throw CalcException("zero raised to a non-positive or complex power", col)
+       128 +│    }
+       129 +│    if (isReal && exponent.isReal) {
+       130 +│        val b = re
+       131 +│        val e = exponent.re
+       132 +│        if (b > 0.0 || e == floor(e)) {
+       133 +│            return b.pow(e).toComplex()
+       134 +│        }
+       135 +│    }
+       136 +│    return (exponent * lnPrincipal(col)).expPrincipal()
+       137 +│}
+       138 +│
+   35  139  │enum class TokenKind {
+   36  140  │    NUMBER,
+       141 +│    IMAG,
+   37  142  │    IDENT,
+   38  143  │    PLUS,
+   39  144  │    MINUS,
+   40  145  │    STAR,
+@@ -54,15 +159,15 @@
+   54  159  │    val col: Int,
+   55  160  │)
+   56  161  │
+   57  162  │/*
+   58  163 ~│ * Stage [-3][+4] AST representation.
+   59  164  │ * /* Nested block comment verified by diffuse-syntax. */
+   60  165  │ */
+   61  166  │sealed interface Expr {
+   62  167  │    val col: Int
+   63  168  │
+   64  169 ~│    data class [-NumberLit][+Literal](val value: [-Double][+Complex], override val col: Int) : Expr
+   65  170  │    data class ConstRef(val name: String, override val col: Int) : Expr
+   66  171  │    data class UnaryOp(val op: TokenKind, val operand: Expr, override val col: Int) : Expr
+   67  172  │    data class BinaryOp(val op: TokenKind, val left: Expr, val right: Expr, override val col: Int) : Expr
+   68  173  │    data class Call(val name: String, val args: List<Expr>, override val col: Int) : Expr
+@@ -137,8 +242,14 @@
+  137  242  │        val value = raw.toDoubleOrNull() ?: throw CalcException("invalid number literal", start + 1)
+  138  243  │        if (!value.isFinite()) {
+  139  244  │            throw CalcException("number literal out of range", start + 1)
+  140  245  │        }
+       246 +│        if (pos < bytes.size && bytes[pos] == 'i'.code.toByte() &&
+       247 +│            (pos + 1 >= bytes.size || !bytes[pos + 1].isIdentPart())
+       248 +│        ) {
+       249 +│            pos++
+       250 +│            return Token(TokenKind.IMAG, value = value, col = start + 1)
+       251 +│        }
+  141  252  │        return Token(TokenKind.NUMBER, value = value, col = start + 1)
+  142  253  │    }
+  143  254  │
+  144  255  │    private fun readIdent(): Token {
+@@ -218,10 +329,14 @@
+  218  329  │        val tok = peek()
+  219  330  │        return when (tok.kind) {
+  220  331  │            TokenKind.NUMBER -> {
+  221  332  │                advance()
+  222  333 ~│                Expr.[-NumberLit][+Literal]([+Complex.real(]tok.value[+)], tok.col)
+  223  334  │            }
+       335 +│            TokenKind.IMAG -> {
+       336 +│                advance()
+       337 +│                Expr.Literal(Complex.imag(tok.value), tok.col)
+       338 +│            }
+  224  339  │            TokenKind.IDENT -> {
+  225  340  │                val ident = advance()
+  226  341  │                if (peek().kind == TokenKind.LPAREN) {
+  227  342  │                    parseCall(ident)
+@@ -277,30 +392,31 @@
+  277  392  │        throw CalcException("${call.name}() expects $expected argument(s), got ${call.args.size}", call.col)
+  278  393  │    }
+  279  394  │}
+  280  395  │
+  281      -│private fun requireFinite(v: Double, col: Int): Double {
+  282      -│    if (!v.isFinite()) throw CalcException("non-finite result", col)
+  283      -│    return v
+  284      -│}
+       396 +│private val REAL_UNARY_OPS: Map<String, (Double) -> Double> = mapOf(
+       397 +│    "floor" to ::floor,
+       398 +│    "ceil" to ::ceil,
+       399 +│    "round" to ::roundHalfAway,
+       400 +│)
+  285  401  │
+  286      -│private fun evalPower(l: Double, r: Double, col: Int): Double {
+  287      -│    if (l == 0.0 && r < 0.0) throw CalcException("zero raised to a negative power", col)
+  288      -│    if (l < 0.0 && r != floor(r)) throw CalcException("negative base with non-integer exponent", col)
+  289      -│    return l.pow(r)
+  290      -│}
+       402 +│private val REAL_BINARY_OPS: Map<String, (Double, Double) -> Double> = mapOf(
+       403 +│    "min" to ::min,
+       404 +│    "max" to ::max,
+       405 +│)
+  291  406  │
+  292  407 ~│private fun evalExpr(expr: Expr): [-Double][+Complex] = when (expr) {
+  293  408 ~│    is Expr.[-NumberLit][+Literal] -> expr.value
+  294  409  │    is Expr.ConstRef -> when (expr.name) {
+  295  410 ~│        "pi" -> PI[+.toComplex()]
+  296      -│        "e" -> E
+       411 +│        "e" -> E.toComplex()
+  297  412 ~│        "tau" -> [+(]2.0 * PI[+).toComplex()]
+       413 +│        "i" -> Complex.I
+  298  414  │        else -> throw CalcException("unknown identifier '${expr.name}'", expr.col)
+  299  415  │    }
+  300  416  │    is Expr.UnaryOp -> {
+  301  417  │        val v = evalExpr(expr.operand)
+  302  418 ~│        [+(if (expr.op == TokenKind.MINUS) -v else +v).]requireFinite([-if (expr.op == TokenKind.MINUS) -v else v, ]expr.col)
+  303  419  │    }
+  304  420  │    is Expr.BinaryOp -> {
+  305  421  │        val l = evalExpr(expr.left)
+  306  422  │        val r = evalExpr(expr.right)
+@@ -308,86 +424,91 @@
+  308  424  │            TokenKind.PLUS -> l + r
+  309  425  │            TokenKind.MINUS -> l - r
+  310  426  │            TokenKind.STAR -> l * r
+  311  427  │            TokenKind.SLASH -> {
+  312  428 ~│                if (r[- == 0.0][+.isZero]) throw CalcException("division by zero", expr.col)
+  313  429  │                l / r
+  314  430  │            }
+  315  431  │            TokenKind.PERCENT -> {
+       432 +│                val lv = l.requireReal("%", expr.col)
+       433 +│                val rv = r.requireReal("%", expr.col)
+  316  434 ~│                if ([-r][+rv] == 0.0) throw CalcException("modulo by zero", expr.col)
+  317      -│                l % r
+       435 +│                Complex.real(lv % rv)
+  318  436  │            }
+  319  437 ~│            TokenKind.CARET -> [-evalPower(l, ][+l.powPrincipal(]r, expr.col)
+  320  438  │            else -> error("unreachable")
+  321  439  │        }
+  322  440 ~│        [+res.]requireFinite([-res, ]expr.col)
+  323  441  │    }
+  324  442  │    is Expr.Call -> evalCall(expr)
+  325  443  │}
+  326  444  │
+  327  445 ~│private fun evalCall(call: Expr.Call): [-Double][+Complex] {
+  328  446  │    val args = call.args.map(::evalExpr)
+       447 +│    REAL_UNARY_OPS[call.name]?.let { fn ->
+       448 +│        requireArity(call, 1)
+       449 +│        return fn(args[0].requireReal(call.name, call.col)).toComplex().requireFinite(call.col)
+       450 +│    }
+       451 +│    REAL_BINARY_OPS[call.name]?.let { fn ->
+       452 +│        requireArity(call, 2)
+       453 +│        val a = args[0].requireReal(call.name, call.col)
+       454 +│        val b = args[1].requireReal(call.name, call.col)
+       455 +│        return fn(a, b).toComplex().requireFinite(call.col)
+       456 +│    }
+  329  457  │    val result = when (call.name) {
+  330  458  │        "sqrt" -> {
+  331  459  │            requireArity(call, 1)
+  332      -│            if (args[0] < 0.0) throw CalcException("sqrt domain error: negative input", call.col)
+  333  460 ~│            [-sqrt(]args[0][-)][+.sqrtPrincipal()]
+  334  461  │        }
+  335  462  │        "abs" -> {
+  336  463  │            requireArity(call, 1)
+  337  464 ~│            [-abs][+Complex.real](args[0][+.absVal()])
+  338  465  │        }
+  339      -│        "floor" -> {
+       466 +│        "arg" -> {
+  340  467  │            requireArity(call, 1)
+  341  468 ~│            [-floor][+Complex.real](args[0][+.arg()])
+  342  469  │        }
+  343      -│        "ceil" -> {
+       470 +│        "re" -> {
+  344  471  │            requireArity(call, 1)
+  345  472 ~│            [-ceil][+Complex.real](args[0][+.re])
+  346  473  │        }
+  347      -│        "round" -> {
+       474 +│        "im" -> {
+  348  475  │            requireArity(call, 1)
+       476 +│            Complex.real(args[0].im)
+       477 +│        }
+       478 +│        "conj" -> {
+       479 +│            requireArity(call, 1)
+  349  480 ~│            [-roundHalfAway(]args[0][-)][+.conj()]
+  350  481  │        }
+  351  482  │        "ln" -> {
+  352  483  │            requireArity(call, 1)
+  353      -│            if (args[0] <= 0.0) throw CalcException("ln domain error: input must be > 0", call.col)
+  354  484 ~│            [-ln(]args[0][-)][+.lnPrincipal(call.col)]
+  355  485  │        }
+  356  486  │        "log10" -> {
+  357  487  │            requireArity(call, 1)
+  358      -│            if (args[0] <= 0.0) throw CalcException("log10 domain error: input must be > 0", call.col)
+  359  488 ~│            [-log10(]args[0][-)][+.log10Principal(call.col)]
+  360  489  │        }
+  361  490  │        "exp" -> {
+  362  491  │            requireArity(call, 1)
+  363      -│            exp(args[0])
+  364      -│        }
+  365      -│        "min" -> {
+  366      -│            requireArity(call, 2)
+  367      -│            min(args[0], args[1])
+  368      -│        }
+  369      -│        "max" -> {
+  370      -│            requireArity(call, 2)
+  371  492 ~│            [-max(]args[0][-, args[1])][+.expPrincipal()]
+  372  493  │        }
+  373  494  │        "pow" -> {
+  374  495  │            requireArity(call, 2)
+  375  496 ~│            [-evalPower(args[0], ][+args[0].powPrincipal(]args[1], call.col)
+  376  497  │        }
+  377  498  │        else -> throw CalcException("unknown function '${call.name}'", call.col)
+  378  499  │    }
+  379  500 ~│    return [+result.]requireFinite([-result, ]call.col)
+  380  501  │}
+  381  502  │
+  382  503  │/**
+  383  504 ~│ * Evaluates a Stage [-3 arithmetic][+4 complex] expression string.
+  384  505  │ *
+  385  506  │ * @param expr Expression source text.
+  386  507 ~│ * @return Finite [-double][+complex] result.
+  387  508  │ * @throws CalcException On lexical, syntax, arity, domain, or arithmetic error.
+  388  509  │ */
+  389  510 ~│fun evaluate(expr: String): [-Double][+Complex] = [-requireFinite(]evalExpr(Parser(Lexer(expr).tokenize()).parseExpression())[-, ][+.requireFinite(]1)
+  390  511  │
+  391  512  │fun snapZero(x: Double): Double = if (abs(x) < ZERO_SNAP) 0.0 else x
+  392  513  │
+  393  514  │fun formatReal(raw: Double, precision: Int = DEFAULT_PRECISION): String {
+@@ -417,17 +538,35 @@
+  417  538  │        if (result == "-0e0") "0" else result
+  418  539  │    }
+  419  540  │}
+  420  541  │
+       542 +│fun formatComplex(raw: Complex, precision: Int = DEFAULT_PRECISION): String {
+       543 +│    if (!raw.isFinite) {
+       544 +│        throw CalcException("non-finite result")
+       545 +│    }
+       546 +│    val re = snapZero(raw.re)
+       547 +│    val im = snapZero(raw.im)
+       548 +│    if (im == 0.0) {
+       549 +│        return formatReal(re, precision)
+       550 +│    }
+       551 +│    val imagMag = formatReal(abs(im), precision)
+       552 +│    val imagPart = if (imagMag == "1") "i" else "${imagMag}i"
+       553 +│    if (re == 0.0) {
+       554 +│        return if (im < 0.0) "-$imagPart" else imagPart
+       555 +│    }
+       556 +│    val realPart = formatReal(re, precision)
+       557 +│    return if (im < 0.0) "$realPart - $imagPart" else "$realPart + $imagPart"
+       558 +│}
+       559 +│
+  421  560  │fun main(args: Array<String>) {
+  422  561  │    val exprArgs = if (args.firstOrNull() == "--") args.drop(1) else args.toList()
+  423  562  │    if (exprArgs.isEmpty()) {
+  424  563  │        System.err.println("usage: calcus [--] <EXPR>...")
+  425  564  │        exitProcess(2)
+  426  565  │    }
+  427  566  │    val expr = exprArgs.joinToString(" ")
+  428  567  │    try {
+  429  568 ~│        println(format[-Real][+Complex](evaluate(expr)))
+  430  569  │    } catch (e: CalcException) {
+  431  570  │        System.err.println(e.format())
+  432  571  │        exitProcess(1)
+  433  572  │    }
+
+=== calcus/kotlin/src/test/kotlin/calcus/CalcusTest.kt ===
+@@ -19,8 +19,15 @@
+   19   19  │    }
+   20   20  │    passed++
+   21   21  │}
+   22   22  │
+        23 +│private fun assertComplexClose(expected: Complex, actual: Complex, label: String) {
+        24 +│    if (abs(expected.re - actual.re) > 1e-9 || abs(expected.im - actual.im) > 1e-9) {
+        25 +│        throw AssertionError("$label: expected $expected, got $actual")
+        26 +│    }
+        27 +│    passed++
+        28 +│}
+        29 +│
+   23   30  │private fun assertFails(expr: String, expectedSubstr: String, label: String) {
+   24   31  │    try {
+   25   32  │        val v = evaluate(expr)
+   26   33  │        throw AssertionError("$label: expected failure for '$expr', got $v")
+@@ -35,46 +42,74 @@
+   35   42  │
+   36   43  │fun main() {
+   37   44  │    val mask = 0x0F_00 and 0b0000_1111_0000_0000
+   38   45  │    assertEq("3840", mask.toString(), "numeric literals")
+   39   46 ~│    assertClose(3.0, evaluate("1 + 2")[+.re], "basic add")
+   40   47 ~│    assertClose(1.5, evaluate("3.5 - 2.0")[+.re], "decimal sub")
+   41   48 ~│    assertClose(3.0, evaluate("--3")[+.re], "double unary minus")
+   42   49 ~│    assertClose(5.0, evaluate("+2 + +3")[+.re], "unary plus")
+   43   50 ~│    assertClose(1.0, evaluate(".5 + .5")[+.re], "leading dot")
+   44   51 ~│    assertClose(150.0, evaluate("1e2 + 5E1")[+.re], "scientific add")
+   45   52 ~│    assertClose(14.0, evaluate("2 + 3 * 4")[+.re], "precedence")
+   46   53 ~│    assertClose(20.0, evaluate("(2 + 3) * 4")[+.re], "parens")
+   47   54 ~│    assertClose(2.5, evaluate("5 / 2")[+.re], "div")
+   48   55 ~│    assertClose(-1.0, evaluate("-7 % 3")[+.re], "neg mod")
+   49   56 ~│    assertClose(1.5, evaluate("7.5 % 3")[+.re], "float mod")
+   50   57 ~│    assertClose(512.0, evaluate("2^3^2")[+.re], "right-assoc power")
+   51   58 ~│    assertClose(-4.0, evaluate("-2^2")[+.re], "unary lower than power")
+   52   59 ~│    assertClose(4.0, evaluate("(-2)^2")[+.re], "grouped neg power")
+   53   60 ~│    assertClose(Math.PI, evaluate("pi")[+.re], "pi")
+   54   61 ~│    assertClose(Math.E, evaluate("e")[+.re], "e")
+   55   62 ~│    assertClose(2.0 * Math.PI, evaluate("tau")[+.re], "tau")
+   56   63 ~│    assertClose(3.0, evaluate("sqrt(9)")[+.re], "sqrt")
+   57   64 ~│    assertClose(5.0, evaluate("abs(-5)")[+.re], "abs")
+   58   65 ~│    assertClose(2.0, evaluate("floor(2.9)")[+.re], "floor")
+   59   66 ~│    assertClose(3.0, evaluate("ceil(2.1)")[+.re], "ceil")
+   60   67 ~│    assertClose(-2.0, evaluate("round(-1.5)")[+.re], "round half away")
+   61   68 ~│    assertClose(0.0, evaluate("ln(1)")[+.re], "ln")
+   62   69 ~│    assertClose(2.0, evaluate("log10(100)")[+.re], "log10")
+   63   70 ~│    assertClose(1.0, evaluate("exp(0)")[+.re], "exp")
+   64   71 ~│    assertClose(2.0, evaluate("min(5, 2)")[+.re], "min")
+   65   72 ~│    assertClose(5.0, evaluate("max(5, 2)")[+.re], "max")
+   66   73 ~│    assertClose(16.0, evaluate("pow(2, 4)")[+.re], "pow")
+        74 +│
+        75 +│    // Complex arithmetic and principal branch cuts.
+        76 +│    assertComplexClose(Complex(-1.0, 0.0), evaluate("i * i"), "i squared")
+        77 +│    assertComplexClose(Complex(11.0, 2.0), evaluate("(1 + 2i) * (3 - 4i)"), "complex mul")
+        78 +│    assertComplexClose(Complex(0.0, 1.0), evaluate("sqrt(-1)"), "sqrt neg")
+        79 +│    assertComplexClose(Complex(0.0, -1.0), evaluate("i ^ 3"), "i cubed")
+        80 +│    assertComplexClose(Complex.ZERO, evaluate("e ^ (i * pi) + 1"), "euler identity")
+        81 +│    assertComplexClose(Complex(3.0, -4.0), evaluate("conj(3 + 4i)"), "conj")
+        82 +│    assertClose(3.0, evaluate("re(3 + 4i)").re, "re")
+        83 +│    assertClose(4.0, evaluate("im(3 + 4i)").re, "im")
+        84 +│    assertClose(5.0, evaluate("abs(3 + 4i)").re, "abs complex")
+        85 +│    assertClose(Math.PI, evaluate("arg(-1)").re, "arg -1")
+        86 +│    assertComplexClose(Complex(0.0, Math.PI), evaluate("ln(-1)"), "ln -1")
+        87 +│    assertComplexClose(Complex(0.0, Math.PI / Math.log(10.0)), evaluate("log10(-1)"), "log10 -1")
+        88 +│    assertComplexClose(Complex(0.0, 2.0), evaluate("4i / 2"), "smith div real-dominant")
+        89 +│    assertComplexClose(Complex(2.0, 0.0), evaluate("4i / 2i"), "smith div imag-dominant")
+        90 +│    assertComplexClose(Complex.ONE, evaluate("0 ^ 0"), "zero pow zero")
+        91 +│    assertComplexClose(Complex.ZERO, evaluate("0 ^ 2"), "zero pow positive")
+        92 +│
+        93 +│    val builder: (Double) -> Complex = Complex::real
+        94 +│    assertComplexClose(Complex(2.0, 0.0), builder(2.0), "callable reference")
+        95 +│
+   67   96 ~│    assertEq("0", format[-Real(-0.0][+Complex(Complex(-0.0, -0.0)]), "negative zero")
+        97 +│    assertEq("i", formatComplex(Complex.I), "unit imag")
+        98 +│    assertEq("-i", formatComplex(-Complex.I), "neg unit imag")
+        99 +│    assertEq("1 - i", formatComplex(Complex(1.0, -1.0)), "one minus i")
+       100 +│    assertEq("3 + 4i", formatComplex(Complex(3.0, 4.0)), "three plus 4i")
+   68  101  │    assertEq("1e12", formatReal(1e12), "sci positive exp")
+   69  102  │    assertEq("2.5e-7", formatReal(2.5e-7), "sci negative exp")
+   70  103  │    assertEq("1.2346", formatReal(1.23456, 4), "fixed precision")
+   71  104  │    assertEq("-0.000001", formatReal(-1e-6, 6), "fixed min boundary")
+   72      -│    assertFails("sqrt(-1)", "negative input", "sqrt neg")
+       105 +│
+   73  106 ~│    assertFails("ln(0)", "[-> 0][+zero input]", "ln zero")
+   74  107 ~│    assertFails("log10[-(-1)", "> 0][+(0)", "zero input]", "log10 [-neg][+zero]")
+   75  108 ~│    assertFails("0^-1", "[-negative][+non-positive or complex] power", "zero neg pow")
+   76      -│    assertFails("(-2)^0.5", "non-integer exponent", "neg frac pow")
+       109 +│    assertFails("(1 + i) % 2", "real input", "complex mod")
+       110 +│    assertFails("floor(i)", "real input", "complex floor")
+       111 +│    assertFails("min(i, 1)", "real input", "complex min")
+   77  112  │    assertFails("min(1)", "expects 2 argument", "min arity")
+   78  113  │    assertFails("foo", "unknown identifier", "unknown ident")
+   79  114  │    assertFails("foo(1)", "unknown function", "unknown fn")
+   80  115  │    assertFails("1 / 0", "division by zero", "div zero")
+

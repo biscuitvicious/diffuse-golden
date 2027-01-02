@@ -1,0 +1,1532 @@
+=== README.md ===
+@@ -5,9 +5,9 @@
+    5    5  │## Subprojects
+    6    6  │
+    7    7  │| Directory | Domain | Stack |
+    8    8  │| :--- | :--- | :--- |
+    9    9 ~│| `calcus/` | Command-line arithmetic expression calculator | C11, C++20, Go, Python 3.12, TypeScript, JavaScript, Perl v5.40, PHP 8.3, Java 25[+, Kotlin 2.4] |
+   10   10  │| `web/meridian/` | **Meridian Observatory** static skywatching almanac | HTML5, CSS3, XML (SVG, Atom 1.0, Sitemap) |
+   11   11  │| `web/solstice/html/` | **Solstice** single-page solar clock & daylight calculator | HTML5 with inline CSS, JS, JSON, ES module, event handlers, and SVG assets |
+   12   12  │| `web/solstice/astro/` | **Solar Dial Islands** multi-framework clock dial | Astro, Vue 3, Svelte 5, Markdown (YAML/TOML frontmatter), YAML |
+   13   13  │| `web/solstice/scss/` | **Solstice Stylesheets** preprocessor showcase | SCSS, Less, HTML5 |
+
+=== calcus/kotlin/Makefile ===
+@@ -12,9 +12,9 @@
+   12   12  │unit:
+   13   13  │\t$(GRADLE) --offline unitTest
+   14   14  │
+   15   15  │acceptance: build
+   16   16 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-4][+5] -- $(SCRIPT)
+   17   17  │
+   18   18  │test: unit acceptance
+   19   19  │
+   20   20  │clean:
+
+=== calcus/kotlin/src/main/kotlin/calcus/Main.kt ===
+@@ -1,573 +1,31 @@
+    1    1  │@file:JvmName("Main")
+    2    2  │
+    3    3  │package calcus
+    4    4  │
+    5      -│import java.math.BigDecimal
+    6      -│import java.math.RoundingMode
+    7      -│import java.util.Locale
+    8      -│import kotlin.math.E
+    9      -│import kotlin.math.PI
+   10      -│import kotlin.math.abs
+   11      -│import kotlin.math.atan2
+   12      -│import kotlin.math.ceil
+   13      -│import kotlin.math.cos
+   14      -│import kotlin.math.exp
+   15      -│import kotlin.math.floor
+   16      -│import kotlin.math.hypot
+   17      -│import kotlin.math.ln
+   18      -│import kotlin.math.max
+   19      -│import kotlin.math.min
+   20      -│import kotlin.math.pow
+   21      -│import kotlin.math.sin
+   22      -│import kotlin.math.sqrt
+   23    5  │import kotlin.system.exitProcess
+   24      -│
+   25      -│private const val ZERO_SNAP: Double = 1e-12
+   26      -│private const val FIXED_MIN: Double = 1e-6
+   27      -│private const val FIXED_MAX: Double = 1e12
+   28      -│private const val DEFAULT_PRECISION: Int = 9
+   29      -│private val LN_10: Double = ln(10.0)
+   30      -│
+   31      -│/**
+   32      -│ * Exception carrying an optional 1-based byte column for syntax, lexical, or runtime diagnostics.
+   33      -│ */
+   34      -│class CalcException(message: String, val col: Int? = null) : RuntimeException(message) {
+   35      -│    /** Formats this error according to the calcus CLI diagnostic contract. */
+   36      -│    fun format(): String = col?.let { "error[col $it]: $message" } ?: "error: $message"
+   37      -│}
+   38      -│
+   39      -│/**
+   40      -│ * Immutable complex number value with operator overloads and Smith division for numerical stability.
+   41      -│ */
+   42      -│data class Complex(val re: Double, val im: Double = 0.0) {
+   43      -│    val isFinite: Boolean get() = re.isFinite() && im.isFinite()
+   44      -│    val isReal: Boolean get() = abs(im) < ZERO_SNAP
+   45      -│    val isZero: Boolean get() = re == 0.0 && im == 0.0
+   46      -│
+   47      -│    operator fun unaryPlus(): Complex = this
+   48      -│    operator fun unaryMinus(): Complex = Complex(-re, -im)
+   49      -│    operator fun plus(other: Complex): Complex = Complex(re + other.re, im + other.im)
+   50      -│    operator fun minus(other: Complex): Complex = Complex(re - other.re, im - other.im)
+   51      -│    operator fun times(other: Complex): Complex = Complex(
+   52      -│        re * other.re - im * other.im,
+   53      -│        re * other.im + im * other.re,
+   54      -│    )
+   55      -│
+   56      -│    operator fun div(other: Complex): Complex {
+   57      -│        val c = other.re
+   58      -│        val d = other.im
+   59      -│        if (abs(c) >= abs(d)) {
+   60      -│            val r = d / c
+   61      -│            val denom = c + d * r
+   62      -│            return Complex((re + im * r) / denom, (im - re * r) / denom)
+   63      -│        }
+   64      -│        val r = c / d
+   65      -│        val denom = d + c * r
+   66      -│        return Complex((re * r + im) / denom, (im * r - re) / denom)
+   67      -│    }
+   68      -│
+   69      -│    fun conj(): Complex = Complex(re, -im)
+   70      -│    fun absVal(): Double = hypot(re, im)
+   71      -│    fun arg(): Double = atan2(if (im == 0.0) 0.0 else im, if (re == 0.0) 0.0 else re)
+   72      -│
+   73      -│    fun requireReal(name: String, col: Int): Double {
+   74      -│        if (abs(im) >= ZERO_SNAP) {
+   75      -│            throw CalcException("$name requires real input", col)
+   76      -│        }
+   77      -│        return re
+   78      -│    }
+   79      -│
+   80      -│    fun requireFinite(col: Int): Complex {
+   81      -│        if (!isFinite) throw CalcException("non-finite result", col)
+   82      -│        return this
+   83      -│    }
+   84      -│
+   85      -│    companion object {
+   86      -│        val ZERO = Complex(0.0, 0.0)
+   87      -│        val ONE = Complex(1.0, 0.0)
+   88      -│        val I = Complex(0.0, 1.0)
+   89      -│
+   90      -│        fun real(value: Double): Complex = Complex(value, 0.0)
+   91      -│        fun imag(value: Double): Complex = Complex(0.0, value)
+   92      -│    }
+   93      -│}
+   94      -│
+   95      -│private fun Double.toComplex(): Complex = Complex.real(this)
+   96      -│
+   97      -│private fun Complex.sqrtPrincipal(): Complex {
+   98      -│    if (im == 0.0 && re >= 0.0) {
+   99      -│        return Complex.real(sqrt(re))
+  100      -│    }
+  101      -│    val mag = absVal()
+  102      -│    val u = sqrt(max(0.0, (mag + re) / 2.0))
+  103      -│    val vMag = sqrt(max(0.0, (mag - re) / 2.0))
+  104      -│    val v = if (im < 0.0) -vMag else vMag
+  105      -│    return Complex(u, v)
+  106      -│}
+  107      -│
+  108      -│private fun Complex.expPrincipal(): Complex {
+  109      -│    val mag = exp(re)
+  110      -│    return Complex(mag * cos(im), mag * sin(im))
+  111      -│}
+  112      -│
+  113      -│private fun Complex.lnPrincipal(col: Int): Complex {
+  114      -│    if (isZero) throw CalcException("ln domain error: zero input", col)
+  115      -│    return Complex(ln(absVal()), arg())
+  116      -│}
+  117      -│
+  118      -│private fun Complex.log10Principal(col: Int): Complex {
+  119      -│    if (isZero) throw CalcException("log10 domain error: zero input", col)
+  120      -│    return lnPrincipal(col) / Complex.real(LN_10)
+  121      -│}
+  122      -│
+  123      -│private fun Complex.powPrincipal(exponent: Complex, col: Int): Complex {
+  124      -│    if (isZero) {
+  125      -│        if (exponent.isZero) return Complex.ONE
+  126      -│        if (exponent.isReal && exponent.re > 0.0) return Complex.ZERO
+  127      -│        throw CalcException("zero raised to a non-positive or complex power", col)
+  128      -│    }
+  129      -│    if (isReal && exponent.isReal) {
+  130      -│        val b = re
+  131      -│        val e = exponent.re
+  132      -│        if (b > 0.0 || e == floor(e)) {
+  133      -│            return b.pow(e).toComplex()
+  134      -│        }
+  135      -│    }
+  136      -│    return (exponent * lnPrincipal(col)).expPrincipal()
+  137      -│}
+  138      -│
+  139      -│enum class TokenKind {
+  140      -│    NUMBER,
+  141      -│    IMAG,
+  142      -│    IDENT,
+  143      -│    PLUS,
+  144      -│    MINUS,
+  145      -│    STAR,
+  146      -│    SLASH,
+  147      -│    PERCENT,
+  148      -│    CARET,
+  149      -│    COMMA,
+  150      -│    LPAREN,
+  151      -│    RPAREN,
+  152      -│    EOF,
+  153      -│}
+  154      -│
+  155      -│data class Token(
+  156      -│    val kind: TokenKind,
+  157      -│    val value: Double = 0.0,
+  158      -│    val text: String = "",
+  159      -│    val col: Int,
+  160      -│)
+  161      -│
+  162      -│/*
+  163      -│ * Stage 4 AST representation.
+  164      -│ * /* Nested block comment verified by diffuse-syntax. */
+  165      -│ */
+  166      -│sealed interface Expr {
+  167      -│    val col: Int
+  168      -│
+  169      -│    data class Literal(val value: Complex, override val col: Int) : Expr
+  170      -│    data class ConstRef(val name: String, override val col: Int) : Expr
+  171      -│    data class UnaryOp(val op: TokenKind, val operand: Expr, override val col: Int) : Expr
+  172      -│    data class BinaryOp(val op: TokenKind, val left: Expr, val right: Expr, override val col: Int) : Expr
+  173      -│    data class Call(val name: String, val args: List<Expr>, override val col: Int) : Expr
+  174      -│}
+  175      -│
+  176      -│private class Lexer(private val input: String) {
+  177      -│    private val bytes = input.toByteArray(Charsets.UTF_8)
+  178      -│    private var pos = 0
+  179      -│
+  180      -│    fun tokenize(): List<Token> {
+  181      -│        val tokens = mutableListOf<Token>()
+  182      -│        while (pos < bytes.size) {
+  183      -│            val b = bytes[pos]
+  184      -│            when {
+  185      -│                b == ' '.code.toByte() || b == '\\t'.code.toByte() ||
+  186      -│                    b == '\\n'.code.toByte() || b == '\\r'.code.toByte() -> pos++
+  187      -│                b == '+'.code.toByte() -> emit(tokens, TokenKind.PLUS)
+  188      -│                b == '-'.code.toByte() -> emit(tokens, TokenKind.MINUS)
+  189      -│                b == '*'.code.toByte() -> emit(tokens, TokenKind.STAR)
+  190      -│                b == '/'.code.toByte() -> emit(tokens, TokenKind.SLASH)
+  191      -│                b == '%'.code.toByte() -> emit(tokens, TokenKind.PERCENT)
+  192      -│                b == '^'.code.toByte() -> emit(tokens, TokenKind.CARET)
+  193      -│                b == ','.code.toByte() -> emit(tokens, TokenKind.COMMA)
+  194      -│                b == '('.code.toByte() -> emit(tokens, TokenKind.LPAREN)
+  195      -│                b == ')'.code.toByte() -> emit(tokens, TokenKind.RPAREN)
+  196      -│                b.isAsciiDigit() || b == '.'.code.toByte() -> tokens.add(readNumber())
+  197      -│                b.isIdentStart() -> tokens.add(readIdent())
+  198      -│                else -> throw CalcException("unexpected character '${describeByte(b)}'", pos + 1)
+  199      -│            }
+  200      -│        }
+  201      -│        tokens.add(Token(TokenKind.EOF, col = bytes.size + 1))
+  202      -│        return tokens
+  203      -│    }
+  204      -│
+  205      -│    private fun emit(tokens: MutableList<Token>, kind: TokenKind) {
+  206      -│        tokens.add(Token(kind, col = pos + 1))
+  207      -│        pos++
+  208      -│    }
+  209      -│
+  210      -│    private fun readNumber(): Token {
+  211      -│        val start = pos
+  212      -│        var sawDigit = false
+  213      -│        while (pos < bytes.size && bytes[pos].isAsciiDigit()) {
+  214      -│            sawDigit = true
+  215      -│            pos++
+  216      -│        }
+  217      -│        if (pos < bytes.size && bytes[pos] == '.'.code.toByte()) {
+  218      -│            pos++
+  219      -│            while (pos < bytes.size && bytes[pos].isAsciiDigit()) {
+  220      -│                sawDigit = true
+  221      -│                pos++
+  222      -│            }
+  223      -│        }
+  224      -│        if (!sawDigit) {
+  225      -│            throw CalcException("invalid number literal", start + 1)
+  226      -│        }
+  227      -│        if (pos < bytes.size && (bytes[pos] == 'e'.code.toByte() || bytes[pos] == 'E'.code.toByte())) {
+  228      -│            val expStart = pos
+  229      -│            pos++
+  230      -│            if (pos < bytes.size && (bytes[pos] == '+'.code.toByte() || bytes[pos] == '-'.code.toByte())) {
+  231      -│                pos++
+  232      -│            }
+  233      -│            val digitsStart = pos
+  234      -│            while (pos < bytes.size && bytes[pos].isAsciiDigit()) {
+  235      -│                pos++
+  236      -│            }
+  237      -│            if (pos == digitsStart) {
+  238      -│                throw CalcException("invalid exponent in number literal", expStart + 1)
+  239      -│            }
+  240      -│        }
+  241      -│        val raw = String(bytes, start, pos - start, Charsets.UTF_8)
+  242      -│        val value = raw.toDoubleOrNull() ?: throw CalcException("invalid number literal", start + 1)
+  243      -│        if (!value.isFinite()) {
+  244      -│            throw CalcException("number literal out of range", start + 1)
+  245      -│        }
+  246      -│        if (pos < bytes.size && bytes[pos] == 'i'.code.toByte() &&
+  247      -│            (pos + 1 >= bytes.size || !bytes[pos + 1].isIdentPart())
+  248      -│        ) {
+  249      -│            pos++
+  250      -│            return Token(TokenKind.IMAG, value = value, col = start + 1)
+  251      -│        }
+  252      -│        return Token(TokenKind.NUMBER, value = value, col = start + 1)
+  253      -│    }
+  254      -│
+  255      -│    private fun readIdent(): Token {
+  256      -│        val start = pos
+  257      -│        while (pos < bytes.size && bytes[pos].isIdentPart()) {
+  258      -│            pos++
+  259      -│        }
+  260      -│        val name = String(bytes, start, pos - start, Charsets.UTF_8)
+  261      -│        return Token(TokenKind.IDENT, text = name, col = start + 1)
+  262      -│    }
+  263      -│
+  264      -│    private fun Byte.isAsciiDigit(): Boolean = this in '0'.code.toByte()..'9'.code.toByte()
+  265      -│    private fun Byte.isIdentStart(): Boolean =
+  266      -│        this in 'A'.code.toByte()..'Z'.code.toByte() ||
+  267      -│            this in 'a'.code.toByte()..'z'.code.toByte() ||
+  268      -│            this == '_'.code.toByte()
+  269      -│
+  270      -│    private fun Byte.isIdentPart(): Boolean = isIdentStart() || isAsciiDigit()
+  271      -│
+  272      -│    private fun describeByte(b: Byte): String = when (val v = b.toInt() and 0xFF) {
+  273      -│        in 0x20..0x7E -> v.toChar().toString()
+  274      -│        else -> String.format(Locale.ROOT, "0x%02x", v)
+  275      -│    }
+  276      -│}
+  277      -│
+  278      -│private class Parser(private val tokens: List<Token>) {
+  279      -│    private var idx = 0
+  280      -│
+  281      -│    fun parseExpression(): Expr {
+  282      -│        val expr = parseExpr()
+  283      -│        val tok = peek()
+  284      -│        if (tok.kind != TokenKind.EOF) {
+  285      -│            throw CalcException("unexpected trailing token", tok.col)
+  286      -│        }
+  287      -│        return expr
+  288      -│    }
+  289      -│
+  290      -│    private fun parseExpr(): Expr {
+  291      -│        var node = parseTerm()
+  292      -│        while (peek().kind == TokenKind.PLUS || peek().kind == TokenKind.MINUS) {
+  293      -│            val op = advance()
+  294      -│            val rhs = parseTerm()
+  295      -│            node = Expr.BinaryOp(op.kind, node, rhs, op.col)
+  296      -│        }
+  297      -│        return node
+  298      -│    }
+  299      -│
+  300      -│    private fun parseTerm(): Expr {
+  301      -│        var node = parseUnary()
+  302      -│        while (peek().kind in TERM_OPS) {
+  303      -│            val op = advance()
+  304      -│            val rhs = parseUnary()
+  305      -│            node = Expr.BinaryOp(op.kind, node, rhs, op.col)
+  306      -│        }
+  307      -│        return node
+  308      -│    }
+  309      -│
+  310      -│    private fun parseUnary(): Expr = when (peek().kind) {
+  311      -│        TokenKind.PLUS, TokenKind.MINUS -> {
+  312      -│            val op = advance()
+  313      -│            Expr.UnaryOp(op.kind, parseUnary(), op.col)
+  314      -│        }
+  315      -│        else -> parsePower()
+  316      -│    }
+  317      -│
+  318      -│    private fun parsePower(): Expr {
+  319      -│        val base = parsePrimary()
+  320      -│        if (peek().kind == TokenKind.CARET) {
+  321      -│            val op = advance()
+  322      -│            val exponent = parseUnary()
+  323      -│            return Expr.BinaryOp(TokenKind.CARET, base, exponent, op.col)
+  324      -│        }
+  325      -│        return base
+  326      -│    }
+  327      -│
+  328      -│    private fun parsePrimary(): Expr {
+  329      -│        val tok = peek()
+  330      -│        return when (tok.kind) {
+  331      -│            TokenKind.NUMBER -> {
+  332      -│                advance()
+  333      -│                Expr.Literal(Complex.real(tok.value), tok.col)
+  334      -│            }
+  335      -│            TokenKind.IMAG -> {
+  336      -│                advance()
+  337      -│                Expr.Literal(Complex.imag(tok.value), tok.col)
+  338      -│            }
+  339      -│            TokenKind.IDENT -> {
+  340      -│                val ident = advance()
+  341      -│                if (peek().kind == TokenKind.LPAREN) {
+  342      -│                    parseCall(ident)
+  343      -│                } else {
+  344      -│                    Expr.ConstRef(ident.text, ident.col)
+  345      -│                }
+  346      -│            }
+  347      -│            TokenKind.LPAREN -> {
+  348      -│                val open = advance()
+  349      -│                val inner = parseExpr()
+  350      -│                val close = peek()
+  351      -│                if (close.kind != TokenKind.RPAREN) {
+  352      -│                    throw CalcException("unclosed '(' opened at column ${open.col}", close.col)
+  353      -│                }
+  354      -│                advance()
+  355      -│                inner
+  356      -│            }
+  357      -│            TokenKind.RPAREN -> throw CalcException("unexpected ')'", tok.col)
+  358      -│            else -> throw CalcException("expected expression", tok.col)
+  359      -│        }
+  360      -│    }
+  361      -│
+  362      -│    private fun parseCall(ident: Token): Expr {
+  363      -│        val open = advance()
+  364      -│        val args = mutableListOf<Expr>()
+  365      -│        if (peek().kind != TokenKind.RPAREN) {
+  366      -│            args.add(parseExpr())
+  367      -│            while (peek().kind == TokenKind.COMMA) {
+  368      -│                advance()
+  369      -│                args.add(parseExpr())
+  370      -│            }
+  371      -│        }
+  372      -│        val close = peek()
+  373      -│        if (close.kind != TokenKind.RPAREN) {
+  374      -│            throw CalcException("unclosed '(' opened at column ${open.col}", close.col)
+  375      -│        }
+  376      -│        advance()
+  377      -│        return Expr.Call(ident.text, args, ident.col)
+  378      -│    }
+  379      -│
+  380      -│    private fun peek(): Token = tokens[idx]
+  381      -│    private fun advance(): Token = tokens[idx++]
+  382      -│
+  383      -│    private companion object {
+  384      -│        val TERM_OPS = setOf(TokenKind.STAR, TokenKind.SLASH, TokenKind.PERCENT)
+  385      -│    }
+  386      -│}
+  387      -│
+  388      -│private fun roundHalfAway(x: Double): Double = if (x >= 0.0) floor(x + 0.5) else -floor(-x + 0.5)
+  389      -│
+  390      -│private fun requireArity(call: Expr.Call, expected: Int) {
+  391      -│    if (call.args.size != expected) {
+  392      -│        throw CalcException("${call.name}() expects $expected argument(s), got ${call.args.size}", call.col)
+  393      -│    }
+  394      -│}
+  395      -│
+  396      -│private val REAL_UNARY_OPS: Map<String, (Double) -> Double> = mapOf(
+  397      -│    "floor" to ::floor,
+  398      -│    "ceil" to ::ceil,
+  399      -│    "round" to ::roundHalfAway,
+  400      -│)
+  401      -│
+  402      -│private val REAL_BINARY_OPS: Map<String, (Double, Double) -> Double> = mapOf(
+  403      -│    "min" to ::min,
+  404      -│    "max" to ::max,
+  405      -│)
+  406      -│
+  407      -│private fun evalExpr(expr: Expr): Complex = when (expr) {
+  408      -│    is Expr.Literal -> expr.value
+  409      -│    is Expr.ConstRef -> when (expr.name) {
+  410      -│        "pi" -> PI.toComplex()
+  411      -│        "e" -> E.toComplex()
+  412      -│        "tau" -> (2.0 * PI).toComplex()
+  413      -│        "i" -> Complex.I
+  414      -│        else -> throw CalcException("unknown identifier '${expr.name}'", expr.col)
+  415      -│    }
+  416      -│    is Expr.UnaryOp -> {
+  417      -│        val v = evalExpr(expr.operand)
+  418      -│        (if (expr.op == TokenKind.MINUS) -v else +v).requireFinite(expr.col)
+  419      -│    }
+  420      -│    is Expr.BinaryOp -> {
+  421      -│        val l = evalExpr(expr.left)
+  422      -│        val r = evalExpr(expr.right)
+  423      -│        val res = when (expr.op) {
+  424      -│            TokenKind.PLUS -> l + r
+  425      -│            TokenKind.MINUS -> l - r
+  426      -│            TokenKind.STAR -> l * r
+  427      -│            TokenKind.SLASH -> {
+  428      -│                if (r.isZero) throw CalcException("division by zero", expr.col)
+  429      -│                l / r
+  430      -│            }
+  431      -│            TokenKind.PERCENT -> {
+  432      -│                val lv = l.requireReal("%", expr.col)
+  433      -│                val rv = r.requireReal("%", expr.col)
+  434      -│                if (rv == 0.0) throw CalcException("modulo by zero", expr.col)
+  435      -│                Complex.real(lv % rv)
+  436      -│            }
+  437      -│            TokenKind.CARET -> l.powPrincipal(r, expr.col)
+  438      -│            else -> error("unreachable")
+  439      -│        }
+  440      -│        res.requireFinite(expr.col)
+  441      -│    }
+  442      -│    is Expr.Call -> evalCall(expr)
+  443      -│}
+  444      -│
+  445      -│private fun evalCall(call: Expr.Call): Complex {
+  446      -│    val args = call.args.map(::evalExpr)
+  447      -│    REAL_UNARY_OPS[call.name]?.let { fn ->
+  448      -│        requireArity(call, 1)
+  449      -│        return fn(args[0].requireReal(call.name, call.col)).toComplex().requireFinite(call.col)
+  450      -│    }
+  451      -│    REAL_BINARY_OPS[call.name]?.let { fn ->
+  452      -│        requireArity(call, 2)
+  453      -│        val a = args[0].requireReal(call.name, call.col)
+  454      -│        val b = args[1].requireReal(call.name, call.col)
+  455      -│        return fn(a, b).toComplex().requireFinite(call.col)
+  456      -│    }
+  457      -│    val result = when (call.name) {
+  458      -│        "sqrt" -> {
+  459      -│            requireArity(call, 1)
+  460      -│            args[0].sqrtPrincipal()
+  461      -│        }
+  462      -│        "abs" -> {
+  463      -│            requireArity(call, 1)
+  464      -│            Complex.real(args[0].absVal())
+  465      -│        }
+  466      -│        "arg" -> {
+  467      -│            requireArity(call, 1)
+  468      -│            Complex.real(args[0].arg())
+  469      -│        }
+  470      -│        "re" -> {
+  471      -│            requireArity(call, 1)
+  472      -│            Complex.real(args[0].re)
+  473      -│        }
+  474      -│        "im" -> {
+  475      -│            requireArity(call, 1)
+  476      -│            Complex.real(args[0].im)
+  477      -│        }
+  478      -│        "conj" -> {
+  479      -│            requireArity(call, 1)
+  480      -│            args[0].conj()
+  481      -│        }
+  482      -│        "ln" -> {
+  483      -│            requireArity(call, 1)
+  484      -│            args[0].lnPrincipal(call.col)
+  485      -│        }
+  486      -│        "log10" -> {
+  487      -│            requireArity(call, 1)
+  488      -│            args[0].log10Principal(call.col)
+  489      -│        }
+  490      -│        "exp" -> {
+  491      -│            requireArity(call, 1)
+  492      -│            args[0].expPrincipal()
+  493      -│        }
+  494      -│        "pow" -> {
+  495      -│            requireArity(call, 2)
+  496      -│            args[0].powPrincipal(args[1], call.col)
+  497      -│        }
+  498      -│        else -> throw CalcException("unknown function '${call.name}'", call.col)
+  499      -│    }
+  500      -│    return result.requireFinite(call.col)
+  501      -│}
+  502      -│
+  503      -│/**
+  504      -│ * Evaluates a Stage 4 complex expression string.
+  505      -│ *
+  506      -│ * @param expr Expression source text.
+  507      -│ * @return Finite complex result.
+  508      -│ * @throws CalcException On lexical, syntax, arity, domain, or arithmetic error.
+  509      -│ */
+  510      -│fun evaluate(expr: String): Complex = evalExpr(Parser(Lexer(expr).tokenize()).parseExpression()).requireFinite(1)
+  511      -│
+  512      -│fun snapZero(x: Double): Double = if (abs(x) < ZERO_SNAP) 0.0 else x
+  513      -│
+  514      -│fun formatReal(raw: Double, precision: Int = DEFAULT_PRECISION): String {
+  515      -│    if (!raw.isFinite()) {
+  516      -│        throw CalcException("non-finite result")
+  517      -│    }
+  518      -│    val x = snapZero(raw)
+  519      -│    if (x == 0.0) {
+  520      -│        return "0"
+  521      -│    }
+  522      -│    val mag = abs(x)
+  523      -│    return if (mag >= FIXED_MIN && mag < FIXED_MAX) {
+  524      -│        val bd = BigDecimal.valueOf(x).setScale(precision, RoundingMode.HALF_UP).stripTrailingZeros()
+  525      -│        val s = bd.toPlainString()
+  526      -│        if (s == "-0") "0" else s
+  527      -│    } else {
+  528      -│        val formatted = String.format(Locale.ROOT, "%.${precision}e", x)
+  529      -│        val eIdx = formatted.indexOf('e')
+  530      -│        var mantissa = formatted.substring(0, eIdx)
+  531      -│        if ('.' in mantissa) {
+  532      -│            mantissa = mantissa.trimEnd('0').trimEnd('.')
+  533      -│        }
+  534      -│        val expRaw = formatted.substring(eIdx + 1)
+  535      -│        val expSign = if (expRaw.startsWith("-")) "-" else ""
+  536      -│        val expDigits = expRaw.removePrefix("+").removePrefix("-").trimStart('0').ifEmpty { "0" }
+  537      -│        val result = "${mantissa}e$expSign$expDigits"
+  538      -│        if (result == "-0e0") "0" else result
+  539      -│    }
+  540      -│}
+  541      -│
+  542      -│fun formatComplex(raw: Complex, precision: Int = DEFAULT_PRECISION): String {
+  543      -│    if (!raw.isFinite) {
+  544      -│        throw CalcException("non-finite result")
+  545      -│    }
+  546      -│    val re = snapZero(raw.re)
+  547      -│    val im = snapZero(raw.im)
+  548      -│    if (im == 0.0) {
+  549      -│        return formatReal(re, precision)
+  550      -│    }
+  551      -│    val imagMag = formatReal(abs(im), precision)
+  552      -│    val imagPart = if (imagMag == "1") "i" else "${imagMag}i"
+  553      -│    if (re == 0.0) {
+  554      -│        return if (im < 0.0) "-$imagPart" else imagPart
+  555      -│    }
+  556      -│    val realPart = formatReal(re, precision)
+  557      -│    return if (im < 0.0) "$realPart - $imagPart" else "$realPart + $imagPart"
+  558      -│}
+  559    6  │
+  560    7  │fun main(args: Array<String>) {
+  561      -│    val exprArgs = if (args.firstOrNull() == "--") args.drop(1) else args.toList()
+  562      -│    if (exprArgs.isEmpty()) {
+         8 +│    val cmd = try {
+         9 +│        Cli.parse(args)
+        10 +│    } catch (e: CliException) {
+  563   11 ~│        System.err.println("[-usage: calcus [--] <EXPR>...][+error: ${e.message}]")
+  564   12  │        exitProcess(2)
+  565   13  │    }
+  566      -│    val expr = exprArgs.joinToString(" ")
+  567      -│    try {
+        14 +│
+        15 +│    when (cmd) {
+        16 +│        CliCommand.Help -> println(Cli.HELP_TEXT)
+        17 +│        CliCommand.Version -> println("calcus $VERSION")
+        18 +│        is CliCommand.Eval -> try {
+        19 +│            val value = evaluate(cmd.expr, cmd.angleMode)
+        20 +│            val output = if (cmd.json) {
+        21 +│                formatJson(cmd.expr, value, cmd.precision)
+        22 +│            } else {
+  568   23 ~│[+        ]        [-println(]formatComplex([-evaluate(expr)][+value, cmd.precision])[-)]
+        24 +│            }
+        25 +│            println(output)
+  569   26  │[+    ]    } catch (e: CalcException) {
+  570   27  │[+    ]        System.err.println(e.format())
+  571   28  │[+    ]        exitProcess(1)
+        29 +│        }
+  572   30  │    }
+  573   31  │}
+
+=== calcus/kotlin/src/test/kotlin/calcus/CalcusTest.kt ===
+@@ -39,8 +39,21 @@
+   39   39  │        passed++
+   40   40  │    }
+   41   41  │}
+   42   42  │
+        43 +│private fun assertCliFails(args: Array<String>, expectedSubstr: String, label: String) {
+        44 +│    try {
+        45 +│        val cmd = Cli.parse(args)
+        46 +│        throw AssertionError("$label: expected CLI error, got $cmd")
+        47 +│    } catch (e: CliException) {
+        48 +│        val msg = e.message.orEmpty()
+        49 +│        if (!msg.contains(expectedSubstr)) {
+        50 +│            throw AssertionError("$label: expected '$expectedSubstr' in '$msg'")
+        51 +│        }
+        52 +│        passed++
+        53 +│    }
+        54 +│}
+        55 +│
+   43   56  │fun main() {
+   44   57  │    val mask = 0x0F_00 and 0b0000_1111_0000_0000
+   45   58  │    assertEq("3840", mask.toString(), "numeric literals")
+   46   59  │    assertClose(3.0, evaluate("1 + 2").re, "basic add")
+@@ -89,11 +102,24 @@
+   89  102  │    assertComplexClose(Complex(2.0, 0.0), evaluate("4i / 2i"), "smith div imag-dominant")
+   90  103  │    assertComplexClose(Complex.ONE, evaluate("0 ^ 0"), "zero pow zero")
+   91  104  │    assertComplexClose(Complex.ZERO, evaluate("0 ^ 2"), "zero pow positive")
+   92  105  │
+       106 +│    // Trigonometry and hyperbolic functions.
+       107 +│    assertClose(0.0, evaluate("sin(pi)").re, "sin pi")
+       108 +│    assertClose(-1.0, evaluate("cos(pi)").re, "cos pi")
+       109 +│    assertClose(1.0, evaluate("tan(pi / 4)").re, "tan pi/4")
+       110 +│    assertClose(0.5, evaluate("sin(30)", AngleMode.DEG).re, "sin 30 deg")
+       111 +│    assertClose(30.0, evaluate("asin(0.5)", AngleMode.DEG).re, "asin 0.5 deg")
+       112 +│    assertClose(60.0, evaluate("acos(0.5)", AngleMode.DEG).re, "acos 0.5 deg")
+       113 +│    assertClose(45.0, evaluate("atan(1)", AngleMode.DEG).re, "atan 1 deg")
+       114 +│    assertClose(45.0, evaluate("atan2(1, 1)", AngleMode.DEG).re, "atan2 deg")
+       115 +│    assertClose(1.0, evaluate("cosh(1)^2 - sinh(1)^2").re, "hyperbolic identity")
+       116 +│    assertClose(Math.tanh(1.0), evaluate("tanh(1)").re, "tanh 1")
+       117 +│
+   93  118  │    val builder: (Double) -> Complex = Complex::real
+   94  119  │    assertComplexClose(Complex(2.0, 0.0), builder(2.0), "callable reference")
+   95  120  │
+       121 +│    // Formatting and RFC 8259 JSON escaping.
+   96  122  │    assertEq("0", formatComplex(Complex(-0.0, -0.0)), "negative zero")
+   97  123  │    assertEq("i", formatComplex(Complex.I), "unit imag")
+   98  124  │    assertEq("-i", formatComplex(-Complex.I), "neg unit imag")
+   99  125  │    assertEq("1 - i", formatComplex(Complex(1.0, -1.0)), "one minus i")
+@@ -101,12 +127,34 @@
+  101  127  │    assertEq("1e12", formatReal(1e12), "sci positive exp")
+  102  128  │    assertEq("2.5e-7", formatReal(2.5e-7), "sci negative exp")
+  103  129  │    assertEq("1.2346", formatReal(1.23456, 4), "fixed precision")
+  104  130  │    assertEq("-0.000001", formatReal(-1e-6, 6), "fixed min boundary")
+       131 +│    assertEq(
+       132 +│        """{"expr":"3 + 4i","real":3,"imag":4,"formatted":"3 + 4i"}""",
+       133 +│        formatJson("3 + 4i", Complex(3.0, 4.0)),
+       134 +│        "json complex",
+       135 +│    )
+       136 +│    assertEq("""a\\"b\\\\c\\nd\\u0007""", escapeJson("a\\"b\\\\c\\nd\\u0007"), "json escape")
+  105  137  │
+       138 +│    // CLI parsing.
+       139 +│    assertEq("Help", Cli.parse(arrayOf("--help")).let { it::class.simpleName.orEmpty() }, "cli help")
+       140 +│    assertEq("Version", Cli.parse(arrayOf("-V")).let { it::class.simpleName.orEmpty() }, "cli version")
+       141 +│    val evalCmd = Cli.parse(arrayOf("--deg", "--precision=4", "--json", "--", "-2 + 1")) as CliCommand.Eval
+       142 +│    assertEq("-2 + 1", evalCmd.expr, "cli expr")
+       143 +│    assertEq("DEG", evalCmd.angleMode.name, "cli deg")
+       144 +│    assertEq("4", evalCmd.precision.toString(), "cli precision")
+       145 +│    assertEq("true", evalCmd.json.toString(), "cli json")
+       146 +│    assertCliFails(arrayOf("--precision", "16", "1"), "out of range", "cli precision range")
+       147 +│    assertCliFails(arrayOf("--bogus", "1"), "unknown flag", "cli unknown flag")
+       148 +│    assertCliFails(emptyArray(), "missing expression", "cli missing expr")
+       149 +│
+       150 +│    // Error cases.
+  106  151  │    assertFails("ln(0)", "zero input", "ln zero")
+  107  152  │    assertFails("log10(0)", "zero input", "log10 zero")
+  108  153  │    assertFails("0^-1", "non-positive or complex power", "zero neg pow")
+       154 +│    assertFails("tan(pi / 2)", "pole", "tan pole")
+       155 +│    assertFails("atan(i)", "singularity", "atan i")
+       156 +│    assertFails("atan2(i, 1)", "real input", "atan2 complex")
+  109  157  │    assertFails("(1 + i) % 2", "real input", "complex mod")
+  110  158  │    assertFails("floor(i)", "real input", "complex floor")
+  111  159  │    assertFails("min(i, 1)", "real input", "complex min")
+  112  160  │    assertFails("min(1)", "expects 2 argument", "min arity")
+
+=== calcus/kotlin/src/main/kotlin/calcus/CalcException.kt ===
+@@ -1,0 +1,14 @@
+         1 +│package calcus
+         2 +│
+         3 +│/**
+         4 +│ * Exception carrying an optional 1-based byte column for syntax, lexical, or runtime diagnostics.
+         5 +│ */
+         6 +│class CalcException(message: String, @get:JvmName("column") val col: Int? = null) : RuntimeException(message) {
+         7 +│    /** Formats this error according to the calcus CLI diagnostic contract. */
+         8 +│    fun format(): String = col?.let { "error[col $it]: $message" } ?: "error: $message"
+         9 +│}
+        10 +│
+        11 +│/**
+        12 +│ * Signals a command-line usage or flag validation error (exit code 2).
+        13 +│ */
+        14 +│class CliException(message: String) : RuntimeException(message)
+
+=== calcus/kotlin/src/main/kotlin/calcus/Cli.kt ===
+@@ -1,0 +1,93 @@
+         1 +│package calcus
+         2 +│
+         3 +│const val VERSION: String = "0.5.0"
+         4 +│const val MIN_PRECISION: Int = 0
+         5 +│const val MAX_PRECISION: Int = 15
+         6 +│
+         7 +│sealed interface CliCommand {
+         8 +│    data object Help : CliCommand
+         9 +│    data object Version : CliCommand
+        10 +│    data class Eval(
+        11 +│        val expr: String,
+        12 +│        val angleMode: AngleMode,
+        13 +│        val precision: Int,
+        14 +│        val json: Boolean,
+        15 +│    ) : CliCommand
+        16 +│}
+        17 +│
+        18 +│object Cli {
+        19 +│    val HELP_TEXT: String = """
+        20 +│        calcus $VERSION — command-line complex arithmetic calculator
+        21 +│
+        22 +│        USAGE:
+        23 +│            calcus [OPTIONS] [--] <EXPR>...
+        24 +│
+        25 +│        OPTIONS:
+        26 +│            --deg                Use degrees for trigonometric functions
+        27 +│            --rad                Use radians for trigonometric functions (default)
+        28 +│            --precision <N>      Fractional precision in $MIN_PRECISION..$MAX_PRECISION (default $DEFAULT_PRECISION)
+        29 +│            --json               Emit RFC-8259 JSON result object
+        30 +│            -h, --help           Show this help text and exit
+        31 +│            -V, --version        Show version information and exit
+        32 +│    """.trimIndent()
+        33 +│
+        34 +│    @JvmStatic
+        35 +│    fun parse(args: Array<String>): CliCommand {
+        36 +│        var angleMode = AngleMode.RAD
+        37 +│        var precision = DEFAULT_PRECISION
+        38 +│        var json = false
+        39 +│        var endOfFlags = false
+        40 +│        val exprParts = mutableListOf<String>()
+        41 +│
+        42 +│        var i = 0
+        43 +│        while (i < args.size) {
+        44 +│            val arg = args[i]
+        45 +│            if (endOfFlags) {
+        46 +│                exprParts.add(arg)
+        47 +│                i++
+        48 +│                continue
+        49 +│            }
+        50 +│            when {
+        51 +│                arg == "--" -> endOfFlags = true
+        52 +│                arg == "-h" || arg == "--help" -> return CliCommand.Help
+        53 +│                arg == "-V" || arg == "--version" -> return CliCommand.Version
+        54 +│                arg == "--deg" -> angleMode = AngleMode.DEG
+        55 +│                arg == "--rad" -> angleMode = AngleMode.RAD
+        56 +│                arg == "--json" -> json = true
+        57 +│                arg == "--precision" -> {
+        58 +│                    if (i + 1 >= args.size) {
+        59 +│                        throw CliException("missing value for --precision")
+        60 +│                    }
+        61 +│                    precision = parsePrecision(args[++i])
+        62 +│                }
+        63 +│                arg.startsWith("--precision=") -> {
+        64 +│                    precision = parsePrecision(arg.removePrefix("--precision="))
+        65 +│                }
+        66 +│                arg.startsWith("-") && arg.length > 1 -> {
+        67 +│                    throw CliException("unknown flag '$arg'")
+        68 +│                }
+        69 +│                else -> exprParts.add(arg)
+        70 +│            }
+        71 +│            i++
+        72 +│        }
+        73 +│
+        74 +│        if (exprParts.isEmpty()) {
+        75 +│            throw CliException("missing expression; run 'calcus --help' for usage")
+        76 +│        }
+        77 +│        return CliCommand.Eval(
+        78 +│            expr = exprParts.joinToString(" "),
+        79 +│            angleMode = angleMode,
+        80 +│            precision = precision,
+        81 +│            json = json,
+        82 +│        )
+        83 +│    }
+        84 +│
+        85 +│    private fun parsePrecision(raw: String): Int {
+        86 +│        val value = raw.toIntOrNull()
+        87 +│            ?: throw CliException("invalid precision '$raw' (expected integer in $MIN_PRECISION..$MAX_PRECISION)")
+        88 +│        if (value !in MIN_PRECISION..MAX_PRECISION) {
+        89 +│            throw CliException("precision $value out of range ($MIN_PRECISION..$MAX_PRECISION)")
+        90 +│        }
+        91 +│        return value
+        92 +│    }
+        93 +│}
+
+=== calcus/kotlin/src/main/kotlin/calcus/Complex.kt ===
+@@ -1,0 +1,175 @@
+         1 +│package calcus
+         2 +│
+         3 +│import kotlin.math.PI
+         4 +│import kotlin.math.abs
+         5 +│import kotlin.math.atan2
+         6 +│import kotlin.math.cos
+         7 +│import kotlin.math.cosh
+         8 +│import kotlin.math.exp
+         9 +│import kotlin.math.floor
+        10 +│import kotlin.math.hypot
+        11 +│import kotlin.math.ln
+        12 +│import kotlin.math.max
+        13 +│import kotlin.math.pow
+        14 +│import kotlin.math.sin
+        15 +│import kotlin.math.sinh
+        16 +│import kotlin.math.sqrt
+        17 +│
+        18 +│const val ZERO_SNAP: Double = 1e-12
+        19 +│private val LN_10: Double = ln(10.0)
+        20 +│private const val DEG_TO_RAD: Double = PI / 180.0
+        21 +│private const val RAD_TO_DEG: Double = 180.0 / PI
+        22 +│
+        23 +│/**
+        24 +│ * Immutable complex number value with operator overloads and Smith division for numerical stability.
+        25 +│ */
+        26 +│data class Complex(
+        27 +│    @get:JvmName("realPart") val re: Double,
+        28 +│    @get:JvmName("imagPart") val im: Double = 0.0,
+        29 +│) {
+        30 +│    val isFinite: Boolean get() = re.isFinite() && im.isFinite()
+        31 +│    val isReal: Boolean get() = abs(im) < ZERO_SNAP
+        32 +│    val isZero: Boolean get() = re == 0.0 && im == 0.0
+        33 +│
+        34 +│    operator fun unaryPlus(): Complex = this
+        35 +│    operator fun unaryMinus(): Complex = Complex(-re, -im)
+        36 +│    operator fun plus(other: Complex): Complex = Complex(re + other.re, im + other.im)
+        37 +│    operator fun minus(other: Complex): Complex = Complex(re - other.re, im - other.im)
+        38 +│    operator fun times(other: Complex): Complex = Complex(
+        39 +│        re * other.re - im * other.im,
+        40 +│        re * other.im + im * other.re,
+        41 +│    )
+        42 +│
+        43 +│    operator fun div(other: Complex): Complex {
+        44 +│        val c = other.re
+        45 +│        val d = other.im
+        46 +│        if (abs(c) >= abs(d)) {
+        47 +│            val r = d / c
+        48 +│            val denom = c + d * r
+        49 +│            return Complex((re + im * r) / denom, (im - re * r) / denom)
+        50 +│        }
+        51 +│        val r = c / d
+        52 +│        val denom = d + c * r
+        53 +│        return Complex((re * r + im) / denom, (im * r - re) / denom)
+        54 +│    }
+        55 +│
+        56 +│    fun conj(): Complex = Complex(re, -im)
+        57 +│    fun absVal(): Double = hypot(re, im)
+        58 +│    fun arg(): Double = atan2(if (im == 0.0) 0.0 else im, if (re == 0.0) 0.0 else re)
+        59 +│
+        60 +│    fun requireReal(name: String, col: Int): Double {
+        61 +│        if (abs(im) >= ZERO_SNAP) {
+        62 +│            throw CalcException("$name requires real input", col)
+        63 +│        }
+        64 +│        return re
+        65 +│    }
+        66 +│
+        67 +│    fun requireFinite(col: Int): Complex {
+        68 +│        if (!isFinite) throw CalcException("non-finite result", col)
+        69 +│        return this
+        70 +│    }
+        71 +│
+        72 +│    companion object {
+        73 +│        val ZERO = Complex(0.0, 0.0)
+        74 +│        val ONE = Complex(1.0, 0.0)
+        75 +│        val I = Complex(0.0, 1.0)
+        76 +│
+        77 +│        @JvmStatic
+        78 +│        fun real(value: Double): Complex = Complex(value, 0.0)
+        79 +│
+        80 +│        @JvmStatic
+        81 +│        fun imag(value: Double): Complex = Complex(0.0, value)
+        82 +│    }
+        83 +│}
+        84 +│
+        85 +│fun Double.toComplex(): Complex = Complex.real(this)
+        86 +│
+        87 +│fun Complex.sqrtPrincipal(): Complex {
+        88 +│    if (im == 0.0 && re >= 0.0) {
+        89 +│        return Complex.real(sqrt(re))
+        90 +│    }
+        91 +│    val mag = absVal()
+        92 +│    val u = sqrt(max(0.0, (mag + re) / 2.0))
+        93 +│    val vMag = sqrt(max(0.0, (mag - re) / 2.0))
+        94 +│    val v = if (im < 0.0) -vMag else vMag
+        95 +│    return Complex(u, v)
+        96 +│}
+        97 +│
+        98 +│fun Complex.expPrincipal(): Complex {
+        99 +│    val mag = exp(re)
+       100 +│    return Complex(mag * cos(im), mag * sin(im))
+       101 +│}
+       102 +│
+       103 +│fun Complex.lnPrincipal(col: Int): Complex {
+       104 +│    if (isZero) throw CalcException("ln domain error: zero input", col)
+       105 +│    return Complex(ln(absVal()), arg())
+       106 +│}
+       107 +│
+       108 +│fun Complex.log10Principal(col: Int): Complex {
+       109 +│    if (isZero) throw CalcException("log10 domain error: zero input", col)
+       110 +│    return lnPrincipal(col) / Complex.real(LN_10)
+       111 +│}
+       112 +│
+       113 +│fun Complex.powPrincipal(exponent: Complex, col: Int): Complex {
+       114 +│    if (isZero) {
+       115 +│        if (exponent.isZero) return Complex.ONE
+       116 +│        if (exponent.isReal && exponent.re > 0.0) return Complex.ZERO
+       117 +│        throw CalcException("zero raised to a non-positive or complex power", col)
+       118 +│    }
+       119 +│    if (isReal && exponent.isReal) {
+       120 +│        val b = re
+       121 +│        val e = exponent.re
+       122 +│        if (b > 0.0 || e == floor(e)) {
+       123 +│            return b.pow(e).toComplex()
+       124 +│        }
+       125 +│    }
+       126 +│    return (exponent * lnPrincipal(col)).expPrincipal()
+       127 +│}
+       128 +│
+       129 +│fun Complex.sinPrincipal(): Complex = Complex(sin(re) * cosh(im), cos(re) * sinh(im))
+       130 +│
+       131 +│fun Complex.cosPrincipal(): Complex = Complex(cos(re) * cosh(im), -sin(re) * sinh(im))
+       132 +│
+       133 +│fun Complex.tanPrincipal(col: Int): Complex {
+       134 +│    val denom = cosPrincipal()
+       135 +│    if (abs(denom.re) < ZERO_SNAP && abs(denom.im) < ZERO_SNAP) {
+       136 +│        throw CalcException("tan domain error: pole", col)
+       137 +│    }
+       138 +│    return sinPrincipal() / denom
+       139 +│}
+       140 +│
+       141 +│fun Complex.sinhPrincipal(): Complex = Complex(sinh(re) * cos(im), cosh(re) * sin(im))
+       142 +│
+       143 +│fun Complex.coshPrincipal(): Complex = Complex(cosh(re) * cos(im), sinh(re) * sin(im))
+       144 +│
+       145 +│fun Complex.tanhPrincipal(col: Int): Complex {
+       146 +│    val denom = coshPrincipal()
+       147 +│    if (abs(denom.re) < ZERO_SNAP && abs(denom.im) < ZERO_SNAP) {
+       148 +│        throw CalcException("tanh domain error: pole", col)
+       149 +│    }
+       150 +│    return sinhPrincipal() / denom
+       151 +│}
+       152 +│
+       153 +│fun Complex.asinPrincipal(col: Int): Complex {
+       154 +│    val inside = (Complex.ONE - this * this).sqrtPrincipal()
+       155 +│    return -Complex.I * (Complex.I * this + inside).lnPrincipal(col)
+       156 +│}
+       157 +│
+       158 +│fun Complex.acosPrincipal(col: Int): Complex = Complex.real(PI / 2.0) - asinPrincipal(col)
+       159 +│
+       160 +│fun Complex.atanPrincipal(col: Int): Complex {
+       161 +│    val denom = Complex.I - this
+       162 +│    if (denom.isZero || (Complex.I + this).isZero) {
+       163 +│        throw CalcException("atan domain error: singularity at +-i", col)
+       164 +│    }
+       165 +│    return (Complex.I / Complex.real(2.0)) * ((Complex.I + this) / denom).lnPrincipal(col)
+       166 +│}
+       167 +│
+       168 +│fun Complex.toRadiansIf(mode: AngleMode): Complex =
+       169 +│    if (mode == AngleMode.DEG) this * Complex.real(DEG_TO_RAD) else this
+       170 +│
+       171 +│fun Complex.fromRadiansIf(mode: AngleMode): Complex =
+       172 +│    if (mode == AngleMode.DEG) this * Complex.real(RAD_TO_DEG) else this
+       173 +│
+       174 +│fun Double.fromRadiansIf(mode: AngleMode): Double =
+       175 +│    if (mode == AngleMode.DEG) this * RAD_TO_DEG else this
+
+=== calcus/kotlin/src/main/kotlin/calcus/Evaluator.kt ===
+@@ -1,0 +1,182 @@
+         1 +│package calcus
+         2 +│
+         3 +│import kotlin.math.E
+         4 +│import kotlin.math.PI
+         5 +│import kotlin.math.atan2
+         6 +│import kotlin.math.ceil
+         7 +│import kotlin.math.floor
+         8 +│import kotlin.math.max
+         9 +│import kotlin.math.min
+        10 +│
+        11 +│enum class AngleMode {
+        12 +│    RAD,
+        13 +│    DEG,
+        14 +│}
+        15 +│
+        16 +│private fun roundHalfAway(x: Double): Double = if (x >= 0.0) floor(x + 0.5) else -floor(-x + 0.5)
+        17 +│
+        18 +│private fun requireArity(call: Expr.Call, expected: Int) {
+        19 +│    if (call.args.size != expected) {
+        20 +│        throw CalcException("${call.name}() expects $expected argument(s), got ${call.args.size}", call.col)
+        21 +│    }
+        22 +│}
+        23 +│
+        24 +│private val REAL_UNARY_OPS: Map<String, (Double) -> Double> = mapOf(
+        25 +│    "floor" to ::floor,
+        26 +│    "ceil" to ::ceil,
+        27 +│    "round" to ::roundHalfAway,
+        28 +│)
+        29 +│
+        30 +│private val REAL_BINARY_OPS: Map<String, (Double, Double) -> Double> = mapOf(
+        31 +│    "min" to ::min,
+        32 +│    "max" to ::max,
+        33 +│)
+        34 +│
+        35 +│private fun evalExpr(expr: Expr, mode: AngleMode): Complex = when (expr) {
+        36 +│    is Expr.Literal -> expr.value
+        37 +│    is Expr.ConstRef -> when (expr.name) {
+        38 +│        "pi" -> PI.toComplex()
+        39 +│        "e" -> E.toComplex()
+        40 +│        "tau" -> (2.0 * PI).toComplex()
+        41 +│        "i" -> Complex.I
+        42 +│        else -> throw CalcException("unknown identifier '${expr.name}'", expr.col)
+        43 +│    }
+        44 +│    is Expr.UnaryOp -> {
+        45 +│        val v = evalExpr(expr.operand, mode)
+        46 +│        (if (expr.op == TokenKind.MINUS) -v else +v).requireFinite(expr.col)
+        47 +│    }
+        48 +│    is Expr.BinaryOp -> {
+        49 +│        val l = evalExpr(expr.left, mode)
+        50 +│        val r = evalExpr(expr.right, mode)
+        51 +│        val res = when (expr.op) {
+        52 +│            TokenKind.PLUS -> l + r
+        53 +│            TokenKind.MINUS -> l - r
+        54 +│            TokenKind.STAR -> l * r
+        55 +│            TokenKind.SLASH -> {
+        56 +│                if (r.isZero) throw CalcException("division by zero", expr.col)
+        57 +│                l / r
+        58 +│            }
+        59 +│            TokenKind.PERCENT -> {
+        60 +│                val lv = l.requireReal("%", expr.col)
+        61 +│                val rv = r.requireReal("%", expr.col)
+        62 +│                if (rv == 0.0) throw CalcException("modulo by zero", expr.col)
+        63 +│                Complex.real(lv % rv)
+        64 +│            }
+        65 +│            TokenKind.CARET -> l.powPrincipal(r, expr.col)
+        66 +│            else -> error("unreachable")
+        67 +│        }
+        68 +│        res.requireFinite(expr.col)
+        69 +│    }
+        70 +│    is Expr.Call -> evalCall(expr, mode)
+        71 +│}
+        72 +│
+        73 +│private fun evalCall(call: Expr.Call, mode: AngleMode): Complex {
+        74 +│    val args = call.args.map { evalExpr(it, mode) }
+        75 +│    REAL_UNARY_OPS[call.name]?.let { fn ->
+        76 +│        requireArity(call, 1)
+        77 +│        return fn(args[0].requireReal(call.name, call.col)).toComplex().requireFinite(call.col)
+        78 +│    }
+        79 +│    REAL_BINARY_OPS[call.name]?.let { fn ->
+        80 +│        requireArity(call, 2)
+        81 +│        val a = args[0].requireReal(call.name, call.col)
+        82 +│        val b = args[1].requireReal(call.name, call.col)
+        83 +│        return fn(a, b).toComplex().requireFinite(call.col)
+        84 +│    }
+        85 +│    val result = when (call.name) {
+        86 +│        "sqrt" -> {
+        87 +│            requireArity(call, 1)
+        88 +│            args[0].sqrtPrincipal()
+        89 +│        }
+        90 +│        "abs" -> {
+        91 +│            requireArity(call, 1)
+        92 +│            Complex.real(args[0].absVal())
+        93 +│        }
+        94 +│        "arg" -> {
+        95 +│            requireArity(call, 1)
+        96 +│            Complex.real(args[0].arg())
+        97 +│        }
+        98 +│        "re" -> {
+        99 +│            requireArity(call, 1)
+       100 +│            Complex.real(args[0].re)
+       101 +│        }
+       102 +│        "im" -> {
+       103 +│            requireArity(call, 1)
+       104 +│            Complex.real(args[0].im)
+       105 +│        }
+       106 +│        "conj" -> {
+       107 +│            requireArity(call, 1)
+       108 +│            args[0].conj()
+       109 +│        }
+       110 +│        "ln" -> {
+       111 +│            requireArity(call, 1)
+       112 +│            args[0].lnPrincipal(call.col)
+       113 +│        }
+       114 +│        "log10" -> {
+       115 +│            requireArity(call, 1)
+       116 +│            args[0].log10Principal(call.col)
+       117 +│        }
+       118 +│        "exp" -> {
+       119 +│            requireArity(call, 1)
+       120 +│            args[0].expPrincipal()
+       121 +│        }
+       122 +│        "pow" -> {
+       123 +│            requireArity(call, 2)
+       124 +│            args[0].powPrincipal(args[1], call.col)
+       125 +│        }
+       126 +│        "sin" -> {
+       127 +│            requireArity(call, 1)
+       128 +│            args[0].toRadiansIf(mode).sinPrincipal()
+       129 +│        }
+       130 +│        "cos" -> {
+       131 +│            requireArity(call, 1)
+       132 +│            args[0].toRadiansIf(mode).cosPrincipal()
+       133 +│        }
+       134 +│        "tan" -> {
+       135 +│            requireArity(call, 1)
+       136 +│            args[0].toRadiansIf(mode).tanPrincipal(call.col)
+       137 +│        }
+       138 +│        "asin" -> {
+       139 +│            requireArity(call, 1)
+       140 +│            args[0].asinPrincipal(call.col).fromRadiansIf(mode)
+       141 +│        }
+       142 +│        "acos" -> {
+       143 +│            requireArity(call, 1)
+       144 +│            args[0].acosPrincipal(call.col).fromRadiansIf(mode)
+       145 +│        }
+       146 +│        "atan" -> {
+       147 +│            requireArity(call, 1)
+       148 +│            args[0].atanPrincipal(call.col).fromRadiansIf(mode)
+       149 +│        }
+       150 +│        "atan2" -> {
+       151 +│            requireArity(call, 2)
+       152 +│            val y = args[0].requireReal("atan2", call.col)
+       153 +│            val x = args[1].requireReal("atan2", call.col)
+       154 +│            Complex.real(atan2(if (y == 0.0) 0.0 else y, if (x == 0.0) 0.0 else x).fromRadiansIf(mode))
+       155 +│        }
+       156 +│        "sinh" -> {
+       157 +│            requireArity(call, 1)
+       158 +│            args[0].sinhPrincipal()
+       159 +│        }
+       160 +│        "cosh" -> {
+       161 +│            requireArity(call, 1)
+       162 +│            args[0].coshPrincipal()
+       163 +│        }
+       164 +│        "tanh" -> {
+       165 +│            requireArity(call, 1)
+       166 +│            args[0].tanhPrincipal(call.col)
+       167 +│        }
+       168 +│        else -> throw CalcException("unknown function '${call.name}'", call.col)
+       169 +│    }
+       170 +│    return result.requireFinite(call.col)
+       171 +│}
+       172 +│
+       173 +│/**
+       174 +│ * Evaluates a Stage 5 complex expression string.
+       175 +│ *
+       176 +│ * @param expr Expression source text.
+       177 +│ * @param mode Angle mode for trigonometric functions.
+       178 +│ * @return Finite complex result.
+       179 +│ * @throws CalcException On lexical, syntax, arity, domain, or arithmetic error.
+       180 +│ */
+       181 +│fun evaluate(expr: String, mode: AngleMode = AngleMode.RAD): Complex =
+       182 +│    evalExpr(Parser(Lexer(expr).tokenize()).parseExpression(), mode).requireFinite(1)
+
+=== calcus/kotlin/src/main/kotlin/calcus/Expr.kt ===
+@@ -1,0 +1,15 @@
+         1 +│package calcus
+         2 +│
+         3 +│/*
+         4 +│ * Stage 5 AST representation.
+         5 +│ * /* Nested block comment verified by diffuse-syntax. */
+         6 +│ */
+         7 +│sealed interface Expr {
+         8 +│    val col: Int
+         9 +│
+        10 +│    data class Literal(val value: Complex, override val col: Int) : Expr
+        11 +│    data class ConstRef(val name: String, override val col: Int) : Expr
+        12 +│    data class UnaryOp(val op: TokenKind, val operand: Expr, override val col: Int) : Expr
+        13 +│    data class BinaryOp(val op: TokenKind, val left: Expr, val right: Expr, override val col: Int) : Expr
+        14 +│    data class Call(val name: String, val args: List<Expr>, override val col: Int) : Expr
+        15 +│}
+
+=== calcus/kotlin/src/main/kotlin/calcus/Formatter.kt ===
+@@ -1,0 +1,87 @@
+         1 +│package calcus
+         2 +│
+         3 +│import java.math.BigDecimal
+         4 +│import java.math.RoundingMode
+         5 +│import java.util.Locale
+         6 +│import kotlin.math.abs
+         7 +│
+         8 +│private const val FIXED_MIN: Double = 1e-6
+         9 +│private const val FIXED_MAX: Double = 1e12
+        10 +│const val DEFAULT_PRECISION: Int = 9
+        11 +│
+        12 +│fun snapZero(x: Double): Double = if (abs(x) < ZERO_SNAP) 0.0 else x
+        13 +│
+        14 +│fun formatReal(raw: Double, precision: Int = DEFAULT_PRECISION): String {
+        15 +│    if (!raw.isFinite()) {
+        16 +│        throw CalcException("non-finite result")
+        17 +│    }
+        18 +│    val x = snapZero(raw)
+        19 +│    if (x == 0.0) {
+        20 +│        return "0"
+        21 +│    }
+        22 +│    val mag = abs(x)
+        23 +│    return if (mag >= FIXED_MIN && mag < FIXED_MAX) {
+        24 +│        val bd = BigDecimal.valueOf(x).setScale(precision, RoundingMode.HALF_UP).stripTrailingZeros()
+        25 +│        val s = bd.toPlainString()
+        26 +│        if (s == "-0") "0" else s
+        27 +│    } else {
+        28 +│        val formatted = String.format(Locale.ROOT, "%.${precision}e", x)
+        29 +│        val eIdx = formatted.indexOf('e')
+        30 +│        var mantissa = formatted.substring(0, eIdx)
+        31 +│        if ('.' in mantissa) {
+        32 +│            mantissa = mantissa.trimEnd('0').trimEnd('.')
+        33 +│        }
+        34 +│        val expRaw = formatted.substring(eIdx + 1)
+        35 +│        val expSign = if (expRaw.startsWith("-")) "-" else ""
+        36 +│        val expDigits = expRaw.removePrefix("+").removePrefix("-").trimStart('0').ifEmpty { "0" }
+        37 +│        val result = "${mantissa}e$expSign$expDigits"
+        38 +│        if (result == "-0e0") "0" else result
+        39 +│    }
+        40 +│}
+        41 +│
+        42 +│fun formatComplex(raw: Complex, precision: Int = DEFAULT_PRECISION): String {
+        43 +│    if (!raw.isFinite) {
+        44 +│        throw CalcException("non-finite result")
+        45 +│    }
+        46 +│    val re = snapZero(raw.re)
+        47 +│    val im = snapZero(raw.im)
+        48 +│    if (im == 0.0) {
+        49 +│        return formatReal(re, precision)
+        50 +│    }
+        51 +│    val imagMag = formatReal(abs(im), precision)
+        52 +│    val imagPart = if (imagMag == "1") "i" else "${imagMag}i"
+        53 +│    if (re == 0.0) {
+        54 +│        return if (im < 0.0) "-$imagPart" else imagPart
+        55 +│    }
+        56 +│    val realPart = formatReal(re, precision)
+        57 +│    return if (im < 0.0) "$realPart - $imagPart" else "$realPart + $imagPart"
+        58 +│}
+        59 +│
+        60 +│/**
+        61 +│ * Escapes a string according to RFC 8259 Section 7.
+        62 +│ */
+        63 +│fun escapeJson(value: String): String = buildString(value.length + 2) {
+        64 +│    for (ch in value) {
+        65 +│        when (ch) {
+        66 +│            '"' -> append("\\\\\\"")
+        67 +│            '\\\\' -> append("\\\\\\\\")
+        68 +│            '\\b' -> append("\\\\b")
+        69 +│            '\\u000c' -> append("\\\\f")
+        70 +│            '\\n' -> append("\\\\n")
+        71 +│            '\\r' -> append("\\\\r")
+        72 +│            '\\t' -> append("\\\\t")
+        73 +│            else -> if (ch.code < 0x20) {
+        74 +│                append(String.format(Locale.ROOT, "\\\\u%04x", ch.code))
+        75 +│            } else {
+        76 +│                append(ch)
+        77 +│            }
+        78 +│        }
+        79 +│    }
+        80 +│}
+        81 +│
+        82 +│fun formatJson(expr: String, value: Complex, precision: Int = DEFAULT_PRECISION): String {
+        83 +│    val realJson = formatReal(snapZero(value.re), precision)
+        84 +│    val imagJson = formatReal(snapZero(value.im), precision)
+        85 +│    val formatted = formatComplex(value, precision)
+        86 +│    return """{"expr":"${escapeJson(expr)}","real":$realJson,"imag":$imagJson,"formatted":"${escapeJson(formatted)}"}"""
+        87 +│}
+
+=== calcus/kotlin/src/main/kotlin/calcus/Lexer.kt ===
+@@ -1,0 +1,105 @@
+         1 +│package calcus
+         2 +│
+         3 +│import java.util.Locale
+         4 +│
+         5 +│class Lexer(private val input: String) {
+         6 +│    private val bytes = input.toByteArray(Charsets.UTF_8)
+         7 +│    private var pos = 0
+         8 +│
+         9 +│    fun tokenize(): List<Token> {
+        10 +│        val tokens = mutableListOf<Token>()
+        11 +│        while (pos < bytes.size) {
+        12 +│            val b = bytes[pos]
+        13 +│            when {
+        14 +│                b == ' '.code.toByte() || b == '\\t'.code.toByte() ||
+        15 +│                    b == '\\n'.code.toByte() || b == '\\r'.code.toByte() -> pos++
+        16 +│                b == '+'.code.toByte() -> emit(tokens, TokenKind.PLUS)
+        17 +│                b == '-'.code.toByte() -> emit(tokens, TokenKind.MINUS)
+        18 +│                b == '*'.code.toByte() -> emit(tokens, TokenKind.STAR)
+        19 +│                b == '/'.code.toByte() -> emit(tokens, TokenKind.SLASH)
+        20 +│                b == '%'.code.toByte() -> emit(tokens, TokenKind.PERCENT)
+        21 +│                b == '^'.code.toByte() -> emit(tokens, TokenKind.CARET)
+        22 +│                b == ','.code.toByte() -> emit(tokens, TokenKind.COMMA)
+        23 +│                b == '('.code.toByte() -> emit(tokens, TokenKind.LPAREN)
+        24 +│                b == ')'.code.toByte() -> emit(tokens, TokenKind.RPAREN)
+        25 +│                b.isAsciiDigit() || b == '.'.code.toByte() -> tokens.add(readNumber())
+        26 +│                b.isIdentStart() -> tokens.add(readIdent())
+        27 +│                else -> throw CalcException("unexpected character '${describeByte(b)}'", pos + 1)
+        28 +│            }
+        29 +│        }
+        30 +│        tokens.add(Token(TokenKind.EOF, col = bytes.size + 1))
+        31 +│        return tokens
+        32 +│    }
+        33 +│
+        34 +│    private fun emit(tokens: MutableList<Token>, kind: TokenKind) {
+        35 +│        tokens.add(Token(kind, col = pos + 1))
+        36 +│        pos++
+        37 +│    }
+        38 +│
+        39 +│    private fun readNumber(): Token {
+        40 +│        val start = pos
+        41 +│        var sawDigit = false
+        42 +│        while (pos < bytes.size && bytes[pos].isAsciiDigit()) {
+        43 +│            sawDigit = true
+        44 +│            pos++
+        45 +│        }
+        46 +│        if (pos < bytes.size && bytes[pos] == '.'.code.toByte()) {
+        47 +│            pos++
+        48 +│            while (pos < bytes.size && bytes[pos].isAsciiDigit()) {
+        49 +│                sawDigit = true
+        50 +│                pos++
+        51 +│            }
+        52 +│        }
+        53 +│        if (!sawDigit) {
+        54 +│            throw CalcException("invalid number literal", start + 1)
+        55 +│        }
+        56 +│        if (pos < bytes.size && (bytes[pos] == 'e'.code.toByte() || bytes[pos] == 'E'.code.toByte())) {
+        57 +│            val expStart = pos
+        58 +│            pos++
+        59 +│            if (pos < bytes.size && (bytes[pos] == '+'.code.toByte() || bytes[pos] == '-'.code.toByte())) {
+        60 +│                pos++
+        61 +│            }
+        62 +│            val digitsStart = pos
+        63 +│            while (pos < bytes.size && bytes[pos].isAsciiDigit()) {
+        64 +│                pos++
+        65 +│            }
+        66 +│            if (pos == digitsStart) {
+        67 +│                throw CalcException("invalid exponent in number literal", expStart + 1)
+        68 +│            }
+        69 +│        }
+        70 +│        val raw = String(bytes, start, pos - start, Charsets.UTF_8)
+        71 +│        val value = raw.toDoubleOrNull() ?: throw CalcException("invalid number literal", start + 1)
+        72 +│        if (!value.isFinite()) {
+        73 +│            throw CalcException("number literal out of range", start + 1)
+        74 +│        }
+        75 +│        if (pos < bytes.size && bytes[pos] == 'i'.code.toByte() &&
+        76 +│            (pos + 1 >= bytes.size || !bytes[pos + 1].isIdentPart())
+        77 +│        ) {
+        78 +│            pos++
+        79 +│            return Token(TokenKind.IMAG, value = value, col = start + 1)
+        80 +│        }
+        81 +│        return Token(TokenKind.NUMBER, value = value, col = start + 1)
+        82 +│    }
+        83 +│
+        84 +│    private fun readIdent(): Token {
+        85 +│        val start = pos
+        86 +│        while (pos < bytes.size && bytes[pos].isIdentPart()) {
+        87 +│            pos++
+        88 +│        }
+        89 +│        val name = String(bytes, start, pos - start, Charsets.UTF_8)
+        90 +│        return Token(TokenKind.IDENT, text = name, col = start + 1)
+        91 +│    }
+        92 +│
+        93 +│    private fun Byte.isAsciiDigit(): Boolean = this in '0'.code.toByte()..'9'.code.toByte()
+        94 +│    private fun Byte.isIdentStart(): Boolean =
+        95 +│        this in 'A'.code.toByte()..'Z'.code.toByte() ||
+        96 +│            this in 'a'.code.toByte()..'z'.code.toByte() ||
+        97 +│            this == '_'.code.toByte()
+        98 +│
+        99 +│    private fun Byte.isIdentPart(): Boolean = isIdentStart() || isAsciiDigit()
+       100 +│
+       101 +│    private fun describeByte(b: Byte): String = when (val v = b.toInt() and 0xFF) {
+       102 +│        in 0x20..0x7E -> v.toChar().toString()
+       103 +│        else -> String.format(Locale.ROOT, "0x%02x", v)
+       104 +│    }
+       105 +│}
+
+=== calcus/kotlin/src/main/kotlin/calcus/Parser.kt ===
+@@ -1,0 +1,111 @@
+         1 +│package calcus
+         2 +│
+         3 +│class Parser(private val tokens: List<Token>) {
+         4 +│    private var idx = 0
+         5 +│
+         6 +│    fun parseExpression(): Expr {
+         7 +│        val expr = parseExpr()
+         8 +│        val tok = peek()
+         9 +│        if (tok.kind != TokenKind.EOF) {
+        10 +│            throw CalcException("unexpected trailing token", tok.col)
+        11 +│        }
+        12 +│        return expr
+        13 +│    }
+        14 +│
+        15 +│    private fun parseExpr(): Expr {
+        16 +│        var node = parseTerm()
+        17 +│        while (peek().kind == TokenKind.PLUS || peek().kind == TokenKind.MINUS) {
+        18 +│            val op = advance()
+        19 +│            val rhs = parseTerm()
+        20 +│            node = Expr.BinaryOp(op.kind, node, rhs, op.col)
+        21 +│        }
+        22 +│        return node
+        23 +│    }
+        24 +│
+        25 +│    private fun parseTerm(): Expr {
+        26 +│        var node = parseUnary()
+        27 +│        while (peek().kind in TERM_OPS) {
+        28 +│            val op = advance()
+        29 +│            val rhs = parseUnary()
+        30 +│            node = Expr.BinaryOp(op.kind, node, rhs, op.col)
+        31 +│        }
+        32 +│        return node
+        33 +│    }
+        34 +│
+        35 +│    private fun parseUnary(): Expr = when (peek().kind) {
+        36 +│        TokenKind.PLUS, TokenKind.MINUS -> {
+        37 +│            val op = advance()
+        38 +│            Expr.UnaryOp(op.kind, parseUnary(), op.col)
+        39 +│        }
+        40 +│        else -> parsePower()
+        41 +│    }
+        42 +│
+        43 +│    private fun parsePower(): Expr {
+        44 +│        val base = parsePrimary()
+        45 +│        if (peek().kind == TokenKind.CARET) {
+        46 +│            val op = advance()
+        47 +│            val exponent = parseUnary()
+        48 +│            return Expr.BinaryOp(TokenKind.CARET, base, exponent, op.col)
+        49 +│        }
+        50 +│        return base
+        51 +│    }
+        52 +│
+        53 +│    private fun parsePrimary(): Expr {
+        54 +│        val tok = peek()
+        55 +│        return when (tok.kind) {
+        56 +│            TokenKind.NUMBER -> {
+        57 +│                advance()
+        58 +│                Expr.Literal(Complex.real(tok.value), tok.col)
+        59 +│            }
+        60 +│            TokenKind.IMAG -> {
+        61 +│                advance()
+        62 +│                Expr.Literal(Complex.imag(tok.value), tok.col)
+        63 +│            }
+        64 +│            TokenKind.IDENT -> {
+        65 +│                val ident = advance()
+        66 +│                if (peek().kind == TokenKind.LPAREN) {
+        67 +│                    parseCall(ident)
+        68 +│                } else {
+        69 +│                    Expr.ConstRef(ident.text, ident.col)
+        70 +│                }
+        71 +│            }
+        72 +│            TokenKind.LPAREN -> {
+        73 +│                val open = advance()
+        74 +│                val inner = parseExpr()
+        75 +│                val close = peek()
+        76 +│                if (close.kind != TokenKind.RPAREN) {
+        77 +│                    throw CalcException("unclosed '(' opened at column ${open.col}", close.col)
+        78 +│                }
+        79 +│                advance()
+        80 +│                inner
+        81 +│            }
+        82 +│            TokenKind.RPAREN -> throw CalcException("unexpected ')'", tok.col)
+        83 +│            else -> throw CalcException("expected expression", tok.col)
+        84 +│        }
+        85 +│    }
+        86 +│
+        87 +│    private fun parseCall(ident: Token): Expr {
+        88 +│        val open = advance()
+        89 +│        val args = mutableListOf<Expr>()
+        90 +│        if (peek().kind != TokenKind.RPAREN) {
+        91 +│            args.add(parseExpr())
+        92 +│            while (peek().kind == TokenKind.COMMA) {
+        93 +│                advance()
+        94 +│                args.add(parseExpr())
+        95 +│            }
+        96 +│        }
+        97 +│        val close = peek()
+        98 +│        if (close.kind != TokenKind.RPAREN) {
+        99 +│            throw CalcException("unclosed '(' opened at column ${open.col}", close.col)
+       100 +│        }
+       101 +│        advance()
+       102 +│        return Expr.Call(ident.text, args, ident.col)
+       103 +│    }
+       104 +│
+       105 +│    private fun peek(): Token = tokens[idx]
+       106 +│    private fun advance(): Token = tokens[idx++]
+       107 +│
+       108 +│    private companion object {
+       109 +│        val TERM_OPS = setOf(TokenKind.STAR, TokenKind.SLASH, TokenKind.PERCENT)
+       110 +│    }
+       111 +│}
+
+=== calcus/kotlin/src/main/kotlin/calcus/Token.kt ===
+@@ -1,0 +1,24 @@
+         1 +│package calcus
+         2 +│
+         3 +│enum class TokenKind {
+         4 +│    NUMBER,
+         5 +│    IMAG,
+         6 +│    IDENT,
+         7 +│    PLUS,
+         8 +│    MINUS,
+         9 +│    STAR,
+        10 +│    SLASH,
+        11 +│    PERCENT,
+        12 +│    CARET,
+        13 +│    COMMA,
+        14 +│    LPAREN,
+        15 +│    RPAREN,
+        16 +│    EOF,
+        17 +│}
+        18 +│
+        19 +│data class Token(
+        20 +│    val kind: TokenKind,
+        21 +│    val value: Double = 0.0,
+        22 +│    val text: String = "",
+        23 +│    val col: Int,
+        24 +│)
+

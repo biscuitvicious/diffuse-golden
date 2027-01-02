@@ -1,0 +1,185 @@
+=== calcus/kotlin/Makefile ===
+@@ -6,16 +6,16 @@
+    6    6  │
+    7    7  │all: build
+    8    8  │
+    9    9  │build:
+   10   10 ~│\t$(GRADLE) [+--offline ]installDist testClasses
+   11   11  │
+   12   12  │unit:
+   13   13 ~│\t$(GRADLE) [+--offline ]unitTest
+   14   14  │
+   15   15  │acceptance: build
+   16   16 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-1][+2] -- $(SCRIPT)
+   17   17  │
+   18   18  │test: unit acceptance
+   19   19  │
+   20   20  │clean:
+   21   21 ~│\t$(GRADLE) [+--offline ]clean
+
+=== calcus/kotlin/src/main/kotlin/calcus/Main.kt ===
+@@ -24,8 +24,13 @@
+   24   24  │enum class TokenKind {
+   25   25  │    NUMBER,
+   26   26  │    PLUS,
+   27   27  │    MINUS,
+        28 +│    STAR,
+        29 +│    SLASH,
+        30 +│    PERCENT,
+        31 +│    LPAREN,
+        32 +│    RPAREN,
+   28   33  │    EOF,
+   29   34  │}
+   30   35  │
+   31   36  │data class Token(val kind: TokenKind, val value: Double = 0.0, val col: Int)
+@@ -40,22 +45,26 @@
+   40   45  │            val b = bytes[pos]
+   41   46  │            when {
+   42   47  │                b == ' '.code.toByte() || b == '\\t'.code.toByte() ||
+   43   48  │                    b == '\\n'.code.toByte() || b == '\\r'.code.toByte() -> pos++
+┌  44   49 ~│                b == '+'.code.toByte() -> [-{][+emit][>(][+tokens, ][>TokenKind.PLUS)]
+│  45      -│[-                    tokens.add][<(][-Token(][<TokenKind.PLUS][-, col = pos + 1)][<)]
+│  46      -│                    pos++
+└  47      -│                }
+┌  48   50 ~│                b == '-'.code.toByte() -> [-{][+emit][>(][+tokens, ][>TokenKind.MINUS)]
+│  49      -│[-                    tokens.add][<(][-Token(][<TokenKind.MINUS][-, col = pos + 1)][<)]
+│  50      -│                    pos++
+└  51      -│                }
+        51 +│                b == '*'.code.toByte() -> emit(tokens, TokenKind.STAR)
+        52 +│                b == '/'.code.toByte() -> emit(tokens, TokenKind.SLASH)
+        53 +│                b == '%'.code.toByte() -> emit(tokens, TokenKind.PERCENT)
+        54 +│                b == '('.code.toByte() -> emit(tokens, TokenKind.LPAREN)
+        55 +│                b == ')'.code.toByte() -> emit(tokens, TokenKind.RPAREN)
+   52   56  │                b.isAsciiDigit() || b == '.'.code.toByte() -> tokens.add(readNumber())
+   53   57  │                else -> throw CalcException("unexpected character '${describeByte(b)}'", pos + 1)
+   54   58  │            }
+   55   59  │        }
+   56   60  │        tokens.add(Token(TokenKind.EOF, col = bytes.size + 1))
+   57   61  │        return tokens
+        62 +│    }
+        63 +│
+        64 +│    private fun emit(tokens: MutableList<Token>, kind: TokenKind) {
+        65 +│        tokens.add(Token(kind, col = pos + 1))
+        66 +│        pos++
+   58   67  │    }
+   59   68  │
+   60   69  │    private fun readNumber(): Token {
+   61   70  │        val start = pos
+@@ -116,16 +125,36 @@
+  116  125  │        return value
+  117  126  │    }
+  118  127  │
+  119  128  │    private fun parseExpr(): Double {
+  120  129 ~│        var acc = parse[-Unary][+Term]()
+  121  130  │        while (peek().kind == TokenKind.PLUS || peek().kind == TokenKind.MINUS) {
+  122  131  │            val op = advance()
+  123  132 ~│            val rhs = parse[-Unary][+Term]()
+  124  133  │            acc = if (op.kind == TokenKind.PLUS) acc + rhs else acc - rhs
+  125      -│            if (!acc.isFinite()) {
+       134 +│            requireFinite(acc, op.col)
+       135 +│        }
+       136 +│        return acc
+       137 +│    }
+       138 +│
+       139 +│    private fun parseTerm(): Double {
+       140 +│        var acc = parseUnary()
+       141 +│        while (peek().kind in TERM_OPS) {
+       142 +│            val op = advance()
+       143 +│            val rhs = parseUnary()
+       144 +│            acc = when (op.kind) {
+       145 +│                TokenKind.STAR -> acc * rhs
+       146 +│                TokenKind.SLASH -> {
+       147 +│                    if (rhs == 0.0) throw CalcException("division by zero", op.col)
+       148 +│                    acc / rhs
+       149 +│                }
+       150 +│                TokenKind.PERCENT -> {
+  126  151 ~│[+    ]                [+if (rhs == 0.0) ]throw CalcException("[-non-finite result][+modulo by zero]", op.col)
+       152 +│                    acc % rhs
+       153 +│                }
+       154 +│                else -> error("unreachable")
+  127  155  │            }
+       156 +│            requireFinite(acc, op.col)
+  128  157  │        }
+  129  158  │        return acc
+  130  159  │    }
+  131  160  │
+@@ -136,21 +165,48 @@
+  136  165  │        }
+  137  166  │        TokenKind.MINUS -> {
+  138  167  │            val op = advance()
+  139  168  │            val v = -parseUnary()
+  140      -│            if (!v.isFinite()) throw CalcException("non-finite result", op.col)
+       169 +│            requireFinite(v, op.col)
+  141  170  │            v
+  142  171  │        }
+       172 +│        else -> parsePrimary()
+       173 +│    }
+       174 +│
+       175 +│    private fun parsePrimary(): Double {
+       176 +│        val tok = peek()
+       177 +│        return when (tok.kind) {
+  143  178  │[+    ]        TokenKind.NUMBER -> advance().value
+       179 +│            TokenKind.LPAREN -> {
+       180 +│                val open = advance()
+       181 +│                val inner = parseExpr()
+       182 +│                val close = peek()
+       183 +│                if (close.kind != TokenKind.RPAREN) {
+       184 +│                    throw CalcException("unclosed '(' opened at column ${open.col}", close.col)
+       185 +│                }
+       186 +│                advance()
+       187 +│                inner
+       188 +│            }
+       189 +│            TokenKind.RPAREN -> throw CalcException("unexpected ')'", tok.col)
+  144  190 ~│[+    ]        TokenKind.EOF -> throw CalcException("expected expression", [-peek()][+tok].col)
+       191 +│            else -> throw CalcException("expected expression", tok.col)
+       192 +│        }
+       193 +│    }
+       194 +│
+       195 +│    private fun requireFinite(v: Double, col: Int) {
+       196 +│        if (!v.isFinite()) throw CalcException("non-finite result", col)
+  145  197  │    }
+  146  198  │
+  147  199  │    private fun peek(): Token = tokens[idx]
+  148  200  │    private fun advance(): Token = tokens[idx++]
+       201 +│
+       202 +│    private companion object {
+       203 +│        val TERM_OPS = setOf(TokenKind.STAR, TokenKind.SLASH, TokenKind.PERCENT)
+       204 +│    }
+  149  205  │}
+  150  206  │
+  151  207  │/**
+  152  208 ~│ * Evaluates a Stage [-1][+2] arithmetic expression string.
+  153  209  │ *
+  154  210  │ * @param expr Expression source text.
+  155  211  │ * @return Finite double result.
+  156  212  │ * @throws CalcException On lexical, syntax, or arithmetic error.
+
+=== calcus/kotlin/src/test/kotlin/calcus/CalcusTest.kt ===
+@@ -39,8 +39,13 @@
+   39   39  │    assertClose(3.0, evaluate("--3"), "double unary minus")
+   40   40  │    assertClose(5.0, evaluate("+2 + +3"), "unary plus")
+   41   41  │    assertClose(1.0, evaluate(".5 + .5"), "leading dot")
+   42   42  │    assertClose(150.0, evaluate("1e2 + 5E1"), "scientific add")
+        43 +│    assertClose(14.0, evaluate("2 + 3 * 4"), "precedence")
+        44 +│    assertClose(20.0, evaluate("(2 + 3) * 4"), "parens")
+        45 +│    assertClose(2.5, evaluate("5 / 2"), "div")
+        46 +│    assertClose(-1.0, evaluate("-7 % 3"), "neg mod")
+        47 +│    assertClose(1.5, evaluate("7.5 % 3"), "float mod")
+   43   48  │    assertClose(0.0, snapZero(-1e-13), "zero snap")
+   44   49  │    assertEq("0", formatReal(-0.0), "negative zero")
+   45   50  │    assertEq("1e12", formatReal(1e12), "sci positive exp")
+   46   51  │    assertEq("2.5e-7", formatReal(2.5e-7), "sci negative exp")
+@@ -51,7 +56,12 @@
+   51   56  │    assertFails("1e", "col 2", "missing exponent")
+   52   57  │    assertFails("1e+", "col 2", "missing signed exponent")
+   53   58  │    assertFails("1 @ 2", "col 3", "unexpected char")
+   54   59  │    assertFails("1 2", "col 3", "trailing token")
+        60 +│    assertFails("1 / 0", "division by zero", "div zero")
+        61 +│    assertFails("1 % 0", "modulo by zero", "mod zero")
+        62 +│    assertFails("(1 + 2", "unclosed", "unclosed paren")
+        63 +│    assertFails(")", "unexpected ')'", "leading extra paren")
+        64 +│    assertFails("1 + 2)", "unexpected trailing token", "trailing extra paren")
+   55   65  │    assertFails("1e400", "out of range", "overflow literal")
+   56   66  │    println("calcus kotlin unit tests: $passed passed")
+   57   67  │}
+
