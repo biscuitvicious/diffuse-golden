@@ -1,0 +1,190 @@
+=== calcus/csharp/Makefile ===
+@@ -14,9 +14,9 @@
+   14   14  │unit: build
+   15   15  │\t$(ENV) $(DOTNET) tests/bin/Debug/net10.0/Calcus.Tests.dll
+   16   16  │
+   17   17  │acceptance: build
+   18   18 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-1][+2] -- $(SCRIPT)
+   19   19  │
+   20   20  │test: unit acceptance
+   21   21  │
+   22   22  │clean:
+
+=== calcus/csharp/Program.cs ===
+@@ -24,8 +24,13 @@
+   24   24  │{
+   25   25  │    Number,
+   26   26  │    Plus,
+   27   27  │    Minus,
+        28 +│    Star,
+        29 +│    Slash,
+        30 +│    Percent,
+        31 +│    LParen,
+        32 +│    RParen,
+   28   33  │    Eof,
+   29   34  │}
+   30   35  │
+   31   36  │public readonly record struct Token(TokenKind Kind, double Value, int Col);
+@@ -50,16 +55,15 @@
+   50   55  │                case (byte)'\\n':
+   51   56  │                case (byte)'\\r':
+   52   57  │                    _pos++;
+   53   58  │                    break;
+┌  54   59 ~│                case (byte)'+':[+ Emit(][>tokens][+, ][>TokenKind.Plus);][+ break;]
+└  55      -│[-                    ][<tokens][-.Add(new Token(][<TokenKind.Plus][-, 0.0, _pos + 1)][<);]
+   56      -│                    _pos++;
+   57      -│                    break;
+┌  58   60 ~│                case (byte)'-':[+ Emit(][>tokens][+, ][>TokenKind.Minus);][+ break;]
+└  59      -│[-                    ][<tokens][-.Add(new Token(][<TokenKind.Minus][-, 0.0, _pos + 1)][<);]
+   60      -│                    _pos++;
+   61      -│                    break;
+        61 +│                case (byte)'*': Emit(tokens, TokenKind.Star); break;
+        62 +│                case (byte)'/': Emit(tokens, TokenKind.Slash); break;
+        63 +│                case (byte)'%': Emit(tokens, TokenKind.Percent); break;
+        64 +│                case (byte)'(': Emit(tokens, TokenKind.LParen); break;
+        65 +│                case (byte)')': Emit(tokens, TokenKind.RParen); break;
+   62   66  │                default:
+   63   67  │                    if (IsAsciiDigit(b) || b == (byte)'.')
+   64   68  │                    {
+   65   69  │                        tokens.Add(ReadNumber());
+@@ -74,8 +78,14 @@
+   74   78  │        tokens.Add(new Token(TokenKind.Eof, 0.0, _bytes.Length + 1));
+   75   79  │        return tokens;
+   76   80  │    }
+   77   81  │
+        82 +│    private void Emit(List<Token> tokens, TokenKind kind)
+        83 +│    {
+        84 +│        tokens.Add(new Token(kind, 0.0, _pos + 1));
+        85 +│        _pos++;
+        86 +│    }
+        87 +│
+   78   88  │    private Token ReadNumber()
+   79   89  │    {
+   80   90  │        int start = _pos;
+   81   91  │        bool sawDigit = false;
+@@ -152,42 +162,95 @@
+  152  162  │    }
+  153  163  │
+  154  164  │    private double ParseExpr()
+  155  165  │    {
+  156  166 ~│        double acc = Parse[-Unary][+Term]();
+  157  167  │        while (Peek().Kind is TokenKind.Plus or TokenKind.Minus)
+  158  168  │        {
+  159  169  │            Token op = Advance();
+  160  170 ~│            double rhs = Parse[-Unary][+Term]();
+  161  171  │            acc = op.Kind == TokenKind.Plus ? acc + rhs : acc - rhs;
+  162  172 ~│            [-if (!double.Is][+Require]Finite(acc[-))][+, op.Col);]
+  163      -│            {
+  164      -│                throw new CalcException("non-finite result", op.Col);
+  165      -│            }
+  166  173  │        }
+  167  174  │        return acc;
+  168  175  │    }
+  169  176  │
+  170  177 ~│    private double Parse[-Unary][+Term]()
+  171  178  │    {
+       179 +│        double acc = ParseUnary();
+  172  180 ~│        [-if][+while] (Peek().Kind is TokenKind.[-Plus][+Star or TokenKind.Slash] or TokenKind.[-Minus][+Percent])
+  173  181  │        {
+  174  182  │            Token op = Advance();
+       183 +│            double rhs = ParseUnary();
+       184 +│            acc = op.Kind switch
+       185 +│            {
+       186 +│                TokenKind.Star => acc * rhs,
+       187 +│                TokenKind.Slash => rhs == 0.0
+       188 +│                    ? throw new CalcException("division by zero", op.Col)
+       189 +│                    : acc / rhs,
+       190 +│                TokenKind.Percent => rhs == 0.0
+       191 +│                    ? throw new CalcException("modulo by zero", op.Col)
+       192 +│                    : acc % rhs,
+       193 +│                _ => throw new UnreachableException(),
+       194 +│            };
+       195 +│            RequireFinite(acc, op.Col);
+       196 +│        }
+       197 +│        return acc;
+       198 +│    }
+       199 +│
+       200 +│    private double ParseUnary() => Peek().Kind switch
+       201 +│    {
+       202 +│        TokenKind.Plus => HandleUnary(negate: false),
+       203 +│        TokenKind.Minus => HandleUnary(negate: true),
+       204 +│        _ => ParsePrimary(),
+       205 +│    };
+       206 +│
+       207 +│    private double HandleUnary(bool negate)
+       208 +│    {
+       209 +│        Token op = Advance();
+  175  210  │[-    ]        double val = ParseUnary();
+  176  211 ~│[-    ]        return [-op.Kind == TokenKind.Minus][+RequireFinite(negate] ? -val : val[+, op.Col)];
+  177  212  │[-    ]    }
+       213 +│
+       214 +│    private double ParsePrimary()
+       215 +│    {
+  178  216  │        Token tok = Peek();
+  179  217 ~│        [-if][+switch] (tok.Kind[- == TokenKind.Number])
+  180  218  │        {
+       219 +│            case TokenKind.Number:
+  181  220  │[+    ]            Advance();
+  182  221  │[+    ]            return tok.Value;
+       222 +│            case TokenKind.LParen:
+       223 +│                Token open = Advance();
+       224 +│                double inner = ParseExpr();
+       225 +│                Token close = Peek();
+       226 +│                if (close.Kind != TokenKind.RParen)
+       227 +│                {
+       228 +│                    throw new CalcException($"unclosed '(' opened at column {open.Col}", close.Col);
+  183  229  │[+        ]        }
+       230 +│                Advance();
+       231 +│                return inner;
+       232 +│            case TokenKind.RParen:
+       233 +│                throw new CalcException("unexpected ')'", tok.Col);
+       234 +│            default:
+  184  235  │[+        ]        throw new CalcException("expected expression", tok.Col);
+       236 +│        }
+       237 +│    }
+       238 +│
+       239 +│    private static double RequireFinite(double v, int col)
+       240 +│    {
+       241 +│        if (!double.IsFinite(v))
+       242 +│        {
+       243 +│            throw new CalcException("non-finite result", col);
+       244 +│        }
+       245 +│        return v;
+  185  246  │    }
+  186  247  │
+  187  248  │    private Token Peek() => _tokens[_idx];
+  188  249  │    private Token Advance() => _tokens[_idx++];
+  189  250  │}
+       251 +│
+       252 +│internal sealed class UnreachableException : Exception;
+  190  253  │
+  191  254  │public static class Program
+  192  255  │{
+  193  256  │    private const double ZeroSnap = 1e-12;
+
+=== calcus/csharp/tests/CalcusTests.cs ===
+@@ -49,12 +49,23 @@
+   49   49  │        AssertClose(9.0, Program.Evaluate("10 - 3 - 2 + 4"), "left assoc chain");
+   50   50  │        AssertClose(1.0, Program.Evaluate(".5 + 1.25 - 0.75"), "leading dot");
+   51   51  │        AssertClose(1250.0, Program.Evaluate("1e3 + 2.5e2"), "scientific add");
+   52   52  │        AssertClose(5.0, Program.Evaluate("-5 + +8 - -2"), "unary ops");
+        53 +│        AssertClose(14.0, Program.Evaluate("2 + 3 * 4"), "precedence");
+        54 +│        AssertClose(20.0, Program.Evaluate("(2 + 3) * 4"), "parens");
+        55 +│        AssertClose(10.0, Program.Evaluate("((10 + 5) / (6 - 3)) * 2"), "nested parens");
+        56 +│        AssertClose(3.5, Program.Evaluate("7 / 2"), "float div");
+        57 +│        AssertClose(1.0, Program.Evaluate("10 % 3"), "modulo");
+   53   58 ~│        AssertClose([-0][+-1].0, Program.Evaluate("-[-0][+7 % 3]"), "neg [-zero][+modulo]");
+   54   59  │        AssertEq("0", Program.FormatReal(-0.0), "format neg zero");
+   55   60  │        AssertEq("1e12", Program.FormatReal(1e12), "format sci large");
+   56   61  │        AssertEq("2.5e-7", Program.FormatReal(2.5e-7), "format sci small");
+        62 +│        AssertFails("5 / 0", "division by zero", "div zero");
+        63 +│        AssertFails("5 % 0", "modulo by zero", "mod zero");
+        64 +│        AssertFails("(1 + 2", "unclosed", "unclosed paren");
+        65 +│        AssertFails("1 + * 2", "col 5", "unexpected token span");
+        66 +│        AssertFails(")", "unexpected ')'", "leading extra paren");
+        67 +│        AssertFails("1 + 2)", "unexpected trailing token", "trailing extra paren");
+   57   68  │        AssertFails("1 + @", "unexpected character", "bad char");
+   58   69  │        AssertFails("1 +", "expected expression", "trailing op");
+   59   70  │        Console.WriteLine($"calcus csharp unit tests: {_passed} passed");
+   60   71  │    }
+

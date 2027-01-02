@@ -1,0 +1,455 @@
+=== calcus/csharp/Makefile ===
+@@ -14,9 +14,9 @@
+   14   14  │unit: build
+   15   15  │\t$(ENV) $(DOTNET) tests/bin/Debug/net10.0/Calcus.Tests.dll
+   16   16  │
+   17   17  │acceptance: build
+   18   18 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-3][+4] -- $(SCRIPT)
+   19   19  │
+   20   20  │test: unit acceptance
+   21   21  │
+   22   22  │clean:
+
+=== calcus/csharp/Program.cs ===
+@@ -10,9 +10,9 @@
+   10   10  │/// Exception carrying an optional 1-based byte column for syntax, lexical, or runtime diagnostics.
+   11   11  │/// </summary>
+   12   12  │public sealed class CalcException : Exception
+   13   13  │{
+   14   14 ~│    public int? Col { get; [+init; ]}
+   15   15  │
+   16   16  │    public CalcException(string message, int? col = null) : base(message)
+   17   17  │    {
+   18   18  │        Col = col;
+@@ -20,11 +20,133 @@
+   20   20  │
+   21   21  │    public string Format() => Col is int c ? $"error[col {c}]: {Message}" : $"error: {Message}";
+   22   22  │}
+   23   23  │
+        24 +│/// <summary>
+        25 +│/// Immutable complex value type with operator overloads and Smith division for numerical stability.
+        26 +│/// </summary>
+        27 +│public readonly record struct Complex(double Re, double Im = 0.0)
+        28 +│{
+        29 +│    public const double ZeroSnap = 1e-12;
+        30 +│
+        31 +│    public static readonly Complex Zero = new(0.0, 0.0);
+        32 +│    public static readonly Complex One = new(1.0, 0.0);
+        33 +│    public static readonly Complex I = new(0.0, 1.0);
+        34 +│
+        35 +│    public bool IsFinite => double.IsFinite(Re) && double.IsFinite(Im);
+        36 +│    public bool IsReal => Math.Abs(Im) < ZeroSnap;
+        37 +│    public bool IsZero => Re == 0.0 && Im == 0.0;
+        38 +│
+        39 +│    public static Complex Real(double value) => new(value, 0.0);
+        40 +│    public static Complex Imag(double value) => new(0.0, value);
+        41 +│
+        42 +│    public static Complex operator +(Complex a) => a;
+        43 +│    public static Complex operator -(Complex a) => new(-a.Re, -a.Im);
+        44 +│    public static Complex operator +(Complex a, Complex b) => new(a.Re + b.Re, a.Im + b.Im);
+        45 +│    public static Complex operator -(Complex a, Complex b) => new(a.Re - b.Re, a.Im - b.Im);
+        46 +│    public static Complex operator *(Complex a, Complex b) => new(
+        47 +│        a.Re * b.Re - a.Im * b.Im,
+        48 +│        a.Re * b.Im + a.Im * b.Re
+        49 +│    );
+        50 +│
+        51 +│    public static Complex operator /(Complex a, Complex b)
+        52 +│    {
+        53 +│        double c = b.Re;
+        54 +│        double d = b.Im;
+        55 +│        if (Math.Abs(c) >= Math.Abs(d))
+        56 +│        {
+        57 +│            double r = d / c;
+        58 +│            double denom = c + d * r;
+        59 +│            return new((a.Re + a.Im * r) / denom, (a.Im - a.Re * r) / denom);
+        60 +│        }
+        61 +│        else
+        62 +│        {
+        63 +│            double r = c / d;
+        64 +│            double denom = d + c * r;
+        65 +│            return new((a.Re * r + a.Im) / denom, (a.Im * r - a.Re) / denom);
+        66 +│        }
+        67 +│    }
+        68 +│
+        69 +│    public Complex Conj() => new(Re, -Im);
+        70 +│    public double Abs() => Math.Sqrt(Re * Re + Im * Im);
+        71 +│    public double Arg() => Math.Atan2(Im == 0.0 ? 0.0 : Im, Re == 0.0 ? 0.0 : Re);
+        72 +│
+        73 +│    public double RequireReal(string name, int col)
+        74 +│    {
+        75 +│        if (Math.Abs(Im) >= ZeroSnap)
+        76 +│        {
+        77 +│            throw new CalcException($"{name} requires real input", col);
+        78 +│        }
+        79 +│        return Re;
+        80 +│    }
+        81 +│
+        82 +│    public Complex RequireFinite(int col) =>
+        83 +│        IsFinite ? this : throw new CalcException("non-finite result", col);
+        84 +│}
+        85 +│
+        86 +│internal static class ComplexExtensions
+        87 +│{
+        88 +│    private static readonly double Ln10 = Math.Log(10.0);
+        89 +│
+        90 +│    public static Complex ToComplex(this double value) => Complex.Real(value);
+        91 +│
+        92 +│    public static Complex SqrtPrincipal(this Complex z)
+        93 +│    {
+        94 +│        if (z.Im == 0.0 && z.Re >= 0.0)
+        95 +│        {
+        96 +│            return Complex.Real(Math.Sqrt(z.Re));
+        97 +│        }
+        98 +│        double mag = z.Abs();
+        99 +│        double u = Math.Sqrt(Math.Max(0.0, (mag + z.Re) / 2.0));
+       100 +│        double vMag = Math.Sqrt(Math.Max(0.0, (mag - z.Re) / 2.0));
+       101 +│        double v = z.Im < 0.0 ? -vMag : vMag;
+       102 +│        return new(u, v);
+       103 +│    }
+       104 +│
+       105 +│    public static Complex ExpPrincipal(this Complex z)
+       106 +│    {
+       107 +│        double mag = Math.Exp(z.Re);
+       108 +│        return new(mag * Math.Cos(z.Im), mag * Math.Sin(z.Im));
+       109 +│    }
+       110 +│
+       111 +│    public static Complex LnPrincipal(this Complex z, int col)
+       112 +│    {
+       113 +│        if (z.IsZero)
+       114 +│        {
+       115 +│            throw new CalcException("ln domain error: zero input", col);
+       116 +│        }
+       117 +│        return new(Math.Log(z.Abs()), z.Arg());
+       118 +│    }
+       119 +│
+       120 +│    public static Complex Log10Principal(this Complex z, int col)
+       121 +│    {
+       122 +│        if (z.IsZero)
+       123 +│        {
+       124 +│            throw new CalcException("log10 domain error: zero input", col);
+       125 +│        }
+       126 +│        return z.LnPrincipal(col) / Complex.Real(Ln10);
+       127 +│    }
+       128 +│
+       129 +│    public static Complex PowPrincipal(this Complex b, Complex e, int col)
+       130 +│    {
+       131 +│        if (b.IsZero)
+       132 +│        {
+       133 +│            if (e.IsZero) return Complex.One;
+       134 +│            if (e.IsReal && e.Re > 0.0) return Complex.Zero;
+       135 +│            throw new CalcException("zero raised to a non-positive or complex power", col);
+       136 +│        }
+       137 +│        if (b.IsReal && e.IsReal && (b.Re > 0.0 || e.Re == Math.Floor(e.Re)))
+       138 +│        {
+       139 +│            return Math.Pow(b.Re, e.Re).ToComplex();
+       140 +│        }
+       141 +│        return (e * b.LnPrincipal(col)).ExpPrincipal();
+       142 +│    }
+       143 +│}
+       144 +│
+   24  145  │public enum TokenKind
+   25  146  │{
+   26  147  │    Number,
+       148 +│    Imag,
+   27  149  │    Ident,
+   28  150  │    Plus,
+   29  151  │    Minus,
+   30  152  │    Star,
+@@ -39,13 +161,13 @@
+   39  161  │
+   40  162  │public readonly record struct Token(TokenKind Kind, double Value, string Text, int Col);
+   41  163  │
+   42  164  │/// <summary>
+   43  165 ~│/// Stage [-3][+4] expression AST node hierarchy.
+   44  166  │/// </summary>
+   45  167  │public abstract record Expr(int Col)
+   46  168  │{
+   47  169 ~│    public sealed record [-Number][+Literal]Expr([-double][+Complex] Value, int Col) : Expr(Col);
+   48  170  │    public sealed record ConstExpr(string Name, int Col) : Expr(Col);
+   49  171  │    public sealed record UnaryExpr(TokenKind Op, Expr Operand, int Col) : Expr(Col);
+   50  172  │    public sealed record BinaryExpr(TokenKind Op, Expr Left, Expr Right, int Col) : Expr(Col);
+   51  173  │    public sealed record CallExpr(string Name, List<Expr> Args, int Col) : Expr(Col);
+@@ -154,8 +276,14 @@
+  154  276  │        if (!double.IsFinite(value))
+  155  277  │        {
+  156  278  │            throw new CalcException("number literal out of range", start + 1);
+  157  279  │        }
+       280 +│        if (_pos < _bytes.Length && _bytes[_pos] == (byte)'i' &&
+       281 +│            (_pos + 1 >= _bytes.Length || !IsIdentPart(_bytes[_pos + 1])))
+       282 +│        {
+       283 +│            _pos++;
+       284 +│            return new Token(TokenKind.Imag, value, "", start + 1);
+       285 +│        }
+  158  286  │        return new Token(TokenKind.Number, value, "", start + 1);
+  159  287  │    }
+  160  288  │
+  161  289  │    private Token ReadIdent()
+@@ -252,9 +380,12 @@
+  252  380  │        switch (tok.Kind)
+  253  381  │        {
+  254  382  │            case TokenKind.Number:
+  255  383  │                Advance();
+       384 +│                return new Expr.LiteralExpr(Complex.Real(tok.Value), tok.Col);
+       385 +│            case TokenKind.Imag:
+       386 +│                Advance();
+  256  387 ~│                return new Expr.[-Number][+Literal]Expr([+Complex.Imag(]tok.Value[+)], tok.Col);
+  257  388  │            case TokenKind.Ident:
+  258  389  │                Token ident = Advance();
+  259  390  │                return Peek().Kind == TokenKind.LParen
+  260  391  │                    ? ParseCall(ident)
+@@ -303,95 +434,91 @@
+  303  434  │}
+  304  435  │
+  305  436  │public static class Program
+  306  437  │{
+  307      -│    private const double ZeroSnap = 1e-12;
+  308  438  │    private const double FixedMin = 1e-6;
+  309  439  │    private const double FixedMax = 1e12;
+  310  440  │    private const int DefaultPrecision = 9;
+  311  441  │
+  312  442  │    /// <summary>
+  313  443 ~│    /// Evaluates a Stage [-3 arithmetic][+4 complex] expression string.
+  314  444  │    /// </summary>
+  315  445  │    /// <param name="expr">Expression source text.</param>
+  316  446 ~│    /// <returns>Finite [-double][+complex] result.</returns>
+  317  447 ~│    public static [-double][+Complex] Evaluate(string expr)
+  318  448  │    {
+  319  449  │        Expr ast = new Parser(new Lexer(expr).Tokenize()).ParseExpression();
+  320  450 ~│        return [-RequireFinite(]EvalExpr(ast)[-, ][+.RequireFinite(]1);
+  321  451  │    }
+  322  452  │
+  323  453 ~│    private static [-double][+Complex] EvalExpr(Expr expr) => expr switch
+  324  454  │    {
+  325  455 ~│        Expr.[-Number][+Literal]Expr [-n => n][+l => l].Value,
+  326  456  │        Expr.ConstExpr c => c.Name switch
+  327  457  │        {
+  328  458 ~│            "pi" => Math.PI[+.ToComplex()],
+  329  459 ~│            "e" => Math.E[+.ToComplex()],
+  330  460 ~│            "tau" => [+(]2.0 * Math.PI[+).ToComplex()],
+       461 +│            "i" => Complex.I,
+  331  462  │            _ => throw new CalcException($"unknown identifier '{c.Name}'", c.Col),
+  332  463  │        },
+  333  464 ~│        Expr.UnaryExpr u => [+(u.Op == TokenKind.Minus ? -EvalExpr(u.Operand) : +EvalExpr(u.Operand)).]RequireFinite([-u.Op == TokenKind.Minus ? -EvalExpr(u.Operand) : EvalExpr(u.Operand), ]u.Col),
+  334  465  │        Expr.BinaryExpr b => EvalBinary(b),
+  335  466  │        Expr.CallExpr call => EvalCall(call),
+  336  467  │        _ => throw new CalcException("unsupported expression", expr.Col),
+  337  468  │    };
+  338  469  │
+  339  470 ~│    private static [-double][+Complex] EvalBinary(Expr.BinaryExpr b)
+  340  471  │    {
+  341  472 ~│        [-double][+Complex] l = EvalExpr(b.Left);
+  342  473 ~│        [-double][+Complex] r = EvalExpr(b.Right);
+  343  474 ~│        [-double][+Complex] res = b.Op switch
+  344  475  │        {
+  345  476  │            TokenKind.Plus => l + r,
+  346  477  │            TokenKind.Minus => l - r,
+  347  478  │            TokenKind.Star => l * r,
+  348  479 ~│            TokenKind.Slash => r[- == 0.0][+.IsZero] ? throw new CalcException("division by zero", b.Col) : l / r,
+  349  480 ~│            TokenKind.Percent => [-r == 0.0 ? throw new CalcException("modulo by zero"][+EvalMod(l, r], b.Col)[- : l % r],
+  350  481 ~│            TokenKind.Caret => [-EvalPower(l, ][+l.PowPrincipal(]r, b.Col),
+  351  482  │            _ => throw new CalcException("unknown operator", b.Col),
+  352  483  │        };
+  353  484 ~│        return [+res.]RequireFinite([-res, ]b.Col);
+  354  485  │    }
+  355  486  │
+  356  487 ~│    private static [-double EvalPower(double l, double][+Complex EvalMod(Complex l, Complex] r, int col)
+  357  488  │    {
+  358      -│        if (l == 0.0 && r < 0.0)
+       489 +│        double lv = l.RequireReal("%", col);
+       490 +│        double rv = r.RequireReal("%", col);
+       491 +│        if (rv == 0.0)
+  359  492  │        {
+  360  493 ~│            throw new CalcException("[+modulo by ]zero[- raised to a negative power]", col);
+  361      -│        }
+  362      -│        if (l < 0.0 && r != Math.Floor(r))
+  363      -│        {
+  364      -│            throw new CalcException("negative base with non-integer exponent", col);
+  365  494  │        }
+  366      -│        return Math.Pow(l, r);
+       495 +│        return Complex.Real(lv % rv);
+  367  496  │    }
+  368  497  │
+  369  498 ~│    private static [-double][+Complex] EvalCall(Expr.CallExpr call)
+  370  499  │    {
+  371  500  │        var args = call.Args.Select(EvalExpr).ToList();
+  372  501 ~│        [-double][+Complex] result = call.Name switch
+  373  502  │        {
+  374  503 ~│            "sqrt" when RequireArity(call, 1) => args[0][- < 0.0][+.SqrtPrincipal(),]
+  375      -│                ? throw new CalcException("sqrt domain error: negative input", call.Col)
+  376      -│                : Math.Sqrt(args[0]),
+  377  504 ~│            "abs" when RequireArity(call, 1) => [-Math.Abs][+Complex.Real](args[0][+.Abs()]),
+       505 +│            "arg" when RequireArity(call, 1) => Complex.Real(args[0].Arg()),
+       506 +│            "re" when RequireArity(call, 1) => Complex.Real(args[0].Re),
+       507 +│            "im" when RequireArity(call, 1) => Complex.Real(args[0].Im),
+       508 +│            "conj" when RequireArity(call, 1) => args[0].Conj(),
+  378  509 ~│            "floor" when RequireArity(call, 1) => Math.Floor(args[0][+.RequireReal("floor", call.Col)])[+.ToComplex()],
+  379  510 ~│            "ceil" when RequireArity(call, 1) => Math.Ceiling(args[0][+.RequireReal("ceil", call.Col)])[+.ToComplex()],
+  380  511 ~│            "round" when RequireArity(call, 1) => RoundHalfAway(args[0][+.RequireReal("round", call.Col)])[+.ToComplex()],
+┌ 381  512 ~│            "ln" when RequireArity(call, 1) => args[0][- <= 0].[-0][+LnPrincipal][>(call.Col)][+,]
+└ 382      -│[-                ? throw new CalcException][<(][-"ln domain error: input must be > 0", ][<call.Col)]
+  383      -│                : Math.Log(args[0]),
+┌ 384  513 ~│            "log10" when RequireArity(call, 1) => args[0][- <= 0].[-0][+Log10Principal][>(call.Col)][+,]
+└ 385      -│[-                ? throw new CalcException][<(][-"log10 domain error: input must be > 0", ][<call.Col)]
+  386      -│                : Math.Log10(args[0]),
+  387  514 ~│            "exp" when RequireArity(call, 1) => [-Math.Exp(]args[0][-)][+.ExpPrincipal()],
+  388  515 ~│            "min" when RequireArity(call, 2) => Math.Min(args[0][+.RequireReal("min", call.Col)], args[1][+.RequireReal("min", call.Col)])[+.ToComplex()],
+  389  516 ~│            "max" when RequireArity(call, 2) => Math.Max(args[0][+.RequireReal("max", call.Col)], args[1][+.RequireReal("max", call.Col)])[+.ToComplex()],
+  390  517 ~│            "pow" when RequireArity(call, 2) => [-EvalPower(]args[0][-, ][+.PowPrincipal(]args[1], call.Col),
+  391  518  │            _ => throw new CalcException($"unknown function '{call.Name}'", call.Col),
+  392  519  │        };
+  393  520 ~│        return [+result.]RequireFinite([-result, ]call.Col);
+  394  521  │    }
+  395  522  │
+  396  523  │    private static bool RequireArity(Expr.CallExpr call, int expected)
+  397  524  │    {
+@@ -403,12 +530,9 @@
+  403  530  │    }
+  404  531  │
+  405  532  │    private static double RoundHalfAway(double x) => x >= 0.0 ? Math.Floor(x + 0.5) : -Math.Floor(-x + 0.5);
+  406  533  │
+  407      -│    private static double RequireFinite(double v, int col) =>
+  408      -│        double.IsFinite(v) ? v : throw new CalcException("non-finite result", col);
+  409      -│
+  410  534 ~│    public static double SnapZero(double x) => Math.Abs(x) < [+Complex.]ZeroSnap ? 0.0 : x;
+  411  535  │
+  412  536  │    public static string FormatReal(double raw, int precision = DefaultPrecision)
+  413  537  │    {
+  414  538  │        if (!double.IsFinite(raw))
+@@ -448,8 +572,30 @@
+  448  572  │        string result = $"{mantissa}e{expSign}{expDigits}";
+  449  573  │        return result == "-0e0" ? "0" : result;
+  450  574  │    }
+  451  575  │
+       576 +│    public static string FormatComplex(Complex raw, int precision = DefaultPrecision)
+       577 +│    {
+       578 +│        if (!raw.IsFinite)
+       579 +│        {
+       580 +│            throw new CalcException("non-finite result");
+       581 +│        }
+       582 +│        double re = SnapZero(raw.Re);
+       583 +│        double im = SnapZero(raw.Im);
+       584 +│        if (im == 0.0)
+       585 +│        {
+       586 +│            return FormatReal(re, precision);
+       587 +│        }
+       588 +│        string imagMag = FormatReal(Math.Abs(im), precision);
+       589 +│        string imagPart = imagMag == "1" ? "i" : $"{imagMag}i";
+       590 +│        if (re == 0.0)
+       591 +│        {
+       592 +│            return im < 0.0 ? $"-{imagPart}" : imagPart;
+       593 +│        }
+       594 +│        string realPart = FormatReal(re, precision);
+       595 +│        return im < 0.0 ? $"{realPart} - {imagPart}" : $"{realPart} + {imagPart}";
+       596 +│    }
+       597 +│
+  452  598  │    public static int Main(string[] args)
+  453  599  │    {
+  454  600  │        var exprArgs = args.Length > 0 && args[0] == "--" ? args[1..] : args;
+  455  601  │        if (exprArgs.Length == 0)
+@@ -459,9 +605,9 @@
+  459  605  │        }
+  460  606  │        string expr = string.Join(" ", exprArgs);
+  461  607  │        try
+  462  608  │        {
+  463  609 ~│            Console.WriteLine(Format[-Real][+Complex](Evaluate(expr)));
+  464  610  │            return 0;
+  465  611  │        }
+  466  612  │        catch (CalcException ex)
+  467  613  │        {
+
+=== calcus/csharp/tests/CalcusTests.cs ===
+@@ -23,13 +23,22 @@
+   23   23  │        }
+   24   24  │        _passed++;
+   25   25  │    }
+   26   26  │
+        27 +│    private static void AssertComplexClose(Complex expected, Complex actual, string label)
+        28 +│    {
+        29 +│        if (Math.Abs(expected.Re - actual.Re) > 1e-9 || Math.Abs(expected.Im - actual.Im) > 1e-9)
+        30 +│        {
+        31 +│            throw new InvalidOperationException($"{label}: expected {expected}, got {actual}");
+        32 +│        }
+        33 +│        _passed++;
+        34 +│    }
+        35 +│
+   27   36  │    private static void AssertFails(string expr, string expectedSubstr, string label)
+   28   37  │    {
+   29   38  │        try
+   30   39  │        {
+   31   40 ~│            [-double][+Complex] v = Program.Evaluate(expr);
+   32   41  │            throw new InvalidOperationException($"{label}: expected failure for '{expr}', got {v}");
+   33   42  │        }
+   34   43  │        catch (CalcException ex)
+   35   44  │        {
+@@ -43,55 +52,52 @@
+   43   52  │    }
+   44   53  │
+   45   54  │    public static void Main()
+   46   55  │    {
+   47   56 ~│        AssertClose(3.0, Program.Evaluate("1 + 2")[+.Re], "basic add");
+   48   57 ~│        AssertClose(7.0, Program.Evaluate("10 - 3")[+.Re], "basic sub");
+   49      -│        AssertClose(9.0, Program.Evaluate("10 - 3 - 2 + 4"), "left assoc chain");
+   50      -│        AssertClose(1.0, Program.Evaluate(".5 + 1.25 - 0.75"), "leading dot");
+   51      -│        AssertClose(1250.0, Program.Evaluate("1e3 + 2.5e2"), "scientific add");
+   52      -│        AssertClose(5.0, Program.Evaluate("-5 + +8 - -2"), "unary ops");
+   53   58 ~│        AssertClose(14.0, Program.Evaluate("2 + 3 * 4")[+.Re], "precedence");
+   54      -│        AssertClose(20.0, Program.Evaluate("(2 + 3) * 4"), "parens");
+   55      -│        AssertClose(10.0, Program.Evaluate("((10 + 5) / (6 - 3)) * 2"), "nested parens");
+   56      -│        AssertClose(3.5, Program.Evaluate("7 / 2"), "float div");
+   57      -│        AssertClose(1.0, Program.Evaluate("10 % 3"), "modulo");
+   58      -│        AssertClose(-1.0, Program.Evaluate("-7 % 3"), "neg modulo");
+   59   59 ~│        AssertClose(512.0, Program.Evaluate("2^3^2")[+.Re], "right-assoc power");
+   60      -│        AssertClose(-4.0, Program.Evaluate("-2^2"), "unary lower than power");
+   61      -│        AssertClose(4.0, Program.Evaluate("(-2)^2"), "grouped neg power");
+   62   60 ~│        AssertClose(Math.PI, Program.Evaluate("pi")[+.Re], "pi");
+   63   61 ~│        AssertClose(Math.E, Program.Evaluate("e")[+.Re], "e");
+   64   62 ~│        AssertClose(2.0 * Math.PI, Program.Evaluate("tau")[+.Re], "tau");
+   65   63 ~│        AssertClose(3.0, Program.Evaluate("sqrt(9)")[+.Re], "sqrt");
+   66   64 ~│        AssertClose(5.0, Program.Evaluate("abs(-5)")[+.Re], "abs");
+   67   65 ~│        AssertClose(2.0, Program.Evaluate("floor(2.9)")[+.Re], "floor");
+   68   66 ~│        AssertClose(3.0, Program.Evaluate("ceil(2.1)")[+.Re], "ceil");
+   69   67 ~│        AssertClose(-2.0, Program.Evaluate("round(-1.5)")[+.Re], "round half away");
+   70   68 ~│        AssertClose([-0][+16].0, Program.Evaluate("[-ln(1][+pow(2, 4])")[+.Re], "[-ln][+pow]");
+        69 +│        AssertComplexClose(new Complex(-1.0, 0.0), Program.Evaluate("i * i"), "i squared");
+        70 +│        AssertComplexClose(new Complex(11.0, 2.0), Program.Evaluate("(1 + 2i) * (3 - 4i)"), "complex mul");
+        71 +│        AssertComplexClose(new Complex(0.0, 1.0), Program.Evaluate("sqrt(-1)"), "sqrt neg");
+   71   72 ~│        Assert[+Complex]Close([-2.0][+new Complex(0.0, -1.0)], Program.Evaluate("[-log10(100)"), "log10][+i ^ 3"), "i cubed]");
+        73 +│        AssertComplexClose(Complex.Zero, Program.Evaluate("e ^ (i * pi) + 1"), "euler identity");
+        74 +│        AssertComplexClose(new Complex(3.0, -4.0), Program.Evaluate("conj(3 + 4i)"), "conj");
+   72   75 ~│        AssertClose([-1][+3].0, Program.Evaluate("[-exp(0][+re(3 + 4i])")[+.Re], "[-exp][+re]");
+   73   76 ~│        AssertClose([-2][+4].0, Program.Evaluate("[-min(5, 2][+im(3 + 4i])")[+.Re], "[-min][+im]");
+   74   77 ~│        AssertClose(5.0, Program.Evaluate("[-max(5, 2][+abs(3 + 4i])")[+.Re], "[-max][+abs complex]");
+   75   78 ~│        AssertClose([-16.0][+Math.PI], Program.Evaluate("[-pow(2, 4][+arg(-1])")[+.Re], "[-pow][+arg -1]");
+        79 +│        AssertComplexClose(new Complex(0.0, Math.PI), Program.Evaluate("ln(-1)"), "ln -1");
+        80 +│        AssertComplexClose(new Complex(0.0, 2.0), Program.Evaluate("4i / 2"), "smith div real");
+        81 +│        AssertComplexClose(new Complex(2.0, 0.0), Program.Evaluate("4i / 2i"), "smith div imag");
+   76   82 ~│        AssertEq("0", Program.Format[-Real(-0.0][+Complex(new Complex(-0.0, -0.0)]), "format neg zero");
+        83 +│        AssertEq("i", Program.FormatComplex(Complex.I), "format i");
+        84 +│        AssertEq("-i", Program.FormatComplex(-Complex.I), "format -i");
+        85 +│        AssertEq("1 - i", Program.FormatComplex(new Complex(1.0, -1.0)), "format 1 - i");
+        86 +│        AssertEq("3 + 4i", Program.FormatComplex(new Complex(3.0, 4.0)), "format 3 + 4i");
+   77   87  │        AssertEq("1e12", Program.FormatReal(1e12), "format sci large");
+   78   88  │        AssertEq("2.5e-7", Program.FormatReal(2.5e-7), "format sci small");
+   79      -│        AssertFails("sqrt(-1)", "negative input", "sqrt neg");
+   80   89 ~│        AssertFails("ln(0)", "[-> 0][+zero input]", "ln zero");
+   81      -│        AssertFails("log10(-1)", "> 0", "log10 neg");
+   82   90 ~│        AssertFails("0^-1", "[-negative][+non-positive or complex] power", "zero neg pow");
+   83      -│        AssertFails("(-2)^0.5", "non-integer exponent", "neg frac pow");
+        91 +│        AssertFails("(1 + i) % 2", "real input", "complex mod");
+        92 +│        AssertFails("floor(i)", "real input", "complex floor");
+        93 +│        AssertFails("min(i, 1)", "real input", "complex min");
+   84   94  │        AssertFails("min(1)", "expects 2 argument", "min arity");
+   85   95  │        AssertFails("foo", "unknown identifier", "unknown ident");
+   86   96  │        AssertFails("foo(1)", "unknown function", "unknown fn");
+   87   97  │        AssertFails("5 / 0", "division by zero", "div zero");
+   88   98  │        AssertFails("5 % 0", "modulo by zero", "mod zero");
+   89   99  │        AssertFails("(1 + 2", "unclosed", "unclosed paren");
+   90  100  │        AssertFails("1 + * 2", "col 5", "unexpected token span");
+   91      -│        AssertFails(")", "unexpected ')'", "leading extra paren");
+   92      -│        AssertFails("1 + 2)", "unexpected trailing token", "trailing extra paren");
+   93      -│        AssertFails("1 + @", "unexpected character", "bad char");
+   94      -│        AssertFails("1 +", "expected expression", "trailing op");
+   95  101  │        Console.WriteLine($"calcus csharp unit tests: {_passed} passed");
+   96  102  │    }
+   97  103  │}
+

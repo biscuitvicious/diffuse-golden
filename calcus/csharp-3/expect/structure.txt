@@ -1,0 +1,409 @@
+=== calcus/csharp/Makefile ===
+@@ -14,9 +14,9 @@
+   14   14  │unit: build
+   15   15  │\t$(ENV) $(DOTNET) tests/bin/Debug/net10.0/Calcus.Tests.dll
+   16   16  │
+   17   17  │acceptance: build
+   18   18 ~│\t$(PYTHON) ../harness/run_acceptance.py --stage [-2][+3] -- $(SCRIPT)
+   19   19  │
+   20   20  │test: unit acceptance
+   21   21  │
+   22   22  │clean:
+
+=== calcus/csharp/Program.cs ===
+@@ -1,7 +1,8 @@
+    1    1  │#nullable enable
+    2    2  │
+    3    3  │using System.Globalization;
+         4 +│using System.Runtime.CompilerServices;
+    4    5  │using System.Text;
+    5    6  │
+    6    7  │namespace Calcus;
+    7    8  │
+@@ -22,19 +23,34 @@
+   22   23  │
+   23   24  │public enum TokenKind
+   24   25  │{
+   25   26  │    Number,
+        27 +│    Ident,
+   26   28  │    Plus,
+   27   29  │    Minus,
+   28   30  │    Star,
+   29   31  │    Slash,
+   30   32  │    Percent,
+        33 +│    Caret,
+        34 +│    Comma,
+   31   35  │    LParen,
+   32   36  │    RParen,
+   33   37  │    Eof,
+   34   38  │}
+   35   39  │
+   36   40 ~│public readonly record struct Token(TokenKind Kind, double Value, [+string Text, ]int Col);
+        41 +│
+        42 +│/// <summary>
+        43 +│/// Stage 3 expression AST node hierarchy.
+        44 +│/// </summary>
+        45 +│public abstract record Expr(int Col)
+        46 +│{
+        47 +│    public sealed record NumberExpr(double Value, int Col) : Expr(Col);
+        48 +│    public sealed record ConstExpr(string Name, int Col) : Expr(Col);
+        49 +│    public sealed record UnaryExpr(TokenKind Op, Expr Operand, int Col) : Expr(Col);
+        50 +│    public sealed record BinaryExpr(TokenKind Op, Expr Left, Expr Right, int Col) : Expr(Col);
+        51 +│    public sealed record CallExpr(string Name, List<Expr> Args, int Col) : Expr(Col);
+        52 +│}
+   37   53  │
+   38   54  │internal sealed class Lexer
+   39   55  │{
+   40   56  │    private readonly byte[] _bytes;
+@@ -60,29 +76,35 @@
+   60   76  │                case (byte)'-': Emit(tokens, TokenKind.Minus); break;
+   61   77  │                case (byte)'*': Emit(tokens, TokenKind.Star); break;
+   62   78  │                case (byte)'/': Emit(tokens, TokenKind.Slash); break;
+   63   79  │                case (byte)'%': Emit(tokens, TokenKind.Percent); break;
+        80 +│                case (byte)'^': Emit(tokens, TokenKind.Caret); break;
+        81 +│                case (byte)',': Emit(tokens, TokenKind.Comma); break;
+   64   82  │                case (byte)'(': Emit(tokens, TokenKind.LParen); break;
+   65   83  │                case (byte)')': Emit(tokens, TokenKind.RParen); break;
+   66   84  │                default:
+   67   85  │                    if (IsAsciiDigit(b) || b == (byte)'.')
+   68   86  │                    {
+   69   87  │                        tokens.Add(ReadNumber());
+        88 +│                    }
+        89 +│                    else if (IsIdentStart(b))
+        90 +│                    {
+        91 +│                        tokens.Add(ReadIdent());
+   70   92  │                    }
+   71   93  │                    else
+   72   94  │                    {
+   73   95  │                        throw new CalcException($"unexpected character '{DescribeByte(b)}'", _pos + 1);
+   74   96  │                    }
+   75   97  │                    break;
+   76   98  │            }
+   77   99  │        }
+   78  100 ~│        tokens.Add(new Token(TokenKind.Eof, 0.0, [+"", ]_bytes.Length + 1));
+   79  101  │        return tokens;
+   80  102  │    }
+   81  103  │
+   82  104  │    private void Emit(List<Token> tokens, TokenKind kind)
+   83  105  │    {
+   84  106 ~│        tokens.Add(new Token(kind, 0.0, [+"", ]_pos + 1));
+   85  107  │        _pos++;
+   86  108  │    }
+   87  109  │
+   88  110  │    private Token ReadNumber()
+@@ -132,12 +154,30 @@
+  132  154  │        if (!double.IsFinite(value))
+  133  155  │        {
+  134  156  │            throw new CalcException("number literal out of range", start + 1);
+  135  157  │        }
+  136  158 ~│        return new Token(TokenKind.Number, value, [+"", ]start + 1);
+       159 +│    }
+       160 +│
+       161 +│    private Token ReadIdent()
+       162 +│    {
+       163 +│        int start = _pos;
+       164 +│        while (_pos < _bytes.Length && IsIdentPart(_bytes[_pos]))
+       165 +│        {
+       166 +│            _pos++;
+       167 +│        }
+       168 +│        string name = Encoding.UTF8.GetString(_bytes, start, _pos - start);
+       169 +│        return new Token(TokenKind.Ident, 0.0, name, start + 1);
+  137  170  │    }
+  138  171  │
+       172 +│    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+  139  173  │    private static bool IsAsciiDigit(byte b) => b is >= (byte)'0' and <= (byte)'9';
+       174 +│
+       175 +│    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+       176 +│    private static bool IsIdentStart(byte b) =>
+       177 +│        b is (>= (byte)'A' and <= (byte)'Z') or (>= (byte)'a' and <= (byte)'z') or (byte)'_';
+       178 +│
+       179 +│    private static bool IsIdentPart(byte b) => IsIdentStart(b) || IsAsciiDigit(b);
+  140  180  │
+  141  181  │    private static string DescribeByte(byte b) => b is >= 0x20 and <= 0x7E
+  142  182  │        ? ((char)b).ToString()
+  143  183  │        : $"0x{b:x2}";
+@@ -149,80 +189,80 @@
+  149  189  │    private int _idx;
+  150  190  │
+  151  191  │    public Parser(List<Token> tokens) => _tokens = tokens;
+  152  192  │
+  153  193 ~│    public [-double][+Expr] ParseExpression()
+  154  194  │    {
+  155  195 ~│        [-double result][+Expr expr] = ParseExpr();
+  156  196  │        Token tok = Peek();
+  157  197  │        if (tok.Kind != TokenKind.Eof)
+  158  198  │        {
+  159  199  │            throw new CalcException("unexpected trailing token", tok.Col);
+  160  200  │        }
+  161  201 ~│        return [-result][+expr];
+  162  202  │    }
+  163  203  │
+  164  204 ~│    private [-double][+Expr] ParseExpr()
+  165  205  │    {
+  166  206 ~│        [-double acc][+Expr node] = ParseTerm();
+  167  207  │        while (Peek().Kind is TokenKind.Plus or TokenKind.Minus)
+  168  208  │        {
+  169  209  │            Token op = Advance();
+  170      -│            double rhs = ParseTerm();
+  171      -│            acc = op.Kind == TokenKind.Plus ? acc + rhs : acc - rhs;
+  172      -│            RequireFinite(acc, op.Col);
+       210 +│            node = new Expr.BinaryExpr(op.Kind, node, ParseTerm(), op.Col);
+  173  211  │        }
+  174  212 ~│        return [-acc][+node];
+  175  213  │    }
+  176  214  │
+  177  215 ~│    private [-double][+Expr] ParseTerm()
+  178  216  │    {
+  179  217 ~│        [-double acc][+Expr node] = ParseUnary();
+  180  218  │        while (Peek().Kind is TokenKind.Star or TokenKind.Slash or TokenKind.Percent)
+  181  219  │        {
+  182  220  │            Token op = Advance();
+  183      -│            double rhs = ParseUnary();
+  184      -│            acc = op.Kind switch
+  185      -│            {
+  186      -│                TokenKind.Star => acc * rhs,
+  187      -│                TokenKind.Slash => rhs == 0.0
+  188      -│                    ? throw new CalcException("division by zero", op.Col)
+  189      -│                    : acc / rhs,
+  190      -│                TokenKind.Percent => rhs == 0.0
+  191      -│                    ? throw new CalcException("modulo by zero", op.Col)
+  192      -│                    : acc % rhs,
+  193      -│                _ => throw new UnreachableException(),
+  194      -│            };
+  195      -│            RequireFinite(acc, op.Col);
+       221 +│            node = new Expr.BinaryExpr(op.Kind, node, ParseUnary(), op.Col);
+  196  222  │        }
+  197  223 ~│        return [-acc][+node];
+  198  224  │    }
+  199  225  │
+  200  226 ~│    private [-double][+Expr] ParseUnary() => Peek().Kind switch
+  201  227  │    {
+┌ 202      -│[-        ][<TokenKind.Plus ][-=> HandleUnary(negate: false),]
+└ 203  228 ~│        [>TokenKind.Plus ][+or ]TokenKind.Minus => [-HandleUnary][+ParseUnaryOp]([-negate: true]),
+  204  229 ~│        _ => Parse[-Primary][+Power](),
+  205  230  │    };
+  206  231  │
+  207      -│    private double HandleUnary(bool negate)
+       232 +│    private Expr ParseUnaryOp()
+  208  233  │    {
+  209  234  │        Token op = Advance();
+  210      -│        double val = ParseUnary();
+  211  235 ~│        return [-RequireFinite][+new Expr.UnaryExpr]([-negate ? -val : val][+op.Kind, ParseUnary()], op.Col);
+       236 +│    }
+       237 +│
+       238 +│    private Expr ParsePower()
+       239 +│    {
+       240 +│        Expr baseExpr = ParsePrimary();
+       241 +│        if (Peek().Kind == TokenKind.Caret)
+       242 +│        {
+       243 +│            Token op = Advance();
+       244 +│            return new Expr.BinaryExpr(TokenKind.Caret, baseExpr, ParseUnary(), op.Col);
+       245 +│        }
+       246 +│        return baseExpr;
+  212  247  │    }
+  213  248  │
+  214  249 ~│    private [-double][+Expr] ParsePrimary()
+  215  250  │    {
+  216  251  │        Token tok = Peek();
+  217  252  │        switch (tok.Kind)
+  218  253  │        {
+  219  254  │            case TokenKind.Number:
+  220  255  │                Advance();
+  221  256 ~│                return [+new Expr.NumberExpr(]tok.Value[+, tok.Col)];
+       257 +│            case TokenKind.Ident:
+       258 +│                Token ident = Advance();
+       259 +│                return Peek().Kind == TokenKind.LParen
+       260 +│                    ? ParseCall(ident)
+       261 +│                    : new Expr.ConstExpr(ident.Text, ident.Col);
+  222  262  │            case TokenKind.LParen:
+  223  263  │                Token open = Advance();
+  224  264 ~│                [-double][+Expr] inner = ParseExpr();
+  225  265  │                Token close = Peek();
+  226  266  │                if (close.Kind != TokenKind.RParen)
+  227  267  │                {
+  228  268  │                    throw new CalcException($"unclosed '(' opened at column {open.Col}", close.Col);
+@@ -235,39 +275,138 @@
+  235  275  │                throw new CalcException("expected expression", tok.Col);
+  236  276  │        }
+  237  277  │    }
+  238  278  │
+  239      -│    private static double RequireFinite(double v, int col)
+       279 +│    private Expr ParseCall(Token ident)
+  240  280  │    {
+  241      -│        if (!double.IsFinite(v))
+       281 +│        Token open = Advance();
+       282 +│        var args = new List<Expr>();
+       283 +│        if (Peek().Kind != TokenKind.RParen)
+       284 +│        {
+       285 +│            args.Add(ParseExpr());
+       286 +│            while (Peek().Kind == TokenKind.Comma)
+       287 +│            {
+       288 +│                Advance();
+       289 +│                args.Add(ParseExpr());
+       290 +│            }
+       291 +│        }
+       292 +│        Token close = Peek();
+       293 +│        if (close.Kind != TokenKind.RParen)
+  242  294  │        {
+  243  295 ~│            throw new CalcException([+$]"[-non-finite result", col][+unclosed '(' opened at column {open.Col}", close.Col]);
+  244  296  │        }
+  245      -│        return v;
+       297 +│        Advance();
+       298 +│        return new Expr.CallExpr(ident.Text, args, ident.Col);
+  246  299  │    }
+  247  300  │
+  248  301  │    private Token Peek() => _tokens[_idx];
+  249  302  │    private Token Advance() => _tokens[_idx++];
+  250  303  │}
+  251      -│
+  252      -│internal sealed class UnreachableException : Exception;
+  253  304  │
+  254  305  │public static class Program
+  255  306  │{
+  256  307  │    private const double ZeroSnap = 1e-12;
+  257  308  │    private const double FixedMin = 1e-6;
+  258  309  │    private const double FixedMax = 1e12;
+  259  310  │    private const int DefaultPrecision = 9;
+  260  311  │
+       312 +│    /// <summary>
+       313 +│    /// Evaluates a Stage 3 arithmetic expression string.
+       314 +│    /// </summary>
+       315 +│    /// <param name="expr">Expression source text.</param>
+       316 +│    /// <returns>Finite double result.</returns>
+  261  317  │    public static double Evaluate(string expr)
+  262  318  │    {
+  263  319 ~│        [-double value][+Expr ast] = new Parser(new Lexer(expr).Tokenize()).ParseExpression();
+  264      -│        if (!double.IsFinite(value))
+       320 +│        return RequireFinite(EvalExpr(ast), 1);
+       321 +│    }
+       322 +│
+       323 +│    private static double EvalExpr(Expr expr) => expr switch
+       324 +│    {
+       325 +│        Expr.NumberExpr n => n.Value,
+       326 +│        Expr.ConstExpr c => c.Name switch
+       327 +│        {
+       328 +│            "pi" => Math.PI,
+       329 +│            "e" => Math.E,
+       330 +│            "tau" => 2.0 * Math.PI,
+       331 +│            _ => throw new CalcException($"unknown identifier '{c.Name}'", c.Col),
+       332 +│        },
+       333 +│        Expr.UnaryExpr u => RequireFinite(u.Op == TokenKind.Minus ? -EvalExpr(u.Operand) : EvalExpr(u.Operand), u.Col),
+       334 +│        Expr.BinaryExpr b => EvalBinary(b),
+       335 +│        Expr.CallExpr call => EvalCall(call),
+       336 +│        _ => throw new CalcException("unsupported expression", expr.Col),
+       337 +│    };
+       338 +│
+       339 +│    private static double EvalBinary(Expr.BinaryExpr b)
+       340 +│    {
+       341 +│        double l = EvalExpr(b.Left);
+       342 +│        double r = EvalExpr(b.Right);
+       343 +│        double res = b.Op switch
+       344 +│        {
+       345 +│            TokenKind.Plus => l + r,
+       346 +│            TokenKind.Minus => l - r,
+       347 +│            TokenKind.Star => l * r,
+       348 +│            TokenKind.Slash => r == 0.0 ? throw new CalcException("division by zero", b.Col) : l / r,
+       349 +│            TokenKind.Percent => r == 0.0 ? throw new CalcException("modulo by zero", b.Col) : l % r,
+       350 +│            TokenKind.Caret => EvalPower(l, r, b.Col),
+       351 +│            _ => throw new CalcException("unknown operator", b.Col),
+       352 +│        };
+       353 +│        return RequireFinite(res, b.Col);
+       354 +│    }
+       355 +│
+       356 +│    private static double EvalPower(double l, double r, int col)
+       357 +│    {
+       358 +│        if (l == 0.0 && r < 0.0)
+  265  359  │        {
+  266  360 ~│            throw new CalcException("[-non-finite result", 1][+zero raised to a negative power", col]);
+       361 +│        }
+       362 +│        if (l < 0.0 && r != Math.Floor(r))
+       363 +│        {
+       364 +│            throw new CalcException("negative base with non-integer exponent", col);
+       365 +│        }
+       366 +│        return Math.Pow(l, r);
+       367 +│    }
+       368 +│
+       369 +│    private static double EvalCall(Expr.CallExpr call)
+       370 +│    {
+       371 +│        var args = call.Args.Select(EvalExpr).ToList();
+       372 +│        double result = call.Name switch
+       373 +│        {
+       374 +│            "sqrt" when RequireArity(call, 1) => args[0] < 0.0
+       375 +│                ? throw new CalcException("sqrt domain error: negative input", call.Col)
+       376 +│                : Math.Sqrt(args[0]),
+       377 +│            "abs" when RequireArity(call, 1) => Math.Abs(args[0]),
+       378 +│            "floor" when RequireArity(call, 1) => Math.Floor(args[0]),
+       379 +│            "ceil" when RequireArity(call, 1) => Math.Ceiling(args[0]),
+       380 +│            "round" when RequireArity(call, 1) => RoundHalfAway(args[0]),
+       381 +│            "ln" when RequireArity(call, 1) => args[0] <= 0.0
+       382 +│                ? throw new CalcException("ln domain error: input must be > 0", call.Col)
+       383 +│                : Math.Log(args[0]),
+       384 +│            "log10" when RequireArity(call, 1) => args[0] <= 0.0
+       385 +│                ? throw new CalcException("log10 domain error: input must be > 0", call.Col)
+       386 +│                : Math.Log10(args[0]),
+       387 +│            "exp" when RequireArity(call, 1) => Math.Exp(args[0]),
+       388 +│            "min" when RequireArity(call, 2) => Math.Min(args[0], args[1]),
+       389 +│            "max" when RequireArity(call, 2) => Math.Max(args[0], args[1]),
+       390 +│            "pow" when RequireArity(call, 2) => EvalPower(args[0], args[1], call.Col),
+       391 +│            _ => throw new CalcException($"unknown function '{call.Name}'", call.Col),
+       392 +│        };
+       393 +│        return RequireFinite(result, call.Col);
+       394 +│    }
+       395 +│
+       396 +│    private static bool RequireArity(Expr.CallExpr call, int expected)
+       397 +│    {
+       398 +│        if (call.Args.Count != expected)
+       399 +│        {
+       400 +│            throw new CalcException($"{call.Name}() expects {expected} argument(s), got {call.Args.Count}", call.Col);
+  267  401  │        }
+  268  402 ~│        return [-value][+true];
+  269  403  │    }
+       404 +│
+       405 +│    private static double RoundHalfAway(double x) => x >= 0.0 ? Math.Floor(x + 0.5) : -Math.Floor(-x + 0.5);
+       406 +│
+       407 +│    private static double RequireFinite(double v, int col) =>
+       408 +│        double.IsFinite(v) ? v : throw new CalcException("non-finite result", col);
+  270  409  │
+  271  410  │    public static double SnapZero(double x) => Math.Abs(x) < ZeroSnap ? 0.0 : x;
+  272  411  │
+  273  412  │    public static string FormatReal(double raw, int precision = DefaultPrecision)
+
+=== calcus/csharp/tests/CalcusTests.cs ===
+@@ -55,11 +55,36 @@
+   55   55  │        AssertClose(10.0, Program.Evaluate("((10 + 5) / (6 - 3)) * 2"), "nested parens");
+   56   56  │        AssertClose(3.5, Program.Evaluate("7 / 2"), "float div");
+   57   57  │        AssertClose(1.0, Program.Evaluate("10 % 3"), "modulo");
+   58   58  │        AssertClose(-1.0, Program.Evaluate("-7 % 3"), "neg modulo");
+        59 +│        AssertClose(512.0, Program.Evaluate("2^3^2"), "right-assoc power");
+        60 +│        AssertClose(-4.0, Program.Evaluate("-2^2"), "unary lower than power");
+        61 +│        AssertClose(4.0, Program.Evaluate("(-2)^2"), "grouped neg power");
+        62 +│        AssertClose(Math.PI, Program.Evaluate("pi"), "pi");
+        63 +│        AssertClose(Math.E, Program.Evaluate("e"), "e");
+        64 +│        AssertClose(2.0 * Math.PI, Program.Evaluate("tau"), "tau");
+        65 +│        AssertClose(3.0, Program.Evaluate("sqrt(9)"), "sqrt");
+        66 +│        AssertClose(5.0, Program.Evaluate("abs(-5)"), "abs");
+        67 +│        AssertClose(2.0, Program.Evaluate("floor(2.9)"), "floor");
+        68 +│        AssertClose(3.0, Program.Evaluate("ceil(2.1)"), "ceil");
+        69 +│        AssertClose(-2.0, Program.Evaluate("round(-1.5)"), "round half away");
+        70 +│        AssertClose(0.0, Program.Evaluate("ln(1)"), "ln");
+        71 +│        AssertClose(2.0, Program.Evaluate("log10(100)"), "log10");
+        72 +│        AssertClose(1.0, Program.Evaluate("exp(0)"), "exp");
+        73 +│        AssertClose(2.0, Program.Evaluate("min(5, 2)"), "min");
+        74 +│        AssertClose(5.0, Program.Evaluate("max(5, 2)"), "max");
+        75 +│        AssertClose(16.0, Program.Evaluate("pow(2, 4)"), "pow");
+   59   76  │        AssertEq("0", Program.FormatReal(-0.0), "format neg zero");
+   60   77  │        AssertEq("1e12", Program.FormatReal(1e12), "format sci large");
+   61   78  │        AssertEq("2.5e-7", Program.FormatReal(2.5e-7), "format sci small");
+        79 +│        AssertFails("sqrt(-1)", "negative input", "sqrt neg");
+        80 +│        AssertFails("ln(0)", "> 0", "ln zero");
+        81 +│        AssertFails("log10(-1)", "> 0", "log10 neg");
+        82 +│        AssertFails("0^-1", "negative power", "zero neg pow");
+        83 +│        AssertFails("(-2)^0.5", "non-integer exponent", "neg frac pow");
+        84 +│        AssertFails("min(1)", "expects 2 argument", "min arity");
+        85 +│        AssertFails("foo", "unknown identifier", "unknown ident");
+        86 +│        AssertFails("foo(1)", "unknown function", "unknown fn");
+   62   87  │        AssertFails("5 / 0", "division by zero", "div zero");
+   63   88  │        AssertFails("5 % 0", "modulo by zero", "mod zero");
+   64   89  │        AssertFails("(1 + 2", "unclosed", "unclosed paren");
+   65   90  │        AssertFails("1 + * 2", "col 5", "unexpected token span");
+

@@ -1,0 +1,427 @@
+=== calcus/csharp/.gitignore ===
+@@ -1,0 +1,4 @@
+         1 +│bin/
+         2 +│obj/
+         3 +│tests/bin/
+         4 +│tests/obj/
+
+=== calcus/csharp/Calcus.csproj ===
+@@ -1,0 +1,15 @@
+         1 +│<Project Sdk="Microsoft.NET.Sdk">
+         2 +│  <PropertyGroup>
+         3 +│    <OutputType>Exe</OutputType>
+         4 +│    <TargetFramework>net10.0</TargetFramework>
+         5 +│    <AssemblyName>calcus</AssemblyName>
+         6 +│    <RootNamespace>Calcus</RootNamespace>
+         7 +│    <Nullable>enable</Nullable>
+         8 +│    <ImplicitUsings>enable</ImplicitUsings>
+         9 +│    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        10 +│  </PropertyGroup>
+        11 +│  <ItemGroup>
+        12 +│    <Compile Remove="tests/**/*.cs" />
+        13 +│    <None Remove="tests/**" />
+        14 +│  </ItemGroup>
+        15 +│</Project>
+
+=== calcus/csharp/Makefile ===
+@@ -1,0 +1,23 @@
+         1 +│DOTNET ?= dotnet
+         2 +│PYTHON ?= python3
+         3 +│SCRIPT := ./calcus
+         4 +│ENV := DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+         5 +│
+         6 +│.PHONY: all build unit acceptance test clean
+         7 +│
+         8 +│all: build
+         9 +│
+        10 +│build:
+        11 +│\t@if [ -f obj/project.assets.json ]; then $(ENV) $(DOTNET) build Calcus.csproj --nologo --no-restore -v quiet; else $(ENV) $(DOTNET) build Calcus.csproj --nologo -v quiet; fi
+        12 +│\t@if [ -f tests/obj/project.assets.json ]; then $(ENV) $(DOTNET) build tests/Calcus.Tests.csproj --nologo --no-restore -v quiet; else $(ENV) $(DOTNET) build tests/Calcus.Tests.csproj --nologo -v quiet; fi
+        13 +│
+        14 +│unit: build
+        15 +│\t$(ENV) $(DOTNET) tests/bin/Debug/net10.0/Calcus.Tests.dll
+        16 +│
+        17 +│acceptance: build
+        18 +│\t$(PYTHON) ../harness/run_acceptance.py --stage 1 -- $(SCRIPT)
+        19 +│
+        20 +│test: unit acceptance
+        21 +│
+        22 +│clean:
+        23 +│\trm -rf bin obj tests/bin tests/obj
+
+=== calcus/csharp/Program.cs ===
+@@ -1,0 +1,270 @@
+         1 +│#nullable enable
+         2 +│
+         3 +│using System.Globalization;
+         4 +│using System.Text;
+         5 +│
+         6 +│namespace Calcus;
+         7 +│
+         8 +│/// <summary>
+         9 +│/// Exception carrying an optional 1-based byte column for syntax, lexical, or runtime diagnostics.
+        10 +│/// </summary>
+        11 +│public sealed class CalcException : Exception
+        12 +│{
+        13 +│    public int? Col { get; }
+        14 +│
+        15 +│    public CalcException(string message, int? col = null) : base(message)
+        16 +│    {
+        17 +│        Col = col;
+        18 +│    }
+        19 +│
+        20 +│    public string Format() => Col is int c ? $"error[col {c}]: {Message}" : $"error: {Message}";
+        21 +│}
+        22 +│
+        23 +│public enum TokenKind
+        24 +│{
+        25 +│    Number,
+        26 +│    Plus,
+        27 +│    Minus,
+        28 +│    Eof,
+        29 +│}
+        30 +│
+        31 +│public readonly record struct Token(TokenKind Kind, double Value, int Col);
+        32 +│
+        33 +│internal sealed class Lexer
+        34 +│{
+        35 +│    private readonly byte[] _bytes;
+        36 +│    private int _pos;
+        37 +│
+        38 +│    public Lexer(string input) => _bytes = Encoding.UTF8.GetBytes(input);
+        39 +│
+        40 +│    public List<Token> Tokenize()
+        41 +│    {
+        42 +│        var tokens = new List<Token>();
+        43 +│        while (_pos < _bytes.Length)
+        44 +│        {
+        45 +│            byte b = _bytes[_pos];
+        46 +│            switch (b)
+        47 +│            {
+        48 +│                case (byte)' ':
+        49 +│                case (byte)'\\t':
+        50 +│                case (byte)'\\n':
+        51 +│                case (byte)'\\r':
+        52 +│                    _pos++;
+        53 +│                    break;
+        54 +│                case (byte)'+':
+        55 +│                    tokens.Add(new Token(TokenKind.Plus, 0.0, _pos + 1));
+        56 +│                    _pos++;
+        57 +│                    break;
+        58 +│                case (byte)'-':
+        59 +│                    tokens.Add(new Token(TokenKind.Minus, 0.0, _pos + 1));
+        60 +│                    _pos++;
+        61 +│                    break;
+        62 +│                default:
+        63 +│                    if (IsAsciiDigit(b) || b == (byte)'.')
+        64 +│                    {
+        65 +│                        tokens.Add(ReadNumber());
+        66 +│                    }
+        67 +│                    else
+        68 +│                    {
+        69 +│                        throw new CalcException($"unexpected character '{DescribeByte(b)}'", _pos + 1);
+        70 +│                    }
+        71 +│                    break;
+        72 +│            }
+        73 +│        }
+        74 +│        tokens.Add(new Token(TokenKind.Eof, 0.0, _bytes.Length + 1));
+        75 +│        return tokens;
+        76 +│    }
+        77 +│
+        78 +│    private Token ReadNumber()
+        79 +│    {
+        80 +│        int start = _pos;
+        81 +│        bool sawDigit = false;
+        82 +│        while (_pos < _bytes.Length && IsAsciiDigit(_bytes[_pos]))
+        83 +│        {
+        84 +│            sawDigit = true;
+        85 +│            _pos++;
+        86 +│        }
+        87 +│        if (_pos < _bytes.Length && _bytes[_pos] == (byte)'.')
+        88 +│        {
+        89 +│            _pos++;
+        90 +│            while (_pos < _bytes.Length && IsAsciiDigit(_bytes[_pos]))
+        91 +│            {
+        92 +│                sawDigit = true;
+        93 +│                _pos++;
+        94 +│            }
+        95 +│        }
+        96 +│        if (!sawDigit)
+        97 +│        {
+        98 +│            throw new CalcException("invalid number literal", start + 1);
+        99 +│        }
+       100 +│        if (_pos < _bytes.Length && (_bytes[_pos] == (byte)'e' || _bytes[_pos] == (byte)'E'))
+       101 +│        {
+       102 +│            int expStart = _pos++;
+       103 +│            if (_pos < _bytes.Length && (_bytes[_pos] == (byte)'+' || _bytes[_pos] == (byte)'-'))
+       104 +│            {
+       105 +│                _pos++;
+       106 +│            }
+       107 +│            int digitsStart = _pos;
+       108 +│            while (_pos < _bytes.Length && IsAsciiDigit(_bytes[_pos]))
+       109 +│            {
+       110 +│                _pos++;
+       111 +│            }
+       112 +│            if (_pos == digitsStart)
+       113 +│            {
+       114 +│                throw new CalcException("invalid exponent in number literal", expStart + 1);
+       115 +│            }
+       116 +│        }
+       117 +│        string raw = Encoding.UTF8.GetString(_bytes, start, _pos - start);
+       118 +│        if (!double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
+       119 +│        {
+       120 +│            throw new CalcException("invalid number literal", start + 1);
+       121 +│        }
+       122 +│        if (!double.IsFinite(value))
+       123 +│        {
+       124 +│            throw new CalcException("number literal out of range", start + 1);
+       125 +│        }
+       126 +│        return new Token(TokenKind.Number, value, start + 1);
+       127 +│    }
+       128 +│
+       129 +│    private static bool IsAsciiDigit(byte b) => b is >= (byte)'0' and <= (byte)'9';
+       130 +│
+       131 +│    private static string DescribeByte(byte b) => b is >= 0x20 and <= 0x7E
+       132 +│        ? ((char)b).ToString()
+       133 +│        : $"0x{b:x2}";
+       134 +│}
+       135 +│
+       136 +│internal sealed class Parser
+       137 +│{
+       138 +│    private readonly List<Token> _tokens;
+       139 +│    private int _idx;
+       140 +│
+       141 +│    public Parser(List<Token> tokens) => _tokens = tokens;
+       142 +│
+       143 +│    public double ParseExpression()
+       144 +│    {
+       145 +│        double result = ParseExpr();
+       146 +│        Token tok = Peek();
+       147 +│        if (tok.Kind != TokenKind.Eof)
+       148 +│        {
+       149 +│            throw new CalcException("unexpected trailing token", tok.Col);
+       150 +│        }
+       151 +│        return result;
+       152 +│    }
+       153 +│
+       154 +│    private double ParseExpr()
+       155 +│    {
+       156 +│        double acc = ParseUnary();
+       157 +│        while (Peek().Kind is TokenKind.Plus or TokenKind.Minus)
+       158 +│        {
+       159 +│            Token op = Advance();
+       160 +│            double rhs = ParseUnary();
+       161 +│            acc = op.Kind == TokenKind.Plus ? acc + rhs : acc - rhs;
+       162 +│            if (!double.IsFinite(acc))
+       163 +│            {
+       164 +│                throw new CalcException("non-finite result", op.Col);
+       165 +│            }
+       166 +│        }
+       167 +│        return acc;
+       168 +│    }
+       169 +│
+       170 +│    private double ParseUnary()
+       171 +│    {
+       172 +│        if (Peek().Kind is TokenKind.Plus or TokenKind.Minus)
+       173 +│        {
+       174 +│            Token op = Advance();
+       175 +│            double val = ParseUnary();
+       176 +│            return op.Kind == TokenKind.Minus ? -val : val;
+       177 +│        }
+       178 +│        Token tok = Peek();
+       179 +│        if (tok.Kind == TokenKind.Number)
+       180 +│        {
+       181 +│            Advance();
+       182 +│            return tok.Value;
+       183 +│        }
+       184 +│        throw new CalcException("expected expression", tok.Col);
+       185 +│    }
+       186 +│
+       187 +│    private Token Peek() => _tokens[_idx];
+       188 +│    private Token Advance() => _tokens[_idx++];
+       189 +│}
+       190 +│
+       191 +│public static class Program
+       192 +│{
+       193 +│    private const double ZeroSnap = 1e-12;
+       194 +│    private const double FixedMin = 1e-6;
+       195 +│    private const double FixedMax = 1e12;
+       196 +│    private const int DefaultPrecision = 9;
+       197 +│
+       198 +│    public static double Evaluate(string expr)
+       199 +│    {
+       200 +│        double value = new Parser(new Lexer(expr).Tokenize()).ParseExpression();
+       201 +│        if (!double.IsFinite(value))
+       202 +│        {
+       203 +│            throw new CalcException("non-finite result", 1);
+       204 +│        }
+       205 +│        return value;
+       206 +│    }
+       207 +│
+       208 +│    public static double SnapZero(double x) => Math.Abs(x) < ZeroSnap ? 0.0 : x;
+       209 +│
+       210 +│    public static string FormatReal(double raw, int precision = DefaultPrecision)
+       211 +│    {
+       212 +│        if (!double.IsFinite(raw))
+       213 +│        {
+       214 +│            throw new CalcException("non-finite result");
+       215 +│        }
+       216 +│        double x = SnapZero(raw);
+       217 +│        if (x == 0.0)
+       218 +│        {
+       219 +│            return "0";
+       220 +│        }
+       221 +│        double mag = Math.Abs(x);
+       222 +│        if (mag >= FixedMin && mag < FixedMax)
+       223 +│        {
+       224 +│            decimal dec = Math.Round((decimal)x, precision, MidpointRounding.AwayFromZero);
+       225 +│            string s = dec.ToString($"F{precision}", CultureInfo.InvariantCulture);
+       226 +│            if (s.Contains('.'))
+       227 +│            {
+       228 +│                s = s.TrimEnd('0').TrimEnd('.');
+       229 +│            }
+       230 +│            return s == "-0" ? "0" : s;
+       231 +│        }
+       232 +│        string formatted = x.ToString($"e{precision}", CultureInfo.InvariantCulture);
+       233 +│        int eIdx = formatted.IndexOf('e');
+       234 +│        string mantissa = formatted[..eIdx];
+       235 +│        if (mantissa.Contains('.'))
+       236 +│        {
+       237 +│            mantissa = mantissa.TrimEnd('0').TrimEnd('.');
+       238 +│        }
+       239 +│        string expRaw = formatted[(eIdx + 1)..];
+       240 +│        string expSign = expRaw.StartsWith('-') ? "-" : "";
+       241 +│        string expDigits = expRaw.TrimStart('+', '-').TrimStart('0');
+       242 +│        if (expDigits.Length == 0)
+       243 +│        {
+       244 +│            expDigits = "0";
+       245 +│        }
+       246 +│        string result = $"{mantissa}e{expSign}{expDigits}";
+       247 +│        return result == "-0e0" ? "0" : result;
+       248 +│    }
+       249 +│
+       250 +│    public static int Main(string[] args)
+       251 +│    {
+       252 +│        var exprArgs = args.Length > 0 && args[0] == "--" ? args[1..] : args;
+       253 +│        if (exprArgs.Length == 0)
+       254 +│        {
+       255 +│            Console.Error.WriteLine("usage: calcus [--] <EXPR>...");
+       256 +│            return 2;
+       257 +│        }
+       258 +│        string expr = string.Join(" ", exprArgs);
+       259 +│        try
+       260 +│        {
+       261 +│            Console.WriteLine(FormatReal(Evaluate(expr)));
+       262 +│            return 0;
+       263 +│        }
+       264 +│        catch (CalcException ex)
+       265 +│        {
+       266 +│            Console.Error.WriteLine(ex.Format());
+       267 +│            return 1;
+       268 +│        }
+       269 +│    }
+       270 +│}
+
+=== calcus/csharp/README.md ===
+@@ -1,0 +1,12 @@
+         1 +│# calcus — C# 14 (.NET 10)
+         2 +│
+         3 +│Zero-dependency C# implementation of `calcus` built with the .NET 10 SDK (`Calcus.csproj`) and tested with a standalone console runner (`tests/Calcus.Tests.csproj`).
+         4 +│
+         5 +│## Targets
+         6 +│
+         7 +│```sh
+         8 +│make build
+         9 +│make unit
+        10 +│make acceptance
+        11 +│make test
+        12 +│```
+
+=== calcus/csharp/calcus ===
+@@ -1,0 +1,4 @@
+         1 +│#!/usr/bin/env bash
+         2 +│set -euo pipefail
+         3 +│DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+         4 +│exec "$DIR/bin/Debug/net10.0/calcus" "$@"
+
+=== calcus/csharp/tests/Calcus.Tests.csproj ===
+@@ -1,0 +1,14 @@
+         1 +│<Project Sdk="Microsoft.NET.Sdk">
+         2 +│  <PropertyGroup>
+         3 +│    <OutputType>Exe</OutputType>
+         4 +│    <TargetFramework>net10.0</TargetFramework>
+         5 +│    <AssemblyName>Calcus.Tests</AssemblyName>
+         6 +│    <RootNamespace>Calcus.Tests</RootNamespace>
+         7 +│    <Nullable>enable</Nullable>
+         8 +│    <ImplicitUsings>enable</ImplicitUsings>
+         9 +│    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        10 +│  </PropertyGroup>
+        11 +│  <ItemGroup>
+        12 +│    <ProjectReference Include="../Calcus.csproj" />
+        13 +│  </ItemGroup>
+        14 +│</Project>
+
+=== calcus/csharp/tests/CalcusTests.cs ===
+@@ -1,0 +1,61 @@
+         1 +│using Calcus;
+         2 +│
+         3 +│namespace Calcus.Tests;
+         4 +│
+         5 +│internal static class CalcusTests
+         6 +│{
+         7 +│    private static int _passed;
+         8 +│
+         9 +│    private static void AssertEq(string expected, string actual, string label)
+        10 +│    {
+        11 +│        if (expected != actual)
+        12 +│        {
+        13 +│            throw new InvalidOperationException($"{label}: expected <{expected}>, got <{actual}>");
+        14 +│        }
+        15 +│        _passed++;
+        16 +│    }
+        17 +│
+        18 +│    private static void AssertClose(double expected, double actual, string label)
+        19 +│    {
+        20 +│        if (Math.Abs(expected - actual) > 1e-9)
+        21 +│        {
+        22 +│            throw new InvalidOperationException($"{label}: expected {expected}, got {actual}");
+        23 +│        }
+        24 +│        _passed++;
+        25 +│    }
+        26 +│
+        27 +│    private static void AssertFails(string expr, string expectedSubstr, string label)
+        28 +│    {
+        29 +│        try
+        30 +│        {
+        31 +│            double v = Program.Evaluate(expr);
+        32 +│            throw new InvalidOperationException($"{label}: expected failure for '{expr}', got {v}");
+        33 +│        }
+        34 +│        catch (CalcException ex)
+        35 +│        {
+        36 +│            string msg = ex.Format();
+        37 +│            if (!msg.Contains(expectedSubstr, StringComparison.Ordinal))
+        38 +│            {
+        39 +│                throw new InvalidOperationException($"{label}: expected '{expectedSubstr}' in '{msg}'");
+        40 +│            }
+        41 +│            _passed++;
+        42 +│        }
+        43 +│    }
+        44 +│
+        45 +│    public static void Main()
+        46 +│    {
+        47 +│        AssertClose(3.0, Program.Evaluate("1 + 2"), "basic add");
+        48 +│        AssertClose(7.0, Program.Evaluate("10 - 3"), "basic sub");
+        49 +│        AssertClose(9.0, Program.Evaluate("10 - 3 - 2 + 4"), "left assoc chain");
+        50 +│        AssertClose(1.0, Program.Evaluate(".5 + 1.25 - 0.75"), "leading dot");
+        51 +│        AssertClose(1250.0, Program.Evaluate("1e3 + 2.5e2"), "scientific add");
+        52 +│        AssertClose(5.0, Program.Evaluate("-5 + +8 - -2"), "unary ops");
+        53 +│        AssertClose(0.0, Program.Evaluate("-0"), "neg zero");
+        54 +│        AssertEq("0", Program.FormatReal(-0.0), "format neg zero");
+        55 +│        AssertEq("1e12", Program.FormatReal(1e12), "format sci large");
+        56 +│        AssertEq("2.5e-7", Program.FormatReal(2.5e-7), "format sci small");
+        57 +│        AssertFails("1 + @", "unexpected character", "bad char");
+        58 +│        AssertFails("1 +", "expected expression", "trailing op");
+        59 +│        Console.WriteLine($"calcus csharp unit tests: {_passed} passed");
+        60 +│    }
+        61 +│}
+
