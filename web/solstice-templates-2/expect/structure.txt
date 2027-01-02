@@ -1,0 +1,102 @@
+=== web/solstice/templates/Makefile ===
+@@ -1,5 +1,5 @@
+    1    1 ~│STAGE = [-1][+2]
+    2    2  │PYTHON ?= python3
+    3    3  │
+    4    4  │.PHONY: verify clean
+    5    5  │
+
+=== web/solstice/templates/go/almanac.gohtml ===
+@@ -1,12 +1,25 @@
+         1 +│{{/*
+         2 +│  Go html/template almanac view.
+         3 +│  Demonstrates range variables, pipelines, and inline attribute conditions.
+         4 +│*/}}
+    1    5  │<section class="almanac">
+    2    6  │  <h1>{{.Title}}</h1>
+         7 +│  <form method="get">
+         8 +│    <select name="station">
+         9 +│      {{range .Stations}}
+        10 +│      <option value="{{.Code}}" {{if .Selected}}selected{{end}}>
+        11 +│        {{.Name}} ({{.Elev | printf "%.1f"}} m)
+        12 +│      </option>
+        13 +│      {{end}}
+        14 +│    </select>
+        15 +│  </form>
+    3   16  │  <ul>
+    4   17 ~│    {{range [+$i, $s := ].Stations}}
+    5      -│    <li>
+        18 +│    <li data-row="{{$i}}">
+    6   19 ~│      <strong>{{[+$s].Name}}</strong>
+    7   20 ~│      {{if [+and $s].Active[+ (gt $s.Elev 0)]}}
+    8   21 ~│      <span>{{[+$s].Elev[+ | printf "%.1f"]}} m</span>
+    9   22  │      {{else}}
+   10   23  │      <span>offline</span>
+   11   24  │      {{end}}
+   12   25  │    </li>
+
+=== web/solstice/templates/hbs/station_card.hbs ===
+@@ -1,12 +1,19 @@
+         1 +│{{!--
+         2 +│  Handlebars station cards partial.
+         3 +│  Handles block params, subexpressions, and {{ raw }} braces inside comments.
+         4 +│--}}
+    1    5  │<section class="station-cards">
+    2    6 ~│  {{#each stations[+ as |station|]}}
+    3    7 ~│  <article class="card[+ {{#if station.active}}is-online{{/if}}" data-index="{{@index}}]">
+    4    8 ~│    <h2>{{[+this.]name}}</h2>
+    5      -│    {{#if active}}
+         9 +│    {{> badge label=station.region index=@index}}
+        10 +│    {{! Inline note: elevation threshold is 1500m }}
+        11 +│    {{#if (gt station.elev 1500)}}
+    6   12 ~│    <p[+ class="highland"]>Elevation: {{[+station.]elev}} m</p>
+    7   13  │    {{else}}
+    8      -│    <p>Standby</p>
+        14 +│    <p>Elevation: {{station.elev}} m (lowland)</p>
+    9   15  │    {{/if}}
+        16 +│    <button type="button" {{#if station.disabled}}disabled{{/if}}>Inspect</button>
+   10   17  │  </article>
+   11   18  │  {{/each}}
+   12   19  │</section>
+
+=== web/solstice/templates/jinja/dashboard.html.j2 ===
+@@ -1,17 +1,36 @@
+    1    1  │{% extends 'base.html' %}
+    2    2  │
+         3 +│{#
+         4 +│  Solstice Jinja2 observatory dashboard.
+         5 +│  Renders station filters, elevation formatting, and highland badges.
+         6 +│#}
+         7 +│
+         8 +│{% macro status_badge(label, tone='neutral') %}
+         9 +│<span class="badge badge-{{ tone }}">{{ label }}</span>
+        10 +│{% endmacro %}
+        11 +│
+    3   12  │{% block content %}
+    4   13  │<section class="solstice-dashboard">
+    5   14 ~│  <h1>{{ title [+| default('Solstice Observatory') ]}}</h1>
+        15 +│  <form method="get">
+        16 +│    <select name="station">
+        17 +│      {% for s in stations %}
+        18 +│      <option value="{{ s.code }}" {% if s.code == selected_code %}selected{% endif %}>
+        19 +│        {{ s.name }} ({{ s.elev | round(1) | default('n/a') }} m)
+        20 +│      </option>
+        21 +│      {% endfor %}
+        22 +│    </select>
+        23 +│  </form>
+    6   24  │  <ul class="station-list">
+    7   25  │    {% for station in stations %}
+    8      -│    <li>
+        26 +│    <li class="station {% if station.active %}is-active{% endif %}">
+    9   27  │      <strong>{{ station.name }}</strong>
+   10   28  │      {% if station.elev > 1500 and not station.hidden %}
+        29 +│      {{ status_badge('highland', 'accent') }}
+   11   30 ~│      <span>{{ station.elev [+| round(1) ]}} m</span>
+   12   31  │      {% else %}
+   13      -│      <span>lowland</span>
+        32 +│      {{ status_badge('lowland') }}
+   14   33  │      {% endif %}
+   15   34  │    </li>
+   16   35  │    {% endfor %}
+   17   36  │  </ul>
+

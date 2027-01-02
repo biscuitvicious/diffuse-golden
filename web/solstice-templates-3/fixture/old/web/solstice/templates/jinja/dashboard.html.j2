@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{#
+  Solstice Jinja2 observatory dashboard.
+  Renders station filters, elevation formatting, and highland badges.
+#}
+
+{% macro status_badge(label, tone='neutral') %}
+<span class="badge badge-{{ tone }}">{{ label }}</span>
+{% endmacro %}
+
+{% block content %}
+<section class="solstice-dashboard">
+  <h1>{{ title | default('Solstice Observatory') }}</h1>
+  <form method="get">
+    <select name="station">
+      {% for s in stations %}
+      <option value="{{ s.code }}" {% if s.code == selected_code %}selected{% endif %}>
+        {{ s.name }} ({{ s.elev | round(1) | default('n/a') }} m)
+      </option>
+      {% endfor %}
+    </select>
+  </form>
+  <ul class="station-list">
+    {% for station in stations %}
+    <li class="station {% if station.active %}is-active{% endif %}">
+      <strong>{{ station.name }}</strong>
+      {% if station.elev > 1500 and not station.hidden %}
+      {{ status_badge('highland', 'accent') }}
+      <span>{{ station.elev | round(1) }} m</span>
+      {% else %}
+      {{ status_badge('lowland') }}
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

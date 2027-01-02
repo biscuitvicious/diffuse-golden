@@ -1,0 +1,180 @@
+=== README.md ===
+@@ -12,8 +12,9 @@
+   12   12  │| `web/solstice/astro/` | **Solar Dial Islands** multi-framework clock dial | Astro, Vue 3, Svelte 5, Markdown (YAML/TOML frontmatter), YAML |
+   13   13  │| `web/solstice/scss/` | **Solstice Stylesheets** preprocessor showcase | SCSS, Less, HTML5 |
+   14   14  │| `web/solstice/react/` | **Solstice React** solar clock & generic station table | React 19, TypeScript (`.tsx`), JavaScript (`.jsx`), JSON |
+   15   15  │| `web/solstice/php/` | **Solstice PHP** PHP 8.3/8.4 models & hybrid HTML templates | PHP (`.php`, `.phtml`), HTML5, CSS, JS |
+        16 +│| `web/solstice/templates/` | **Solstice Templates** multi-dialect HTML views | Jinja2 (`.j2`), Handlebars (`.hbs`), Go `html/template` (`.gohtml`) |
+   16   17  │| `data/sql/` | **Observatory Telemetry Ledger** hairy SQL schemas, CTEs & triggers | ANSI SQL, PostgreSQL, PL/pgSQL |
+   17   18  │| `data/graphql/` | **Observatory Federation Graph** SDL, directives, unions & federation v2 | GraphQL (`.graphql`, `.gql`), Apollo Federation v2 |
+   18   19  │
+   19   20  │## Verification
+@@ -24,8 +25,9 @@
+   24   25  │- `web/solstice/astro/`: see `web/solstice/astro/README.md` and run `make -C web/solstice/astro verify`.
+   25   26  │- `web/solstice/scss/`: see `web/solstice/scss/README.md` and run `make -C web/solstice/scss verify`.
+   26   27  │- `web/solstice/react/`: see `web/solstice/react/README.md` and run `make -C web/solstice/react verify`.
+   27   28  │- `web/solstice/php/`: see `web/solstice/php/README.md` and run `make -C web/solstice/php verify`.
+        29 +│- `web/solstice/templates/`: see `web/solstice/templates/README.md` and run `make -C web/solstice/templates verify`.
+   28   30  │- `data/sql/`: see `data/sql/README.md` and run `make -C data/sql verify`.
+   29   31  │- `data/graphql/`: see `data/graphql/README.md` and run `make -C data/graphql verify`.
+   30   32  │
+   31   33  │## License
+
+=== web/solstice/harness/verify_templates.py ===
+@@ -24,11 +24,13 @@
+   24   24  │    for required in ["{% extends", "{% block", "{% for"]:
+   25   25  │        if required not in text:
+   26   26  │            raise AssertionError(f"{path}: missing {required!r}")
+   27   27  │    if stage >= 2:
+   28   28 ~│        for required in ["| round(", "| default(", [-"{% macro", ]"<option"]:
+   29   29  │            if required not in text:
+   30   30  │                raise AssertionError(f"{path}: stage {stage} missing {required!r}")
+        31 +│        if not re.search(r"\\{%-?\\s*macro\\b", text):
+        32 +│            raise AssertionError(f"{path}: stage {stage} missing macro block")
+   31   33  │    if stage >= 3:
+   32   34  │        for required in ["{%-", "-%}", "{{-", "-}}", "<style>", "<script>"]:
+   33   35  │            if required not in text:
+   34   36  │                raise AssertionError(f"{path}: stage {stage} missing {required!r}")
+@@ -41,11 +43,11 @@
+   41   43  │    stripped = re.sub(r"\\{\\{!--.*?--\\}\\}", "", text, flags=re.S)
+   42   44  │    check_balanced(stripped, "{{{", "}}}", "Handlebars raw tags", path)
+   43   45  │    no_raw = stripped.replace("{{{", "").replace("}}}", "")
+   44   46  │    check_balanced(no_raw, "{{", "}}", "Handlebars tags", path)
+   45      -│    for required in ["{{#each", "{{/each}}", "{{#if", "{{/if}}"]:
+   46      -│        if required not in text:
+        47 +│    for pat, label in [(r"\\{\\{~?#each\\b", "#each"), (r"\\{\\{~?/each~?\\}\\}", "/each"), (r"\\{\\{~?#if\\b", "#if"), (r"\\{\\{~?/if~?\\}\\}", "/if")]:
+        48 +│        if not re.search(pat, text):
+   47   49 ~│            raise AssertionError(f"{path}: missing {[-required][+label]!r}")
+   48   50  │    if stage >= 2:
+   49   51  │        for required in ["{{!--", "{{> ", "as |", "(gt ", "@index", "this."]:
+   50   52  │            if required not in text:
+   51   53  │                raise AssertionError(f"{path}: stage {stage} missing {required!r}")
+
+=== web/solstice/templates/Makefile ===
+@@ -1,5 +1,5 @@
+    1    1 ~│STAGE = [-2][+3]
+    2    2  │PYTHON ?= python3
+    3    3  │
+    4    4  │.PHONY: verify clean
+    5    5  │
+
+=== web/solstice/templates/go/almanac.gohtml ===
+@@ -1,17 +1,24 @@
+         1 +│{{- define "almanac" -}}
+    1    2  │{{/*
+    2    3  │  Go html/template almanac view.
+    3    4  │  Demonstrates range variables, pipelines, and inline attribute conditions.
+    4    5  │*/}}
+         6 +│<style>
+         7 +│  .almanac {
+         8 +│    font-family: system-ui, sans-serif;
+         9 +│    line-height: 1.5;
+        10 +│  }
+        11 +│</style>
+    5   12  │<section class="almanac">
+    6   13 ~│  <h1>{{[+- ].Title[+ -]}}</h1>
+    7   14  │  <form method="get">
+    8   15  │    <select name="station">
+    9   16 ~│      {{[+- ]range .Stations[+ -]}}
+   10   17  │      <option value="{{.Code}}" {{if .Selected}}selected{{end}}>
+   11   18  │        {{.Name}} ({{.Elev | printf "%.1f"}} m)
+   12   19  │      </option>
+   13      <│[-    ]  {{end}}
+        20 +│      {{- end -}}
+   14   21  │    </select>
+   15   22  │  </form>
+   16   23  │  <ul>
+   17   24  │    {{range $i, $s := .Stations}}
+@@ -24,5 +31,13 @@
+   24   31  │      {{end}}
+   25   32  │    </li>
+   26   33  │    {{end}}
+   27   34  │  </ul>
+        35 +│  {{with .Footer}}
+        36 +│  {{template "footer" .}}
+        37 >│[-    ]  {{end}}
+   28   38  │</section>
+        39 +│<script>
+        40 +│  const rows = document.querySelectorAll('.almanac li[data-row]');
+        41 +│  console.debug('almanac rows:', rows.length);
+        42 +│</script>
+        43 +│{{- end -}}
+
+=== web/solstice/templates/hbs/station_card.hbs ===
+@@ -1,19 +1,30 @@
+    1    1  │{{!--
+    2    2  │  Handlebars station cards partial.
+    3    3  │  Handles block params, subexpressions, and {{ raw }} braces inside comments.
+    4    4  │--}}
+         5 +│<style>
+         6 +│  .station-cards {
+         7 +│    display: grid;
+         8 +│    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+         9 +│    gap: 0.75rem;
+        10 +│  }
+        11 +│  .card.is-online {
+        12 +│    border-color: #16a34a;
+        13 +│  }
+        14 +│</style>
+    5   15  │<section class="station-cards">
+    6   16 ~│  {{[+~]#each stations as |station[-|][+|~]}}
+    7   17  │  <article class="card {{#if station.active}}is-online{{/if}}" data-index="{{@index}}">
+    8   18 ~│    <h2>{{[+~]this.name[+~]}}</h2>
+    9   19  │    {{> badge label=station.region index=@index}}
+        20 +│    <div class="notes">{{{ station.summaryHtml }}}</div>
+   10   21  │    {{! Inline note: elevation threshold is 1500m }}
+   11   22  │    {{#if (gt station.elev 1500)}}
+   12   23  │    <p class="highland">Elevation: {{station.elev}} m</p>
+   13   24  │    {{else}}
+   14   25  │    <p>Elevation: {{station.elev}} m (lowland)</p>
+   15   26  │    {{/if}}
+   16   27  │    <button type="button" {{#if station.disabled}}disabled{{/if}}>Inspect</button>
+   17   28  │  </article>
+   18   29 ~│  {{[-/][+~/]each[+~]}}
+   19   30  │</section>
+
+=== web/solstice/templates/jinja/dashboard.html.j2 ===
+@@ -4,22 +4,32 @@
+    4    4  │  Solstice Jinja2 observatory dashboard.
+    5    5  │  Renders station filters, elevation formatting, and highland badges.
+    6    6  │#}
+    7    7  │
+    8    8 ~│{[-%][+%-] macro status_badge(label, tone='neutral') [-%][+-%]}
+    9    9 ~│<span class="badge badge-{{[+-] tone [+-]}}">{{[+-] label [+-]}}</span>
+   10   10 ~│{[-%][+%-] endmacro [-%][+-%]}
+   11   11  │
+   12   12  │{% block content %}
+        13 +│<style>
+        14 +│  .solstice-dashboard {
+        15 +│    display: grid;
+        16 +│    gap: 1rem;
+        17 +│  }
+        18 +│  .badge-accent {
+        19 +│    color: #b45309;
+        20 +│    font-weight: 600;
+        21 +│  }
+        22 +│</style>
+   13   23  │<section class="solstice-dashboard">
+   14   24  │  <h1>{{ title | default('Solstice Observatory') }}</h1>
+   15   25  │  <form method="get">
+   16   26  │    <select name="station">
+   17   27 ~│      {[-%][+%-] for s in stations [-%][+-%]}
+   18   28  │      <option value="{{ s.code }}" {% if s.code == selected_code %}selected{% endif %}>
+   19   29 ~│        {{[+-] s.name }} ({{ s.elev | round(1) | default('n/a') }} m)
+   20   30  │      </option>
+   21   31 ~│      {[-%][+%-] endfor [-%][+-%]}
+   22   32  │    </select>
+   23   33  │  </form>
+   24   34  │  <ul class="station-list">
+   25   35  │    {% for station in stations %}
+@@ -34,5 +44,9 @@
+   34   44  │    </li>
+   35   45  │    {% endfor %}
+   36   46  │  </ul>
+   37   47  │</section>
+        48 +│<script>
+        49 +│  const select = document.querySelector('select[name="station"]');
+        50 +│  select?.addEventListener('change', () => select.form?.submit());
+        51 +│</script>
+   38   52  │{% endblock %}
+

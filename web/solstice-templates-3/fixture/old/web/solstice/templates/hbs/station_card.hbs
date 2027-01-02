@@ -1,0 +1,19 @@
+{{!--
+  Handlebars station cards partial.
+  Handles block params, subexpressions, and {{ raw }} braces inside comments.
+--}}
+<section class="station-cards">
+  {{#each stations as |station|}}
+  <article class="card {{#if station.active}}is-online{{/if}}" data-index="{{@index}}">
+    <h2>{{this.name}}</h2>
+    {{> badge label=station.region index=@index}}
+    {{! Inline note: elevation threshold is 1500m }}
+    {{#if (gt station.elev 1500)}}
+    <p class="highland">Elevation: {{station.elev}} m</p>
+    {{else}}
+    <p>Elevation: {{station.elev}} m (lowland)</p>
+    {{/if}}
+    <button type="button" {{#if station.disabled}}disabled{{/if}}>Inspect</button>
+  </article>
+  {{/each}}
+</section>

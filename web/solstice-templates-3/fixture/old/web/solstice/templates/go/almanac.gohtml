@@ -1,0 +1,28 @@
+{{/*
+  Go html/template almanac view.
+  Demonstrates range variables, pipelines, and inline attribute conditions.
+*/}}
+<section class="almanac">
+  <h1>{{.Title}}</h1>
+  <form method="get">
+    <select name="station">
+      {{range .Stations}}
+      <option value="{{.Code}}" {{if .Selected}}selected{{end}}>
+        {{.Name}} ({{.Elev | printf "%.1f"}} m)
+      </option>
+      {{end}}
+    </select>
+  </form>
+  <ul>
+    {{range $i, $s := .Stations}}
+    <li data-row="{{$i}}">
+      <strong>{{$s.Name}}</strong>
+      {{if and $s.Active (gt $s.Elev 0)}}
+      <span>{{$s.Elev | printf "%.1f"}} m</span>
+      {{else}}
+      <span>offline</span>
+      {{end}}
+    </li>
+    {{end}}
+  </ul>
+</section>
