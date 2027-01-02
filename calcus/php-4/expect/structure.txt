@@ -361,8 +361,8 @@
        582 +│            'floor' => $this->unary($node, $args, static fn (Complex $z): Complex => Complex::real(floor($z->requireReal('floor', $node->col)))),
   384  583 ~│            [-'exp'][+'ceil'] => $this->unary($node, $args, static fn ([-float $x): float => exp($x][+Complex $z): Complex => Complex::real(ceil($z->requireReal('ceil', $node->col))])),
        584 +│            'round' => $this->unary($node, $args, static fn (Complex $z): Complex => Complex::real(round($z->requireReal('round', $node->col), 0, PHP_ROUND_HALF_UP))),
-  385  585 ~│            'min' => $this->binary($node, $args, static fn ([-float $a, float $b): float][+Complex $a, Complex $b): Complex] => [+Complex::real(]min($a[+->requireReal('min', $node->col)], $b[+->requireReal('min', $node->col))])),
-  386  586 ~│            'max' => $this->binary($node, $args, static fn ([-float $a, float $b): float][+Complex $a, Complex $b): Complex] => [+Complex::real(]max($a[+->requireReal('max', $node->col)], $b[+->requireReal('max', $node->col))])),
+  385  585 ~│            'min' => $this->binary($node, $args, static fn ([-float $a, float $b): float][+Complex $a, Complex $b): Complex] => [+Complex::real(]min($a[+->requireReal('min', $node->col)], $b[+->requireReal('min', $node->col)])[+)]),
+  386  586 ~│            'max' => $this->binary($node, $args, static fn ([-float $a, float $b): float][+Complex $a, Complex $b): Complex] => [+Complex::real(]max($a[+->requireReal('max', $node->col)], $b[+->requireReal('max', $node->col)])[+)]),
   387  587 ~│            'pow' => $this->binary($node, $args, [-fn (float $a, float $b): float => $this->realPow][+static fn (Complex $a, Complex $b): Complex => $a->pow]([-$a, ]$b, $node->col)),
   388  588  │            default => throw new CalcException("unknown function '{$node->name}' (called with {$count} arg(s))", $node->col),
   389  589  │        };
@@ -508,7 +508,7 @@
    59   70 ~│assertSameValue([--2.0, ][+'0.207879576', formatComplex(]evaluate([-'--2 - +4'), 'stacked unary signs'][+'i ^ i')), 'i^i']);
         71 +│assertSameValue('0', formatComplex(evaluate('log10(1)')), 'log10(1)');
         72 +│assertSameValue('1', formatComplex(evaluate('exp(0)')), 'exp(0)');
-   60   73 ~│assertSameValue([-1.5][+'1.5'], [+formatComplex(]evaluate('7.5 % 3'[+)]), 'floating point modulo');
+   60   73 ~│assertSameValue([-1.5][+'1.5'], [+formatComplex(]evaluate('7.5 % 3')[+)], 'floating point modulo');
    61   74 ~│assertSameValue([-0.125, ][+'-2', formatComplex(]evaluate('[-2 ^ -3'), 'signed exponent'][+--2 - +4')), 'stacked unary signs']);
    62   75 ~│assertSameValue([--8.0, ][+'1.5', formatComplex(]evaluate('[-(-2) ^ 3'), 'negative base integer exponent'][+1e0 + .5')), 'exponent and leading dot']);
    63      -│assertSameValue(0.0, evaluate('log10(1)'), 'log10(1)');

@@ -1250,7 +1250,7 @@
   135  138  │    }
   136  139  │
   137  140  │    for item in items.into_iter().filter(|i| !i.emitted) {
-  138  141 ~│        let path = [+bstr_to_path_buf(]item.location.[-to_string][+as_bstr]([+)]);
+  138  141 ~│        let path = [+bstr_to_path_buf(]item.location.[-to_string][+as_bstr]()[+)];
   139  142  │        if pathspecs_match(&path, pathspecs) {
   140  143  │            let (status, old_mode, new_mode, old_id, new_id) = if item.is_addition {
   141  144  │                (
@@ -1284,7 +1284,7 @@
   389  392  │    statuses: &mut Vec<GitFileStatus>,
   390  393  │) {
   391  394 ~│    let path = [+bstr_to_path_buf(]dst.location.[-to_string(][+as_bstr()]);
-  392  395 ~│    let old_path = Some([+bstr_to_path_buf(]src.location.[-to_string][+as_bstr]([+)]));
+  392  395 ~│    let old_path = Some([+bstr_to_path_buf(]src.location.[-to_string][+as_bstr]()[+)]);
   393  396  │    if pathspecs_match(&path, pathspecs)
   394  397  │        || old_path
   395  398  │            .as_ref()
@@ -1619,7 +1619,7 @@
   561  555  │                None => continue,
   562  556  │            };
   563  557  │
-  564  558 ~│            let path = [+bstr_to_path_buf(]item.rela_path().[-to_string][+as_bstr]([+)]);
+  564  558 ~│            let path = [+bstr_to_path_buf(]item.rela_path().[-to_string][+as_bstr]()[+)];
   565  559  │            let mut old_path = None;
   566  560  │            let mut old_mode = None;
   567  561  │            let new_mode = match &item {
@@ -1629,7 +1629,7 @@
   595  589  │                gix::status::plumbing::index_as_worktree_with_renames::Summary::Renamed
   596  590  │                | gix::status::plumbing::index_as_worktree_with_renames::Summary::Copied => {
   597  591  │                    if let gix::status::index_worktree::Item::Rewrite { source, .. } = &item {
-  598  592 ~│                        old_path = Some([+bstr_to_path_buf(]source.rela_path().[-to_string][+as_bstr]([+)]));
+  598  592 ~│                        old_path = Some([+bstr_to_path_buf(]source.rela_path().[-to_string][+as_bstr]()[+)]);
   599  593  │                    }
   600  594  │                    diffuse_parse::FileStatus::Renamed
   601  595  │                }
@@ -1651,7 +1651,7 @@
   663  657  │                let clean = pathspec_clean(inner);
   664      -│                if !clean.is_empty() && clean != "." {
        658 +│                if !path_is_empty(&clean) && clean != Path::new(".") {
-  665  659 ~│                    [-excludes.push(][+let mut excl = ]BString::from([-format!(]":(exclude)[-{clean}"))][+"]);
+  665  659 ~│                    [-excludes.push(][+let mut excl = ]BString::from([-format!(]":(exclude)[-{clean}")][+"])[-)];
        660 +│                    excl.extend_from_slice(path_to_bstring(&clean).as_slice());
        661 +│                    excludes.push(excl);
   666  662  │                }
@@ -2076,7 +2076,7 @@
  1603 1648  │    use crate::status::pathspecs_match;
  1604 1649  │
  1605 1650  │    // Empty pathspecs matches everything
- 1606 1651 ~│    assert!(pathspecs_match("src/lib.rs", &[[+] as &[&str]]));
+ 1606 1651 ~│    assert!(pathspecs_match("src/lib.rs", &[+[] as &][[+&str]]));
  1607 1652  │
  1608 1653  │    // Plain inclusion pattern
  1609 1654  │    let inc = vec!["src/".to_string()];
@@ -2749,7 +2749,7 @@
   120      -│                if !out.is_empty() && !out.ends_with('/') {
   121      -│                    out.push('/');
   122      -│                }
-  123  146 ~│                out.push[+(Component::ParentDir.as_os]_str([-".."][+)]);
+  123  146 ~│                out.push[+(Component::ParentDir.as_os]_str([-".."])[+)];
   124  147  │            }
   125  148  │            Component::Normal(part) => {
   126  149  │                seen_non_cur = true;
@@ -3048,7 +3048,7 @@
   400  537  │        assert!(pathspec_matches_single("src/lib.rs", "src/lib.rs"));
   401  538  │        assert!(!pathspec_matches_single("src_extra/lib.rs", "src"));
   402  539  │
-  403  540 ~│        assert!(pathspecs_match("any/file.rs", &[[+] as &[&str]]));
+  403  540 ~│        assert!(pathspecs_match("any/file.rs", &[+[] as &][[+&str]]));
   404  541  │
   405  542 ~│        let inc_exc = vec!["crates/"[-.to_string()], ":!crates/ignored"[-.to_string()]];
   406  543  │        assert!(pathspecs_match("crates/core/src/lib.rs", &inc_exc));
@@ -4095,7 +4095,7 @@
   206  206  │    }
   207      -│    // Non-UTF-8 paths cannot be represented losslessly as UTF-8 pathspecs, so
   208      -│    // escalate to a repository-level reload rather than dropping them.
-  209  207 ~│    let rel_[-str][+path] = rel_path_to_bstring(rel).[-and_then][+map](|bytes| [-String::from_utf8][+bstr_to_path_buf](bytes.[-into][+as_bstr]()[-).ok(]));
+  209  207 ~│    let rel_[-str][+path] = rel_path_to_bstring(rel).[-and_then][+map](|bytes| [-String::from_utf8][+bstr_to_path_buf](bytes.[-into][+as_bstr]())[-.ok()]);
   210  208 ~│    Some(match rel_[-str][+path] {
   211  209  │        Some(path) => FsChange::File(path),
   212  210  │        None => FsChange::Global,
@@ -7594,7 +7594,7 @@
    82   82  │    let make_job = |idx: usize| FileJob {
    83   83  │        idx,
    84   84  │        file: DiffFile {
-   85   85 ~│            path: [+PathBuf::from(]format!("file_{idx}.rs"[+)]),
+   85   85 ~│            path: [+PathBuf::from(]format!("file_{idx}.rs")[+)],
    86   86  │            old_path: None,
    87   87  │            old_mode: None,
    88   88  │            new_mode: None,
@@ -7866,7 +7866,7 @@
   376  367  │
   377  368  │    /// Format the file's path for display in ANSI styled banners.
   378  369 ~│    pub fn display_path_styled(&self, common_prefix: Option<&[-str][+Path]>, fg_code: &str) -> String {
-  379  370 ~│        let (old, new) = [-match (self.old_path.as_deref][+self.stripped_paths]([-), ]common_prefix)[- {][+;]
+  379  370 ~│        let (old, new) = [-match ][+self.stripped_paths]([-self.old_path.as_deref(), ]common_prefix)[- {][+;]
   380      -│            (Some(old), Some(prefix)) if old != self.path => {
   381      -│                let stripped_old = if let Some(stripped) = old.strip_prefix(prefix) {
   382      -│                    stripped.to_string()
@@ -8696,8 +8696,8 @@
   532      -│        let new_utf8 = new_path.to_str();
   533      -│        let old_utf8 = old_path.to_str();
   534  532  │        if !pathspecs.is_empty()
-  535  533 ~│            && ![-new_utf8.is_some_and(|s| ]pathspecs_match([-s][+new_path], pathspecs[-)])
-  536  534 ~│            && ![-old_utf8.is_some_and(|s| ]pathspecs_match([-s][+old_path], pathspecs[-)])
+  535  533 ~│            && ![-new_utf8.is_some_and(|s| ]pathspecs_match([-s][+new_path], pathspecs)[-)]
+  536  534 ~│            && ![-old_utf8.is_some_and(|s| ]pathspecs_match([-s][+old_path], pathspecs)[-)]
   537  535  │        {
   538  536  │            return Ok(RepoDiffResult {
   539  537  │                diff: String::new(),
@@ -8762,7 +8762,7 @@
   642      -│            };
   643      -│            let rel_utf8 = std::str::from_utf8(rel_bstr.as_ref()).ok();
        636 +│            let clean_rel = pathspec_clean(&rel);
-  644  637 ~│            if !pathspecs.is_empty() && ![-rel_utf8.is_some_and(|s| ]pathspecs_match([-s][+&clean_rel], pathspecs[-)]) {
+  644  637 ~│            if !pathspecs.is_empty() && ![-rel_utf8.is_some_and(|s| ]pathspecs_match([-s][+&clean_rel], pathspecs)[-)] {
   645  638  │                continue;
   646  639  │            }
   647      -│            let rel_str = rel_utf8
@@ -14459,7 +14459,7 @@
         37 +│            .collect();
         38 +│        (Cow::Owned(out), Cow::Owned(mapped_indices))
    21   39  │    } else {
-   22   40 ~│        [+(display, ]Cow::Borrowed([-path][+indices)])
+   22   40 ~│        [+(display, ]Cow::Borrowed([-path][+indices])[+)]
    23   41  │    };
    24   42  │    let char_count = clean.chars().count();
    25   43  │    if char_count <= max_w {
@@ -14632,7 +14632,7 @@
   786  788  │    let output = PipelineOutput {
   787  789  │        files: (0..30)
   788  790  │            .map(|i| crate::core::wire::OutputFile {
-  789  791 ~│                path: [+PathBuf::from(]format!("file_{i}.rs"[+)]),
+  789  791 ~│                path: [+PathBuf::from(]format!("file_{i}.rs")[+)],
   790  792  │                old_path: None,
   791  793  │                old_mode: None,
   792  794  │                new_mode: None,

@@ -238,7 +238,7 @@
   217  326  │    try:
        327 +│        if base.is_real and exp.is_real:
        328 +│            if base.re > 0.0 or exp.re.is_integer():
-  218  329 ~│[+        ]        return require_finite([+Complex.real(]math.pow(base[+.re], exp[+.re)]), col)
+  218  329 ~│[+        ]        return require_finite([+Complex.real(]math.pow(base[+.re], exp[+.re])[+)], col)
        330 +│        z = cmath.exp(exp.to_builtin() * cmath.log(base.to_builtin()))
        331 +│        return require_finite(Complex.from_builtin(z), col)
   219  332  │    except (OverflowError, ValueError) as exc:
@@ -351,7 +351,7 @@
   364  519  │        if name == "ceil":
   365  520 ~│            return [+Complex.real(]float(math.ceil([-x][+require_real(z, name, expr.col))]))
   366  521  │        if name == "round":
-  367  522 ~│            return [+Complex.real(]round_half_away([-x][+require_real(z, name, expr.col))])
+  367  522 ~│            return [+Complex.real(]round_half_away([-x][+require_real(z, name, expr.col)])[+)]
   368  523  │        if name == "ln":
   369      -│            if x <= 0.0:
   370      -│                raise CalcError("ln domain error: input must be positive", expr.col)
@@ -430,7 +430,7 @@
        587 +│                rb = require_real(b, "%", col)
   423  588 ~│                if [-b][+rb] == 0.0:
   424  589  │                    raise CalcError("modulo by zero", col)
-  425  590 ~│                return require_finite([+Complex.real(]math.fmod([-a, b][+ra, rb)]), col)
+  425  590 ~│                return require_finite([+Complex.real(]math.fmod([-a, b][+ra, rb])[+)], col)
   426  591 ~│            return pow_[-real][+complex](a, b, col)
   427  592  │        case CallExpr():
   428  593  │            return _eval_call(expr)
@@ -471,7 +471,7 @@
    13   14 ~│class Stage[-3][+4]Tests(unittest.TestCase):
    14   15 ~│    def test_format_[-real_boundaries][+complex_branches](self) -> None:
    15   16 ~│        self.assertEqual(calcus.format_[-real(-0.0][+complex(Complex(-0.0, -0.0)]), "0")
-   16   17 ~│        self.assertEqual(calcus.format_[-real][+complex(Complex](5e-13[+, -5e-13)]), "0")
+   16   17 ~│        self.assertEqual(calcus.format_[-real][+complex]([+Complex(]5e-13[+, -5e-13)]), "0")
         18 +│        self.assertEqual(calcus.format_complex(Complex(0.0, 1.0)), "i")
         19 +│        self.assertEqual(calcus.format_complex(Complex(0.0, -1.0)), "-i")
         20 +│        self.assertEqual(calcus.format_complex(Complex(0.0, 2.5)), "2.5i")
@@ -493,21 +493,21 @@
         36 +│        self.assertEqual(calcus.format_complex(calcus.evaluate("sqrt(-1)")), "i")
         37 +│        self.assertEqual(calcus.format_complex(calcus.evaluate("sqrt(4)")), "2")
    25   38 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[-\\t 1.0E+2 - .5 \\r\\n"), 99.5][+arg(-1)")), "3.141592654"])
-   26   39 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[---+3][+ln(-1)]"[+)]), [-3.0][+"3.141592654i"])
-   27   40 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[--7 % 3][+log10(100)]"[+)]), [--1.0][+"2"])
+   26   39 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[---+3][+ln(-1)]")[+)], [-3.0][+"3.141592654i"])
+   27   40 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[--7 % 3][+log10(100)]")[+)], [--1.0][+"2"])
    28      -│        self.assertEqual(calcus.evaluate("2 ^ -3"), 0.125)
-   29   41 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("0 ^ [-3][+2]"[+)]), [-0.0][+"0"])
+   29   41 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("0 ^ [-3][+2]")[+)], [-0.0][+"0"])
    30      -│        self.assertEqual(calcus.evaluate("(-2) ^ 3"), -8.0)
    31   42 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[-round(0.5)"), 1.0][+(-2) ^ 3")), "-8"])
-   32   43 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[-round(1.5)][+(-2) ^ 0.5]"[+)]), [-2.0][+"1.414213562i"])
+   32   43 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[-round(1.5)][+(-2) ^ 0.5]")[+)], [-2.0][+"1.414213562i"])
    33      -│        self.assertEqual(calcus.evaluate("round(-0.5)"), -1.0)
-   34   44 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("round(-1.5)"[+)]), [--2.0][+"-2"])
-   35   45 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("round([-2.4][+1.5])"[+)]), [-2.0][+"2"])
+   34   44 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("round(-1.5)")[+)], [--2.0][+"-2"])
+   35   45 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("round([-2.4][+1.5])")[+)], [-2.0][+"2"])
         46 +│        self.assertEqual(calcus.format_complex(calcus.evaluate("-7 % 3")), "-1")
         47 +│        self.assertEqual(calcus.format_complex(calcus.evaluate("2.5i + .5i")), "3i")
         48 +│        self.assertEqual(calcus.format_complex(calcus.evaluate("1e2i")), "100i")
         49 +│        self.assertEqual(calcus.format_complex(calcus.evaluate("\\t 1.0E+2 - .5 \\r\\n")), "99.5")
-   36   50 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[-round(-2.4)][+--+3]"[+)]), [--2.0][+"3"])
+   36   50 ~│        self.assertEqual(calcus.[+format_complex(calcus.]evaluate("[-round(-2.4)][+--+3]")[+)], [--2.0][+"3"])
    37   51  │
    38   52 ~│    def test_[-domain_syntax_and_arity][+complex_and_syntax]_errors(self) -> None:
    39   53  │        for expr in [

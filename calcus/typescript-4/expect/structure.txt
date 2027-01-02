@@ -48,7 +48,7 @@
    23   31  │
    24   32 ~│test("format[-Real boundaries][+Complex branches]", () => {
    25   33 ~│  assert.equal(format[-Real(-0][+Complex(new Complex(-0, -0)]), "0");
-   26   34 ~│  assert.equal(format[-Real][+Complex(new Complex](5e-13[+, -5e-13)]), "0");
+   26   34 ~│  assert.equal(format[-Real][+Complex]([+new Complex(]5e-13[+, -5e-13)]), "0");
         35 +│  assert.equal(formatComplex(new Complex(0, 1)), "i");
         36 +│  assert.equal(formatComplex(new Complex(0, -1)), "-i");
         37 +│  assert.equal(formatComplex(new Complex(0, 2.5)), "2.5i");
@@ -78,7 +78,7 @@
    41   60 ~│  assert.equal([+formatComplex(]evaluate("[-round(0.5)"), 1][+(-2) ^ 3")), "-8"]);
         61 +│  assert.equal(formatComplex(evaluate("(-2) ^ 0.5")), "1.414213562i");
         62 +│  assert.equal(formatComplex(evaluate("round(-1.5)")), "-2");
-   42   63 ~│  assert.equal([+formatComplex(]evaluate("round(1.5)"[+)]), [-2][+"2"]);
+   42   63 ~│  assert.equal([+formatComplex(]evaluate("round(1.5)")[+)], [-2][+"2"]);
    43   64 ~│  assert.equal([+formatComplex(]evaluate("[-round(-0.5)"), -1][+-7 % 3")), "-1"]);
    44   65 ~│  assert.equal([+formatComplex(]evaluate("[-round(-1.5)"), -2][+2.5i + .5i")), "3i"]);
    45   66 ~│  assert.equal([+formatComplex(]evaluate("[-round(2.4)"), 2][+1e2i")), "100i"]);
@@ -351,7 +351,7 @@
   232  378  │    }
   233  379 ~│    return [+Complex.real(]0[+)];
   234  380  │  }
-  235  381 ~│  if (base[- <][+.isReal && exp.isReal && (base.re >] 0 [-&& !][+|| ]Number.isInteger(exp[+.re)])) {
+  235  381 ~│  if (base[- <][+.isReal && exp.isReal && (base.re >] 0 [-&& !][+|| ]Number.isInteger(exp[+.re])[+)]) {
   236      -│    throw new CalcError("negative base with non-integer exponent", col);
        382 +│    return requireFinite(Complex.real(Math.pow(base.re, exp.re)), col);
   237  383  │  }

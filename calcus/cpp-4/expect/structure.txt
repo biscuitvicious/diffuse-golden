@@ -299,7 +299,7 @@
   460      -│            return Result<double>::err("sqrt domain error: negative input",
   461      -│                                       col);
   462  574  │        }
-  463  575 ~│        return [-Result<double>::ok(std::sqrt][+complex_sqrt](args[0][-)][+, col]);
+  463  575 ~│        return [-Result<double>::ok][+complex_sqrt]([-std::sqrt(]args[0][-)][+, col]);
   464  576  │    }
   465  577  │    if (name == "abs") {
   466  578  │        if (auto err = check_arity(1)) {
@@ -338,7 +338,7 @@
   494      -│            return Result<double>::err("ln domain error: input must be > 0",
   495      -│                                       col);
   496  600  │        }
-  497  601 ~│        return [-Result<double>::ok(std::log][+complex_ln](args[0][-)][+, col]);
+  497  601 ~│        return [-Result<double>::ok][+complex_ln]([-std::log(]args[0][-)][+, col]);
   498  602  │    }
   499  603  │    if (name == "log10") {
   500  604  │        if (auto err = check_arity(1)) {
@@ -348,7 +348,7 @@
   504      -│            return Result<double>::err("log10 domain error: input must be > 0",
   505      -│                                       col);
   506  606  │        }
-  507  607 ~│        return [-Result<double>::ok(std::log][+complex_log]10(args[0][-)][+, col]);
+  507  607 ~│        return [-Result<double>::ok(std::log][+complex_log]10(args[0][+, col])[-)];
   508  608  │    }
   509  609  │    if (name == "exp") {
   510  610  │        if (auto err = check_arity(1)) {
