@@ -1,0 +1,151 @@
+=== data/sql/Makefile ===
+@@ -1,5 +1,5 @@
+    1    1 ~│STAGE = [-2][+3]
+    2    2  │PYTHON ?= python3
+    3    3  │
+    4    4  │.PHONY: verify clean
+    5    5  │
+
+=== data/sql/README.md ===
+@@ -4,10 +4,11 @@
+    4    4  │
+    5    5  │## Files
+    6    6  │
+    7    7  │- `schema.sql` — Tables, hierarchy self-FK, generated columns, GIN index, and materialized view.
+    8    8 ~│- `queries.sql` — Recursive CTE hierarchy, window frames, `LATERAL` JSONB expansion, [+`EXPLAIN ANALYZE`, ]and [+staged CTE ]upsert.
+         9 +│- `migrations/002_partitioned_rollup.sql` — Range-partitioned rollup table and PL/pgSQL validation trigger.
+    9   10  │- `Makefile` — Verification (`make verify`).
+   10   11  │
+   11   12  │## Current stage
+   12   13  │
+   13      -│Stage 2 — recursive station tree CTE, sliding window frames, `FILTER` aggregates, and `LATERAL` JSONB spectral band extraction.
+        14 +│Stage 3 — range partitioning, PL/pgSQL `$$...$$` trigger function, transactional savepoint, `EXPLAIN (ANALYZE, BUFFERS)`, and staged CTE upsert.
+
+=== data/sql/queries.sql ===
+@@ -1,5 +1,5 @@
+    1    1 ~│-- [-Recursive][+/* not a block comment: recursive] hierarchy [-traversal with cycle protection ]+ window frames + LATERAL JSONB[-.][+ */]
+    2    2  │WITH RECURSIVE station_tree AS (
+    3    3  │    SELECT
+    4    4  │        s.id,
+    5    5  │        s.parent_station_id,
+@@ -65,14 +65,45 @@
+   65   65  │    high_snr_count,
+   66   66  │    clean_note
+   67   67  │FROM windowed
+   68   68  │WHERE recency_rank <= 5
+   69   69 ~│ORDER BY depth ASC, rolling_seeing_7 ASC[+ NULLS LAST]
+   70      -│LIMIT 50;
+        70 +│FETCH FIRST 50 ROWS ONLY;
+        71 +│
+        72 +│-- Diagnostic query for stale calibrations using EXPLAIN (ANALYZE, BUFFERS).
+        73 +│EXPLAIN (ANALYZE, BUFFERS)
+        74 +│SELECT DISTINCT ON (o.station_id)
+        75 +│    o.station_id,
+        76 +│    o.observed_at,
+        77 +│    o.seeing_arcsec
+        78 +│FROM telemetry.observations AS o
+        79 +│WHERE o.seeing_arcsec > 1e-4
+        80 +│  AND (o.elevation_flags & 0x1F) <> 0
+        81 +│  AND COALESCE(o.notes, '') SIMILAR TO '%(cal|drift)%'
+        82 +│EXCEPT
+        83 +│SELECT
+        84 +│    a.station_id,
+        85 +│    a.observed_at,
+        86 +│    a.seeing_arcsec
+        87 +│FROM telemetry.observations_archive AS a
+        88 +│ORDER BY station_id, observed_at DESC NULLS LAST
+        89 +│FETCH FIRST 25 ROWS ONLY;
+   71   90  │
+   72   91  │/*
+   73   92 ~│ * [-Parameterized][+Staged CTE] upsert [+pipeline ]handling single-quoted apostrophes ('O''Brien Dome').
+        93 +│ * Multiple incoming rows are deduplicated before hitting the target table.
+   74   94  │ */
+        95 +│WITH staged AS (
+        96 +│    SELECT
+        97 +│        $1::uuid AS id,
+        98 +│        'obrien-north'::varchar(64) AS "station_code",
+        99 +│        'O''Brien Dome'::text AS display_name,
+       100 +│        :region::varchar(32) AS region,
+       101 +│        -32.3801::numeric(9, 4) AS latitude,
+       102 +│        20.8106::numeric(9, 4) AS longitude,
+       103 +│        1798::integer AS elevation_m,
+       104 +│        TRUE AS active
+       105 +│)
+   75  106  │INSERT INTO telemetry.stations (
+   76  107  │    id,
+   77  108  │    "station_code",
+   78  109  │    display_name,
+@@ -81,18 +112,18 @@
+   81  112  │    longitude,
+   82  113  │    elevation_m,
+   83  114  │    active
+   84  115  │)
+   85      -│VALUES (
+       116 +│SELECT
+   86  117 ~│    [-$1][+id],
+   87      -│    'obrien-north',
+   88      -│    'O''Brien Dome',
+       118 +│    "station_code",
+       119 +│    display_name,
+   89  120 ~│    [-:]region,
+   90      -│    -32.3801,
+   91      -│    20.8106,
+   92      -│    1798,
+   93      -│    TRUE
+   94      -│)
+       121 +│    latitude,
+       122 +│    longitude,
+       123 +│    elevation_m,
+       124 +│    active
+       125 +│FROM staged
+   95  126  │ON CONFLICT ("station_code") DO UPDATE SET
+   96  127  │    display_name = EXCLUDED.display_name,
+   97  128  │    elevation_m = EXCLUDED.elevation_m,
+   98  129  │    active = TRUE
+
+=== data/sql/migrations/002_partitioned_rollup.sql ===
+@@ -1,0 +1,43 @@
+         1 +│/*
+         2 +│ * Migration 002: range-partitioned observation rollup and PL/pgSQL guard trigger.
+         3 +│ */
+         4 +│BEGIN;
+         5 +│
+         6 +│SAVEPOINT before_partitioned_rollup;
+         7 +│
+         8 +│CREATE TABLE telemetry.observations_archive (
+         9 +│    id BIGINT NOT NULL,
+        10 +│    station_id UUID NOT NULL,
+        11 +│    observed_at TIMESTAMPTZ NOT NULL,
+        12 +│    seeing_arcsec NUMERIC(6, 3),
+        13 +│    payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+        14 +│    PRIMARY KEY (id, observed_at)
+        15 +│) PARTITION BY RANGE (observed_at);
+        16 +│
+        17 +│CREATE TABLE telemetry.observations_archive_2027_q1
+        18 +│    PARTITION OF telemetry.observations_archive
+        19 +│    FOR VALUES FROM ('2027-01-01T00:00:00Z') TO ('2027-04-01T00:00:00Z');
+        20 +│
+        21 +│CREATE OR REPLACE FUNCTION telemetry.validate_observation()
+        22 +│RETURNS TRIGGER
+        23 +│LANGUAGE plpgsql
+        24 +│AS $$
+        25 +│DECLARE
+        26 +│    max_allowed CONSTANT NUMERIC := 20.0;
+        27 +│BEGIN
+        28 +│    IF NEW.seeing_arcsec IS NOT NULL AND NEW.seeing_arcsec > max_allowed THEN
+        29 +│        RAISE EXCEPTION 'Unrealistic seeing value: % for station %',
+        30 +│            NEW.seeing_arcsec, NEW.station_id;
+        31 +│    END IF;
+        32 +│    RETURN NEW;
+        33 +│END;
+        34 +│$$;
+        35 +│
+        36 +│DROP TRIGGER IF EXISTS trg_validate_observation ON telemetry.observations;
+        37 +│CREATE TRIGGER trg_validate_observation
+        38 +│    BEFORE INSERT OR UPDATE OF seeing_arcsec
+        39 +│    ON telemetry.observations
+        40 +│    FOR EACH ROW
+        41 +│    EXECUTE FUNCTION telemetry.validate_observation();
+        42 +│
+        43 +│COMMIT;
+

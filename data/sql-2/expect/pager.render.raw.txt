@@ -1,0 +1,175 @@
+{38;5;214}--- a/data/sql/Makefile{39}
+{38;5;214}+++ b/data/sql/Makefile{39}
+{48;5;233}{38;2;196;102;255}@@ -1,5 +1,5 @@{49}{39}
+{48;5;233}{3;38;5;203}     1{23} -{39}{38;5;203}STAGE = 1{49}{39}
+{48;5;233}{38;5;120}     1 +{39}{38;5;120}STAGE = 2{49}{39}
+{48;5;233}{38;5;245}     2  {39}{38;5;245}PYTHON ?= python3{49}{39}
+{48;5;233}{38;5;245}     3  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}     4  {39}{38;5;245}.PHONY: verify clean{49}{39}
+{48;5;233}{38;5;245}     5  {39}{38;5;245}{49}{39}
+{38;5;214}--- a/data/sql/README.md{39}
+{38;5;214}+++ b/data/sql/README.md{39}
+{48;5;233}{38;2;196;102;255}@@ -3,11 +3,11 @@{49}{39}
+{48;5;233}{38;5;245}     3  {39}{38;5;245}Progressive PostgreSQL and ANSI SQL benchmark exercising schemas, CTEs, recursive queries, window frames, `LATERAL` JSONB joins, partitioning, PL/pgSQL triggers, and `EXPLAIN ANALYZE` diagnostics.{49}{39}
+{48;5;233}{38;5;245}     4  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}     5  {39}{38;5;245}## Files{49}{39}
+{48;5;233}{38;5;245}     6  {39}{38;5;245}{49}{39}
+{48;5;233}{3;38;5;203}     7{23} -{39}{38;5;203}- `schema.sql` — Tables, constraints, indexes, and rollup views.{49}{39}
+{48;5;233}{3;38;5;203}     8{23} -{39}{38;5;203}- `queries.sql` — Analytical queries and station upsert pipeline.{49}{39}
+{48;5;233}{38;5;120}     7 +{39}{38;5;120}- `schema.sql` — Tables, hierarchy self-FK, generated columns, GIN index, and materialized view.{49}{39}
+{48;5;233}{38;5;120}     8 +{39}{38;5;120}- `queries.sql` — Recursive CTE hierarchy, window frames, `LATERAL` JSONB expansion, and upsert.{49}{39}
+{48;5;233}{38;5;245}     9  {39}{38;5;245}- `Makefile` — Verification (`make verify`).{49}{39}
+{48;5;233}{38;5;245}    10  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}    11  {39}{38;5;245}## Current stage{49}{39}
+{48;5;233}{38;5;245}    12  {39}{38;5;245}{49}{39}
+{48;5;233}{3;38;5;203}    13{23} -{39}{38;5;203}Stage 1 — baseline `stations` / `observations` schema, partial index, multi-CTE rolling summary, and parameterized upsert.{49}{39}
+{48;5;233}{38;5;120}    13 +{39}{38;5;120}Stage 2 — recursive station tree CTE, sliding window frames, `FILTER` aggregates, and `LATERAL` JSONB spectral band extraction.{49}{39}
+{38;5;214}--- a/data/sql/queries.sql{39}
+{38;5;214}+++ b/data/sql/queries.sql{39}
+{48;5;233}{38;2;196;102;255}@@ -1,39 +1,74 @@{49}{39}
+{48;5;233}{3;38;5;203}     1{23} -{39}{38;5;203}-- Baseline rolling summary across active stations in a region.{49}{39}
+{48;5;233}{3;38;5;203}     2{23} -{39}{38;5;203}WITH recent_obs AS ({49}{39}
+{48;5;233}{3;38;5;203}     3{23} -{39}{38;5;203}    SELECT{49}{39}
+{48;5;233}{3;38;5;203}     4{23} -{39}{38;5;203}        o.station_id,{49}{39}
+{48;5;233}{3;38;5;203}     5{23} -{39}{38;5;203}        o.observed_at,{49}{39}
+{48;5;233}{3;38;5;203}     6{23} -{39}{38;5;203}        o.seeing_arcsec,{49}{39}
+{48;5;233}{3;38;5;203}     7{23} -{39}{38;5;203}        o.cloud_cover_pct{49}{39}
+{48;5;233}{3;38;5;203}     8{23} -{39}{38;5;203}    FROM telemetry.observations AS o{49}{39}
+{48;5;233}{3;38;5;203}     9{23} -{39}{38;5;203}    WHERE o.observed_at >= $1{49}{39}
+{48;5;233}{3;38;5;203}    10{23} -{39}{38;5;203}      AND o.seeing_arcsec IS NOT NULL{49}{39}
+{48;5;233}{3;38;5;203}    11{23} -{39}{38;5;203}),{49}{39}
+{48;5;233}{3;38;5;203}    12{23} -{39}{38;5;203}station_stats AS ({49}{39}
+{48;5;233}{38;5;120}     1 +{39}{38;5;120}-- Recursive hierarchy traversal with cycle protection + window frames + LATERAL JSONB.{49}{39}
+{48;5;233}{38;5;120}     2 +{39}{38;5;120}WITH RECURSIVE station_tree AS ({49}{39}
+{48;5;233}{38;5;245}     3  {39}{38;5;245}    SELECT{49}{39}
+{48;5;233}{38;5;245}     4  {39}{38;5;245}        s.id,{49}{39}
+{48;5;233}{38;5;120}     5 +{39}{38;5;120}        s.parent_station_id,{49}{39}
+{48;5;233}{38;5;245}     6  {39}{38;5;245}        s."station_code",{49}{39}
+{48;5;233}{38;5;245}     7  {39}{38;5;245}        s.display_name,{49}{39}
+{48;5;233}{3;38;5;203}    17{23} -{39}{38;5;203}        COUNT(r.observed_at) AS sample_count,{49}{39}
+{48;5;233}{3;38;5;203}    18{23} -{39}{38;5;203}        AVG(r.seeing_arcsec) AS avg_seeing,{49}{39}
+{48;5;233}{3;38;5;203}    19{23} -{39}{38;5;203}        COALESCE(MIN(r.cloud_cover_pct), 0) AS best_cloud_pct{49}{39}
+{48;5;233}{38;5;120}     8 +{39}{38;5;120}        0 AS depth,{49}{39}
+{48;5;233}{38;5;120}     9 +{39}{38;5;120}        ARRAY[s.id] AS path{49}{39}
+{48;5;233}{38;5;245}    10  {39}{38;5;245}    FROM telemetry.stations AS s{49}{39}
+{48;5;233}{3;38;5;203}    21{23} -{39}{38;5;203}    LEFT JOIN recent_obs AS r ON r.station_id = s.id{49}{39}
+{48;5;233}{3;38;5;203}    22{23} -{39}{38;5;203}    WHERE s.active = TRUE{49}{39}
+{48;5;233}{38;5;120}    11 +{39}{38;5;120}    WHERE s.parent_station_id IS NULL{49}{39}
+{48;5;233}{38;5;120}    12 +{39}{38;5;120}      AND s.active = TRUE{49}{39}
+{48;5;233}{38;5;245}    13  {39}{38;5;245}      AND s.region = :region{49}{39}
+{48;5;233}{3;38;5;203}    24{23} -{39}{38;5;203}    GROUP BY s.id, s."station_code", s.display_name{49}{39}
+{48;5;233}{38;5;120}    14 +{39}{38;5;120}    UNION ALL{49}{39}
+{48;5;233}{38;5;120}    15 +{39}{38;5;120}    SELECT{49}{39}
+{48;5;233}{38;5;120}    16 +{39}{38;5;120}        c.id,{49}{39}
+{48;5;233}{38;5;120}    17 +{39}{38;5;120}        c.parent_station_id,{49}{39}
+{48;5;233}{38;5;120}    18 +{39}{38;5;120}        c."station_code",{49}{39}
+{48;5;233}{38;5;120}    19 +{39}{38;5;120}        c.display_name,{49}{39}
+{48;5;233}{38;5;120}    20 +{39}{38;5;120}        t.depth + 1 AS depth,{49}{39}
+{48;5;233}{38;5;120}    21 +{39}{38;5;120}        t.path || c.id AS path{49}{39}
+{48;5;233}{38;5;120}    22 +{39}{38;5;120}    FROM telemetry.stations AS c{49}{39}
+{48;5;233}{38;5;120}    23 +{39}{38;5;120}    INNER JOIN station_tree AS t ON t.id = c.parent_station_id{49}{39}
+{48;5;233}{38;5;120}    24 +{39}{38;5;120}    WHERE c.active = TRUE{49}{39}
+{48;5;233}{38;5;120}    25 +{39}{38;5;120}      AND NOT (c.id = ANY(t.path)){49}{39}
+{48;5;233}{38;5;120}    26 +{39}{38;5;120}),{49}{39}
+{48;5;233}{38;5;120}    27 +{39}{38;5;120}scored_bands AS ({49}{39}
+{48;5;233}{38;5;120}    28 +{39}{38;5;120}    select{49}{39}
+{48;5;233}{38;5;120}    29 +{39}{38;5;120}        st."station_code",{49}{39}
+{48;5;233}{38;5;120}    30 +{39}{38;5;120}        st.depth,{49}{39}
+{48;5;233}{38;5;120}    31 +{39}{38;5;120}        o.observed_at,{49}{39}
+{48;5;233}{38;5;120}    32 +{39}{38;5;120}        o.seeing_arcsec,{49}{39}
+{48;5;233}{38;5;120}    33 +{39}{38;5;120}        o.cloud_cover_pct,{49}{39}
+{48;5;233}{38;5;120}    34 +{39}{38;5;120}        (band.entry->>'snr')::numeric AS band_snr,{49}{39}
+{48;5;233}{38;5;120}    35 +{39}{38;5;120}        COALESCE(NULLIF(trim(o.notes), ''), 'nominal') AS clean_note{49}{39}
+{48;5;233}{38;5;120}    36 +{39}{38;5;120}    from telemetry.observations AS o{49}{39}
+{48;5;233}{38;5;120}    37 +{39}{38;5;120}    inner join station_tree AS st ON st.id = o.station_id{49}{39}
+{48;5;233}{38;5;120}    38 +{39}{38;5;120}    LEFT JOIN LATERAL jsonb_array_elements(o.payload->'bands') AS band(entry) ON TRUE{49}{39}
+{48;5;233}{38;5;120}    39 +{39}{38;5;120}    where o.observed_at >= $1{49}{39}
+{48;5;233}{38;5;120}    40 +{39}{38;5;120}      AND o.payload @> '{"calibrated": true}'::jsonb{49}{39}
+{48;5;233}{38;5;120}    41 +{39}{38;5;120}      AND COALESCE(o.notes, '') !~* 'cloud|haze'{49}{39}
+{48;5;233}{38;5;120}    42 +{39}{38;5;120}),{49}{39}
+{48;5;233}{38;5;120}    43 +{39}{38;5;120}windowed AS ({49}{39}
+{48;5;233}{38;5;120}    44 +{39}{38;5;120}    SELECT{49}{39}
+{48;5;233}{38;5;120}    45 +{39}{38;5;120}        "station_code",{49}{39}
+{48;5;233}{38;5;120}    46 +{39}{38;5;120}        depth,{49}{39}
+{48;5;233}{38;5;120}    47 +{39}{38;5;120}        observed_at,{49}{39}
+{48;5;233}{38;5;120}    48 +{39}{38;5;120}        AVG(seeing_arcsec) OVER ({49}{39}
+{48;5;233}{38;5;120}    49 +{39}{38;5;120}            PARTITION BY "station_code"{49}{39}
+{48;5;233}{38;5;120}    50 +{39}{38;5;120}            ORDER BY observed_at{49}{39}
+{48;5;233}{38;5;120}    51 +{39}{38;5;120}            ROWS BETWEEN 6 PRECEDING AND CURRENT ROW{49}{39}
+{48;5;233}{38;5;120}    52 +{39}{38;5;120}        ) AS rolling_seeing_7,{49}{39}
+{48;5;233}{38;5;120}    53 +{39}{38;5;120}        LAG(seeing_arcsec) OVER w AS prev_seeing,{49}{39}
+{48;5;233}{38;5;120}    54 +{39}{38;5;120}        DENSE_RANK() OVER w AS recency_rank,{49}{39}
+{48;5;233}{38;5;120}    55 +{39}{38;5;120}        COUNT(*) FILTER (WHERE band_snr >= 12.5) OVER w AS high_snr_count,{49}{39}
+{48;5;233}{38;5;120}    56 +{39}{38;5;120}        clean_note{49}{39}
+{48;5;233}{38;5;120}    57 +{39}{38;5;120}    FROM scored_bands{49}{39}
+{48;5;233}{38;5;120}    58 +{39}{38;5;120}    WINDOW w AS (PARTITION BY "station_code" ORDER BY observed_at DESC){49}{39}
+{48;5;233}{38;5;245}    59  {39}{38;5;245}){49}{39}
+{48;5;233}{38;5;245}    60  {39}{38;5;245}SELECT{49}{39}
+{48;5;233}{38;5;245}    61  {39}{38;5;245}    "station_code",{49}{39}
+{48;5;233}{3;38;5;203}    28{23} -{39}{38;5;203}    display_name,{49}{39}
+{48;5;233}{3;38;5;203}    29{23} -{39}{38;5;203}    sample_count,{49}{39}
+{48;5;233}{3;38;5;203}    30{23} -{39}{38;5;203}    ROUND(avg_seeing, 3) AS avg_seeing,{49}{39}
+{48;5;233}{3;38;5;203}    31{23} -{39}{38;5;203}    best_cloud_pct{49}{39}
+{48;5;233}{3;38;5;203}    32{23} -{39}{38;5;203}FROM station_stats{49}{39}
+{48;5;233}{3;38;5;203}    33{23} -{39}{38;5;203}HAVING COUNT(*) > 0{49}{39}
+{48;5;233}{3;38;5;203}    34{23} -{39}{38;5;203}ORDER BY avg_seeing ASC{49}{39}
+{48;5;233}{3;38;5;203}    35{23} -{39}{38;5;203}LIMIT 25;{49}{39}
+{48;5;233}{38;5;120}    62 +{39}{38;5;120}    depth,{49}{39}
+{48;5;233}{38;5;120}    63 +{39}{38;5;120}    ROUND(rolling_seeing_7, 3) AS rolling_seeing_7,{49}{39}
+{48;5;233}{38;5;120}    64 +{39}{38;5;120}    ROUND(rolling_seeing_7 - prev_seeing, 3) AS seeing_delta,{49}{39}
+{48;5;233}{38;5;120}    65 +{39}{38;5;120}    high_snr_count,{49}{39}
+{48;5;233}{38;5;120}    66 +{39}{38;5;120}    clean_note{49}{39}
+{48;5;233}{38;5;120}    67 +{39}{38;5;120}FROM windowed{49}{39}
+{48;5;233}{38;5;120}    68 +{39}{38;5;120}WHERE recency_rank <= 5{49}{39}
+{48;5;233}{38;5;120}    69 +{39}{38;5;120}ORDER BY depth ASC, rolling_seeing_7 ASC{49}{39}
+{48;5;233}{38;5;120}    70 +{39}{38;5;120}LIMIT 50;{49}{39}
+{48;5;233}{38;5;245}    71  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}    72  {39}{38;5;245}/*{49}{39}
+{48;5;233}{38;5;245}    73  {39}{38;5;245} * Parameterized upsert handling single-quoted apostrophes ('O''Brien Dome').{49}{39}
+{48;5;233}{38;5;245}    74  {39}{38;5;245} */{49}{39}
+{38;5;214}--- a/data/sql/schema.sql{39}
+{38;5;214}+++ b/data/sql/schema.sql{39}
+{48;5;233}{38;2;196;102;255}@@ -1,12 +1,13 @@{49}{39}
+{48;5;233}{38;5;245}     1  {39}{38;5;245}/*{49}{39}
+{48;5;233}{3;38;5;203}     2{23} -{39}{38;5;203} * Observatory Telemetry Ledger — Stage 1 baseline schema.{49}{39}
+{48;5;233}{3;38;5;203}     3{23} -{39}{38;5;203} * Stores station metadata and timestamped optical/radio observations.{49}{39}
+{48;5;233}{38;5;120}     2 +{39}{38;5;120} * Observatory Telemetry Ledger — Stage 2 schema.{49}{39}
+{48;5;233}{38;5;120}     3 +{39}{38;5;120} * Adds station hierarchy, generated sky-quality column, GIN index, and rollup view.{49}{39}
+{48;5;233}{38;5;245}     4  {39}{38;5;245} */{49}{39}
+{48;5;233}{38;5;245}     5  {39}{38;5;245}CREATE SCHEMA IF NOT EXISTS telemetry;{49}{39}
+{48;5;233}{38;5;245}     6  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;245}     7  {39}{38;5;245}CREATE TABLE telemetry.stations ({49}{39}
+{48;5;233}{38;5;245}     8  {39}{38;5;245}    id UUID PRIMARY KEY,{49}{39}
+{48;5;233}{38;5;120}     9 +{39}{38;5;120}    parent_station_id UUID REFERENCES telemetry.stations (id) ON DELETE SET NULL,{49}{39}
+{48;5;233}{38;5;245}    10  {39}{38;5;245}    "station_code" VARCHAR(64) NOT NULL UNIQUE,{49}{39}
+{48;5;233}{38;5;245}    11  {39}{38;5;245}    display_name TEXT NOT NULL,{49}{39}
+{48;5;233}{38;5;245}    12  {39}{38;5;245}    region VARCHAR(32) NOT NULL,{49}{39}
+{48;5;233}{38;5;245}    13  {39}{38;5;245}    latitude NUMERIC(9, 4) NOT NULL CHECK (latitude BETWEEN -90 AND 90),{49}{39}
+{48;5;233}{38;2;196;102;255}@@ -28,7 +29,26 @@{49}{39}
+{48;5;233}{38;5;245}    29  {39}{38;5;245}    CONSTRAINT fk_obs_station FOREIGN KEY (station_id){49}{39}
+{48;5;233}{38;5;245}    30  {39}{38;5;245}        REFERENCES telemetry.stations (id) ON DELETE CASCADE{49}{39}
+{48;5;233}{38;5;245}    31  {39}{38;5;245});{49}{39}
+{48;5;233}{38;5;245}    32  {39}{38;5;245}{49}{39}
+{48;5;233}{38;5;120}    33 +{39}{38;5;120}ALTER TABLE telemetry.observations{49}{39}
+{48;5;233}{38;5;120}    34 +{39}{38;5;120}    ADD COLUMN clear_fraction NUMERIC(5, 4){49}{39}
+{48;5;233}{38;5;120}    35 +{39}{38;5;120}        GENERATED ALWAYS AS ({49}{39}
+{48;5;233}{38;5;120}    36 +{39}{38;5;120}            COALESCE((100.0 - cloud_cover_pct) / 100.0, 0.0){49}{39}
+{48;5;233}{38;5;120}    37 +{39}{38;5;120}        ) STORED;{49}{39}
+{48;5;233}{38;5;120}    38 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;245}    39  {39}{38;5;245}CREATE INDEX idx_obs_station_time{49}{39}
+{48;5;233}{38;5;245}    40  {39}{38;5;245}    ON telemetry.observations (station_id, observed_at DESC){49}{39}
+{48;5;233}{38;5;245}    41  {39}{38;5;245}    WHERE seeing_arcsec IS NOT NULL;{49}{39}
+{48;5;233}{38;5;120}    42 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}    43 +{39}{38;5;120}CREATE INDEX idx_obs_payload_gin{49}{39}
+{48;5;233}{38;5;120}    44 +{39}{38;5;120}    ON telemetry.observations USING gin (payload);{49}{39}
+{48;5;233}{38;5;120}    45 +{39}{38;5;120}{49}{39}
+{48;5;233}{38;5;120}    46 +{39}{38;5;120}CREATE MATERIALIZED VIEW telemetry.daily_station_rollup AS{49}{39}
+{48;5;233}{38;5;120}    47 +{39}{38;5;120}SELECT{49}{39}
+{48;5;233}{38;5;120}    48 +{39}{38;5;120}    station_id,{49}{39}
+{48;5;233}{38;5;120}    49 +{39}{38;5;120}    date_trunc('day', observed_at) AS obs_day,{49}{39}
+{48;5;233}{38;5;120}    50 +{39}{38;5;120}    COUNT(*) AS total_samples,{49}{39}
+{48;5;233}{38;5;120}    51 +{39}{38;5;120}    COUNT(*) FILTER (WHERE cloud_cover_pct <= 20) AS clear_samples,{49}{39}
+{48;5;233}{38;5;120}    52 +{39}{38;5;120}    ROUND(AVG(seeing_arcsec), 3) AS mean_seeing{49}{39}
+{48;5;233}{38;5;120}    53 +{39}{38;5;120}FROM telemetry.observations{49}{39}
+{48;5;233}{38;5;120}    54 +{39}{38;5;120}GROUP BY station_id, date_trunc('day', observed_at);{49}{39}
+{0}

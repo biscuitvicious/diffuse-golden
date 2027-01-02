@@ -1,0 +1,164 @@
+=== data/sql/Makefile ===
+@@ -1,5 +1,5 @@
+    1    1 ~│STAGE = [-1][+2]
+    2    2  │PYTHON ?= python3
+    3    3  │
+    4    4  │.PHONY: verify clean
+    5    5  │
+
+=== data/sql/README.md ===
+@@ -3,11 +3,11 @@
+    3    3  │Progressive PostgreSQL and ANSI SQL benchmark exercising schemas, CTEs, recursive queries, window frames, `LATERAL` JSONB joins, partitioning, PL/pgSQL triggers, and `EXPLAIN ANALYZE` diagnostics.
+    4    4  │
+    5    5  │## Files
+    6    6  │
+    7    7 ~│- `schema.sql` — Tables, [-constraints, indexes, and rollup views][+hierarchy self-FK, generated columns, GIN index, and materialized view].
+    8      -│- `queries.sql` — Analytical queries and station upsert pipeline.
+         8 +│- `queries.sql` — Recursive CTE hierarchy, window frames, `LATERAL` JSONB expansion, and upsert.
+    9    9  │- `Makefile` — Verification (`make verify`).
+   10   10  │
+   11   11  │## Current stage
+   12   12  │
+   13      -│Stage 1 — baseline `stations` / `observations` schema, partial index, multi-CTE rolling summary, and parameterized upsert.
+        13 +│Stage 2 — recursive station tree CTE, sliding window frames, `FILTER` aggregates, and `LATERAL` JSONB spectral band extraction.
+
+=== data/sql/queries.sql ===
+@@ -1,39 +1,74 @@
+    1      -│-- Baseline rolling summary across active stations in a region.
+    2      -│WITH recent_obs AS (
+    3      -│    SELECT
+    4      -│        o.station_id,
+    5      -│        o.observed_at,
+    6      -│        o.seeing_arcsec,
+    7      -│        o.cloud_cover_pct
+    8      -│    FROM telemetry.observations AS o
+    9      -│    WHERE o.observed_at >= $1
+   10      -│      AND o.seeing_arcsec IS NOT NULL
+   11      -│),
+         1 +│-- Recursive hierarchy traversal with cycle protection + window frames + LATERAL JSONB.
+   12    2 ~│[+WITH RECURSIVE ]station_[-stats][+tree] AS (
+   13    3  │    SELECT
+   14    4  │        s.id,
+         5 +│        s.parent_station_id,
+   15    6  │        s."station_code",
+   16    7  │        s.display_name,
+   17      -│        COUNT(r.observed_at) AS sample_count,
+   18      -│        AVG(r.seeing_arcsec) AS avg_seeing,
+   19      -│        COALESCE(MIN(r.cloud_cover_pct), 0) AS best_cloud_pct
+         8 +│        0 AS depth,
+         9 +│        ARRAY[s.id] AS path
+   20   10  │    FROM telemetry.stations AS s
+   21      -│    LEFT JOIN recent_obs AS r ON r.station_id = s.id
+┌       11 +│[+    ][>WHERE ][+s.parent_station_id IS NULL]
+└  22   12 ~│[+  ]    [<WHERE ][+AND ]s.active = TRUE
+   23   13  │      AND s.region = :region
+        14 +│    UNION ALL
+        15 +│    SELECT
+        16 +│        c.id,
+        17 +│        c.parent_station_id,
+        18 +│        c."station_code",
+        19 +│        c.display_name,
+        20 +│        t.depth + 1 AS depth,
+        21 +│        t.path || c.id AS path
+        22 +│    FROM telemetry.stations AS c
+        23 +│    INNER JOIN station_tree AS t ON t.id = c.parent_station_id
+        24 +│    WHERE c.active = TRUE
+        25 +│      AND NOT (c.id = ANY(t.path))
+        26 +│),
+        27 +│scored_bands AS (
+        28 +│    select
+   24   29 ~│[+    ]    [-GROUP BY s.id, s][+st]."station_code",[- s.display_name]
+        30 +│        st.depth,
+        31 +│        o.observed_at,
+        32 +│        o.seeing_arcsec,
+        33 +│        o.cloud_cover_pct,
+        34 +│        (band.entry->>'snr')::numeric AS band_snr,
+        35 +│        COALESCE(NULLIF(trim(o.notes), ''), 'nominal') AS clean_note
+        36 +│    from telemetry.observations AS o
+        37 +│    inner join station_tree AS st ON st.id = o.station_id
+        38 +│    LEFT JOIN LATERAL jsonb_array_elements(o.payload->'bands') AS band(entry) ON TRUE
+        39 +│    where o.observed_at >= $1
+        40 +│      AND o.payload @> '{"calibrated": true}'::jsonb
+        41 +│      AND COALESCE(o.notes, '') !~* 'cloud|haze'
+        42 +│),
+        43 +│windowed AS (
+        44 +│    SELECT
+        45 +│        "station_code",
+        46 +│        depth,
+        47 +│        observed_at,
+        48 +│        AVG(seeing_arcsec) OVER (
+        49 +│            PARTITION BY "station_code"
+        50 +│            ORDER BY observed_at
+        51 +│            ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
+        52 +│        ) AS rolling_seeing_7,
+        53 +│        LAG(seeing_arcsec) OVER w AS prev_seeing,
+        54 +│        DENSE_RANK() OVER w AS recency_rank,
+        55 +│        COUNT(*) FILTER (WHERE band_snr >= 12.5) OVER w AS high_snr_count,
+        56 +│        clean_note
+        57 +│    FROM scored_bands
+        58 +│    WINDOW w AS (PARTITION BY "station_code" ORDER BY observed_at DESC)
+   25   59  │)
+   26   60  │SELECT
+   27   61  │    "station_code",
+   28      -│    display_name,
+   29      -│    sample_count,
+        62 +│    depth,
+        63 +│    ROUND(rolling_seeing_7, 3) AS rolling_seeing_7,
+   30   64 ~│    ROUND([-avg][+rolling_seeing_7 - prev]_seeing, 3) AS [-avg_seeing][+seeing_delta],
+   31      -│    best_cloud_pct
+        65 +│    high_snr_count,
+        66 +│    clean_note
+   32   67 ~│FROM [-station_stats][+windowed]
+   33      -│HAVING COUNT(*) > 0
+        68 +│WHERE recency_rank <= 5
+   34   69 ~│ORDER BY [-avg_seeing][+depth ASC, rolling_seeing_7] ASC
+   35   70 ~│LIMIT [-25][+50];
+   36   71  │
+   37   72  │/*
+   38   73  │ * Parameterized upsert handling single-quoted apostrophes ('O''Brien Dome').
+   39   74  │ */
+
+=== data/sql/schema.sql ===
+@@ -1,12 +1,13 @@
+    1    1  │/*
+    2    2 ~│ * Observatory Telemetry Ledger — Stage [-1 baseline][+2] schema.
+    3      -│ * Stores station metadata and timestamped optical/radio observations.
+         3 +│ * Adds station hierarchy, generated sky-quality column, GIN index, and rollup view.
+    4    4  │ */
+    5    5  │CREATE SCHEMA IF NOT EXISTS telemetry;
+    6    6  │
+    7    7  │CREATE TABLE telemetry.stations (
+    8    8  │    id UUID PRIMARY KEY,
+         9 +│    parent_station_id UUID REFERENCES telemetry.stations (id) ON DELETE SET NULL,
+    9   10  │    "station_code" VARCHAR(64) NOT NULL UNIQUE,
+   10   11  │    display_name TEXT NOT NULL,
+   11   12  │    region VARCHAR(32) NOT NULL,
+   12   13  │    latitude NUMERIC(9, 4) NOT NULL CHECK (latitude BETWEEN -90 AND 90),
+@@ -28,7 +29,26 @@
+   28   29  │    CONSTRAINT fk_obs_station FOREIGN KEY (station_id)
+   29   30  │        REFERENCES telemetry.stations (id) ON DELETE CASCADE
+   30   31  │);
+   31   32  │
+        33 +│ALTER TABLE telemetry.observations
+        34 +│    ADD COLUMN clear_fraction NUMERIC(5, 4)
+        35 +│        GENERATED ALWAYS AS (
+        36 +│            COALESCE((100.0 - cloud_cover_pct) / 100.0, 0.0)
+        37 +│        ) STORED;
+        38 +│
+   32   39  │CREATE INDEX idx_obs_station_time
+   33   40  │    ON telemetry.observations (station_id, observed_at DESC)
+   34   41  │    WHERE seeing_arcsec IS NOT NULL;
+        42 +│
+        43 +│CREATE INDEX idx_obs_payload_gin
+        44 +│    ON telemetry.observations USING gin (payload);
+        45 +│
+        46 +│CREATE MATERIALIZED VIEW telemetry.daily_station_rollup AS
+        47 +│SELECT
+        48 +│    station_id,
+        49 +│    date_trunc('day', observed_at) AS obs_day,
+        50 +│    COUNT(*) AS total_samples,
+        51 +│    COUNT(*) FILTER (WHERE cloud_cover_pct <= 20) AS clear_samples,
+        52 +│    ROUND(AVG(seeing_arcsec), 3) AS mean_seeing
+        53 +│FROM telemetry.observations
+        54 +│GROUP BY station_id, date_trunc('day', observed_at);
+

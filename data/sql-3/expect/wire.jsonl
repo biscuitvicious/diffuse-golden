@@ -1,0 +1,151 @@
+{"t":"file_header","path":"data/sql/Makefile","status":"modified","oldBytes":135,"newBytes":135,"newLineCount":10,"oldLineCount":10,"hunkCount":1}
+{"t":"hunk_header","oldStart":1,"oldCount":5,"newStart":1,"newCount":5,"rowCount":5}
+{"t":"row","k":"mod","ol":1,"nl":1,"r":[[" ",["STAGE ","ty"],["= ","op"]],["-",["2"]],["+",["3","num"]]]}
+{"t":"row","k":"ctx","ol":2,"nl":2,"r":[[" ",["PYTHON ","ty"],["?= ","op"],["python3"]]]}
+{"t":"row","k":"ctx","ol":3,"nl":3}
+{"t":"row","k":"ctx","ol":4,"nl":4,"r":[[" ",[".PHONY","att"],[": ","pnc"],["verify clean"]]]}
+{"t":"row","k":"ctx","ol":5,"nl":5}
+{"t":"file_footer","path":"data/sql/Makefile","counts":{"adds":0,"dels":0,"mods":1,"movs":0}}
+{"t":"file_header","path":"data/sql/README.md","status":"modified","oldBytes":640,"newBytes":797,"newLineCount":14,"oldLineCount":13,"hunkCount":1}
+{"t":"hunk_header","oldStart":4,"oldCount":10,"newStart":4,"newCount":11,"rowCount":12}
+{"t":"row","k":"ctx","ol":4,"nl":4}
+{"t":"row","k":"ctx","ol":5,"nl":5,"r":[[" ",["##","dlm"],[" "],["Files","dlm",1]]]}
+{"t":"row","k":"ctx","ol":6,"nl":6}
+{"t":"row","k":"ctx","ol":7,"nl":7,"r":[[" ",["- `","dlm"],["schema.sql","cde"],["`","dlm"],[" — Tables, hierarchy self-FK, generated columns, GIN index, and materialized view."]]]}
+{"t":"row","k":"mod","ol":8,"nl":8,"r":[[" ",["- `","dlm"],["queries.sql","cde"],["`","dlm"],[" — Recursive CTE hierarchy, window frames, "],["`","dlm"],["LATERAL","cde"],["`","dlm"],[" JSONB expansion, "]],["+",["`","dlm"],["EXPLAIN ANALYZE","cde"],["`","dlm"],[", "]],[" ",["and "]],["+",["staged CTE "]],[" ",["upsert."]]]}
+{"t":"row","k":"add","nl":9,"r":[["+",["- `","dlm"],["migrations/002_partitioned_rollup.sql","cde"],["`","dlm"],[" — Range-partitioned rollup table and PL/pgSQL validation trigger."]]]}
+{"t":"row","k":"ctx","ol":9,"nl":10,"r":[[" ",["- `","dlm"],["Makefile","cde"],["`","dlm"],[" — Verification ("],["`","dlm"],["make verify","cde"],["`","dlm"],[")."]]]}
+{"t":"row","k":"ctx","ol":10,"nl":11}
+{"t":"row","k":"ctx","ol":11,"nl":12,"r":[[" ",["##","dlm"],[" "],["Current stage","dlm",1]]]}
+{"t":"row","k":"ctx","ol":12,"nl":13}
+{"t":"row","k":"del","ol":13,"r":[["-",["Stage 2 — recursive station tree CTE, sliding window frames, `FILTER` aggregates, and `LATERAL` JSONB spectral band extraction."]]]}
+{"t":"row","k":"add","nl":14,"r":[["+",["Stage 3 — range partitioning, PL/pgSQL "],["`","dlm"],["$$...$$","cde"],["`","dlm"],[" trigger function, transactional savepoint, "],["`","dlm"],["EXPLAIN (ANALYZE, BUFFERS)","cde"],["`","dlm"],[", and staged CTE upsert."]]]}
+{"t":"file_footer","path":"data/sql/README.md","counts":{"adds":2,"dels":1,"mods":1,"movs":0}}
+{"t":"file_header","path":"data/sql/queries.sql","status":"modified","oldBytes":2702,"newBytes":3705,"newLineCount":130,"oldLineCount":99,"hunkCount":3}
+{"t":"hunk_header","oldStart":1,"oldCount":5,"newStart":1,"newCount":5,"rowCount":5}
+{"t":"row","k":"mod","ol":1,"nl":1,"r":[[" ",["-- ","com"]],["-",["Recursive"]],["+",["/* not a block comment: recursive","com"]],[" ",[" hierarchy ","com"]],["-",["traversal with cycle protection "]],[" ",["+ window frames + LATERAL JSONB","com"]],["-",["."]],["+",[" */","com"]]]}
+{"t":"row","k":"ctx","ol":2,"nl":2,"r":[[" ",["WITH RECURSIVE ","kw"],["station_tree "],["AS ","kw"],["(","pnc"]]]}
+{"t":"row","k":"ctx","ol":3,"nl":3,"r":[[" ",["    "],["SELECT","kw"]]]}
+{"t":"row","k":"ctx","ol":4,"nl":4,"r":[[" ",["        s"],[".","pnc"],["id"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":5,"nl":5,"r":[[" ",["        s"],[".","pnc"],["parent_station_id"],[",","pnc"]]]}
+{"t":"hunk_header","oldStart":65,"oldCount":14,"newStart":65,"newCount":45,"rowCount":46}
+{"t":"row","k":"ctx","ol":65,"nl":65,"r":[[" ",["    high_snr_count"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":66,"nl":66,"r":[[" ",["    clean_note"]]]}
+{"t":"row","k":"ctx","ol":67,"nl":67,"r":[[" ",["FROM ","kw"],["windowed"]]]}
+{"t":"row","k":"ctx","ol":68,"nl":68,"r":[[" ",["WHERE ","kw"],["recency_rank "],["<= ","op"],["5","num"]]]}
+{"t":"row","k":"mod","ol":69,"nl":69,"r":[[" ",["ORDER BY","kw"],[" depth "],["ASC","kw"],[",","pnc"],[" rolling_seeing_7 "],["ASC","kw"]],["+",[" "],["NULLS LAST","kw"]]]}
+{"t":"row","k":"del","ol":70,"r":[["-",["LIMIT 50;"]]]}
+{"t":"row","k":"add","nl":70,"r":[["+",["FETCH FIRST ","kw"],["50","num"],[" "],["ROWS ONLY","kw"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":71}
+{"t":"row","k":"add","nl":72,"r":[["+",["-- Diagnostic query for stale calibrations using EXPLAIN (ANALYZE, BUFFERS).","com"]]]}
+{"t":"row","k":"add","nl":73,"r":[["+",["EXPLAIN ","kw"],["(","pnc"],["ANALYZE","kw"],[", ","pnc"],["BUFFERS","kw"],[")","pnc"]]]}
+{"t":"row","k":"add","nl":74,"r":[["+",["SELECT DISTINCT ON ","kw"],["(","pnc"],["o"],[".","pnc"],["station_id"],[")","pnc"]]]}
+{"t":"row","k":"add","nl":75,"r":[["+",["    o"],[".","pnc"],["station_id"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":76,"r":[["+",["    o"],[".","pnc"],["observed_at"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":77,"r":[["+",["    o"],[".","pnc"],["seeing_arcsec"]]]}
+{"t":"row","k":"add","nl":78,"r":[["+",["FROM ","kw"],["telemetry"],[".","pnc"],["observations "],["AS ","kw"],["o"]]]}
+{"t":"row","k":"add","nl":79,"r":[["+",["WHERE ","kw"],["o"],[".","pnc"],["seeing_arcsec "],["> ","op"],["1e-4","num"]]]}
+{"t":"row","k":"add","nl":80,"r":[["+",["  "],["AND ","kw"],["(","pnc"],["o"],[".","pnc"],["elevation_flags "],["& ","op"],["0x1F","num"],[") ","pnc"],["<> ","op"],["0","num"]]]}
+{"t":"row","k":"add","nl":81,"r":[["+",["  "],["AND ","kw"],["COALESCE","fn"],["(","pnc"],["o"],[".","pnc"],["notes"],[", ","pnc"],["''","str"],[") ","pnc"],["SIMILAR TO ","kw"],["'%(cal|drift)%'","str"]]]}
+{"t":"row","k":"add","nl":82,"r":[["+",["EXCEPT","kw"]]]}
+{"t":"row","k":"add","nl":83,"r":[["+",["SELECT","kw"]]]}
+{"t":"row","k":"add","nl":84,"r":[["+",["    a"],[".","pnc"],["station_id"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":85,"r":[["+",["    a"],[".","pnc"],["observed_at"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":86,"r":[["+",["    a"],[".","pnc"],["seeing_arcsec"]]]}
+{"t":"row","k":"add","nl":87,"r":[["+",["FROM ","kw"],["telemetry"],[".","pnc"],["observations_archive "],["AS ","kw"],["a"]]]}
+{"t":"row","k":"add","nl":88,"r":[["+",["ORDER BY ","kw"],["station_id"],[", ","pnc"],["observed_at "],["DESC NULLS LAST","kw"]]]}
+{"t":"row","k":"add","nl":89,"r":[["+",["FETCH FIRST ","kw"],["25","num"],[" "],["ROWS ONLY","kw"],[";","pnc"]]]}
+{"t":"row","k":"ctx","ol":71,"nl":90}
+{"t":"row","k":"ctx","ol":72,"nl":91,"r":[[" ",["/*","com"]]]}
+{"t":"row","k":"mod","ol":73,"nl":92,"r":[[" ",[" "],["* ","com"]],["-",["Parameterized"]],["+",["Staged CTE","com"]],[" ",[" upsert ","com"]],["+",["pipeline ","com"]],[" ",["handling single-quoted apostrophes ('O''Brien Dome').","com"]]]}
+{"t":"row","k":"add","nl":93,"r":[["+",[" "],["* Multiple incoming rows are deduplicated before hitting the target table.","com"]]]}
+{"t":"row","k":"ctx","ol":74,"nl":94,"r":[[" ",[" "],["*/","com"]]]}
+{"t":"row","k":"add","nl":95,"r":[["+",["WITH ","kw"],["staged "],["AS ","kw"],["(","pnc"]]]}
+{"t":"row","k":"add","nl":96,"r":[["+",["    "],["SELECT","kw"]]]}
+{"t":"row","k":"add","nl":97,"r":[["+",["        "],["$1","ty"],["::","op"],["uuid ","ty"],["AS ","kw"],["id"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":98,"r":[["+",["        "],["'obrien-north'","str"],["::","op"],["varchar","ty"],["(","pnc"],["64","num"],[") ","pnc"],["AS ","kw"],["\"station_code\""],[",","pnc"]]]}
+{"t":"row","k":"add","nl":99,"r":[["+",["        "],["'O''Brien Dome'","str"],["::","op"],["text ","ty"],["AS ","kw"],["display_name"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":100,"r":[["+",["        "],[":region","ty"],["::","op"],["varchar","ty"],["(","pnc"],["32","num"],[") ","pnc"],["AS ","kw"],["region"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":101,"r":[["+",["        "],["-","op"],["32.3801","num"],["::","op"],["numeric","ty"],["(","pnc"],["9","num"],[", ","pnc"],["4","num"],[") ","pnc"],["AS ","kw"],["latitude"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":102,"r":[["+",["        "],["20.8106","num"],["::","op"],["numeric","ty"],["(","pnc"],["9","num"],[", ","pnc"],["4","num"],[") ","pnc"],["AS ","kw"],["longitude"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":103,"r":[["+",["        "],["1798","num"],["::","op"],["integer ","ty"],["AS ","kw"],["elevation_m"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":104,"r":[["+",["        "],["TRUE","lit"],[" "],["AS ","kw"],["active"]]]}
+{"t":"row","k":"add","nl":105,"r":[["+",[")","pnc"]]]}
+{"t":"row","k":"ctx","ol":75,"nl":106,"r":[[" ",["INSERT INTO ","kw"],["telemetry"],[".","pnc"],["stations "],["(","pnc"]]]}
+{"t":"row","k":"ctx","ol":76,"nl":107,"r":[[" ",["    id"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":77,"nl":108,"r":[[" ",["    \"station_code\""],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":78,"nl":109,"r":[[" ",["    display_name"],[",","pnc"]]]}
+{"t":"hunk_header","oldStart":81,"oldCount":18,"newStart":112,"newCount":18,"rowCount":26}
+{"t":"row","k":"ctx","ol":81,"nl":112,"r":[[" ",["    longitude"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":82,"nl":113,"r":[[" ",["    elevation_m"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":83,"nl":114,"r":[[" ",["    active"]]]}
+{"t":"row","k":"ctx","ol":84,"nl":115,"r":[[" ",[")","pnc"]]]}
+{"t":"row","k":"del","ol":85,"r":[["-",["VALUES ("]]]}
+{"t":"row","k":"add","nl":116,"r":[["+",["SELECT","kw"]]]}
+{"t":"row","k":"mod","ol":86,"nl":117,"r":[[" ",["    "]],["-",["$1"]],["+",["id"]],[" ",[",","pnc"]]]}
+{"t":"row","k":"del","ol":87,"r":[["-",["    'obrien-north',"]]]}
+{"t":"row","k":"del","ol":88,"r":[["-",["    'O''Brien Dome',"]]]}
+{"t":"row","k":"add","nl":118,"r":[["+",["    \"station_code\""],[",","pnc"]]]}
+{"t":"row","k":"add","nl":119,"r":[["+",["    display_name"],[",","pnc"]]]}
+{"t":"row","k":"mod","ol":89,"nl":120,"r":[[" ",["    "]],["-",[":"]],[" ",["region"],[",","pnc"]]]}
+{"t":"row","k":"del","ol":90,"r":[["-",["    -32.3801,"]]]}
+{"t":"row","k":"del","ol":91,"r":[["-",["    20.8106,"]]]}
+{"t":"row","k":"del","ol":92,"r":[["-",["    1798,"]]]}
+{"t":"row","k":"del","ol":93,"r":[["-",["    TRUE"]]]}
+{"t":"row","k":"del","ol":94,"r":[["-",[")"]]]}
+{"t":"row","k":"add","nl":121,"r":[["+",["    latitude"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":122,"r":[["+",["    longitude"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":123,"r":[["+",["    elevation_m"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":124,"r":[["+",["    active"]]]}
+{"t":"row","k":"add","nl":125,"r":[["+",["FROM ","kw"],["staged"]]]}
+{"t":"row","k":"ctx","ol":95,"nl":126,"r":[[" ",["ON CONFLICT ","kw"],["(","pnc"],["\"station_code\""],[") ","pnc"],["DO UPDATE SET","kw"]]]}
+{"t":"row","k":"ctx","ol":96,"nl":127,"r":[[" ",["    display_name "],["= ","op"],["EXCLUDED"],[".","pnc"],["display_name"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":97,"nl":128,"r":[[" ",["    elevation_m "],["= ","op"],["EXCLUDED"],[".","pnc"],["elevation_m"],[",","pnc"]]]}
+{"t":"row","k":"ctx","ol":98,"nl":129,"r":[[" ",["    active "],["= ","op"],["TRUE","lit"]]]}
+{"t":"file_footer","path":"data/sql/queries.sql","counts":{"adds":40,"dels":9,"mods":5,"movs":0}}
+{"t":"file_header","path":"data/sql/migrations/002_partitioned_rollup.sql","status":"added","newBytes":1259,"newLineCount":43,"oldLineCount":0,"hunkCount":1}
+{"t":"hunk_header","oldStart":1,"oldCount":0,"newStart":1,"newCount":43,"rowCount":43}
+{"t":"row","k":"add","nl":1,"r":[["+",["/*","com"]]]}
+{"t":"row","k":"add","nl":2,"r":[["+",[" "],["* Migration 002: range-partitioned observation rollup and PL/pgSQL guard trigger.","com"]]]}
+{"t":"row","k":"add","nl":3,"r":[["+",[" "],["*/","com"]]]}
+{"t":"row","k":"add","nl":4,"r":[["+",["BEGIN","kw"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":5}
+{"t":"row","k":"add","nl":6,"r":[["+",["SAVEPOINT ","kw"],["before_partitioned_rollup"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":7}
+{"t":"row","k":"add","nl":8,"r":[["+",["CREATE TABLE ","kw"],["telemetry"],[".","pnc"],["observations_archive "],["(","pnc"]]]}
+{"t":"row","k":"add","nl":9,"r":[["+",["    id "],["BIGINT ","ty"],["NOT ","kw"],["NULL","lit"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":10,"r":[["+",["    station_id "],["UUID ","ty"],["NOT ","kw"],["NULL","lit"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":11,"r":[["+",["    observed_at "],["TIMESTAMPTZ ","ty"],["NOT ","kw"],["NULL","lit"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":12,"r":[["+",["    seeing_arcsec "],["NUMERIC","ty"],["(","pnc"],["6","num"],[", ","pnc"],["3","num"],["),","pnc"]]]}
+{"t":"row","k":"add","nl":13,"r":[["+",["    payload "],["JSONB ","ty"],["NOT ","kw"],["NULL","lit"],[" "],["DEFAULT ","kw"],["'{}'","str"],["::","op"],["jsonb","ty"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":14,"r":[["+",["    "],["PRIMARY KEY ","kw"],["(","pnc"],["id"],[", ","pnc"],["observed_at"],[")","pnc"]]]}
+{"t":"row","k":"add","nl":15,"r":[["+",[") ","pnc"],["PARTITION BY RANGE ","kw"],["(","pnc"],["observed_at"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":16}
+{"t":"row","k":"add","nl":17,"r":[["+",["CREATE TABLE ","kw"],["telemetry"],[".","pnc"],["observations_archive_2027_q1"]]]}
+{"t":"row","k":"add","nl":18,"r":[["+",["    "],["PARTITION OF ","kw"],["telemetry"],[".","pnc"],["observations_archive"]]]}
+{"t":"row","k":"add","nl":19,"r":[["+",["    "],["FOR VALUES FROM ","kw"],["(","pnc"],["'2027-01-01T00:00:00Z'","str"],[") ","pnc"],["TO ","kw"],["(","pnc"],["'2027-04-01T00:00:00Z'","str"],[");","pnc"]]]}
+{"t":"row","k":"add","nl":20}
+{"t":"row","k":"add","nl":21,"r":[["+",["CREATE OR REPLACE FUNCTION ","kw"],["telemetry"],[".","pnc"],["validate_observation","fn"],["()","pnc"]]]}
+{"t":"row","k":"add","nl":22,"r":[["+",["RETURNS TRIGGER","kw"]]]}
+{"t":"row","k":"add","nl":23,"r":[["+",["LANGUAGE ","kw"],["plpgsql"]]]}
+{"t":"row","k":"add","nl":24,"r":[["+",["AS ","kw"],["$$","pnc"]]]}
+{"t":"row","k":"add","nl":25,"r":[["+",["DECLARE","kw"]]]}
+{"t":"row","k":"add","nl":26,"r":[["+",["    max_allowed "],["CONSTANT ","kw"],["NUMERIC ","ty"],[":= ","op"],["20.0","num"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":27,"r":[["+",["BEGIN","kw"]]]}
+{"t":"row","k":"add","nl":28,"r":[["+",["    "],["IF ","kw"],["NEW"],[".","pnc"],["seeing_arcsec "],["IS NOT ","kw"],["NULL","lit"],[" "],["AND ","kw"],["NEW"],[".","pnc"],["seeing_arcsec "],["> ","op"],["max_allowed "],["THEN","kw"]]]}
+{"t":"row","k":"add","nl":29,"r":[["+",["        "],["RAISE EXCEPTION ","kw"],["'Unrealistic seeing value: % for station %'","str"],[",","pnc"]]]}
+{"t":"row","k":"add","nl":30,"r":[["+",["            NEW"],[".","pnc"],["seeing_arcsec"],[", ","pnc"],["NEW"],[".","pnc"],["station_id"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":31,"r":[["+",["    "],["END IF","kw"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":32,"r":[["+",["    "],["RETURN ","kw"],["NEW"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":33,"r":[["+",["END","kw"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":34,"r":[["+",["$$;","pnc"]]]}
+{"t":"row","k":"add","nl":35}
+{"t":"row","k":"add","nl":36,"r":[["+",["DROP TRIGGER IF EXISTS ","kw"],["trg_validate_observation "],["ON ","kw"],["telemetry"],[".","pnc"],["observations"],[";","pnc"]]]}
+{"t":"row","k":"add","nl":37,"r":[["+",["CREATE TRIGGER ","kw"],["trg_validate_observation"]]]}
+{"t":"row","k":"add","nl":38,"r":[["+",["    "],["BEFORE INSERT OR UPDATE OF ","kw"],["seeing_arcsec"]]]}
+{"t":"row","k":"add","nl":39,"r":[["+",["    "],["ON ","kw"],["telemetry"],[".","pnc"],["observations"]]]}
+{"t":"row","k":"add","nl":40,"r":[["+",["    "],["FOR EACH ROW","kw"]]]}
+{"t":"row","k":"add","nl":41,"r":[["+",["    "],["EXECUTE FUNCTION ","kw"],["telemetry"],[".","pnc"],["validate_observation","fn"],["();","pnc"]]]}
+{"t":"row","k":"add","nl":42}
+{"t":"row","k":"add","nl":43,"r":[["+",["COMMIT","kw"],[";","pnc"]]]}
+{"t":"file_footer","path":"data/sql/migrations/002_partitioned_rollup.sql","counts":{"adds":43,"dels":0,"mods":0,"movs":0}}
