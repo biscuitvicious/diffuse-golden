@@ -1,0 +1,28 @@
+// Theme map generation and dial tick loop
+$active-theme: "light" !global;
+
+$themes: (
+  light: #f8f5ef,
+  dark: #0f172a,
+  dusk: #1f1635,
+);
+
+@each $name, $bg in $themes {
+  [data-theme="#{$name}"] {
+    --canvas: #{$bg};
+    @if $name == dark {
+      --ink: #f1f5f9;
+    } @else if $name == dusk {
+      --ink: #fef3c7;
+    } @else {
+      --ink: #1e293b;
+    }
+  }
+}
+
+// Generate 7 degree tick marks around the solar arc
+@for $i from 0 through 6 {
+  .dial__tick--#{$i} {
+    transform: rotate(calc(#{$i} * 30deg));
+  }
+}

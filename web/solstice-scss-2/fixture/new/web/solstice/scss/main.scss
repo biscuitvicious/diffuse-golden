@@ -1,0 +1,50 @@
+// Solstice Solar Clock — Stage 2 modular SCSS entry
+@forward "tokens" with ($gap: 1.25rem);
+@use "tokens" as t;
+@use "mixins" as m;
+
+body {
+  margin: 0;
+  padding: t.$gap * 2;
+  background-color: t.$canvas;
+  color: t.$ink;
+  background-image: url(https://example.com/grid.svg); // URL must stay non-comment
+}
+
+.shell {
+  max-width: 56rem;
+  margin: 0 auto;
+  @include m.clearfix;
+}
+
+.dial {
+  @include m.card(t.$surface, m.rem(20));
+  @include m.focus-ring(false);
+
+  &:hover {
+    border-color: t.$sun-amber;
+  }
+
+  &--active {
+    box-shadow: 0 0 0 2px t.$sun-gold;
+  }
+
+  &__ring {
+    width: m.rem(160);
+    height: m.rem(160);
+    border-radius: 50%;
+    border: 2px solid t.$ink;
+  }
+
+  &__arc {
+    border-top: 3px solid t.$sun-gold;
+  }
+}
+
+.station-list {
+  list-style: none;
+  margin: t.$gap 0 0;
+  padding: 0;
+  display: grid;
+  gap: t.$gap * 0.5;
+}

@@ -1,0 +1,64 @@
+// Legacy Less theme for Solstice Solar Clock
+@prefix: solstice;
+@name: light;
+@sun-gold: #f59e0b;
+@sun-amber: #b45309;
+@canvas: #f8f5ef;
+@surface: #ffffff;
+@ink: #1e293b;
+@canvas-dark: #0f172a; // Dark surface token
+@ink-dark: #f1f5f9;
+@accent-dusk: #fb923c;
+@gap: 1rem;
+
+.card-surface(@bg: @surface; @pad: @gap) {
+  background-color: @bg;
+  padding: @pad;
+  border-radius: 0.5rem;
+}
+
+.@{prefix}-legacy {
+  background-color: @canvas;
+  color: @ink;
+  padding: @gap * 1.5;
+
+  a {
+    color: @sun-amber;
+
+    &:hover {
+      color: @sun-gold;
+    }
+
+    &:focus-visible {
+      outline: 2px solid @sun-amber;
+    }
+  }
+}
+
+.@{prefix}-dial {
+  .card-surface(@surface; 1.25rem);
+}
+
+.theme-@{name} {
+  color: @ink;
+}
+
+@media (min-width: 48rem) {
+  .@{prefix}-legacy {
+    padding: @gap * 2;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .@{prefix}-legacy {
+    background-color: @canvas-dark; // Automatic dark mode
+    color: @ink-dark;
+  }
+}
+
+@media print {
+  .@{prefix}-legacy {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+}

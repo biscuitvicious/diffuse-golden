@@ -1,0 +1,185 @@
+=== web/solstice/scss/Makefile ===
+@@ -1,5 +1,5 @@
+    1    1 ~│STAGE = [-1][+2]
+    2    2  │PYTHON ?= python3
+    3    3  │
+    4    4  │.PHONY: verify clean
+    5    5  │
+
+=== web/solstice/scss/README.md ===
+@@ -4,11 +4,13 @@
+    4    4  │
+    5    5  │## Files
+    6    6  │
+    7    7  │- `index.html` — Minimal Solstice Solar Clock DOM skeleton.
+         8 +│- `_tokens.scss` — Shared SCSS palette and spacing variables (`!default`).
+         9 +│- `_mixins.scss` — SCSS functions (`rem`) and mixins (`clearfix`, `card`, `focus-ring`).
+    8   10 ~│- `main.scss` — [-Primary][+Entry] SCSS stylesheet [-(variables, `//` comments, `&` nesting, URL literals)][+using `@forward`, `@use`, and `@include`].
+    9   11  │- `legacy-theme.less` — Companion Less stylesheet (`@var` variables, `//` comments, `&` nesting).
+   10   12  │- `Makefile` — Verification (`make verify`).
+   11   13  │
+   12   14  │## Current stage
+   13   15  │
+   14      -│Stage 1 — baseline SCSS and Less stylesheets with variables, line comments, and nested `&` selectors.
+        16 +│Stage 2 — modular `@use`/`@forward` split, SCSS mixins/functions/`@if`, and Less `@{...}` interpolation.
+
+=== web/solstice/scss/legacy-theme.less ===
+@@ -1,12 +1,21 @@
+    1    1  │// Legacy Less theme for Solstice Solar Clock
+         2 +│@prefix: solstice;
+         3 +│@name: light;
+    2    4  │@sun-gold: #f59e0b;
+    3    5  │@sun-amber: #b45309;
+    4    6  │@canvas: #f8f5ef;
+         7 +│@surface: #ffffff;
+    5    8  │@ink: #1e293b;
+    6    9  │@gap: 1rem;
+        10 +│
+        11 +│.card-surface(@bg: @surface; @pad: @gap) {
+        12 +│  background-color: @bg;
+        13 +│  padding: @pad;
+        14 +│  border-radius: 0.5rem;
+        15 +│}
+    7   16  │
+    8   17 ~│.[-solstice][+@{prefix}]-legacy {
+    9   18  │  background-color: @canvas;
+   10   19  │  color: @ink;
+   11   20  │  padding: @gap * 1.5;
+   12   21  │
+@@ -21,4 +30,18 @@
+   21   30  │      outline: 2px solid @sun-amber;
+   22   31  │    }
+   23   32  │  }
+   24   33  │}
+        34 +│
+        35 +│.@{prefix}-dial {
+        36 +│  .card-surface(@surface; 1.25rem);
+        37 +│}
+        38 +│
+        39 +│.theme-@{name} {
+        40 +│  color: @ink;
+        41 +│}
+        42 +│
+        43 +│@media (min-width: 48rem) {
+        44 +│  .@{prefix}-legacy {
+        45 +│    padding: @gap * 2;
+        46 +│  }
+        47 +│}
+
+=== web/solstice/scss/main.scss ===
+@@ -1,54 +1,50 @@
+    1    1 ~│// Solstice Solar Clock — Stage [-1 SCSS baseline][+2 modular SCSS entry]
+    2      -│$sun-gold: #f59e0b !default;
+    3      -│$sun-amber: #b45309 !default;
+    4      -│$canvas: #f8f5ef !default;
+    5      -│$surface: #ffffff !default;
+    6      -│$ink: #1e293b !default;
+    7      -│$gap: 1rem !default;
+         2 +│@forward "tokens" with ($gap: 1.25rem);
+         3 +│@use "tokens" as t;
+         4 +│@use "mixins" as m;
+    8    5  │
+    9    6  │body {
+   10    7  │  margin: 0;
+   11    8 ~│  padding: [+t.]$gap * 2;
+   12    9 ~│  background-color: [+t.]$canvas;
+   13   10 ~│  color: [+t.]$ink;
+   14   11  │  background-image: url(https://example.com/grid.svg); // URL must stay non-comment
+   15   12  │}
+   16   13  │
+   17   14  │.shell {
+   18   15  │  max-width: 56rem;
+   19   16  │  margin: 0 auto;
+        17 +│  @include m.clearfix;
+   20   18  │}
+   21   19  │
+   22   20  │.dial {
+   23      -│  background-color: $surface;
+   24      -│  border: 1px solid #cbd5e1;
+   25      -│  border-radius: 0.5rem;
+   26      -│  padding: $gap;
+        21 +│  @include m.card(t.$surface, m.rem(20));
+        22 +│  @include m.focus-ring(false);
+   27   23  │
+   28   24  │  &:hover {
+   29   25 ~│    border-color: [+t.]$sun-amber;
+   30   26  │  }
+   31   27  │
+   32   28  │  &--active {
+   33   29 ~│    box-shadow: 0 0 0 2px [+t.]$sun-gold;
+   34   30  │  }
+   35   31  │
+   36   32  │  &__ring {
+   37   33 ~│    width: [-10][+m.]rem[+(160)];
+   38   34 ~│    height: [-10][+m.]rem[+(160)];
+   39   35  │    border-radius: 50%;
+   40   36 ~│    border: 2px solid [+t.]$ink;
+   41   37  │  }
+   42   38  │
+   43   39  │  &__arc {
+   44   40 ~│    border-top: 3px solid [+t.]$sun-gold;
+   45   41  │  }
+   46   42  │}
+   47   43  │
+   48   44  │.station-list {
+   49   45  │  list-style: none;
+   50   46 ~│  margin: [+t.]$gap 0 0;
+   51   47  │  padding: 0;
+   52   48  │  display: grid;
+   53   49 ~│  gap: [+t.]$gap * 0.5;
+   54   50  │}
+
+=== web/solstice/scss/_mixins.scss ===
+@@ -1,0 +1,32 @@
+         1 +│// Reusable SCSS functions and mixins for Solstice
+         2 +│@use "tokens" as t;
+         3 +│
+         4 +│@function rem($px) {
+         5 +│  @return ($px / 16) * 1rem;
+         6 +│}
+         7 +│
+         8 +│@mixin clearfix {
+         9 +│  &::after {
+        10 +│    content: "";
+        11 +│    display: table;
+        12 +│    clear: both;
+        13 +│  }
+        14 +│}
+        15 +│
+        16 +│@mixin card($bg: t.$surface, $pad: t.$gap) {
+        17 +│  background-color: $bg;
+        18 +│  border: 1px solid t.$border;
+        19 +│  border-radius: t.$radius;
+        20 +│  padding: $pad;
+        21 +│}
+        22 +│
+        23 +│@mixin focus-ring($dark: false) {
+        24 +│  &:focus-visible {
+        25 +│    @if $dark == true {
+        26 +│      outline: 2px solid t.$sun-gold;
+        27 +│    } @else {
+        28 +│      outline: 2px solid t.$sun-amber;
+        29 +│    }
+        30 +│    outline-offset: 2px;
+        31 +│  }
+        32 +│}
+
+=== web/solstice/scss/_tokens.scss ===
+@@ -1,0 +1,16 @@
+         1 +│/*
+         2 +│ * Solstice design tokens (SCSS module).
+         3 +│ * Override defaults via `@forward "tokens" with (...)` or `@use ... with (...)`.
+         4 +│ */
+         5 +│
+         6 +│// Palette
+         7 +│$sun-gold: #f59e0b !default;
+         8 +│$sun-amber: #b45309 !default;
+         9 +│$canvas: #f8f5ef !default;
+        10 +│$surface: #ffffff !default;
+        11 +│$ink: #1e293b !default;
+        12 +│$border: #cbd5e1 !default;
+        13 +│
+        14 +│// Spacing scale
+        15 +│$gap: 1rem !default;
+        16 +│$radius: 0.5rem !default;
+

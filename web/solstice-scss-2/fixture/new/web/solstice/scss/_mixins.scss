@@ -1,0 +1,32 @@
+// Reusable SCSS functions and mixins for Solstice
+@use "tokens" as t;
+
+@function rem($px) {
+  @return ($px / 16) * 1rem;
+}
+
+@mixin clearfix {
+  &::after {
+    content: "";
+    display: table;
+    clear: both;
+  }
+}
+
+@mixin card($bg: t.$surface, $pad: t.$gap) {
+  background-color: $bg;
+  border: 1px solid t.$border;
+  border-radius: t.$radius;
+  padding: $pad;
+}
+
+@mixin focus-ring($dark: false) {
+  &:focus-visible {
+    @if $dark == true {
+      outline: 2px solid t.$sun-gold;
+    } @else {
+      outline: 2px solid t.$sun-amber;
+    }
+    outline-offset: 2px;
+  }
+}
