@@ -1,0 +1,71 @@
+@page
+@model SolsticeRazor.Pages.IndexModel
+@inject SolsticeRazor.Services.IAlmanacService Almanac
+@{
+    var title = Almanac.SummaryTitle();
+    var activeBand = Model.Band ?? "all";
+}
+@*
+    Solstice observatory Razor Pages view.
+    Demonstrates control flow, switch blocks, and attribute transitions.
+*@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@title</title>
+    <style>
+        .badge { padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.85rem; }
+        .badge.day { background: #fef3c7; color: #92400e; }
+        .badge.night { background: #1e293b; color: #e2e8f0; }
+        .filters a { margin-right: 0.75rem; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>@title</h1>
+        <nav class="filters">
+            <a asp-page="/Index" asp-route-band="">All</a>
+            <a asp-page="/Index" asp-route-band="day">Day</a>
+            <a asp-page="/Index" asp-route-band="civil">Civil</a>
+            <a asp-page="/Index" asp-route-band="night">Night</a>
+        </nav>
+        @if (Model.Stations.Count == 0)
+        {
+            @: No stations match filter "@activeBand".
+        } else if (activeBand == "all")
+        {
+            <p>Showing all @Model.Stations.Count observatory stations.</p>
+        } else
+        {
+            <p>Filtered to band <strong>@activeBand</strong>.</p>
+        }
+        <ul>
+            @foreach (var station in Model.Stations)
+            {
+                <li class="station" data-lat="@station.Latitude.ToString("F2")">
+                    <span>@station.Name (@(station.ElevationDeg.ToString("F1"))&deg;)</span>
+                    <span class="badge @(station.IsDaylight ? "day" : "night")">
+                        @switch (station.Band)
+                        {
+                            case "high":
+                                @: High Sun
+                                break;
+                            case "day":
+                                @: Daylight
+                                break;
+                            case "civil":
+                                @: Civil Twilight
+                                break;
+                            default:
+                                @: Night
+                                break;
+                        }
+                    </span>
+                </li>
+            }
+        </ul>
+        <footer>Contact: ops@@solstice.example</footer>
+    </main>
+</body>
+</html>

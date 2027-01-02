@@ -1,0 +1,185 @@
+=== web/solstice/razor/Components/SolarDial.razor ===
+@@ -1,12 +1,16 @@
+    1    1  │@using Microsoft.AspNetCore.Components
+    2    2  │@using Microsoft.AspNetCore.Components.Web
+         3 +│@using static Microsoft.AspNetCore.Components.Web.RenderMode
+    3    4  │@using SolsticeRazor.Models
+         5 +│@rendermode InteractiveServer
+         6 +│@attribute [StreamRendering]
+    4    7  │
+    5    8 ~│<section class="solar-panel[+ @(DarkTheme ? "theme-dark" : "theme-light")]">
+    6    9  │    <div class="controls">
+    7   10  │        <input type="text" placeholder="Filter stations" @bind="Query" @bind:event="oninput" />
+    8   11  │        <button type="button" @onclick="CycleBand">Band: @SelectedBand</button>
+        12 +│        <button type="button" @onclick="() => ToggleTheme()">Theme</button>
+    9   13  │    </div>
+   10   14  │    <figure class="solar-dial">
+   11   15  │        <svg viewBox="0 0 120 120" width="120" height="120">
+   12   16  │            <circle cx="60" cy="60" r="50" fill="none" stroke="#334155" stroke-width="2" />
+@@ -20,8 +24,9 @@
+   20   24  │                @station.Name &mdash; @(station.ElevationDeg.ToString("F1"))&deg;
+   21   25  │            </li>
+   22   26  │        }
+   23   27  │    </ul>
+        28 +│    <pre class="export">@ExportJson()</pre>
+   24   29  │</section>
+   25   30  │
+   26   31  │@code {
+   27   32  │    private static readonly string[] Bands = ["all", "day", "civil", "night"];
+@@ -34,8 +39,9 @@
+   34   39  │    public IReadOnlyList<Station> Stations { get; set; } = [];
+   35   40  │
+   36   41  │    private string Query { get; set; } = "";
+   37   42  │    private int _bandIdx;
+        43 +│    private bool DarkTheme { get; set; }
+   38   44  │    private string SelectedBand => Bands[_bandIdx];
+   39   45  │
+   40   46  │    private IEnumerable<Station> FilteredStations =>
+   41   47  │        Stations.Where(s =>
+@@ -43,6 +49,20 @@
+   43   49  │            (string.IsNullOrWhiteSpace(Query) || s.Name.Contains(Query, StringComparison.OrdinalIgnoreCase)));
+   44   50  │
+   45   51  │    private void CycleBand() => _bandIdx = (_bandIdx + 1) % Bands.Length;
+   46   52  │
+        53 +│    private void ToggleTheme() => DarkTheme = !DarkTheme;
+        54 +│
+   47   55  │    private string FormatCaption() => $"{Caption} [{SelectedBand}]";
+        56 +│
+        57 +│    private string ExportJson()
+        58 +│    {
+        59 +│        var count = FilteredStations.Count();
+        60 +│        return $$"""
+        61 +│        {
+        62 +│          "band": "{{SelectedBand}}",
+        63 +│          "count": {{count}},
+        64 +│          "dark": {{(DarkTheme ? "true" : "false")}}
+        65 +│        }
+        66 +│        """;
+        67 +│    }
+   48   68  │}
+
+=== web/solstice/razor/Makefile ===
+@@ -1,5 +1,5 @@
+    1    1 ~│STAGE = [-2][+3]
+    2    2  │PYTHON ?= python3
+    3    3  │
+    4    4  │.PHONY: verify build clean
+    5    5  │
+
+=== web/solstice/razor/Pages/Index.cshtml ===
+@@ -1,71 +1,89 @@
+    1    1  │@page
+    2    2  │@model SolsticeRazor.Pages.IndexModel
+    3    3  │@inject SolsticeRazor.Services.IAlmanacService Almanac
+    4    4  │@{
+         5 +│    Layout = "_Layout";
+    5    6  │    var title = Almanac.SummaryTitle();
+         7 +│    ViewData["Title"] = title;
+    6    8  │    var activeBand = Model.Band ?? "all";
+    7    9  │}
+    8   10  │@*
+    9   11  │    Solstice observatory Razor Pages view.
+   10   12 ~│    Demonstrates control flow, switch blocks, [-and attribute transitions][+functions, sections, and JSON-LD].
+   11   13  │*@
+   12      -│<!DOCTYPE html>
+   13      -│<html lang="en">
+   14      -│<head>
+   15      -│    <meta charset="utf-8" />
+   16      -│    <title>@title</title>
+        14 +│@section Styles {
+   17   15  │    <style>
+   18   16  │        .badge { padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.85rem; }
+   19   17  │        .badge.day { background: #fef3c7; color: #92400e; }
+   20   18  │        .badge.night { background: #1e293b; color: #e2e8f0; }
+   21   19  │        .filters a { margin-right: 0.75rem; }
+        20 +│        @@media print {
+        21 +│            .filters { display: none; }
+        22 +│            .badge { border: 1px solid #334155; }
+        23 +│        }
+   22   24  │    </style>
+   23      -│</head>
+   24      -│<body>
+        25 +│}
+   25   26  │[-    ]<main>
+   26   27  │[-    ]    <h1>@title</h1>
+   27   28  │[-    ]    <nav class="filters">
+   28   29  │[-    ]        <a asp-page="/Index" asp-route-band="">All</a>
+   29   30  │[-    ]        <a asp-page="/Index" asp-route-band="day">Day</a>
+   30   31  │[-    ]        <a asp-page="/Index" asp-route-band="civil">Civil</a>
+   31   32  │[-    ]        <a asp-page="/Index" asp-route-band="night">Night</a>
+   32   33  │[-    ]    </nav>
+   33   34  │[-    ]    @if (Model.Stations.Count == 0)
+   34   35  │[-    ]    {
+   35   36  │[-    ]        @: No stations match filter "@activeBand".
+   36   37  │[-    ]    } else if (activeBand == "all")
+   37   38  │[-    ]    {
+   38   39  │[-    ]        <p>Showing all @Model.Stations.Count observatory stations.</p>
+   39   40  │[-    ]    } else
+   40   41  │[-    ]    {
+   41   42  │[-    ]        <p>Filtered to band <strong>@activeBand</strong>.</p>
+   42   43  │[-    ]    }
+   43   44  │[-    ]    <ul>
+   44   45  │[-    ]        @foreach (var station in Model.Stations)
+   45   46  │[-    ]        {
+   46   47  │[-    ]            <li class="station" data-lat="@station.Latitude.ToString("F2")">
+   47   48 ~│[-    ]                <span>@station.Name (@([+FormatDeg(]station.ElevationDeg[-.ToString("F1")][+)])[-&deg;])</span>
+   48   49  │[-    ]                <span class="badge @(station.IsDaylight ? "day" : "night")">
+   49   50  │[-    ]                    @switch (station.Band)
+   50   51  │[-    ]                    {
+   51   52  │[-    ]                        case "high":
+   52   53  │[-    ]                            @: High Sun
+   53   54  │[-    ]                            break;
+   54   55  │[-    ]                        case "day":
+   55   56  │[-    ]                            @: Daylight
+   56   57  │[-    ]                            break;
+   57   58  │[-    ]                        case "civil":
+   58   59  │[-    ]                            @: Civil Twilight
+   59   60  │[-    ]                            break;
+   60   61  │[-    ]                        default:
+   61   62  │[-    ]                            @: Night
+   62   63  │[-    ]                            break;
+   63   64  │[-    ]                    }
+   64   65  │[-    ]                </span>
+   65   66  │[-    ]            </li>
+   66   67  │[-    ]        }
+   67   68  │[-    ]    </ul>
+   68   69  │[-    ]    <footer>Contact: ops@@solstice.example</footer>
+   69   70  │[-    ]</main>
+   70      -│</body>
+   71      -│</html>
+        71 +│
+        72 +│@functions {
+        73 +│    private static string FormatDeg(double deg) => $"{deg:F1}°";
+        74 +│}
+        75 +│
+        76 +│@section Scripts {
+        77 +│    <script type="application/ld+json">
+        78 +│        {
+        79 +│            "@@context": "https://schema.org",
+        80 +│            "@@type": "Dataset",
+        81 +│            "name": "Solstice Solar Almanac",
+        82 +│            "variableMeasured": "Solar Elevation"
+        83 +│        }
+        84 +│    </script>
+        85 +│    <script>
+        86 +│        const rows = document.querySelectorAll(".station");
+        87 +│        document.documentElement.dataset.stationCount = String(rows.length);
+        88 +│    </script>
+        89 +│}
+
+=== web/solstice/razor/Pages/Shared/_Layout.cshtml ===
+@@ -0,0 +1,13 @@
+         1 +│<!DOCTYPE html>
+         2 +│<html lang="en">
+         3 +│<head>
+         4 +│    <meta charset="utf-8" />
+         5 +│    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+         6 +│    <title>@ViewData["Title"] - Solstice</title>
+         7 +│    @await RenderSectionAsync("Styles", required: false)
+         8 +│</head>
+         9 +│<body>
+        10 +│    @RenderBody()
+        11 +│    @await RenderSectionAsync("Scripts", required: false)
+        12 +│</body>
+        13 +│</html>
+
