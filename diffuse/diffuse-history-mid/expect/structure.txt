@@ -3273,7 +3273,7 @@
    28   28  │| `opt-2-cache-markdown-regex` | ✅ | ✅ | perf commit captured as fixture |
    29   29  │| `opt-3-cache-lang-profile` | ✅ | ✅ | perf commit captured as fixture |
    30   30  │| `opt-4-manual-scanner-prefilter` | ✅ | ✅ | perf commit captured as fixture |
-   31   31 ~│| `diffuse-history-mid` | ✅ [+(`--ignored`) ]| ❌ | huge [-(]wire-only[-; too slow for the TS render walk][+ stress test (`cargo test -- --ignored`]) |
+   31   31 ~│| `diffuse-history-mid` | ✅ [+(`--ignored`) ]| ❌ | huge [-(]wire-only[-; too slow for the TS render walk)][+ stress test (`cargo test -- --ignored`)] |
         32 +│| `untracked-files` | ✅ | ✅ | untracked additions & status representation |
    32   33  │
    33      -│The rendered walk (`extension/pi/test/golden.test.ts`) covers the same
@@ -5955,7 +5955,7 @@
    32   34  │            let new_num = new_line.and_then(LineNum::new).unwrap_or(LineNum::MIN);
    33   35  │            Row::Ctx(CtxLine::new(old_num, new_num, text))
    34   36  │        }
-   35   37 ~│        [-RowKind::Sep | ]RowKind::File [+| RowKind::Sep ]=> Row::[-Sep][+Ctx]([+CtxLine::new(LineNum::MIN, LineNum::MIN, ]text[-.to_string(])),
+   35   37 ~│        [-RowKind::Sep | ]RowKind::File [+| RowKind::Sep ]=> Row::[-Sep][+Ctx]([+CtxLine::new(LineNum::MIN, LineNum::MIN, ]text[-.to_string()][+)]),
    36   38  │    }
    37   39  │}
    38   40  │
@@ -6585,7 +6585,7 @@
    21   18  │/// whole-line gate or an empty del/add line yields empty spans `(0,0)`,
    22   19  │/// and `wholesalePair` slices them (an empty del line is a valid row).
    23   20  │pub fn char_slice(s: &str, start: usize, end: usize) -> &str {
-   24   21 ~│    let len = [+char_len(]s[-.chars().count(]);
+   24   21 ~│    let len = [+char_len(]s[-.chars().count()][+)];
    25   22  │    let start = start.min(len);
    26   23  │    let end = end.min(len).max(start);
         24 +│    if start >= end {

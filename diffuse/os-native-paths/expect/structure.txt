@@ -241,9 +241,9 @@
    57   58  │        diff.push('\\n');
    58   59  │    }
    59   60  │    let mut new_content = HashMap::new();
-   60   61 ~│    new_content.insert([+PathBuf::from(]"render.txt"[-.to_string(]), new_lines.join("\\n") + "\\n");
+   60   61 ~│    new_content.insert([+PathBuf::from(]"render.txt"[-.to_string()][+)], new_lines.join("\\n") + "\\n");
    61   62  │    let mut old_content = HashMap::new();
-   62   63 ~│    old_content.insert([+PathBuf::from(]"render.txt"[-.to_string(]), old_lines.join("\\n") + "\\n");
+   62   63 ~│    old_content.insert([+PathBuf::from(]"render.txt"[-.to_string()][+)], old_lines.join("\\n") + "\\n");
    63   64  │
    64   65  │    let t = Instant::now();
    65   66  │    let out = run_pipeline_full(
@@ -253,9 +253,9 @@
   123  124  │        diff.push('\\n');
   124  125  │    }
   125  126  │    let mut new_content = HashMap::new();
-  126  127 ~│    new_content.insert([+PathBuf::from(]"render.txt"[-.to_string(]), new_lines.join("\\n") + "\\n");
+  126  127 ~│    new_content.insert([+PathBuf::from(]"render.txt"[-.to_string()][+)], new_lines.join("\\n") + "\\n");
   127  128  │    let mut old_content = HashMap::new();
-  128  129 ~│    old_content.insert([+PathBuf::from(]"render.txt"[-.to_string(]), old_lines.join("\\n") + "\\n");
+  128  129 ~│    old_content.insert([+PathBuf::from(]"render.txt"[-.to_string()][+)], old_lines.join("\\n") + "\\n");
   129  130  │
   130  131  │    let t = Instant::now();
   131  132  │    let out = run_pipeline_full(
@@ -585,7 +585,7 @@
   647  665  │        );
   648  666  │        assert_eq!(
   649  667  │            validate_git_pathspecs(&dir.join("sub"), &repo, &cmp, &["absent.rs".into()]),
-  650  668 ~│            Err(vec![[+OsString::from(]"absent.rs"[-.to_string(])])
+  650  668 ~│            Err(vec![[+OsString::from(]"absent.rs"[-.to_string()][+)]])
   651  669  │        );
   652  670  │
   653  671  │        // File-to-file disk validation.
@@ -597,7 +597,7 @@
   659  677 ~│        assert!(validate_disk_pathspecs(&f1, &f2, &[f2.[-to_string_lossy().into_owned][+as_os_str().to_os_string]()]).is_ok());
   660  678  │        assert_eq!(
   661  679  │            validate_disk_pathspecs(&f1, &f2, &["other.txt".into()]),
-  662  680 ~│            Err(vec![[+OsString::from(]"other.txt"[-.to_string(])])
+  662  680 ~│            Err(vec![[+OsString::from(]"other.txt"[-.to_string()][+)]])
   663  681  │        );
   664  682  │    }
   665  683  │}
@@ -774,12 +774,12 @@
  1073 1081  │            }
  1074 1082  │        } else if line.starts_with("+++ ") {
  1075 1083  │            if let Some(p) = hunk_path("+++", line) {
- 1076 1084 ~│                has_path = ![+path_is_empty(&]p[-.is_empty(]);
+ 1076 1084 ~│                has_path = ![+path_is_empty(&]p[-.is_empty()][+)];
  1077 1085  │            }
  1078 1086  │            has_file_headers = true;
  1079 1087  │        } else if line.starts_with("--- ") {
  1080 1088  │            if !has_path && let Some(p) = hunk_path("---", line) {
- 1081 1089 ~│                has_path = ![+path_is_empty(&]p[-.is_empty(]);
+ 1081 1089 ~│                has_path = ![+path_is_empty(&]p[-.is_empty()][+)];
  1082 1090  │            }
  1083 1091  │            has_file_headers = true;
  1084 1092  │        } else if line.starts_with("old mode ")
@@ -789,7 +789,7 @@
  1097 1105  │        } else if line.starts_with("unmodified file mode") || line == "unmodified file" {
  1098 1106  │            status = FileStatus::Unmodified;
  1099 1107  │        } else if let Some(to) = line.strip_prefix("rename to ") {
- 1100 1108 ~│            has_path = ![+path_is_empty(&]unquote_git_path(to)[-.is_empty(]);
+ 1100 1108 ~│            has_path = ![+path_is_empty(&]unquote_git_path(to)[-.is_empty()][+)];
  1101 1109  │            status = FileStatus::Renamed;
  1102 1110  │        } else if line.starts_with("rename from ") {
  1103 1111  │            status = FileStatus::Renamed;
@@ -905,7 +905,7 @@
    24   25 ~│    rela_path: [-&str][+impl AsRef<Path>],
    25   26  │    repo: &gix::Repository,
    26   27  │) -> bool {
-   27   28 ~│    let b_path = [+path_to_bstring(]rela_path.as_[-bytes().as_bstr(][+ref()]);
+   27   28 ~│    let b_path = [+path_to_bstring(]rela_path.as_[-bytes().as_bstr()][+ref())];
    28   29  │    if platform
    29   30 ~│        .set_resource(id, mode, b_path[+.as_bstr()], ResourceKind::OldOrSource, repo)
    30   31  │        .is_ok()
@@ -1658,7 +1658,7 @@
   667  663  │            }
   668  664  │        } else {
   669  665  │            let prefix = pathspec_literal_prefix(ps);
-  670  666 ~│            if [+path_is_empty(&]prefix[-.is_empty(]) {
+  670  666 ~│            if [+path_is_empty(&]prefix[-.is_empty()][+)] {
   671  667  │                any_unbounded_include = true;
   672  668  │            } else {
   673  669 ~│                includes.push([-BString::from][+path_to_bstring]([+&]prefix));
@@ -1791,7 +1791,7 @@
   430  443  │    assert_eq!(f2.hunks[0].rows.len(), 1);
   431  444  │
   432  445  │    // 3. Pathspec filter
-  433  446 ~│    let filtered = repo.untracked_files(&[[+OsString::from(]"nested/"[-.to_string(])]).unwrap();
+  433  446 ~│    let filtered = repo.untracked_files(&[[+OsString::from(]"nested/"[-.to_string()][+)]]).unwrap();
   434  447  │    assert_eq!(filtered.files.len(), 1);
   435  448 ~│    assert_eq!(filtered.files[0].path, [+Path::new(]"nested/deep/file.txt"[+)]);
   436  449  │    assert!(filtered.skipped_binary.is_empty());
@@ -1904,7 +1904,7 @@
   834  861  │
   835  862  │    // Pathspec filtering still matches either old_path or path on renames
   836  863  │    let filtered = repo
-  837  864 ~│        .status_commit_range(&c1, &c2, &[[+OsString::from(]"fuzzy/src.rs"[-.to_string(])])
+  837  864 ~│        .status_commit_range(&c1, &c2, &[[+OsString::from(]"fuzzy/src.rs"[-.to_string()][+)]])
   838  865  │        .unwrap();
   839  866  │    assert_eq!(filtered.len(), 1);
        867 +│    assert_eq!(filtered[0].path, Path::new("fuzzy/dst.rs"));
@@ -2086,7 +2086,7 @@
  1964 2009  │    let exact = crate::diff_paths_with_pathspecs(
  1965 2010  │        &old_dir,
  1966 2011  │        &new_dir,
- 1967 2012 ~│        &[[+OsString::from(]"sub/same.rs"[-.to_string(])],
+ 1967 2012 ~│        &[[+OsString::from(]"sub/same.rs"[-.to_string()][+)]],
  1968 2013  │        3,
  1969 2014  │        crate::WhitespaceMode::Exact,
  1970 2015  │    )
@@ -2134,7 +2134,7 @@
  2044 2089  │    fs::write(dir.join("corpus-c/expect/structure.txt"), "c new\\n").unwrap();
  2045 2090  │    fs::write(dir.join("corpus-c/expect/wire.jsonl"), "c wire\\n").unwrap();
  2046 2091  │
- 2047 2092 ~│    let glob = vec![[+OsString::from(]"**/structure.txt"[-.to_string(])];
+ 2047 2092 ~│    let glob = vec![[+OsString::from(]"**/structure.txt"[-.to_string()][+)]];
  2048 2093  │
  2049 2094  │    // 1. Worktree unstaged with `**/structure.txt` matches root + nested
  2050 2095  │    let unstaged = repo.status_unstaged(&glob).unwrap();
@@ -2319,7 +2319,7 @@
  2456 2566  │    let wt_new = crate::diff::diff_repository(
  2457 2567  │        &repo,
  2458 2568  │        &GitCompare::Worktree,
- 2459 2569 ~│        &[[+OsString::from(]"new.rs"[-.to_string(])],
+ 2459 2569 ~│        &[[+OsString::from(]"new.rs"[-.to_string()][+)]],
  2460 2570  │        0,
  2461 2571  │        crate::diff::WhitespaceMode::Exact,
  2462 2572  │    )
@@ -2329,7 +2329,7 @@
  2479 2589  │    let wt_new_after_unstage = crate::diff::diff_repository(
  2480 2590  │        &repo,
  2481 2591  │        &GitCompare::Worktree,
- 2482 2592 ~│        &[[+OsString::from(]"new.rs"[-.to_string(])],
+ 2482 2592 ~│        &[[+OsString::from(]"new.rs"[-.to_string()][+)]],
  2483 2593  │        0,
  2484 2594  │        crate::diff::WhitespaceMode::Exact,
  2485 2595  │    )
@@ -2365,7 +2365,7 @@
   198  202  │            } else if let (Some(c), Some(p)) = (self.cur.as_mut(), p) {
   199  203  │                // Deleted files have `+++ /dev/null` (no new path) — the old
   200  204  │                // path is the only path; renames carry it via `rename to`.
-  201  205 ~│                if [+path_is_empty(&]c.path[-.is_empty(]) {
+  201  205 ~│                if [+path_is_empty(&]c.path[-.is_empty()][+)] {
   202  206  │                    c.path = p;
   203  207  │                }
   204  208  │            }
@@ -2567,7 +2567,7 @@
   262  328  │
   263  329  │#[inline]
   264  330  │pub fn is_valid_diff_file(f: &DiffFile) -> bool {
-  265  331 ~│    ![+path_is_empty(&]f.path[-.is_empty(])
+  265  331 ~│    ![+path_is_empty(&]f.path[-.is_empty()][+)]
   266  332  │        && (!f.hunks.is_empty()
   267  333  │            || f.has_file_headers
   268  334  │            || f.status == FileStatus::Renamed
@@ -2639,7 +2639,7 @@
    20   37  │            inner: rest,
    21   38  │        };
    22   39  │    }
-   23   40 ~│    if let Some(rest) = [-raw.strip_prefix('^'][+os_str_strip_ascii_prefix(raw, "^"]) {
+   23   40 ~│    if let Some(rest) = [-raw.strip_prefix('^')][+os_str_strip_ascii_prefix(raw, "^")] {
    24   41  │        return ParsedPathspec {
    25   42  │            is_exclude: true,
    26   43  │            force_root_glob: false,
@@ -3385,7 +3385,7 @@
   496  498  │        .expect_err("corrupt second file must be refused");
   497  499  │    assert_eq!(
   498  500  │        yielded,
-  499  501 ~│        vec![[+PathBuf::from(]"good.rs"[-.to_string(])],
+  499  501 ~│        vec![[+PathBuf::from(]"good.rs"[-.to_string()][+)]],
   500  502  │        "valid prefix must yield"
   501  503  │    );
   502  504 ~│    assert_eq!(err.path, [+Path::new(]"bad.rs"[+)]);
@@ -3484,7 +3484,7 @@
   484  484  │        let theme = DiffuseTheme::dark();
   485  485  │        let out_note = OutputNote {
   486  486  │            id: "test-note".to_string(),
-  487  487 ~│            file: [+std::path::PathBuf::from(]"foo.rs"[-.to_string(]),
+  487  487 ~│            file: [+std::path::PathBuf::from(]"foo.rs"[-.to_string()][+)],
   488  488  │            location: diffuse_core::notes::NoteLocation::line(
   489  489  │                diffuse_core::notes::DiffCoord::new_side(1),
   490  490  │            ),
@@ -4109,7 +4109,7 @@
 ┌ 235      -│        let raw_git_dir = repo.git_dir().to_path_buf();
 │ 236  233 ~│        let git_dir = [-raw_git_dir.]canonicalize[-().unwrap_or(raw_][+_path(repo.]git_dir[-);][+()][>);]
 └ 237      -│[-        let raw_common = repo.common_dir().to_path_buf(][<);]
-  238  234 ~│        let common = [-raw_common.]canonicalize[-().unwrap_or(raw_common][+_path(repo.common_dir()]);
+  238  234 ~│        let common = [-raw_common.]canonicalize[-().unwrap_or(raw_common)][+_path(repo.common_dir())];
   239  235  │        let common_dir = (common != git_dir).then_some(common);
   240  236  │        Self {
   241  237  │            git_dir,
@@ -4320,7 +4320,7 @@
   177  179  │                assert!(!l.text().is_empty());
   178  180  │            }
   179  181  │            diffuse::core::wire::jsonl::WireRecord::FileFooter(f) => {
-  180  182 ~│                assert!(![+diffuse::core::parse::path_is_empty(&]f.path[-.is_empty(]));
+  180  182 ~│                assert!(![+diffuse::core::parse::path_is_empty(&]f.path[-.is_empty()][+)]);
   181  183  │            }
   182  184  │        }
   183  185  │    }
@@ -6999,7 +6999,7 @@
   342  342  │        return Vec::new();
   343  343  │    }
   344  344  │    let f = crate::parse::DiffFile {
-  345  345 ~│        path: [+std::path::PathBuf::from(]"note.md"[-.to_string(]),
+  345  345 ~│        path: [+std::path::PathBuf::from(]"note.md"[-.to_string()][+)],
   346  346  │        old_path: None,
   347  347  │        old_mode: None,
   348  348  │        new_mode: None,
@@ -7166,7 +7166,7 @@
    38   42  │    let diff = "diff --git a/test.rs b/test.rs\\n--- a/test.rs\\n+++ b/test.rs\\n@@ -1,1 +1,1 @@\\n-// The lowest layer the lower-walk may descend to: a directory found with\\n+// The deepest layer the below-walk may descend to: a directory found with\\n";
    39   43  │    let mut new_content = HashMap::new();
    40   44  │    new_content.insert(
-   41   45 ~│        [+PathBuf::from(]"test.rs"[-.to_string(]),
+   41   45 ~│        [+PathBuf::from(]"test.rs"[-.to_string()][+)],
    42   46  │        "// The deepest layer the below-walk may descend to: a directory found with\\n".to_string(),
    43   47  │    );
    44   48  │    let output = run_pipeline(diff, Some(new_content));
@@ -7176,7 +7176,7 @@
   119  123  │";
   120  124  │    let mut new_content = HashMap::new();
   121  125  │    new_content.insert(
-  122  126 ~│        [+PathBuf::from(]"src/a.rs"[-.to_string(]),
+  122  126 ~│        [+PathBuf::from(]"src/a.rs"[-.to_string()][+)],
   123  127  │        "new line one\\nnew line two".to_string(),
   124  128  │    );
   125  129  │
@@ -7193,12 +7193,12 @@
   165  169  │    let diff = "diff --git a/src/lib.rs b/src/lib.rs\\n--- a/src/lib.rs\\n+++ b/src/lib.rs\\n@@ -250,2 +250,2 @@\\n                     origin: Mount::Overlay {\\n-                    resolved_layers: unresolved,\\n+                    layers: unresolved,\\n";
   166  170  │    let mut new_content = HashMap::new();
   167  171  │    new_content.insert(
-  168  172 ~│        [+PathBuf::from(]"src/lib.rs"[-.to_string(]),
+  168  172 ~│        [+PathBuf::from(]"src/lib.rs"[-.to_string()][+)],
   169  173  │        "pub fn into_filesystem() {\\n    Box::new(OverlayFilesystem {\\n        layers: unresolved,\\n    })\\n}".to_string(),
   170  174  │    );
   171  175  │    let mut old_content = HashMap::new();
   172  176  │    old_content.insert(
-  173  177 ~│        [+PathBuf::from(]"src/lib.rs"[-.to_string(]),
+  173  177 ~│        [+PathBuf::from(]"src/lib.rs"[-.to_string()][+)],
   174  178  │        "pub fn into_filesystem() {\\n    Box::new(OverlayFilesystem {\\n        resolved_layers: unresolved,\\n    })\\n}".to_string(),
   175  179  │    );
   176  180  │    let out = run_pipeline_full(
@@ -7208,7 +7208,7 @@
   247  251  │+"#;
   248  252  │    let mut new_content = HashMap::new();
   249  253  │    new_content.insert(
-  250  254 ~│        [+PathBuf::from(]".cargo/config.toml"[-.to_string(]),
+  250  254 ~│        [+PathBuf::from(]".cargo/config.toml"[-.to_string()][+)],
   251  255  │        r#"[env]
   252  256  │CARGO_WORKSPACE_DIR = { value = "", relative = true }
   253  257  │RUST_TEST_THREADS = { value = "4" }
@@ -7218,7 +7218,7 @@
   372  376  │"#;
   373  377  │    let new_content_str = "fn foo() {\\n    let x = 2;\\n}";
   374  378  │    let mut new_content = HashMap::new();
-  375  379 ~│    new_content.insert([+PathBuf::from(]"src/lib.rs"[-.to_string(]), new_content_str.to_string());
+  375  379 ~│    new_content.insert([+PathBuf::from(]"src/lib.rs"[-.to_string()][+)], new_content_str.to_string());
   376  380  │
   377  381  │    let output = run_pipeline(diff, Some(new_content));
   378  382  │    assert_eq!(output.files.len(), 1);
@@ -7238,14 +7238,14 @@
   560  564  │    let diff = "diff --git a/old.rs b/new.rs\\nsimilarity index 100%\\nrename from old.rs\\nrename to new.rs\\n";
   561  565  │    let mut new_content = HashMap::new();
   562  566  │    new_content.insert(
-  563  567 ~│        [+PathBuf::from(]"new.rs"[-.to_string(]),
+  563  567 ~│        [+PathBuf::from(]"new.rs"[-.to_string()][+)],
   564  568  │        "fn alpha() {\\n    println!(\\"hello\\");\\n}\\n".to_string(),
   565  569  │    );
   566  570  │    let output = run_pipeline(diff, Some(new_content));
   567  571  │    assert_eq!(output.files.len(), 1);
   568  572  │    let f = &output.files[0];
   569  573 ~│    assert_eq!(f.path, [+Path::new(]"new.rs"[+)]);
-  570  574 ~│    assert_eq!(f.old_path, Some([+PathBuf::from(]"old.rs"[-.to_string(])));
+  570  574 ~│    assert_eq!(f.old_path, Some([+PathBuf::from(]"old.rs"[-.to_string()][+)]));
   571  575  │    assert_eq!(f.status, "renamed");
   572  576  │    assert_eq!(f.counts.adds, 0);
   573  577  │    assert_eq!(f.counts.dels, 0);
@@ -7255,7 +7255,7 @@
  1151 1155  │            "",
  1152 1156  │            ReviewNote {
  1153 1157  │                id: format!("n{i}"),
- 1154 1158 ~│                file: [+PathBuf::from(]"a.txt"[-.to_string(]),
+ 1154 1158 ~│                file: [+PathBuf::from(]"a.txt"[-.to_string()][+)],
  1155 1159  │                location: crate::notes::NoteLocation::line(crate::notes::DiffCoord::new_side(1)),
  1156 1160  │                text: text.to_string(),
  1157 1161  │                created_at: 0,
@@ -7265,7 +7265,7 @@
  1167 1171  │        "",
  1168 1172  │        ReviewNote {
  1169 1173  │            id: "other".to_string(),
- 1170 1174 ~│            file: [+PathBuf::from(]"unrelated.rs"[-.to_string(]),
+ 1170 1174 ~│            file: [+PathBuf::from(]"unrelated.rs"[-.to_string()][+)],
  1171 1175  │            location: crate::notes::NoteLocation::line(crate::notes::DiffCoord::new_side(1)),
  1172 1176  │            text: "other".to_string(),
  1173 1177  │            created_at: 0,
@@ -7275,7 +7275,7 @@
  1211 1215  │        "",
  1212 1216  │        ReviewNote {
  1213 1217  │            id: "n_open".to_string(),
- 1214 1218 ~│            file: [+PathBuf::from(]"a.txt"[-.to_string(]),
+ 1214 1218 ~│            file: [+PathBuf::from(]"a.txt"[-.to_string()][+)],
  1215 1219  │            location: crate::notes::NoteLocation::line(crate::notes::DiffCoord::new_side(1)),
  1216 1220  │            text: "open note".to_string(),
  1217 1221  │            status: NoteStatus::Open,
@@ -7285,7 +7285,7 @@
  1224 1228  │        "",
  1225 1229  │        ReviewNote {
  1226 1230  │            id: "n_in_progress".to_string(),
- 1227 1231 ~│            file: [+PathBuf::from(]"a.txt"[-.to_string(]),
+ 1227 1231 ~│            file: [+PathBuf::from(]"a.txt"[-.to_string()][+)],
  1228 1232  │            location: crate::notes::NoteLocation::line(crate::notes::DiffCoord::new_side(1)),
  1229 1233  │            text: "in progress note".to_string(),
  1230 1234  │            status: NoteStatus::InProgress,
@@ -7295,7 +7295,7 @@
  1237 1241  │        "",
  1238 1242  │        ReviewNote {
  1239 1243  │            id: "n_resolved".to_string(),
- 1240 1244 ~│            file: [+PathBuf::from(]"a.txt"[-.to_string(]),
+ 1240 1244 ~│            file: [+PathBuf::from(]"a.txt"[-.to_string()][+)],
  1241 1245  │            location: crate::notes::NoteLocation::line(crate::notes::DiffCoord::new_side(1)),
  1242 1246  │            text: "resolved note".to_string(),
  1243 1247  │            status: NoteStatus::Resolved,
@@ -7305,11 +7305,11 @@
  1535 1539  │
  1536 1540  │    let mut new_content = HashMap::new();
  1537 1541  │    new_content.insert(
- 1538 1542 ~│        [+PathBuf::from(]"test.md"[-.to_string(]),
+ 1538 1542 ~│        [+PathBuf::from(]"test.md"[-.to_string()][+)],
  1539 1543  │        "| Col A | Col B |\\n| :--- | :---: |\\n| val1 | val2 |\\n".to_string(),
  1540 1544  │    );
  1541 1545  │    new_content.insert(
- 1542 1546 ~│        [+PathBuf::from(]"test.rs"[-.to_string(]),
+ 1542 1546 ~│        [+PathBuf::from(]"test.rs"[-.to_string()][+)],
  1543 1547  │        "/// | Header A | Header B |\\n/// | :--- | :---: |\\n/// | Item 1 | Item 2 |\\n".to_string(),
  1544 1548  │    );
  1545 1549  │
@@ -7319,12 +7319,12 @@
  1648 1652  │
  1649 1653  │    let mut new_content = HashMap::new();
  1650 1654  │    new_content.insert(
- 1651 1655 ~│        [+PathBuf::from(]"table.md"[-.to_string(]),
+ 1651 1655 ~│        [+PathBuf::from(]"table.md"[-.to_string()][+)],
  1652 1656  │        "| Feature | New Description |\\n| :--- | :---: |\\n| `--theme <NAME>` | Color theme (`default`, `dark`, `black`) |\\n".to_string(),
  1653 1657  │    );
  1654 1658  │    let mut old_content = HashMap::new();
  1655 1659  │    old_content.insert(
- 1656 1660 ~│        [+PathBuf::from(]"table.md"[-.to_string(]),
+ 1656 1660 ~│        [+PathBuf::from(]"table.md"[-.to_string()][+)],
  1657 1661  │        "| Feature | Old Description |\\n| | |\\n| `--theme <NAME>` | Color theme (`magic` default, `default`, etc.) |\\n".to_string(),
  1658 1662  │    );
  1659 1663  │
@@ -7334,7 +7334,7 @@
  1836 1840  │ line 12
  1837 1841  │";
  1838 1842  │    let mut new_content = HashMap::new();
- 1839 1843 ~│    new_content.insert([+PathBuf::from(]"test.rs"[-.to_string(]), full_content);
+ 1839 1843 ~│    new_content.insert([+PathBuf::from(]"test.rs"[-.to_string()][+)], full_content);
  1840 1844  │
  1841 1845  │    let mut db = HashMap::new();
  1842 1846  │    add_note(
@@ -7344,7 +7344,7 @@
  1893 1897  │ line 12
  1894 1898  │";
  1895 1899  │    let mut new_content = HashMap::new();
- 1896 1900 ~│    new_content.insert([+PathBuf::from(]"test.rs"[-.to_string(]), full_content);
+ 1896 1900 ~│    new_content.insert([+PathBuf::from(]"test.rs"[-.to_string()][+)], full_content);
  1897 1901  │
  1898 1902  │    let mut db = HashMap::new();
  1899 1903  │    // Diff hunk with visual_context=4 ends around line 12 + 4 = 16.
@@ -7354,7 +7354,7 @@
  1960 1964  │ line 12
  1961 1965  │";
  1962 1966  │    let mut new_content = HashMap::new();
- 1963 1967 ~│    new_content.insert([+PathBuf::from(]"test.rs"[-.to_string(]), full_content);
+ 1963 1967 ~│    new_content.insert([+PathBuf::from(]"test.rs"[-.to_string()][+)], full_content);
  1964 1968  │
  1965 1969  │    let mut db = HashMap::new();
  1966 1970  │    // Note 1 at line 60, Note 2 at line 65. Distance is 5 <= 2*N = 8, so
@@ -7364,9 +7364,9 @@
  2087 2091  │+inserted d
  2088 2092  │";
  2089 2093  │    let mut new_map = HashMap::new();
- 2090 2094 ~│    new_map.insert([+PathBuf::from(]"test.rs"[-.to_string(]), new_content);
+ 2090 2094 ~│    new_map.insert([+PathBuf::from(]"test.rs"[-.to_string()][+)], new_content);
  2091 2095  │    let mut old_map = HashMap::new();
- 2092 2096 ~│    old_map.insert([+PathBuf::from(]"test.rs"[-.to_string(]), old_content);
+ 2092 2096 ~│    old_map.insert([+PathBuf::from(]"test.rs"[-.to_string()][+)], old_content);
  2093 2097  │
  2094 2098  │    let mut db = HashMap::new();
  2095 2099  │    // Note on Old side at line 50. Delta is +3, so new line is 53.
@@ -7376,9 +7376,9 @@
  2144 2148  │    let old_content: String = (1..=100).map(|i| format!("line {i}\\n")).collect();
  2145 2149  │
  2146 2150  │    let mut new_map = HashMap::new();
- 2147 2151 ~│    new_map.insert([+PathBuf::from(]"test.rs"[-.to_string(]), new_content);
+ 2147 2151 ~│    new_map.insert([+PathBuf::from(]"test.rs"[-.to_string()][+)], new_content);
  2148 2152  │    let mut old_map = HashMap::new();
- 2149 2153 ~│    old_map.insert([+PathBuf::from(]"test.rs"[-.to_string(]), old_content);
+ 2149 2153 ~│    old_map.insert([+PathBuf::from(]"test.rs"[-.to_string()][+)], old_content);
  2150 2154  │
  2151 2155  │    // Note 1: multi-line note (lines 50..=52) that matches cleanly and is
  2152 2156  │    // unique.
@@ -7388,9 +7388,9 @@
  2213 2217  │    let new_content = "let selected_rows: Vec<_> = self\\n";
  2214 2218  │
  2215 2219  │    let mut old_map = HashMap::new();
- 2216 2220 ~│    old_map.insert([+PathBuf::from(]"test.rs"[-.to_string(]), old_content.to_string());
+ 2216 2220 ~│    old_map.insert([+PathBuf::from(]"test.rs"[-.to_string()][+)], old_content.to_string());
  2217 2221  │    let mut new_map = HashMap::new();
- 2218 2222 ~│    new_map.insert([+PathBuf::from(]"test.rs"[-.to_string(]), new_content.to_string());
+ 2218 2222 ~│    new_map.insert([+PathBuf::from(]"test.rs"[-.to_string()][+)], new_content.to_string());
  2219 2223  │
  2220 2224  │    let out = PipelineInput::new(diff)
  2221 2225  │        .with_new_content(new_map)
@@ -7400,7 +7400,7 @@
  3066 3070  │    // Simulate that `pub enum Side {` was moved elsewhere in the new file
  3067 3071  │    // snapshot.
  3068 3072  │    new_content.insert(
- 3069 3073 ~│        [+PathBuf::from(]"src/types.rs"[-.to_string(]),
+ 3069 3073 ~│        [+PathBuf::from(]"src/types.rs"[-.to_string()][+)],
  3070 3074  │        "ctx_before\\npub struct DiffCoord {\\n    pub line: u32,\\n}\\nctx_after\\npub enum Side {\\n    Old,\\n    New,\\n}\\n".to_string(),
  3071 3075  │    );
  3072 3076  │
@@ -7440,9 +7440,9 @@
  3672 3676  │";
  3673 3677  │
  3674 3678  │    let mut old_map = HashMap::new();
- 3675 3679 ~│    old_map.insert([+PathBuf::from(]"a.rs"[-.to_string(]), old_src.to_string());
+ 3675 3679 ~│    old_map.insert([-"a.rs".to_string()][+PathBuf::from("a.rs")], old_src.to_string());
  3676 3680  │    let mut new_map = HashMap::new();
- 3677 3681 ~│    new_map.insert([+PathBuf::from(]"a.rs"[-.to_string(]), new_src.to_string());
+ 3677 3681 ~│    new_map.insert([-"a.rs".to_string()][+PathBuf::from("a.rs")], new_src.to_string());
  3678 3682  │
  3679 3683  │    let retained = run_pipeline_full(
  3680 3684  │        diff,
@@ -7467,9 +7467,9 @@
   461  461  │    // policy, the pairing is the contract).
   462  462  │    let diff = "diff --git a/f.rs b/f.rs\\nindex 1111111..2222222 100644\\n--- a/f.rs\\n+++ b/f.rs\\n";
   463  463  │    let mut old_map = HashMap::new();
-  464  464 ~│    old_map.insert([+PathBuf::from(]"f.rs"[-.to_string(]), "fn a() {\\n    x();\\n}\\n".to_string());
+  464  464 ~│    old_map.insert([-"f.rs".to_string()][+PathBuf::from("f.rs")], "fn a() {\\n    x();\\n}\\n".to_string());
   465  465  │    let mut new_map = HashMap::new();
-  466  466 ~│    new_map.insert([+PathBuf::from(]"f.rs"[-.to_string(]), "fn a() {\\n\\tx();\\n}\\n".to_string());
+  466  466 ~│    new_map.insert([-"f.rs".to_string()][+PathBuf::from("f.rs")], "fn a() {\\n\\tx();\\n}\\n".to_string());
   467  467  │    let out = run_pipeline_full(
   468  468  │        diff,
   469  469  │        Some(new_map),
@@ -7479,9 +7479,9 @@
   509  509  │    };
   510  510  │
   511  511  │    let mut old_map = HashMap::new();
-  512  512 ~│    old_map.insert([+PathBuf::from(]"dispatch.rs"[-.to_string(]), old);
+  512  512 ~│    old_map.insert([+PathBuf::from(]"dispatch.rs"[-.to_string()][+)], old);
   513  513  │    let mut new_map = HashMap::new();
-  514  514 ~│    new_map.insert([+PathBuf::from(]"dispatch.rs"[-.to_string(]), new);
+  514  514 ~│    new_map.insert([+PathBuf::from(]"dispatch.rs"[-.to_string()][+)], new);
   515  515  │    let out = run_pipeline_full(
   516  516  │        DISPATCH_W_PATCH,
   517  517  │        Some(new_map),
@@ -7503,7 +7503,7 @@
    98   98  │#[test]
    99   99  │fn test_inline_hunk_merging() {
   100  100  │    let mut f = DiffFile {
-  101  101 ~│        path: [+std::path::PathBuf::from(]"src/main.rs"[-.to_string(]),
+  101  101 ~│        path: [+std::path::PathBuf::from(]"src/main.rs"[-.to_string()][+)],
   102  102  │        old_path: None,
   103  103  │        old_mode: None,
   104  104  │        new_mode: None,
@@ -7513,7 +7513,7 @@
   165  165  │#[test]
   166  166  │fn test_context_budget_normalization() {
   167  167  │    let mut f = DiffFile {
-  168  168 ~│        path: [+std::path::PathBuf::from(]"src/main.rs"[-.to_string(]),
+  168  168 ~│        path: [+std::path::PathBuf::from(]"src/main.rs"[-.to_string()][+)],
   169  169  │        old_path: None,
   170  170  │        old_mode: None,
   171  171  │        new_mode: None,
@@ -7523,7 +7523,7 @@
   247  247  │#[test]
   248  248  │fn test_normalize_and_merge_hunks() {
   249  249  │    let mut f = DiffFile {
-  250  250 ~│        path: [+std::path::PathBuf::from(]"src/main.rs"[-.to_string(]),
+  250  250 ~│        path: [+std::path::PathBuf::from(]"src/main.rs"[-.to_string()][+)],
   251  251  │        old_path: None,
   252  252  │        old_mode: None,
   253  253  │        new_mode: None,
@@ -7533,7 +7533,7 @@
   433  433  │        "f".into(),              // 9
   434  434  │    ];
   435  435  │    let mut f = DiffFile {
-  436  436 ~│        path: [+std::path::PathBuf::from(]"src/main.rs"[-.to_string(]),
+  436  436 ~│        path: [+std::path::PathBuf::from(]"src/main.rs"[-.to_string()][+)],
   437  437  │        old_path: None,
   438  438  │        old_mode: None,
   439  439  │        new_mode: None,
@@ -7543,7 +7543,7 @@
   492  492  │    // a disagreement — expansion keeps its legacy single-side behavior
   493  493  │    // (files reviewed with only one snapshot available).
   494  494  │    let mut f = DiffFile {
-  495  495 ~│        path: [+std::path::PathBuf::from(]"src/main.rs"[-.to_string(]),
+  495  495 ~│        path: [+std::path::PathBuf::from(]"src/main.rs"[-.to_string()][+)],
   496  496  │        old_path: None,
   497  497  │        old_mode: None,
   498  498  │        new_mode: None,
@@ -7555,7 +7555,7 @@
     8    8  │    let mut seq = FileSequencer::new();
     9    9  │
    10   10  │    let make_file = |name: &str| OutputFile {
-   11   11 ~│        path: [+PathBuf::from(]name[-.to_string(]),
+   11   11 ~│        path: [+PathBuf::from(]name[-.to_string()][+)],
    12   12  │        old_path: None,
    13   13  │        old_mode: None,
    14   14  │        new_mode: None,
@@ -7605,9 +7605,9 @@
   145  145  │"#;
   146  146  │    let files = parse_diff(diff).unwrap();
   147  147 ~│    let new_content: HashMap<[-String][+PathBuf], String> = [
-  148  148 ~│        ([+PathBuf::from(]"a.rs"[-.to_string(]), "fn a_mod() {}\\n".to_string()),
-  149  149 ~│        ([+PathBuf::from(]"b.rs"[-.to_string(]), "fn b_mod() {}\\n".to_string()),
-  150  150 ~│        ([+PathBuf::from(]"c.rs"[-.to_string(]), "fn c_mod() {}\\n".to_string()),
+  148  148 ~│        ([+PathBuf::from(]"a.rs"[-.to_string()][+)], "fn a_mod() {}\\n".to_string()),
+  149  149 ~│        ([+PathBuf::from(]"b.rs"[-.to_string()][+)], "fn b_mod() {}\\n".to_string()),
+  150  150 ~│        ([+PathBuf::from(]"c.rs"[-.to_string()][+)], "fn c_mod() {}\\n".to_string()),
   151  151  │    ]
   152  152  │    .into_iter()
   153  153  │    .collect();
@@ -7629,7 +7629,7 @@
   199  199  │fn test_stream_diff_pipeline_helper() {
   200  200  │    let diff = "diff --git a/x.rs b/x.rs\\n--- a/x.rs\\n+++ b/x.rs\\n@@ -1,1 +1,1 @@\\n-const X: i32 = 1;\\n+const X: i32 = 2;\\n";
   201  201  │    let mut new_content = HashMap::new();
-  202  202 ~│    new_content.insert([+PathBuf::from(]"x.rs"[-.to_string(]), "const X: i32 = 2;\\n".to_string());
+  202  202 ~│    new_content.insert([-"x.rs".to_string()][+PathBuf::from("x.rs")], "const X: i32 = 2;\\n".to_string());
   203  203  │
   204  204  │    let consumer = stream_diff_pipeline(
   205  205  │        diff,
@@ -7701,7 +7701,7 @@
   394  398  │    );
   395  399  │    assert_eq!(
   396  400  │        c_single.collect::<Vec<_>>(),
-  397  401 ~│        vec![(0, [+PathBuf::from(]"only.rs"[-.to_string(]))]
+  397  401 ~│        vec![(0, [+PathBuf::from(]"only.rs"[-.to_string()][+)])]
   398  402  │    );
   399  403  │    err_single.recv().unwrap().unwrap();
   400  404  │
@@ -7715,7 +7715,7 @@
   431      -│            (1, "p2.rs".to_string()),
        434 +│            (0, PathBuf::from("p1.rs")),
        435 +│            (1, PathBuf::from("p2.rs")),
-  432  436 ~│            (2, [+PathBuf::from(]"bin.dat"[-.to_string(])),
+  432  436 ~│            (2, [+PathBuf::from(]"bin.dat"[-.to_string()][+)]),
   433  437  │        ]
   434  438  │    );
   435  439  │    err_pre.recv().unwrap().unwrap();
@@ -7725,9 +7725,9 @@
   473  477  │    assert_eq!(
   474  478  │        c_sp.collect::<Vec<_>>(),
   475  479  │        vec![
-  476  480 ~│            (0, [+PathBuf::from(]"docs/Data Structures.md"[-.to_string(])),
-  477  481 ~│            (1, [+PathBuf::from(]"docs/Deleted File.md"[-.to_string(])),
-  478  482 ~│            (2, [+PathBuf::from(]"ok.rs"[-.to_string(])),
+  476  480 ~│            (0, [+PathBuf::from(]"docs/Data Structures.md"[-.to_string()][+)]),
+  477  481 ~│            (1, [+PathBuf::from(]"docs/Deleted File.md"[-.to_string()][+)]),
+  478  482 ~│            (2, [+PathBuf::from(]"ok.rs"[-.to_string()][+)]),
   479  483  │        ]
   480  484  │    );
   481  485  │    err_sp.recv().unwrap().unwrap();
@@ -7738,7 +7738,7 @@
   511  515  │        |idx, f| (idx, f.path),
   512  516  │    );
   513  517 ~│    let emitted: Vec<(usize, [-String][+PathBuf])> = c_bad.collect();
-  514  518 ~│    assert_eq!(emitted, vec![(0, [+PathBuf::from(]"good0.rs"[-.to_string(]))]);
+  514  518 ~│    assert_eq!(emitted, vec![(0, [+PathBuf::from(]"good0.rs"[-.to_string()][+)])]);
   515  519  │    assert!(
   516  520  │        err_bad.recv().unwrap().is_err(),
   517  521  │        "corrupt hunk must surface HunkCountMismatch"
@@ -7929,7 +7929,7 @@
   430  410  │    /// conservation, fence bounds & disjointness, and internal hunk
   431  411  │    /// invariants.
   432  412  │    pub fn validate_invariants(&self) -> Result<(), String> {
-  433  413 ~│        if [+path_is_empty(&]self.path[-.is_empty(]) {
+  433  413 ~│        if [+path_is_empty(&]self.path[-.is_empty()][+)] {
   434  414  │            return Err("OutputFile path must not be empty".to_string());
   435  415  │        }
        416 +│        let path_disp = path_display(&self.path);
@@ -8077,7 +8077,7 @@
        605 +│        prefix.push('/');
        606 +│    }
        607 +│    let old_rem = join_components(&old_parts[common_len..]);
-  587  608 ~│[-    ]    let new_rem = [+join_components(&]new_parts[common_len..][-.join("/"]);
+  587  608 ~│[-    ]    let new_rem = [+join_components(&]new_parts[common_len..][-.join("/")][+)];
        609 +│    Some((prefix, old_rem, new_rem))
        610 +│}
        611 +│
@@ -8404,7 +8404,7 @@
   736  736  │#[test]
   737  737  │fn test_output_file_counts_and_fence_invariants() {
   738  738  │    let mut file = OutputFile {
-  739  739 ~│        path: [+std::path::PathBuf::from(]"src/main.rs"[-.to_string(]),
+  739  739 ~│        path: [+std::path::PathBuf::from(]"src/main.rs"[-.to_string()][+)],
   740  740  │        counts: FileCounts {
   741  741  │            adds: 1,
   742  742  │            dels: 0,
@@ -8414,7 +8414,7 @@
   799  799  │#[test]
   800  800  │fn test_output_file_untracked_reverse_involution() {
   801  801  │    let file = OutputFile {
-  802  802 ~│        path: [+std::path::PathBuf::from(]"src/untracked.rs"[-.to_string(]),
+  802  802 ~│        path: [+std::path::PathBuf::from(]"src/untracked.rs"[-.to_string()][+)],
   803  803  │        status: FileStatus::Untracked,
   804  804  │        new_bytes: Some(42),
   805  805  │        old_bytes: None,
@@ -8424,7 +8424,7 @@
   859  859  │#[test]
   860  860  │fn test_output_file_moved_character_conservation() {
   861  861  │    let mut file = OutputFile {
-  862  862 ~│        path: [+std::path::PathBuf::from(]"src/test.rs"[-.to_string(]),
+  862  862 ~│        path: [+std::path::PathBuf::from(]"src/test.rs"[-.to_string()][+)],
   863  863  │        status: FileStatus::Modified,
   864  864  │        new_line_count: 2,
   865  865  │        old_line_count: 2,
@@ -8867,7 +8867,7 @@
    32   37  │            let _ = fs::create_dir_all(parent);
    33   38  │        }
    34   39  │        fs::write(&full_path, &blob.data)
-   35   40 ~│            .map_err(|e| format!("failed to write file '{[-file_path}': {e}"][+}': {e}", file_path.display()]))?;
+   35   40 ~│            .map_err(|e| format!("failed to write file '[-{file_path}': {e}"][+{}': {e}", file_path.display()]))?;
    36   41  │
    37   42  │        #[cfg(unix)]
    38   43  │        if entry.mode == gix::index::entry::Mode::FILE_EXECUTABLE {
@@ -8889,12 +8889,12 @@
    61   67  │    let full_path = work_dir.join(file_path);
    62   68  │
    63   69 ~│    let worktree_bytes =[+ fs::read(&full_path)]
-   64   70 ~│        [-fs::read(&full_path)].map_err(|e| format!("failed to read file '{[-file_path}': {e}"][+}': {e}", file_path.display()]))?;
+   64   70 ~│        [-fs::read(&full_path)].map_err(|e| format!("failed to read file '[-{file_path}': {e}"][+{}': {e}", file_path.display()]))?;
    65   71  │
    66   72  │    let reverted_bytes = apply_hunk_to_buffer(&worktree_bytes, hunk, true)?;
    67   73  │
    68   74  │    fs::write(&full_path, &reverted_bytes)
-   69   75 ~│        .map_err(|e| format!("failed to write file '{[-file_path}': {e}"][+}': {e}", file_path.display()]))?;
+   69   75 ~│        .map_err(|e| format!("failed to write file '[-{file_path}': {e}"][+{}': {e}", file_path.display()]))?;
    70   76  │
    71   77  │    Ok(stash)
    72   78  │}
@@ -8927,7 +8927,7 @@
    22   24  │
    23   25  │    if full_path.exists() {
    24   26 ~│        let bytes =[+ fs::read(&full_path)]
-   25   27 ~│            [-fs::read(&full_path)].map_err(|e| format!("failed to read file '{[-file_path}': {e}"][+}': {e}", file_path.display()]))?;
+   25   27 ~│            [-fs::read(&full_path)].map_err(|e| format!("failed to read file '[-{file_path}': {e}"][+{}': {e}", file_path.display()]))?;
    26   28  │        let blob_id = repo
    27   29  │            .raw()
    28   30  │            .write_blob(&bytes)
@@ -9039,7 +9039,7 @@
 └      201 +│[>) -> Result<(), String> {]
        202 +│    let file_path = file_path.as_ref();
   189  203  │    let index_bytes = crate::objects::load_index_blob_bytes(repo.raw(), file_path)
-  190  204 ~│        .ok_or_else(|| format!("file '{[-file_path}' is not in index"][+}' is not in index", file_path.display()]))?;
+  190  204 ~│        .ok_or_else(|| format!("file '[-{file_path}' is not in index"][+{}' is not in index", file_path.display()]))?;
   191  205  │
   192  206  │    let reverted_bytes = apply_hunk_to_buffer(&index_bytes, hunk, true)?;
   193  207  │
@@ -9063,7 +9063,7 @@
   210  225  │
   211  226  │    let entry_idx = index
   212  227  │        .entry_index_by_path(bpath)
-  213  228 ~│        .map_err(|_| format!("entry '{[-file_path}' not found in index"][+}' not found in index", file_path.display()]))?;
+  213  228 ~│        .map_err(|_| format!("entry '[-{file_path}' not found in index"][+{}' not found in index", file_path.display()]))?;
   214  229  │
   215  230  │    let new_id = if let Some((head_id, ref head_data)) = head_blob {
   216  231  │        if head_data == &reverted_bytes {
@@ -9168,10 +9168,10 @@
    13   15  │#[test]
    14   16  │fn test_output_ends_with_terminal_reset() {
    15   17  │    let diff = "diff --git a/a.txt b/a.txt\\nindex 1111111..2222222 100644\\n--- a/a.txt\\n+++ b/a.txt\\n@@ -1,2 +1,2 @@\\n-old line one\\n+new line one\\n";
-   16   18 ~│    let new_content = [([+PathBuf::from(]"a.txt"[-.to_string(]), "new line one\\n".to_string())]
+   16   18 ~│    let new_content = [([+PathBuf::from(]"a.txt"[-.to_string()][+)], "new line one\\n".to_string())]
    17   19  │        .into_iter()
    18   20  │        .collect();
-   19   21 ~│    let old_content = [([+PathBuf::from(]"a.txt"[-.to_string(]), "old line one\\n".to_string())]
+   19   21 ~│    let old_content = [([+PathBuf::from(]"a.txt"[-.to_string()][+)], "old line one\\n".to_string())]
    20   22  │        .into_iter()
    21   23  │        .collect();
    22   24  │    let out = crate::core::pipeline::run_pipeline_full(
@@ -9181,10 +9181,10 @@
    35   37  │#[test]
    36   38  │fn test_render_raw_pipeline_output() {
    37   39  │    let diff = "diff --git a/a.txt b/a.txt\\nindex 1111111..2222222 100644\\n--- a/a.txt\\n+++ b/a.txt\\n@@ -1,2 +1,2 @@\\n-old line one\\n+new line one\\n";
-   38   40 ~│    let new_content = [([+PathBuf::from(]"a.txt"[-.to_string(]), "new line one\\n".to_string())]
+   38   40 ~│    let new_content = [([+PathBuf::from(]"a.txt"[-.to_string()][+)], "new line one\\n".to_string())]
    39   41  │        .into_iter()
    40   42  │        .collect();
-   41   43 ~│    let old_content = [([+PathBuf::from(]"a.txt"[-.to_string(]), "old line one\\n".to_string())]
+   41   43 ~│    let old_content = [([+PathBuf::from(]"a.txt"[-.to_string()][+)], "old line one\\n".to_string())]
    42   44  │        .into_iter()
    43   45  │        .collect();
    44   46  │    let out = crate::core::pipeline::run_pipeline_full(
@@ -9194,8 +9194,8 @@
    86   88  │#[test]
    87   89  │fn test_render_renamed_file_diff() {
    88   90  │    let file = OutputFile {
-   89   91 ~│        path: [+PathBuf::from(]"src/new.rs"[-.to_string(]),
-   90   92 ~│        old_path: Some([+PathBuf::from(]"src/old.rs"[-.to_string(])),
+   89   91 ~│        path: [+PathBuf::from(]"src/new.rs"[-.to_string()][+)],
+   90   92 ~│        old_path: Some([+PathBuf::from(]"src/old.rs"[-.to_string()][+)]),
    91   93  │        old_mode: None,
    92   94  │        new_mode: None,
    93   95  │        status: diffuse_core::FileStatus::Renamed,
@@ -9205,10 +9205,10 @@
   124  126  │#[test]
   125  127  │fn test_zero_notes_not_rendered() {
   126  128  │    let diff = "diff --git a/a.txt b/a.txt\\nindex 1111111..2222222 100644\\n--- a/a.txt\\n+++ b/a.txt\\n@@ -1,2 +1,2 @@\\n-old line one\\n+new line one\\n";
-  127  129 ~│    let new_content = [([+PathBuf::from(]"a.txt"[-.to_string(]), "new line one\\n".to_string())]
+  127  129 ~│    let new_content = [([+PathBuf::from(]"a.txt"[-.to_string()][+)], "new line one\\n".to_string())]
   128  130  │        .into_iter()
   129  131  │        .collect();
-  130  132 ~│    let old_content = [([+PathBuf::from(]"a.txt"[-.to_string(]), "old line one\\n".to_string())]
+  130  132 ~│    let old_content = [([+PathBuf::from(]"a.txt"[-.to_string()][+)], "old line one\\n".to_string())]
   131  133  │        .into_iter()
   132  134  │        .collect();
   133  135  │    let out = crate::core::pipeline::run_pipeline_full(
@@ -9218,7 +9218,7 @@
   153  155  │#[test]
   154  156  │fn test_nonzero_notes_still_rendered() {
   155  157  │    let file = OutputFile {
-  156  158 ~│        path: [+PathBuf::from(]"src/lib.rs"[-.to_string(]),
+  156  158 ~│        path: [+PathBuf::from(]"src/lib.rs"[-.to_string()][+)],
   157  159  │        old_path: None,
   158  160  │        old_mode: None,
   159  161  │        new_mode: None,
@@ -9228,7 +9228,7 @@
   168  170  │        fences: vec![],
   169  171  │        notes: vec![OutputNote {
   170  172  │            id: "n1".to_string(),
-  171  173 ~│            file: [+PathBuf::from(]"src/lib.rs"[-.to_string(]),
+  171  173 ~│            file: [+PathBuf::from(]"src/lib.rs"[-.to_string()][+)],
   172  174  │            location: diffuse_core::notes::NoteLocation::line(
   173  175  │                diffuse_core::notes::DiffCoord::new_side(1),
   174  176  │            ),
@@ -9238,7 +9238,7 @@
   202  204  │#[test]
   203  205  │fn test_write_file_header_bar_direct_buffer() {
   204  206  │    let mut file = OutputFile {
-  205  207 ~│        path: [+PathBuf::from(]"src/lib.rs"[-.to_string(]),
+  205  207 ~│        path: [+PathBuf::from(]"src/lib.rs"[-.to_string()][+)],
   206  208  │        old_path: None,
   207  209  │        old_mode: None,
   208  210  │        new_mode: None,
@@ -9248,10 +9248,10 @@
   270  272  │#[test]
   271  273  │fn test_render_file_diff_resets_background_at_end_of_lines() {
   272  274  │    let diff = "diff --git a/a.txt b/a.txt\\n--- a/a.txt\\n+++ b/a.txt\\n@@ -1,2 +1,2 @@\\n-old line\\n+new line\\n";
-  273  275 ~│    let new_content = [([+PathBuf::from(]"a.txt"[-.to_string(]), "new line\\n".to_string())]
+  273  275 ~│    let new_content = [([+PathBuf::from(]"a.txt"[-.to_string()][+)], "new line\\n".to_string())]
   274  276  │        .into_iter()
   275  277  │        .collect();
-  276  278 ~│    let old_content = [([+PathBuf::from(]"a.txt"[-.to_string(]), "old line\\n".to_string())]
+  276  278 ~│    let old_content = [([+PathBuf::from(]"a.txt"[-.to_string()][+)], "old line\\n".to_string())]
   277  279  │        .into_iter()
   278  280  │        .collect();
   279  281  │    let out = crate::core::pipeline::run_pipeline_full(
@@ -9261,10 +9261,10 @@
   296  298  │#[test]
   297  299  │fn test_render_file_diff_light_theme() {
   298  300  │    let diff = "diff --git a/a.txt b/a.txt\\n--- a/a.txt\\n+++ b/a.txt\\n@@ -1,2 +1,2 @@\\n-old line\\n+new line\\n";
-  299  301 ~│    let new_content = [([+PathBuf::from(]"a.txt"[-.to_string(]), "new line\\n".to_string())]
+  299  301 ~│    let new_content = [([+PathBuf::from(]"a.txt"[-.to_string()][+)], "new line\\n".to_string())]
   300  302  │        .into_iter()
   301  303  │        .collect();
-  302  304 ~│    let old_content = [([+PathBuf::from(]"a.txt"[-.to_string(]), "old line\\n".to_string())]
+  302  304 ~│    let old_content = [([+PathBuf::from(]"a.txt"[-.to_string()][+)], "old line\\n".to_string())]
   303  305  │        .into_iter()
   304  306  │        .collect();
   305  307  │    let out = crate::core::pipeline::run_pipeline_full(
@@ -9274,7 +9274,7 @@
   319  321  │#[test]
   320  322  │fn test_status_suffix_unmodified_unadorned() {
   321  323  │    let file = diffuse_core::wire::OutputFile {
-  322  324 ~│        path: [+PathBuf::from(]"src/untouched.rs"[-.to_string(]),
+  322  324 ~│        path: [+PathBuf::from(]"src/untouched.rs"[-.to_string()][+)],
   323  325  │        status: diffuse_core::FileStatus::Unmodified,
   324  326  │        ..Default::default()
   325  327  │    };
@@ -9284,7 +9284,7 @@
   344  346  │    let line_note_hash =
   345  347  │        diffuse_core::notes::LineHash::of_rows(std::slice::from_ref(&anchored_add_row));
   346  348  │    let file = OutputFile {
-  347  349 ~│        path: [+PathBuf::from(]"src/lib.rs"[-.to_string(]),
+  347  349 ~│        path: [+PathBuf::from(]"src/lib.rs"[-.to_string()][+)],
   348  350  │        old_path: None,
   349  351  │        old_mode: None,
   350  352  │        new_mode: None,
@@ -9294,7 +9294,7 @@
   385  387  │        notes: vec![
   386  388  │            OutputNote {
   387  389  │                id: "banner-note".to_string(),
-  388  390 ~│                file: [+PathBuf::from(]"src/lib.rs"[-.to_string(]),
+  388  390 ~│                file: [+PathBuf::from(]"src/lib.rs"[-.to_string()][+)],
   389  391  │                location: diffuse_core::notes::NoteLocation::line(
   390  392  │                    diffuse_core::notes::DiffCoord::new_side(999),
   391  393  │                ),
@@ -9304,7 +9304,7 @@
   398  400  │            },
   399  401  │            OutputNote {
   400  402  │                id: "line-note".to_string(),
-  401  403 ~│                file: [+PathBuf::from(]"src/lib.rs"[-.to_string(]),
+  401  403 ~│                file: [+PathBuf::from(]"src/lib.rs"[-.to_string()][+)],
   402  404  │                location: diffuse_core::notes::NoteLocation::line(
   403  405  │                    diffuse_core::notes::DiffCoord::new_side(2),
   404  406  │                ),
@@ -9314,7 +9314,7 @@
   451  453  │#[test]
   452  454  │fn test_render_file_diff_wraps_notes_at_specified_width() {
   453  455  │    let file = OutputFile {
-  454  456 ~│        path: [+PathBuf::from(]"src/lib.rs"[-.to_string(]),
+  454  456 ~│        path: [+PathBuf::from(]"src/lib.rs"[-.to_string()][+)],
   455  457  │        old_path: None,
   456  458  │        old_mode: None,
   457  459  │        new_mode: None,
@@ -9324,7 +9324,7 @@
   466  468  │        fences: vec![],
   467  469  │        notes: vec![OutputNote {
   468  470  │            id: "wrap-note".to_string(),
-  469  471 ~│            file: [+PathBuf::from(]"src/lib.rs"[-.to_string(]),
+  469  471 ~│            file: [+PathBuf::from(]"src/lib.rs"[-.to_string()][+)],
   470  472  │            location: diffuse_core::notes::NoteLocation::line(
   471  473  │                diffuse_core::notes::DiffCoord::new_side(1),
   472  474  │            ),
@@ -9334,7 +9334,7 @@
   525  527  │    let diff = "diff --git a/a.txt b/a.txt\\n--- a/a.txt\\n+++ b/a.txt\\n@@ -1,3 +1,3 @@\\n ctx1\\n-old1\\n+new1\\n ctx2\\n@@ -20,3 +20,3 @@\\n ctx3\\n-old2\\n+new2\\n ctx4\\n";
   526  528  │    let new_content = Some(
   527  529  │        [(
-  528  530 ~│            [+PathBuf::from(]"a.txt"[-.to_string(]),
+  528  530 ~│            [+PathBuf::from(]"a.txt"[-.to_string()][+)],
   529  531  │            "ctx1\\nnew1\\nctx2\\nctx3\\nnew2\\nctx4\\n".to_string(),
   530  532  │        )]
   531  533  │        .into_iter()
@@ -9342,7 +9342,7 @@
   533  535  │    );
   534  536  │    let old_content = Some(
   535  537  │        [(
-  536  538 ~│            [+PathBuf::from(]"a.txt"[-.to_string(]),
+  536  538 ~│            [+PathBuf::from(]"a.txt"[-.to_string()][+)],
   537  539  │            "ctx1\\nold1\\nctx2\\nctx3\\nold2\\nctx4\\n".to_string(),
   538  540  │        )]
   539  541  │        .into_iter()
@@ -9352,12 +9352,12 @@
   598  600  │fn test_render_file_diff_extends_background_to_terminal_width() {
   599  601  │    let diff = "diff --git a/a.txt b/a.txt\\n--- a/a.txt\\n+++ b/a.txt\\n@@ -1,3 +1,3 @@\\n ctx1\\n-old1\\n+new1\\n ctx2\\n";
   600  602  │    let new_content = Some(
-  601  603 ~│        [([+PathBuf::from(]"a.txt"[-.to_string(]), "ctx1\\nnew1\\nctx2\\n".to_string())]
+  601  603 ~│        [([+PathBuf::from(]"a.txt"[-.to_string()][+)], "ctx1\\nnew1\\nctx2\\n".to_string())]
   602  604  │            .into_iter()
   603  605  │            .collect(),
   604  606  │    );
   605  607  │    let old_content = Some(
-  606  608 ~│        [([+PathBuf::from(]"a.txt"[-.to_string(]), "ctx1\\nold1\\nctx2\\n".to_string())]
+  606  608 ~│        [([+PathBuf::from(]"a.txt"[-.to_string()][+)], "ctx1\\nold1\\nctx2\\n".to_string())]
   607  609  │            .into_iter()
   608  610  │            .collect(),
   609  611  │    );
@@ -9367,12 +9367,12 @@
   679  681  │        "diff --git a/a.txt b/a.txt\\n--- a/a.txt\\n+++ b/a.txt\\n@@ -1,1 +1,1 @@\\n-{long_line}\\n+{long_line}\\n"
   680  682  │    );
   681  683  │    let new_content = Some(
-  682  684 ~│        [([+PathBuf::from(]"a.txt"[-.to_string(]), format!("{long_line}\\n"))]
+  682  684 ~│        [([+PathBuf::from(]"a.txt"[-.to_string()][+)], format!("{long_line}\\n"))]
   683  685  │            .into_iter()
   684  686  │            .collect(),
   685  687  │    );
   686  688  │    let old_content = Some(
-  687  689 ~│        [([+PathBuf::from(]"a.txt"[-.to_string(]), format!("{long_line}\\n"))]
+  687  689 ~│        [([+PathBuf::from(]"a.txt"[-.to_string()][+)], format!("{long_line}\\n"))]
   688  690  │            .into_iter()
   689  691  │            .collect(),
   690  692  │    );
@@ -9382,7 +9382,7 @@
   718  720  │#[test]
   719  721  │fn test_write_file_header_bar_without_width_ends_with_a_gap() {
   720  722  │    let file = OutputFile {
-  721  723 ~│        path: [+PathBuf::from(]"src/lib.rs"[-.to_string(]),
+  721  723 ~│        path: [+PathBuf::from(]"src/lib.rs"[-.to_string()][+)],
   722  724  │        old_path: None,
   723  725  │        old_mode: None,
   724  726  │        new_mode: None,
@@ -9392,12 +9392,12 @@
   757  759  │        "diff --git a/a.txt b/a.txt\\n--- a/a.txt\\n+++ b/a.txt\\n@@ -1,1 +1,1 @@\\n-{long_line_old}\\n+{long_line_new}\\n"
   758  760  │    );
   759  761  │    let new_content = Some(
-  760  762 ~│        [([+PathBuf::from(]"a.txt"[-.to_string(]), format!("{long_line_new}\\n"))]
+  760  762 ~│        [([+PathBuf::from(]"a.txt"[-.to_string()][+)], format!("{long_line_new}\\n"))]
   761  763  │            .into_iter()
   762  764  │            .collect(),
   763  765  │    );
   764  766  │    let old_content = Some(
-  765  767 ~│        [([+PathBuf::from(]"a.txt"[-.to_string(]), format!("{long_line_old}\\n"))]
+  765  767 ~│        [([+PathBuf::from(]"a.txt"[-.to_string()][+)], format!("{long_line_old}\\n"))]
   766  768  │            .into_iter()
   767  769  │            .collect(),
   768  770  │    );
@@ -9407,12 +9407,12 @@
   834  836  │        "diff --git a/a.txt b/a.txt\\n--- a/a.txt\\n+++ b/a.txt\\n@@ -1,1 +1,1 @@\\n-{long_line_old}\\n+{long_line_new}\\n"
   835  837  │    );
   836  838  │    let new_content = Some(
-  837  839 ~│        [([+PathBuf::from(]"a.txt"[-.to_string(]), format!("{long_line_new}\\n"))]
+  837  839 ~│        [([+PathBuf::from(]"a.txt"[-.to_string()][+)], format!("{long_line_new}\\n"))]
   838  840  │            .into_iter()
   839  841  │            .collect(),
   840  842  │    );
   841  843  │    let old_content = Some(
-  842  844 ~│        [([+PathBuf::from(]"a.txt"[-.to_string(]), format!("{long_line_old}\\n"))]
+  842  844 ~│        [([+PathBuf::from(]"a.txt"[-.to_string()][+)], format!("{long_line_old}\\n"))]
   843  845  │            .into_iter()
   844  846  │            .collect(),
   845  847  │    );
@@ -9422,12 +9422,12 @@
   896  898  │        "diff --git a/a.txt b/a.txt\\n--- a/a.txt\\n+++ b/a.txt\\n@@ -1,1 +1,1 @@\\n-{long_line_old}\\n+{long_line_new}\\n"
   897  899  │    );
   898  900  │    let new_content = Some(
-  899  901 ~│        [([+PathBuf::from(]"a.txt"[-.to_string(]), format!("{long_line_new}\\n"))]
+  899  901 ~│        [([+PathBuf::from(]"a.txt"[-.to_string()][+)], format!("{long_line_new}\\n"))]
   900  902  │            .into_iter()
   901  903  │            .collect(),
   902  904  │    );
   903  905  │    let old_content = Some(
-  904  906 ~│        [([+PathBuf::from(]"a.txt"[-.to_string(]), format!("{long_line_old}\\n"))]
+  904  906 ~│        [([+PathBuf::from(]"a.txt"[-.to_string()][+)], format!("{long_line_old}\\n"))]
   905  907  │            .into_iter()
   906  908  │            .collect(),
   907  909  │    );
@@ -9437,7 +9437,7 @@
   971  973  │"#;
   972  974  │    let new_content = Some(
   973  975  │        [(
-  974  976 ~│            [+PathBuf::from(]"a.txt"[-.to_string(]),
+  974  976 ~│            [+PathBuf::from(]"a.txt"[-.to_string()][+)],
   975  977  │            "let val_one = 10;\\nlet val_two = 20;\\nlet val_three = 30;\\n".to_string(),
   976  978  │        )]
   977  979  │        .into_iter()
@@ -9445,7 +9445,7 @@
   979  981  │    );
   980  982  │    let old_content = Some(
   981  983  │        [(
-  982  984 ~│            [+PathBuf::from(]"a.txt"[-.to_string(]),
+  982  984 ~│            [+PathBuf::from(]"a.txt"[-.to_string()][+)],
   983  985  │            "let val_one = 1;\\nlet val_two = 2;\\nlet val_three = 3;\\n".to_string(),
   984  986  │        )]
   985  987  │        .into_iter()
@@ -9455,7 +9455,7 @@
  1085 1087  │
  1086 1088  │fn banner_test_file() -> OutputFile {
  1087 1089  │    OutputFile {
- 1088 1090 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+ 1088 1090 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
  1089 1091  │        old_path: None,
  1090 1092  │        old_mode: None,
  1091 1093  │        new_mode: None,
@@ -9465,7 +9465,7 @@
  1166 1168  │
  1167 1169  │    let theme = DiffuseTheme::dark();
  1168 1170  │    let mut file = banner_test_file();
- 1169 1171 ~│    file.old_path = Some([+PathBuf::from(]"src/old.rs"[-.to_string(]));
+ 1169 1171 ~│    file.old_path = Some([+PathBuf::from(]"src/old.rs"[-.to_string()][+)]);
  1170 1172  │    let banner = file_header_banner(
  1171 1173  │        &file,
  1172 1174  │        &FileHeaderSpec {
@@ -9475,7 +9475,7 @@
  1231 1233  │#[test]
  1232 1234  │fn test_raw_file_header_added_uses_dev_null() {
  1233 1235  │    let mut file = banner_test_file();
- 1234 1236 ~│    file.path = [+PathBuf::from(]"new.txt"[-.to_string(]);
+ 1234 1236 ~│    file.path = [+PathBuf::from(]"new.txt"[-.to_string()][+)];
  1235 1237  │    file.status = diffuse_core::FileStatus::Added;
  1236 1238  │    assert_eq!(
  1237 1239  │        strip_ansi(&raw_header_rendered(&file)),
@@ -9485,7 +9485,7 @@
  1242 1244  │#[test]
  1243 1245  │fn test_raw_file_header_deleted_uses_dev_null() {
  1244 1246  │    let mut file = banner_test_file();
- 1245 1247 ~│    file.path = [+PathBuf::from(]"old.txt"[-.to_string(]);
+ 1245 1247 ~│    file.path = [+PathBuf::from(]"old.txt"[-.to_string()][+)];
  1246 1248  │    file.status = diffuse_core::FileStatus::Deleted;
  1247 1249  │    assert_eq!(
  1248 1250  │        strip_ansi(&raw_header_rendered(&file)),
@@ -9495,8 +9495,8 @@
  1253 1255  │#[test]
  1254 1256  │fn test_raw_file_header_rename_uses_old_path() {
  1255 1257  │    let mut file = banner_test_file();
- 1256 1258 ~│    file.path = [+PathBuf::from(]"new.txt"[-.to_string(]);
- 1257 1259 ~│    file.old_path = Some([+PathBuf::from(]"old.txt"[-.to_string(]));
+ 1256 1258 ~│    file.path = [+PathBuf::from(]"new.txt"[-.to_string()][+)];
+ 1257 1259 ~│    file.old_path = Some([+PathBuf::from(]"old.txt"[-.to_string()][+)]);
  1258 1260  │    file.status = diffuse_core::FileStatus::Renamed;
  1259 1261  │    assert_eq!(
  1260 1262  │        strip_ansi(&raw_header_rendered(&file)),
@@ -9506,7 +9506,7 @@
  1265 1267  │#[test]
  1266 1268  │fn test_raw_file_header_untracked_uses_dev_null() {
  1267 1269  │    let mut file = banner_test_file();
- 1268 1270 ~│    file.path = [+PathBuf::from(]"fresh.txt"[-.to_string(]);
+ 1268 1270 ~│    file.path = [+PathBuf::from(]"fresh.txt"[-.to_string()][+)];
  1269 1271  │    file.status = diffuse_core::FileStatus::Untracked;
  1270 1272  │    assert_eq!(
  1271 1273  │        strip_ansi(&raw_header_rendered(&file)),
@@ -9516,10 +9516,10 @@
  1276 1278  │#[test]
  1277 1279  │fn test_raw_pipeline_output_opens_with_traditional_header() {
  1278 1280  │    let diff = "diff --git a/a.txt b/a.txt\\nindex 1111111..2222222 100644\\n--- a/a.txt\\n+++ b/a.txt\\n@@ -1,2 +1,2 @@\\n-old line one\\n+new line one\\n";
- 1279 1281 ~│    let new_content = [([+PathBuf::from(]"a.txt"[-.to_string(]), "new line one\\n".to_string())]
+ 1279 1281 ~│    let new_content = [([+PathBuf::from(]"a.txt"[-.to_string()][+)], "new line one\\n".to_string())]
  1280 1282  │        .into_iter()
  1281 1283  │        .collect();
- 1282 1284 ~│    let old_content = [([+PathBuf::from(]"a.txt"[-.to_string(]), "old line one\\n".to_string())]
+ 1282 1284 ~│    let old_content = [([+PathBuf::from(]"a.txt"[-.to_string()][+)], "old line one\\n".to_string())]
  1283 1285  │        .into_iter()
  1284 1286  │        .collect();
  1285 1287  │    let out = crate::core::pipeline::run_pipeline_full(
@@ -9529,13 +9529,13 @@
  1437 1439  │fn test_render_side_by_side_diff_output() {
  1438 1440  │    let diff = "diff --git a/a.txt b/a.txt\\n--- a/a.txt\\n+++ b/a.txt\\n@@ -1,3 +1,3 @@\\n ctx line\\n-old line\\n+new line\\n ctx line 2\\n";
  1439 1441  │    let new_content = [(
- 1440 1442 ~│        [+PathBuf::from(]"a.txt"[-.to_string(]),
+ 1440 1442 ~│        [+PathBuf::from(]"a.txt"[-.to_string()][+)],
  1441 1443  │        "ctx line\\nnew line\\nctx line 2\\n".to_string(),
  1442 1444  │    )]
  1443 1445  │    .into_iter()
  1444 1446  │    .collect();
  1445 1447  │    let old_content = [(
- 1446 1448 ~│        [+PathBuf::from(]"a.txt"[-.to_string(]),
+ 1446 1448 ~│        [+PathBuf::from(]"a.txt"[-.to_string()][+)],
  1447 1449  │        "ctx line\\nold line\\nctx line 2\\n".to_string(),
  1448 1450  │    )]
  1449 1451  │    .into_iter()
@@ -9545,7 +9545,7 @@
  1476 1478  │    use crate::FileHeaderSpec;
  1477 1479  │
  1478 1480  │    let mut file = OutputFile {
- 1479 1481 ~│        path: [+PathBuf::from(]"app.rs"[-.to_string(]),
+ 1479 1481 ~│        path: [+PathBuf::from(]"app.rs"[-.to_string()][+)],
  1480 1482  │        old_path: None,
  1481 1483  │        old_mode: None,
  1482 1484  │        new_mode: None,
@@ -9636,7 +9636,7 @@
    22   24  │    PipelineOutput {
    23   25  │        files: vec![
    24   26  │            OutputFile {
-   25   27 ~│                path: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+   25   27 ~│                path: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
    26   28  │                old_path: None,
    27   29  │                old_mode: None,
    28   30  │                new_mode: None,
@@ -9646,7 +9646,7 @@
   101  103  │                fences: vec![],
   102  104  │                notes: vec![OutputNote {
   103  105  │                    id: "n1".to_string(),
-  104  106 ~│                    file: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+  104  106 ~│                    file: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
   105  107  │                    location: diffuse_core::notes::NoteLocation::line(
   106  108  │                        diffuse_core::notes::DiffCoord::new_side(2),
   107  109  │                    ),
@@ -9656,7 +9656,7 @@
   120  122  │                raw_source: None,
   121  123  │            },
   122  124  │            OutputFile {
-  123  125 ~│                path: [+PathBuf::from(]"README.md"[-.to_string(]),
+  123  125 ~│                path: [+PathBuf::from(]"README.md"[-.to_string()][+)],
   124  126  │                old_path: None,
   125  127  │                old_mode: None,
   126  128  │                new_mode: None,
@@ -9666,7 +9666,7 @@
   304  306  │    let output = PipelineOutput {
   305  307  │        files: vec![
   306  308  │            OutputFile {
-  307  309 ~│                path: [+PathBuf::from(]"src/lib.rs"[-.to_string(]),
+  307  309 ~│                path: [+PathBuf::from(]"src/lib.rs"[-.to_string()][+)],
   308  310  │                old_path: None,
   309  311  │                old_mode: None,
   310  312  │                new_mode: None,
@@ -9676,7 +9676,7 @@
   365  367  │                fences: vec![],
   366  368  │                notes: vec![OutputNote {
   367  369  │                    id: "n2".to_string(),
-  368  370 ~│                    file: [+PathBuf::from(]"src/lib.rs"[-.to_string(]),
+  368  370 ~│                    file: [+PathBuf::from(]"src/lib.rs"[-.to_string()][+)],
   369  371  │                    location: diffuse_core::notes::NoteLocation::range(
   370  372  │                        diffuse_core::notes::DiffCoord::old_side(10),
   371  373  │                        diffuse_core::notes::DiffCoord::old_side(15),
@@ -9686,7 +9686,7 @@
   385  387  │                raw_source: None,
   386  388  │            },
   387  389  │            OutputFile {
-  388  390 ~│                path: [+PathBuf::from(]"empty.txt"[-.to_string(]),
+  388  390 ~│                path: [+PathBuf::from(]"empty.txt"[-.to_string()][+)],
   389  391  │                old_path: None,
   390  392  │                old_mode: None,
   391  393  │                new_mode: None,
@@ -9696,7 +9696,7 @@
   440  442  │fn test_render_markdown_language_profile_syntax_highlighting() {
   441  443  │    let output = PipelineOutput {
   442  444  │        files: vec![OutputFile {
-  443  445 ~│            path: [+PathBuf::from(]"src/algo.rs"[-.to_string(]),
+  443  445 ~│            path: [+PathBuf::from(]"src/algo.rs"[-.to_string()][+)],
   444  446  │            old_path: None,
   445  447  │            old_mode: None,
   446  448  │            new_mode: None,
@@ -9706,7 +9706,7 @@
   518  520  │    let output = PipelineOutput {
   519  521  │        files: vec![
   520  522  │            OutputFile {
-  521  523 ~│                path: [+PathBuf::from(]"tracked.rs"[-.to_string(]),
+  521  523 ~│                path: [+PathBuf::from(]"tracked.rs"[-.to_string()][+)],
   522  524  │                old_path: None,
   523  525  │                old_mode: None,
   524  526  │                new_mode: None,
@@ -9716,7 +9716,7 @@
   540  542  │                raw_source: None,
   541  543  │            },
   542  544  │            OutputFile {
-  543  545 ~│                path: [+PathBuf::from(]"untracked.rs"[-.to_string(]),
+  543  545 ~│                path: [+PathBuf::from(]"untracked.rs"[-.to_string()][+)],
   544  546  │                old_path: None,
   545  547  │                old_mode: None,
   546  548  │                new_mode: None,
@@ -9726,8 +9726,8 @@
   578  580  │fn test_render_markdown_renamed_files_show_arrow_and_collapsed_by_default() {
   579  581  │    let output = PipelineOutput {
   580  582  │        files: vec![OutputFile {
-  581  583 ~│            path: [+PathBuf::from(]"src/new.rs"[-.to_string(]),
-  582  584 ~│            old_path: Some([+PathBuf::from(]"src/old.rs"[-.to_string(])),
+  581  583 ~│            path: [+PathBuf::from(]"src/new.rs"[-.to_string()][+)],
+  582  584 ~│            old_path: Some([+PathBuf::from(]"src/old.rs"[-.to_string()][+)]),
   583  585  │            old_mode: None,
   584  586  │            new_mode: None,
   585  587  │            status: diffuse_core::FileStatus::Renamed,
@@ -9737,8 +9737,8 @@
   614  616  │    // Renamed file WITH content changes is open by default
   615  617  │    let output_with_changes = PipelineOutput {
   616  618  │        files: vec![OutputFile {
-  617  619 ~│            path: [+PathBuf::from(]"src/new.rs"[-.to_string(]),
-  618  620 ~│            old_path: Some([+PathBuf::from(]"src/old.rs"[-.to_string(])),
+  617  619 ~│            path: [+PathBuf::from(]"src/new.rs"[-.to_string()][+)],
+  618  620 ~│            old_path: Some([+PathBuf::from(]"src/old.rs"[-.to_string()][+)]),
   619  621  │            old_mode: None,
   620  622  │            new_mode: None,
   621  623  │            status: diffuse_core::FileStatus::Renamed,
@@ -9748,7 +9748,7 @@
   668  670  │fn test_render_markdown_fenced_code_blocks_syntax_highlighting() {
   669  671  │    let output = PipelineOutput {
   670  672  │        files: vec![OutputFile {
-  671  673 ~│            path: [+PathBuf::from(]"README.md"[-.to_string(]),
+  671  673 ~│            path: [+PathBuf::from(]"README.md"[-.to_string()][+)],
   672  674  │            old_path: None,
   673  675  │            old_mode: None,
   674  676  │            new_mode: None,
@@ -9758,7 +9758,7 @@
   776  778  │fn test_render_markdown_diff_prefix_resets_fg_color() {
   777  779  │    let output = PipelineOutput {
   778  780  │        files: vec![OutputFile {
-  779  781 ~│            path: [+PathBuf::from(]"plan.md"[-.to_string(]),
+  779  781 ~│            path: [+PathBuf::from(]"plan.md"[-.to_string()][+)],
   780  782  │            old_path: None,
   781  783  │            old_mode: None,
   782  784  │            new_mode: None,
@@ -9768,7 +9768,7 @@
   836  838  │fn test_render_markdown_raw_hunks_deletions_before_additions() {
   837  839  │    let output = PipelineOutput {
   838  840  │        files: vec![OutputFile {
-  839  841 ~│            path: [+PathBuf::from(]"src/lib.rs"[-.to_string(]),
+  839  841 ~│            path: [+PathBuf::from(]"src/lib.rs"[-.to_string()][+)],
   840  842  │            old_path: None,
   841  843  │            old_mode: None,
   842  844  │            new_mode: None,
@@ -9778,7 +9778,7 @@
   948  950  │    let output = PipelineOutput {
   949  951  │        files: vec![
   950  952  │            OutputFile {
-  951  953 ~│                path: [+PathBuf::from(]"file with space "[-.to_string(]),
+  951  953 ~│                path: [+PathBuf::from(]"file with space "[-.to_string()][+)],
   952  954  │                old_path: None,
   953  955  │                old_mode: None,
   954  956  │                new_mode: None,
@@ -9788,7 +9788,7 @@
   970  972  │                raw_source: None,
   971  973  │            },
   972  974  │            OutputFile {
-  973  975 ~│                path: [+PathBuf::from(]"file\\twith\\ttab"[-.to_string(]),
+  973  975 ~│                path: [+PathBuf::from(]"file\\twith\\ttab"[-.to_string()][+)],
   974  976  │                old_path: None,
   975  977  │                old_mode: None,
   976  978  │                new_mode: None,
@@ -9798,7 +9798,7 @@
  1009 1011  │    output.files[0].notes = vec![
  1010 1012  │        OutputNote {
  1011 1013  │            id: "n_open".to_string(),
- 1012 1014 ~│            file: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+ 1012 1014 ~│            file: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
  1013 1015  │            location: diffuse_core::notes::NoteLocation::line(
  1014 1016  │                diffuse_core::notes::DiffCoord::new_side(2),
  1015 1017  │            ),
@@ -9808,7 +9808,7 @@
  1022 1024  │        },
  1023 1025  │        OutputNote {
  1024 1026  │            id: "n_in_progress".to_string(),
- 1025 1027 ~│            file: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+ 1025 1027 ~│            file: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
  1026 1028  │            location: diffuse_core::notes::NoteLocation::line(
  1027 1029  │                diffuse_core::notes::DiffCoord::new_side(5),
  1028 1030  │            ),
@@ -9818,7 +9818,7 @@
  1035 1037  │        },
  1036 1038  │        OutputNote {
  1037 1039  │            id: "n_resolved".to_string(),
- 1038 1040 ~│            file: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+ 1038 1040 ~│            file: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
  1039 1041  │            location: diffuse_core::notes::NoteLocation::line(
  1040 1042  │                diffuse_core::notes::DiffCoord::new_side(8),
  1041 1043  │            ),
@@ -9828,7 +9828,7 @@
  1072 1074  │    output.files[0].counts.resolved_notes = 2;
  1073 1075  │    output.files[0].notes = vec![OutputNote {
  1074 1076  │        id: "n_open".to_string(),
- 1075 1077 ~│        file: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+ 1075 1077 ~│        file: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
  1076 1078  │        location: diffuse_core::notes::NoteLocation::line(
  1077 1079  │            diffuse_core::notes::DiffCoord::new_side(2),
  1078 1080  │        ),
@@ -9838,7 +9838,7 @@
  1102 1104  │    let mut output = sample_output();
  1103 1105  │    output.files[0].notes = vec![OutputNote {
  1104 1106  │        id: "n_src".to_string(),
- 1105 1107 ~│        file: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+ 1105 1107 ~│        file: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
  1106 1108  │        location: diffuse_core::notes::NoteLocation::range(
  1107 1109  │            diffuse_core::notes::DiffCoord::new_side(2),
  1108 1110  │            diffuse_core::notes::DiffCoord::new_side(3),
@@ -9848,7 +9848,7 @@
  1205 1207  │    let mut output = sample_output();
  1206 1208  │    output.files[0].notes = vec![OutputNote {
  1207 1209  │        id: "note-1".to_string(),
- 1208 1210 ~│        file: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+ 1208 1210 ~│        file: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
  1209 1211  │        location: diffuse_core::notes::NoteLocation::line(
  1210 1212  │            diffuse_core::notes::DiffCoord::new_side(10),
  1211 1213  │        ),
@@ -10006,7 +10006,7 @@
   312  319  │    #[test]
   313  320  │    fn test_theme_load_error_not_found_message() {
   314  321  │        let err = ThemeLoadError::NotFound {
-  315  322 ~│            name: [+OsString::from(]"solarized"[-.to_string(]),
+  315  322 ~│            name: [+OsString::from(]"solarized"[-.to_string()][+)],
   316  323  │        };
   317  324  │        assert_eq!(err.to_string(), "theme not found: 'solarized'");
        325 +│    }
@@ -10112,7 +10112,7 @@
   236  240  │    .unwrap();
   237  241  │
   238  242  │    // Reload only file.rs
-  239  243 ~│    let count = reload_specific_files(&mut state, &[[+PathBuf::from(]"file.rs"[-.to_string(])]).unwrap();
+  239  243 ~│    let count = reload_specific_files(&mut state, &[[+PathBuf::from(]"file.rs"[-.to_string()][+)]]).unwrap();
   240  244  │    assert_eq!(count, 1);
   241  245  │    assert_eq!(state.output.files.len(), 2);
   242  246  │
@@ -10140,7 +10140,7 @@
   273  277  │
   274  278  │    // Reload b.txt -> since it has no diff hunks, it must be removed from
   275  279  │    // output.files
-  276  280 ~│    let count2 = reload_specific_files(&mut state, &[[+PathBuf::from(]"b.txt"[-.to_string(])]).unwrap();
+  276  280 ~│    let count2 = reload_specific_files(&mut state, &[[+PathBuf::from(]"b.txt"[-.to_string()][+)]]).unwrap();
   277  281  │    assert_eq!(count2, 1);
   278  282  │    assert_eq!(state.output.files.len(), 1, "clean b.txt must be removed");
   279  283 ~│    assert_eq!(state.output.files[0].path, [+Path::new(]"file.rs"[+)]);
@@ -10153,7 +10153,7 @@
   315  319  │    let spec = diffuse_core::ReviewSpec::git(
   316  320  │        &repo_root,
   317  321  │        diffuse_core::GitCompare::Worktree,
-  318  322 ~│        vec![[+OsString::from(]"clean.rs"[-.to_string(])],
+  318  322 ~│        vec![[+OsString::from(]"clean.rs"[-.to_string()][+)]],
   319  323  │        Some(diffuse_core::NotesScope::new(
   320  324  │            notes_path.clone(),
   321  325  │            "test",
@@ -10183,7 +10183,7 @@
   363  367  │    let spec_file = diffuse_core::ReviewSpec::git(
   364  368  │        &repo_root,
   365  369  │        diffuse_core::GitCompare::Worktree,
-  366  370 ~│        vec![[+OsString::from(]"file.rs"[-.to_string(])],
+  366  370 ~│        vec![[+OsString::from(]"file.rs"[-.to_string()][+)]],
   367  371  │        Some(diffuse_core::NotesScope::new(notes_path, "test", None)),
   368  372  │    );
   369  373  │    let mut state2 = AppState::from_spec(
@@ -10193,7 +10193,7 @@
   385  389  │    // Revert file.rs to HEAD content.
   386  390  │    let head_bytes = repo.load_blob("HEAD", "file.rs").unwrap().data;
   387  391  │    fs::write(repo_root.join("file.rs"), head_bytes).unwrap();
-  388  392 ~│    reload_specific_files(&mut state2, &[[+PathBuf::from(]"file.rs"[-.to_string(])]).unwrap();
+  388  392 ~│    reload_specific_files(&mut state2, &[[+PathBuf::from(]"file.rs"[-.to_string()][+)]]).unwrap();
   389  393  │    assert_eq!(state2.output.files.len(), 1);
   390  394 ~│    assert_eq!(state2.output.files[0].path, [+Path::new(]"file.rs"[+)]);
   391  395  │    assert_eq!(
@@ -10303,7 +10303,7 @@
    33   33  │"#;
    34   34  │    let prefix: String = (1..1025).map(|i| format!("line {i}\\n")).collect();
    35   35  │    let new_content = [(
-   36   36 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   36   36 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    37   37  │        format!(
    38   38  │            "{prefix}    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}}\\n"
    39   39  │        ),
@@ -10311,7 +10311,7 @@
    41   41  │    .into_iter()
    42   42  │    .collect();
    43   43  │    let old_content = [(
-   44   44 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   44   44 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    45   45  │        format!("{prefix}    let x = 1;\\n    // old comment — em dash\\n}}\\n"),
    46   46  │    )]
    47   47  │    .into_iter()
@@ -10321,14 +10321,14 @@
    88   88  │ }
    89   89  │"#;
    90   90  │    let new_content = [(
-   91   91 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   91   91 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    92   92  │        "fn test() {\\n    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}\\n"
    93   93  │            .to_string(),
    94   94  │    )]
    95   95  │    .into_iter()
    96   96  │    .collect();
    97   97  │    let old_content = [(
-   98   98 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   98   98 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    99   99  │        "fn test() {\\n    let x = 1;\\n    // old comment — em dash\\n}\\n".to_string(),
   100  100  │    )]
   101  101  │    .into_iter()
@@ -10338,13 +10338,13 @@
   443  443  │fn test_raw_diff_exact_input_reproduction() {
   444  444  │    let diff = "diff --git a/cache.rs b/cache.rs\\n--- a/cache.rs\\n+++ b/cache.rs\\n@@ -1,4 +1,4 @@\\n-fn a() {\\n-    let x = 1;\\n-    let y = 2;\\n+fn a() {\\n+    let x = 10;\\n+    let y = 20;\\n }\\n";
   445  445  │    let new_content = [(
-  446  446 ~│        [+PathBuf::from(]"cache.rs"[-.to_string(]),
+  446  446 ~│        [+PathBuf::from(]"cache.rs"[-.to_string()][+)],
   447  447  │        "fn a() {\\n    let x = 10;\\n    let y = 20;\\n}\\n".to_string(),
   448  448  │    )]
   449  449  │    .into_iter()
   450  450  │    .collect();
   451  451  │    let old_content = [(
-  452  452 ~│        [+PathBuf::from(]"cache.rs"[-.to_string(]),
+  452  452 ~│        [+PathBuf::from(]"cache.rs"[-.to_string()][+)],
   453  453  │        "fn a() {\\n    let x = 1;\\n    let y = 2;\\n}\\n".to_string(),
   454  454  │    )]
   455  455  │    .into_iter()
@@ -10354,7 +10354,7 @@
   508  508  │            lines.push(format!(" line {i}"));
   509  509  │        }
   510  510  │    }
-  511  511 ~│    let new_content = [([+PathBuf::from(]"test.rs"[-.to_string(]), lines.join("\\n") + "\\n")]
+  511  511 ~│    let new_content = [([+PathBuf::from(]"test.rs"[-.to_string()][+)], lines.join("\\n") + "\\n")]
   512  512  │        .into_iter()
   513  513  │        .collect();
   514  514  │    let out = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
@@ -10364,7 +10364,7 @@
   555  555  │ -let short = 1;
   556  556  │ +let short = 2;
   557  557  │ "#;
-  558  558 ~│    let new_content = [([+PathBuf::from(]"test.rs"[-.to_string(]), "let short = 2;\\n".to_string())]
+  558  558 ~│    let new_content = [([+PathBuf::from(]"test.rs"[-.to_string()][+)], "let short = 2;\\n".to_string())]
   559  559  │        .into_iter()
   560  560  │        .collect();
   561  561  │    let out = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
@@ -10374,7 +10374,7 @@
   588  588  │+6. Segment Rule: Each upper captures the contiguous run of read-only layers directly beneath it.
   589  589  │"#;
   590  590  │    let new_content = [(
-  591  591 ~│            [+PathBuf::from(]"test.rs"[-.to_string(]),
+  591  591 ~│            [+PathBuf::from(]"test.rs"[-.to_string()][+)],
   592  592  │            "6. Segment Rule: Each upper captures the contiguous run of read-only layers directly beneath it.\\n".to_string(),
   593  593  │        )]
   594  594  │        .into_iter()
@@ -10384,13 +10384,13 @@
   632  632  │  context line 84
   633  633  │ "#;
   634  634  │    let new_content = [(
-  635  635 ~│            [+PathBuf::from(]"cache.rs"[-.to_string(]),
+  635  635 ~│            [+PathBuf::from(]"cache.rs"[-.to_string()][+)],
   636  636  │            "context line 80\\ncontext line 81\\n/// LRU cache for path resolution results with modtime validation and\\ncontext line 83\\ncontext line 84\\n".to_string(),
   637  637  │        )]
   638  638  │        .into_iter()
   639  639  │        .collect();
   640  640  │    let old_content = [(
-  641  641 ~│            [+PathBuf::from(]"cache.rs"[-.to_string(]),
+  641  641 ~│            [+PathBuf::from(]"cache.rs"[-.to_string()][+)],
   642  642  │            "context line 80\\ncontext line 81\\n/// LRU cache for path resolution results with modtime validation.\\ncontext line 83\\ncontext line 84\\n".to_string(),
   643  643  │        )]
   644  644  │        .into_iter()
@@ -10420,7 +10420,7 @@
  1249 1249  │            new_lines.push(format!("// context line {i}"));
  1250 1250  │        }
  1251 1251  │    }
- 1252 1252 ~│    let new_content: HashMap<[-String][+PathBuf], String> = [([+PathBuf::from(]"cache.rs"[-.to_string(]), new_lines.join("\\n"))]
+ 1252 1252 ~│    let new_content: HashMap<[-String][+PathBuf], String> = [([+PathBuf::from(]"cache.rs"[-.to_string()][+)], new_lines.join("\\n"))]
  1253 1253  │        .into_iter()
  1254 1254  │        .collect();
  1255 1255  │    let output = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
@@ -10440,10 +10440,10 @@
  1322 1322  │    new_lines.insert(10, "// line 11 added".to_string());
  1323 1323  │    new_lines.insert(11, "// line 12 added".to_string());
  1324 1324  │
- 1325 1325 ~│    let contents = [([+PathBuf::from(]"TODO.md"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+ 1325 1325 ~│    let contents = [([+PathBuf::from(]"TODO.md"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
  1326 1326  │        .into_iter()
  1327 1327  │        .collect();
- 1328 1328 ~│    let old_contents = [([+PathBuf::from(]"TODO.md"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+ 1328 1328 ~│    let old_contents = [([+PathBuf::from(]"TODO.md"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
  1329 1329  │        .into_iter()
  1330 1330  │        .collect();
  1331 1331  │    let output = PipelineInput::new(diff)
@@ -10453,10 +10453,10 @@
  1407 1407  │            new_lines.push(format!("// line {i}"));
  1408 1408  │        }
  1409 1409  │    }
- 1410 1410 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+ 1410 1410 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
  1411 1411  │        .into_iter()
  1412 1412  │        .collect();
- 1413 1413 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+ 1413 1413 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
  1414 1414  │        .into_iter()
  1415 1415  │        .collect();
  1416 1416  │    let opts_u0 = PipelineOptions {
@@ -10466,10 +10466,10 @@
  1530 1530  │            new_lines.push(format!("// line {i}"));
  1531 1531  │        }
  1532 1532  │    }
- 1533 1533 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+ 1533 1533 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
  1534 1534  │        .into_iter()
  1535 1535  │        .collect();
- 1536 1536 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+ 1536 1536 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
  1537 1537  │        .into_iter()
  1538 1538  │        .collect();
  1539 1539  │    let output = PipelineInput::new(diff)
@@ -10479,10 +10479,10 @@
  1640 1640  │            new_lines.push(format!("// line {i}"));
  1641 1641  │        }
  1642 1642  │    }
- 1643 1643 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+ 1643 1643 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
  1644 1644  │        .into_iter()
  1645 1645  │        .collect();
- 1646 1646 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+ 1646 1646 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
  1647 1647  │        .into_iter()
  1648 1648  │        .collect();
  1649 1649  │    let output = PipelineInput::new(diff)
@@ -10492,10 +10492,10 @@
  2313 2313  │            new_lines.push(format!("// line {i}"));
  2314 2314  │        }
  2315 2315  │    }
- 2316 2316 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+ 2316 2316 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
  2317 2317  │        .into_iter()
  2318 2318  │        .collect();
- 2319 2319 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+ 2319 2319 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
  2320 2320  │        .into_iter()
  2321 2321  │        .collect();
  2322 2322  │    let output = PipelineInput::new(diff)
@@ -10505,10 +10505,10 @@
  2455 2455  │            new_lines.push(format!("// line {i}{pad}"));
  2456 2456  │        }
  2457 2457  │    }
- 2458 2458 ~│    let contents = [([+PathBuf::from(]"wide.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+ 2458 2458 ~│    let contents = [([+PathBuf::from(]"wide.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
  2459 2459  │        .into_iter()
  2460 2460  │        .collect();
- 2461 2461 ~│    let old_contents = [([+PathBuf::from(]"wide.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+ 2461 2461 ~│    let old_contents = [([+PathBuf::from(]"wide.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
  2462 2462  │        .into_iter()
  2463 2463  │        .collect();
  2464 2464  │    let output = PipelineInput::new(diff)
@@ -10529,7 +10529,7 @@
  3045 3045  │"#;
  3046 3046  │    let old_lines: Vec<String> = (1..=30).map(|i| i.to_string()).collect();
  3047 3047 ~│    let contents: HashMap<[-String][+PathBuf], String> =
- 3048 3048 ~│        [([+PathBuf::from(]"sample.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+ 3048 3048 ~│        [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
  3049 3049  │            .into_iter()
  3050 3050  │            .collect();
  3051 3051  │    let output = PipelineInput::new(diff)
@@ -10539,10 +10539,10 @@
  3880 3880  │        })
  3881 3881  │        .collect();
  3882 3882  │    let old_lines: Vec<String> = (1..=14).map(|i| format!("// line {i}")).collect();
- 3883 3883 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+ 3883 3883 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
  3884 3884  │        .into_iter()
  3885 3885  │        .collect();
- 3886 3886 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+ 3886 3886 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
  3887 3887  │        .into_iter()
  3888 3888  │        .collect();
  3889 3889  │    run_pipeline_full(
@@ -10552,10 +10552,10 @@
  3956 3956  │"#;
  3957 3957  │    let new_lines: Vec<String> = (1..=5).map(|i| format!("// line {i}")).collect();
  3958 3958  │    let old_lines: Vec<String> = (1..=10).map(|i| format!("// line {i}")).collect();
- 3959 3959 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+ 3959 3959 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
  3960 3960  │        .into_iter()
  3961 3961  │        .collect();
- 3962 3962 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+ 3962 3962 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
  3963 3963  │        .into_iter()
  3964 3964  │        .collect();
  3965 3965  │    run_pipeline_full(
@@ -10565,10 +10565,10 @@
  4000 4000  │"#;
  4001 4001  │    let new_lines: Vec<String> = vec!["// line 1".into(), "// line 5".into()];
  4002 4002  │    let old_lines: Vec<String> = (1..=5).map(|i| format!("// line {i}")).collect();
- 4003 4003 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+ 4003 4003 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
  4004 4004  │        .into_iter()
  4005 4005  │        .collect();
- 4006 4006 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+ 4006 4006 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
  4007 4007  │        .into_iter()
  4008 4008  │        .collect();
  4009 4009  │    run_pipeline_full(
@@ -10578,10 +10578,10 @@
  4119 4119  │        })
  4120 4120  │        .collect();
  4121 4121  │    let old_lines: Vec<String> = (1..=68).map(|i| format!("// line {i}")).collect();
- 4122 4122 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+ 4122 4122 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
  4123 4123  │        .into_iter()
  4124 4124  │        .collect();
- 4125 4125 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+ 4125 4125 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
  4126 4126  │        .into_iter()
  4127 4127  │        .collect();
  4128 4128  │    run_pipeline_full(
@@ -10591,7 +10591,7 @@
  4666 4666  │    let diff = format!(
  4667 4667  │        "diff --git a/a.rs b/a.rs\\nindex 000..111 100644\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -0,0 +1,30 @@\\n{diff_a}"
  4668 4668  │    );
- 4669 4669 ~│    let new_content = [([+PathBuf::from(]"a.rs"[-.to_string(]), lines_a)].into_iter().collect();
+ 4669 4669 ~│    let new_content = [([-"a.rs".to_string()][+PathBuf::from("a.rs")], lines_a)].into_iter().collect();
  4670 4670  │
  4671 4671  │    let mut state = AppState::new(
  4672 4672  │        run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
@@ -10616,7 +10616,7 @@
  4789 4792  │    let diff = format!(
  4790 4793  │        "diff --git a/a.rs b/a.rs\\nindex 000..111 100644\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -0,0 +1,30 @@\\n{diff_a}"
  4791 4794  │    );
- 4792 4795 ~│    let new_content = [([+PathBuf::from(]"a.rs"[-.to_string(]), lines_a)].into_iter().collect();
+ 4792 4795 ~│    let new_content = [([-"a.rs".to_string()][+PathBuf::from("a.rs")], lines_a)].into_iter().collect();
  4793 4796  │
  4794 4797  │    let mut state = AppState::new(
  4795 4798  │        run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
@@ -10626,7 +10626,7 @@
  4833 4836  │    let diff = format!(
  4834 4837  │        "diff --git a/a.rs b/a.rs\\nindex 000..111 100644\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -0,0 +1,30 @@\\n{diff_a}"
  4835 4838  │    );
- 4836 4839 ~│    let new_content = [([+PathBuf::from(]"a.rs"[-.to_string(]), lines_a)].into_iter().collect();
+ 4836 4839 ~│    let new_content = [([-"a.rs".to_string()][+PathBuf::from("a.rs")], lines_a)].into_iter().collect();
  4837 4840  │
  4838 4841  │    let mut state = AppState::new(
  4839 4842  │        run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
@@ -10636,7 +10636,7 @@
  4997 5000  │    let diff = format!(
  4998 5001  │        "diff --git a/a.rs b/a.rs\\nindex 000..111 100644\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -0,0 +1,30 @@\\n{diff_a}"
  4999 5002  │    );
- 5000 5003 ~│    let new_content = [([+PathBuf::from(]"a.rs"[-.to_string(]), lines_a)].into_iter().collect();
+ 5000 5003 ~│    let new_content = [([-"a.rs".to_string()][+PathBuf::from("a.rs")], lines_a)].into_iter().collect();
  5001 5004  │
  5002 5005  │    let mut state = AppState::new(
  5003 5006  │        run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
@@ -10685,7 +10685,7 @@
        147 +│    let pattern = match_editor_pattern(Path::new(bin)).or_else(|| {
   134  148 ~│        [+bin].to_str()
   135  149  │[+    ]        .and_then(|s| s.split_whitespace().next())
-  136  150 ~│[+    ]        .and_then(|first| [+match_editor_pattern(]Path::new(first)[-.file_name(]))
+  136  150 ~│[+    ]        .and_then(|first| [+match_editor_pattern(]Path::new(first)[-.file_name()][+)])
   137      -│        .and_then(OsStr::to_str)
   138      -│        .map(str::to_lowercase);
   139      -│
@@ -10709,7 +10709,7 @@
   179  188  │) -> io::Result<bool> {
   180  189  │    let bin = editor_binary();
   181  190 ~│    let abs_path: PathBuf = if [-Path::new(]file[-)].is_absolute() {
-  182  191 ~│        [-PathBuf::from(]file[+.to_path_buf(])
+  182  191 ~│        [-PathBuf::from(]file[-)][+.to_path_buf()]
   183  192  │    } else {
   184  193  │        repo_root.join(file)
   185  194  │    };
@@ -10797,14 +10797,14 @@
    35   35  │ }
    36   36  │"#;
    37   37  │    let new_content = [(
-   38   38 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   38   38 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    39   39  │        "fn test() {\\n    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}\\n"
    40   40  │            .to_string(),
    41   41  │    )]
    42   42  │    .into_iter()
    43   43  │    .collect();
    44   44  │    let old_content = [(
-   45   45 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   45   45 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    46   46  │        "fn test() {\\n    let x = 1;\\n    // old comment — em dash\\n}\\n".to_string(),
    47   47  │    )]
    48   48  │    .into_iter()
@@ -10814,11 +10814,11 @@
   575  575  │"#;
   576  576  │    let new_content = [
   577  577  │        (
-  578  578 ~│            [+PathBuf::from(]"apple.rs"[-.to_string(]),
+  578  578 ~│            [+PathBuf::from(]"apple.rs"[-.to_string()][+)],
   579  579  │            "fn apple() {}\\nfn apple_extra() {}\\n".to_string(),
   580  580  │        ),
   581  581  │        (
-  582  582 ~│            [+PathBuf::from(]"banana.rs"[-.to_string(]),
+  582  582 ~│            [+PathBuf::from(]"banana.rs"[-.to_string()][+)],
   583  583  │            "fn banana() {}\\nfn banana_extra() {}\\n".to_string(),
   584  584  │        ),
   585  585  │    ]
@@ -10838,7 +10838,7 @@
  1436 1436  │    let diff = format!(
  1437 1437  │        "diff --git a/a.rs b/a.rs\\nindex 000..111 100644\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -0,0 +1,50 @@\\n{diff_lines}"
  1438 1438  │    );
- 1439 1439 ~│    let new_content = [([+PathBuf::from(]"a.rs"[-.to_string(]), lines)].into_iter().collect();
+ 1439 1439 ~│    let new_content = [([-"a.rs".to_string()][+PathBuf::from("a.rs")], lines)].into_iter().collect();
  1440 1440  │    let mut s = AppState::new(
  1441 1441  │        run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
  1442 1442  │        "test".into(),
@@ -10885,7 +10885,7 @@
   109  109  │    // deepest part stays visible. It is budgeted against trailing segments so
   110  110  │    // that active view modes and ephemeral messages are not crowded out.
   111  111  │    if let Some(prefix) = ctx.common_prefix
-  112  112 ~│        && ![+crate::core::parse::path_is_empty(]prefix[-.is_empty(])
+  112  112 ~│        && ![+crate::core::parse::path_is_empty(]prefix[-.is_empty()][+)]
   113  113  │    {
        114 +│        let prefix_display = crate::core::wire::format_directory_prefix(prefix);
   114  115  │        let trailing_text_width: usize = trailing.iter().map(|(t, _, _)| display_width(t)).sum();
@@ -10986,7 +10986,7 @@
   322  322  │    match collector.take_debounced(t1 + Duration::from_millis(160), window) {
   323  323  │        Some(FsEvent::Paths(mut paths)) => {
   324  324  │            paths.sort();
-  325  325 ~│            assert_eq!(paths, vec![[+PathBuf::from(]"a.txt"[-.to_string(]), [+PathBuf::from(]"b.txt"[-.to_string(])]);
+  325  325 ~│            assert_eq!(paths, vec![[+PathBuf::from(]"a.txt"[-.to_string(), "b.txt".to_string()][+), PathBuf::from("b.txt")]]);
   326  326  │        }
   327  327  │        other => panic!("expected FsEvent::Paths, got {other:?}"),
   328  328  │    }
@@ -11036,7 +11036,7 @@
    32   32  │"#;
    33   33  │    let prefix: String = (1..1025).map(|i| format!("line {i}\\n")).collect();
    34   34  │    let new_content = [(
-   35   35 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   35   35 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    36   36  │        format!(
    37   37  │            "{prefix}    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}}\\n"
    38   38  │        ),
@@ -11044,7 +11044,7 @@
    40   40  │    .into_iter()
    41   41  │    .collect();
    42   42  │    let old_content = [(
-   43   43 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   43   43 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    44   44  │        format!("{prefix}    let x = 1;\\n    // old comment — em dash\\n}}\\n"),
    45   45  │    )]
    46   46  │    .into_iter()
@@ -11054,10 +11054,10 @@
    91   91  │        })
    92   92  │        .collect();
    93   93  │    let old_lines: Vec<String> = (1..=28).map(|i| format!("// line {i}")).collect();
-   94   94 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+   94   94 ~│    let contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
    95   95  │        .into_iter()
    96   96  │        .collect();
-   97   97 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+   97   97 ~│    let old_contents = [([+PathBuf::from(]"sample.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
    98   98  │        .into_iter()
    99   99  │        .collect();
   100  100  │    PipelineInput::new(diff)
@@ -11067,11 +11067,11 @@
   125  125  │"#;
   126  126  │    let new_content = [
   127  127  │        (
-  128  128 ~│            [+PathBuf::from(]"file1.rs"[-.to_string(]),
+  128  128 ~│            [+PathBuf::from(]"file1.rs"[-.to_string()][+)],
   129  129  │            "fn a() {}\\nfn b_mod() {}\\nfn c() {}\\n".to_string(),
   130  130  │        ),
   131  131  │        (
-  132  132 ~│            [+PathBuf::from(]"file2.rs"[-.to_string(]),
+  132  132 ~│            [+PathBuf::from(]"file2.rs"[-.to_string()][+)],
   133  133  │            "fn x() {}\\nfn y_mod() {}\\nfn z() {}\\n".to_string(),
   134  134  │        ),
   135  135  │    ]
@@ -11079,11 +11079,11 @@
   137  137  │    .collect();
   138  138  │    let old_content = [
   139  139  │        (
-  140  140 ~│            [+PathBuf::from(]"file1.rs"[-.to_string(]),
+  140  140 ~│            [+PathBuf::from(]"file1.rs"[-.to_string()][+)],
   141  141  │            "fn a() {}\\nfn b() {}\\nfn c() {}\\n".to_string(),
   142  142  │        ),
   143  143  │        (
-  144  144 ~│            [+PathBuf::from(]"file2.rs"[-.to_string(]),
+  144  144 ~│            [+PathBuf::from(]"file2.rs"[-.to_string()][+)],
   145  145  │            "fn x() {}\\nfn y() {}\\nfn z() {}\\n".to_string(),
   146  146  │        ),
   147  147  │    ]
@@ -11093,7 +11093,7 @@
   532  532  │@@ -0,0 +1 @@
   533  533  │+new content
   534  534  │"#;
-  535  535 ~│    let new_content = [([+PathBuf::from(]"new_stream.rs"[-.to_string(]), "new content\\n".to_string())]
+  535  535 ~│    let new_content = [([+PathBuf::from(]"new_stream.rs"[-.to_string()][+)], "new content\\n".to_string())]
   536  536  │        .into_iter()
   537  537  │        .collect();
   538  538  │    let out = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
@@ -11216,7 +11216,7 @@
   160  160  │    assert!(saw_file1, "watcher should report file1.txt change");
   161  161  │
   162  162  │    // Execute reload_specific_files
-  163  163 ~│    let count = reload_specific_files(&mut state, &[[+PathBuf::from(]"file1.txt"[-.to_string(])]).unwrap();
+  163  163 ~│    let count = reload_specific_files(&mut state, &[[+PathBuf::from(]"file1.txt"[-.to_string()][+)]]).unwrap();
   164  164  │    assert_eq!(count, 1);
   165  165  │
   166  166  │    let updated_text = state.output.files[0].hunks[0]
@@ -11246,7 +11246,7 @@
   351  351  │    fs::write(sub_dir.join("nested/sub_file.txt"), "hello sub dirty\\n").unwrap();
   352  352  │    wait_for_submodule(&rx, "submodule worktree file edit");
   353  353  │
-  354  354 ~│    reload_specific_files(&mut state, &[[+PathBuf::from(]"my_sub"[-.to_string(])]).unwrap();
+  354  354 ~│    reload_specific_files(&mut state, &[[+PathBuf::from(]"my_sub"[-.to_string()][+)]]).unwrap();
   355  355  │    assert_eq!(state.output.files.len(), 1);
   356  356 ~│    assert_eq!(state.output.files[0].path, [+Path::new(]"my_sub"[+)]);
   357  357  │    let dirty_text: String = state.output.files[0].hunks[0]
@@ -11258,7 +11258,7 @@
   372  372  │    // submodule entry.
   373  373  │    fs::write(sub_dir.join("nested/sub_file.txt"), "hello sub\\n").unwrap();
   374  374  │    wait_for_submodule(&rx, "submodule worktree revert");
-  375  375 ~│    reload_specific_files(&mut state, &[[+PathBuf::from(]"my_sub"[-.to_string(])]).unwrap();
+  375  375 ~│    reload_specific_files(&mut state, &[[+PathBuf::from(]"my_sub"[-.to_string()][+)]]).unwrap();
   376  376  │    assert!(
   377  377  │        state.output.files.is_empty(),
   378  378  │        "reverted submodule must disappear after targeted reload"
@@ -11268,7 +11268,7 @@
   390  390  │    let sub_c2 = commit_index(&sub_repo, "sub commit 2").unwrap();
   391  391  │    wait_for_submodule(&rx, "submodule git metadata commit");
   392  392  │
-  393  393 ~│    reload_specific_files(&mut state, &[[+PathBuf::from(]"my_sub"[-.to_string(])]).unwrap();
+  393  393 ~│    reload_specific_files(&mut state, &[[+PathBuf::from(]"my_sub"[-.to_string()][+)]]).unwrap();
   394  394  │    assert_eq!(state.output.files.len(), 1);
   395  395 ~│    assert_eq!(state.output.files[0].path, [+Path::new(]"my_sub"[+)]);
   396  396  │    let clean_bumped_text: String = state.output.files[0].hunks[0]
@@ -11828,7 +11828,7 @@
   435  437  │    let loaded_db = load_notes(&notes_path);
   436  438  │
   437  439  │    let subject = match diff_opt {
-  438  440 ~│        Some(path) => ReviewSubject::PatchFile([-PathBuf::from(]path[+.to_path_buf(])),
+  438  440 ~│        Some(path) => ReviewSubject::PatchFile([-PathBuf::from(path)][+path.to_path_buf()]),
   439  441  │        None => ReviewSubject::DiffStream {
   440  442  │            label: "<stdin>".to_string(),
   441  443  │        },
@@ -12168,7 +12168,7 @@
    56   56  │    combined_revision.extend(&notes_args.revision);
    57   57  │    combined_revision.extend(&sub_revision);
    58   58  │    if let Some(r) = list_rev.as_ref().or(notes_args.rev.as_ref()) {
-   59   59 ~│        combined_revision.git_revs.push([+OsString::from(]r[-.clone(]));
+   59   59 ~│        combined_revision.git_revs.push([-r.clone()][+OsString::from(r)]);
    60   60  │    }
    61   61  │
    62   62  │    let (revs, mut paths) =
@@ -12460,7 +12460,7 @@
    10   13  │
    11   14  │fn sample_output_file() -> OutputFile {
    12   15  │    OutputFile {
-   13   16 ~│        path: [+PathBuf::from(]"src/sample.rs"[-.to_string(]),
+   13   16 ~│        path: [+PathBuf::from(]"src/sample.rs"[-.to_string()][+)],
    14   17  │        old_path: None,
    15   18  │        old_mode: None,
    16   19  │        new_mode: None,
@@ -12470,8 +12470,8 @@
   146  149  │#[test]
   147  150  │fn test_jsonl_roundtrip_renamed_file() {
   148  151  │    let mut file = sample_output_file();
-  149  152 ~│    file.path = [+PathBuf::from(]"src/new.rs"[-.to_string(]);
-  150  153 ~│    file.old_path = Some([+PathBuf::from(]"src/old.rs"[-.to_string(]));
+  149  152 ~│    file.path = [+PathBuf::from(]"src/new.rs"[-.to_string()][+)];
+  150  153 ~│    file.old_path = Some([+PathBuf::from(]"src/old.rs"[-.to_string()][+)]);
   151  154  │    file.status = FileStatus::Renamed;
   152  155  │    let mut buffer = Vec::new();
   153  156  │    emit_file_jsonl(&file, &mut buffer).expect("emit jsonl");
@@ -12493,8 +12493,8 @@
   208  214  │#[test]
   209  215  │fn test_common_directory_prefix_and_display() {
   210  216  │    let file1 = OutputFile {
-  211  217 ~│        path: [+PathBuf::from(]"crates/diffuse-core/src/algo.rs"[-.to_string(]),
-  212  218 ~│        old_path: Some([+PathBuf::from(]"crates/diffuse-core/src/algo/mod.rs"[-.to_string(])),
+  211  217 ~│        path: [+PathBuf::from(]"crates/diffuse-core/src/algo.rs"[-.to_string()][+)],
+  212  218 ~│        old_path: Some([+PathBuf::from(]"crates/diffuse-core/src/algo/mod.rs"[-.to_string()][+)]),
   213  219  │        old_mode: None,
   214  220  │        new_mode: None,
   215  221  │        status: FileStatus::Renamed,
@@ -12504,7 +12504,7 @@
   230  236  │        raw_source: None,
   231  237  │    };
   232  238  │    let file2 = OutputFile {
-  233  239 ~│        path: [+PathBuf::from(]"crates/diffuse-core/src/apply.rs"[-.to_string(]),
+  233  239 ~│        path: [+PathBuf::from(]"crates/diffuse-core/src/apply.rs"[-.to_string()][+)],
   234  240  │        old_path: None,
   235  241  │        old_mode: None,
   236  242  │        new_mode: None,
@@ -12531,7 +12531,7 @@
   273  286  │    // If change edits files in the root, common prefix is None and paths are
   274  287  │    // not abbreviated
   275  288  │    let root_file = OutputFile {
-  276  289 ~│        path: [+PathBuf::from(]"Cargo.toml"[-.to_string(]),
+  276  289 ~│        path: [+PathBuf::from(]"Cargo.toml"[-.to_string()][+)],
   277  290  │        old_path: None,
   278  291  │        old_mode: None,
   279  292  │        new_mode: None,
@@ -12574,7 +12574,7 @@
   355  368  │    };
   356  369  │    assert_eq!(
   357  370  │        leading_slash.common_directory_prefix(),
-  358  371 ~│        Some([+PathBuf::from(]"/"[-.to_string(]))
+  358  371 ~│        Some([+PathBuf::from(]"/"[-.to_string()][+)])
   359  372  │    );
        373 +│    assert_eq!(crate::wire::format_directory_prefix(Path::new("/")), "/");
   360  374  │
@@ -12586,7 +12586,7 @@
   372  386  │#[test]
   373  387  │fn test_display_status_mode_change_and_renames() {
   374  388  │    let mut file = OutputFile {
-  375  389 ~│        path: [+PathBuf::from(]"script.sh"[-.to_string(]),
+  375  389 ~│        path: [+PathBuf::from(]"script.sh"[-.to_string()][+)],
   376  390  │        old_path: None,
   377  391  │        old_mode: Some("100644".to_string()),
   378  392  │        new_mode: Some("100755".to_string()),
@@ -12596,7 +12596,7 @@
   396  410  │    assert_eq!(file.display_status(), "mode 100644 ➞ 100755, 1kB");
   397  411  │
   398  412  │    // Renamed + mode change
-  399  413 ~│    file.old_path = Some([+PathBuf::from(]"old_script.sh"[-.to_string(]));
+  399  413 ~│    file.old_path = Some([+PathBuf::from(]"old_script.sh"[-.to_string()][+)]);
   400  414  │    file.status = FileStatus::Renamed;
   401  415  │    assert_eq!(file.display_status(), "renamed, mode 100644 ➞ 100755, 1kB");
   402  416  │
@@ -12616,8 +12616,8 @@
  1091 1105  │    use crate::wire::jsonl::{FileFooter, FileHeader, HunkHeader};
  1092 1106  │
  1093 1107  │    let file = OutputFile {
- 1094 1108 ~│        path: [+PathBuf::from(]"src/new.rs"[-.to_string(]),
- 1095 1109 ~│        old_path: Some([+PathBuf::from(]"src/old.rs"[-.to_string(])),
+ 1094 1108 ~│        path: [+PathBuf::from(]"src/new.rs"[-.to_string()][+)],
+ 1095 1109 ~│        old_path: Some([+PathBuf::from(]"src/old.rs"[-.to_string()][+)]),
  1096 1110  │        old_mode: Some("100644".to_string()),
  1097 1111  │        new_mode: Some("100755".to_string()),
  1098 1112  │        status: FileStatus::Renamed,
@@ -12831,14 +12831,14 @@
    25   26  │ }
    26   27  │"#;
    27   28  │    let new_content = [(
-   28   29 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   28   29 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    29   30  │        "fn test() {\\n    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}\\n"
    30   31  │            .to_string(),
    31   32  │    )]
    32   33  │    .into_iter()
    33   34  │    .collect();
    34   35  │    let old_content = [(
-   35   36 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   35   36 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    36   37  │        "fn test() {\\n    let x = 1;\\n    // old comment — em dash\\n}\\n".to_string(),
    37   38  │    )]
    38   39  │    .into_iter()
@@ -12848,27 +12848,27 @@
   118  119  │"#;
   119  120  │    let new_content = [
   120  121  │        (
-  121  122 ~│            [+PathBuf::from(]"pure_renamed_new.rs"[-.to_string(]),
+  121  122 ~│            [+PathBuf::from(]"pure_renamed_new.rs"[-.to_string()][+)],
   122  123  │            "fn same() {}\\n".to_string(),
   123  124  │        ),
   124  125  │        (
-  125  126 ~│            [+PathBuf::from(]"renamed_with_changes_new.rs"[-.to_string(]),
+  125  126 ~│            [+PathBuf::from(]"renamed_with_changes_new.rs"[-.to_string()][+)],
   126  127  │            "new\\n".to_string(),
   127  128  │        ),
-  128  129 ~│        ([+PathBuf::from(]"script.sh"[-.to_string(]), "#!/bin/sh\\n".to_string()),
+  128  129 ~│        ([+PathBuf::from(]"script.sh"[-.to_string()][+)], "#!/bin/sh\\n".to_string()),
   129  130  │    ]
   130  131  │    .into_iter()
   131  132  │    .collect();
   132  133  │    let old_content = [
   133  134  │        (
-  134  135 ~│            [+PathBuf::from(]"pure_renamed_old.rs"[-.to_string(]),
+  134  135 ~│            [+PathBuf::from(]"pure_renamed_old.rs"[-.to_string()][+)],
   135  136  │            "fn same() {}\\n".to_string(),
   136  137  │        ),
   137  138  │        (
-  138  139 ~│            [+PathBuf::from(]"renamed_with_changes_old.rs"[-.to_string(]),
+  138  139 ~│            [+PathBuf::from(]"renamed_with_changes_old.rs"[-.to_string()][+)],
   139  140  │            "old\\n".to_string(),
   140  141  │        ),
-  141  142 ~│        ([+PathBuf::from(]"script.sh"[-.to_string(]), "#!/bin/sh\\n".to_string()),
+  141  142 ~│        ([+PathBuf::from(]"script.sh"[-.to_string()][+)], "#!/bin/sh\\n".to_string()),
   142  143  │    ]
   143  144  │    .into_iter()
   144  145  │    .collect();
@@ -12878,7 +12878,7 @@
   188  189  │-line 3
   189  190  │"#;
   190  191  │    let old_content = [(
-  191  192 ~│        [+PathBuf::from(]"deleted.rs"[-.to_string(]),
+  191  192 ~│        [+PathBuf::from(]"deleted.rs"[-.to_string()][+)],
   192  193  │        "line 1\\nline 2\\nline 3\\n".to_string(),
   193  194  │    )]
   194  195  │    .into_iter()
@@ -12888,10 +12888,10 @@
   236  237  │-old line
   237  238  │+new line
   238  239  │"#;
-  239  240 ~│    let new_content = [([+PathBuf::from(]"file.rs"[-.to_string(]), "new line\\n".to_string())]
+  239  240 ~│    let new_content = [([+PathBuf::from(]"file.rs"[-.to_string()][+)], "new line\\n".to_string())]
   240  241  │        .into_iter()
   241  242  │        .collect();
-  242  243 ~│    let old_content = [([+PathBuf::from(]"file.rs"[-.to_string(]), "old line\\n".to_string())]
+  242  243 ~│    let old_content = [([+PathBuf::from(]"file.rs"[-.to_string()][+)], "old line\\n".to_string())]
   243  244  │        .into_iter()
   244  245  │        .collect();
   245  246  │
@@ -12901,10 +12901,10 @@
   297  298  │-old
   298  299  │+new
   299  300  │"#;
-  300  301 ~│    let new_content = [([+PathBuf::from(]"lazy.rs"[-.to_string(]), "new\\n".to_string())]
+  300  301 ~│    let new_content = [([+PathBuf::from(]"lazy.rs"[-.to_string()][+)], "new\\n".to_string())]
   301  302  │        .into_iter()
   302  303  │        .collect();
-  303  304 ~│    let old_content = [([+PathBuf::from(]"lazy.rs"[-.to_string(]), "old\\n".to_string())]
+  303  304 ~│    let old_content = [([+PathBuf::from(]"lazy.rs"[-.to_string()][+)], "old\\n".to_string())]
   304  305  │        .into_iter()
   305  306  │        .collect();
   306  307  │
@@ -12914,7 +12914,7 @@
   374  375  │            old_text.push_str(&format!("old line {r} in {name}\\n"));
   375  376  │            new_text.push_str(&format!("new line {r} in {name}\\n"));
   376  377  │        }
-  377  378 ~│        old_map.insert([+PathBuf::from(&]name[-.clone(]), old_text);
+  377  378 ~│        old_map.insert([+PathBuf::from(&]name[-.clone()][+)], old_text);
   378  379 ~│        new_map.insert([+PathBuf::from(]name[+)], new_text);
   379  380  │    }
   380  381  │
@@ -12925,13 +12925,13 @@
   710  711  │ }
   711  712  │"#;
   712  713  │    let new_content = [(
-  713  714 ~│        [+PathBuf::from(]"a_very_long_path_to_some_deeply_nested_file_in_the_repository.rs"[-.to_string(]),
+  713  714 ~│        [+PathBuf::from(]"a_very_long_path_to_some_deeply_nested_file_in_the_repository.rs"[-.to_string()][+)],
   714  715  │        "fn main() {\\n    let x = 2;\\n}\\n".to_string(),
   715  716  │    )]
   716  717  │    .into_iter()
   717  718  │    .collect();
   718  719  │    let old_content = [(
-  719  720 ~│        [+PathBuf::from(]"a_very_long_path_to_some_deeply_nested_file_in_the_repository.rs"[-.to_string(]),
+  719  720 ~│        [+PathBuf::from(]"a_very_long_path_to_some_deeply_nested_file_in_the_repository.rs"[-.to_string()][+)],
   720  721  │        "fn main() {\\n    let x = 1;\\n}\\n".to_string(),
   721  722  │    )]
   722  723  │    .into_iter()
@@ -12953,10 +12953,10 @@
    42   46  │    new_lines.push("    return 2;".to_string());
    43   47  │    new_lines.push("}".to_string());
    44   48  │
-   45   49 ~│    let new_content = [([+PathBuf::from(]"foo.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+   45   49 ~│    let new_content = [([+PathBuf::from(]"foo.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
    46   50  │        .into_iter()
    47   51  │        .collect();
-   48   52 ~│    let old_content = [([+PathBuf::from(]"foo.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+   48   52 ~│    let old_content = [([+PathBuf::from(]"foo.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
    49   53  │        .into_iter()
    50   54  │        .collect();
    51   55  │    run_pipeline_full(
@@ -12966,11 +12966,11 @@
    93   97  │"#;
    94   98  │    let new_content = [
    95   99  │        (
-   96  100 ~│            [+PathBuf::from(]"tracked.rs"[-.to_string(]),
+   96  100 ~│            [+PathBuf::from(]"tracked.rs"[-.to_string()][+)],
    97  101  │            "fn main() {}\\nfn extra() {}\\n".to_string(),
    98  102  │        ),
    99  103  │        (
-  100  104 ~│            [+PathBuf::from(]"untracked.rs"[-.to_string(]),
+  100  104 ~│            [+PathBuf::from(]"untracked.rs"[-.to_string()][+)],
   101  105  │            "fn new_untracked() {}\\n".to_string(),
   102  106  │        ),
   103  107  │    ]
@@ -12980,7 +12980,7 @@
   107  111  │    let mut out = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
   108  112  │    // Add an untracked file to output
   109  113  │    out.files.push(OutputFile {
-  110  114 ~│        path: [+PathBuf::from(]"untracked.rs"[-.to_string(]),
+  110  114 ~│        path: [+PathBuf::from(]"untracked.rs"[-.to_string()][+)],
   111  115  │        old_path: None,
   112  116  │        old_mode: None,
   113  117  │        new_mode: None,
@@ -12990,7 +12990,7 @@
   212  216  │"#;
   213  217  │    let mut new_content = HashMap::new();
   214  218  │    new_content.insert(
-  215  219 ~│        [+PathBuf::from(]"src/new.rs"[-.to_string(]),
+  215  219 ~│        [+PathBuf::from(]"src/new.rs"[-.to_string()][+)],
   216  220  │        "fn alpha() {\\n    println!(\\"hello\\");\\n}\\n".to_string(),
   217  221  │    );
   218  222  │    let out = run_pipeline_full(diff, Some(new_content), None, PipelineOptions::default());
@@ -13010,10 +13010,10 @@
   370  377  │    new_lines.push("    return 2;".to_string());
   371  378  │    new_lines.push("}".to_string());
   372  379  │
-  373  380 ~│    let new_content = [([+PathBuf::from(]"cache.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+  373  380 ~│    let new_content = [([+PathBuf::from(]"cache.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
   374  381  │        .into_iter()
   375  382  │        .collect();
-  376  383 ~│    let old_content = [([+PathBuf::from(]"cache.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+  376  383 ~│    let old_content = [([+PathBuf::from(]"cache.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
   377  384  │        .into_iter()
   378  385  │        .collect();
   379  386  │    let output = run_pipeline_full(
@@ -13041,14 +13041,14 @@
    25   25  │ }
    26   26  │"#;
    27   27  │    let new_content = [(
-   28   28 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   28   28 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    29   29  │        "fn test() {\\n    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}\\n"
    30   30  │            .to_string(),
    31   31  │    )]
    32   32  │    .into_iter()
    33   33  │    .collect();
    34   34  │    let old_content = [(
-   35   35 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   35   35 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    36   36  │        "fn test() {\\n    let x = 1;\\n    // old comment — em dash\\n}\\n".to_string(),
    37   37  │    )]
    38   38  │    .into_iter()
@@ -13058,10 +13058,10 @@
    71   71  │    new_lines.push("    let y = 2;".to_string());
    72   72  │    new_lines.push("    return 2;".to_string());
    73   73  │    new_lines.push("}".to_string());
-   74   74 ~│    let new_content = [([+PathBuf::from(]"foo.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+   74   74 ~│    let new_content = [([+PathBuf::from(]"foo.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
    75   75  │        .into_iter()
    76   76  │        .collect();
-   77   77 ~│    let old_content = [([+PathBuf::from(]"foo.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+   77   77 ~│    let old_content = [([+PathBuf::from(]"foo.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
    78   78  │        .into_iter()
    79   79  │        .collect();
    80   80  │    run_pipeline_full(
@@ -13072,7 +13072,7 @@
   144  144  │+very long line with extensive description that spans well beyond typical width boundaries and needs multiple visual wraps to fit comfortably
   145  145  │"#;
   146  146 ~│    let new_content: HashMap<[-String][+PathBuf], String> = [(
-  147  147 ~│            [+PathBuf::from(]"long.rs"[-.to_string(]),
+  147  147 ~│            [+PathBuf::from(]"long.rs"[-.to_string()][+)],
   148  148  │            "very long line with extensive description that spans well beyond typical width boundaries and needs multiple visual wraps to fit comfortably\\n".to_string(),
   149  149  │        )]
   150  150  │        .into_iter()
@@ -13093,10 +13093,10 @@
   561  562  │    let old_line = "{48;5;22}{38;5;151}4316 {38;5;120}+{39}{23}{48;5;22}\\t\\t{48;5;22}{48;5;22}{38;5;150}// the tokens stay in one coordinate space. Wholesale mods yield the{39}{48;5;22}{48;5;22}{0}\\n";
   562  563  │    let new_line = "{48;5;22}{38;5;151}3320 {38;5;120}+{39}{23}{48;5;22}\\t\\t{48;5;22}{48;5;22}{38;5;150}// the tokens stay in one coordinate space. Wholesale mods yield the{39}{48;5;22}{48;5;22}{0}\\n";
   563  564  │
-  564  565 ~│    let old_content = [([+PathBuf::from(]"render.txt"[-.to_string(]), old_line.to_string())]
+  564  565 ~│    let old_content = [([+PathBuf::from(]"render.txt"[-.to_string()][+)], old_line.to_string())]
   565  566  │        .into_iter()
   566  567  │        .collect();
-  567  568 ~│    let new_content = [([+PathBuf::from(]"render.txt"[-.to_string(]), new_line.to_string())]
+  567  568 ~│    let new_content = [([+PathBuf::from(]"render.txt"[-.to_string()][+)], new_line.to_string())]
   568  569  │        .into_iter()
   569  570  │        .collect();
   570  571  │
@@ -13193,7 +13193,7 @@
    22   24  │"#;
    23   25  │    let prefix: String = (1..1025).map(|i| format!("line {i}\\n")).collect();
    24   26  │    let new_content = [(
-   25   27 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   25   27 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    26   28  │        format!(
    27   29  │            "{prefix}    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}}\\n"
    28   30  │        ),
@@ -13201,7 +13201,7 @@
    30   32  │    .into_iter()
    31   33  │    .collect();
    32   34  │    let old_content = [(
-   33   35 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   33   35 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    34   36  │        format!("{prefix}    let x = 1;\\n    // old comment — em dash\\n}}\\n"),
    35   37  │    )]
    36   38  │    .into_iter()
@@ -13211,14 +13211,14 @@
    57   59  │ }
    58   60  │"#;
    59   61  │    let new_content = [(
-   60   62 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   60   62 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    61   63  │        "fn test() {\\n    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}\\n"
    62   64  │            .to_string(),
    63   65  │    )]
    64   66  │    .into_iter()
    65   67  │    .collect();
    66   68  │    let old_content = [(
-   67   69 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   67   69 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    68   70  │        "fn test() {\\n    let x = 1;\\n    // old comment — em dash\\n}\\n".to_string(),
    69   71  │    )]
    70   72  │    .into_iter()
@@ -13228,7 +13228,7 @@
   148  150  │+line 40
   149  151  │"#;
   150  152  │    let new_content = [(
-  151  153 ~│        [+PathBuf::from(]"many.rs"[-.to_string(]),
+  151  153 ~│        [+PathBuf::from(]"many.rs"[-.to_string()][+)],
   152  154  │        (1..=40).map(|i| format!("line {i}\\n")).collect::<String>(),
   153  155  │    )]
   154  156  │    .into_iter()
@@ -13238,7 +13238,7 @@
   210  212  │    let diff = format!(
   211  213  │        "diff --git a/a.rs b/a.rs\\nindex 000..111 100644\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -0,0 +1,100 @@\\n{diff_lines}"
   212  214  │    );
-  213  215 ~│    let new_content = [([+PathBuf::from(]"a.rs"[-.to_string(]), lines)].into_iter().collect();
+  213  215 ~│    let new_content = [([-"a.rs".to_string()][+PathBuf::from("a.rs")], lines)].into_iter().collect();
   214  216  │    let mut state = AppState::new(
   215  217  │        run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
   216  218  │        "test_repo".into(),
@@ -13248,8 +13248,8 @@
   254  256  │        "diff --git a/file1.rs b/file1.rs\\nindex 000..111 100644\\n--- a/file1.rs\\n+++ b/file1.rs\\n@@ -1,0 +1,0 @@\\n{lines1}diff --git a/file2.rs b/file2.rs\\nindex 222..333 100644\\n--- a/file2.rs\\n+++ b/file2.rs\\n@@ -1,0 +1,0 @@\\n{lines2}"
   255  257  │    );
   256  258  │    let new_content = [
-  257  259 ~│        ([+PathBuf::from(]"file1.rs"[-.to_string(]), lines1),
-  258  260 ~│        ([+PathBuf::from(]"file2.rs"[-.to_string(]), lines2),
+  257  259 ~│        ([+PathBuf::from(]"file1.rs"[-.to_string()][+)], lines1),
+  258  260 ~│        ([+PathBuf::from(]"file2.rs"[-.to_string()][+)], lines2),
   259  261  │    ]
   260  262  │    .into_iter()
   261  263  │    .collect();
@@ -13259,7 +13259,7 @@
   301  303  │    let diff = format!(
   302  304  │        "diff --git a/big.rs b/big.rs\\nindex 000..111 100644\\n--- a/big.rs\\n+++ b/big.rs\\n@@ -0,0 +1,50 @@\\n{diff_lines}"
   303  305  │    );
-  304  306 ~│    let new_content = [([+PathBuf::from(]"big.rs"[-.to_string(]), lines)].into_iter().collect();
+  304  306 ~│    let new_content = [([+PathBuf::from(]"big.rs"[-.to_string()][+)], lines)].into_iter().collect();
   305  307  │
   306  308  │    let mut state = AppState::new(
   307  309  │        run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
@@ -13269,7 +13269,7 @@
   340  342  │    let diff = format!(
   341  343  │        "diff --git a/big.rs b/big.rs\\nindex 000..111 100644\\n--- a/big.rs\\n+++ b/big.rs\\n@@ -0,0 +1,50 @@\\n{diff_lines}"
   342  344  │    );
-  343  345 ~│    let new_content = [([+PathBuf::from(]"big.rs"[-.to_string(]), lines)].into_iter().collect();
+  343  345 ~│    let new_content = [([+PathBuf::from(]"big.rs"[-.to_string()][+)], lines)].into_iter().collect();
   344  346  │
   345  347  │    let mut state = AppState::new(
   346  348  │        run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
@@ -13279,7 +13279,7 @@
   416  418  │    let diff = format!(
   417  419  │        "diff --git a/big.rs b/big.rs\\nindex 000..111 100644\\n--- a/big.rs\\n+++ b/big.rs\\n@@ -0,0 +1,50 @@\\n{diff_lines}"
   418  420  │    );
-  419  421 ~│    let new_content = [([+PathBuf::from(]"big.rs"[-.to_string(]), lines)].into_iter().collect();
+  419  421 ~│    let new_content = [([+PathBuf::from(]"big.rs"[-.to_string()][+)], lines)].into_iter().collect();
   420  422  │
   421  423  │    let mut state = AppState::new(
   422  424  │        run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
@@ -13289,7 +13289,7 @@
   460  462  │    let diff = format!(
   461  463  │        "diff --git a/big.rs b/big.rs\\nindex 000..111 100644\\n--- a/big.rs\\n+++ b/big.rs\\n@@ -1,1 +1,1 @@\\n{lines}"
   462  464  │    );
-  463  465 ~│    let new_content = [([+PathBuf::from(]"big.rs"[-.to_string(]), lines)].into_iter().collect();
+  463  465 ~│    let new_content = [([+PathBuf::from(]"big.rs"[-.to_string()][+)], lines)].into_iter().collect();
   464  466  │
   465  467  │    let mut state = AppState::new(
   466  468  │        run_pipeline_full(&diff, Some(new_content), None, PipelineOptions::default()),
@@ -13299,9 +13299,9 @@
   541  543  │        "diff --git a/a.rs b/a.rs\\nindex 000..111 100644\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -0,0 +1,30 @@\\n{diff_a}diff --git a/b.rs b/b.rs\\nindex 222..333 100644\\n--- a/b.rs\\n+++ b/b.rs\\n@@ -0,0 +1,30 @@\\n{diff_b}diff --git a/c.rs b/c.rs\\nindex 444..555 100644\\n--- a/c.rs\\n+++ b/c.rs\\n@@ -0,0 +1,30 @@\\n{diff_c}"
   542  544  │    );
   543  545  │    let new_content = [
-  544  546 ~│        ([+PathBuf::from(]"a.rs"[-.to_string(]), lines_a),
-  545  547 ~│        ([+PathBuf::from(]"b.rs"[-.to_string(]), lines_b),
-  546  548 ~│        ([+PathBuf::from(]"c.rs"[-.to_string(]), lines_c),
+  544  546 ~│        ([+PathBuf::from(]"a.rs"[-.to_string()][+)], lines_a),
+  545  547 ~│        ([+PathBuf::from(]"b.rs"[-.to_string()][+)], lines_b),
+  546  548 ~│        ([+PathBuf::from(]"c.rs"[-.to_string()][+)], lines_c),
   547  549  │    ]
   548  550  │    .into_iter()
   549  551  │    .collect();
@@ -13341,10 +13341,10 @@
   772  780  │    new_lines.push("    let y = 2;".to_string());
   773  781  │    new_lines.push("    return 2;".to_string());
   774  782  │    new_lines.push("}".to_string());
-  775  783 ~│    let new_content = [([+PathBuf::from(]"foo.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+  775  783 ~│    let new_content = [([+PathBuf::from(]"foo.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
   776  784  │        .into_iter()
   777  785  │        .collect();
-  778  786 ~│    let old_content = [([+PathBuf::from(]"foo.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+  778  786 ~│    let old_content = [([+PathBuf::from(]"foo.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
   779  787  │        .into_iter()
   780  788  │        .collect();
   781  789  │
@@ -13354,10 +13354,10 @@
   836  844  │    new_lines.push("    let y = 2;".to_string());
   837  845  │    new_lines.push("    return 2;".to_string());
   838  846  │    new_lines.push("}".to_string());
-  839  847 ~│    let new_content = [([+PathBuf::from(]"foo.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+  839  847 ~│    let new_content = [([+PathBuf::from(]"foo.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
   840  848  │        .into_iter()
   841  849  │        .collect();
-  842  850 ~│    let old_content = [([+PathBuf::from(]"foo.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+  842  850 ~│    let old_content = [([+PathBuf::from(]"foo.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
   843  851  │        .into_iter()
   844  852  │        .collect();
   845  853  │
@@ -13367,13 +13367,13 @@
   904  912  │ }
   905  913  │ "#;
   906  914  │    let new_content = [(
-  907  915 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+  907  915 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
   908  916  │        "fn test() {\\n    let x = 1;\\n    // new comment\\n    let y = 2;\\n}\\n".to_string(),
   909  917  │    )]
   910  918  │    .into_iter()
   911  919  │    .collect();
   912  920  │    let old_content = [(
-  913  921 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+  913  921 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
   914  922  │        "fn test() {\\n    let x = 1;\\n    // old comment\\n}\\n".to_string(),
   915  923  │    )]
   916  924  │    .into_iter()
@@ -13398,10 +13398,10 @@
  1051 1062  │    new_lines.push("    let y = 2;".to_string());
  1052 1063  │    new_lines.push("    return 2;".to_string());
  1053 1064  │    new_lines.push("}".to_string());
- 1054 1065 ~│    let new_content = [([+PathBuf::from(]"foo.rs"[-.to_string(]), new_lines.join("\\n") + "\\n")]
+ 1054 1065 ~│    let new_content = [([+PathBuf::from(]"foo.rs"[-.to_string()][+)], new_lines.join("\\n") + "\\n")]
  1055 1066  │        .into_iter()
  1056 1067  │        .collect();
- 1057 1068 ~│    let old_content = [([+PathBuf::from(]"foo.rs"[-.to_string(]), old_lines.join("\\n") + "\\n")]
+ 1057 1068 ~│    let old_content = [([+PathBuf::from(]"foo.rs"[-.to_string()][+)], old_lines.join("\\n") + "\\n")]
  1058 1069  │        .into_iter()
  1059 1070  │        .collect();
  1060 1071  │
@@ -13411,7 +13411,7 @@
  1110 1121  │+fn extra() {}
  1111 1122  │"#;
  1112 1123  │    let new_content = [(
- 1113 1124 ~│        [+PathBuf::from(]"tracked.rs"[-.to_string(]),
+ 1113 1124 ~│        [+PathBuf::from(]"tracked.rs"[-.to_string()][+)],
  1114 1125  │        "fn main() {}\\nfn extra() {}\\n".to_string(),
  1115 1126  │    )]
  1116 1127  │    .into_iter()
@@ -13420,7 +13420,7 @@
  1119 1130  │    out.files.insert(
  1120 1131  │        0,
  1121 1132  │        OutputFile {
- 1122 1133 ~│            path: [+PathBuf::from(]"a_untracked.rs"[-.to_string(]),
+ 1122 1133 ~│            path: [+PathBuf::from(]"a_untracked.rs"[-.to_string()][+)],
  1123 1134  │            old_path: None,
  1124 1135  │            old_mode: None,
  1125 1136  │            new_mode: None,
@@ -13430,8 +13430,8 @@
  1396 1407  │
  1397 1408  │    let mut state = AppState::new(
  1398 1409  │        diffuse_core::pipeline::PipelineInput::new(diff)
- 1399 1410 ~│            .with_new_content([([+PathBuf::from(]"trailing.rs"[-.to_string(]), new_content)].into())
- 1400 1411 ~│            .with_old_content([([+PathBuf::from(]"trailing.rs"[-.to_string(]), old_content)].into())
+ 1399 1410 ~│            .with_new_content([([+PathBuf::from(]"trailing.rs"[-.to_string()][+)], new_content)].into())
+ 1400 1411 ~│            .with_old_content([([+PathBuf::from(]"trailing.rs"[-.to_string()][+)], old_content)].into())
  1401 1412  │            .run(),
  1402 1413  │        "test_repo".into(),
  1403 1414  │        temp_notes_path(),
@@ -13441,8 +13441,8 @@
  1485 1496  │
  1486 1497  │    let output = run_pipeline_full(
  1487 1498  │        diff,
- 1488 1499 ~│        Some([([+PathBuf::from(]"test.rs"[-.to_string(]), new)].into_iter().collect()),
- 1489 1500 ~│        Some([([+PathBuf::from(]"test.rs"[-.to_string(]), old)].into_iter().collect()),
+ 1488 1499 ~│        Some([([+PathBuf::from(]"test.rs"[-.to_string()][+)], new)].into_iter().collect()),
+ 1489 1500 ~│        Some([([+PathBuf::from(]"test.rs"[-.to_string()][+)], old)].into_iter().collect()),
  1490 1501  │        PipelineOptions::default(),
  1491 1502  │    );
  1492 1503  │
@@ -13497,7 +13497,7 @@
    34   37  │"#;
    35   38  │    let prefix: String = (1..1025).map(|i| format!("line {i}\\n")).collect();
    36   39  │    let new_content = [(
-   37   40 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   37   40 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    38   41  │        format!(
    39   42  │            "{prefix}    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}}\\n"
    40   43  │        ),
@@ -13505,7 +13505,7 @@
    42   45  │    .into_iter()
    43   46  │    .collect();
    44   47  │    let old_content = [(
-   45   48 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   45   48 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    46   49  │        format!("{prefix}    let x = 1;\\n    // old comment — em dash\\n}}\\n"),
    47   50  │    )]
    48   51  │    .into_iter()
@@ -13515,11 +13515,11 @@
    77   80  │"#;
    78   81  │    let new_content = [
    79   82  │        (
-   80   83 ~│            [+PathBuf::from(]"first.rs"[-.to_string(]),
+   80   83 ~│            [+PathBuf::from(]"first.rs"[-.to_string()][+)],
    81   84  │            "fn first() {\\n    let x = 2;\\n}\\n".to_string(),
    82   85  │        ),
    83   86  │        (
-   84   87 ~│            [+PathBuf::from(]"second.rs"[-.to_string(]),
+   84   87 ~│            [+PathBuf::from(]"second.rs"[-.to_string()][+)],
    85   88  │            "fn second() {\\n    let a = 20;\\n}\\n".to_string(),
    86   89  │        ),
    87   90  │    ]
@@ -13527,11 +13527,11 @@
    89   92  │    .collect();
    90   93  │    let old_content = [
    91   94  │        (
-   92   95 ~│            [+PathBuf::from(]"first.rs"[-.to_string(]),
+   92   95 ~│            [+PathBuf::from(]"first.rs"[-.to_string()][+)],
    93   96  │            "fn first() {\\n    let x = 1;\\n}\\n".to_string(),
    94   97  │        ),
    95   98  │        (
-   96   99 ~│            [+PathBuf::from(]"second.rs"[-.to_string(]),
+   96   99 ~│            [+PathBuf::from(]"second.rs"[-.to_string()][+)],
    97  100  │            "fn second() {\\n    let a = 10;\\n}\\n".to_string(),
    98  101  │        ),
    99  102  │    ]
@@ -13541,7 +13541,7 @@
  1671 1674  │        .collect();
  1672 1675  │    let content = file_lines.join("\\n") + "\\n";
  1673 1676  │    let mut new_map = HashMap::new();
- 1674 1677 ~│    new_map.insert([+PathBuf::from(]"test.rs"[-.to_string(]), content.clone());
+ 1674 1677 ~│    new_map.insert([+PathBuf::from(]"test.rs"[-.to_string()][+)], content.clone());
  1675 1678  │
  1676 1679  │    // Without notes, pipeline produces 2 hunks: @@ -10,3 @@ and @@ -30,3 @@
  1677 1680  │    let base_out = run_pipeline_full(
@@ -13705,14 +13705,14 @@
    16   18  │ }
    17   19  │"#;
    18   20  │    let new_content = [(
-   19   21 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   19   21 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    20   22  │        "fn test() {\\n    let x = 1;\\n    // new comment — em dash updated\\n    let y = 2;\\n}\\n"
    21   23  │            .to_string(),
    22   24  │    )]
    23   25  │    .into_iter()
    24   26  │    .collect();
    25   27  │    let old_content = [(
-   26   28 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string(]),
+   26   28 ~│        [+PathBuf::from(]"filesystem.rs"[-.to_string()][+)],
    27   29  │        "fn test() {\\n    let x = 1;\\n    // old comment — em dash\\n}\\n".to_string(),
    28   30  │    )]
    29   31  │    .into_iter()
@@ -13818,8 +13818,8 @@
    12   15  │fn test_incremental_file_append_and_streaming_navigation() {
    13   16  │    let diff = "diff --git a/file1.rs b/file1.rs\\n--- a/file1.rs\\n+++ b/file1.rs\\n@@ -1,1 +1,1 @@\\n-fn one() {}\\n+fn one_mod() {}\\ndiff --git a/file2.rs b/file2.rs\\n--- a/file2.rs\\n+++ b/file2.rs\\n@@ -1,1 +1,1 @@\\n-fn two() {}\\n+fn two_mod() {}\\n";
    14   17  │    let new_content = [
-   15   18 ~│        ([+PathBuf::from(]"file1.rs"[-.to_string(]), "fn one_mod() {}\\n".to_string()),
-   16   19 ~│        ([+PathBuf::from(]"file2.rs"[-.to_string(]), "fn two_mod() {}\\n".to_string()),
+   15   18 ~│        ([+PathBuf::from(]"file1.rs"[-.to_string()][+)], "fn one_mod() {}\\n".to_string()),
+   16   19 ~│        ([+PathBuf::from(]"file2.rs"[-.to_string()][+)], "fn two_mod() {}\\n".to_string()),
    17   20  │    ]
    18   21  │    .into_iter()
    19   22  │    .collect();
@@ -13864,7 +13864,7 @@
   137  140  │#[test]
   138  141  │fn test_reset_for_streaming_reload() {
   139  142  │    let diff = "diff --git a/a.rs b/a.rs\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -1,2 +1,2 @@\\n-fn one() {}\\n+fn one_mod() {}\\n";
-  140  143 ~│    let new_content = [([+PathBuf::from(]"a.rs"[-.to_string(]), "fn one_mod() {}\\n".to_string())]
+  140  143 ~│    let new_content = [([-"a.rs".to_string()][+PathBuf::from("a.rs")], "fn one_mod() {}\\n".to_string())]
   141  144  │        .into_iter()
   142  145  │        .collect();
   143  146  │    let out = crate::core::pipeline::run_pipeline_full(
@@ -13874,8 +13874,8 @@
   175  178  │fn test_reload_files_preserves_cursor_and_screen_position() {
   176  179  │    let diff = "diff --git a/file1.rs b/file1.rs\\n--- a/file1.rs\\n+++ b/file1.rs\\n@@ -1,1 +1,1 @@\\n-fn one() {}\\n+fn one_mod() {}\\ndiff --git a/file2.rs b/file2.rs\\n--- a/file2.rs\\n+++ b/file2.rs\\n@@ -1,1 +1,1 @@\\n-fn two() {}\\n+fn two_mod() {}\\n";
   177  180  │    let new_content = [
-  178  181 ~│        ([+PathBuf::from(]"file1.rs"[-.to_string(]), "fn one_mod() {}\\n".to_string()),
-  179  182 ~│        ([+PathBuf::from(]"file2.rs"[-.to_string(]), "fn two_mod() {}\\n".to_string()),
+  178  181 ~│        ([+PathBuf::from(]"file1.rs"[-.to_string()][+)], "fn one_mod() {}\\n".to_string()),
+  179  182 ~│        ([+PathBuf::from(]"file2.rs"[-.to_string()][+)], "fn two_mod() {}\\n".to_string()),
   180  183  │    ]
   181  184  │    .into_iter()
   182  185  │    .collect();
@@ -13893,7 +13893,7 @@
   207  210  │
   208  211  │    // Simulate reloading file1.rs only
   209  212  │    let updated_file1_diff = "diff --git a/file1.rs b/file1.rs\\n--- a/file1.rs\\n+++ b/file1.rs\\n@@ -1,1 +1,1 @@\\n-fn one() {}\\n+fn one_v2() {}\\n";
-  210  213 ~│    let updated_file1_content = [([+PathBuf::from(]"file1.rs"[-.to_string(]), "fn one_v2() {}\\n".to_string())]
+  210  213 ~│    let updated_file1_content = [([+PathBuf::from(]"file1.rs"[-.to_string()][+)], "fn one_v2() {}\\n".to_string())]
   211  214  │        .into_iter()
   212  215  │        .collect();
   213  216  │    let updated_out = crate::core::pipeline::run_pipeline_full(
@@ -13903,7 +13903,7 @@
   217  220  │        PipelineOptions::default(),
   218  221  │    );
   219  222  │
-  220  223 ~│    state.reload_files(updated_out.files, &[[+PathBuf::from(]"file1.rs"[-.to_string(])]);
+  220  223 ~│    state.reload_files(updated_out.files, &[[+PathBuf::from(]"file1.rs"[-.to_string()][+)]]);
   221  224  │
   222  225  │    // Cursor must still be on file2.rs at the same screen Y position!
   223  226 ~│    assert_eq!(state.current_file().unwrap().path, [+Path::new(]"file2.rs"[+)]);
@@ -13916,7 +13916,7 @@
   231  234  │#[test]
   232  235  │fn test_replace_or_insert_file_preserves_cursor() {
   233  236  │    let diff = "diff --git a/a.rs b/a.rs\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -1,2 +1,2 @@\\n-fn one() {}\\n+fn one_mod() {}\\n";
-  234  237 ~│    let new_content = [([+PathBuf::from(]"a.rs"[-.to_string(]), "fn one_mod() {}\\n".to_string())]
+  234  237 ~│    let new_content = [([-"a.rs".to_string()][+PathBuf::from("a.rs")], "fn one_mod() {}\\n".to_string())]
   235  238  │        .into_iter()
   236  239  │        .collect();
   237  240  │    let out = crate::core::pipeline::run_pipeline_full(
@@ -14097,7 +14097,7 @@
     9   11  │
    10   12  │fn dummy_file() -> OutputFile {
    11   13  │    OutputFile {
-   12   14 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+   12   14 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
    13   15  │        old_path: None,
    14   16  │        old_mode: None,
    15   17  │        new_mode: None,
@@ -14107,7 +14107,7 @@
   104  106  │fn test_binary_file_header_has_no_expand_caret() {
   105  107  │    let mut f = dummy_file();
   106  108  │    f.is_binary = true;
-  107  109 ~│    f.path = [+PathBuf::from(]"test.png"[-.to_string(]);
+  107  109 ~│    f.path = [+PathBuf::from(]"test.png"[-.to_string()][+)];
   108  110  │    let rendered = file_header_line(
   109  111  │        &f,
   110  112  │        Badge {
@@ -14117,7 +14117,7 @@
   614  616  │#[test]
   615  617  │fn test_ratatui_diff_grid_lines() {
   616  618  │    let file = OutputFile {
-  617  619 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+  617  619 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
   618  620  │        old_path: None,
   619  621  │        old_mode: None,
   620  622  │        new_mode: None,
@@ -14127,8 +14127,8 @@
   680  682  │#[test]
   681  683  │fn test_render_file_header_segment_narrow_width() {
   682  684  │    let file = OutputFile {
-  683  685 ~│        path: [+PathBuf::from(]"crates/diffuse-tui/src/view/modals/mod.rs"[-.to_string(]),
-  684  686 ~│        old_path: Some([+PathBuf::from(]"crates/diffuse-tui/src/view/modals.rs"[-.to_string(])),
+  683  685 ~│        path: [+PathBuf::from(]"crates/diffuse-tui/src/view/modals/mod.rs"[-.to_string()][+)],
+  684  686 ~│        old_path: Some([+PathBuf::from(]"crates/diffuse-tui/src/view/modals.rs"[-.to_string()][+)]),
   685  687  │        old_mode: None,
   686  688  │        new_mode: None,
   687  689  │        status: diffuse_core::FileStatus::Renamed,
@@ -14138,8 +14138,8 @@
   761  763  │    use crate::render::DiffuseTheme;
   762  764  │
   763  765  │    let file = OutputFile {
-  764  766 ~│        path: [+PathBuf::from(]"crates/diffuse-core/src/algo.rs"[-.to_string(]),
-  765  767 ~│        old_path: Some([+PathBuf::from(]"crates/diffuse-core/src/algo/mod.rs"[-.to_string(])),
+  764  766 ~│        path: [+PathBuf::from(]"crates/diffuse-core/src/algo.rs"[-.to_string()][+)],
+  765  767 ~│        old_path: Some([+PathBuf::from(]"crates/diffuse-core/src/algo/mod.rs"[-.to_string()][+)]),
   766  768  │        old_mode: None,
   767  769  │        new_mode: None,
   768  770  │        status: diffuse_core::FileStatus::Renamed,
@@ -14159,8 +14159,8 @@
  1119 1121  │    use ratatui::style::Modifier;
  1120 1122  │
  1121 1123  │    let mut f = dummy_file();
- 1122 1124 ~│    f.old_path = Some([+PathBuf::from(]"crates/core/old.rs"[-.to_string(]));
- 1123 1125 ~│    f.path = [+PathBuf::from(]"crates/core/new.rs"[-.to_string(]);
+ 1122 1124 ~│    f.old_path = Some([+PathBuf::from(]"crates/core/old.rs"[-.to_string()][+)]);
+ 1123 1125 ~│    f.path = [+PathBuf::from(]"crates/core/new.rs"[-.to_string()][+)];
  1124 1126  │    let line = file_header_line(
  1125 1127  │        &f,
  1126 1128  │        Badge {
@@ -14170,7 +14170,7 @@
  1199 1201  │    // Renamed file uses old_path on minus side
  1200 1202  │    let mut f_renamed = dummy_file();
  1201 1203  │    f_renamed.status = diffuse_core::FileStatus::Renamed;
- 1202 1204 ~│    f_renamed.old_path = Some([+PathBuf::from(]"src/old.rs"[-.to_string(]));
+ 1202 1204 ~│    f_renamed.old_path = Some([+PathBuf::from(]"src/old.rs"[-.to_string()][+)]);
  1203 1205  │    let seg_ren0 = raw_file_header_segment_line(&f_renamed, 0, 80, &theme, false, false, false);
  1204 1206  │    assert_eq!(seg_ren0.to_string().trim_end(), "--- a/src/old.rs");
  1205 1207  │}
@@ -14218,7 +14218,7 @@
    89   91  │#[test]
    90   92  │fn test_ratatui_header_and_status_lines() {
    91   93  │    let file = OutputFile {
-   92   94 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+   92   94 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
    93   95  │        old_path: None,
    94   96  │        old_mode: None,
    95   97  │        new_mode: None,
@@ -14228,8 +14228,8 @@
   140  142  │
   141  143  │    // Rename file test
   142  144  │    let rename_file = OutputFile {
-  143  145 ~│        path: [+PathBuf::from(]"crates/diffuse-core/src/algo.rs"[-.to_string(]),
-  144  146 ~│        old_path: Some([+PathBuf::from(]"crates/diffuse-core/src/algo/mod.rs"[-.to_string(])),
+  143  145 ~│        path: [+PathBuf::from(]"crates/diffuse-core/src/algo.rs"[-.to_string()][+)],
+  144  146 ~│        old_path: Some([+PathBuf::from(]"crates/diffuse-core/src/algo/mod.rs"[-.to_string()][+)]),
   145  147  │        old_mode: None,
   146  148  │        new_mode: None,
   147  149  │        status: diffuse_core::FileStatus::Renamed,
@@ -14259,7 +14259,7 @@
   268  270  │#[test]
   269  271  │fn test_header_bar_zero_notes_suppressed() {
   270  272  │    let file = OutputFile {
-  271  273 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+  271  273 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
   272  274  │        old_path: None,
   273  275  │        old_mode: None,
   274  276  │        new_mode: None,
@@ -14269,7 +14269,7 @@
   334  336  │#[test]
   335  337  │fn test_header_bar_nonzero_notes_shown() {
   336  338  │    let file = OutputFile {
-  337  339 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+  337  339 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
   338  340  │        old_path: None,
   339  341  │        old_mode: None,
   340  342  │        new_mode: None,
@@ -14279,7 +14279,7 @@
   357  359  │        notes: vec![
   358  360  │            OutputNote {
   359  361  │                id: "n1".to_string(),
-  360  362 ~│                file: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+  360  362 ~│                file: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
   361  363  │                location: crate::core::notes::NoteLocation::line(
   362  364  │                    crate::core::notes::DiffCoord::new_side(1),
   363  365  │                ),
@@ -14289,7 +14289,7 @@
   370  372  │            },
   371  373  │            OutputNote {
   372  374  │                id: "n2".to_string(),
-  373  375 ~│                file: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+  373  375 ~│                file: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
   374  376  │                location: crate::core::notes::NoteLocation::line(
   375  377  │                    crate::core::notes::DiffCoord::new_side(2),
   376  378  │                ),
@@ -14299,7 +14299,7 @@
   559  561  │#[test]
   560  562  │fn test_status_bar_omits_modified_status_and_shows_others() {
   561  563  │    let mut file = OutputFile {
-  562  564 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+  562  564 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
   563  565  │        old_path: None,
   564  566  │        old_mode: None,
   565  567  │        new_mode: None,
@@ -14309,7 +14309,7 @@
   691  693  │#[test]
   692  694  │fn test_header_bar_global_mod_counts_ratatui() {
   693  695  │    let file = OutputFile {
-  694  696 ~│        path: [+PathBuf::from(]"AGENTS.md"[-.to_string(]),
+  694  696 ~│        path: [+PathBuf::from(]"AGENTS.md"[-.to_string()][+)],
   695  697  │        old_path: None,
   696  698  │        old_mode: None,
   697  699  │        new_mode: None,
@@ -14319,7 +14319,7 @@
   860  862  │
   861  863  │    // Common prefix + file
   862  864  │    let file = OutputFile {
-  863  865 ~│        path: [+PathBuf::from(]"crates/diffuse-tui/src/main.rs"[-.to_string(]),
+  863  865 ~│        path: [+PathBuf::from(]"crates/diffuse-tui/src/main.rs"[-.to_string()][+)],
   864  866  │        old_path: None,
   865  867  │        old_mode: None,
   866  868  │        new_mode: None,
@@ -14339,7 +14339,7 @@
  1150 1152  │    };
  1151 1153  │    let _ = MovSide::Tgt;
  1152 1154  │    let file = OutputFile {
- 1153 1155 ~│        path: [+PathBuf::from(]"AGENTS.md"[-.to_string(]),
+ 1153 1155 ~│        path: [+PathBuf::from(]"AGENTS.md"[-.to_string()][+)],
  1154 1156  │        old_path: None,
  1155 1157  │        old_mode: None,
  1156 1158  │        new_mode: None,
@@ -14349,7 +14349,7 @@
  1178 1180  │        fences: vec![],
  1179 1181  │        notes: vec![OutputNote {
  1180 1182  │            id: "n1".to_string(),
- 1181 1183 ~│            file: [+PathBuf::from(]"AGENTS.md"[-.to_string(]),
+ 1181 1183 ~│            file: [+PathBuf::from(]"AGENTS.md"[-.to_string()][+)],
  1182 1184  │            location: crate::core::notes::NoteLocation::line(
  1183 1185  │                crate::core::notes::DiffCoord::new_side(1),
  1184 1186  │            ),
@@ -14369,8 +14369,8 @@
  1344 1346  │#[test]
  1345 1347  │fn test_stripped_file_path_rename_and_prefix() {
  1346 1348  │    let file = OutputFile {
- 1347 1349 ~│        path: [+PathBuf::from(]"crates/diffuse-core/src/algo.rs"[-.to_string(]),
- 1348 1350 ~│        old_path: Some([+PathBuf::from(]"crates/diffuse-core/src/algo/mod.rs"[-.to_string(])),
+ 1347 1349 ~│        path: [+PathBuf::from(]"crates/diffuse-core/src/algo.rs"[-.to_string()][+)],
+ 1348 1350 ~│        old_path: Some([+PathBuf::from(]"crates/diffuse-core/src/algo/mod.rs"[-.to_string()][+)]),
  1349 1351  │        ..Default::default()
  1350 1352  │    };
  1351 1353  │    assert_eq!(
@@ -14582,7 +14582,7 @@
   192  194  │fn sample_finder_output() -> PipelineOutput {
   193  195  │    use crate::core::{counts::FileCounts, wire::OutputFile};
   194  196  │    let file1 = OutputFile {
-  195  197 ~│        path: [+PathBuf::from(]"TODO.md"[-.to_string(]),
+  195  197 ~│        path: [+PathBuf::from(]"TODO.md"[-.to_string()][+)],
   196  198  │        old_path: None,
   197  199  │        old_mode: None,
   198  200  │        new_mode: None,
@@ -14592,7 +14592,7 @@
   224  226  │        raw_source: None,
   225  227  │    };
   226  228  │    let file2 = OutputFile {
-  227  229 ~│        path: [+PathBuf::from(]"crates/diffuse-tui/src/app/render.rs"[-.to_string(]),
+  227  229 ~│        path: [+PathBuf::from(]"crates/diffuse-tui/src/app/render.rs"[-.to_string()][+)],
   228  230  │        old_path: None,
   229  231  │        old_mode: None,
   230  232  │        new_mode: None,
@@ -14602,7 +14602,7 @@
   453  455  │#[test]
   454  456  │fn test_finder_modal_preview_renders_standard_hunk_dividers() {
   455  457  │    let file = OutputFile {
-  456  458 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string(]),
+  456  458 ~│        path: [+PathBuf::from(]"src/main.rs"[-.to_string()][+)],
   457  459  │        old_path: None,
   458  460  │        old_mode: None,
   459  461  │        new_mode: None,
@@ -14612,7 +14612,7 @@
   603  605  │    use crate::core::{counts::FileCounts, wire::OutputFile};
   604  606  │
   605  607  │    let file = OutputFile {
-  606  608 ~│        path: [+PathBuf::from(]"crates/diffuse-tui/src/view/diff_grid.rs"[-.to_string(]),
+  606  608 ~│        path: [+PathBuf::from(]"crates/diffuse-tui/src/view/diff_grid.rs"[-.to_string()][+)],
   607  609  │        old_path: None,
   608  610  │        old_mode: None,
   609  611  │        new_mode: None,
@@ -14729,7 +14729,7 @@
    60   62  │            .iter()
    61   63  │            .any(|p| p == "tests/golden" || p == "tests/golden/")
    62   64  │    {
-   63   65 ~│        exclude.push([+OsString::from(]"tests/golden"[-.to_string(]));
+   63   65 ~│        exclude.push([+OsString::from(]"tests/golden"[-.to_string()][+)]);
    64   66  │    }
    65   67  │
    66   68  │    // `WORKTREE` diffs the (uncommitted) working tree against HEAD; any
@@ -14770,7 +14770,7 @@
    99   99  │fn exclude_patterns_map_to_git_exclude_pathspecs() {
   100  100  │    assert!(exclude_pathspecs(&[]).is_empty(), "no patterns, no specs");
   101  101  │    assert_eq!(
-  102  102 ~│        exclude_pathspecs(&[[+OsString::from(]"tests/golden"[-.to_string(]), [+OsString::from(]"dist"[-.to_string(])]),
+  102  102 ~│        exclude_pathspecs(&[[+OsString::from(]"tests/golden"[-.to_string()][+)], [+OsString::from(]"dist"[-.to_string()][+)]]),
 ┌      103 +│[+        ][>vec![]
 │ 103  104 ~│[+    ]        [<vec![][+OsString::from(]":(exclude)tests/golden"[+)],[- ][<":(exclude)dist"],]
 │      105 +│[+            OsString::from(][>":(exclude)dist"][+)]

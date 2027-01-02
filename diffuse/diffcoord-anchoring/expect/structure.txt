@@ -923,7 +923,7 @@
  1333 1335 ~│    let uncovered: Vec<(&ReviewNote, [+Visible]Side, u32, u32)> = notes
  1334 1336  │        .into_iter()
  1335 1337  │        .filter_map(|note| {
- 1336 1338 ~│            let (side, start, end) = [+crate::notes::note_line_span(&]note.location[-.as_line(])?;
+ 1336 1338 ~│            let (side, start, end) = [+crate::notes::note_line_span(&]note.location[-.as_line()][+)]?;
  1337 1339  │            let content_lines = match side {
  1338 1340 ~│                [+Visible]Side::New => &f.new_content,
  1339 1341 ~│                [+Visible]Side::Old => &f.old_content,
@@ -1484,7 +1484,7 @@
   297  298  │                out.push('\\n');
   298  299  │            }
   299  300  │            rendered_notes += 1;
-  300  301 ~│            let line_info = match [+crate::core::notes::note_line_span(&]note.location[-.as_line(]) {
+  300  301 ~│            let line_info = match [+crate::core::notes::note_line_span(&]note.location[-.as_line()][+)] {
   301  302  │                Some((_, start, end)) if start == end => format!("**Line {}**", start),
   302  303  │                Some((_, start, end)) => format!("**Lines {}-{}**", start, end),
   303  304  │                None => "**File**".to_string(),

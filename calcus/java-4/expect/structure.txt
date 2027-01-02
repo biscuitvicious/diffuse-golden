@@ -293,7 +293,7 @@
   314  464  │            }
   315  465 ~│            case "[-floor][+conj]" -> {
   316  466  │                requireArity(call, args, 1);
-  317  467 ~│                yield [-Math.floor(]args.get(0)[+.conj(]);
+  317  467 ~│                yield [-Math.floor(]args.get(0)[-)][+.conj()];
   318  468  │            }
   319  469 ~│            case "[-ceil][+re]" -> {
   320  470  │                requireArity(call, args, 1);
@@ -322,7 +322,7 @@
   343  480  │            }
   344  481  │            case "exp" -> {
   345  482  │                requireArity(call, args, 1);
-  346  483 ~│                yield [-Math.exp(]args.get(0)[+.exp(]);
+  346  483 ~│                yield [-Math.exp(]args.get(0)[-)][+.exp()];
        484 +│            }
        485 +│            case "ln" -> {
        486 +│                requireArity(call, args, 1);
@@ -395,7 +395,7 @@
   389  540 ~│    static [-double][+Complex] evaluate(String input) {
   390  541  │        Expr ast = new Parser(tokenize(input)).parse();
   391  542 ~│        [-double][+Complex] result = evalNode(ast);
-  392  543 ~│        if (![-Double.isFinite(]result[+.isFinite(])) {
+  392  543 ~│        if (![-Double.isFinite(]result[-)][+.isFinite()]) {
   393  544  │            throw new CalcException("result is not finite");
   394  545  │        }
   395  546  │        return result;
