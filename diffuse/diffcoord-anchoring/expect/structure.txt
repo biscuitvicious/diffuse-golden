@@ -212,7 +212,7 @@
   102      -│    #[inline]
   103      -│    pub fn as_line_range(&self) -> Option<(u32, u32)> {
   104      -│        match *self {
-┌ 105  137 ~│            Self::Line {[+ coord } | Self::Range { ][>start][+: coord, .. ][>} => Some(][+*coord][>),]
+┌ 105  137 ~│            Self::Line [+{ coord } | Self::Range ]{[+ ][>start][+: coord, .. ][>} => Some(][+*coord][>),]
 │ 106      -│                side: Side::New,
 │ 107      -│[-                ][<start][-,]
 │ 108      -│                end,
@@ -883,7 +883,7 @@
       1007 +│            }
       1008 +│        };
 ┌     1009 +│[+        let ][>(n_start, n_end)][+ = note_range;]
-└ 776 1010 ~│[-    ]        [-.is_none_or][<(][-|(_, ][<n_start, n_end)][-| ]n_end < start || n_start > end[-)]
+└ 776 1010 ~│[-    ]        [-.is_none_or(|][<(][-_, ][<n_start, n_end)][-| ]n_end < start || n_start > end[-)]
   777 1011  │    });
   778 1012  │    let removed = before - list.len();
   779 1013  │    if list.is_empty() {
@@ -6365,7 +6365,7 @@
   340  357  │        file,
 ┌ 341  358 ~│        location: crate::core::notes::NoteLocation::[-line][<(][-crate::core::notes::Side::New, 1025][<, 1027),][+Range {]
 │      359 +│            start: crate::core::notes::DiffCoord::from_row(&first_row).unwrap(),
-│      360 +│[+            end: crate::core::notes::DiffCoord::from_row][>(][+row_at_new(&state, 0][>, 1027)][+).unwrap(),]
+│      360 +│[+            end: crate::core::notes::DiffCoord::from_row(row_at_new][>(][+&state, 0][>, 1027)][+).unwrap(),]
 └      361 +│[+        }][>,]
   342  362  │        text: "first line hash note".into(),
   343  363  │        created_at: 101,

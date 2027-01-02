@@ -352,8 +352,8 @@
     3    3  │
 ┌   4    4 ~│use std::[<path::{Path, PathBuf};][+{]
 │        5 +│    ffi::OsString,
-│        6 +│[+    ][>path::{Path, PathBuf][+},]
-└        7 +│[>};]
+│        6 +│[+    ][>path::{Path, PathBuf}][+,]
+└        7 +│[+}][>;]
     5    8  │
          9 +│use diffuse_git::path::{canonicalize_path, subdir_prefix_bstring};
     6   10  │pub use diffuse_git::{GitCompare, RevisionRange};
@@ -555,7 +555,7 @@
   511  519  │            old.join(&clean).exists() || new.join(&clean).exists()
   512  520  │        } else {
 ┌ 513  521 ~│            [-old_str.is_some_and(|s| ]pathspec_matches_single([-s][+old], raw_ps)[-)][+ || ][>pathspec_matches_single(new, raw_ps)]
-└ 514      -│[-                || ][<new][-_str.is_some_and(|s| ][<pathspec_matches_single(][-s][<, raw_ps][-)][<)]
+└ 514      -│[-                || ][<new][-_str.is_some_and(|s| ][<pathspec_matches_single(][-s][<, raw_ps)][-)]
   515  522  │        };
   516  523  │        if !exists {
   517  524  │            missing.push(raw_ps.clone());
@@ -1908,9 +1908,9 @@
   838  865  │        .unwrap();
   839  866  │    assert_eq!(filtered.len(), 1);
        867 +│    assert_eq!(filtered[0].path, Path::new("fuzzy/dst.rs"));
-┌ 840  868 ~│    assert_eq!([-filtered[0].path, "fuzzy/dst.rs");]
-│ 841  869 ~│[+    ]    [-assert_eq!(]filtered[0].old_path.as_deref(),[- ][<Some("fuzzy/src.rs"));]
-│      870 +│[+        ][>Some(][+Path::new(][>"fuzzy/src.rs")][+)]
+┌ 840  868 ~│    assert_eq![-(filtered[0].path, "fuzzy/dst.rs");][>(]
+│ 841  869 ~│[+    ]    [-assert_eq!][<(]filtered[0].old_path.as_deref(),[- ][<Some("fuzzy/src.rs"));]
+│      870 +│[+        ][>Some][+(Path::new][>("fuzzy/src.rs")][+)]
 └      871 +│[+    ][>);]
   842  872  │}
   843  873  │
@@ -1983,7 +1983,7 @@
  1072 1100  │    assert_eq!(renamed.file.status, FileStatus::Renamed);
 ┌     1101 +│[+    ][>assert_eq!(]
 │1073 1102 ~│[+    ]    [<assert_eq!(]renamed.file.old_path.as_deref(),[- ][<Some("old_name.rs"));]
-│     1103 +│[+        ][>Some(][+Path::new(][>"old_name.rs")][+)]
+│     1103 +│[+        ][>Some][+(Path::new][>("old_name.rs")][+)]
 └     1104 +│[+    ][>);]
  1074 1105  │    assert!(renamed.file.hunks.is_empty());
  1075 1106  │    assert!(
@@ -2005,19 +2005,19 @@
  1138 1169  │    );
  1139 1170  │    assert_eq!(
 ┌1140 1171 ~│        res.old_content[<.get("file1.txt").map(String::as_str),]
-│     1172 +│[+            ][>.get(][+Path::new(][>"file1.txt")][+)]
+│     1172 +│[+            ][>.get][+(Path::new][>("file1.txt")][+)]
 └     1173 +│[+            ][>.map(String::as_str),]
  1141 1174  │        Some("line1\\nline2\\nline3\\n")
  1142 1175  │    );
  1143 1176  │    assert_eq!(
 ┌1144 1177 ~│        res.new_content[<.get("file1.txt").map(String::as_str),]
-│     1178 +│[+            ][>.get(][+Path::new(][>"file1.txt")][+)]
+│     1178 +│[+            ][>.get][+(Path::new][>("file1.txt")][+)]
 └     1179 +│[+            ][>.map(String::as_str),]
  1145 1180  │        Some("line1\\nline2_mod\\nline3\\n")
  1146 1181  │    );
  1147 1182  │    assert_eq!(
 ┌1148 1183 ~│        res.new_content[<.get("untracked.txt").map(String::as_str),]
-│     1184 +│[+            ][>.get(][+Path::new(][>"untracked.txt")][+)]
+│     1184 +│[+            ][>.get][+(Path::new][>("untracked.txt")][+)]
 └     1185 +│[+            ][>.map(String::as_str),]
  1149 1186  │        Some("new content\\n")
  1150 1187  │    );
@@ -2031,7 +2031,7 @@
 ┌1170 1207 ~│    let a_file = res[<.files.iter().find(|f| f.path == "a.txt").unwrap();]
 │     1208 +│[+        ][>.files]
 │     1209 +│[+        ][>.iter()]
-│     1210 +│[+        ][>.find(|f| f.path == ][+Path::new(][>"a.txt")][+)]
+│     1210 +│[+        ][>.find(|f| f.path == ][+Path::new(][>"a.txt"][+)][>)]
 └     1211 +│[+        ][>.unwrap();]
  1171 1212  │    assert!(!a_file.hunks.is_empty(), "a.txt must have hunks");
  1172 1213  │}
@@ -2055,7 +2055,7 @@
 ┌1437 1478 ~│    let a_file = res[<.files.iter().find(|f| f.path == "a.txt").unwrap();]
 │     1479 +│[+        ][>.files]
 │     1480 +│[+        ][>.iter()]
-│     1481 +│[+        ][>.find(|f| f.path == ][+Path::new(][>"a.txt")][+)]
+│     1481 +│[+        ][>.find(|f| f.path == ][+Path::new(][>"a.txt"][+)][>)]
 └     1482 +│[+        ][>.unwrap();]
  1438 1483  │    assert_eq!(a_file.status, diffuse_parse::FileStatus::Modified);
  1439 1484  │}
@@ -3017,7 +3017,7 @@
   369  503 ~│        assert_eq!(pathspec_strip_exclude(":!foo"), Some([+OsStr::new(]"foo"[+)]));
 ┌      504 +│[+        ][>assert_eq!(]
 │ 370  505 ~│[+    ]        [<assert_eq!(]pathspec_strip_exclude(":(exclude)bar/"),[- ][<Some("bar/"));]
-│      506 +│[+            ][>Some(][+OsStr::new(][>"bar/")][+)]
+│      506 +│[+            ][>Some][+(OsStr::new][>("bar/")][+)]
 └      507 +│[+        ][>);]
   371  508 ~│        assert_eq!(pathspec_strip_exclude("^baz"), Some([+OsStr::new(]"baz"[+)]));
   372  509  │        assert_eq!(pathspec_strip_exclude("src/lib.rs"), None);
@@ -3095,8 +3095,8 @@
        690 +│            PathBuf::from("src/lib.rs")
   547  691  │        );
   548  692 ~│        assert_eq!(pathspec_literal_prefix("[-src/lib.rs"), "src/lib.rs"][+."), PathBuf::new()]);
-┌ 549  693 ~│        assert_eq!([-pathspec_literal_prefix("."), "");]
-│ 550  694 ~│[+    ]        [-assert_eq!(]pathspec_literal_prefix(":(unknown)foo"),[- ][<":(unknown)foo");]
+┌ 549  693 ~│        assert_eq![-(pathspec_literal_prefix("."), "");][>(]
+│ 550  694 ~│[+    ]        [-assert_eq!][<(]pathspec_literal_prefix(":(unknown)foo"),[- ][<":(unknown)foo");]
 │      695 +│[+            PathBuf::from(][>":(unknown)foo"][+)]
 └      696 +│[+        ][>);]
        697 +│    }
@@ -3935,7 +3935,7 @@
 ┌ 101  104 ~│    let basename = path[-.rsplit][<(][-'/'][<)][-.next][<().unwrap_or(path).to_lowercase();]
 │      105 +│        .file_name()
 │      106 +│[+        .map][>(][+|n| n.to_string_lossy][>().to_lowercase][+(][>))]
-└      107 +│[+        ][>.unwrap_or][+_else][>(][+|| lower_][>path][+.clone][>(][+)][>);]
+└      107 +│[+        ][>.unwrap_or][+_else][>(][+|| lower_][>path][+.clone][>()][+)][>;]
   102  108 ~│    let basename_offset = [+lower_]path.len().saturating_sub(basename.len());
   103  109  │
   104  110  │    for frag in fragments {
@@ -8256,9 +8256,9 @@
     7    9  │
     8   10  │use super::{OutputRow, OutputRun};
 ┌   9   11 ~│use crate::[<notes::{LineHash, NoteStatus};][+{]
-│       12 +│[+    ][>notes::{LineHash, NoteStatus][+},]
+│       12 +│[+    ][>notes::{LineHash, NoteStatus}][+,]
 │       13 +│    parse::serde_path,
-└       14 +│[>};]
+└       14 +│[+}][>;]
    10   15  │
    11   16  │/// A review note attached to a file location (see
    12   17  │/// [`crate::notes::NoteLocation`]).
@@ -8280,9 +8280,9 @@
     4    4  │//! branch metadata, byte size formatting, and directory prefix analysis.
     5    5  │
 ┌   6    6 ~│use std::[<fmt::{self, Debug, Display};][+{]
-│        7 +│[+    ][>fmt::{self, Debug, Display][+},]
+│        7 +│[+    ][>fmt::{self, Debug, Display}][+,]
 │        8 +│    path::{Component, Path, PathBuf},
-└        9 +│[>};]
+└        9 +│[+}][>;]
     7   10  │
     8   11  │use serde::{Deserialize, Serialize};
     9   12  │
@@ -8857,7 +8857,7 @@
    19   23  │        .ok_or_else(|| "cannot discard in bare repository".to_string())?;
    20   24  │    let full_path = work_dir.join(file_path);
 ┌       25 +│[+    ][>let bpath][+_buf = path_to_bstring][>(file_path][+);]
-└  21   26 ~│    [<let bpath][- = BStr::new][<(file_path][+let bpath = bpath_buf].as_[-bytes][+bstr]([-)]);
+└  21   26 ~│    [<let bpath][- = BStr::new][<(file_path][+let bpath = bpath_buf].as_[-bytes][+bstr]()[-)];
    22   27  │
    23   28  │    let index = open_or_create_index(repo.raw())?;
    24   29  │
@@ -8921,7 +8921,7 @@
    17   18  │        .ok_or_else(|| "cannot stage in bare repository".to_string())?;
    18   19  │    let full_path = work_dir.join(file_path);
 ┌       20 +│[+    ][>let bpath][+_buf = path_to_bstring][>(file_path][+);]
-└  19   21 ~│    [<let bpath][- = BStr::new][<(file_path][+let bpath = bpath_buf].as_[-bytes][+bstr]([-)]);
+└  19   21 ~│    [<let bpath][- = BStr::new][<(file_path][+let bpath = bpath_buf].as_[-bytes][+bstr]()[-)];
    20   22  │
    21   23  │    let mut index = open_or_create_index(repo.raw())?;
    22   24  │
@@ -8948,7 +8948,7 @@
    77   78 ~│pub fn unstage_file(repo: &Repository, file_path: [-&str][+impl AsRef<Path>]) -> Result<(), String> {
         79 +│    let file_path = file_path.as_ref();
 ┌       80 +│[+    ][>let bpath][+_buf = path_to_bstring][>(file_path][+);]
-└  78   81 ~│    [<let bpath][- = BStr::new][<(file_path][+let bpath = bpath_buf].as_[-bytes][+bstr]([-)]);
+└  78   81 ~│    [<let bpath][- = BStr::new][<(file_path][+let bpath = bpath_buf].as_[-bytes][+bstr]()[-)];
    79   82  │
    80   83  │    let mut index = open_or_create_index(repo.raw())?;
    81   84  │
@@ -8989,7 +8989,7 @@
   135  140  │        .map_err(|e| format!("failed to write blob: {e}"))?;
   136  141  │
 ┌      142 +│[+    ][>let bpath][+_buf = path_to_bstring][>(file_path][+);]
-└ 137  143 ~│    [<let bpath][- = BStr::new][<(file_path][+let bpath = bpath_buf].as_[-bytes][+bstr]([-)]);
+└ 137  143 ~│    [<let bpath][- = BStr::new][<(file_path][+let bpath = bpath_buf].as_[-bytes][+bstr]()[-)];
   138  144  │    let mut index = open_or_create_index(repo.raw())?;
   139  145  │
   140  146  │    let work_dir = repo.work_dir();
@@ -9058,7 +9058,7 @@
   206  220  │    };
   207  221  │
 ┌      222 +│[+    ][>let bpath][+_buf = path_to_bstring][>(file_path][+);]
-└ 208  223 ~│    [<let bpath][- = BStr::new][<(file_path][+let bpath = bpath_buf].as_[-bytes][+bstr]([-)]);
+└ 208  223 ~│    [<let bpath][- = BStr::new][<(file_path][+let bpath = bpath_buf].as_[-bytes][+bstr]()[-)];
   209  224  │    let mut index = open_or_create_index(repo.raw())?;
   210  225  │
   211  226  │    let entry_idx = index
@@ -9120,9 +9120,9 @@
     6    6  │//! colors therefore cannot drift between modes.
     7    7  │
 ┌   8    8 ~│use std::[<fmt::{self, Write};][+{]
-│        9 +│[+    ][>fmt::{self, Write][+},]
+│        9 +│[+    ][>fmt::{self, Write}][+,]
 │       10 +│    path::Path,
-└       11 +│[>};]
+└       11 +│[+}][>;]
     9   12  │
    10   13  │use unicode_segmentation::UnicodeSegmentation;
    11   14  │use yansi::Color;
@@ -9616,8 +9616,8 @@
   168  178  │        if old_path != &file.path {
 ┌ 169      -│            crate::core::wire::format_rename_path(
 │ 170      -│[-                &format_md][<_path(old][-_path),]
-│ 171  179 ~│[-    ]            [-&format_md][+format_md_rename][>_path(old]_path[-(][+, ]&file.path)[-,]
-└ 172      -│            )
+│ 171  179 ~│[-    ]            [-&format_md][+format_md_rename][>_path(old]_path[-(][+, ]&file.path[-),][>)]
+└ 172      -│[-            ][<)]
   173  180  │        } else {
   174  181  │            format_md_path(&file.path).into_owned()
   175  182  │        }
@@ -10602,8 +10602,8 @@
  4719 4719  │        "diff --git a/a.rs b/a.rs\\nindex 000..111 100644\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -0,0 +1,10 @@\\n{diff_a}diff --git a/b.rs b/b.rs\\nindex 222..333 100644\\n--- a/b.rs\\n+++ b/b.rs\\n@@ -0,0 +1,10 @@\\n{diff_b}"
  4720 4720  │    );
 ┌4721 4721 ~│    let new_content = [[<("a.rs"][-.to_string(][<), lines_a),][- ][<("b.rs"][-.to_string(][<), lines_b)]]
-│     4722 +│[+        (PathBuf::from][>("a.rs"), lines_a),]
-│     4723 +│[+        (PathBuf::from][>("b.rs"), lines_b)][+,]
+│     4722 +│[+        ][>(][+PathBuf::from(][>"a.rs"), lines_a),]
+│     4723 +│[+        ][>(][+PathBuf::from(][>"b.rs"), lines_b)][+,]
 └     4724 +│[+    ][>]]
  4722 4725  │[-    ]    .into_iter()
  4723 4726  │[-    ]    .collect();
@@ -11898,7 +11898,7 @@
    21   21  │    if let Some(spec) = cli_theme
 ┌  22   22 ~│        && !spec[<.trim().eq_ignore_ascii_case("auto")]
 │       23 +│            .to_str()
-└       24 +│[+            .is_some_and(|s| s][>.trim().eq_ignore_ascii_case("auto"][+)][>)]
+└       24 +│[+            .is_some_and(|s| s][>.trim().eq_ignore_ascii_case("auto")][+)]
    23   25  │    {
    24   26  │        match load_theme(spec) {
    25   27  │            Ok(theme) => return TuiTheme::Resolved(theme),
@@ -12480,9 +12480,9 @@
   156  159  │    let decoded = decode_jsonl_str(text).expect("decode jsonl");
   157  160  │    assert_eq!(decoded.len(), 1);
        161 +│    assert_eq!(decoded[0].path, Path::new("src/new.rs"));
-┌ 158  162 ~│    assert_eq!([-decoded[0].path, "src/new.rs");]
-│ 159  163 ~│[+    ]    [-assert_eq!(]decoded[0].old_path.as_deref(),[- ][<Some("src/old.rs"));]
-│      164 +│[+        ][>Some(][+Path::new(][>"src/old.rs")][+)]
+┌ 158  162 ~│    assert_eq![-(decoded[0].path, "src/new.rs");][>(]
+│ 159  163 ~│[+    ]    [-assert_eq!][<(]decoded[0].old_path.as_deref(),[- ][<Some("src/old.rs"));]
+│      164 +│[+        ][>Some][+(Path::new][>("src/old.rs")][+)]
 └      165 +│[+    ][>);]
   160  166  │    assert_eq!(decoded[0].status, "renamed");
   161  167  │}
@@ -12998,7 +12998,7 @@
   220  224  │    assert_eq!(out.files[0].status, "renamed");
 ┌      225 +│[+    ][>assert_eq!(]
 │ 221  226 ~│[+    ]    [<assert_eq!(]out.files[0].old_path.as_deref(),[- ][<Some("src/old.rs"));]
-│      227 +│[+        ][>Some(][+Path::new(][>"src/old.rs")][+)]
+│      227 +│[+        ][>Some][+(Path::new][>("src/old.rs")][+)]
 └      228 +│[+    ][>);]
   222  229 ~│    assert_eq!(out.files[0].path, [+Path::new(]"src/new.rs"[+)]);
   223  230  │    assert_eq!(out.files[0].rows.len(), 3);
@@ -13312,8 +13312,8 @@
   651  653  │        "diff --git a/a.rs b/a.rs\\nindex 000..111 100644\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -0,0 +1,30 @@\\n{diff_a}diff --git a/b.rs b/b.rs\\nindex 222..333 100644\\n--- a/b.rs\\n+++ b/b.rs\\n@@ -0,0 +1,30 @@\\n{diff_b}"
   652  654  │    );
 ┌ 653  655 ~│    let new_content = [[<("a.rs"][-.to_string(][<), lines_a),][- ][<("b.rs"][-.to_string(][<), lines_b)]]
-│      656 +│[+        (PathBuf::from][>("a.rs"), lines_a),]
-│      657 +│[+        (PathBuf::from][>("b.rs"), lines_b)][+,]
+│      656 +│[+        ][>(][+PathBuf::from(][>"a.rs"), lines_a),]
+│      657 +│[+        ][>(][+PathBuf::from(][>"b.rs"), lines_b)][+,]
 └      658 +│[+    ][>]]
   654  659  │[-    ]    .into_iter()
   655  660  │[-    ]    .collect();
@@ -13327,8 +13327,8 @@
   717  722  │        "diff --git a/a.rs b/a.rs\\nindex 000..111 100644\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -0,0 +1,30 @@\\n{diff_a}diff --git a/b.rs b/b.rs\\nindex 222..333 100644\\n--- a/b.rs\\n+++ b/b.rs\\n@@ -0,0 +1,30 @@\\n{diff_b}"
   718  723  │    );
 ┌ 719  724 ~│    let new_content = [[<("a.rs"][-.to_string(][<), lines_a),][- ][<("b.rs"][-.to_string(][<), lines_b)]]
-│      725 +│[+        (PathBuf::from][>("a.rs"), lines_a),]
-│      726 +│[+        (PathBuf::from][>("b.rs"), lines_b)][+,]
+│      725 +│[+        ][>(][+PathBuf::from(][>"a.rs"), lines_a),]
+│      726 +│[+        ][>(][+PathBuf::from(][>"b.rs"), lines_b)][+,]
 └      727 +│[+    ][>]]
   720  728  │[-    ]    .into_iter()
   721  729  │[-    ]    .collect();
@@ -13384,8 +13384,8 @@
   975  983  │        "diff --git a/a.rs b/a.rs\\nindex 000..111 100644\\n--- a/a.rs\\n+++ b/a.rs\\n@@ -0,0 +1,30 @@\\n{diff_a}diff --git a/b.rs b/b.rs\\nindex 222..333 100644\\n--- a/b.rs\\n+++ b/b.rs\\n@@ -0,0 +1,30 @@\\n{diff_b}"
   976  984  │    );
 ┌ 977  985 ~│    let new_content = [[<("a.rs"][-.to_string(][<), lines_a),][- ][<("b.rs"][-.to_string(][<), lines_b)]]
-│      986 +│[+        (PathBuf::from][>("a.rs"), lines_a),]
-│      987 +│[+        (PathBuf::from][>("b.rs"), lines_b)][+,]
+│      986 +│[+        ][>(][+PathBuf::from(][>"a.rs"), lines_a),]
+│      987 +│[+        ][>(][+PathBuf::from(][>"b.rs"), lines_b)][+,]
 └      988 +│[+    ][>]]
   978  989  │[-    ]    .into_iter()
   979  990  │[-    ]    .collect();

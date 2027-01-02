@@ -568,8 +568,8 @@
     9    9  │
 ┌  10   10 ~│use crate::[<parse::{][-AddLine, ][<DiffFile, Row};][+{]
 │       11 +│    lcs::word_spans_and_runs_with_profile,
-│       12 +│[+    ][>parse::{DiffFile, Row][+, Spans},]
-└       13 +│[>};]
+│       12 +│[+    ][>parse::{DiffFile, Row][+, Spans][>}][+,]
+└       13 +│[+}][>;]
    11   14  │
    12   15  │/// Mark exact-content del/add pairs as *moved*: the same line at a new
    13   16  │/// position (e.g. renumbered sections) — rendered muted and excluded from
@@ -1558,7 +1558,7 @@
 │  47      -│[-        ][<.iter()]
 │       47 +│[+        ][>matches!(]
 │       48 +│[+            ][>r,]
-│  48   49 ~│[+    ]        [<.any(|r| matches!(r,][- ]Row::Add(_) | Row::Mod { .. } | Row::MovTgt[-(_][<)][-)][<)][+ { .. } | Row::AuxAdd { .. }]
+│  48   49 ~│[+    ]        [<.any(|r| matches!(r,][- ]Row::Add(_) | Row::Mod { .. } | Row::MovTgt[-(_)][<))][+ { .. } | Row::AuxAdd { .. }]
 │       50 +│[+        ][>)]
 └       51 +│[+    }][>)]
    49   52  │}
@@ -1665,7 +1665,7 @@
  1314 1334  │                }
  1315 1335  │            },
 ┌1316 1336 ~│            RowKind::File | RowKind::Sep => [-{][>Row::][+Sep][>(r.new_text())][+,]
-│1317      -│[-                ][<Row::][-Ctx][<(][-CtxLine::new(LineNum::MIN, LineNum::MIN, ][<r.new_text())][-)]
+│1317      -│[-                ][<Row::][-Ctx(CtxLine::new][<(][-LineNum::MIN, LineNum::MIN, ][<r.new_text())][-)]
 └1318      -│            }
  1319 1337  │        }
  1320 1338  │    }

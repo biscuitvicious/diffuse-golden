@@ -835,8 +835,8 @@
   242  223  │        let created_at = now_millis();
 ┌ 243  224 ~│        let line_hash = [-line_content.as_deref][+if !selected_lines.is_empty]()[<.map(][-hash_line_content][<);][+ {]
 │      225 +│            Some(LineHash::from_lines(
-│      226 +│[+                selected_lines.iter()][>.map(][+|s| s.as_str()),]
-│      227 +│[+            )][>)]
+│      226 +│[+                selected_lines.iter()][>.map(][+|s| s.as_str()][>)][+,]
+│      227 +│            ))
 │      228 +│        } else {
 │      229 +│            None
 └      230 +│[+        }][>;]
