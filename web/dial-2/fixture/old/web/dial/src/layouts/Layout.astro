@@ -1,0 +1,62 @@
+---
+export interface Props {
+  title: string;
+  subtitle?: string;
+}
+
+const { title, subtitle = "Multi-framework solar clock dial" } = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <style is:global>
+      :root {
+        --canvas: #f8f5ef;
+        --surface: #ffffff;
+        --ink: #1e293b;
+        --muted: #475569;
+        --border: #cbd5e1;
+        --accent: #f59e0b;
+      }
+
+      body {
+        margin: 0;
+        padding: 2rem 1.25rem;
+        font-family: Georgia, "Times New Roman", serif;
+        background-color: var(--canvas);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+
+      .shell {
+        max-width: 58rem;
+        margin: 0 auto;
+      }
+
+      .panel {
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        padding: 1.25rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header style="border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+        <h1 style="margin: 0; font-size: 1.75rem;">{title}</h1>
+        <p style="margin: 0.25rem 0 0; color: var(--muted);">{subtitle}</p>
+      </header>
+      <main>
+        <slot />
+      </main>
+      <footer style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--muted);">
+        <p style="margin: 0;">Solar Dial Islands &middot; Stage 1</p>
+      </footer>
+    </div>
+  </body>
+</html>

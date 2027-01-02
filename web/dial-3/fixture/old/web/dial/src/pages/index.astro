@@ -1,0 +1,26 @@
+---
+/*
+ * Landing page composing Vue and Svelte interactive islands.
+ */
+import Layout from "../layouts/Layout.astro";
+import SolarDial from "../components/SolarDial.vue";
+import StationPanel from "../components/StationPanel.svelte";
+
+const stations = [
+  { id: "meridian", name: "Meridian", lat: 51.48, tz: "UTC", hemisphere: "north" as const },
+  { id: "lapalma", name: "La Palma", lat: 28.76, tz: "WET", hemisphere: "north" as const },
+  { id: "maunakea", name: "Maunakea", lat: 19.82, tz: "HST", hemisphere: "north" as const },
+  { id: "paranal", name: "Paranal", lat: -24.63, tz: "CLT", hemisphere: "south" as const },
+  { id: "sutherland", name: "Sutherland", lat: -32.38, tz: "SAST", hemisphere: "south" as const },
+];
+
+const initial = stations[0];
+const todayDoy = 2;
+---
+
+<Layout title="Solar Dial Islands" subtitle="Astro host with Vue dial and Svelte station panel" theme="light">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem;">
+    <SolarDial client:load stationName={initial.name} latitude={initial.lat} dayOfYear={todayDoy} />
+    <StationPanel client:load stations={stations} selected={initial.id} />
+  </div>
+</Layout>

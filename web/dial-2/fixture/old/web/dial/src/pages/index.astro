@@ -1,0 +1,21 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SolarDial from "../components/SolarDial.vue";
+import StationPanel from "../components/StationPanel.svelte";
+
+const stations = [
+  { id: "meridian", name: "Meridian", lat: 51.48, tz: "UTC" },
+  { id: "lapalma", name: "La Palma", lat: 28.76, tz: "WET" },
+  { id: "sutherland", name: "Sutherland", lat: -32.38, tz: "SAST" },
+];
+
+const initial = stations[0];
+const todayDoy = 2;
+---
+
+<Layout title="Solar Dial Islands" subtitle="Astro host with Vue dial and Svelte station panel">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem;">
+    <SolarDial client:load stationName={initial.name} latitude={initial.lat} dayOfYear={todayDoy} />
+    <StationPanel client:load stations={stations} selected={initial.id} />
+  </div>
+</Layout>
